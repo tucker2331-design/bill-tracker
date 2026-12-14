@@ -21,7 +21,7 @@ import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from .ca import CA
-from .ca_committees import Committees, agenda_index, slot_time
+from .ca_committees import Committees, agenda_index, hearing_rows, slot_time
 from .ca_pubinfo import Export, bill_id_parts
 
 # END_STATUS vocabulary -> structural class (exact values; measured on the 2025-26 export, docs/knowledge/ca_pubinfo.md)
@@ -162,7 +162,8 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     coms = Committees(names, committee_house)
     agenda, _dup = agenda_index(ex.rows("COMMITTEE_AGENDA_TBL"), today.isoformat())
     hearings: Dict[str, List[dict]] = collections.defaultdict(list)
-    for ch in ex.rows("COMMITTEE_HEARING_TBL"):
+    hearing_src, hearing_table_absent = hearing_rows(ex, agenda, today.isoformat())
+    for ch in hearing_src:
         d = _date(ch["HEARING_DATE"])
         if ch["BILL_ID"] in bills and d >= today.isoformat():
             hearings[ch["BILL_ID"]].append({"date": d, "committee": coms.label(ch["LOCATION_CODE"]),
@@ -295,6 +296,8 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
         "universe_declared": len(bills),
         # the key the site's header + Health read for every state (web/src/data/gviz.ts findCompleteness)
         "universe_count": len(bills),
+        # 1 = no COMMITTEE_HEARING_TBL.dat and no committee meeting scheduled from today (a new session's first weeks)
+        "hearing_table_absent": int(hearing_table_absent),
         # history rows naming a bill BILL_TBL does not hold (current session, regular) — a structural join miss
         "in_history_not_in_universe": sorted(orphans)[:50],
         "in_history_not_in_universe_count": len(orphans),

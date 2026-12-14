@@ -79,12 +79,36 @@ def _alert(severity: str, category: str, message: str) -> None:
     """Visible alert path. Slack is best-effort; stdout is always written."""
     line = f"{severity} [NY_BILL_TRACKER/{category}] {message}"
     print(line)
+    # Posted directly (requests is in requirements-ny.txt). It used to import calendar_worker.notify_slack, which
+    # needs pandas: every NY alert failed to reach Slack (open_anti_patterns #17).
+    url = os.environ.get("SLACK_WEBHOOK_URL")
+    if not url:
+        print("WARN [NY_BILL_TRACKER/UNKNOWN] Slack alert not delivered: SLACK_WEBHOOK_URL is not set")
+        return
     try:
-        from calendar_worker import notify_slack
-
-        notify_slack(line)
+        resp = requests.post(url, json={"text": line[:3000]}, timeout=8)
+        resp.raise_for_status()
     except Exception as slack_err:
-        print(f"WARN [NY_BILL_TRACKER/UNKNOWN] Slack alert not delivered: {slack_err}")
+        print(f"WARN [NY_BILL_TRACKER/UNKNOWN] Slack alert not delivered: {slack_err.__class__.__name__}")
+
+
+def _openleg_error_body(resp: Any, api_key: str, limit: int = 300) -> str:
+    """OpenLeg's error reason for the run log: its JSON `message`/`errorCode` when present, else the first `limit`
+    characters of the body. The API key is redacted wherever it appears (a server may echo the request URL)."""
+    try:
+        text = resp.text or ""
+    except Exception as read_err:                    # a body that cannot be read is itself reported, not hidden
+        return f"<unreadable: {read_err.__class__.__name__}>"
+    try:
+        data = json.loads(text)
+        if isinstance(data, dict) and (data.get("message") or data.get("errorCode")):
+            text = json.dumps({k: data.get(k) for k in ("errorCode", "message", "errorData") if data.get(k) is not None})
+    except ValueError:
+        pass                                          # not JSON: the raw text below is the evidence
+    if api_key:
+        text = text.replace(api_key, "<key>")
+    text = " ".join(text.split())
+    return (text[:limit] + "…") if len(text) > limit else (text or "<empty>")
 
 
 def _clean_bill(value: Any) -> str:
@@ -489,12 +513,16 @@ class NYOpenLegClient:
                 last_error = err.__class__.__name__
                 if status is not None:
                     last_error = f"{last_error} status={status}"
+                    # OpenLeg says WHY in the body ({"success": false, "message": ..., "errorCode": ...}). Without it
+                    # a 400 is undiagnosable from the run log (2026-12-02 → 12-14, audit #165). Key redacted.
+                    last_error += f" body={_openleg_error_body(error_response, self.api_key)}"
                 if attempt < MAX_HTTP_ATTEMPTS:
                     time.sleep(_retry_delay_seconds(resp, attempt))
                     continue
                 break
+        shown = {k: v for k, v in params.items()}          # the request's own params; the key is never in them
         raise NYOpenLegError(
-            f"OpenLeg request for {path} failed after {MAX_HTTP_ATTEMPTS} attempts: "
+            f"OpenLeg request for {path} {shown} failed after {MAX_HTTP_ATTEMPTS} attempts: "
             f"{last_error or 'unknown error'}"
         )
 

@@ -345,6 +345,7 @@ from structural_router import normalize_refid as _normalize_refid  # float64/nan
 from structural_router import classify_schedule_type as _classify_schedule_type  # PR-C8.1b ScheduleTypeID
 from structural_router import validate_schedule_types as _validate_schedule_types  # ScheduleTypeID drift monitor
 from structural_router import validate_reference_types as _validate_reference_types  # ReferenceType drift monitor
+from lis_session import choose_session, is_backwards, session_code as lis_session_code  # audit #163: deterministic session choice
 from lis_authorization import (  # LIS API gate (ban-safe) + A-1 auto-follow + S-1 single-source keys
     is_authorized_session, is_historical_authorized, normalize_session_code,
     LIS_API_KEY as API_KEY, LIS_PUBLIC_API_KEY)
@@ -2587,8 +2588,35 @@ def get_armored_session():
     session.mount('https://', adapter)
     return session
 
-def get_active_session_info(http_session):
+# The last session choice (lis_session.choose_session), read by callers for their alerts: the return shape of
+# get_active_session_info stays (data, online, auth_failed) because bill_tracker unpacks it too.
+LAST_SESSION_CHOICE = {}
+
+
+def read_sheet_session_floor():
+    """The session the live Sheet1 already holds (Sheet1!V1), or "" when it cannot be read. Used as the floor
+    the session choice may not move below (audit #163). Its own lightweight client, like the X1 halt path,
+    because this runs before the worker's main sheet handle opens. A failed read returns "" and SAYS so; the
+    rollover block's backstop (lis_session.is_backwards) still refuses a backwards switch on that cycle."""
+    creds = os.environ.get("GCP_CREDENTIALS")
+    if not creds:
+        print("⚠️ Session floor: no GCP_CREDENTIALS, so Sheet1!V1 was not read; session choice runs without a floor.")
+        return ""
+    try:
+        gc = sheets_retry.authorize(Credentials.from_service_account_info(
+            json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
+        return (gc.open_by_key(SPREADSHEET_ID).worksheet("Sheet1").acell(SHEET_SESSION_CELL).value or "").strip()
+    except Exception as _floor_err:
+        print(f"⚠️ Session floor: could not read Sheet1!{SHEET_SESSION_CELL} ({type(_floor_err).__name__}: "
+              f"{_floor_err}); session choice runs without a floor this cycle (rollover backstop still applies).")
+        return ""
+
+
+def get_active_session_info(http_session, floor_code=None):
+    """`floor_code`: the session the live sheet holds; the choice never moves below it. None = read it from
+    Sheet1!V1 here (both the calendar worker and bill_tracker call this, and both write the same workbook)."""
     print("📡 Pinging Master API for Session Intelligence...")
+    LAST_SESSION_CHOICE.clear()
     # auth_failed distinguishes a 401/403 (the WebAPIKey was rotated/revoked — a
     # PERMANENT failure needing a human to update the key) from a transient outage
     # (recovers next cycle). The caller raises a distinct CRITICAL on the former so a
@@ -2644,16 +2672,26 @@ def get_active_session_info(http_session):
                     end = datetime(syear, 7, 1)
                 return start, end
 
-            for s in sessions:
-                if s.get('IsActive') or s.get('IsDefault'):
-                    start, end = extract_dates(s)
-                    return {"code": str(s.get('SessionCode')), "start": start, "end": end + timedelta(days=14), "is_active": bool(s.get('IsActive'))}, True, False
-
-            current_year = now.year
-            for s in sessions:
-                if str(s.get('SessionYear')) == str(current_year):
-                    start, end = extract_dates(s)
-                    return {"code": str(s.get('SessionCode')), "start": start, "end": end + timedelta(days=14), "is_active": bool(s.get('IsActive'))}, True, False
+            # Deterministic choice (audit #163): the NEWEST flagged session, never below the sheet's session.
+            # The old "first flagged row in list order" switched 20261 → 20251 → 20261 on 2026-12-09/11.
+            if floor_code is None:
+                floor_code = read_sheet_session_floor()
+            choice = choose_session(sessions, floor_code=floor_code, current_year=now.year)
+            LAST_SESSION_CHOICE.update(choice, floor=floor_code or "")
+            print(f"📡 Session choice: {choice['reason']} (LIS flags: {', '.join(choice['flagged']) or 'none'}; "
+                  f"sheet holds: {floor_code or 'unknown'}"
+                  + (f"; {choice['skipped']} row(s) without a usable SessionCode skipped" if choice['skipped'] else "")
+                  + ")")
+            s = choice["session"]
+            if s is not None:
+                start, end = extract_dates(s)
+                return {"code": lis_session_code(s), "start": start, "end": end + timedelta(days=14),
+                        "is_active": bool(s.get('IsActive')),
+                        "held_back_from": choice["held_back_from"]}, True, False
+            if choice["held_back_from"]:
+                # LIS points only at an OLDER session and the sheet's own session is not listed: no session we
+                # may follow. Report it as "online but underivable" — the caller's CRITICAL names the reason.
+                return None, True, False
     except Exception as e:
         print(f"⚠️ Session API parsing failed: {e}")
     return None, False, auth_failed
@@ -5178,6 +5216,16 @@ def run_calendar_update():
                 status="CRITICAL", category="API_FAILURE", severity="CRITICAL",
                 dedup_key="lis_api_auth_failure",
             )
+        elif api_is_online and LAST_SESSION_CHOICE.get("held_back_from"):
+            # Online, but LIS points only at a session OLDER than the sheet's and the sheet's own session is not
+            # listed (audit #163). Not an outage: say what LIS said. The year-derived fallback below still runs,
+            # and the rollover backstop refuses it too if it is older than the sheet.
+            push_system_alert(
+                f"🧭 VA session choice refused to move backwards: LIS flags only {LAST_SESSION_CHOICE['held_back_from']} "
+                f"but the live sheet holds {LAST_SESSION_CHOICE.get('floor') or '?'}, which the Session API no longer "
+                f"lists. Running on the year-derived fallback session. {LAST_SESSION_CHOICE.get('reason', '')}",
+                status="CRITICAL", category="DATA_ANOMALY", severity="CRITICAL",
+                dedup_key="session_choice_backwards_unlisted")
         else:
             push_system_alert("🚨 LIS Session API unavailable. Running in OFFLINE mode; schedule times may be stale from API_Cache.", status="OFFLINE")
         # Last-resort fallback ONLY when the Session API is unreachable (so the
@@ -5201,6 +5249,17 @@ def run_calendar_update():
         ACTIVE_SESSION = session_data["code"]
         test_start_date = session_data["start"]
         test_end_date = session_data["end"]
+        if session_data.get("held_back_from"):
+            # LIS flagged only an OLDER session than the one the live sheet holds. Following it would archive the
+            # live sheet under the older name and empty the LegEvent cache (2026-12-09/11, audit #163). Held on
+            # the sheet's session; CRITICAL because LIS's flags moved in a way no session lifecycle explains.
+            push_system_alert(
+                f"🧭 VA session choice held on {ACTIVE_SESSION}: LIS flags only {session_data['held_back_from']}, "
+                f"which is OLDER than the session the live sheet holds. Not following it backwards (it would archive "
+                f"Sheet1 and drop the LegEvent cache). Check the LIS Session API flags; this clears itself when LIS "
+                f"flags {ACTIVE_SESSION} or a newer session again.",
+                status="CRITICAL", category="DATA_ANOMALY", severity="CRITICAL",
+                dedup_key=f"session_choice_held::{session_data['held_back_from']}->{ACTIVE_SESSION}")
 
     # LIS API AUTHORIZATION GATE (ban-safe — docs/knowledge/lis_api_authorization.md).
     # MUST run before the first LIS data call (build_committee_maps just below) so an
@@ -5449,6 +5508,18 @@ def run_calendar_update():
         print(f"🛑 Could not read sheet-session marker Sheet1!{SHEET_SESSION_CELL}: {_ss_read_err}. "
               f"Failing the cycle so Sheet1 is not overwritten before a possible rollover is archived.")
         raise
+    if _sheet_session and is_backwards(ACTIVE_SESSION, _sheet_session):
+        # Backstop (audit #163): the session choice never moves below Sheet1!V1, but a cycle whose early V1 read
+        # failed, or the offline year-derived fallback, could still land on an older session. Never archive the
+        # live sheet under a NEWER session's name to overwrite it with an OLDER one: fail the cycle, keep Sheet1.
+        _bw = (f"🛑 Refusing a BACKWARDS session switch {_sheet_session} → {ACTIVE_SESSION}: the live sheet holds a "
+               f"newer session. Sheet1 kept as is; failing this cycle (audit #163).")
+        print(_bw)
+        try:
+            worksheet.update_acell("X1", _bw[:4500])   # alert_rows are not flushed on a raise; X1 is (like the halt path)
+        except Exception as _bw_x1_err:
+            print(f"   (could not persist the refusal to Sheet1!X1: {_bw_x1_err})")
+        raise RuntimeError(_bw)
     if _sheet_session and _sheet_session != ACTIVE_SESSION:
         try:
             _archived_to, _archived_rows, _cap_warn = _archive_completed_session(sheet, worksheet, _sheet_session)

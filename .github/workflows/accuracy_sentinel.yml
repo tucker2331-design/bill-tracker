@@ -31,6 +31,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      # The days-clean incident ledger (tools/incident_log) needs gspread + google-auth. Without them every
+      # ledger call failed open with "No module named 'gspread'" and the ledger never recorded an incident
+      # (open_anti_patterns #16, found 2026-12-14). Pinned to the versions requirements-ny.txt already runs.
+      - name: Install the incident-ledger client
+        run: pip install --quiet gspread==6.2.1 google-auth==2.50.0
       - name: Accuracy invariants (Section 9 / unclassified / floor / derived)
         env:
           # Optional: posts a specific Slack alert on FAIL (dormant if unset; the

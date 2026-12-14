@@ -28,7 +28,7 @@ from __future__ import annotations
 import collections
 from typing import Any, Counter, Dict, List, Optional, Tuple
 
-from .ca_committees import CONFERENCE_VOTE, FLOOR_HOUSE, Committees, agenda_index, sort_time
+from .ca_committees import CONFERENCE_VOTE, FLOOR_HOUSE, Committees, agenda_index, hearing_rows, sort_time
 from .ca_pubinfo import Export, bill_id_parts
 from .pa_calendar import SHEET1_HEADER
 
@@ -84,7 +84,8 @@ def build_calendar(ex: Export, extras: dict) -> Tuple[List[List[str]], dict]:
         if v["LOCATION_CODE"] in FLOOR_HOUSE:
             floor_votes[(v["LOCATION_CODE"], d)][v["BILL_ID"]] = votes[key]
     hearing_bills: Dict[Tuple[str, str], List[str]] = collections.defaultdict(list)
-    for h in ex.rows("COMMITTEE_HEARING_TBL"):
+    hearing_src, hearing_table_absent = hearing_rows(ex, slots, since)
+    for h in hearing_src:
         d = (h["HEARING_DATE"] or "")[:10]
         if h["BILL_ID"].startswith(session_prefix) and d >= since and h["BILL_ID"] not in hearing_bills[(h["LOCATION_CODE"], d)]:
             hearing_bills[(h["LOCATION_CODE"], d)].append(h["BILL_ID"])
@@ -184,5 +185,7 @@ def build_calendar(ex: Export, extras: dict) -> Tuple[List[List[str]], dict]:
         "calendar_bill_rows_with_vote")}
     out.update({k: v[:10] for k, v in samples.items()})
     out.update({"calendar_rows": len(rows), "calendar_since": since,
+                # 1 = the export had no hearing file and no meeting to hear anything (a new session's first weeks)
+                "calendar_hearing_table_absent": int(hearing_table_absent),
                 "committee_house_unknown": coms.stats["committee_house_unknown"]})
     return [SHEET1_HEADER] + rows, out

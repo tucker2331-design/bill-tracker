@@ -497,3 +497,61 @@ def test_runtime_requirements_separate_fetch_and_write():
                 os.environ.pop(key, None)
             else:
                 os.environ[key] = value
+
+
+def test_openleg_400_reports_openleg_reason_and_params_never_the_key(monkeypatch):
+    """2026-12-02 → 12-14 every run died on 'HTTPError status=400' with no reason (audit #165). The error must
+    carry OpenLeg's own message and the request's params, and must never carry the API key."""
+    secret = "SECRET-KEY-123"
+
+    class Resp:
+        status_code = 400
+        headers = {}
+        text = ('{"success": false, "errorCode": 3, "message": "Invalid request for key=SECRET-KEY-123: '
+                'limit must be <= 500", "errorData": null}')
+
+        def raise_for_status(self):
+            raise requests.HTTPError("400 Client Error", response=self)
+
+    client = ny.NYOpenLegClient(api_key=secret)
+    monkeypatch.setattr(client.session, "get", lambda *a, **k: Resp())
+    monkeypatch.setattr(ny.time, "sleep", lambda s: None)
+    try:
+        list(client.iter_bills(2025, full=True, limit=1000))
+        raise AssertionError("a 400 must raise")
+    except ny.NYOpenLegError as err:
+        msg = str(err)
+    assert "status=400" in msg
+    assert "limit must be <= 500" in msg            # OpenLeg's reason reaches the log
+    assert "'offset': 1" in msg and "'limit': 1000" in msg
+    assert secret not in msg and "<key>" in msg
+
+
+def test_openleg_error_body_handles_non_json_and_unreadable():
+    class Html:
+        text = "<html>  Bad   Request </html>"
+
+    class Broken:
+        @property
+        def text(self):
+            raise ValueError("decode")
+
+    assert ny._openleg_error_body(Html(), "k") == "<html> Bad Request </html>"
+    assert ny._openleg_error_body(Broken(), "k") == "<unreadable: ValueError>"
+    long = type("L", (), {"text": "x" * 1000})()
+    assert ny._openleg_error_body(long, "k").endswith("…") and len(ny._openleg_error_body(long, "k")) == 301
+
+
+def test_alert_posts_to_slack_without_importing_the_calendar_worker(monkeypatch):
+    """The NY job installs only requirements-ny.txt; the alert used to import calendar_worker (pandas) and never
+    reached Slack (open_anti_patterns #17)."""
+    posted = []
+
+    class Ok:
+        def raise_for_status(self):
+            return None
+
+    monkeypatch.setenv("SLACK_WEBHOOK_URL", "https://hooks.example/x")
+    monkeypatch.setattr(ny.requests, "post", lambda url, json, timeout: posted.append(json) or Ok())
+    ny._alert("CRITICAL", "API_FAILURE", "probe")
+    assert posted and posted[0]["text"].startswith("CRITICAL [NY_BILL_TRACKER/API_FAILURE] probe")

@@ -1247,6 +1247,11 @@ def run_bill_tracker():
             _flush_best_effort()          # the panel must SAY the worker refused to run (CodeRabbit #227)
             return
         session_code = str(info["code"])
+        if info.get("held_back_from"):
+            # LIS flagged only an OLDER session than the live sheet's (audit #163): held on the sheet's session.
+            _alert("CRITICAL", "DATA_ANOMALY",
+                   f"session choice held on {session_code}: LIS flags only {info['held_back_from']}, which is older "
+                   f"than the session the live sheet holds. Not following it backwards.")
 
         # LIS-authorization gate (ban-safe): never pull data for an unauthorized session. A-1: auto-follow
         # the active session LIS declares (probe-verified in session_follow_gate) instead of a hard annual
