@@ -11,12 +11,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check-config | dry-run | write"
+        description: "check-config | probe-contract | dry-run | write"
         required: true
         default: "check-config"
         type: choice
         options:
           - check-config
+          - probe-contract
           - dry-run
           - write
       session_year:
@@ -68,6 +69,14 @@ jobs:
           NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
         run: python ny_bill_tracker.py --check-config
+
+      # Four OpenLeg requests, response SHAPES only (keys/sizes) — scoping the 2026-12 contract change (audit #165).
+      - name: Probe the OpenLeg bill contract
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'probe-contract' }}
+        env:
+          NY_OPENLEG_API_KEY: ${{ secrets.NY_OPENLEG_API_KEY }}
+          NY_OPENLEG_SESSION_YEAR: ${{ inputs.session_year }}
+        run: python ny_bill_tracker.py --probe-contract
 
       - name: Dry-run New York bill tracker
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}

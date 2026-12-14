@@ -839,11 +839,60 @@ def run_ny_bill_tracker(*, write: bool = True) -> Tuple[List[Dict[str, Any]], Di
     return records, completeness
 
 
+def _shape(value: Any, depth: int = 0) -> Any:
+    """Keys and sizes of a JSON value, never its text: what a contract probe may print to a public run log."""
+    if isinstance(value, dict):
+        if depth >= 3:
+            return f"dict[{len(value)}]"
+        return {k: _shape(v, depth + 1) for k, v in value.items()}
+    if isinstance(value, list):
+        return f"list[{len(value)}]" + (f" of {_shape(value[0], depth + 1)}" if value and depth < 3 else "")
+    return type(value).__name__
+
+
+def probe_contract(client: "NYOpenLegClient", session_year: int) -> Dict[str, Any]:
+    """Phase-2 probe of OpenLeg's bill contract after the 2026-12 change (listing no longer returns full bills).
+    Four requests; prints SHAPES only (keys, types, sizes, totals). Audit #165, docs/ny/workflow/source_scoping_protocol."""
+    out: Dict[str, Any] = {}
+
+    def attempt(name: str, path: str, **params: Any) -> Optional[Dict[str, Any]]:
+        try:
+            payload = client.get_json(path, **params)
+        except NYOpenLegError as err:
+            out[name] = {"error": str(err)[:400]}
+            return None
+        out[name] = {"total": payload.get("total"), "offsetEnd": payload.get("offsetEnd"),
+                     "responseType": payload.get("responseType"), "shape": _shape(payload.get("result"))}
+        return payload
+
+    summary = attempt("listing_summary", f"/bills/{session_year}", limit=3, offset=1)
+    attempt("listing_ids_only", f"/bills/{session_year}", limit=3, offset=1, idsOnly="true")
+    first = _items((summary or {}).get("result")) if summary else []
+    print_no = ""
+    if first and isinstance(first[0], dict):
+        print_no = _clean_bill(first[0].get("basePrintNo") or first[0].get("printNo"))
+    if print_no:
+        attempt("bill_one", f"/bills/{session_year}/{print_no}")
+    else:
+        out["bill_one"] = {"error": "no printNo in the summary listing to fetch"}
+    end = _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0)
+    start = end - _dt.timedelta(days=1)
+    attempt("updates_last_day", f"/bills/updates/{start:%Y-%m-%dT%H:%M:%S}/{end:%Y-%m-%dT%H:%M:%S}", limit=3, offset=1)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the New York bill tracker engine.")
     parser.add_argument("--dry-run", action="store_true", help="Fetch/build records but do not write Google Sheets.")
     parser.add_argument("--check-config", action="store_true", help="Print required NY runtime inputs and exit.")
+    parser.add_argument("--probe-contract", action="store_true",
+                        help="Four OpenLeg requests; print response SHAPES only (keys/sizes), then exit.")
     args = parser.parse_args()
+    if args.probe_contract:
+        client = NYOpenLegClient(api_key=os.environ.get("NY_OPENLEG_API_KEY", ""))
+        year = int(os.environ.get("NY_OPENLEG_SESSION_YEAR", "2025"))
+        print(json.dumps(probe_contract(client, year), indent=1, default=str))
+        return
     if args.check_config:
         ok = print_runtime_requirements(write=not args.dry_run)
         raise SystemExit(0 if ok else 1)
