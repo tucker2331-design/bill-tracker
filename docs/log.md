@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-14] pr | #284 opened — fix the three state outages (VA session flip, CA new-session export, NY OpenLeg contract)
+VA: `lis_session.choose_session` (newest flagged, never below Sheet1!V1) + rollover backstop. CA: a missing hearing
+file is zero hearings only while the agenda lists no meeting (real 2027-28 export: 140 bills, every zero-check 0). NY:
+the kept error body named the cause (listing no longer returns full bills); engine moved to summaries + a per-bill
+detail cache (dry run 1,000/1,000, 0 missing). Alerts: NY Slack direct, CA/PA/NY failed-run Slack step, sentinel
+installs gspread. Semgrep caught two `except: pass` in the new code before merge (fixed). Case law #163–#165.
+
 ## [2026-12-14] health | 3-week check (Nov 22 → Dec 14): VA §9 breached, CA and NY down, PA green; ticks token expires Dec 16
 Measured from every Actions run since 2026-11-22 (462 runs) and the failing runs' own logs [sourced].
 - **VA — Section 9 breached since 2026-12-09 23:31 UTC** (sentinel red every run since; last green 18:10). Root cause:

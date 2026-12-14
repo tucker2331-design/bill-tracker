@@ -1,6 +1,8 @@
 import json
 import os
 
+import pytest
+
 import requests
 
 import ny_bill_tracker as ny
@@ -650,11 +652,8 @@ def test_run_publishes_nothing_while_detail_is_missing_and_raises_on_a_stall(tmp
 
 def test_cache_refuses_odd_print_numbers_and_counts_corrupt_files(tmp_path):
     cache = ny.NYDetailCache(str(tmp_path), 2025)
-    try:
+    with pytest.raises(ny.NYOpenLegError):
         cache.put("../x", "fp", {})
-        raise AssertionError("path-like print number must be refused")
-    except ny.NYOpenLegError:
-        pass
     with open(cache._path("S1"), "w") as f:
         f.write("{not json")
     assert cache.get("S1") is None and cache.corrupt == 1

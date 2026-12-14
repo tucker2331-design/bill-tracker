@@ -111,11 +111,11 @@ def _openleg_error_body(resp: Any, api_key: str, limit: int = 300) -> str:
     except Exception as read_err:                    # a body that cannot be read is itself reported, not hidden
         return f"<unreadable: {read_err.__class__.__name__}>"
     try:
-        data = json.loads(text)
-        if isinstance(data, dict) and (data.get("message") or data.get("errorCode")):
-            text = json.dumps({k: data.get(k) for k in ("errorCode", "message", "errorData") if data.get(k) is not None})
+        data: Any = json.loads(text)
     except ValueError:
-        pass                                          # not JSON: the raw text below is the evidence
+        data = None                                   # not JSON: the raw text itself is the evidence, kept below
+    if isinstance(data, dict) and (data.get("message") or data.get("errorCode")):
+        text = json.dumps({k: data.get(k) for k in ("errorCode", "message", "errorData") if data.get(k) is not None})
     if api_key:
         text = text.replace(api_key, "<key>")
     text = " ".join(text.split())
