@@ -28,8 +28,10 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import json
 import os
+import re
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -44,6 +46,15 @@ DEFAULT_TIMEOUT_SECONDS = 30
 MAX_HTTP_ATTEMPTS = 3
 RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
 TAIL_VERIFY_ROWS = 50
+# 2026-12 OpenLeg contract change (audit #165): bill LISTING returns summaries only ("bill-info": actions, status,
+# sponsor, milestones, signed/vetoed). These fields come only from the per-bill GET /bills/{year}/{printNo}, so they
+# are fetched for new or changed bills and kept in a cache between runs (NY_CACHE_DIR, persisted by the workflow).
+DETAIL_FIELDS = ("votes", "pastCommittees", "committeeAgendas", "vetoMessages", "approvalMessage")
+NY_CACHE_DIR = os.environ.get("NY_CACHE_DIR", ".ny_cache")
+DETAIL_SECONDS_DEFAULT = 1200      # per-run budget for per-bill fetches; the workflow's job timeout is 30 min
+DETAIL_PACE_SECONDS_DEFAULT = 0.2  # <= 5 requests/second to OpenLeg
+UPDATES_OVERLAP = _dt.timedelta(days=1)
+_PRINT_NO = re.compile(r"^[A-Z]{1,3}[0-9]{1,6}[A-Z]?$")
 NY_SHEET_HEADER = [
     "Bill",
     "Title",
@@ -530,7 +541,7 @@ class NYOpenLegClient:
         self,
         session_year: int,
         *,
-        full: bool = True,
+        full: bool = False,
         limit: int = 1000,
         max_pages: Optional[int] = None,
     ) -> Iterable[Dict[str, Any]]:
@@ -538,11 +549,13 @@ class NYOpenLegClient:
         offset = 1
         pages = 0
         while True:
+            if full:
+                # OpenLeg answers full=true with HTTP 400 since 2026-12 (audit #165); detail comes per bill.
+                raise NYOpenLegError("OpenLeg bill listing no longer returns full bills; use get_bill per bill")
             payload = self.get_json(
                 f"/bills/{session_year}",
                 limit=limit,
                 offset=offset,
-                full=str(bool(full)).lower(),
             )
             result = payload.get("result") if isinstance(payload.get("result"), dict) else {}
             items = _items(result)
@@ -569,6 +582,216 @@ class NYOpenLegClient:
             offset = offset_end + 1
             time.sleep(0.2)
 
+    def get_bill(self, session_year: int, print_no: str) -> Dict[str, Any]:
+        """The full bill (votes, past committees, agendas, veto messages) for one base print number."""
+        payload = self.get_json(f"/bills/{session_year}/{print_no}")
+        result = payload.get("result")
+        if not isinstance(result, dict):
+            raise NYOpenLegError(f"OpenLeg bill {session_year}/{print_no} came back without a bill object")
+        got = _clean_bill(result.get("basePrintNo") or result.get("printNo"))
+        if got != print_no:
+            raise NYOpenLegError(f"OpenLeg answered {session_year}/{print_no} with bill {got!r}")
+        return result
+
+    def updated_bills(self, session_year: int, since: _dt.datetime, until: _dt.datetime) -> List[str]:
+        """Base print numbers of this session's bills OpenLeg processed an update for in [since, until]."""
+        out: List[str] = []
+        offset = 1
+        frm, to = since.strftime("%Y-%m-%dT%H:%M:%S"), until.strftime("%Y-%m-%dT%H:%M:%S")
+        while True:
+            payload = self.get_json(f"/bills/updates/{frm}/{to}", limit=1000, offset=offset)
+            if payload.get("total") is None or payload.get("offsetEnd") is None:
+                raise NYOpenLegError("OpenLeg bill-updates response missing pagination metadata")
+            items = _items(payload.get("result"))
+            for item in items:
+                ident = item.get("id") if isinstance(item, dict) else None
+                if not isinstance(ident, dict) or not (ident.get("basePrintNo") or ident.get("printNo")):
+                    # Fail closed: an update we cannot attribute would be a change we silently miss.
+                    raise NYOpenLegError(f"OpenLeg bill-update item has no bill id (keys: "
+                                         f"{sorted(ident) if isinstance(ident, dict) else type(ident).__name__})")
+                if str(ident.get("session", "")) == str(session_year):
+                    out.append(_clean_bill(ident.get("basePrintNo") or ident.get("printNo")))
+            total, offset_end = int(payload["total"]), int(payload["offsetEnd"])
+            if not items or offset_end >= total:
+                if not items and offset_end < total:
+                    raise NYOpenLegError(f"OpenLeg bill-updates page empty before the declared end ({offset_end}/{total})")
+                break
+            offset = offset_end + 1
+            time.sleep(0.2)
+        return out
+
+
+def _compact_detail(bill: Dict[str, Any]) -> Dict[str, Any]:
+    """The detail fields, with each vote's member lists reduced to per-code COUNTS — all `_vote_tally` reads. A full
+    roll call per vote would make the cache ~1 GB; the counts keep it to the size of the fields the record uses."""
+    detail = {f: bill.get(f) for f in DETAIL_FIELDS}
+    votes = []
+    for v in _items(bill.get("votes")):
+        if not isinstance(v, dict):
+            continue
+        mv = v.get("memberVotes") if isinstance(v.get("memberVotes"), dict) else {}
+        raw = mv.get("items") if isinstance(mv.get("items"), dict) else {}
+        counts = {str(code): {"size": (int(b["size"]) if isinstance(b, dict) and isinstance(b.get("size"), int)
+                                       else len(_items(b)))} for code, b in raw.items()}
+        votes.append({"voteDate": v.get("voteDate"), "voteType": v.get("voteType"), "committee": v.get("committee"),
+                      "memberVotes": {"items": counts}})
+    detail["votes"] = {"items": votes, "size": len(votes)}
+    return detail
+
+
+def _fingerprint(summary: Dict[str, Any]) -> str:
+    """What the summary listing says about a bill's state. A change means the cached detail may be stale."""
+    status = summary.get("status") if isinstance(summary.get("status"), dict) else {}
+    parts = [summary.get("activeVersion"), _size(summary.get("actions")), _size(summary.get("milestones")),
+             status.get("statusType"), status.get("actionDate"), status.get("committeeName"), status.get("billCalNo"),
+             summary.get("signed"), summary.get("vetoed"), summary.get("adopted"), summary.get("substitutedBy")]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
+class NYDetailCache:
+    """Per-bill detail fields between runs: <root>/<session>/bills/<printNo>.json = {"fp", "detail"} plus meta.json
+    ({"last_sync_utc", "fill_started_utc"}). Files are written whole (temp + rename). An unreadable file is a miss,
+    COUNTED in `corrupt` — never a silent hit."""
+
+    def __init__(self, root: str, session_year: int) -> None:
+        self.base = os.path.join(root, str(session_year))
+        self.dir = os.path.join(self.base, "bills")
+        os.makedirs(self.dir, exist_ok=True)
+        self.corrupt = 0
+
+    def _path(self, print_no: str) -> str:
+        if not _PRINT_NO.match(print_no):
+            raise NYOpenLegError(f"refusing to cache an unexpected print number {print_no!r}")
+        return os.path.join(self.dir, f"{print_no}.json")
+
+    @staticmethod
+    def _write(path: str, data: Dict[str, Any]) -> None:
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, separators=(",", ":"))
+        os.replace(tmp, path)
+
+    def get(self, print_no: str) -> Optional[Dict[str, Any]]:
+        try:
+            with open(self._path(print_no), encoding="utf-8") as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            self.corrupt += 1
+            return None
+        if not isinstance(data, dict) or not isinstance(data.get("detail"), dict) or "fp" not in data:
+            self.corrupt += 1
+            return None
+        return data
+
+    def put(self, print_no: str, fp: str, detail: Dict[str, Any]) -> None:
+        self._write(self._path(print_no), {"fp": fp, "detail": detail})
+
+    def meta(self) -> Dict[str, Any]:
+        try:
+            with open(os.path.join(self.base, "meta.json"), encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else {}
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError):
+            self.corrupt += 1
+            return {}
+
+    def set_meta(self, **values: Any) -> None:
+        data = self.meta()
+        data.update(values)
+        self._write(os.path.join(self.base, "meta.json"), data)
+
+
+def _parse_utc(value: Any) -> Optional[_dt.datetime]:
+    try:
+        return _dt.datetime.strptime(str(value), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=_dt.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def attach_details(
+    client: NYOpenLegClient,
+    session_year: int,
+    summaries: List[Dict[str, Any]],
+    cache: NYDetailCache,
+    *,
+    budget_seconds: float = DETAIL_SECONDS_DEFAULT,
+    pace_seconds: float = DETAIL_PACE_SECONDS_DEFAULT,
+    now: Optional[_dt.datetime] = None,
+    clock=time.monotonic,
+) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+    """Merge each summary with its detail fields. A bill needs a fresh fetch when it is not cached, OpenLeg's updates
+    feed lists it, or its summary fingerprint changed. Fetches stop at `budget_seconds`; any bill still needing one is
+    `detail_missing` (its merged item carries NO detail, so nothing stale is shown) and the caller must not publish.
+    `last_sync_utc` advances only when nothing is missing, so the next run's updates window still covers the gap."""
+    now = now or _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0)
+    stats = {"detail_cache_hit": 0, "detail_needed_new": 0, "detail_needed_updated": 0,
+             "detail_needed_fingerprint_only": 0, "detail_fetched": 0, "detail_fetch_failed": 0,
+             "detail_missing": 0, "detail_updates_listed": 0}
+    meta = cache.meta()
+    since = _parse_utc(meta.get("last_sync_utc")) or _parse_utc(meta.get("fill_started_utc"))
+    if not meta.get("fill_started_utc"):
+        cache.set_meta(fill_started_utc=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    updated: set = set()
+    if since is not None:
+        updated = set(client.updated_bills(session_year, since - UPDATES_OVERLAP, now))
+        stats["detail_updates_listed"] = len(updated)
+
+    need: List[Tuple[int, str, str]] = []
+    cached: Dict[str, Dict[str, Any]] = {}
+    for idx, summary in enumerate(summaries):
+        pn = _clean_bill(summary.get("basePrintNo") or summary.get("printNo"))
+        if not pn:
+            continue                                 # counted as skipped_malformed_bill by the record builder
+        fp = _fingerprint(summary)
+        entry = cache.get(pn)
+        if entry is None:
+            stats["detail_needed_new"] += 1
+            need.append((idx, pn, fp))
+        elif pn in updated:
+            stats["detail_needed_updated"] += 1
+            need.append((idx, pn, fp))
+        elif entry["fp"] != fp:
+            stats["detail_needed_fingerprint_only"] += 1    # changed but not in the updates feed: watch this count
+            need.append((idx, pn, fp))
+        else:
+            stats["detail_cache_hit"] += 1
+            cached[pn] = entry["detail"]
+
+    started = clock()
+    for n, (_idx, pn, fp) in enumerate(need):
+        if clock() - started >= budget_seconds:
+            break
+        try:
+            bill = client.get_bill(session_year, pn)
+        except NYOpenLegError as err:
+            stats["detail_fetch_failed"] += 1
+            print(f"WARN [NY_BILL_TRACKER/API_FAILURE] detail fetch failed for {pn}: {err}")
+            continue
+        detail = _compact_detail(bill)
+        cache.put(pn, fp, detail)
+        cached[pn] = detail
+        stats["detail_fetched"] += 1
+        if pace_seconds and n + 1 < len(need):
+            time.sleep(pace_seconds)
+
+    merged: List[Dict[str, Any]] = []
+    for summary in summaries:
+        item = dict(summary)
+        pn = _clean_bill(summary.get("basePrintNo") or summary.get("printNo"))
+        if pn in cached:
+            item.update(cached[pn])
+        elif pn:
+            stats["detail_missing"] += 1
+        merged.append(item)
+    stats["detail_cache_corrupt"] = cache.corrupt
+    if stats["detail_missing"] == 0:
+        cache.set_meta(last_sync_utc=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    return merged, stats
+
 
 def build_ny_bill_records(
     client: NYOpenLegClient,
@@ -576,7 +799,12 @@ def build_ny_bill_records(
     *,
     limit: int = 1000,
     max_pages: Optional[int] = None,
+    cache: Optional[NYDetailCache] = None,
+    budget_seconds: float = DETAIL_SECONDS_DEFAULT,
+    pace_seconds: float = DETAIL_PACE_SECONDS_DEFAULT,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """`cache` given (production): the listing's summaries are merged with per-bill detail (attach_details).
+    `cache` None: the client's items are used as they come (fixtures that already hold full bills)."""
     fetched_at = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     records: List[Dict[str, Any]] = []
     counters: Dict[str, int] = {
@@ -595,7 +823,12 @@ def build_ny_bill_records(
         "source_url_missing_session": 0,
     }
 
-    for item in client.iter_bills(session_year, full=True, limit=limit, max_pages=max_pages):
+    items: Iterable[Dict[str, Any]] = client.iter_bills(session_year, full=False, limit=limit, max_pages=max_pages)
+    detail_stats: Dict[str, int] = {}
+    if cache is not None:
+        items, detail_stats = attach_details(client, session_year, list(items), cache,
+                                             budget_seconds=budget_seconds, pace_seconds=pace_seconds)
+    for item in items:
         counters["bills_seen"] += 1
         record, row_counters = bill_to_record(item, fetched_at)
         if not record["bill"]:
@@ -637,6 +870,8 @@ def build_ny_bill_records(
         "unknown_chamber_value": unknown_chamber,
         "missing_action_text": counters.get("missing_action_text", 0),
         "source_url_missing_session": counters["source_url_missing_session"],
+        # per-bill detail (2026-12 contract, audit #165); empty when built from full fixture items
+        **detail_stats,
         "outcome_sources": {
             key.replace("outcome_source_", ""): value
             for key, value in sorted(counters.items())
@@ -820,12 +1055,28 @@ def run_ny_bill_tracker(*, write: bool = True) -> Tuple[List[Dict[str, Any]], Di
     raw_max_pages = os.environ.get("NY_OPENLEG_MAX_PAGES", "").strip()
     max_pages = int(raw_max_pages) if raw_max_pages else None
     client = NYOpenLegClient(api_key=os.environ.get("NY_OPENLEG_API_KEY", ""))
+    cache = NYDetailCache(NY_CACHE_DIR, session_year)
     records, completeness = build_ny_bill_records(
         client,
         session_year,
         limit=limit,
         max_pages=max_pages,
+        cache=cache,
+        budget_seconds=float(os.environ.get("NY_DETAIL_SECONDS", DETAIL_SECONDS_DEFAULT)),
+        pace_seconds=float(os.environ.get("NY_DETAIL_PACE_SECONDS", DETAIL_PACE_SECONDS_DEFAULT)),
     )
+    missing = completeness.get("detail_missing", 0)
+    if missing:
+        # Fail closed: a bill without its detail would show no votes / committees. Publish nothing; the cache keeps
+        # this run's fetches and the next run continues. No progress at all is a stall, not a fill: raise.
+        progress = (f"{completeness.get('detail_fetched', 0)} bill details fetched this run, {missing} still "
+                    f"missing of {completeness.get('bills_seen', 0)} ({completeness.get('detail_fetch_failed', 0)} "
+                    f"fetch failures)")
+        if not completeness.get("detail_fetched"):
+            raise NYOpenLegError(f"per-bill detail made no progress: {progress}; nothing written")
+        _alert("WARN", "TIMING_LAG", f"filling the per-bill detail cache: {progress}. Nothing written this run; "
+                                     f"the last published NY data stands.")
+        return records, completeness
     verification = None
     if write:
         verification = write_ny_bill_tracker(records, completeness)

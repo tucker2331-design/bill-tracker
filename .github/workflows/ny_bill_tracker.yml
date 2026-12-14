@@ -62,6 +62,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-ny.txt
 
+      # Per-bill detail cache (OpenLeg 2026-12: the listing returns summaries only; votes, past committees and
+      # agendas come per bill). Restored every run, saved even when the run fails so a partial fill is kept.
+      - name: Restore the per-bill detail cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ny_cache
+          key: ny-detail-${{ github.run_id }}
+          restore-keys: ny-detail-
+
       - name: Check runtime configuration
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'check-config' }}
         env:
@@ -84,6 +93,7 @@ jobs:
           NY_OPENLEG_API_KEY: ${{ secrets.NY_OPENLEG_API_KEY }}
           NY_OPENLEG_SESSION_YEAR: ${{ inputs.session_year }}
           NY_OPENLEG_MAX_PAGES: ${{ inputs.max_pages }}
+          NY_CACHE_DIR: .ny_cache
         run: python ny_bill_tracker.py --dry-run
 
       - name: Write New York bill tracker
@@ -95,7 +105,15 @@ jobs:
           NY_OPENLEG_SESSION_YEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.session_year || '2025' }}
           NY_OPENLEG_MAX_PAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.max_pages || '' }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          NY_CACHE_DIR: .ny_cache
         run: python ny_bill_tracker.py
+
+      - name: Save the per-bill detail cache
+        if: ${{ always() && (inputs.mode == 'dry-run' || inputs.mode == 'write' || github.event_name == 'schedule') }}
+        uses: actions/cache/save@v4
+        with:
+          path: .ny_cache
+          key: ny-detail-${{ github.run_id }}
 
       # A failed scheduled run reaches Slack, not only GitHub's email (open_anti_patterns #17: CA and NY failed for
       # 12 days in Dec 2026 with nothing in Slack). Stdlib only, so it works whatever the job installed.
