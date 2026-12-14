@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-11-19
+updated: 2026-12-14
 status: active
 ---
 
@@ -30,7 +30,7 @@ status: active
   **Reviewer bench rebuilt** ([[workflow/reviewer_strategy]]): Semgrep + mypy added as deterministic layers — mypy immediately caught a gspread signature bug that would have broken the trust counter's first write, and the house rules caught our own new code swallowing a corrupt-file error (#234). **Gemini is permanently OUT** — Google shut the free consumer GitHub reviewer down 2026-07-17; review is enterprise-paid only. **CodeRabbit is the only free LLM reviewer for a private repo.**
   **ROSTER INGEST — SHIPPED (#236), the last hard blocker under the War Room.** Live-verified on session 20261: 148 members, 25 committees, H21's chair correctly identified (C.E. Cliff Hayes Jr.), party split 16D/9R, district resolved, zero misses, 4 requests. The live run caught a bug the goldens could not — the member-detail payload is WRAPPED under `Members`, so districts came back empty on real data while a flat fake passed; the fake now mirrors the wire. Votes deliberately excluded (VOTE.CSV already holds all 318,282 pairs).
   **NEXT: the War Room.** Its three stated blockers are now down to one — roster ingest ✅ shipped, the mockup ✅ drawn and approved; remaining are the **roster-row fact/intel boundary** (the one unresolved design spot) and the **MVP cut (D4)**. Then the write path (Worker+D1+Access) and build.
-- **VA accuracy state: CLEAR + holding (2026-07-12).** The 0→66 regression is root-caused and closed ([[failures/assumptions_audit#105]] — an `UnboundLocalError` in the agenda block wearing an API-outage costume; §9 and cache-warmth both innocent). All four deferred pieces shipped + live-verified: agenda/meeting links (#214), §9 anchor ladder re-merge (#215), the scroll affordance (#216), and the last engineering residual — the label-based agenda-FETCH target (#217, [[state/open_anti_patterns]] #13, now resolved). No open VA engineering items; the only open PR is the Codex NY-probe (#175, NY). **Standing watch each cycle:** `meeting_unsourced=0`, breaker clear, `anchor_unresolved` stays 1, agenda/link drift canaries quiet. Everything below in NEXT is owner-gated (infra/decision), not blocked on me.
+- **🔴 HEALTH (checked 2026-12-14): VA §9 breached since Dec 9; CA and NY down since Dec 2; PA green.** VA: the worker followed a flip in LIS's active-session flag (20261 → 20251 → 20261), emptying its history cache twice; it is rebuilding (§9 = 1, unconfirmed 6,537). CA: the new session's export has no hearings table and the build fails closed. NY: OpenLeg answers HTTP 400. Fixes in that order, VA first (its rollover is Jan 13). Owner: the `cloudflare-ticks` GitHub token expires **Dec 16**. Detail: [[log]] 2026-12-14, [[knowledge/session_rollover_2026_27]], [[state/open_anti_patterns]] #16–#17.
 
 ## NEXT (needs owner infra / a decision — then I execute)
 

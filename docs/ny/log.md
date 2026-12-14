@@ -1,6 +1,6 @@
 ---
 tags: [ny, log, meta]
-updated: 2026-06-25
+updated: 2026-12-14
 status: active
 ---
 
@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological. Use the same prefix shape as the main log:
 `## [YYYY-MM-DD] <kind> | <title>`.
+
+## [2026-12-14] health | NY bill tracker down since 2026-12-02 (OpenLeg HTTP 400)
+
+Every scheduled run since 2026-12-02 failed (12 of 21 since Nov 22; last good 2026-12-01): `OpenLeg request for
+/bills/2025 failed after 3 attempts: HTTPError status=400`. The client keeps only the status, not the response body
+or the page offset, so the cause is not visible yet; a 400 (not 401/403) points at the request, not the key. The NY
+site shows Dec 1's data. The run's Slack alert also failed (`No module named 'pandas'`: the NY job installs
+`requirements-ny.txt`, which lacks the alert helper's import). Next: keep the body and offset in the error, run
+the job once, then fix the request.
 
 ## [2026-06-25] workflow | Manual NY calendar probe action
 
