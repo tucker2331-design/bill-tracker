@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, session, rollover, multi-state, watch]
-updated: 2026-11-20
+updated: 2026-12-14
 status: active
 ---
 
@@ -17,6 +17,23 @@ Wednesday after the first Monday of January]. Verify against each legislature's 
 | **PA** | Nov 30, 2026 | **Jan 5, 2027** (2027_0) | newest REGULAR export listed on the data page (`pa_adapter.current_regular_session`) | a listed 2027_0 export with 0 bills passes the partial-universe check (0 = 0) and publishes the new session with 0 bills (honest on day one). Co-sponsorship memos for 2027-28 circulate in December |
 | **NY** | — | Jan 6, 2027 | its own brain: [[ny/state/current_status]] | — |
 | **VA** | (2026 sessions done) | **Jan 13, 2027** (20271) | the LIS Session API's active session; a NEW session is probe-verified once (`calendar_worker.session_follow_gate`, cached in `Sheet1!S2`) | LIS authorizes "session data from 2025 onward" (re-read 2026-08-01, [[knowledge/lis_api_authorization]]), so 20271 is in scope. The finished session is archived before the overwrite, with a capacity check first ([[architecture/session_archive]]) |
+
+## What actually happened (checked 2026-12-14)
+- **CA (Dec 2 → now): the job fails, the site holds Nov 30's data.** The daily export after sine die has no
+  `COMMITTEE_HEARING_TBL.dat`; the build fails closed on the missing table before the "no regular-session bills"
+  stop can run. Not foreseen on 2026-11-20: every export measured then held a full session's tables.
+- **VA (Dec 9 and Dec 11): the worker switched sessions twice, 20261 → 20251 → 20261**, because it took the first
+  session the LIS API flagged active/default and that answer changed. Each switch archived Sheet1 and emptied the
+  LegEvent cache. The 2027 rollover on Jan 13 goes through the same code: fixed before then ([[log]] 2026-12-14).
+- **PA, NY:** PA unaffected (its session starts Jan 5). NY's failure since Dec 2 is an OpenLeg HTTP 400, not a
+  rollover ([[ny/log]]).
+- **Fixed 2026-12-14** ([[failures/assumptions_audit]] #163–#165): VA picks the NEWEST flagged session and never moves
+  below `Sheet1!V1` (a backwards answer is held + CRITICAL; the rollover block refuses it as a backstop); CA accepts a
+  missing hearing file only while the agenda lists no meeting (the 2027-28 export builds: 140 bills); NY moved to
+  summaries + per-bill detail. **What the VA fix does on Jan 13:** when LIS flags 20271 (or flags it as default
+  before then, during prefiling), the worker follows it, newest wins, and archives `Session_20261` from Sheet1 —
+  replacing the Dec 9 snapshot with the re-derived 20261 sheet, so the LegEvent cache should be refilled by then
+  (500 bills/cycle; ~3,100 queued on Dec 13).
 
 ## What to look at, on the day
 - **CA, Dec 1–8:** the CA job's run log either stops with "no regular-session bills" (expected until bills exist) or

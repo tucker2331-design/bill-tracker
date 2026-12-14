@@ -1,6 +1,6 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-07-12
+updated: 2026-12-14
 status: active
 ---
 
@@ -245,6 +245,41 @@ bill card's Next-meeting fallback have nothing to show from this source. Older c
 **Fix plan:** accept `bill_no`; resolve `Com_no` through the structural committee map (count misses); alert when a
 non-empty DOCKET has no recognised bill/date column; bump `WORKER_OUTPUT_LOGIC_VERSION`; re-capture
 `goldens/va_bill_records_20261.json` and explain the diff. Context: [[architecture/multi_state_config]].
+
+---
+
+## 16. `accuracy_sentinel.yml` — the days-clean incident record never writes (no `gspread` on the runner)
+
+**Status:** half resolved (2026-12-14, the three-state fix PR): the sentinel job now installs pinned
+`gspread==6.2.1` / `google-auth==2.50.0`, so the ledger can write. **Still open:** the counted-failure half below (a
+ledger write that fails is still only a printed line). **Severity:** `CRITICAL` on the trust surface.
+
+The sentinel is an authorised writer of the incident ledger (W1.4) and its workflow passes `GCP_CREDENTIALS`, but
+it installs nothing: `tools/incident_log` imports `gspread`, the import fails, and the fail-open handler prints
+`⚠️ [incident_log] record failed (non-fatal): No module named 'gspread'` every run. The guard's verdict is right
+(red), but the VA §9 breach of 2026-12-09 never became an incident, so a days-clean count reads clean through it.
+`test_incident_log_wiring.py` proves the import path, not that the runner has the package.
+
+**Fix plan:** install the pinned `gspread`/`google-auth` in the sentinel job (as `incident_ledger.yml` does); make
+the ledger write a counted failure the guard reports, so "could not record" cannot pass for "nothing to record".
+
+---
+
+## 17. New York (and CA/PA) job alerts — Slack never reached
+
+**Status:** resolved (2026-12-14, the three-state fix PR): `ny_bill_tracker._alert` posts with `requests`
+directly; the NY tests run in CI with only `requirements-ny.txt` (`structural_tests.yml` → `ny-tests`); the NY, CA
+and PA workflows end with a stdlib-only "Tell Slack the job failed" step on any failed `main` run, and the NY write
+step passes `SLACK_WEBHOOK_URL`. CA/PA in-job WARNs still go to their sheets' Health only (no Slack), by design.
+**Severity:** `WARN`.
+
+`ny_bill_tracker._alert` imports `notify_slack` from `calendar_worker`, which imports pandas; the NY job installs
+only `requirements-ny.txt`, so every alert prints `Slack alert not delivered: No module named 'pandas'`. The NY, CA
+and PA workflows also pass no `SLACK_WEBHOOK_URL`, so even a working import would stay silent. Their only signal
+for 12 days of failure was GitHub's failure email.
+
+**Fix plan:** a dependency-free Slack helper shared by every state job; pass `SLACK_WEBHOOK_URL` to the NY, CA and
+PA workflows; a test that each state job's alert path imports with only its own requirements installed.
 
 ---
 

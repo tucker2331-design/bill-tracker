@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, ny, api, openleg]
-updated: 2026-06-25
+updated: 2026-12-14
 status: active
 ---
 
@@ -20,11 +20,28 @@ Source of truth: the official Open Legislation docs at
 
 ## Bill source
 
-Primary endpoint for the New York bill engine:
+**Contract change (measured 2026-12-14, in force by 2026-12-02; [[failures/assumptions_audit]] #165).** A listing
+with `full=true` now returns HTTP 400, `errorCode` 1: "Bill search and listing no longer return full bills. Omit
+full for bill summaries, or use idsOnly=true for bill IDs, then request each bill from
+/api/3/bills/{sessionYear}/{printNo}." Shapes from the probe (`ny_bill_tracker.py --probe-contract`, workflow mode
+`probe-contract`, keys only):
 
-`GET /api/3/bills/{sessionYear}?limit=1000&offset=1&full=true&key=...`
+| request | responseType | carries |
+|---|---|---|
+| `GET /bills/{year}?limit&offset` | `bill-info list` (total 25,557 for 2025) | `basePrintNo`, `printNo`, `session`, `billType`, `title`, `activeVersion`, `summary`, `sponsor`, `status`, `milestones`, **`actions`**, `signed`, `adopted`, `vetoed`, `substitutedBy`, `publishedDateTime` |
+| `… &idsOnly=true` | `base-bill-id list` | `basePrintNo`, `session`, `basePrintNoStr` |
+| `GET /bills/{year}/{printNo}` | `bill` | the above plus **`votes`, `pastCommittees`, `committeeAgendas`, `vetoMessages`, `approvalMessage`**, `amendments`, `calendars`, `previousVersions`, `additionalSponsors` |
+| `GET /bills/updates/{from}/{to}` | `update-token list` (15 in the day to 2026-12-14) | `id` (bill id), `contentType`, `sourceId`, `sourceDateTime`, `processedDateTime` |
 
-The bill response includes:
+So the engine lists summaries every run and fetches the per-bill detail only for bills that are new, in the updates
+feed, or whose summary fingerprint changed, keeping it in `.ny_cache` between runs ([[ny/architecture/bill_pipeline]]).
+Rate limits are not published in anything we have read; the engine paces per-bill fetches at <= 5/s.
+
+Before 2026-12, the primary endpoint was:
+
+`GET /api/3/bills/{sessionYear}?limit=1000&offset=1&full=true&key=...` (now HTTP 400)
+
+The full bill response includes:
 
 - `basePrintNo`, `printNo`, `session`, `billType`
 - `title`, `summary`
@@ -106,4 +123,4 @@ product parser and the state-native facts are both explicit.
 
 - Confirm the most complete authoritative source for Assembly committee meeting times. OpenLeg's docs warn that Assembly committee/calendar data is not available through the Senate OpenLeg endpoints.
 - Decide whether NY should run as a separate workbook/tab family or a multi-state tab schema once the UI is ready.
-- Add an incremental path using OpenLeg update tokens after the full-universe output is validated.
+- ~~Add an incremental path using OpenLeg update tokens~~ — forced by the 2026-12 contract change; built (audit #165).

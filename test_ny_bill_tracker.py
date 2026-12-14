@@ -1,4 +1,7 @@
+import json
 import os
+
+import pytest
 
 import requests
 
@@ -261,7 +264,7 @@ def test_build_ny_bill_records_counts_completeness():
     class FakeClient:
         def iter_bills(self, session_year, *, full, limit, max_pages):
             assert session_year == 2025
-            assert full is True
+            assert full is False   # OpenLeg 2026-12: the listing may not ask for full bills (audit #165)
             yield _sample_bill()
             yield _sample_bill(basePrintNo="A9", sponsor={"member": None}, actions={"items": [], "size": 0})
 
@@ -497,3 +500,233 @@ def test_runtime_requirements_separate_fetch_and_write():
                 os.environ.pop(key, None)
             else:
                 os.environ[key] = value
+
+
+def test_openleg_400_reports_openleg_reason_and_params_never_the_key(monkeypatch):
+    """2026-12-02 → 12-14 every run died on 'HTTPError status=400' with no reason (audit #165). The error must
+    carry OpenLeg's own message and the request's params, and must never carry the API key."""
+    secret = "SECRET-KEY-123"
+
+    class Resp:
+        status_code = 400
+        headers = {}
+        text = ('{"success": false, "errorCode": 3, "message": "Invalid request for key=SECRET-KEY-123: '
+                'limit must be <= 500", "errorData": null}')
+
+        def raise_for_status(self):
+            raise requests.HTTPError("400 Client Error", response=self)
+
+    client = ny.NYOpenLegClient(api_key=secret)
+    monkeypatch.setattr(client.session, "get", lambda *a, **k: Resp())
+    monkeypatch.setattr(ny.time, "sleep", lambda s: None)
+    try:
+        list(client.iter_bills(2025, limit=1000))
+        raise AssertionError("a 400 must raise")
+    except ny.NYOpenLegError as err:
+        msg = str(err)
+    assert "status=400" in msg
+    assert "limit must be <= 500" in msg            # OpenLeg's reason reaches the log
+    assert "'offset': 1" in msg and "'limit': 1000" in msg
+    assert secret not in msg and "<key>" in msg
+
+
+def test_openleg_error_body_handles_non_json_and_unreadable():
+    class Html:
+        text = "<html>  Bad   Request </html>"
+
+    class Broken:
+        @property
+        def text(self):
+            raise ValueError("decode")
+
+    assert ny._openleg_error_body(Html(), "k") == "<html> Bad Request </html>"
+    assert ny._openleg_error_body(Broken(), "k") == "<unreadable: ValueError>"
+    long = type("L", (), {"text": "x" * 1000})()
+    assert ny._openleg_error_body(long, "k").endswith("…") and len(ny._openleg_error_body(long, "k")) == 301
+
+
+def test_alert_posts_to_slack_without_importing_the_calendar_worker(monkeypatch):
+    """The NY job installs only requirements-ny.txt; the alert used to import calendar_worker (pandas) and never
+    reached Slack (open_anti_patterns #17)."""
+    posted = []
+
+    class Ok:
+        def raise_for_status(self):
+            return None
+
+    monkeypatch.setenv("SLACK_WEBHOOK_URL", "https://hooks.example/x")
+    monkeypatch.setattr(ny.requests, "post", lambda url, json, timeout: posted.append(json) or Ok())
+    ny._alert("CRITICAL", "API_FAILURE", "probe")
+    assert posted and posted[0]["text"].startswith("CRITICAL [NY_BILL_TRACKER/API_FAILURE] probe")
+
+
+# --- Per-bill detail (OpenLeg 2026-12 contract: the listing returns summaries only; audit #165) ------------------
+import datetime as _dt  # noqa: E402
+
+
+def _summary(pn, **kw):
+    s = {"basePrintNo": pn, "printNo": pn, "session": 2025, "title": f"t {pn}", "signed": False, "vetoed": False,
+         "activeVersion": "", "status": {"statusType": "IN_SENATE_COMM", "actionDate": "2025-01-08"},
+         "actions": {"items": [{"date": "2025-01-08", "chamber": "SENATE", "sequenceNo": 1, "text": "REFERRED"}],
+                     "size": 1},
+         "milestones": {"items": [], "size": 0}, "sponsor": {"member": {"fullName": "A B", "memberId": 1}}}
+    s.update(kw)
+    return s
+
+
+class _DetailClient:
+    def __init__(self, summaries, updated=(), fail=()):
+        self.summaries, self.updated, self.fail = summaries, list(updated), set(fail)
+        self.fetched, self.update_calls = [], []
+
+    def iter_bills(self, session_year, *, full, limit, max_pages):
+        assert full is False
+        yield from self.summaries
+
+    def get_bill(self, session_year, pn):
+        if pn in self.fail:
+            raise ny.NYOpenLegError(f"boom {pn}")
+        self.fetched.append(pn)
+        return {"basePrintNo": pn, "votes": {"items": [], "size": 0},
+                "pastCommittees": {"items": [{"chamber": "SENATE", "name": "FINANCE"}], "size": 1},
+                "committeeAgendas": {"items": [], "size": 0}, "vetoMessages": {"items": [], "size": 0},
+                "approvalMessage": None}
+
+    def updated_bills(self, session_year, since, until):
+        self.update_calls.append((since, until))
+        return list(self.updated)
+
+
+def test_cold_fill_fetches_every_bill_then_hits_the_cache(tmp_path):
+    cache = ny.NYDetailCache(str(tmp_path), 2025)
+    c = _DetailClient([_summary("S1"), _summary("A2")])
+    recs, comp = ny.build_ny_bill_records(c, 2025, cache=cache, pace_seconds=0)
+    assert sorted(c.fetched) == ["A2", "S1"] and comp["detail_fetched"] == 2 and comp["detail_missing"] == 0
+    assert c.update_calls == []                      # first run: nothing to ask the updates feed about yet
+    assert recs[0]["last_committee"] or recs[1]["last_committee"]   # pastCommittees reached the record
+    c2 = _DetailClient([_summary("S1"), _summary("A2")])
+    _, comp2 = ny.build_ny_bill_records(c2, 2025, cache=ny.NYDetailCache(str(tmp_path), 2025), pace_seconds=0)
+    assert c2.fetched == [] and comp2["detail_cache_hit"] == 2 and len(c2.update_calls) == 1
+
+
+def test_updates_feed_and_fingerprint_both_trigger_a_refetch(tmp_path):
+    ny.build_ny_bill_records(_DetailClient([_summary("S1"), _summary("A2"), _summary("S3")]), 2025,
+                             cache=ny.NYDetailCache(str(tmp_path), 2025), pace_seconds=0)
+    changed = _summary("A2", status={"statusType": "PASSED_SENATE", "actionDate": "2025-03-01"})
+    c = _DetailClient([_summary("S1"), changed, _summary("S3")], updated=["S1", "Z999"])
+    _, comp = ny.build_ny_bill_records(c, 2025, cache=ny.NYDetailCache(str(tmp_path), 2025), pace_seconds=0)
+    assert sorted(c.fetched) == ["A2", "S1"]
+    assert comp["detail_needed_updated"] == 1 and comp["detail_needed_fingerprint_only"] == 1
+    assert comp["detail_cache_hit"] == 1
+
+
+def test_budget_stop_leaves_bills_missing_and_without_stale_detail(tmp_path):
+    ticks = iter([0, 0, 5, 5, 5, 5])
+    c = _DetailClient([_summary("S1"), _summary("A2"), _summary("S3")])
+    merged, st = ny.attach_details(c, 2025, list(c.iter_bills(2025, full=False, limit=1, max_pages=None)),
+                                   ny.NYDetailCache(str(tmp_path), 2025), budget_seconds=1, pace_seconds=0,
+                                   clock=lambda: next(ticks))
+    assert st["detail_fetched"] == 1 and st["detail_missing"] == 2
+    assert sum(1 for m in merged if "pastCommittees" in m) == 1
+    # the two unfetched bills are not "fresh": with no cache entry they stay detail_missing on the next run too
+    _, st2 = ny.attach_details(_DetailClient([]), 2025, [_summary("A2"), _summary("S3")],
+                               ny.NYDetailCache(str(tmp_path), 2025), pace_seconds=0)
+    assert st2["detail_needed_new"] == 2
+
+
+def test_run_publishes_nothing_while_detail_is_missing_and_raises_on_a_stall(tmp_path, monkeypatch):
+    monkeypatch.setattr(ny, "NY_CACHE_DIR", str(tmp_path))
+    written = []
+    monkeypatch.setattr(ny, "write_ny_bill_tracker", lambda r, c: written.append(1))
+    monkeypatch.setattr(ny, "_alert", lambda *a: None)
+    c = _DetailClient([_summary("S1"), _summary("A2")], fail=["A2"])
+    monkeypatch.setattr(ny, "NYOpenLegClient", lambda api_key: c)
+    monkeypatch.setenv("NY_DETAIL_PACE_SECONDS", "0")
+    _, comp = ny.run_ny_bill_tracker(write=True)
+    assert comp["detail_missing"] == 1 and comp["detail_fetch_failed"] == 1 and written == []
+    c.summaries = [_summary("S1"), _summary("A2")]
+    try:                                             # S1 cached; A2 still fails → no progress → raise
+        ny.run_ny_bill_tracker(write=True)
+        raise AssertionError("a stall must raise")
+    except ny.NYOpenLegError as err:
+        assert "no progress" in str(err)
+    assert written == []
+
+
+def test_cache_refuses_odd_print_numbers_and_counts_corrupt_files(tmp_path):
+    cache = ny.NYDetailCache(str(tmp_path), 2025)
+    with pytest.raises(ny.NYOpenLegError):
+        cache.put("../x", "fp", {})
+    with open(cache._path("S1"), "w", encoding="utf-8") as f:
+        f.write("{not json")
+    assert cache.get("S1") is None and cache.corrupt == 1
+
+
+def test_updated_bills_fails_closed_on_an_unattributable_update():
+    client = ny.NYOpenLegClient(api_key="k")
+    client.get_json = lambda path, **p: {"total": 1, "offsetEnd": 1, "result": {"items": [{"id": {"x": 1}}]}}
+    try:
+        client.updated_bills(2025, _dt.datetime(2026, 12, 1), _dt.datetime(2026, 12, 2))
+        raise AssertionError("must fail closed")
+    except ny.NYOpenLegError as err:
+        assert "no bill id" in str(err)
+
+
+def test_compact_detail_keeps_the_tally_and_drops_the_roll_call():
+    vote = {"voteDate": "2025-03-01", "voteType": "COMMITTEE", "committee": {"chamber": "SENATE", "name": "FINANCE"},
+            "memberVotes": {"items": {"AYE": {"items": [{"fullName": f"m{i}"} for i in range(5)], "size": 5},
+                                      "NAY": {"items": [{"fullName": "x"}], "size": 1}}}}
+    full = {"votes": {"items": [vote], "size": 1}}
+    compact = ny._compact_detail(full)
+    assert ny._latest_vote(compact["votes"]) == ny._latest_vote(full["votes"])
+    assert "fullName" not in json.dumps(compact)
+
+
+class _WindowedClient(_DetailClient):
+    """The updates feed lists each update once: a later call with an advanced window returns nothing new."""
+
+    def updated_bills(self, session_year, since, until):
+        self.update_calls.append((since, until))
+        out, self.updated = list(self.updated), []
+        return out
+
+
+def test_a_large_update_batch_drains_across_budget_limited_runs(tmp_path):
+    """Codex #284 P2: with the old single watermark, every run re-listed the same updates and refetched the same
+    leading bills, so a batch larger than one budget never drained."""
+    root = str(tmp_path)
+    bills = [_summary("S1"), _summary("A2"), _summary("S3")]
+    ny.attach_details(_DetailClient(bills), 2025, bills, ny.NYDetailCache(root, 2025), pace_seconds=0)  # cold fill
+    c = _WindowedClient(bills, updated=["S1", "A2", "S3"])
+    fetched = []
+    for _run in range(3):                            # budget: one fetch per run
+        ticks = iter([0, 0, 5, 5, 5, 5, 5])
+        _, st = ny.attach_details(c, 2025, bills, ny.NYDetailCache(root, 2025), budget_seconds=1, pace_seconds=0,
+                                  clock=lambda: next(ticks))
+        fetched.append(list(c.fetched))
+        c.fetched.clear()
+    assert fetched == [["S1"], ["A2"], ["S3"]]       # each run continues where the last stopped
+    assert st["detail_pending"] == 0 and st["detail_missing"] == 0
+
+
+def test_a_capped_run_keeps_pending_bills_outside_its_pages(tmp_path):
+    """Codex #284 P2: a capped run (max_pages) must not mark bills it never looked at as fresh."""
+    root = str(tmp_path)
+    full = [_summary("S1"), _summary("A2")]
+    ny.attach_details(_DetailClient(full), 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    capped = _WindowedClient([_summary("S1")], updated=["A2"])
+    _, st = ny.attach_details(capped, 2025, [_summary("S1")], ny.NYDetailCache(root, 2025), pace_seconds=0,
+                              complete_universe=False)
+    assert st["detail_pending"] == 1 and capped.fetched == []
+    nxt = _WindowedClient(full)                      # the next full run: A2 is still owed a fetch
+    _, st2 = ny.attach_details(nxt, 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    assert nxt.fetched == ["A2"] and st2["detail_needed_updated"] == 1 and st2["detail_pending"] == 0
+
+
+def test_a_full_run_drops_pending_bills_that_left_the_universe(tmp_path):
+    root = str(tmp_path)
+    full = [_summary("S1")]
+    ny.attach_details(_DetailClient(full), 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    c = _WindowedClient(full, updated=["Z999"])
+    _, st = ny.attach_details(c, 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    assert st["detail_pending_dropped_outside_universe"] == 1 and st["detail_pending"] == 0

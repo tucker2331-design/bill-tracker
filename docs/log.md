@@ -8,6 +8,42 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-14] pr | #284 opened — fix the three state outages (VA session flip, CA new-session export, NY OpenLeg contract)
+VA: `lis_session.choose_session` (newest flagged, never below Sheet1!V1) + rollover backstop. CA: a missing hearing
+file is zero hearings only while the agenda lists no meeting (real 2027-28 export: 140 bills, every zero-check 0). NY:
+the kept error body named the cause (listing no longer returns full bills); engine moved to summaries + a per-bill
+detail cache (dry run 1,000/1,000, 0 missing). Alerts: NY Slack direct, CA/PA/NY failed-run Slack step, sentinel
+installs gspread. Semgrep caught two `except: pass` in the new code before merge (fixed). Case law #163–#165.
+
+## [2026-12-14] health | 3-week check (Nov 22 → Dec 14): VA §9 breached, CA and NY down, PA green; ticks token expires Dec 16
+Measured from every Actions run since 2026-11-22 (462 runs) and the failing runs' own logs [sourced].
+- **VA — Section 9 breached since 2026-12-09 23:31 UTC** (sentinel red every run since; last green 18:10). Root cause:
+  the worker took the FIRST session the LIS Session API flags `IsActive`/`IsDefault`, and that answer flipped. The
+  Dec 9 cycle rolled **20261 → 20251** (backwards), archived Sheet1 to `Session_20261` (38,123 rows, verified), and
+  the session filter dropped every 2026 row of the LegEvent cache (loaded 3,645 bills → 0). Dec 10 processed 2025's
+  HISTORY. Dec 11 rolled **20251 → 20261** and wiped the cache again. Since then it rebuilds 500 bills a full cycle
+  (one a day off-session): unconfirmed 11,118 → 8,718 → 6,537; §9 = 1 (`SB834`), router resolution 51.2% (min 70),
+  structural coverage 82.78% (min 97). Each rollover was announced as an INFO "No action needed" alert. Fix: pick
+  the session deterministically and never roll backwards ([[failures/assumptions_audit]] entry with the fix).
+- **CA — down since 2026-12-02** (12 of 21 runs failed; last good Nov 30). The new session's daily export has no
+  `COMMITTEE_HEARING_TBL.dat`, and the build fails closed on it, before the "no regular-session bills" stop from
+  #280 can run. The site shows Nov 30's data. [[knowledge/session_rollover_2026_27]].
+- **NY — down since 2026-12-02** (12 of 21 failed; last good Dec 1): OpenLeg answers `/bills/2025` with HTTP 400 on
+  every attempt; the error does not keep the response body, so the reason is unknown. Its Slack alert also failed
+  (`No module named 'pandas'`). [[ny/log]].
+- **PA — green**: 30 of 32 runs; the 2 failures (Nov 30) were a runner DNS blip, next run fine.
+- **Guards green**: trust-surface guard 37/37, completeness + reconciliation tripwires, endpoint parity, STM oracle,
+  sustainability audit, retention prunes. Calendar worker 78/79 (1 cancelled by concurrency), bill tracker 100/100.
+- **Alert gaps found**: the sentinel's incident record fails every run (`No module named 'gspread'`), and NY's Slack
+  alert fails (`pandas`). Both printed, neither delivered ([[state/open_anti_patterns]] #16, #17).
+- **Owner, urgent: the `cloudflare-ticks` GitHub token expires 2026-12-16** (GitHub's notice of Dec 9: "will expire in
+  7 days"; created Nov 16). After that the Cloudflare tick cannot start VA's jobs and they run only on GitHub's own
+  cron, which delivered every 4–7 h when measured on 11-02 ([[knowledge/lis_api_safety]]).
+
+## [2026-11-22] pr | #283 merged — every workflow declares its token rights; PR CI minutes measured (279c8aa)
+GitHub CI green on 4b686be; Codex no findings; Gemini 1 medium folded (test fixtures written with `with` + utf-8). VA
+Worker build green; `bill-tracker-ca` red from the owner's non-main branch-build setting (commented).
+
 ## [2026-11-22] security | Every workflow declares its token rights; PR CI minutes measured
 - 24 workflows that inherited the repo-default token now declare it (`contents: read`, or `{}` for the Slack test);
   the broken `api_test.yml` (a Python script saved as a workflow) is deleted. Pre-push audit point 19

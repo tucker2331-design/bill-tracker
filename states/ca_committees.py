@@ -97,3 +97,22 @@ def slot_time(slots: Optional[List[dict]]) -> str:
     if not slots:
         return ""
     return " · ".join(dict.fromkeys(s["time"] for s in slots if s["time"]))
+
+
+def hearing_rows(ex, slots: Dict[Tuple[str, str], List[dict]], since: str):
+    """COMMITTEE_HEARING_TBL rows, with whether the table was absent: (rows, absent).
+
+    A new session's first exports carry no COMMITTEE_HEARING_TBL.dat at all (measured 2026-12-14: the 2027-28 daily
+    export, 140 bills, has no hearing file and no committee meeting dated on or after the session's first action).
+    Nothing can be set for a hearing that no meeting exists for, so an absent table is ZERO hearings exactly when
+    `slots` (the agenda_index of COMMITTEE_AGENDA_TBL from `since`) is empty. If the agenda lists a meeting in that
+    window and the hearing file is missing, the bills set for those meetings would vanish: fail closed (audit #164)."""
+    if ex.has("COMMITTEE_HEARING_TBL"):
+        return ex.rows("COMMITTEE_HEARING_TBL"), False
+    if slots:
+        first = min(d for _, d in slots)
+        raise KeyError(f"pubinfo export has no COMMITTEE_HEARING_TBL.dat but COMMITTEE_AGENDA_TBL lists {len(slots)} "
+                       f"committee meeting(s) on or after {since} (first {first}) — the bills set for them would vanish; "
+                       f"refusing to build (fail closed)")
+    return [], True
+

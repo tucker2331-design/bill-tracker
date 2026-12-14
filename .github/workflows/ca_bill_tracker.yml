@@ -65,3 +65,17 @@ jobs:
           else
             python3 ca_bill_tracker.py --dry-run
           fi
+
+      # A failed scheduled run reaches Slack, not only GitHub's email (open_anti_patterns #17: CA and NY failed for
+      # 12 days in Dec 2026 with nothing in Slack). Stdlib only, so it works whatever the job installed.
+      - name: Tell Slack the job failed
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
+          python3 -c 'import json, os, urllib.request
+          body = json.dumps({"text": "CRITICAL [CA_BILL_TRACKER/API_FAILURE] the CA bill tracker job failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
+          req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
+          urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"

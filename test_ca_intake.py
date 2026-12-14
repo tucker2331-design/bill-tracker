@@ -216,5 +216,55 @@ check("an empty export stops with a plain 'between sessions' reason (nothing wri
       "no regular-session bills" in _raised and "last published data stands" in _raised and "seen: none" in _raised,
       _raised)
 
+
+# A new session's first exports carry no COMMITTEE_HEARING_TBL.dat (measured 2026-12-14, the 2027-28 daily export:
+# 140 bills, no hearing file, no committee meeting from the session's first action on). Audit #164.
+def _no_hearings(agenda_before=None):
+    """The real sample without the hearing file; with `agenda_before`, agenda rows on/after that date dropped too."""
+    import io
+    import zipfile
+    src = zipfile.ZipFile(os.path.join(SAMPLE, "pubinfo_sample.zip"))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as out:
+        for n in src.namelist():
+            if n.upper().endswith("COMMITTEE_HEARING_TBL.DAT"):
+                continue
+            data = src.read(n)
+            if agenda_before and n.upper().endswith("COMMITTEE_AGENDA_TBL.DAT"):
+                cols = schema["COMMITTEE_AGENDA_TBL"]
+                i = cols.index("AGENDA_DATE")
+                keep = [ln for ln in data.decode("utf-8").split("\n")
+                        if ln and ln.split("\t")[i].strip("`")[:10] < agenda_before]
+                data = ("\n".join(keep) + "\n").encode("utf-8")
+            out.writestr(n, data)
+    return ca_pubinfo.Export(buf.getvalue(), schema)
+
+
+# 1. Hearing file missing while the agenda lists meetings in the session → still fails closed, and says why.
+_x2: dict = {}
+try:
+    ca_adapter.run_intake(_no_hearings(), datetime.date(2026, 11, 18), "2026-11-18T21:00:00Z", extras=_x2)
+    ca_calendar.build_calendar(_no_hearings(), _x2)
+    _raised = ""
+except KeyError as e:
+    _raised = str(e)
+check("no hearing file but meetings on the agenda → fail closed, naming the meetings",
+      "COMMITTEE_HEARING_TBL" in _raised and "committee meeting(s)" in _raised, _raised)
+
+# 2. Hearing file missing and no meeting from the session's start → zero hearings, published, and flagged.
+_x3: dict = {}
+_r3, _c3 = ca_adapter.run_intake(_no_hearings("2024-12-02"), datetime.date(2026, 11, 18), "2026-11-18T21:00:00Z",
+                                 extras=_x3)
+_cal3, _cst3 = ca_calendar.build_calendar(_no_hearings("2024-12-02"), _x3)
+check("no hearing file and no meeting → the bills still publish", _c3["records_written"] == _c3["universe_declared"],
+      _c3.get("records_written"))
+check("…the intake flags the absent table", _c3.get("hearing_table_absent") == 1, _c3.get("hearing_table_absent"))
+check("…the calendar flags it too and lists no committee meeting",
+      _cst3.get("calendar_hearing_table_absent") == 1 and _cst3.get("calendar_meetings") == 0, _cst3)
+check("…no bill shows an upcoming hearing", not any(r.get("upcoming") for r in _r3) and "upcoming" in _r3[0],
+      "a record carries a hearing")
+check("with the hearing file present the flag is 0", _cc.get("hearing_table_absent") == 0 and
+      cst.get("calendar_hearing_table_absent") == 0)
+
 print(f"\n{len(FAILS)} failed" if FAILS else "\nall passed")
 sys.exit(1 if FAILS else 0)

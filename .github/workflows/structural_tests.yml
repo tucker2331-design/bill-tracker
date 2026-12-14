@@ -135,10 +135,29 @@ jobs:
             test_pa_intake.py \
             test_ca_intake.py \
             test_secret_scan.py \
-            test_workflow_permissions.py; do
+            test_workflow_permissions.py \
+            test_lis_session.py; do
             echo "::group::$t"
             if python3 -u "$t"; then echo "PASS  $t"; else echo "FAIL  $t"; fail=1; fi
             echo "::endgroup::"
           done
           if [ "$fail" -ne 0 ]; then echo "::error::one or more structural tests failed"; fi
           exit $fail
+
+  # New York's tests ran nowhere (pytest style, outside every list above). Run them with ONLY the NY job's own
+  # requirements installed, which also proves the NY alert path imports without the calendar worker's pandas
+  # (open_anti_patterns #17).
+  ny-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: New York tests (requirements-ny.txt + pytest only)
+        run: |
+          pip install --quiet -r requirements-ny.txt pytest==8.3.5
+          python3 -m pytest -q test_ny_bill_tracker.py test_ny_calendar_probe.py
