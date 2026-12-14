@@ -51,7 +51,7 @@ TAIL_VERIFY_ROWS = 50
 # are fetched for new or changed bills and kept in a cache between runs (NY_CACHE_DIR, persisted by the workflow).
 DETAIL_FIELDS = ("votes", "pastCommittees", "committeeAgendas", "vetoMessages", "approvalMessage")
 NY_CACHE_DIR = os.environ.get("NY_CACHE_DIR", ".ny_cache")
-DETAIL_SECONDS_DEFAULT = 1200      # per-run budget for per-bill fetches; the workflow's job timeout is 30 min
+DETAIL_SECONDS_DEFAULT = 2700      # per-run budget for per-bill fetches (~9,000 bills at ~0.3 s); job timeout is 60 min
 DETAIL_PACE_SECONDS_DEFAULT = 0.2  # <= 5 requests/second to OpenLeg
 UPDATES_OVERLAP = _dt.timedelta(days=1)
 _PRINT_NO = re.compile(r"^[A-Z]{1,3}[0-9]{1,6}[A-Z]?$")

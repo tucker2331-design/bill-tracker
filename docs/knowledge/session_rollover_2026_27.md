@@ -27,6 +27,13 @@ Wednesday after the first Monday of January]. Verify against each legislature's 
   LegEvent cache. The 2027 rollover on Jan 13 goes through the same code: fixed before then ([[log]] 2026-12-14).
 - **PA, NY:** PA unaffected (its session starts Jan 5). NY's failure since Dec 2 is an OpenLeg HTTP 400, not a
   rollover ([[ny/log]]).
+- **Fixed 2026-12-14** ([[failures/assumptions_audit]] #163–#165): VA picks the NEWEST flagged session and never moves
+  below `Sheet1!V1` (a backwards answer is held + CRITICAL; the rollover block refuses it as a backstop); CA accepts a
+  missing hearing file only while the agenda lists no meeting (the 2027-28 export builds: 140 bills); NY moved to
+  summaries + per-bill detail. **What the VA fix does on Jan 13:** when LIS flags 20271 (or flags it as default
+  before then, during prefiling), the worker follows it, newest wins, and archives `Session_20261` from Sheet1 —
+  replacing the Dec 9 snapshot with the re-derived 20261 sheet, so the LegEvent cache should be refilled by then
+  (500 bills/cycle; ~3,100 queued on Dec 13).
 
 ## What to look at, on the day
 - **CA, Dec 1–8:** the CA job's run log either stops with "no regular-session bills" (expected until bills exist) or

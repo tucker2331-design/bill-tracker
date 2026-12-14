@@ -1,6 +1,6 @@
 ---
 tags: [ny, architecture, bill-pipeline]
-updated: 2026-06-24
+updated: 2026-12-14
 status: active
 ---
 
@@ -11,12 +11,24 @@ status: active
 ```
 NY_OPENLEG_API_KEY
   -> NYOpenLegClient
-  -> /api/3/bills/{sessionYear}?limit=1000&offset=N&full=true
+  -> /api/3/bills/{sessionYear}?limit=1000&offset=N          (summaries; full=true is HTTP 400 since 2026-12)
+  -> attach_details(): per bill, detail from .ny_cache, or a fresh
+     /api/3/bills/{sessionYear}/{printNo} when the bill is new, listed by
+     /api/3/bills/updates/{from}/{to} (since last sync - 1 day), or its
+     summary fingerprint changed; <= 5 req/s, 45-min budget per run
+  -> any bill still without detail => publish NOTHING (WARN; raise if no progress)
   -> bill_to_record()
   -> records + completeness
   -> NY_Bill_Tracker tab (default) + R1 completeness JSON
   -> read back header, bill column, R1 completeness, and stale-tail range
 ```
+
+The detail cache (`NY_CACHE_DIR`, default `.ny_cache`, one JSON per bill + `meta.json` with `last_sync_utc` /
+`fill_started_utc`) is restored and saved by `actions/cache` (saved even when the run fails, so a partial first fill
+is kept). Votes are cached as per-code counts, not roll calls. Counters in `R1`: `detail_cache_hit`,
+`detail_needed_new` / `_updated` / `_fingerprint_only` (the last should stay near 0: a change the updates feed did
+not list), `detail_fetched`, `detail_fetch_failed`, `detail_missing` (must be 0 to publish), `detail_cache_corrupt`.
+A lost cache refills itself over a few runs without publishing partial data. [[failures/assumptions_audit]] #165.
 
 ## Runtime cadence
 

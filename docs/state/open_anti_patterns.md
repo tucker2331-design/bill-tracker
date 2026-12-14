@@ -250,7 +250,9 @@ non-empty DOCKET has no recognised bill/date column; bump `WORKER_OUTPUT_LOGIC_V
 
 ## 16. `accuracy_sentinel.yml` — the days-clean incident record never writes (no `gspread` on the runner)
 
-**Status:** open (found 2026-12-14, [[log]]). **Severity:** `CRITICAL` on the trust surface.
+**Status:** half resolved (2026-12-14, the three-state fix PR): the sentinel job now installs pinned
+`gspread==6.2.1` / `google-auth==2.50.0`, so the ledger can write. **Still open:** the counted-failure half below (a
+ledger write that fails is still only a printed line). **Severity:** `CRITICAL` on the trust surface.
 
 The sentinel is an authorised writer of the incident ledger (W1.4) and its workflow passes `GCP_CREDENTIALS`, but
 it installs nothing: `tools/incident_log` imports `gspread`, the import fails, and the fail-open handler prints
@@ -265,7 +267,11 @@ the ledger write a counted failure the guard reports, so "could not record" cann
 
 ## 17. New York (and CA/PA) job alerts — Slack never reached
 
-**Status:** open (found 2026-12-14). **Severity:** `WARN`.
+**Status:** resolved (2026-12-14, the three-state fix PR): `ny_bill_tracker._alert` posts with `requests`
+directly; the NY tests run in CI with only `requirements-ny.txt` (`structural_tests.yml` → `ny-tests`); the NY, CA
+and PA workflows end with a stdlib-only "Tell Slack the job failed" step on any failed `main` run, and the NY write
+step passes `SLACK_WEBHOOK_URL`. CA/PA in-job WARNs still go to their sheets' Health only (no Slack), by design.
+**Severity:** `WARN`.
 
 `ny_bill_tracker._alert` imports `notify_slack` from `calendar_worker`, which imports pandas; the NY job installs
 only `requirements-ny.txt`, so every alert prints `Slack alert not delivered: No module named 'pandas'`. The NY, CA

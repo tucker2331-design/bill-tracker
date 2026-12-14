@@ -41,7 +41,7 @@ concurrency:
 jobs:
   ny-bill-tracker:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # the first per-bill detail fill runs ~45 min (audit #165); steady state is a few minutes
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:

@@ -9,6 +9,17 @@ status: active
 Append-only, reverse-chronological. Use the same prefix shape as the main log:
 `## [YYYY-MM-DD] <kind> | <title>`.
 
+## [2026-12-14] fix | OpenLeg stopped returning full bills in listings — engine moved to summaries + per-bill detail
+
+With the response body kept in the error, one dry run named the cause: OpenLeg's bill listing answers `full=true`
+with HTTP 400 ("Bill search and listing no longer return full bills… request each bill from
+/api/3/bills/{sessionYear}/{printNo}"). A 4-request probe measured the new shapes ([[knowledge/ny_openleg_api_reference]]):
+the summary listing still has actions/status/sponsor/milestones/signed/vetoed; votes, past committees, agendas and
+veto messages need the per-bill GET. The engine now lists summaries (26 pages), fetches detail only for new, updated
+(OpenLeg updates feed) or changed (summary fingerprint) bills, and keeps it in `.ny_cache` (actions/cache, saved even
+on a failed run). Nothing is published while any bill lacks detail; the first fill (~25.6k bills at ~0.3 s each, measured on a 1,000-bill dry run: 0 missing, 0 failures) takes ~3 runs of 45 min.
+NY alerts now post to Slack directly; NY tests run in CI. [[failures/assumptions_audit]] #165.
+
 ## [2026-12-14] health | NY bill tracker down since 2026-12-02 (OpenLeg HTTP 400)
 
 Every scheduled run since 2026-12-02 failed (12 of 21 since Nov 22; last good 2026-12-01): `OpenLeg request for
