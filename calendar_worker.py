@@ -2606,7 +2606,8 @@ def read_sheet_session_floor():
         gc = sheets_retry.authorize(Credentials.from_service_account_info(
             json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
         return (gc.open_by_key(SPREADSHEET_ID).worksheet("Sheet1").acell(SHEET_SESSION_CELL).value or "").strip()
-    except Exception as _floor_err:
+    except _tick_gate_io_errors() + (ValueError,) as _floor_err:   # Sheets/network/auth, or a malformed key JSON
+        # (anything else is a bug and fails loudly — Gemini #284, case law #105)
         print(f"⚠️ Session floor: could not read Sheet1!{SHEET_SESSION_CELL} ({type(_floor_err).__name__}: "
               f"{_floor_err}); session choice runs without a floor this cycle (rollover backstop still applies).")
         return ""
@@ -5517,7 +5518,7 @@ def run_calendar_update():
         print(_bw)
         try:
             worksheet.update_acell("X1", _bw[:4500])   # alert_rows are not flushed on a raise; X1 is (like the halt path)
-        except Exception as _bw_x1_err:
+        except _tick_gate_io_errors() as _bw_x1_err:   # Sheets I/O only; the RuntimeError below still fails the cycle
             print(f"   (could not persist the refusal to Sheet1!X1: {_bw_x1_err})")
         raise RuntimeError(_bw)
     if _sheet_session and _sheet_session != ACTIVE_SESSION:

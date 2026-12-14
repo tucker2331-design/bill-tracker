@@ -23,16 +23,20 @@ from __future__ import annotations
 from typing import Iterable, Optional
 
 
-def session_code(s) -> str:
-    """The 5-digit session code of a Session API row, or "" when it has no usable code.
-    Legacy 3-digit codes ("261") are widened the same way lis_authorization does."""
-    if not isinstance(s, dict):
-        return ""
-    raw = s.get("SessionCode")
+def _widen(raw) -> str:
+    """A 5-digit session code, or "" when `raw` is not one. Legacy 3-digit codes ("261") are widened the same way
+    lis_authorization does. The ONE normalizer every comparison here goes through (Gemini #284)."""
     code = "" if raw is None else str(raw).strip()
     if len(code) == 3 and code.isdigit():
         code = "20" + code
     return code if (len(code) == 5 and code.isdigit()) else ""
+
+
+def session_code(s) -> str:
+    """The 5-digit session code of a Session API row, or "" when it has no usable code."""
+    if not isinstance(s, dict):
+        return ""
+    return _widen(s.get("SessionCode"))
 
 
 def _newest(rows: Iterable[dict]) -> Optional[dict]:
@@ -58,11 +62,7 @@ def choose_session(sessions, floor_code="", current_year=None) -> dict:
     flagged_rows = [s for s in usable if s.get("IsActive") or s.get("IsDefault")]
     flagged = sorted({session_code(s) for s in flagged_rows}, key=int, reverse=True)
 
-    floor = str(floor_code or "").strip()
-    if len(floor) == 3 and floor.isdigit():
-        floor = "20" + floor
-    if not (len(floor) == 5 and floor.isdigit()):
-        floor = ""
+    floor = _widen(floor_code)
 
     out = {"session": None, "reason": "", "flagged": flagged, "held_back_from": None, "skipped": skipped}
 
@@ -97,7 +97,7 @@ def choose_session(sessions, floor_code="", current_year=None) -> dict:
 def is_backwards(new_code, sheet_code) -> bool:
     """True iff switching the live sheet from `sheet_code` to `new_code` would move to an OLDER session.
     Unparseable codes are never 'backwards' (the caller's other guards handle a malformed marker)."""
-    a, b = str(new_code or "").strip(), str(sheet_code or "").strip()
-    if not (a.isdigit() and b.isdigit()):
+    a, b = _widen(new_code), _widen(sheet_code)
+    if not (a and b):
         return False
     return int(a) < int(b)

@@ -82,6 +82,8 @@ check("20251 after 20261 is backwards", is_backwards("20251", "20261"))
 check("20271 after 20261 is not backwards", not is_backwards("20271", "20261"))
 check("same session is not backwards", not is_backwards("20261", "20261"))
 check("an empty marker is not backwards", not is_backwards("20261", ""))
+check("a legacy 3-digit marker widens before comparing (Gemini #284)", is_backwards("20251", "261"))
+check("…both sides widen", not is_backwards("271", "20261") and is_backwards("251", "261"))
 
 print(f"\n{len(FAILS)} failure(s)")
 sys.exit(1 if FAILS else 0)

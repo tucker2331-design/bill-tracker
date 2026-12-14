@@ -628,7 +628,10 @@ def test_budget_stop_leaves_bills_missing_and_without_stale_detail(tmp_path):
                                    clock=lambda: next(ticks))
     assert st["detail_fetched"] == 1 and st["detail_missing"] == 2
     assert sum(1 for m in merged if "pastCommittees" in m) == 1
-    assert "last_sync_utc" not in ny.NYDetailCache(str(tmp_path), 2025).meta()   # the window must not advance
+    # the two unfetched bills are not "fresh": with no cache entry they stay detail_missing on the next run too
+    _, st2 = ny.attach_details(_DetailClient([]), 2025, [_summary("A2"), _summary("S3")],
+                               ny.NYDetailCache(str(tmp_path), 2025), pace_seconds=0)
+    assert st2["detail_needed_new"] == 2
 
 
 def test_run_publishes_nothing_while_detail_is_missing_and_raises_on_a_stall(tmp_path, monkeypatch):
@@ -654,7 +657,7 @@ def test_cache_refuses_odd_print_numbers_and_counts_corrupt_files(tmp_path):
     cache = ny.NYDetailCache(str(tmp_path), 2025)
     with pytest.raises(ny.NYOpenLegError):
         cache.put("../x", "fp", {})
-    with open(cache._path("S1"), "w") as f:
+    with open(cache._path("S1"), "w", encoding="utf-8") as f:
         f.write("{not json")
     assert cache.get("S1") is None and cache.corrupt == 1
 
@@ -677,3 +680,53 @@ def test_compact_detail_keeps_the_tally_and_drops_the_roll_call():
     compact = ny._compact_detail(full)
     assert ny._latest_vote(compact["votes"]) == ny._latest_vote(full["votes"])
     assert "fullName" not in json.dumps(compact)
+
+
+class _WindowedClient(_DetailClient):
+    """The updates feed lists each update once: a later call with an advanced window returns nothing new."""
+
+    def updated_bills(self, session_year, since, until):
+        self.update_calls.append((since, until))
+        out, self.updated = list(self.updated), []
+        return out
+
+
+def test_a_large_update_batch_drains_across_budget_limited_runs(tmp_path):
+    """Codex #284 P2: with the old single watermark, every run re-listed the same updates and refetched the same
+    leading bills, so a batch larger than one budget never drained."""
+    root = str(tmp_path)
+    bills = [_summary("S1"), _summary("A2"), _summary("S3")]
+    ny.attach_details(_DetailClient(bills), 2025, bills, ny.NYDetailCache(root, 2025), pace_seconds=0)  # cold fill
+    c = _WindowedClient(bills, updated=["S1", "A2", "S3"])
+    fetched = []
+    for _run in range(3):                            # budget: one fetch per run
+        ticks = iter([0, 0, 5, 5, 5, 5, 5])
+        _, st = ny.attach_details(c, 2025, bills, ny.NYDetailCache(root, 2025), budget_seconds=1, pace_seconds=0,
+                                  clock=lambda: next(ticks))
+        fetched.append(list(c.fetched))
+        c.fetched.clear()
+    assert fetched == [["S1"], ["A2"], ["S3"]]       # each run continues where the last stopped
+    assert st["detail_pending"] == 0 and st["detail_missing"] == 0
+
+
+def test_a_capped_run_keeps_pending_bills_outside_its_pages(tmp_path):
+    """Codex #284 P2: a capped run (max_pages) must not mark bills it never looked at as fresh."""
+    root = str(tmp_path)
+    full = [_summary("S1"), _summary("A2")]
+    ny.attach_details(_DetailClient(full), 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    capped = _WindowedClient([_summary("S1")], updated=["A2"])
+    _, st = ny.attach_details(capped, 2025, [_summary("S1")], ny.NYDetailCache(root, 2025), pace_seconds=0,
+                              complete_universe=False)
+    assert st["detail_pending"] == 1 and capped.fetched == []
+    nxt = _WindowedClient(full)                      # the next full run: A2 is still owed a fetch
+    _, st2 = ny.attach_details(nxt, 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    assert nxt.fetched == ["A2"] and st2["detail_needed_updated"] == 1 and st2["detail_pending"] == 0
+
+
+def test_a_full_run_drops_pending_bills_that_left_the_universe(tmp_path):
+    root = str(tmp_path)
+    full = [_summary("S1")]
+    ny.attach_details(_DetailClient(full), 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    c = _WindowedClient(full, updated=["Z999"])
+    _, st = ny.attach_details(c, 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
+    assert st["detail_pending_dropped_outside_universe"] == 1 and st["detail_pending"] == 0

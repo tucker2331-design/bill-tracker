@@ -586,3 +586,26 @@ the file when the object is collected, so it works here, but it leans on the imp
 encoding is the platform's (the fixtures are ASCII today; a future `✗` or `§` in one would not be). **Rule: every
 file write, tests included, uses `with open(..., encoding="utf-8")`.** Fixed in `test_workflow_permissions.py`;
 the tool itself already did this.
+
+## 2026-12-14 — PR #284 (three-state fix). Gemini 1 × high, 3 × medium; Codex 2 × P2.
+
+### A comparison helper that normalizes on one path but not its twin (high)
+`choose_session` widened legacy 3-digit codes ("261" → "20261"); the backstop `is_backwards`, written beside it,
+compared raw strings as ints, so `is_backwards("20251", "261")` was False. **Rule: when two helpers judge the same
+value, they normalize through ONE function.** Fixed: both call `_widen`.
+
+### Broad `except Exception` around a Sheets call (medium × 2) — the #105 class again
+The new session-floor read and the backstop's X1 write caught `Exception`. A `NameError` there would print as "could
+not read the sheet" and run without the floor. **Rule (repeat of #279): Sheets I/O catches `_tick_gate_io_errors()`
+(gspread, requests, google-auth) plus the JSON decode of the key; everything else fails loudly.**
+
+### A test fixture written without `encoding` (medium) — the #283 rule, broken one PR later
+`open(path, "w")` in `test_ny_bill_tracker.py`. Fixed. The rule is in this file twice now; Semgrep has no rule for it,
+so it keeps coming back. Candidate house rule: `open(` with a write mode and no `encoding=`.
+
+### Codex: a watermark that means "complete" advanced on an incomplete run (P2 × 2)
+NY's `last_sync_utc` did two jobs: the start of the next updates-feed window, and "every bill is fresh". A capped
+run (`max_pages`) advanced it after checking only its pages; a run cut short by the budget held it back forever, so
+the same update tokens came back every run and the budget never got past the first bills. **Rule: never let one
+watermark carry two meanings. "Which updates have I SEEN" (advance once the feed was read) and "which bills are
+FRESH" (a persistent pending set, drained one fetch at a time) are separate state.** Fixed that way.

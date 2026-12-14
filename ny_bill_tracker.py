@@ -650,7 +650,7 @@ def _fingerprint(summary: Dict[str, Any]) -> str:
 
 class NYDetailCache:
     """Per-bill detail fields between runs: <root>/<session>/bills/<printNo>.json = {"fp", "detail"} plus meta.json
-    ({"last_sync_utc", "fill_started_utc"}). Files are written whole (temp + rename). An unreadable file is a miss,
+    ({"updates_seen_utc", "pending"} — see attach_details). Files are written whole (temp + rename). An unreadable file is a miss,
     COUNTED in `corrupt` — never a silent hit."""
 
     def __init__(self, root: str, session_year: int) -> None:
@@ -720,49 +720,61 @@ def attach_details(
     *,
     budget_seconds: float = DETAIL_SECONDS_DEFAULT,
     pace_seconds: float = DETAIL_PACE_SECONDS_DEFAULT,
+    complete_universe: bool = True,
     now: Optional[_dt.datetime] = None,
     clock=time.monotonic,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
-    """Merge each summary with its detail fields. A bill needs a fresh fetch when it is not cached, OpenLeg's updates
-    feed lists it, or its summary fingerprint changed. Fetches stop at `budget_seconds`; any bill still needing one is
-    `detail_missing` (its merged item carries NO detail, so nothing stale is shown) and the caller must not publish.
-    `last_sync_utc` advances only when nothing is missing, so the next run's updates window still covers the gap."""
+    """Merge each summary with its detail fields. A bill needs a fresh fetch when it is not cached, it is PENDING (an
+    OpenLeg update listed it and no fetch has landed since), or its summary fingerprint changed. Fetches stop at
+    `budget_seconds`; a bill still needing one is `detail_missing` (its merged item carries NO detail, so nothing stale
+    is shown) and the caller must not publish.
+
+    Two separate pieces of state (Codex #284 — one watermark must not mean two things):
+      • `updates_seen_utc` — how far the updates feed has been READ. It advances as soon as the feed is read (the
+        bills it lists go into `pending` first), so a large batch is never re-listed run after run.
+      • `pending` — bills an update named that still need a fetch. Drained one successful fetch at a time, across as
+        many runs as the budget needs. A capped run (`complete_universe=False`) never drops entries for bills outside
+        its pages; a full run drops pending bills no longer in the universe, counted."""
     now = now or _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0)
     stats = {"detail_cache_hit": 0, "detail_needed_new": 0, "detail_needed_updated": 0,
              "detail_needed_fingerprint_only": 0, "detail_fetched": 0, "detail_fetch_failed": 0,
-             "detail_missing": 0, "detail_updates_listed": 0}
+             "detail_missing": 0, "detail_updates_listed": 0, "detail_pending_dropped_outside_universe": 0}
     meta = cache.meta()
-    since = _parse_utc(meta.get("last_sync_utc")) or _parse_utc(meta.get("fill_started_utc"))
-    if not meta.get("fill_started_utc"):
-        cache.set_meta(fill_started_utc=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    updated: set = set()
-    if since is not None:
-        updated = set(client.updated_bills(session_year, since - UPDATES_OVERLAP, now))
-        stats["detail_updates_listed"] = len(updated)
+    pending = {str(p) for p in (meta.get("pending") or []) if isinstance(p, str)}
+    seen = _parse_utc(meta.get("updates_seen_utc"))
+    if seen is not None:
+        listed = client.updated_bills(session_year, seen - UPDATES_OVERLAP, now)
+        stats["detail_updates_listed"] = len(set(listed))
+        pending |= set(listed)
+    # Persist what the feed said BEFORE fetching: a crash mid-fetch keeps the pending set and the read position.
+    # First run (no position yet): every bill is new anyway; the feed is read from this moment on.
+    cache.set_meta(updates_seen_utc=now.strftime("%Y-%m-%dT%H:%M:%SZ"), pending=sorted(pending))
 
-    need: List[Tuple[int, str, str]] = []
+    need: List[Tuple[str, str]] = []
     cached: Dict[str, Dict[str, Any]] = {}
-    for idx, summary in enumerate(summaries):
+    universe = set()
+    for summary in summaries:
         pn = _clean_bill(summary.get("basePrintNo") or summary.get("printNo"))
         if not pn:
             continue                                 # counted as skipped_malformed_bill by the record builder
+        universe.add(pn)
         fp = _fingerprint(summary)
         entry = cache.get(pn)
         if entry is None:
             stats["detail_needed_new"] += 1
-            need.append((idx, pn, fp))
-        elif pn in updated:
+            need.append((pn, fp))
+        elif pn in pending:
             stats["detail_needed_updated"] += 1
-            need.append((idx, pn, fp))
+            need.append((pn, fp))
         elif entry["fp"] != fp:
             stats["detail_needed_fingerprint_only"] += 1    # changed but not in the updates feed: watch this count
-            need.append((idx, pn, fp))
+            need.append((pn, fp))
         else:
             stats["detail_cache_hit"] += 1
             cached[pn] = entry["detail"]
 
     started = clock()
-    for n, (_idx, pn, fp) in enumerate(need):
+    for n, (pn, fp) in enumerate(need):
         if clock() - started >= budget_seconds:
             break
         try:
@@ -774,9 +786,17 @@ def attach_details(
         detail = _compact_detail(bill)
         cache.put(pn, fp, detail)
         cached[pn] = detail
+        pending.discard(pn)
         stats["detail_fetched"] += 1
         if pace_seconds and n + 1 < len(need):
             time.sleep(pace_seconds)
+
+    if complete_universe:
+        gone = pending - universe
+        stats["detail_pending_dropped_outside_universe"] = len(gone)
+        pending -= gone
+    cache.set_meta(pending=sorted(pending))
+    stats["detail_pending"] = len(pending)
 
     merged: List[Dict[str, Any]] = []
     for summary in summaries:
@@ -788,8 +808,6 @@ def attach_details(
             stats["detail_missing"] += 1
         merged.append(item)
     stats["detail_cache_corrupt"] = cache.corrupt
-    if stats["detail_missing"] == 0:
-        cache.set_meta(last_sync_utc=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
     return merged, stats
 
 
@@ -827,7 +845,8 @@ def build_ny_bill_records(
     detail_stats: Dict[str, int] = {}
     if cache is not None:
         items, detail_stats = attach_details(client, session_year, list(items), cache,
-                                             budget_seconds=budget_seconds, pace_seconds=pace_seconds)
+                                             budget_seconds=budget_seconds, pace_seconds=pace_seconds,
+                                             complete_universe=max_pages is None)
     for item in items:
         counters["bills_seen"] += 1
         record, row_counters = bill_to_record(item, fetched_at)
