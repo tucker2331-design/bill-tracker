@@ -654,6 +654,12 @@ neither re-raises nor counts or alerts. On a PR it blocks new cases; it reported
 ([[state/open_anti_patterns]] #18): one real (fixed), one a false positive (the worker's in-band `system_alert` row,
 now an accepted shape). **Lesson: a new lint's first findings need the same verify-the-row pass as any other data.**
 
+## 2026-12-15 — PR #294 (VA rollover docs). Gemini 2 × medium (fix plan + wording). Valid, folded in.
+### Gemini: a quality gate on a count must compare RATES when the denominators differ (medium)
+The #19 fix plan said "never replace an archive with a sheet whose unconfirmed COUNT is higher". A larger, better
+sheet can hold more unconfirmed rows at a lower rate and would be wrongly refused. **Rule: compare unconfirmed ÷ rows
+(and the rows themselves) — the same "ratios, not counts" lesson as a young session's chronic alert.**
+
 ## 2026-12-15 — PR #293 (PA governor-end verbs). Codex 1 × P2; Gemini 1 × medium. Both valid, folded in.
 ### Codex: a config change has a pinned twin in a test I did not grep (P2)
 Adding `vetoed` to PA's Governor fork broke `web/src/states/__tests__/pa.regression.mjs`, which pins the list. My
