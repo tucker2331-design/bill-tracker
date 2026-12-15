@@ -30,6 +30,7 @@ status: active
   [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room + legislator page:** v5 mockups (2026-11-20) awaiting
   owner review, nothing built ([[ideas/drafting_war_room]], [[ideas/legislator_portfolio]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
+  **Full Health for every state — IN PROGRESS (owner 2026-12-15):** [[architecture/state_health]].
   Cross-state text-corpus residual (Open States bulk needs a login): [[architecture/text_similarity]].
   History of the July build-out: [[log]] 2026-07-15 → 2026-10-31.
 - **🟡 HEALTH (2026-12-14): all three fixed in PR #284 — VA session choice, CA new-session export, NY OpenLeg contract change; PA green.** VA: newest flagged session, never backwards past Sheet1!V1 (#163); the LegEvent cache is still refilling (500 bills/cycle) — §9 = 1 should clear by ~Dec 20, before the Jan 13 rollover, which will re-archive `Session_20261` from Sheet1. CA: builds the 2027-28 session (140 bills, #164). NY: summaries + per-bill detail cache (#165); **restored 2026-12-15** — the first fill finished in 4 runs, 25,557 bills published and read back, same shape as Dec 1 ([[ny/log]]). After merge: watch each state's next run. Owner: the `cloudflare-ticks` GitHub token expires **Dec 16**. Detail: [[log]] 2026-12-14, [[knowledge/session_rollover_2026_27]], [[state/open_anti_patterns]] #16 (half open) / #17.

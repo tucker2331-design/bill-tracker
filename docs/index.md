@@ -1,6 +1,6 @@
 ---
 tags: [index, meta]
-updated: 2026-07-04
+updated: 2026-12-15
 status: active
 ---
 
@@ -70,6 +70,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[architecture/multi_state_config]] — **every state assumption behind one config (Standard #6), built 2026-10-31: `states/` (Python) + `web/src/states/` (SPA); VA proven byte-identical on a real 2026 sample**
 - [[architecture/post_c8_hardening]] — **ACTIVE: three grounded post-C8.4 hardening solutions (G-code drift alert, structural meeting_unsourced, unconfirmed rolling baseline)**
 - [[architecture/pr_c8_structural_classification]] — close the 16% structurally; hard rules + gates for the implementing model
+- [[architecture/state_health]] — **full Health for every state (2026-12-15): outside checks (accuracy, completeness, stability) re-read each state's source with their own parser; per-state Guard_Status + Incident_Log. Virginia unchanged.**
 - [[architecture/incident_counter]] — **the 'N days since a data incident' counter: mechanism BUILT (9 goldens) and now FULLY UNBLOCKED + scoped (2026-07-17) — definition = the owner's sentence ("how long data holds clean before intervention"), Health-first display, verification by FIRE DRILLS on the real ledger (no sandboxes), open-incident dedup, guard-credentials decision inside. NEXT ENGINEERING PR.**
 - [[architecture/text_similarity]] — **RUSHED (owner 2026-07-17, lobbyist-informed): bill-text similarity, front of line after the counter. VA full text PROBE-CONFIRMED inline (`DraftText`, + free vacode-section links); cross-state corpus = LegiScan (key is DUAL-USE with the NY oracle); MinHash/Jaccard with coarse labels calibrated on VA companion pairs; offline tool, never the worker. Owner blockers: the key + which states.**
 - [[architecture/strategic_tools_placement]] — **DECISION (research-grounded): the strategic/whip tools live on a DEDICATED surface entered FROM the bill card, never ON it (the card is already the drill terminus); focus+context split.**
@@ -93,6 +94,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[knowledge/lis_tos_legal_analysis]] — **the doctrines around the LIS terms: Georgia v. PRO (no copyright in legislative works), Feist, contract-not-copyright, contra proferentem, and the VA FOIA commercial-use right. Not legal advice; written to sharpen the DLAS question.**
 - [[knowledge/lis_tos_commercial_use]] — **⚠️ ToS §2 restricts the API to PERSONAL AND NON-COMMERCIAL use. We rejected LegiScan for the same clause. Needs a DLAS answer before revenue. Owner decision.**
 - [[knowledge/lis_api_authorization]] — **RULE: LIS API authorized for 2025/2026 ONLY; pre-2025 via legacylis CSV**
+- [[testing/state_outside_checks]] — **the PA/CA/NY outside checks agree with each adapter on the same file: PA 5,290 and CA 147 bills, 0 problems either way (2026-12-15).**
 - [[testing/calibration_correction_committee_outcome]] — **⚠️ the committee outcome was wrong (1 of 8 terminal codes). The 'Senate does not filter' conclusion is WITHDRAWN — it shows +23/+25%. Caught by the Open States cross-check.**
 - [[testing/calibration_corrections]] — **the audit trail: 4 method bugs found and fixed, incl. the null model crediting base-rate drift as skill. Read before quoting any calibration number.**
 - [[testing/calibration_ledger]] — **EVERY stat tested + verdict. GREP THIS BEFORE PROPOSING A STAT — 37 tested, 7 usable, 4 disqualified as invalid measurements.**

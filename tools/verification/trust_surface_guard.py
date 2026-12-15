@@ -131,9 +131,79 @@ OTHER_STATE_JOBS = {
 }
 
 
-def scheduled_workflows(wf_dir=None):
+# The outside checks of the OTHER states (tools/verification/state_checks.py). Not Virginia's trust surface: it reads
+# Pennsylvania's, California's and New York's sources and sheets (owner 2026-12-15).
+OTHER_STATE_JOBS["state_checks.yml"] = "the outside checks of PA, CA and NY — each state's own Guard_Status shows them"
+
+# Every OTHER state's trust surface (owner 2026-12-15: "full health checks for all states … at least up to VA
+# standards"). The same guard, run once per state with `--state XX`, writes THAT state's Guard_Status and its own
+# Incident_Log in its own spreadsheet. A state watches its own jobs plus the shared machinery that serves it. Virginia
+# keeps the exact behaviour above (no `--state`): its list is every scheduled job minus OTHER_STATE_JOBS.
+STATE_SURFACES = {
+    "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml",), "bill_tab": "Bill_Tracker"},
+    "CA": {"sheet_env": "CA_SPREADSHEET_ID", "jobs": ("ca_bill_tracker.yml",), "bill_tab": "Bill_Tracker"},
+    "NY": {"sheet_env": "NY_SPREADSHEET_ID", "jobs": ("ny_bill_tracker.yml",), "bill_tab": "NY_Bill_Tracker"},
+}
+SHARED_JOBS = ("state_checks.yml", "trust_surface_guard.yml", "incident_ledger.yml")
+PROVES.update({
+    "state_checks.yml": "the published bills are re-checked against the source by a job that is not the bill job",
+    "pa_bill_tracker.yml": "the bill list is refreshed from the General Assembly's export",
+    "ca_bill_tracker.yml": "the bill list is refreshed from Legislative Counsel's daily export",
+    "ny_bill_tracker.yml": "the bill list is refreshed from OpenLegislation",
+    "trust_surface_guard.yml": "every job above is watched; this page is rewritten from what it finds",
+})
+# The outside checks, as Guard_Status rows (state_checks.py writes Check_Results; this guard judges them). Daily
+# checks: older than 2 days (twice the period, the same grace judge_runs gives a daily job) is overdue.
+CHECK_LABELS = {
+    "accuracy": "Accuracy check — every published title, sponsor and action is in the source",
+    "completeness": "Completeness check — every source bill and action is published",
+    "stability": "Stability check — header, no duplicate bills, payload readable, room under the cell limit",
+}
+CHECK_GRACE = timedelta(days=2)
+
+
+def check_rows(values, now):
+    """Check_Results values (header + rows) -> Guard_Status rows. Pure; unit-tested. A missing, malformed or stale
+    result is never a pass: absent -> never_run, unreadable -> unknown, older than the grace -> overdue."""
+    head = [c.strip() for c in (values[0] if values else [])]
+    want = ["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]
+    found = {}
+    if head[:len(want)] == want:
+        for r in values[1:]:
+            r = list(r) + [""] * (len(want) - len(r))
+            if r[1] in CHECK_LABELS:
+                found[r[1]] = r
+    out = []
+    for key, label in CHECK_LABELS.items():
+        base = {"check": f"check:{key}", "label": label, "every": "daily", "last_success": None, "fails": 0,
+                "url": "", "last_run": None, "recent": ""}
+        r = found.get(key)
+        if not values:
+            out.append({**base, "state": "never_run", "since": None, "detail": "no Check_Results tab yet"})
+            continue
+        if head[:len(want)] != want:
+            out.append({**base, "state": "unknown", "since": None, "detail": "Check_Results header is not the contract"})
+            continue
+        if r is None:
+            out.append({**base, "state": "never_run", "since": None, "detail": "no result for this check yet"})
+            continue
+        when = _parse_ts(r[0])
+        verdict = {"pass": "ok", "fail": "failing"}.get(r[2], "unknown")
+        if when is None:
+            out.append({**base, "state": "unknown", "since": None, "detail": f"unreadable time {r[0]!r}"})
+        elif verdict == "ok" and now - when > CHECK_GRACE:
+            out.append({**base, "state": "overdue", "since": when + CHECK_GRACE, "last_run": when,
+                        "detail": f"no result since {_iso(when)}"})
+        else:
+            out.append({**base, "state": verdict, "since": when if verdict != "ok" else None, "last_run": when,
+                        "last_success": when if verdict == "ok" else None, "detail": r[5][:300]})
+    return out
+
+
+def scheduled_workflows(wf_dir=None, state=None):
     """[(file, name, cron)] for every workflow whose `on:` has an active `schedule:` (comments ignored).
-    A file that does not parse is returned with cron=None: GitHub cannot run it either, so it is reported."""
+    A file that does not parse is returned with cron=None: GitHub cannot run it either, so it is reported.
+    `state` None = Virginia (every job minus OTHER_STATE_JOBS); a code = that state's jobs + SHARED_JOBS."""
     import yaml
     wf_dir = wf_dir or os.path.join(ROOT, ".github", "workflows")
     out = []
@@ -152,7 +222,9 @@ def scheduled_workflows(wf_dir=None):
         on = doc.get("on", doc.get(True))           # PyYAML reads the bare key `on` as boolean True
         sched = on.get("schedule") if isinstance(on, dict) else None
         crons = [s.get("cron") for s in (sched or []) if isinstance(s, dict) and s.get("cron")]
-        if crons and fn not in OTHER_STATE_JOBS:
+        mine = (fn not in OTHER_STATE_JOBS) if state is None else \
+            (fn in STATE_SURFACES[state]["jobs"] or fn in SHARED_JOBS)
+        if crons and mine:
             out.append((fn, str(doc.get("name") or fn), crons[0], ""))
     return out
 
@@ -260,10 +332,10 @@ def _workflow_states():
     return {os.path.basename(w.get("path", "")): (w.get("state", ""), born(w)) for w in wfs}
 
 
-def check_workflows(now):
+def check_workflows(now, state=None):
     rows = []
     states = _workflow_states()
-    for fn, name, cron, why in scheduled_workflows():
+    for fn, name, cron, why in scheduled_workflows(state=state):
         st, born = states.get(fn, ("active", None))
         if st and st != "active":
             # Switched off deliberately (e.g. the paused legacy worker): shown, never an incident. NOTE GitHub's
@@ -305,13 +377,14 @@ def _json_obj(c):
     return v if isinstance(v, dict) else None
 
 
-def payload_in_header(cells):
-    """True when one header cell is JSON carrying `universe_count` — found by CONTENT, like the front end."""
+def payload_in_header(cells, key="universe_count"):
+    """True when one header cell is JSON carrying `key` (an int) — found by CONTENT, like the front end. Virginia,
+    Pennsylvania and California publish `universe_count`; New York's payload counts `records_written`."""
     for c in cells:
         c = (c or "").strip()
-        if c.startswith("{") and '"universe_count"' in c:
+        if c.startswith("{") and f'"{key}"' in c:
             obj = _json_obj(c)
-            if obj is not None and isinstance(obj.get("universe_count"), int):
+            if obj is not None and isinstance(obj.get(key), int):
                 return True
     return False
 
@@ -331,10 +404,11 @@ def _sheet_token():
     return creds.token
 
 
-def check_bill_payload(now):
+def check_bill_payload(now, sheet=None, tab="Bill_Tracker", key="universe_count"):
     import csv
     import io
-    url = (f"https://docs.google.com/spreadsheets/d/{SHEET}/gviz/tq?tqx=out:csv&sheet=Bill_Tracker"
+    from urllib.parse import quote
+    url = (f"https://docs.google.com/spreadsheets/d/{sheet or SHEET}/gviz/tq?tqx=out:csv&sheet={quote(tab)}"
            f"&range=A1:AF1&headers=0")
     base = {"check": "bill_backend_checks", "label": "Bill backend check results reach the live sheet",
             "every": "each bill cycle", "last_success": None, "fails": 0, "url": "", "last_run": None, "recent": ""}
@@ -355,11 +429,11 @@ def check_bill_payload(now):
         return {**base, "state": "unknown", "since": None, "detail": f"could not read the sheet: {e}"[:300]}
     if not header or (header[0] or "").strip() != "Bill":
         return {**base, "state": "unknown", "since": None,
-                "detail": "the response was not the Bill_Tracker tab (gviz serves the first sheet for a missing tab)"}
-    if payload_in_header(header):
+                "detail": f"the response was not the {tab} tab (gviz serves the first sheet for a missing tab)"}
+    if payload_in_header(header, key):
         return {**base, "state": "ok", "since": None, "detail": ""}
     return {**base, "state": "failing", "since": None,
-            "detail": "the bill backend's completeness payload is missing from the Bill_Tracker header; "
+            "detail": f"the bill backend's completeness payload is missing from the {tab} header; "
                       "the Health tab cannot confirm outcomes, completeness or patron coverage"}
 
 
@@ -377,12 +451,26 @@ def _carry_since(rows, prior):
     return rows
 
 
-def write_status(rows, now):
+def _open_sheet(sheet):
     import gspread
     from google.oauth2.service_account import Credentials
     gc = gspread.authorize(Credentials.from_service_account_info(
         json.loads(os.environ["GCP_CREDENTIALS"]), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
-    sh = gc.open_by_key(SHEET)
+    return gc.open_by_key(sheet)
+
+
+def read_check_results(sheet):
+    """The state's Check_Results values ([] when the tab does not exist yet — check_rows says never_run)."""
+    import gspread
+    try:
+        return _open_sheet(sheet).worksheet("Check_Results").get_all_values()
+    except gspread.exceptions.WorksheetNotFound:
+        return []
+
+
+def write_status(rows, now, sheet=None):
+    import gspread
+    sh = _open_sheet(sheet or SHEET)
     try:
         ws = sh.worksheet(STATUS_TAB)
         prior = {r.get("Check"): r for r in ws.get_all_records()}
@@ -400,14 +488,18 @@ def write_status(rows, now):
     return rows
 
 
-def ledger(rows):
+def ledger(rows, sheet=None):
     sys.path.insert(0, ROOT)
     try:
+        from tools.incident_log import log as _ledger
         from tools.incident_log.log import close_incident, record_incident
     except ImportError as e:   # fail-open on bookkeeping, but loudly: Guard_Status is already written (Gemini #247)
         print(f"❌ [API_FAILURE] [trust_surface] cannot import the incident log ({e}); the ledger was NOT updated "
               f"for {len(rows)} check(s).")
         return
+    if sheet:
+        # Another state's ledger lives in its own spreadsheet. The module reads SPREADSHEET_ID at call time.
+        _ledger.SPREADSHEET_ID = sheet
     for r in rows:
         det = f"{DETECTOR}:{r['check']}"
         try:
@@ -420,6 +512,8 @@ def ledger(rows):
                 record_incident("unverified", f"{r['label']}: {r['state']}{since} — {r['detail']}", det)
         except Exception as e:            # fail-open: bookkeeping must never stop the status write
             print(f"⚠️ [trust_surface] ledger write failed for {det} (non-fatal): {e}")
+    if sheet:
+        return   # the retirement below is Virginia's ledger only
     # RETIRE incidents of jobs taken off Virginia's trust surface (OTHER_STATE_JOBS). They are no longer in `rows`,
     # so without this an incident opened before the exclusion would stay open on Virginia's ledger forever, its only
     # recovery path removed (Codex #256). close_incident is a no-op when nothing is open, so this is safe every run.
@@ -433,7 +527,30 @@ def ledger(rows):
 
 def main(argv):
     now = _now()
-    rows = check_workflows(now) + [check_bill_payload(now)]
+    state = argv[argv.index("--state") + 1].upper() if "--state" in argv and argv.index("--state") + 1 < len(argv) else None
+    if state is not None and state not in STATE_SURFACES:
+        print(f"❌ [trust_surface] unknown state {state!r}; known: {', '.join(STATE_SURFACES)}")
+        return 2
+    if state is None:
+        rows = check_workflows(now) + [check_bill_payload(now)]
+        sheet = None
+    else:
+        cfg = STATE_SURFACES[state]
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from state_checks import sheet_id
+        sheet = sheet_id(state)
+        if not sheet:
+            print(f"❌ [trust_surface] {state}: no spreadsheet id ({cfg['sheet_env']}) — cannot judge or write this state.")
+            return 1
+        key = "records_written" if state == "NY" else "universe_count"
+        rows = check_workflows(now, state) + [check_bill_payload(now, sheet, cfg["bill_tab"], key)]
+        if os.environ.get("GCP_CREDENTIALS"):
+            try:
+                rows += check_rows(read_check_results(sheet), now)
+            except Exception as e:   # unreadable -> every check row says unknown (never a silent pass)
+                print(f"⚠️ [API_FAILURE] [trust_surface] {state}: Check_Results unreadable ({type(e).__name__}: {e})")
+                rows += [{**r, "state": "unknown", "detail": f"Check_Results unreadable: {type(e).__name__}"}
+                         for r in check_rows([["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]], now)]
     bad = [r for r in rows if r["state"] not in STATES_OK]
     for r in rows:
         print(f"  [{r['state']:>15}] {r['check']:40s} {r['detail']}")
@@ -443,8 +560,8 @@ def main(argv):
     if not os.environ.get("GCP_CREDENTIALS"):
         print("❌ [trust_surface] GCP_CREDENTIALS unset — cannot write Guard_Status or the ledger.")
         return 1
-    rows = write_status(rows, now)
-    ledger(rows)
+    rows = write_status(rows, now, sheet)
+    ledger(rows, sheet)
     return 0
 
 

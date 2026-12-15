@@ -135,4 +135,32 @@ ok(T.last_run([run(1, "cancelled"), run(2, "skipped")]) is None, "cancelled/skip
 ok(T.STATUS_HEADER[:10] == ["CheckedUTC", "Check", "Label", "State", "SinceUTC", "LastSuccessUTC", "FailuresInARow",
                             "ExpectedEvery", "Detail", "URL"], "the first 10 columns never move (older pages read a prefix)")
 ok(T.STATUS_HEADER[10:] == ["LastRunUTC", "Recent"], "new columns are appended")
+
+# 2026-12-15 (owner: full Health for every state). Each other state's surface = its own jobs + the shared machinery;
+# Virginia's list is unchanged (every scheduled job minus OTHER_STATE_JOBS, which now also holds state_checks.yml).
+va = {fn for fn, *_ in T.scheduled_workflows()}
+ok("state_checks.yml" not in va, "the other states' outside checks are not on Virginia's surface")
+ok({"bill_tracker.yml", "calendar_worker.yml", "trust_surface_guard.yml", "incident_ledger.yml"} <= va,
+   "Virginia keeps its own jobs and the shared guard + ledger")
+ok(not (va & {"pa_bill_tracker.yml", "ca_bill_tracker.yml", "ny_bill_tracker.yml"}), "no other state's bill job on VA")
+for st, own in (("PA", "pa_bill_tracker.yml"), ("CA", "ca_bill_tracker.yml"), ("NY", "ny_bill_tracker.yml")):
+    got = {fn for fn, *_ in T.scheduled_workflows(state=st)}
+    ok(got == {own, "state_checks.yml", "trust_surface_guard.yml", "incident_ledger.yml"}, f"{st} surface: {sorted(got)}")
+# Check_Results -> Guard_Status rows: never a silent pass
+H = ["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]
+good = [H, [iso(NOW - timedelta(hours=3)), "accuracy", "pass", "0", "0", "fine"],
+        [iso(NOW - timedelta(hours=3)), "completeness", "fail", "2", "0", "2 bill missing (e.g. HB1)"],
+        [iso(NOW - timedelta(days=3)), "stability", "pass", "0", "0", "fine"]]
+cr = {r["check"]: r for r in T.check_rows(good, NOW)}
+ok(cr["check:accuracy"]["state"] == "ok", "a fresh pass is ok")
+ok(cr["check:completeness"]["state"] == "failing" and "HB1" in cr["check:completeness"]["detail"], "a fail is failing")
+ok(cr["check:stability"]["state"] == "overdue", "a pass older than 2 days is overdue (the checker stopped)")
+ok(all(r["state"] == "never_run" for r in T.check_rows([], NOW)), "no tab yet -> never_run, not ok")
+ok(all(r["state"] == "unknown" for r in T.check_rows([["Wrong", "Header"]], NOW)), "wrong header -> unknown")
+ok({r["state"] for r in T.check_rows([H, [iso(NOW), "accuracy", "maybe", "", "", ""]], NOW)} == {"unknown", "never_run"},
+   "an unrecognised verdict is unknown; a missing check is never_run")
+ok(T.check_rows([H, ["yesterday", "accuracy", "pass", "", "", ""]], NOW)[0]["state"] == "unknown", "unreadable time")
+ok(all(r["state"] not in T.STATES_OK for r in T.check_rows([], NOW)), "every no-result state opens an incident")
+ok(T.payload_in_header(['{"records_written": 25557}'], "records_written"), "NY's payload key")
+ok(not T.payload_in_header(['{"records_written": 25557}']), "VA/PA/CA still need universe_count")
 print(f"ALL {_checks} trust-surface guard tests passed")

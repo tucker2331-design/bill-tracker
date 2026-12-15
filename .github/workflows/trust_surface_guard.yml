@@ -4,6 +4,7 @@ name: 🔭 Trust-surface guard (watches the watchers)
 #   * every SCHEDULED workflow in this repo (found from its own cron, so new jobs are covered automatically):
 #     last success, failures in a row, overdue against its own observed rhythm, never-succeeded;
 #   * the bill backend's check results present in the live Bill_Tracker header.
+# Then once per other state (PA, CA, NY): that state's own jobs + its outside checks (state_checks.yml), into its sheet.
 # Writes the verdicts to the `Guard_Status` tab (the Health tab reads it) AND opens / closes `unverified`
 # incidents in the days-clean ledger from the SAME verdicts, so the page and the ledger cannot disagree.
 # Why it exists: the incident-ledger job failed on every run for three months and nothing showed it
@@ -39,3 +40,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
         run: python3 tools/verification/trust_surface_guard.py
+      # Every other state's trust surface (owner 2026-12-15): the same guard, its own jobs + its outside checks, written
+      # to that state's own Guard_Status and Incident_Log. Each runs even if an earlier state failed (!cancelled).
+      - name: Pennsylvania
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+        run: python3 tools/verification/trust_surface_guard.py --state PA
+      - name: California
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          CA_SPREADSHEET_ID: ${{ secrets.CA_SPREADSHEET_ID }}
+        run: python3 tools/verification/trust_surface_guard.py --state CA
+      - name: New York
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
+        run: python3 tools/verification/trust_surface_guard.py --state NY

@@ -64,3 +64,21 @@ jobs:
           fi
           # Print the resulting counter either way, so the run's log IS the receipt.
           python3 -m tools.incident_log.log status
+      # Every other state's own ledger, in its own spreadsheet (owner 2026-12-15). Same drill, same read-back.
+      - name: Fire drill / status — PA, CA, NY
+        if: ${{ !cancelled() }}
+        env:
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+          CA_SPREADSHEET_ID: ${{ secrets.CA_SPREADSHEET_ID }}
+          NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
+        run: |
+          set -uo pipefail
+          MODE="${{ github.event.inputs.mode || 'drill' }}"
+          fail=0
+          for ST in PA CA NY; do
+            python3 -m tools.incident_log.log --state "$ST" status || fail=1
+            if [ "$MODE" = "drill" ]; then python3 -m tools.incident_log.log --state "$ST" drill || fail=1; fi
+            python3 -m tools.incident_log.log --state "$ST" status || fail=1
+          done
+          exit $fail
