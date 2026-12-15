@@ -2,7 +2,7 @@
 tags: [ideas, multi-state, parity, pennsylvania, california, virginia]
 updated: 2026-12-15
 status: active
-open_loop: PA (and CA) at Virginia's baseline — bill documents done 2026-11-19; full Health is engineering work left; summaries and vote predictions wait on owner decisions.
+open_loop: PA (and CA) at Virginia's baseline — bill documents done 2026-11-19; full Health done 2026-12-15 (#285, #286); what is left waits on owner decisions (summaries, PA vote predictions).
 ---
 
 # Every state at Virginia's baseline (owner, 2026-11-19)
@@ -19,12 +19,10 @@ holds for the baseline). What Virginia's site has, and where PA and CA stand:
 | official bill summaries | ❌ PA's bulk feeds carry none; the sponsor's memo title is the nearest plain-language line (now shown) | ❌ pubinfo has none (the analyses in `BILL_ANALYSIS_TBL` are committee staff analyses, not summaries) | **your decision:** write summaries by reading bill text (an AI read; Virginia costed ~$4–8 per 11.6k summaries, [[testing/pa_replication]]), or stay with the memo title |
 | vote predictions (member calls) | ❌ model tested: 89.2% vs always-yes 87.5% (2025–26); 97.7% on the most confident two thirds; crossover AUC 0.822 | ❌ 88.2% vs 88.3% (no gain overall); crossover 0.676 ([[testing/ca_replication]]) | **your decision:** PA only gains on contested votes. Showing calls there needs a live member-vote feed (Open States CSVs, refreshed by hand today) |
 | **bill-fate stats** | ✅ **level 2026-11-19:** clean (filing-day seats) 0.791 / 0.820; with co-sponsors 0.809–0.843 vs Virginia 0.676–0.809 by year ([[testing/pa_replication]] round 3) | tested, weaker: 0.705 / 0.763 (the first committee is not CA's gate) | — |
-| full Health (guard jobs, incident log, days clean, breaker) | **in progress 2026-12-15** — outside checks + guard + ledger built ([[architecture/state_health]]) | same | engineering: an independent re-check job per state + an incident log; also what the admin role unlocks ([[ideas/state_admin_role]]) |
+| full Health (guard jobs, incident log, days clean, breaker) | ✅ **2026-12-15 (#285, #286):** outside checks, its own guard every 6 h, incident ledger + monthly drill, Health page "full"; first live runs green ([[architecture/state_health]]) | ✅ same | the publish breaker is the one residual, and Virginia's bill job lacks it too (measure in session first) |
 | bill detail link "Bill and history on LIS" | memo/text links instead | — | — |
 
 ## Next, in order
-1. **Full Health for PA and CA:** each state gets an independent guard job (re-reads the source on its own and
-   compares with the published sheet, like Virginia's reconciliation guard) and an `Incident_Log`. Then their
-   Health can switch to "full".
+1. ~~**Full Health for PA and CA**~~ — done 2026-12-15 (#285, #286); New York has the same backend, no site yet.
 2. Your two decisions: summaries (AI read of bill text vs the memo title) and PA vote predictions (contested votes
    only vs none).
