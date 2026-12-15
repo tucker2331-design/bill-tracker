@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, api, compliance, legiscan, corpus, rule, decision]
-updated: 2026-07-27
+updated: 2026-12-15
 status: active
 ---
 
@@ -82,6 +82,11 @@ Operative wording, quoted:
   the API, while one bulk file costs zero API calls. Our own ceilings sit deliberately BELOW theirs
   (guardrail #4: a hard cap independent of cadence logic, so a bug can never spike us into a ban):
   **400 req/day (80% of theirs) and 1.2s spacing (20% slower than required).**
+  **⚠️ MEASURED 2026-12-15: the rate actually enforced is ~10 a MINUTE, not 1 a second.** The first
+  cross-state scan (run 49635109521) got HTTP 429 on its 12th call while pacing at 1.2 s. Spacing is now
+  7.2 s (`budget.THEIR_MIN_SPACING_S = 6.0`, ours 20% slower), so a 52-state, 2-phrase scan takes ~14 min.
+  The client stops the whole scan on a 429 (`cross_state_scan.must_stop`) and the day's spend now survives
+  between runs (actions/cache keyed by UTC day). The account page's "1/s" is not the contract the server keeps.
 - **⚠️ Warranty:** *"provides the Services 'as-is' and on an 'as-available' basis"*, with
   *"no warranty that the Services will be error free."*
 

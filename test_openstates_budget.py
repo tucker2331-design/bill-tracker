@@ -42,7 +42,7 @@ def fresh(clock=None):
 print("— we stay UNDER the provider's limits —")
 cap, spacing = B._ceiling()
 check("our daily cap never exceeds theirs (500)", cap <= B.THEIR_DAILY_LIMIT, True)
-check("our spacing is never faster than theirs (1.0s)", spacing >= B.THEIR_MIN_SPACING_S, True)
+check("our spacing is never faster than theirs (measured ~10/min)", spacing >= B.THEIR_MIN_SPACING_S, True)
 check("we leave real headroom rather than sitting on the edge", cap < B.THEIR_DAILY_LIMIT, True)
 
 print("\n— an env var can LOWER the cap but never raise it past theirs —")
