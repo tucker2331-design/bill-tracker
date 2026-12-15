@@ -284,6 +284,18 @@ for 12 days of failure was GitHub's failure email.
 **Fix plan:** a dependency-free Slack helper shared by every state job; pass `SLACK_WEBHOOK_URL` to the NY, CA and
 PA workflows; a test that each state job's alert path imports with only its own requirements installed.
 
+## 18. Two Sheets writes swallowed by a broad `except` (found by the new `sheets-write-swallowed` rule, 2026-12-15)
+
+**Status:** open, report-only (the rule blocks NEW cases on PRs). **Severity:** `WARN`.
+
+- The calendar worker's API_Cache append (the compaction branch, ~line 8259): a failed `append_rows` that is not a
+  cell-limit error is only printed. API_Cache is a cache, so the cost is one lost cache write, re-fetched next cycle.
+- `tools/parity/endpoint_audit.py` `_alert`: a failed SYSTEM_ALERT write is printed, "fail-open by design". The
+  audit's own findings are still in the job log, but the Health surface never sees them.
+
+**Fix plan:** count the failure (or `push_system_alert` in the worker), or mark a deliberate fail-open with
+`# nosemgrep: sheets-write-swallowed` and the reason on the same line. Rule: `.semgrep/house-rules.yml`.
+
 ---
 
 ## How this page is kept current

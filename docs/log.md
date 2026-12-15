@@ -8,7 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
-## [2026-12-15] pr | cross-state scan: Virginia-only mode + first results banked
+## [2026-12-15] decision | War Room draft v11 — windows on every number, % similar, 50-state scan
+Owner's change list on the HB 1515 draft, applied in place (artifact 311hd8hv, v11): compact `12/1,348 · VA 2020–26`,
+every stat windowed, room tiles recounted by `room_record.py` (#288), similar bills as % with the measured scale,
+all 56 jurisdictions searched (#287/#289). [[ideas/war_room_scoping]].
+
+## [2026-12-15] pr | #289 merged — cross-state scan: Virginia-only mode + first results banked
 Run 49637346396: 56 of 56 jurisdictions searched, 79 bills found, 46 compared; best match 14% similar — inside the
 measured unrelated-text baseline (two unrelated VA bills: median 10%, max 27%; companions 78–100%). Adds `--only` /
 `--pages` so the Virginia half can be searched more broadly. [[architecture/text_similarity]].

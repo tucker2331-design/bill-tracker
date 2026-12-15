@@ -648,3 +648,23 @@ Fixed, keeping "creds present, no tab" as a no-op.
 ### Gemini: broad `except` in the NY payload read (medium) — the #105 class, fourth PR running
 Now `_sheet_io_errors()`. Each new Sheets read gets the same catch, so this rule keeps resurfacing; it is a candidate
 house Semgrep rule (`except Exception` within a few lines of a gspread call).
+**Follow-up (2026-12-15):** the house rule now exists, scoped to WRITES: `sheets-write-swallowed` in
+`.semgrep/house-rules.yml`. It flags a gspread write (`append_rows`, `batch_update`, …) inside `except Exception` that
+neither re-raises nor counts or alerts. On a PR it blocks new cases; it reports 2 existing ones
+([[state/open_anti_patterns]] #18).
+
+## 2026-12-15 — PR #287 / #289 (cross-state scan). Codex 5 × P2; Gemini 6 × medium/high. All valid, all folded in.
+### Codex: a denominator must be what was LISTED, not what the loop REACHED (P2)
+A scan stopped by the budget after 1 of 3 states reported "1 of 1 fully searched". **Rule: coverage = reached ÷
+listed, with "listed" captured before the loop.** The same trap as any progress counter that is also its own total.
+### Codex: a provider's 429 ends the run, not the request (P2)
+The client said "STOP" in its error text; the caller `continue`d to the next state. **Rule: classify provider
+refusals (429, rejected key) as run-fatal at the call site that loops, not just in the client.** The very next live
+run hit a 429 on call 12 and stopped cleanly — and showed the documented 1/s limit is really ~10/min (#288).
+### Codex: a per-account budget kept in a per-run file is no budget (P2)
+Each runner starts with no budget file, so every dispatch re-granted itself 400. Fixed with `actions/cache` keyed by
+UTC day. **Rule: state that must outlive a run needs a store that outlives a run.**
+### Codex: a later page's failure discarded earlier pages; `--pages 0` counted as searched (P2 ×2)
+A generator now hands each page over before the next request; argparse rejects < 1.
+### Gemini: link with no url; unknown encodings; `None == None` dedupe; `--only` by code (medium/high)
+All applied. The `None` dedupe fix keeps an id-less hit (never silently dropped) and only exempts it from dedupe.

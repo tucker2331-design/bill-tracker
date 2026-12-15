@@ -120,3 +120,79 @@ rules:
     # EVERY `dict.get()` in the codebase. A rule with a 400-strong false-positive tail is worse than no
     # rule: it gets muted, and then it protects nothing. Session-object calls are covered by the
     # `get_armored_session()` helper, which sets timeouts centrally.
+
+  - id: sheets-write-swallowed
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A Google Sheets WRITE inside a broad `except Exception` that neither re-raises nor counts the failure. This
+      is the shape that let every Incident_Log write fail "non-fatal" inside a green run (assumptions_audit #166):
+      the job succeeds, the record is gone, nobody hears. Catch the Sheets/HTTP errors by name and count the
+      failure into the exit code (tools/incident_log/log.py `_write_failed` / `exit_code`), or re-raise. A
+      deliberately fail-open write (e.g. the Metrics_History heartbeat) says so with `# nosemgrep: sheets-write-swallowed`
+      and the reason on the same line.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              try:
+                  ...
+                  $WS.$WRITE(...)
+                  ...
+              except Exception as $E:
+                  ...
+          - pattern: |
+              try:
+                  ...
+                  $WS.$WRITE(...)
+                  ...
+              except Exception:
+                  ...
+      - metavariable-regex:
+          metavariable: $WRITE
+          regex: ^(append_rows|append_row|batch_update|update_cell|update_cells|batch_clear|insert_rows|delete_rows)$
+      - pattern-not: |
+          try:
+              ...
+          except Exception as $E:
+              ...
+              raise
+      - pattern-not: |
+          try:
+              ...
+          except Exception as $E:
+              ...
+              raise $X
+      - pattern-not: |
+          try:
+              ...
+          except Exception as $E:
+              ...
+              _write_failed(...)
+              ...
+      - pattern-not: |
+          try:
+              ...
+          except Exception as $E:
+              ...
+              _alert(...)
+              ...
+      - pattern-not: |
+          try:
+              ...
+          except Exception as $E:
+              ...
+              push_alert(...)
+              ...
+      - pattern-not: |
+          try:
+              ...
+          except Exception as $E:
+              ...
+              push_system_alert(...)
+              ...
+      - pattern-not: |
+          try:
+              ...
+          except Exception:
+              ...
+              raise
