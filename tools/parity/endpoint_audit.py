@@ -117,12 +117,12 @@ def main() -> int:
     if not routes:
         # No routes parsed: either LIS is down or restructured its bundles. Either is worth a WARN, but not
         # a crash. In CI the alert fires; locally it just prints.
-        _maybe_alert("LIS endpoint audit could not extract any API routes from the SPA bundle "
-                     f"({len(chunks)} chunk(s) seen). LIS may be down or its bundle layout changed — "
-                     "the parity monitor is blind until this is checked.",
-                     severity="WARN", dedup="parity_audit_no_routes")
+        written = _maybe_alert("LIS endpoint audit could not extract any API routes from the SPA bundle "
+                               f"({len(chunks)} chunk(s) seen). LIS may be down or its bundle layout changed — "
+                               "the parity monitor is blind until this is checked.",
+                               severity="WARN", dedup="parity_audit_no_routes")
         print("no routes extracted — see alert.")
-        return 0
+        return 0 if written else 1
 
     c = classify(routes, manifest)
     print(f"LIS SPA: {len(chunks)} JS chunk(s), {len(routes)} distinct /api/ routes.")
@@ -134,9 +134,10 @@ def main() -> int:
     for r in c["new"]:
         print(f"     ⚠ {r}")
 
+    alert_written = True
     if c["new"]:
         sample = ", ".join(c["new"][:10])
-        _maybe_alert(
+        alert_written = _maybe_alert(
             f"LIS endpoint parity: {len(c['new'])} API route(s) on the state site are neither consumed nor "
             f"acknowledged: {sample}. Triage each — start reading it (add to consumed_endpoints.json) or "
             f"park it with a reason. A NEW public route can mean data a lobbyist can see on LIS but not here.",
@@ -151,19 +152,23 @@ def main() -> int:
         print(f"  note: {len(absent)} consumed route(s) not referenced by the current SPA "
               f"(direct/independent calls — not a fault): {', '.join(absent)}")
 
+    if not alert_written:
+        return 1   # the finding never reached Health; a red scheduled run is the signal left (anti-pattern #18)
     if ns.strict and c["new"]:
         return 1
     return 0
 
 
-def _maybe_alert(msg: str, *, severity: str, dedup: str):
+def _maybe_alert(msg: str, *, severity: str, dedup: str) -> bool:
     """Push a SYSTEM_ALERT row when creds are present (CI); otherwise print. Mirrors the worker's alert
-    row shape so X-Ray/Health surface it. Fail-open: an alert-write failure never breaks the audit."""
+    row shape so X-Ray/Health surface it. Returns False when the write FAILED; main() then exits 1, so a
+    finding that never reached Health still turns the scheduled run red, which the trust-surface guard
+    watches (open_anti_patterns #18 — before 2026-12-15 the failure was only printed)."""
     creds = os.environ.get("GCP_CREDENTIALS")
     if not creds:
         print(f"[{severity}] {msg}")
-        return
-    try:
+        return True   # local run: the printed line IS the surface
+    try:  # nosemgrep: sheets-write-swallowed — not swallowed: the except returns False and main() exits 1
         import gspread
         from google.oauth2.service_account import Credentials
         from datetime import datetime, timezone
@@ -174,8 +179,10 @@ def _maybe_alert(msg: str, *, severity: str, dedup: str):
         ws.append_row([ts, severity, "system_alert", f"[{severity}:PARITY] {msg}"],
                       value_input_option="RAW")
         print(f"alert written ({severity}): {dedup}")
+        return True
     except Exception as e:
-        print(f"⚠️ alert write failed ({e}); message was: {msg}")
+        print(f"::error::alert write failed ({type(e).__name__}: {e}); message was: {msg}")
+        return False
 
 
 if __name__ == "__main__":

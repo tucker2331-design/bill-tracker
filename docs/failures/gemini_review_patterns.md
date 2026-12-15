@@ -650,8 +650,9 @@ Now `_sheet_io_errors()`. Each new Sheets read gets the same catch, so this rule
 house Semgrep rule (`except Exception` within a few lines of a gspread call).
 **Follow-up (2026-12-15):** the house rule now exists, scoped to WRITES: `sheets-write-swallowed` in
 `.semgrep/house-rules.yml`. It flags a gspread write (`append_rows`, `batch_update`, …) inside `except Exception` that
-neither re-raises nor counts or alerts. On a PR it blocks new cases; it reports 2 existing ones
-([[state/open_anti_patterns]] #18).
+neither re-raises nor counts or alerts. On a PR it blocks new cases; it reported 2 existing ones
+([[state/open_anti_patterns]] #18): one real (fixed), one a false positive (the worker's in-band `system_alert` row,
+now an accepted shape). **Lesson: a new lint's first findings need the same verify-the-row pass as any other data.**
 
 ## 2026-12-15 — PR #287 / #289 (cross-state scan). Codex 5 × P2; Gemini 6 × medium/high. All valid, all folded in.
 ### Codex: a denominator must be what was LISTED, not what the loop REACHED (P2)

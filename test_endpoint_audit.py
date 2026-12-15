@@ -60,4 +60,16 @@ ok(len(c3["consumed"]) >= 8, f"expected >=8 consumed routes, got {len(c3['consum
 # GetLegislationStatusListAsync returns HTTP 200 while absent from the SPA. So there is deliberately no
 # "every consumed route is in the snapshot" assertion; the reverse-parity liveness hint lives in the tool.
 
+# 4. A failed alert write is REPORTED, not swallowed (open_anti_patterns #18, 2026-12-15): _maybe_alert returns
+# False and main() turns that into exit 1. Unparseable credentials make the write fail before any network call.
+_saved = os.environ.pop("GCP_CREDENTIALS", None)
+try:
+    ok(ea._maybe_alert("test", severity="INFO", dedup="t") is True, "no creds (local run) must count as surfaced")
+    os.environ["GCP_CREDENTIALS"] = "not-json"
+    ok(ea._maybe_alert("test", severity="INFO", dedup="t") is False, "a failed alert write must return False")
+finally:
+    os.environ.pop("GCP_CREDENTIALS", None)
+    if _saved is not None:
+        os.environ["GCP_CREDENTIALS"] = _saved
+
 print(f"ALL {_checks} endpoint-audit tests passed")

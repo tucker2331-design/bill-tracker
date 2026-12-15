@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-15] fix | open_anti_patterns #18 closed — endpoint audit alert failures now turn the run red
+The weekly LIS endpoint audit printed a failed SYSTEM_ALERT write and went green; it now exits 1 (guard-watched).
+The calendar worker's API_Cache case was a false positive (it re-raises into a Sheet1 `system_alert` row), so the
+`sheets-write-swallowed` rule now accepts that shape. [[state/open_anti_patterns]] #18.
+
+## [2026-12-15] pr | #291 merged — docs: full Health done on the parity page; War Room push-to-all-states table
+Docs only: [[ideas/state_baseline_parity]] marks full Health ✅ (#285, #286); [[ideas/war_room_scoping]] gains a
+table of which v11 sections PA / CA / NY can fill today; [[architecture/text_similarity]] research note (34 other
+data-center moratorium bills in 19 states, 0 passed a chamber — internal only).
+
 ## [2026-12-15] decision | War Room draft v11 — windows on every number, % similar, 50-state scan
 Owner's change list on the HB 1515 draft, applied in place (artifact 311hd8hv, v11): compact `12/1,348 · VA 2020–26`,
 every stat windowed, room tiles recounted by `room_record.py` (#288), similar bills as % with the measured scale,
