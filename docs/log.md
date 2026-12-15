@@ -1,12 +1,24 @@
 ---
 tags: [log, meta]
-updated: 2026-11-18
+updated: 2026-12-15
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-15] pr | guard fix — Sheets quota, NY via the API, counted ledger failures (opened)
+The first per-state guard run after #285 went red: one job reading four sheets hit Google's 60-reads-a-minute limit
+(PA/CA/NY check rows unknown, ledger writes failed "non-fatal"), and NY's gviz read got 401. Fix: retrying client +
+one open per sheet, NY payload via the Sheets API, and every failed ledger write counted into the writer's exit code
+(closes [[state/open_anti_patterns]] #16). Counting exposed two more writers with no `gspread` (tripwire, vote
+reconcile). [[failures/assumptions_audit]] #166.
+
+## [2026-12-15] pr | #285 merged — Full Health for every state, part 1 (591071a)
+Outside checks per state (`state_checks.yml`: accuracy, completeness, stability → each sheet's `Check_Results`),
+per-state guard steps and an Incident_Log ledger with genesis + drill on PA/CA/NY. First live state_checks run: all
+9 checks pass (PA 5,290 bills, CA 147, NY 25,557). [[architecture/state_health]], [[testing/state_outside_checks]].
 
 ## [2026-12-14] pr | #284 merged — the three state outages fixed (f555f73)
 Bot fold-in before merge: Codex 2 × P2 (NY's single watermark split into a feed position + a persistent `pending`
