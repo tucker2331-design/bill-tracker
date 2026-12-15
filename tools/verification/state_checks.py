@@ -256,16 +256,23 @@ def load_ny(session_year: int) -> Tuple[Dict[str, dict], Optional[_dt.datetime],
 
 
 # ── the published sheet ──────────────────────────────────────────────────────────────────────────────────────────
+def _json_obj(c: str) -> Optional[dict]:
+    """The cell as a JSON object, or None when it is brace-shaped but not one (the caller keeps looking)."""
+    try:
+        v = json.loads(c)
+    except ValueError:
+        return None
+    return v if isinstance(v, dict) else None
+
+
 def find_payload(header: List[str]) -> Optional[dict]:
-    """The bill job's completeness JSON, found by CONTENT in the header row (PA/CA: AA1; NY: R1)."""
+    """The bill job's completeness JSON, found by CONTENT in the header row (PA/CA: AA1; NY: R1). None when no cell
+    holds one — stability then reports the payload missing (never a silent pass)."""
     for c in header:
         c = (c or "").strip()
         if c.startswith("{") and '"records_written"' in c:
-            try:
-                v = json.loads(c)
-            except ValueError:
-                continue                                # brace-shaped but not JSON: keep looking (counted below)
-            if isinstance(v, dict):
+            v = _json_obj(c)
+            if v is not None:
                 return v
     return None
 
