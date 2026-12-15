@@ -33,6 +33,8 @@ status: active
   **Full Health for every state — DONE (#285, #286); residual (publish breaker for every bill job, VA too):**
   [[architecture/state_health]].
   Cross-state text-corpus residual (Open States bulk needs a login): [[architecture/text_similarity]].
+  **HB 1515 draft v11 (2026-12-15):** every number windowed, similar bills as % across all 50 states —
+  [[ideas/war_room_scoping]] (two owner calls listed there).
   History of the July build-out: [[log]] 2026-07-15 → 2026-10-31.
 - **🟡 HEALTH (2026-12-14): all three fixed in PR #284 — VA session choice, CA new-session export, NY OpenLeg contract change; PA green.** VA: newest flagged session, never backwards past Sheet1!V1 (#163); the LegEvent cache is still refilling (500 bills/cycle) — §9 = 1 should clear by ~Dec 20, before the Jan 13 rollover, which will re-archive `Session_20261` from Sheet1. CA: builds the 2027-28 session (140 bills, #164). NY: summaries + per-bill detail cache (#165); **restored 2026-12-15** — the first fill finished in 4 runs, 25,557 bills published and read back, same shape as Dec 1 ([[ny/log]]). After merge: watch each state's next run. Owner: the `cloudflare-ticks` GitHub token expires **Dec 16**. Detail: [[log]] 2026-12-14, [[knowledge/session_rollover_2026_27]], [[state/open_anti_patterns]] #16 (half open) / #17.
 
@@ -40,7 +42,7 @@ status: active
 
 - **🔒 GitHub repo goes private (owner, 2026-11-19, next up) — DON'T FLIP YET.** No live keys anywhere in the code or
   its 1,894 commits; 0 forks. Actions minutes measured ~1,840/month after the tick gate (2,000 free; was
-  ~11,000); the Health page no longer reads GitHub; every workflow declares its token rights (audit point 19). ~15 min of owner checks (sheets Restricted, Streamlit private, workflow
+  ~11,000), **+~450 from Full Health for every state → ~2,290, ≈$1.75/month over: set a small Actions budget**; the Health page no longer reads GitHub; every workflow declares its token rights (audit point 19). ~15 min of owner checks (sheets Restricted, Streamlit private, workflow
   permissions, commit email), then my fixes, then the flip: [[ideas/going_private]].
 - **Per-state admin role** (owner, 2026-11-19, to-do): state leads manage their team's sign-ins and each person's districts; admins see the full Health page — needs F1 (clients) first: [[ideas/state_admin_role]].
 - **Executive site** (owner decided the shape 2026-11-19: two halves, tiered health, exec site for 2+ states; groundwork behind session-critical tracking): [[ideas/executive_site]] §7.

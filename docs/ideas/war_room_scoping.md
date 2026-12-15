@@ -1,11 +1,35 @@
 ---
 tags: [ideas, product, war-room, watchlist, infra, scoping, owner-decision]
-updated: 2026-10-31
+updated: 2026-12-15
 status: active
 open_loop: Decisions banked (D5 star=binary; D2 write-path=Worker+D1; D3 identity=Access 1-month, no name-pick). IA DECIDED by owner 2026-07-17: the War Room is its OWN tab, "your bills → drill in" (not a region of a bill page — that recommendation was retracted). Mockup v3 drawn + approved ([[design/object_page_patterns]]). Roster/vote data SCOPED + probe-confirmed ([[architecture/roster_and_votes_ingestion]]). STILL OPEN: the MVP cut (D4 — ORCA says cut by downgrading OBJECTS); the votes store (D1 vs blob); companion-bill sourcing; and the predictive Tier-3 go/no-go ([[ideas/predictive_lane]]).
 ---
 
 # War room + shared watchlist — scoping memo (owner decisions required)
+
+## DRAFT REVISION — owner change list 2026-12-15 (HB 1515 draft, before it goes to every state)
+
+Owner: *"the stat at the top 12 of 1,348 continued etc is too big and too vague, shorten it down just to what its
+displaying and more importantly about what … somewhere we need to know what sessions or timeline your reffering
+too … swap the state comparisons of similar bills from diction to percentages similar and make sure its actually
+scanning all 50 states or clarify which ones its cross refrencing."* Draft v11:
+https://claude.ai/artifact/311hd8hv1eaQpSmntDQDVE
+
+- **Every number carries its window, on the number** (not one site-wide note — the windows genuinely differ):
+  continued → floor vote **12/1,348 · VA 2020–26** ([[testing/bill_states]]); room tiles **2026 session**; call
+  accuracy **2026 votes**; starting chance and member factors **first votes 2019–25**; co-patron factor
+  **2025 subcommittees**. The `12/1,348` slash form is the owner's; every other count keeps P26's "k of n".
+- **Room tiles recounted, reproducible** — `tools/calibration/room_record.py` + golden `test_room_record.py`. The old
+  tiles (68 of 1,693 · 102 of 309 · 72 of 312) had no script and two matched no session's files; now **68 of
+  1,698 · 17 of 72 reported (other House committees 61%) · 37 of 72 left in committee (most of 14)**, Rules incl.
+  subcommittees, 2026. "Majority-party" dropped: the party map in the cache is flagged WRONG.
+- **"Earlier versions" → "Similar bills"**, scored **% similar** (share of the wording that matches), with the scale
+  beside it: same bill in both chambers 78–100%, two unrelated bills ~10% (max 27%)
+  ([[architecture/text_similarity]] first-run section). Virginia: 45 compared (2025–26); best 54% (HB 1984, 2025).
+  Other states: **all 50 + DC + 5 territories searched**, 46 compared, best 14% — no state copied it.
+- **Not done, needs the owner:** legislature party per state row (no source yet; left off, not estimated); VA
+  2027 prefiles (SB 843, SB 850 — data centers, moratorium) found but not compared: the blob-text approval covers
+  2025/2026 only — extending it to the active session is the owner's call.
 
 ## BUILT 2026-10-31 — the War Room bill page (`/war-room/<bill>`)
 - **War Room list → click a bill → `web/src/views/WarRoomBill.tsx`**, under the War Room tab (the tab stays lit,
