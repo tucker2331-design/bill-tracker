@@ -9,7 +9,9 @@ WHY THIS FILE EXISTS RATHER THAN A `time.sleep()` AT THE CALL SITE
 LIS-safety guardrail #4: the cap must be an ABSOLUTE runaway guard that lives OUTSIDE the calling logic, so a
 bug in a loop can never spike us into a ban. A sleep sprinkled at one call site protects only that call site.
 
-WE SIT DELIBERATELY BELOW THEIRS. 500/day → our 400 (80%); 1/s → our 1.2s spacing (20% slower). Headroom is
+MEASURED 2026-12-15 (cross_state_scan run 49635109521): at 1.2 s spacing the API answered 429 on the 12th call
+-- the enforced rate is ~10 a MINUTE, not 1 a second. THEIR_MIN_SPACING_S is now 6.0 s (10/min) and ours 7.2 s.
+WE SIT DELIBERATELY BELOW THEIRS. 500/day → our 400 (80%); 10/min → our 7.2s spacing (20% slower). Headroom is
 the point: a race, a retry, or a clock skew must not put us at their edge. Absence of enforcement is not
 permission.
 
@@ -28,9 +30,9 @@ import time
 
 # Ours, not theirs — see the module docstring. Env-overridable DOWNWARD only (see `_ceiling`).
 DAILY_CAP = int(os.environ.get("OPENSTATES_DAILY_CAP", "400"))
-MIN_SPACING_S = float(os.environ.get("OPENSTATES_MIN_SPACING_S", "1.2"))
+MIN_SPACING_S = float(os.environ.get("OPENSTATES_MIN_SPACING_S", "7.2"))
 THEIR_DAILY_LIMIT = 500          # documented, for the guard below
-THEIR_MIN_SPACING_S = 1.0
+THEIR_MIN_SPACING_S = 6.0       # measured: a 429 on call 12 at 1.2 s spacing (2026-12-15) => ~10/min enforced
 
 STATE_PATH = os.environ.get("OPENSTATES_BUDGET_STATE", ".openstates_budget.json")
 

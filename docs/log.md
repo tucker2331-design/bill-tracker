@@ -8,7 +8,11 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
-## [2026-12-15] pr | cross-state bill scan (opened)
+## [2026-12-15] pr | Open States pacing: the server enforces ~10 a minute
+The first cross-state scan (#287 merged as f8bee72) stopped cleanly on a 429 at call 12 while pacing at 1.2 s —
+the documented "1 a second" is not what the server keeps. Spacing → 7.2 s ([[knowledge/legiscan_terms]]).
+
+## [2026-12-15] pr | cross-state bill scan (#287 merged, f8bee72)
 Owner, on the HB 1515 War Room draft: show similar bills elsewhere as a % and say which states were actually
 checked. New `tools/text_corpus/cross_state_scan.py` + manual workflow `cross_state_scan.yml`: every Open States
 jurisdiction classified `state` (50 + DC + PR) searched through the budgeted API key (≤400 requests/run), candidate

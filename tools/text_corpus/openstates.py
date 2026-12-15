@@ -8,7 +8,7 @@ client exists for targeted lookups, spot-checks, and the parity probe.
 
 SAFETY POSTURE (mirrors knowledge/lis_api_safety.md, applied to a second upstream):
   * every request passes through `RequestBudget` — a hard cap OUTSIDE the calling logic (guardrail #4)
-  * 1.2s spacing, 20% slower than required (guardrail #2/#5 — never sit on a provider's edge)
+  * 7.2s spacing, 20% slower than the ~10/min measured 2026-12-15 (guardrail #2/#5 — never sit on a provider's edge)
   * retries respect Retry-After and back off; a 429 is treated as a STOP, not a speed bump (guardrail #3)
   * the API key is read from the environment and NEVER logged, echoed, or included in an error message
   * read-only: this module has no write verbs and never will
