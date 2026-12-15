@@ -177,6 +177,24 @@ finally:
         os.environ["GITHUB_ACTIONS"] = _ga
 ok(len(log.WRITE_FAILURES) == 1 and "GCP_CREDENTIALS" in log.WRITE_FAILURES[0],
    f"no creds inside Actions is counted -> {log.WRITE_FAILURES}")
+os.environ["GITHUB_ACTIONS"] = "true"
+try:
+    log.close_incident("accuracy", "det")   # the recovery path too (Codex #286): a pass must not hide a dead writer
+finally:
+    if _ga is None:
+        del os.environ["GITHUB_ACTIONS"]
+    else:
+        os.environ["GITHUB_ACTIONS"] = _ga
+ok(len(log.WRITE_FAILURES) == 2 and "close" in log.WRITE_FAILURES[1], f"no-creds close is counted -> {log.WRITE_FAILURES}")
+_orig_open = log._open_tab
+log._open_tab = lambda create=True: None   # creds present, ledger tab absent: nothing to close, not a failure
+os.environ["GCP_CREDENTIALS"] = "{}"
+try:
+    log.close_incident("accuracy", "det")
+finally:
+    log._open_tab = _orig_open
+    del os.environ["GCP_CREDENTIALS"]
+ok(len(log.WRITE_FAILURES) == 2, "an absent tab with creds is a no-op, not a failure")
 log.WRITE_FAILURES.clear()
 log.record_incident("accuracy", "x", "det")
 if os.environ.get("GITHUB_ACTIONS") != "true":

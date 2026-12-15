@@ -303,6 +303,10 @@ def close_incident(cls, detected_by, *, end=None):
     try:
         ws = _open_tab(create=False)
         if ws is None:
+            # No tab yet = nothing to close (a legitimate no-op). No CREDENTIALS inside Actions is different: the
+            # writer cannot reach the ledger, so an open incident would stay open forever — counted (Codex #286).
+            if not os.environ.get("GCP_CREDENTIALS") and os.environ.get("GITHUB_ACTIONS") == "true":
+                _write_failed(f"close {cls} from {detected_by}: GCP_CREDENTIALS not set")
             return False
         detected_by = str(detected_by)[:80]
         for c, d, _s, i in open_incidents(_data_rows(ws)):

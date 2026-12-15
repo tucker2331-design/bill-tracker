@@ -458,7 +458,7 @@ def check_bill_payload_api(now, sheet, tab, key):
         header = _open_sheet(sheet).worksheet(tab).row_values(1)
     except gspread.exceptions.WorksheetNotFound:
         return {**base, "state": "failing", "since": None, "detail": f"the {tab} tab does not exist"}
-    except Exception as e:   # unreadable -> unknown (opens an incident), never a pass
+    except _sheet_io_errors() as e:   # unreadable -> unknown (opens an incident), never a pass; a bug fails loudly
         return {**base, "state": "unknown", "since": None, "detail": f"could not read the sheet: {type(e).__name__}: {e}"[:300]}
     if payload_in_header(header, key):
         return {**base, "state": "ok", "since": None, "detail": ""}

@@ -638,3 +638,13 @@ Done. Same rule as the #283 contract pins: test the contract with literals, neve
 
 ### Declined: "use `PA.code` instead of `"PA"`"
 `STATES` in `state_checks.py` is keyed by the same two-letter codes the workflows pass; the literal is the key.
+
+## 2026-12-15 — PR #286 (guard fix + Health part 2). Codex 1 × P2; Gemini 1 × medium.
+### Codex: the RECOVERY path also has to count a dead writer (P2)
+The no-credentials count was added to `record_incident` only. A passing check calls `close_incident`, which returned
+False quietly, so a writer with no ledger access exited 0 and an open incident stayed open forever. **Rule: when you
+count a failure on the open path, count it on the close path too: a writer that only ever passes is still a writer.**
+Fixed, keeping "creds present, no tab" as a no-op.
+### Gemini: broad `except` in the NY payload read (medium) — the #105 class, fourth PR running
+Now `_sheet_io_errors()`. Each new Sheets read gets the same catch, so this rule keeps resurfacing; it is a candidate
+house Semgrep rule (`except Exception` within a few lines of a gspread call).
