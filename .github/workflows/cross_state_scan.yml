@@ -1,0 +1,75 @@
+name: 🗺️ Cross-State Bill Scan (read-only, budgeted)
+
+# Manual dispatch ONLY — never scheduled. For ONE bill, searches every Open States jurisdiction classified
+# `state` (50 states + DC + Puerto Rico) for bills on the same subject, fetches each candidate's newest text
+# from the state's own site (never CA leginfo, PA per-bill pages, or LIS — owner source rules, see
+# tools/text_corpus/cross_state_scan.py NO_FETCH_HOSTS), and prints "% same text" per candidate plus the
+# coverage count ("N of N jurisdictions searched"). Output is the job log (SCAN_JSON_BEGIN … END).
+#
+# Budget: ~2 API requests per jurisdiction per phrase; RequestBudget caps at 400/day (account limit 500).
+# Read-only: no Sheets credentials are passed and the tool has no write verbs.
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "Target bill's state (Open States abbreviation, lowercase)"
+        default: "va"
+      session:
+        description: "Open States session identifier"
+        default: "2026"
+      bill:
+        description: "Bill identifier"
+        default: "HB 1515"
+      queries:
+        description: "Search phrases, separated by |"
+        default: '"data center" moratorium|"data center" rezoning'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openstates-api      # shares the account's daily allowance with the probe; never run two at once
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install
+        run: pip install --quiet requests==2.32.3 pypdf==5.1.0
+      # The 500/day allowance is per ACCOUNT, but a runner starts with no budget file -- so without this every
+      # dispatch would re-grant itself 400 (Codex #287). Restore today's spend (UTC) before calling, save it after,
+      # even on failure. Keys are immutable, so each run saves under its own id and the prefix restores the newest.
+      - name: Today's UTC date
+        id: day
+        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Restore today's Open States spend
+        uses: actions/cache/restore@v4
+        with:
+          path: .openstates_budget.json
+          key: openstates-budget-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: openstates-budget-${{ steps.day.outputs.day }}-
+      - name: Scan (budgeted, read-only)
+        env:
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+          IN_STATE: ${{ inputs.state }}
+          IN_SESSION: ${{ inputs.session }}
+          IN_BILL: ${{ inputs.bill }}
+          IN_QUERIES: ${{ inputs.queries }}
+        run: |
+          args=()
+          IFS='|' read -ra qs <<< "$IN_QUERIES"
+          for q in "${qs[@]}"; do args+=(--query "$q"); done
+          python3 -u tools/text_corpus/cross_state_scan.py --state "$IN_STATE" --session "$IN_SESSION" --bill "$IN_BILL" "${args[@]}"
+      - name: Save today's Open States spend
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .openstates_budget.json
+          key: openstates-budget-${{ steps.day.outputs.day }}-${{ github.run_id }}

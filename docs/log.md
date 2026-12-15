@@ -8,6 +8,20 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-15] pr | cross-state bill scan (opened)
+Owner, on the HB 1515 War Room draft: show similar bills elsewhere as a % and say which states were actually
+checked. New `tools/text_corpus/cross_state_scan.py` + manual workflow `cross_state_scan.yml`: every Open States
+jurisdiction classified `state` (50 + DC + PR) searched through the budgeted API key (≤400 requests/run), candidate
+text fetched from each state's own site, scored "% same text" (100 − textdiff difference). Never fetches CA leginfo,
+PA per-bill pages or LIS (owner source rules; refused rows stay in the output with the rule named). Also: the
+text_corpus tests ran nowhere — new `text-corpus-tests` CI job.
+
+## [2026-12-15] pr | #286 merged — guard fix, per-state isolation, counted ledger failures (a37f09a)
+Live after merge: VA guard green (only the known §9 sentinel breach), state_checks / state_guard / ledger drill all
+green for PA, CA and NY; CA site serving the full Health page. Codex P2 (no-creds close not counted) and Gemini
+medium (broad except) folded in before merge. Cloudflare tick (owner's token renewal) verified: dispatch at
+19:45:46 UTC ([[architecture/state_health]]).
+
 ## [2026-12-15] pr | guard fix — Sheets quota, NY via the API, counted ledger failures (opened)
 The first per-state guard run after #285 went red: one job reading four sheets hit Google's 60-reads-a-minute limit
 (PA/CA/NY check rows unknown, ledger writes failed "non-fatal"), and NY's gviz read got 401. Fix: retrying client +

@@ -30,7 +30,8 @@ status: active
   [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room + legislator page:** v5 mockups (2026-11-20) awaiting
   owner review, nothing built ([[ideas/drafting_war_room]], [[ideas/legislator_portfolio]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
-  **Full Health for every state — IN PROGRESS (owner 2026-12-15):** [[architecture/state_health]].
+  **Full Health for every state — DONE (#285, #286); residual (publish breaker for every bill job, VA too):**
+  [[architecture/state_health]].
   Cross-state text-corpus residual (Open States bulk needs a login): [[architecture/text_similarity]].
   History of the July build-out: [[log]] 2026-07-15 → 2026-10-31.
 - **🟡 HEALTH (2026-12-14): all three fixed in PR #284 — VA session choice, CA new-session export, NY OpenLeg contract change; PA green.** VA: newest flagged session, never backwards past Sheet1!V1 (#163); the LegEvent cache is still refilling (500 bills/cycle) — §9 = 1 should clear by ~Dec 20, before the Jan 13 rollover, which will re-archive `Session_20261` from Sheet1. CA: builds the 2027-28 session (140 bills, #164). NY: summaries + per-bill detail cache (#165); **restored 2026-12-15** — the first fill finished in 4 runs, 25,557 bills published and read back, same shape as Dec 1 ([[ny/log]]). After merge: watch each state's next run. Owner: the `cloudflare-ticks` GitHub token expires **Dec 16**. Detail: [[log]] 2026-12-14, [[knowledge/session_rollover_2026_27]], [[state/open_anti_patterns]] #16 (half open) / #17.
@@ -117,6 +118,10 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-15 — Full Health for every state (#285, #286).** PA, CA and NY each get Virginia's outside checks
+  (accuracy, completeness, stability), their own 6-hourly guard, an incident ledger with a monthly drill, and one
+  matrix job per state so one state's outage reddens no other. PA and CA Health pages are full; first live runs all
+  green ([[architecture/state_health]], [[testing/state_outside_checks]], case law #166).
 - **2026-11-19 — California at parity (#275).** Calendar (every hearing with its bills and votes, floor sessions),
   committee members (Open States CC0, 100% of bills joined), What's new "In the Assembly", and Virginia's tests re-run
   on CA ([[testing/ca_replication]]: Appropriations is the gate; the author's record is the strongest signal).
@@ -131,10 +136,6 @@ status: active
   losing the write (#271, case law #160); ticks only from Virginia's Worker. Virginia's map is now the shared chamber
   subway: ended = dead (incl. tabled), parked = carried over, idle 31 d (measured), Crossover label
   ([[architecture/multi_state_config]]).
-- **2026-11-01 — PA War Room + PA Calendar** (#258, #259). War Room without vote predictions, with committee rosters
-  from PA's own bulk RSS (0 of 5,184 bills unmatched); Calendar from the schedule RSS + 214 past session days from the
-  export's floor actions. Why the 7 meetings list no bills: hearings, agencies and unannounced slots in the lull
-  ([[knowledge/pa_bill_history_xml]]). Case law #154.
 
 ## Watch items
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now

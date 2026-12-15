@@ -161,3 +161,21 @@ jobs:
         run: |
           pip install --quiet -r requirements-ny.txt pytest==8.3.5
           python3 -m pytest -q test_ny_bill_tracker.py test_ny_calendar_probe.py
+
+  # The text-similarity tools (tools/text_corpus/) had pytest-style tests that ran nowhere: mypy type-checked
+  # them, nothing executed them. The cross-state scan's source-rule refusals (CA/PA/LIS) are pinned there, so
+  # they must run on every PR. Pure functions only: no network, no key.
+  text-corpus-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Text corpus tests
+        run: |
+          pip install --quiet pytest==8.3.5
+          python3 -m pytest -q tools/text_corpus/
