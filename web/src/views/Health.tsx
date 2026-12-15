@@ -101,22 +101,25 @@ const shortDay = (d: Date | null) => d ? d.toLocaleDateString(undefined, { day: 
 // Guard_Status is rewritten every 6 h; three missed runs (with GitHub's schedule slippage) means the watcher itself
 // has stopped — a problem in its own right, since nothing else would notice.
 const GUARD_STALE_H = 18;
-// Which independent guard checks each category ("outside check"); Freshness has none.
-const OUTSIDE: Partial<Record<Category, string>> = {
-  Accuracy: "accuracy_sentinel.yml", Completeness: "completeness_tripwire.yml", Stability: "sustainability_audit.yml",
-};
+// Which independent check speaks for each category ("outside check"), from the state's config; Freshness has none.
+const OUTSIDE: Partial<Record<Category, string>> = Object.fromEntries(STATE.outsideChecks.map((g) => [g.cat, g.check]));
 
 interface Problem { check: string; state: string; since: string; affects: string; wrong: Impeach; fix: { text: string; url: string } | null }
 
 // One Health screen for every state (owner 2026-11-01: "the designed VA Health screen, fed by PA's own checks").
-// A state whose health is "intake" has no Virginia guard jobs, incident ledger, circuit breaker or calendar-subsystem
-// counters, so those parts are not read and not drawn (hidden, never shown empty). Its instruments are its own job's
-// checks (STATE.intakeChecks) + completeness + both data ages; its alerts and rhythm come from the same
-// Metrics_History heartbeat rows Virginia's bill job writes.
+// Two switches, both config (no screen branches on a state's name):
+//  * features.health "full" = the trust layer: watched jobs (Guard_Status), outside checks, incident ledger + days
+//    clean. Every state since 2026-12-15 (owner: "full health checks for all states"); "intake" omits it.
+//  * features.calendarWorker = Virginia's calendar subsystem: its Sheet1 counters, circuit breaker, Section 9, row
+//    classes and upstream watchers. A state whose calendar comes from its bill export has none, so they are not read
+//    and not drawn (hidden, never shown empty). Its instruments are its own job's checks (STATE.intakeChecks) +
+//    completeness + both data ages; its alerts and rhythm come from the same Metrics_History heartbeat rows.
 export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   completeness: Completeness | null; dataAsOf: Date | null; unrecognisedOutcomes: { count: number; examples: string[] };
 }) {
-  const intake = STATE.features.health === "intake";
+  const trust = STATE.features.health === "full";        // watched jobs + outside checks + incident ledger
+  const cal = STATE.features.calendarWorker;              // Virginia's calendar subsystem
+  const intake = !cal;                                    // instruments from the state's own job checks
   const [h, setH] = useState<HealthData | null>(null);
   const [hErr, setHErr] = useState<string | null>(null);
   const [guards, setGuards] = useState<GuardRun[] | null>(null);
@@ -126,7 +129,16 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const [calAsOf, setCalAsOf] = useState<Date | null | undefined>(undefined);
   useEffect(() => {
     let alive = true;
-    if (intake) {
+    if (trust) {
+      loadCounter().then((c) => alive && setCounter(c)).catch(() => alive && setCounter(null));
+      // One read: the job list, each job's last 10 runs and the outside checks all come from Guard_Status.
+      loadGuardStatus().then((g) => {
+        if (!alive) return;
+        setGs(g);
+        setGuards(guardsFromStatus(g));
+      });
+    }
+    if (!cal) {
       // both together, so the screen never flashes red rings / "unreadable" before its reads land (Gemini #266)
       Promise.all([loadHistory().catch(() => null), loadCalendarFreshness().catch(() => null)])
         .then(([hd, cd]) => { if (alive) { setHist(hd); setCalAsOf(cd); } });
@@ -134,15 +146,8 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     }
     loadHealth().then((d) => alive && setH(d)).catch((e) => alive && setHErr(String(e?.message || e)));
     loadHistory().then((d) => alive && setHist(d)).catch(() => alive && setHist(null));
-    loadCounter().then((c) => alive && setCounter(c)).catch(() => alive && setCounter(null));
-    // One read: the job list, each job's last 10 runs and the four outside checks all come from Guard_Status.
-    loadGuardStatus().then((g) => {
-      if (!alive) return;
-      setGs(g);
-      setGuards(guardsFromStatus(g));
-    });
     return () => { alive = false; };
-  }, [intake]);
+  }, [trust, cal]);
 
   // ── THE ONE LIST ──
   const c = completeness, m = h?.metrics ?? {};
@@ -215,6 +220,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const extras: RingExtra[] = intake ? [
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
     { cat: "Stability", name: "Heartbeat readable", ok: !!hist?.available },
+    ...(trust ? [{ cat: "Stability" as Category, name: "Incident ledger readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ] : [
     { cat: "Stability", name: "Circuit breaker armed", ok: !!h && !h.breakerTrip },
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
@@ -226,20 +232,20 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const problems: Problem[] = [];
   const guardRows = gs?.status === "ok" ? gs.rows : [];
   const checkedAt = guardRows.reduce<Date | null>((a, r) => (r.checked && (!a || r.checked > a) ? r.checked : a), null);
-  if (!intake && gs && gs.status !== "ok") problems.push({ check: "Watched jobs (Guard_Status)", state: "unreadable", since: "this read", affects: "every scheduled job", wrong: "unknown", fix: null });
-  else if (!intake && gs && hoursSince(checkedAt) > GUARD_STALE_H) problems.push({ check: "Trust-surface guard", state: "stale", since: shortDay(checkedAt), affects: "every scheduled job", wrong: "unknown", fix: null });
+  if (trust && gs && gs.status !== "ok") problems.push({ check: "Watched jobs (Guard_Status)", state: "unreadable", since: "this read", affects: "every scheduled job", wrong: "unknown", fix: null });
+  else if (trust && gs && hoursSince(checkedAt) > GUARD_STALE_H) problems.push({ check: "Trust-surface guard", state: "stale", since: shortDay(checkedAt), affects: "every scheduled job", wrong: "unknown", fix: null });
   for (const r of guardRows) {
     if (GUARD_OK.has(r.state)) continue;
     const [name, proves] = r.label.split(" — ");
     problems.push({ check: name, state: r.state.replace(/_/g, " "), since: shortDay(r.since), affects: proves || r.detail || "—",
       wrong: "unknown", fix: r.url ? { text: "latest run", url: r.url } : null });
   }
-  if (intake) { /* no incident ledger for this state: not read, not a problem */ }
+  if (!trust) { /* no incident ledger for this state: not read, not a problem */ }
   else if (!ledgerOk) problems.push({ check: "Incident ledger", state: counter?.wrongSheet ? "wrong sheet" : counter?.available ? "unreadable rows" : "unreadable", since: "this read", affects: "days clean", wrong: "unknown", fix: null });
   // Every ring input that is not clean is ALSO a problem row (Codex #250): the verdict must never read clean beside
   // a red ring. Same fields, one row per input.
   else if (counter!.openNow.length > 0) problems.push({ check: "Open incident", state: "open", since: "—", affects: counter!.openNow.join(", "), wrong: "unknown", fix: null });
-  if (intake) { /* no circuit breaker for this state */ }
+  if (!cal) { /* no calendar-worker circuit breaker for this state */ }
   else if (!h) problems.push({ check: "Circuit breaker", state: "no result", since: "this read", affects: "every write", wrong: "unknown", fix: null });
   else if (h.breakerTrip) problems.push({ check: "Circuit breaker", state: "tripped", since: "this read", affects: "every write", wrong: "unknown", fix: null });
   if (hist === null || !hist.available) problems.push({ check: "Alert history", state: "unreadable", since: "this read", affects: "alerts", wrong: "unknown", fix: null });
@@ -266,12 +272,12 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
         <span className="sub">as of {new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
       </div>
 
-      <div className={`hx-glance${intake ? " solo" : ""}`}>
-        {!intake && <DaysClean counter={counter} />}
+      <div className={`hx-glance${trust ? "" : " solo"}`}>
+        {trust && <DaysClean counter={counter} />}
         <div className="hx-rings">
           {ring.map((r) => {
             const guard = OUTSIDE[r.cat] ? guards?.find((g) => g.key === OUTSIDE[r.cat]) : undefined;
-            const outside = intake ? { text: `${STATE.name}'s own checks`, red: false } : !OUTSIDE[r.cat] ? { text: "no outside check", red: false }
+            const outside = !trust ? { text: `${STATE.name}'s own checks`, red: false } : !OUTSIDE[r.cat] ? { text: "no outside check", red: false }
               : guard && guard.status === "pass" && !guard.stale ? { text: "outside check ✓", red: false }
               : { text: `outside check ${guard ? (guard.stale ? "stale" : guard.status) : "unknown"}`, red: true };
             return (
@@ -303,7 +309,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
       <div className="hx-sec"><span>Instruments</span><span className="n">needle in grey = fine · needle in red = over the limit</span></div>
       <div className="hx-row hx-r3">{insts.map((i) => <Dial key={i.id} i={i} />)}</div>
 
-      {!intake && <>
+      {trust && <>
       <div className="hx-sec"><span>Scheduled jobs · last 10 runs</span>
         <span className="n">{guardRows.filter((r) => r.check.startsWith("workflow:")).length} jobs + {guardRows.filter((r) => !r.check.startsWith("workflow:")).length} check · {guardRows.filter((r) => !GUARD_OK.has(r.state)).length} not ok</span></div>
       <div className="hx-tile hx-beats">
@@ -332,10 +338,10 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
         <div className="hx-legend"><span><i />clean</span><span><i className="f" />incident</span><span><i className="u" />not measured</span></div>
       </div>
 
-      <div className="hx-row hx-r3" style={{ marginTop: 28 }}>
+      {cal && <div className="hx-row hx-r3" style={{ marginTop: 28 }}>
         <Watchers h={h} c={c} />
         <RowsByClass m={m} total={total} known={!!h} />
-      </div>
+      </div>}
 
       </>}
 
@@ -346,7 +352,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
             {hist && hist.malformedRows > 0 && <span className="red"> · history incomplete ({n(hist.malformedRows)} undateable rows)</span>} ›</summary>
           <AlertsPanel model={alertModel} liveAlerts={h?.alerts ?? []} />
         </details>
-        {!intake && <details className="hx-alerts">
+        {cal && <details className="hx-alerts">
           <summary><span className="lbl">Raw system counters</span> {Object.keys(m).length} ›</summary>
           <div className="hx-raw">{Object.entries(m).sort(([a], [b]) => a.localeCompare(b)).map(([k, val]) => (
             <div key={k}><span>{k}</span><b>{n(val)}</b></div>))}</div>

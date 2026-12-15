@@ -32,7 +32,13 @@ export const CA: StateConfig = {
   crossoverBySession: {},
   // leginfo bill pages sit behind a bot challenge and are never fetched; no per-bill link is guessed.
   billUrl: () => "",
-  features: { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "intake" },
+  features: { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false },
+  // Outside checks (2026-12-15): a job that is not the bill job re-reads the source and compares the published sheet.
+  outsideChecks: [
+    { cat: "Accuracy", check: "check:accuracy", label: "Accuracy check", proves: "every published title, sponsor and action is in the source" },
+    { cat: "Completeness", check: "check:completeness", label: "Completeness check", proves: "every source bill and action is published" },
+    { cat: "Stability", check: "check:stability", label: "Stability check", proves: "header, no duplicate bills, payload readable, room under the cell limit" },
+  ],
   actionCodePrefix: null,
   jobDaysUTC: [0, 1, 2, 3, 4, 5, 6],
   pipelineMap: {

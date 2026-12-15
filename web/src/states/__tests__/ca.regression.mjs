@@ -9,7 +9,7 @@ const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
 
 is("CA screens: Calendar; War Room without vote predictions, with committee members; the chamber subway; intake Health",
-   CA.features, { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "intake" });
+   CA.features, { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false });
 is("the lower chamber is SHOWN as the Assembly; the contract keys stay House/Senate",
    [CA.chamberLabels, Object.values(CA.chambers).sort()], [{ House: "Assembly", Senate: "Senate" }, ["House", "House", "Senate"]]);
 is("committee members credit Open States (pubinfo has no membership table)", CA.rosterSourceName, "Open States");

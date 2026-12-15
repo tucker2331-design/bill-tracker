@@ -10,10 +10,10 @@ let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
 
-is("PA screens: Calendar; War Room without vote predictions, with committee rosters; the chamber subway; intake Health",
-   PA.features, { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "intake" });
+is("PA screens: Calendar; War Room without vote predictions, with committee rosters; the chamber subway; full Health without the calendar worker (2026-12-15)",
+   PA.features, { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false });
 is("VA screens unchanged: everything on incl. predictions, no roster section, full Health",
-   VA.features, { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: false, summaries: true, health: "full" });
+   VA.features, { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: false, summaries: true, health: "full", calendarWorker: true });
 is("PA's calendar says future session days are not published; VA has no note",
    [/no future list of session days is published/.test(PA.calendarNote), VA.calendarNote], [true, ""]);
 is("PA's subway: concurrence back on the first chamber; resolutions not drawn; law and waiting at the Governor",
@@ -38,6 +38,13 @@ is("PA intake checks are its own keys", PA.intakeChecks.map((c) => c.key),
     "bills_committee_without_roster", "action_where_unknown", "action_short_from_full_unexplained",
     "calendar_committee_not_in_roster", "calendar_no_bills_not_from_source", "links_rejected"]);
 is("VA has no intake checks (its Health is the full one)", VA.intakeChecks, []);
+is("outside checks: PA reads its own Check_Results rows, one per category",
+   PA.outsideChecks.map((g) => [g.cat, g.check]),
+   [["Accuracy", "check:accuracy"], ["Completeness", "check:completeness"], ["Stability", "check:stability"]]);
+is("VA's outside checks are unchanged: its three guard workflows",
+   VA.outsideChecks.map((g) => [g.cat, g.check]),
+   [["Completeness", "workflow:completeness_tripwire.yml"], ["Accuracy", "workflow:accuracy_sentinel.yml"],
+    ["Stability", "workflow:sustainability_audit.yml"]]);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

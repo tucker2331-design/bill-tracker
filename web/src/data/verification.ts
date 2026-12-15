@@ -15,36 +15,23 @@ export type { GuardState };
 
 
 export interface GuardRun {
-  key: string;        // workflow filename (the API matches on this)
+  key: string;        // the Guard_Status `Check` id ("workflow:accuracy_sentinel.yml", "check:accuracy")
   label: string;      // human name
   proves: string;     // what it INDEPENDENTLY verifies (the trust statement)
-  cadence: "daily" | "weekly";
   status: GuardState;
   lastRun: Date | null;
   stale: boolean;     // overdue against its own rhythm → the guard itself stopped (its own failure)
   url: string | null; // link to the run
 }
 
-// The four session-agnostic guards (layers 2–5). Order = strongest "are we right?" first.
-const GUARDS: { key: string; label: string; proves: string; cadence: "daily" | "weekly" }[] = [
-  { key: "completeness_tripwire.yml", label: "Completeness", cadence: "weekly",
-    proves: `no hidden meeting — every meeting on ${STATE.sourceName}'s own calendar appears in our data` },
-  { key: "legevent_reconcile.yml", label: "Reconciliation", cadence: "weekly",
-    proves: "our committee votes match the official MinutesBook — a source the pipeline never touches" },
-  { key: "accuracy_sentinel.yml", label: "Accuracy sentinel", cadence: "daily",
-    proves: "Section-9 = 0 + structural coverage, re-derived from the live sheet daily" },
-  { key: "sustainability_audit.yml", label: "Sustainability audit", cadence: "weekly",
-    proves: "the time-bomb sweep — capacity, schema drift, retention, dedup determinism" },
-];
-
-/** The four guards' verdicts, from the trust-surface guard's Guard_Status rows. Pure: no network. A missing row or
- *  an unreadable tab is "unknown" (shown red) — allowed not to know, never a fake green (vision §7). */
+/** Each outside check's verdict (STATE.outsideChecks), from the trust-surface guard's Guard_Status rows. Pure: no
+ *  network. A missing row or an unreadable tab is "unknown" (shown red) — allowed not to know, never a fake green. */
 export function guardsFromStatus(load: GuardLoad | null): GuardRun[] {
   const rows = load && load.status === "ok" ? load.rows : [];
-  return GUARDS.map((g): GuardRun => {
-    const row = rows.find((r) => r.check === `workflow:${g.key}`);
+  return STATE.outsideChecks.map((g): GuardRun => {
+    const row = rows.find((r) => r.check === g.check);
     const v = verdictOf(row?.state);
-    return { key: g.key, label: g.label, proves: g.proves, cadence: g.cadence, status: v.status, stale: v.stale,
+    return { key: g.check, label: g.label, proves: g.proves, status: v.status, stale: v.stale,
              lastRun: row?.lastRun ?? null, url: row?.url || null };
   });
 }

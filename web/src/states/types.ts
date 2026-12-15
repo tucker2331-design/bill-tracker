@@ -42,8 +42,15 @@ export interface StateConfig {
     predictions: boolean;  // the vote model's served calls (War Room member bar, order, bill-page member calls)
     committeeRoster: boolean;   // the bill page lists the current committee's members from a roster tab
     summaries: boolean;    // the source's summary text on the bill card
-    health: "full" | "intake";   // the same Health screen; intake = fed by the state's own job checks (no VA guards/ledger)
+    health: "full" | "intake";   // the same Health screen; full = watched jobs + outside checks + incident ledger (every
+                                 // state since 2026-12-15); intake = only the state's own job checks
+    /** Virginia's calendar subsystem (calendar_worker.py): its Sheet1 counters, circuit breaker, Section 9 and row
+     *  classes. A state whose calendar comes from its bill export has none of these, so they are not read or drawn. */
+    calendarWorker: boolean;
   };
+  /** Health's outside checks: the Guard_Status row that independently checks each category, and what it proves.
+   *  Virginia: its guard workflows; PA/CA: tools/verification/state_checks.py ("check:accuracy" …). */
+  outsideChecks: { cat: "Accuracy" | "Completeness" | "Stability"; check: string; label: string; proves: string }[];
   /** A fixed-position code field at the start of the source's action text, removed for display only (VA: LIS's
    *  "H "/"S " chamber column). null = none. Where an action happened is never read from it. */
   actionCodePrefix: RegExp | null;
