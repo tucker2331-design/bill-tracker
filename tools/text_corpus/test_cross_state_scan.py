@@ -28,6 +28,7 @@ def test_pick_version_none_when_no_text():
     assert pick_version({"versions": []}) is None
     assert pick_version({}) is None
     assert pick_version({"versions": [{"note": "I", "date": "2025", "links": []}]}) is None
+    assert pick_version({"versions": [{"note": "I", "date": "2025", "links": [{"media_type": "text/html"}]}]}) is None
 
 
 def test_owner_source_rules_are_refused():

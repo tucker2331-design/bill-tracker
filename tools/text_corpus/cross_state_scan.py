@@ -76,7 +76,7 @@ def pick_version(bill: dict) -> dict | None:
     if not versions:
         return None
     v = max(versions, key=lambda x: str(x.get("date") or ""))   # newest by date; list order is not a contract
-    links = v.get("links") or []
+    links = [lk for lk in (v.get("links") or []) if lk.get("url")]   # a link with no url is no link (Gemini #287)
     def rank(l):
         mt = (l.get("media_type") or "").lower()
         return 0 if "html" in mt else 1 if "text/plain" in mt else 2 if "pdf" in mt else 3
@@ -108,7 +108,10 @@ def fetch_text(url, media_type, http):
         except Exception as e:   # a malformed PDF is a per-row "no text", stated, never a crash of the scan
             return None, f"pdf unreadable: {type(e).__name__}"
     else:
-        text = r.content.decode(r.encoding or "utf-8", "replace")
+        try:
+            text = r.content.decode(r.encoding or "utf-8", "replace")
+        except LookupError:   # a state server naming an encoding Python does not know (Gemini #287): bytes are
+            text = r.content.decode("utf-8", "replace")   # still read, undecodable ones show as U+FFFD, never dropped
     return (text, None) if text.strip() else (None, "empty text")
 
 
@@ -208,9 +211,11 @@ def main(argv):
                 rec["hits"] += len(res)
                 rec["page_full"] = rec["page_full"] or (d.get("pagination") or {}).get("max_page", 1) > 1
                 for b in res:
-                    if b.get("id") in seen or b.get("id") == tb.get("id"):
+                    b_id = b.get("id")
+                    if b_id and (b_id in seen or b_id == tb.get("id")):   # a known duplicate / the target itself
                         continue
-                    seen.add(b.get("id"))
+                    if b_id:
+                        seen.add(b_id)   # an id-less hit is never deduped against another (None == None, Gemini #287)
                     v = pick_version(b)
                     row = {"state": j.get("name"), "identifier": b.get("identifier"), "session": b.get("session"),
                            "title": (b.get("title") or "")[:200], "openstates_url": b.get("openstates_url"),
