@@ -36,14 +36,14 @@ export const PA: StateConfig = {
   actionCodePrefix: null,
   jobDaysUTC: [1, 2, 3, 4, 5],
   // The chamber subway (owner 2026-11-02). Concurrence is drawn back on the first chamber's track: an amended bill
-  // returns there for agreement. No deadline; resolutions end in one chamber and are not drawn. The export carries
-  // no veto verb, so the Governor forks to law / waiting only.
+  // returns there for agreement. No deadline; resolutions end in one chamber and are not drawn. The Governor forks to
+  // law / waiting / vetoed: PA's veto verbs were mapped 2026-12-15 from its own 2009-2023 exports (states/pa_adapter).
   pipelineMap: {
     stations: ["introduced", "committee1", "floor1", "committee2", "floor2", "concurrence"],
     otherChamber: ["committee2", "floor2"],
     mapBills: /^[HS]B\d/,
     idleDays: 365,
-    governorOutcomes: ["signed", "awaiting_governor"],
+    governorOutcomes: ["signed", "awaiting_governor", "vetoed"],
     endedOutcomes: [],
     parkedOutcomes: [],
     stageSource: "pipeline",

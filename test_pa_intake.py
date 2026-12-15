@@ -12,6 +12,7 @@ INVARIANTS (independent of the golden, from the export itself):
   * records == the export's own totalDocuments; 0 unclassified verbs; 0 unreadable dates
   * signed == the number of "Act No." actions (200); every signed bill is at stage `law`
   * nothing is declared dead (a two-year session still open) and there is no crossover stage
+  * governor-end verbs on two REAL closed sessions (2021_0, 2009_0): vetoed == the bills PA gave a "Veto No."
   * every bill that passed both floors is at concurrence or beyond
   * next meetings come only from the schedule's own Bills field (empty today -> no upcoming anywhere)
 
@@ -233,6 +234,27 @@ def main():
     check("a document listed twice is written once and counted (5 on 2025_0: SB160 ×2, HB1189, SB377, SB997)",
           all(len({x["url"] for x in r["links"]}) == len(r["links"]) for r in recs)
           and comp["links_duplicates_dropped"] == 5, str(comp.get("links_duplicates_dropped")))
+
+    # Governor-end verbs (mapped 2026-12-15 from PA's own earlier exports; none occur in the 2025_0 sample, so the
+    # golden above is untouched). On REAL closed sessions: "vetoed" == the bills PA gave a "Veto No.", minus any
+    # whose veto was overridden into an Act (2009 HB101: vetoed, overridden in both chambers, Act No. -> signed).
+    for sess, n_veto in (("2021_0", 15), ("2009_0", 5)):
+        path = next(os.path.join(HERE, "tools", "historical_cache", "pa", sess, f)
+                    for f in os.listdir(os.path.join(HERE, "tools", "historical_cache", "pa", sess)) if f.endswith(".zip"))
+        with open(path, "rb") as fh:
+            old = A.read_export(fh.read())
+        orecs, _ = A.build_records(old, [], TODAY, NOW)
+        vetoed = {r["bill"] for r in orecs if r["outcome"] == "vetoed"}
+        verbs_by = {A.bill_key(*((b.findtext(k) or "").strip() for k in ("body", "type", "number"))):
+                    [(a.findtext("verb") or "").strip() for a in b.iter("action")] for b in old.iter("bill")}
+        want_v = {k for k, vs in verbs_by.items() if "Veto No." in vs and "Act No." not in vs}
+        check(f"{sess}: vetoed == PA's own 'Veto No.' bills without an Act ({n_veto}), all at stage governor",
+              vetoed == want_v and len(vetoed) == n_veto
+              and all(r["stage"] == "governor" for r in orecs if r["outcome"] == "vetoed"), f"{len(vetoed)} vs {len(want_v)}")
+        if sess == "2009_0":
+            hb101 = next(r for r in orecs if r["bill"] == "HB101")
+            check("2009 HB101: a veto overridden into an Act reads signed, at law",
+                  hb101["outcome"] == "signed" and hb101["stage"] == "law")
 
     with open(GOLDEN, encoding="utf-8") as f:
         want = json.load(f)

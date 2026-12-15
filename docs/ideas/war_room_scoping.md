@@ -37,7 +37,7 @@ https://claude.ai/artifact/311hd8hv1eaQpSmntDQDVE
 | v11 section | PA | CA | NY |
 |---|---|---|---|
 | room tile: members' no votes | ✅ 11,440 committee roll calls in Open States bulk, CC0 ([[testing/pa_replication]] batch 3) | ✅ `BILL_DETAIL_VOTE_TBL` per-member votes ([[knowledge/ca_pubinfo]]) | not checked |
-| room tiles: reported / left in committee | 🟡 reported yes; whether PA's history export carries an end-of-session mark like LIS's "Left in committee" is not verified — if not, the tile is "never reported", a different count with a different label | 🟡 same question (CA marks bills "held in committee" — to verify in pubinfo) | not checked |
+| room tiles: reported / left in committee | 🟡 reported yes; **no end-of-session mark** (measured 2026-12-15 on the closed 2023_0 export: 3,418 of 4,786 bills simply end on `Referred to`) — so PA's tile is "never reported by the session's close", a different count with a different label ([[knowledge/pa_bill_history_xml]]) | 🟡 same question (CA marks bills "held in committee" — to verify in pubinfo) | not checked |
 | similar bills, % similar | ✅ the scan runs for any target bill — but PA's own texts are refused (bulk feeds only), so PA's "own state" half needs text from PA's bulk feed first | ✅ same; CA text must come from pubinfo's `BILL_VERSION_TBL`, never leginfo | ✅ (OpenLeg has text) |
 | continued → floor vote base rate | PA has no carry-over (two-year sessions) — the chip becomes a different state's own vocabulary | CA two-year session, same | NY two-year, same |
 
