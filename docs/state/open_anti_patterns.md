@@ -250,9 +250,12 @@ non-empty DOCKET has no recognised bill/date column; bump `WORKER_OUTPUT_LOGIC_V
 
 ## 16. `accuracy_sentinel.yml` — the days-clean incident record never writes (no `gspread` on the runner)
 
-**Status:** half resolved (2026-12-14, the three-state fix PR): the sentinel job now installs pinned
-`gspread==6.2.1` / `google-auth==2.50.0`, so the ledger can write. **Still open:** the counted-failure half below (a
-ledger write that fails is still only a printed line). **Severity:** `CRITICAL` on the trust surface.
+**Status:** resolved (2026-12-15). Half 1 (2026-12-14): the sentinel job installs pinned `gspread==6.2.1` /
+`google-auth==2.50.0`. Half 2 (2026-12-15): a failed ledger write is COUNTED (`tools/incident_log/log.py`
+`WRITE_FAILURES`; a writer in Actions with no `GCP_CREDENTIALS` counts too), and the guard, sentinel, tripwire and
+vote reconcile exit 1 with an `::error::` line naming it (`exit_code`). Counting found the same missing install in
+`completeness_tripwire.yml` and `legevent_reconcile.yml` — fixed in the same PR ([[failures/assumptions_audit]] #166).
+**Severity:** `CRITICAL` on the trust surface.
 
 The sentinel is an authorised writer of the incident ledger (W1.4) and its workflow passes `GCP_CREDENTIALS`, but
 it installs nothing: `tools/incident_log` imports `gspread`, the import fails, and the fail-open handler prints
