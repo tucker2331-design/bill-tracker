@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
-updated: 2026-11-18
+updated: 2026-12-15
 status: active
-open_loop: v4 queued — input becomes law + part, records shown at that level, memo feed section (§0.7); v3 awaiting review; product build not started.
+open_loop: v5 desktop mock (2026-11-20, §8, https://claude.ai/artifact/YSsrrSEFrFUtuGK4brkFf9) awaiting owner review; product build not started.
 ---
 
 # The drafting room — a War Room for a bill before it has a number
