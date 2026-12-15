@@ -125,6 +125,19 @@ def score(target_norm, target_sh, text):
             "phrases_shared_pct": round(100.0 * containment(target_sh, shingles(norm)), 1), "words": words}
 
 
+def must_stop(err: str) -> bool:
+    """A provider refusal ends the WHOLE scan, not just this search (Codex #287): a 429 means we were already too
+    fast and their ToS treats pressing on as circumvention; a 401/403 means every later call fails the same way."""
+    return any(code in err for code in ("429", "401 on", "403 on", "rejected"))
+
+
+def coverage(listed: int, recs: list, n_queries: int) -> dict:
+    """The denominator is what /jurisdictions LISTED, never what the loop reached (Codex #287): a scan stopped
+    by the budget must read "12 of 52 searched", not "12 of 12"."""
+    return {"jurisdictions_listed": listed, "reached": len(recs),
+            "fully_searched": sum(1 for r in recs if r["searched"] == n_queries)}
+
+
 def outcome(b):
     return {"latest_action": b.get("latest_action_description"), "latest_action_date": b.get("latest_action_date"),
             "passed_a_chamber_date": b.get("latest_passage_date")}
@@ -142,7 +155,7 @@ def main(argv):
     import requests
     http = requests.Session()
     os_ = OpenStates()
-    out = {"target": None, "jurisdictions": [], "rows": [], "queries": args.query, "errors": []}
+    out = {"target": None, "jurisdictions": [], "rows": [], "queries": args.query, "errors": [], "listed": 0}
     try:
         try:
             tb = os_.bill(args.state, args.session, args.bill, include=("versions", "sources"))
@@ -174,6 +187,7 @@ def main(argv):
             if page >= (d.get("pagination") or {}).get("max_page", 1):
                 break
             page += 1
+        out["listed"] = len(juris)
         print(f"[scan] {len(juris)} jurisdictions classified 'state'")
         seen = set()
         for j in sorted(juris, key=lambda x: x.get("name", "")):
@@ -185,6 +199,9 @@ def main(argv):
                 except OpenStatesError as e:
                     rec["error"] = redact(str(e))
                     out["errors"].append(f"{j.get('name')}: {rec['error']}")
+                    if must_stop(rec["error"]):
+                        out["jurisdictions"].append(rec)
+                        raise
                     continue
                 rec["searched"] += 1
                 res = d.get("results", [])
@@ -216,10 +233,9 @@ def main(argv):
         out["errors"].append(redact(f"{type(e).__name__}: {e}"))
         print(f"::error::[scan] stopped early: {redact(str(e))}")
     out["budget"] = os_.budget_snapshot()
-    scanned = [j for j in out["jurisdictions"] if j["searched"] == len(args.query)]
-    out["coverage"] = {"jurisdictions_listed": len(out["jurisdictions"]), "fully_searched": len(scanned)}
+    out["coverage"] = cov = coverage(out["listed"], out["jurisdictions"], len(args.query))
     ranked = sorted([r for r in out["rows"] if r.get("same_pct") is not None], key=lambda r: -r["same_pct"])
-    print(f"\n[scan] coverage: {len(scanned)} of {len(out['jurisdictions'])} jurisdictions fully searched; "
+    print(f"\n[scan] coverage: {cov['fully_searched']} of {cov['jurisdictions_listed']} jurisdictions fully searched; "
           f"{len(out['rows'])} candidate bills; {len(ranked)} scored")
     for r in ranked[:40]:
         print(f"  {r['same_pct']:5.1f}% same · {r.get('phrases_shared_pct', 0):5.1f}% phrases · {r['state']} "

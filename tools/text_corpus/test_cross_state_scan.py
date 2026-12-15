@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from cross_state_scan import MAX_WORDS, fetch_refusal, pick_version, score  # noqa: E402
+from cross_state_scan import MAX_WORDS, coverage, fetch_refusal, must_stop, pick_version, score  # noqa: E402
 from normalize import normalize, shingles  # noqa: E402
 
 
@@ -54,3 +54,17 @@ def test_score_empty_is_absence_not_zero():
     t = normalize("data center moratorium", drop_boilerplate=False)
     r = score(t, shingles(t), "<p> </p>")
     assert r["same_pct"] is None
+
+
+def test_coverage_denominator_is_what_was_listed_not_what_was_reached():
+    """Codex #287: a scan stopped by the budget after 1 of 3 must not read as complete."""
+    recs = [{"searched": 2}]
+    c = coverage(3, recs, 2)
+    assert c == {"jurisdictions_listed": 3, "reached": 1, "fully_searched": 1}
+
+
+def test_provider_refusal_stops_the_whole_scan():
+    assert must_stop("429 rate-limited on /bills — we are pacing at 1.2s")
+    assert must_stop("401 on /bills: the key was rejected (key value NOT logged).")
+    assert not must_stop("HTTP 500 on /bills")
+    assert not must_stop("request to /bills failed: ReadTimeout")

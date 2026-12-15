@@ -42,6 +42,18 @@ jobs:
           python-version: '3.10'
       - name: Install
         run: pip install --quiet requests==2.32.3 pypdf==5.1.0
+      # The 500/day allowance is per ACCOUNT, but a runner starts with no budget file -- so without this every
+      # dispatch would re-grant itself 400 (Codex #287). Restore today's spend (UTC) before calling, save it after,
+      # even on failure. Keys are immutable, so each run saves under its own id and the prefix restores the newest.
+      - name: Today's UTC date
+        id: day
+        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Restore today's Open States spend
+        uses: actions/cache/restore@v4
+        with:
+          path: .openstates_budget.json
+          key: openstates-budget-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: openstates-budget-${{ steps.day.outputs.day }}-
       - name: Scan (budgeted, read-only)
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
@@ -55,3 +67,9 @@ jobs:
           IFS='|' read -ra qs <<< "$IN_QUERIES"
           for q in "${qs[@]}"; do args+=(--query "$q"); done
           python3 -u tools/text_corpus/cross_state_scan.py --state "$IN_STATE" --session "$IN_SESSION" --bill "$IN_BILL" "${args[@]}"
+      - name: Save today's Open States spend
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .openstates_budget.json
+          key: openstates-budget-${{ steps.day.outputs.day }}-${{ github.run_id }}
