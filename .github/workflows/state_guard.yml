@@ -1,0 +1,52 @@
+name: 🔭 State trust-surface guard (PA, CA, NY)
+
+# Every other state's trust surface (owner 2026-12-15: "full health checks for all states … at least up to VA
+# standards"). The same guard as Virginia's (tools/verification/trust_surface_guard.py), once per state with
+# `--state XX`: that state's own jobs, its bill payload, and its outside checks (state_checks.yml), written to its own
+# Guard_Status and Incident_Log. A failing VERDICT is a row, not a failed job; a job fails only when the guard could
+# not run or a ledger write failed (counted, open_anti_patterns #16).
+# ONE JOB PER STATE, in its own workflow (Codex #285): these used to be steps of Virginia's guard, so a PA outage
+# failed a workflow Virginia watches. Each state judges only its own job here (trust_surface_guard.state_job_runs);
+# Virginia's surface lists this file in OTHER_STATE_JOBS.
+# Every 6 h at :49 — twelve minutes after Virginia's guard (:37), so the two never share a minute of the Sheets read
+# quota (60 a minute for the one service account; assumptions_audit #166). max-parallel 1 for the same reason.
+
+on:
+  schedule:
+    - cron: "49 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read          # to read run history of the other workflows
+
+concurrency:
+  group: state-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: guard (${{ matrix.state }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false   # one state's outage never stops another's guard
+      max-parallel: 1
+      matrix:
+        state: [PA, CA, NY]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install clients
+        run: pip install --quiet gspread==6.2.1 google-auth==2.50.0 pyyaml
+      - name: Judge this state's jobs + payload + outside checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          # An empty secret (CA has none) falls back to the sheet id in that state's wrangler toml (state_checks.sheet_id).
+          PA_SPREADSHEET_ID: ${{ matrix.state == 'PA' && secrets.PA_SPREADSHEET_ID || '' }}
+          CA_SPREADSHEET_ID: ${{ matrix.state == 'CA' && secrets.CA_SPREADSHEET_ID || '' }}
+          NY_SPREADSHEET_ID: ${{ matrix.state == 'NY' && secrets.NY_SPREADSHEET_ID || '' }}
+        run: python3 tools/verification/trust_surface_guard.py --state "${{ matrix.state }}"

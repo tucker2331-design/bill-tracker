@@ -29,7 +29,15 @@ export const VA: StateConfig = {
   // Deterministic LIS bill-detail link (recovered shadow_v2.py:535) — no API, not brittle. Uses the DYNAMIC
   // 5-digit session code (never hardcode 20261).
   billUrl: (sessionCode, bill) => `https://lis.virginia.gov/bill-details/${sessionCode}/${bill}`,
-  features: { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: false, summaries: true, health: "full" },
+  features: { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: false, summaries: true, health: "full", calendarWorker: true },
+  outsideChecks: [
+    { cat: "Completeness", check: "workflow:completeness_tripwire.yml", label: "Completeness",
+      proves: "no hidden meeting — every meeting on LIS's own calendar appears in our data" },
+    { cat: "Accuracy", check: "workflow:accuracy_sentinel.yml", label: "Accuracy sentinel",
+      proves: "Section-9 = 0 + structural coverage, re-derived from the live sheet daily" },
+    { cat: "Stability", check: "workflow:sustainability_audit.yml", label: "Sustainability audit",
+      proves: "the time-bomb sweep — capacity, schema drift, retention, dedup determinism" },
+  ],
   calendarNote: "",
   jobDaysUTC: [],
   // The chamber subway (owner 2026-11-02: one map, state differences as settings). Stage derived from LIS's own floor

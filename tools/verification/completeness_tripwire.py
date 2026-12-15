@@ -75,6 +75,9 @@ def _d10(s):
 _LEDGER_DETECTOR = "completeness_tripwire"
 
 
+_LEDGER_ERRORS: list = []   # ledger calls that raised in THIS module's wrapper (counted, see _finish)
+
+
 def _ledger_api():
     """Import the ledger REGARDLESS of how this guard was invoked.
 
@@ -100,6 +103,7 @@ def _ledger(cls, summary):
         record_incident(cls, summary, _LEDGER_DETECTOR)
     except Exception as e:
         print(f"⚠️ [completeness_tripwire] could not record the incident (non-fatal): {e}")
+        _LEDGER_ERRORS.append(f"record: {e}")
 
 
 def _ledger_close(cls):
@@ -109,6 +113,7 @@ def _ledger_close(cls):
         close_incident(cls, _LEDGER_DETECTOR)
     except Exception as e:
         print(f"⚠️ [completeness_tripwire] could not close the incident (non-fatal): {e}")
+        _LEDGER_ERRORS.append(f"close: {e}")
 
 
 def main():
@@ -225,5 +230,17 @@ def main():
     return 0
 
 
+def _finish(rc, who):
+    """Exit code with the ledger's counted write failures folded in (open_anti_patterns #16)."""
+    try:
+        _ledger_api()   # puts the repo root on sys.path (this file runs as a script) and imports the ledger
+        from tools.incident_log.log import exit_code
+    except Exception as e:   # the ledger module itself will not import: report it, and the run is red
+        for x in _LEDGER_ERRORS + [f"cannot import the incident log: {e}"]:
+            print(f"::error::[{who}] incident ledger write FAILED — {x}")
+        return rc or 1
+    return exit_code(rc, who, _LEDGER_ERRORS)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_finish(main(), "completeness_tripwire"))

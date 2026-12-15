@@ -1,0 +1,60 @@
+name: 🧯 State incident ledger (PA, CA, NY fire drill + status)
+
+# Every other state's days-clean ledger, in its own spreadsheet (owner 2026-12-15). The same fire drill as Virginia's
+# incident_ledger.yml (a `_drill` row written to the REAL ledger and read back, excluded from the clock), once per
+# state. ONE JOB PER STATE in its own workflow (Codex #285): this used to be a step of Virginia's ledger workflow, so
+# another state's failure failed a workflow on Virginia's surface. Each state judges only its own job.
+# Design: docs/architecture/incident_counter.md, docs/architecture/state_health.md.
+
+on:
+  schedule:
+    # 06:29 UTC on the 1st: twelve minutes after Virginia's drill (06:17), an odd minute.
+    - cron: "29 6 1 * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "drill (write+read-back a _drill row) or status (print the counter)"
+        required: false
+        default: drill
+        type: choice
+        options: [drill, status]
+
+permissions:
+  contents: read      # the ledger is written via GCP_CREDENTIALS
+
+concurrency:
+  group: state-incident-ledger
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    name: ledger (${{ matrix.state }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        state: [PA, CA, NY]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Sheets client
+        run: pip install --quiet gspread==6.2.1 google-auth==2.50.0
+      - name: Fire drill / status against the REAL ledger
+        env:
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          PA_SPREADSHEET_ID: ${{ matrix.state == 'PA' && secrets.PA_SPREADSHEET_ID || '' }}
+          CA_SPREADSHEET_ID: ${{ matrix.state == 'CA' && secrets.CA_SPREADSHEET_ID || '' }}
+          NY_SPREADSHEET_ID: ${{ matrix.state == 'NY' && secrets.NY_SPREADSHEET_ID || '' }}
+        run: |
+          set -euo pipefail
+          MODE="${{ github.event.inputs.mode || 'drill' }}"
+          ST="${{ matrix.state }}"
+          python3 -m tools.incident_log.log --state "$ST" status
+          if [ "$MODE" = "drill" ]; then
+            python3 -m tools.incident_log.log --state "$ST" drill
+          fi
+          python3 -m tools.incident_log.log --state "$ST" status

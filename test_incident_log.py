@@ -146,3 +146,58 @@ ok(_seen == [True], f"status() must open the ledger with create=True (seed on fi
 _seen.clear()
 ok(log.status(NOW) is None and _seen == [], "status() without credentials must not touch Sheets")
 print(f"incident_log seed regression: OK")
+
+# 2026-12-15 (open_anti_patterns #16): a ledger write that FAILS is counted, and the writer's exit code reports it —
+# "could not record" must never pass for "nothing to record". record/close stay fail-open (they return False).
+class _Boom:
+    def get_all_values(self):
+        raise RuntimeError("429 quota")
+log.WRITE_FAILURES.clear()
+_orig_open = log._open_tab
+log._open_tab = lambda create=True: _Boom()
+try:
+    ok(log.record_incident("accuracy", "x", "det") is False, "a failed record stays fail-open (returns False)")
+    ok(log.close_incident("accuracy", "det") is False, "a failed close stays fail-open (returns False)")
+finally:
+    log._open_tab = _orig_open
+ok(len(log.WRITE_FAILURES) == 2 and "429 quota" in log.WRITE_FAILURES[0], f"both failures counted -> {log.WRITE_FAILURES}")
+ok(log.exit_code(0, "t") == 1, "a clean verdict with a failed ledger write exits 1")
+ok(log.exit_code(1, "t") == 1, "a red verdict stays red")
+ok(log.exit_code(0, "t", ["import failed"]) == 1, "a caller-caught failure also exits 1")
+log.WRITE_FAILURES.clear()
+ok(log.exit_code(0, "t") == 0, "no failures -> the verdict's own code")
+_ga = os.environ.get("GITHUB_ACTIONS")
+os.environ["GITHUB_ACTIONS"] = "true"
+try:
+    log.record_incident("accuracy", "x", "det")   # no GCP_CREDENTIALS in a scheduled run = a broken writer
+finally:
+    if _ga is None:
+        del os.environ["GITHUB_ACTIONS"]
+    else:
+        os.environ["GITHUB_ACTIONS"] = _ga
+ok(len(log.WRITE_FAILURES) == 1 and "GCP_CREDENTIALS" in log.WRITE_FAILURES[0],
+   f"no creds inside Actions is counted -> {log.WRITE_FAILURES}")
+os.environ["GITHUB_ACTIONS"] = "true"
+try:
+    log.close_incident("accuracy", "det")   # the recovery path too (Codex #286): a pass must not hide a dead writer
+finally:
+    if _ga is None:
+        del os.environ["GITHUB_ACTIONS"]
+    else:
+        os.environ["GITHUB_ACTIONS"] = _ga
+ok(len(log.WRITE_FAILURES) == 2 and "close" in log.WRITE_FAILURES[1], f"no-creds close is counted -> {log.WRITE_FAILURES}")
+_orig_open = log._open_tab
+log._open_tab = lambda create=True: None   # creds present, ledger tab absent: nothing to close, not a failure
+os.environ["GCP_CREDENTIALS"] = "{}"
+try:
+    log.close_incident("accuracy", "det")
+finally:
+    log._open_tab = _orig_open
+    del os.environ["GCP_CREDENTIALS"]
+ok(len(log.WRITE_FAILURES) == 2, "an absent tab with creds is a no-op, not a failure")
+log.WRITE_FAILURES.clear()
+log.record_incident("accuracy", "x", "det")
+if os.environ.get("GITHUB_ACTIONS") != "true":
+    ok(log.WRITE_FAILURES == [], "no creds on a laptop is a dry run, not a failure")
+log.WRITE_FAILURES.clear()
+print("incident_log counted-failure regression: OK")

@@ -1,6 +1,6 @@
 ---
 tags: [ideas, security, github, privacy, owner-request]
-updated: 2026-11-22
+updated: 2026-12-15
 status: active
 open_loop: Repo going private (owner 2026-11-19) — do NOT flip until your §D step 1 is done (VA key, then sheets Restricted). Engineering side done: A2, headers, tick gate (~1,840 min/month measured, A1‴), workflow token rights. Your calls: Actions budget, review bot, contact address.
 ---
@@ -73,6 +73,15 @@ security flaws in 45% of AI-written code samples.
 Limits: my sandbox can't reach the VA and PA sites or Google Sheets, so the live checks ran on CA (same code).
 
 ## D. The order
+
+> **⚠️ Risk found 2026-12-15 (unverified for the sites, check before step 4):** the trust-surface guard read the NY
+> sheet through gviz with a service-account token (scope `spreadsheets.readonly`, the SA is an editor of that sheet)
+> and got **HTTP 401** — NY's sheet looks Restricted already. The site Worker's `/api/sheet` uses the **same** gviz URL
+> and the **same** scope (`worker/sheets.js`). So setting a site's sheet Restricted may stop that site loading even
+> with the key in place. Safe order: flip **PA's** sheet first, load the PA site within a minute, and flip it back if it
+> fails; if it fails, the Worker must read through the Sheets API (`values.get`) instead of gviz before any sheet goes
+> Restricted. The guard already reads NY that way (`check_bill_payload_api`). See [[failures/assumptions_audit]] #166.
+
 1. **Owner, about 15 minutes:** **first** give the VA Worker its service-account key (`npx wrangler secret put GCP_SA_JSON`, the same JSON the GitHub workers use; CA already has one) and check a `/api/sheet` answer says `x-sheet-auth: service_account`, **then** set every sheet Restricted (VA, PA, CA, NY). In the other order the VA site stops loading (measured 2026-11-21: the VA Worker reads its sheet without a key today); Streamlit app private + how many apps deploy
    from this repo; Actions workflow permissions → Read; commit email private.
 2. **Me:** ~~A2 Health reads via the sheet~~ (done 2026-11-20: the guard publishes LastRunUTC + Recent, the page reads

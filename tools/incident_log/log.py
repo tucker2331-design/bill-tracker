@@ -198,16 +198,46 @@ def _now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+_TABS: dict = {}   # SPREADSHEET_ID -> its Incident_Log worksheet, opened once per run (each open costs quota reads)
+
+# Every ledger write that FAILED in this process (open_anti_patterns #16). record/close stay fail-open — a guard must
+# fail on DATA, never on the incident log — but a failed write is COUNTED, and each writer's exit code reports it
+# (`exit_code` below), so "could not record" can never pass for "nothing to record".
+WRITE_FAILURES: list = []
+
+
+def _write_failed(what):
+    WRITE_FAILURES.append(f"{what} (sheet {SPREADSHEET_ID[:8]}…)")
+
+
+def exit_code(rc, who, extra=()):
+    """The writer's final exit code: its own `rc`, or 1 when any ledger write failed. Prints one ::error:: per
+    failure (a GitHub Actions annotation) so the red run names the cause. `extra` = failures the caller caught itself
+    (e.g. the import of this module failing in its own wrapper)."""
+    errs = list(extra) + WRITE_FAILURES
+    for e in errs:
+        print(f"::error::[{who}] incident ledger write FAILED — {e}. The verdict above stands, but the ledger did not "
+              f"record it, so days-clean cannot be trusted until this is fixed.")
+    return rc or (1 if errs else 0)
+
+
 def _open_tab(create=True):
     creds = os.environ.get("GCP_CREDENTIALS")
     if not creds:
         return None
+    if SPREADSHEET_ID in _TABS:
+        return _TABS[SPREADSHEET_ID]
     import gspread
     from google.oauth2.service_account import Credentials
-    gc = gspread.authorize(Credentials.from_service_account_info(json.loads(creds), scopes=SCOPES))
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    import sheets_retry
+    # The retrying client (wait and retry a 429): on 2026-12-15 the guard's ledger calls for four states in one job hit
+    # Google's 60-reads-a-minute limit, and every record/close after that failed open — incidents silently unrecorded.
+    gc = sheets_retry.authorize(Credentials.from_service_account_info(json.loads(creds), scopes=SCOPES))
     sh = gc.open_by_key(SPREADSHEET_ID)
     try:
-        return sh.worksheet(INCIDENT_TAB)
+        _TABS[SPREADSHEET_ID] = sh.worksheet(INCIDENT_TAB)
+        return _TABS[SPREADSHEET_ID]
     except gspread.exceptions.WorksheetNotFound:   # gspread.__init__ binds .exceptions; no extra import (Gemini #226)
         # ONLY create on a genuine not-found — catching broad Exception would treat a rate-limit/network/
         # credential error as "absent" and then add_worksheet fails confusingly (Gemini #225).
@@ -224,6 +254,7 @@ def _open_tab(create=True):
         # Genesis epoch, so the counter is meaningful from day one.
         ws.append_row([_now(), "", GENESIS_CLASS, "Incident monitoring began.", "incident_log.setup"],
                       value_input_option=_RAW)
+        _TABS[SPREADSHEET_ID] = ws
         return ws
 
 
@@ -245,6 +276,8 @@ def record_incident(cls, summary, detected_by, *, start=None, end=None):
         ws = _open_tab()
         if ws is None:
             print(f"[incident_log] no creds — would record: {cls} / {summary}")
+            if os.environ.get("GITHUB_ACTIONS") == "true":   # a scheduled writer with no creds is a broken writer
+                _write_failed(f"record {cls} from {detected_by}: GCP_CREDENTIALS not set")
             return False
         detected_by = str(detected_by)[:80]
         # W1.2 — one event, one row. A 3-day outage fails ~100 cycles; without this the counter would report
@@ -256,7 +289,8 @@ def record_incident(cls, summary, detected_by, *, start=None, end=None):
                       value_input_option="RAW")
         return True
     except Exception as e:   # fail-open: a guard must fail on DATA, never on the incident log
-        print(f"⚠️ [incident_log] record failed (non-fatal): {e}")
+        print(f"⚠️ [incident_log] record failed (non-fatal, counted): {e}")
+        _write_failed(f"record {cls} from {detected_by}: {e}")
         return False
 
 
@@ -269,6 +303,10 @@ def close_incident(cls, detected_by, *, end=None):
     try:
         ws = _open_tab(create=False)
         if ws is None:
+            # No tab yet = nothing to close (a legitimate no-op). No CREDENTIALS inside Actions is different: the
+            # writer cannot reach the ledger, so an open incident would stay open forever — counted (Codex #286).
+            if not os.environ.get("GCP_CREDENTIALS") and os.environ.get("GITHUB_ACTIONS") == "true":
+                _write_failed(f"close {cls} from {detected_by}: GCP_CREDENTIALS not set")
             return False
         detected_by = str(detected_by)[:80]
         for c, d, _s, i in open_incidents(_data_rows(ws)):
@@ -278,7 +316,8 @@ def close_incident(cls, detected_by, *, end=None):
                 return True
         return False
     except Exception as e:
-        print(f"⚠️ [incident_log] close failed (non-fatal): {e}")
+        print(f"⚠️ [incident_log] close failed (non-fatal, counted): {e}")
+        _write_failed(f"close {cls} from {detected_by}: {e}")
         return False
 
 

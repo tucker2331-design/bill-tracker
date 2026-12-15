@@ -123,8 +123,10 @@ def parse_iso(s: str) -> Optional[_dt.datetime]:
         return None
 
 
-def pacific(s: str) -> Optional[_dt.datetime]:
-    """California's TRANS_UPDATE ('2026-12-08 11:53:02', Sacramento local time) -> aware UTC."""
+def pacific(s: Any) -> Optional[_dt.datetime]:
+    """California's TRANS_UPDATE ('2026-12-08 11:53:02', Sacramento local time) -> aware UTC. None for a NULL column."""
+    if not isinstance(s, str):
+        return None
     try:
         from zoneinfo import ZoneInfo
         return _dt.datetime.strptime(s.strip()[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ZoneInfo("America/Los_Angeles"))
@@ -214,13 +216,13 @@ def load_ca() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
             title[latest[v["BILL_VERSION_ID"]]] = norm(v["SUBJECT"])
     leads: Dict[str, set] = collections.defaultdict(set)
     for a in ex.rows("BILL_VERSION_AUTHORS_TBL"):
-        if a["BILL_VERSION_ID"] in latest and a["CONTRIBUTION"].upper().startswith("LEAD"):
+        if a["BILL_VERSION_ID"] in latest and str(a.get("CONTRIBUTION") or "").upper().startswith("LEAD"):
             leads[latest[a["BILL_VERSION_ID"]]].add(norm(a["NAME"]))
     actions: Dict[str, list] = collections.defaultdict(list)
     updated: Dict[str, Optional[_dt.datetime]] = {bid: pacific(r["TRANS_UPDATE"]) for bid, r in rows.items()}
     for h in ex.rows("BILL_HISTORY_TBL"):
         if h["BILL_ID"] in rows:
-            actions[h["BILL_ID"]].append((h["ACTION_DATE"][:10], norm(h["ACTION"])))
+            actions[h["BILL_ID"]].append((str(h.get("ACTION_DATE") or "")[:10], norm(h["ACTION"])))
             t = pacific(h["TRANS_UPDATE_DT"])
             if t and (updated[h["BILL_ID"]] is None or t > updated[h["BILL_ID"]]):
                 updated[h["BILL_ID"]] = t
@@ -447,8 +449,9 @@ def run(state: str, dry: bool) -> int:
         print(f"❌ [API_FAILURE] [state_checks] {state}: no spreadsheet id ({cfg['sheet_env']} / {cfg['toml']}) "
               f"or GCP_CREDENTIALS unset")
         return 1
-    sh = _open(sid)
+    sh = None
     try:
+        sh = _open(sid)
         ws = sh.worksheet(cfg["tab"])
         values = ws.get_all_values()
         header, pub, dups = read_published(values)
@@ -467,6 +470,9 @@ def run(state: str, dry: bool) -> int:
         print(f"[state_checks] {state}: source read in {time.time() - t0:.0f}s, meta {meta}")
         r = compare(src, src_as_of, pub, published_as_of(payload), cfg["status_is_action"])
         rows = result_rows(r, stability(header, dups, payload, cells), now, meta)
+    # Broad on purpose, and loud: ANY failure — the network, the sheet, or a bug in this file — makes every row
+    # `unknown` and the run exit 1 (red), which the guard turns into an incident. A narrower catch would let an
+    # unexpected error crash the run before the rows say unknown, leaving the last PASS standing on the page.
     except Exception as e:   # the checks could not run: say so in every row (unknown), never a silent pass
         print(f"❌ [API_FAILURE] [state_checks] {state}: {type(e).__name__}: {e}")
         rows = unknown_rows(f"could not run: {type(e).__name__}: {e}", now)
@@ -475,6 +481,10 @@ def run(state: str, dry: bool) -> int:
         print(f"{flag}{state} {row[1]}: {row[2]} ({row[3]}) — {row[5]}")
     if dry:
         return 0
+    if sh is None:
+        print(f"::error::[state_checks] {state}: the spreadsheet could not be opened — results NOT written; the guard "
+              f"reads the previous rows as overdue after 2 days")
+        return 1
     write_results(sh, rows)
     print(f"[state_checks] {state}: wrote {len(rows)} rows to {RESULTS_TAB}")
     return 1 if any(r[2] == "unknown" for r in rows) else 0

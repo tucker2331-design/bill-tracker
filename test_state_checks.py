@@ -123,6 +123,12 @@ ok(S.published_as_of({"checked_at_utc": "2026-12-15T19:00:00Z"}) == dt.datetime(
 ok(S.published_as_of(None) is None, "no payload, no as-of")
 
 # ── the sheet ──
+# The published column contract, pinned as literals (Gemini #285): a rename in state_checks.py must break this test, so
+# the check never silently moves to a contract the sites do not publish. None = per-state status column, not checked.
+ok(S.SHARED_HEADER == ["Bill", "Title", None, "Outcome", "Patron", "Patron ID", "Chamber", "Crossed Over",
+                       "Last Committee", "Referrals", "Last Action", "Latest Vote (JSON)", "Upcoming (JSON)",
+                       "History (JSON)", "Data As Of (UTC)", "Source"], "the shared header contract is unchanged")
+ok(S.pacific(None) is None and S.pacific(42) is None, "a NULL TRANS_UPDATE reads as unknown, not a crash")
 hdr = ["Bill", "Title", "Status (PA General Assembly)", "Outcome", "Patron", "Patron ID", "Chamber", "Crossed Over",
        "Last Committee", "Referrals", "Last Action", "Latest Vote (JSON)", "Upcoming (JSON)", "History (JSON)",
        "Data As Of (UTC)", "Source"]

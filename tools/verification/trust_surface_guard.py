@@ -58,6 +58,8 @@ STATES_OK = {"ok", "disabled", "running", "not_yet_due"}
 # schedule -- listed here explicitly, with the reason, so it is a decision on record and never a default.
 DISPATCH_IS_PRODUCTION = {
     "incident_ledger.yml",   # both modes (drill, status) read/write the REAL ledger with the same code as the cron
+    "state_incident_ledger.yml",   # the same, for PA/CA/NY's own ledgers
+    "state_guard.yml",       # no dry mode: every dispatch writes each state's real Guard_Status and ledger
 }
 NOT_EVIDENCE = ("skipped", "cancelled")
 
@@ -142,15 +144,27 @@ OTHER_STATE_JOBS["state_checks.yml"] = "the outside checks of PA, CA and NY — 
 STATE_SURFACES = {
     "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml",), "bill_tab": "Bill_Tracker"},
     "CA": {"sheet_env": "CA_SPREADSHEET_ID", "jobs": ("ca_bill_tracker.yml",), "bill_tab": "Bill_Tracker"},
-    "NY": {"sheet_env": "NY_SPREADSHEET_ID", "jobs": ("ny_bill_tracker.yml",), "bill_tab": "NY_Bill_Tracker"},
+    # New York has no site: nothing reads its sheet through gviz, and its sheet is already Restricted (gviz answered
+    # the service account HTTP 401 on 2026-12-15). Its payload is read through the Sheets API instead. The sites keep
+    # the gviz read ON PURPOSE: it is the path their pages use, so it fails exactly when they would.
+    "NY": {"sheet_env": "NY_SPREADSHEET_ID", "jobs": ("ny_bill_tracker.yml",), "bill_tab": "NY_Bill_Tracker",
+           "payload_via": "api"},
 }
-SHARED_JOBS = ("state_checks.yml", "trust_surface_guard.yml", "incident_ledger.yml")
+# The machinery every other state shares. Each is a MATRIX workflow with one job per state, named "<job> (XX)", and
+# a state judges only ITS OWN job's conclusion (`state_job_runs`): Pennsylvania's outage must not redden California's
+# rows, and none of them may touch Virginia's (Codex #285 — they used to be steps inside Virginia's own guard and
+# ledger workflows, so any other state's failure failed a workflow Virginia watches).
+SHARED_JOBS = ("state_checks.yml", "state_guard.yml", "state_incident_ledger.yml")
+OTHER_STATE_JOBS["state_guard.yml"] = "the trust-surface guard of PA, CA and NY — each state's own Guard_Status"
+OTHER_STATE_JOBS["state_incident_ledger.yml"] = "the incident-ledger drill of PA, CA and NY — each state's own ledger"
 PROVES.update({
     "state_checks.yml": "the published bills are re-checked against the source by a job that is not the bill job",
     "pa_bill_tracker.yml": "the bill list is refreshed from the General Assembly's export",
     "ca_bill_tracker.yml": "the bill list is refreshed from Legislative Counsel's daily export",
     "ny_bill_tracker.yml": "the bill list is refreshed from OpenLegislation",
     "trust_surface_guard.yml": "every job above is watched; this page is rewritten from what it finds",
+    "state_guard.yml": "every job above is watched; this page is rewritten from what it finds",
+    "state_incident_ledger.yml": "the incident ledger's write path is proven by a monthly fire drill",
 })
 # The outside checks, as Guard_Status rows (state_checks.py writes Check_Results; this guard judges them). Daily
 # checks: older than 2 days (twice the period, the same grace judge_runs gives a daily job) is overdue.
@@ -267,6 +281,35 @@ def last_run(runs):
     return _parse_ts(real[0].get("created_at")) if real else None
 
 
+STATE_JOB_LOOKUPS = 10   # completed non-success runs whose per-state job is looked up (one API call each)
+
+
+def state_job_runs(runs, state, jobs_of):
+    """The runs of a SHARED matrix workflow as seen by ONE state: each run's conclusion becomes that state's own job's.
+
+    A workflow `success` means every matrix job succeeded, so it needs no lookup. For the newest STATE_JOB_LOOKUPS
+    other completed runs, `jobs_of(run_id)` lists the run's jobs and the one named "... (XX)" decides. A run with no
+    job for this state (older than the matrix, or the state was not in it) is `skipped`: no evidence either way. Older
+    unresolved runs are `skipped` too — ten failures in a row already make the verdict. Pure but for `jobs_of`."""
+    out, looked = [], 0
+    for r in runs:
+        if r.get("status") != "completed" or r.get("conclusion") == "success":
+            out.append(r)
+            continue
+        concl = "skipped"
+        if looked < STATE_JOB_LOOKUPS:
+            looked += 1
+            mine = [j for j in jobs_of(r.get("id")) if str(j.get("name", "")).endswith(f"({state})")]
+            if mine:
+                concl = mine[0].get("conclusion") or "skipped"
+        out.append({**r, "conclusion": concl})
+    return out
+
+
+def _jobs_of(run_id):
+    return _gh(f"/actions/runs/{run_id}/jobs?per_page=100").get("jobs", [])
+
+
 def judge_runs(runs, period, now, born=None):
     """Pure verdict over newest-first completed/in-progress runs. Returns dict (no I/O; unit-tested).
     `born` = when GitHub first saw the workflow file (None if unknown -> no allowance, fail-closed)."""
@@ -358,6 +401,8 @@ def check_workflows(now, state=None):
             continue
         try:
             runs = _gh(f"/actions/workflows/{fn}/runs?per_page=30").get("workflow_runs", [])
+            if state is not None and fn in SHARED_JOBS:
+                runs = state_job_runs(runs, state, _jobs_of)
             v = judge_runs(production_runs(runs, fn), period, now, born=born)
             v.update(last_run=last_run(runs), recent=recent_marks(runs))
         except RuntimeError as e:
@@ -402,6 +447,23 @@ def _sheet_token():
         json.loads(raw), scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
     creds.refresh(Request())
     return creds.token
+
+
+def check_bill_payload_api(now, sheet, tab, key):
+    """The same verdict as check_bill_payload, read through the Sheets API (a state with no site; see STATE_SURFACES)."""
+    import gspread
+    base = {"check": "bill_backend_checks", "label": "Bill backend check results reach the live sheet",
+            "every": "each bill cycle", "last_success": None, "fails": 0, "url": "", "last_run": None, "recent": ""}
+    try:
+        header = _open_sheet(sheet).worksheet(tab).row_values(1)
+    except gspread.exceptions.WorksheetNotFound:
+        return {**base, "state": "failing", "since": None, "detail": f"the {tab} tab does not exist"}
+    except _sheet_io_errors() as e:   # unreadable -> unknown (opens an incident), never a pass; a bug fails loudly
+        return {**base, "state": "unknown", "since": None, "detail": f"could not read the sheet: {type(e).__name__}: {e}"[:300]}
+    if payload_in_header(header, key):
+        return {**base, "state": "ok", "since": None, "detail": ""}
+    return {**base, "state": "failing", "since": None,
+            "detail": f"the bill backend's completeness payload is missing from the {tab} header"}
 
 
 def check_bill_payload(now, sheet=None, tab="Bill_Tracker", key="universe_count"):
@@ -451,12 +513,31 @@ def _carry_since(rows, prior):
     return rows
 
 
-def _open_sheet(sheet):
+_SHEETS: dict = {}
+
+
+def _sheet_io_errors():
+    """The failures a Sheets read can EXPECT (Sheets API, network, auth, a malformed key). Anything else is a bug and
+    fails loudly (case law #105; the same set as calendar_worker._tick_gate_io_errors, plus the key's JSON). Resolved
+    when matched, not at import, so the tests need no google-auth."""
     import gspread
-    from google.oauth2.service_account import Credentials
-    gc = gspread.authorize(Credentials.from_service_account_info(
-        json.loads(os.environ["GCP_CREDENTIALS"]), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
-    return gc.open_by_key(sheet)
+    import google.auth.exceptions
+    import requests
+    return (gspread.exceptions.GSpreadException, requests.exceptions.RequestException,
+            google.auth.exceptions.GoogleAuthError, OSError, ValueError)
+
+
+def _open_sheet(sheet):
+    """One opened spreadsheet per id per run (each open costs quota reads), through the retrying client: four states
+    in one job hit Google's 60-reads-a-minute limit on 2026-12-15 without it (sheets_retry: wait and retry a 429)."""
+    if sheet not in _SHEETS:
+        sys.path.insert(0, ROOT)
+        import sheets_retry
+        from google.oauth2.service_account import Credentials
+        gc = sheets_retry.authorize(Credentials.from_service_account_info(
+            json.loads(os.environ["GCP_CREDENTIALS"]), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
+        _SHEETS[sheet] = gc.open_by_key(sheet)
+    return _SHEETS[sheet]
 
 
 def read_check_results(sheet):
@@ -488,6 +569,23 @@ def write_status(rows, now, sheet=None):
     return rows
 
 
+_LEDGER_ERRORS: list = []   # ledger calls that raised here; folded into the exit code with the ledger's own count
+
+
+def _finish(rc):
+    """Exit code with every counted ledger-write failure folded in (open_anti_patterns #16): Guard_Status is written
+    first either way, but a run whose incidents could not be recorded is red, not green."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)   # this file runs as a script; ledger() may not have run (e.g. --help paths)
+    try:
+        from tools.incident_log.log import exit_code
+    except Exception as e:
+        for x in _LEDGER_ERRORS + [f"cannot import the incident log: {e}"]:
+            print(f"::error::[trust_surface] incident ledger write FAILED — {x}")
+        return rc or 1
+    return exit_code(rc, "trust_surface", _LEDGER_ERRORS)
+
+
 def ledger(rows, sheet=None):
     sys.path.insert(0, ROOT)
     try:
@@ -496,6 +594,7 @@ def ledger(rows, sheet=None):
     except ImportError as e:   # fail-open on bookkeeping, but loudly: Guard_Status is already written (Gemini #247)
         print(f"❌ [API_FAILURE] [trust_surface] cannot import the incident log ({e}); the ledger was NOT updated "
               f"for {len(rows)} check(s).")
+        _LEDGER_ERRORS.append(f"cannot import the incident log: {e}")
         return
     if sheet:
         # Another state's ledger lives in its own spreadsheet. The module reads SPREADSHEET_ID at call time.
@@ -511,7 +610,8 @@ def ledger(rows, sheet=None):
                 since = f" (since {_iso(r['since'])})" if r["since"] else ""
                 record_incident("unverified", f"{r['label']}: {r['state']}{since} — {r['detail']}", det)
         except Exception as e:            # fail-open: bookkeeping must never stop the status write
-            print(f"⚠️ [trust_surface] ledger write failed for {det} (non-fatal): {e}")
+            print(f"⚠️ [trust_surface] ledger write failed for {det} (non-fatal, counted): {e}")
+            _LEDGER_ERRORS.append(f"{det}: {e}")
     if sheet:
         return   # the retirement below is Virginia's ledger only
     # RETIRE incidents of jobs taken off Virginia's trust surface (OTHER_STATE_JOBS). They are no longer in `rows`,
@@ -522,7 +622,8 @@ def ledger(rows, sheet=None):
         try:
             close_incident("unverified", det)
         except Exception as e:            # fail-open, loudly, like the loop above
-            print(f"⚠️ [trust_surface] could not retire {det} (non-fatal): {e}")
+            print(f"⚠️ [trust_surface] could not retire {det} (non-fatal, counted): {e}")
+            _LEDGER_ERRORS.append(f"retire {det}: {e}")
 
 
 def main(argv):
@@ -543,14 +644,22 @@ def main(argv):
             print(f"❌ [trust_surface] {state}: no spreadsheet id ({cfg['sheet_env']}) — cannot judge or write this state.")
             return 1
         key = "records_written" if state == "NY" else "universe_count"
-        rows = check_workflows(now, state) + [check_bill_payload(now, sheet, cfg["bill_tab"], key)]
+        payload = (check_bill_payload_api(now, sheet, cfg["bill_tab"], key) if cfg.get("payload_via") == "api"
+                   else check_bill_payload(now, sheet, cfg["bill_tab"], key))
+        rows = check_workflows(now, state) + [payload]
         if os.environ.get("GCP_CREDENTIALS"):
+            # Only the READ is guarded, and only for the failures a Sheets read can expect: a bug in check_rows (or
+            # anywhere else) fails the run loudly instead of wearing an outage costume (Gemini #285; case law #105).
             try:
-                rows += check_rows(read_check_results(sheet), now)
-            except Exception as e:   # unreadable -> every check row says unknown (never a silent pass)
+                results = read_check_results(sheet)
+            except _sheet_io_errors() as e:   # unreadable -> every check row says unknown (never a silent pass)
                 print(f"⚠️ [API_FAILURE] [trust_surface] {state}: Check_Results unreadable ({type(e).__name__}: {e})")
-                rows += [{**r, "state": "unknown", "detail": f"Check_Results unreadable: {type(e).__name__}"}
+                results = None
+            if results is None:
+                rows += [{**r, "state": "unknown", "detail": "Check_Results unreadable"}
                          for r in check_rows([["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]], now)]
+            else:
+                rows += check_rows(results, now)
     bad = [r for r in rows if r["state"] not in STATES_OK]
     for r in rows:
         print(f"  [{r['state']:>15}] {r['check']:40s} {r['detail']}")
@@ -566,4 +675,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(_finish(main(sys.argv[1:])))

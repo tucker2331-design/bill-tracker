@@ -32,12 +32,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      # The days-clean incident ledger (tools/incident_log) needs gspread + google-auth. This job installed nothing,
+      # so every ledger call failed open with "No module named 'gspread'" — the same latent bug as the sentinel's
+      # (open_anti_patterns #16), found 2026-12-15 when ledger failures became counted. Same pins as the sentinel.
+      - name: Install the incident-ledger client
+        run: pip install --quiet gspread==6.2.1 google-auth==2.50.0
       - name: Reconcile committee reports vs official minutes
         env:
           # W1.4 — an authorised WRITER of the days-clean incident ledger, so it needs the same Sheets secret
           # ~20 other workflows already use. Least-privilege: the guard's own reads stay on public gviz; these
           # creds only append/close a row in Incident_Log, and every ledger call is fail-open so a credential
-          # problem can never change this guard's verdict.
+          # problem can never change this guard's verdict. A ledger write that FAILS is counted and turns the run red
+          # (tools/incident_log/log.py exit_code), so "could not record" never passes for "nothing to record".
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
         run: |
           python3 tools/reconciliation/reconcile_votes.py --max-drift "${{ github.event.inputs.max_drift || '1.0' }}"
