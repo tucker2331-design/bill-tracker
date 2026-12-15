@@ -30,12 +30,19 @@ PA and CA had only the last row ("intake" Health). NY had the last row and no si
    PUBLISHED sheet: accuracy (title, chief sponsor, every history line, the latest action), completeness (every bill,
    every action), stability (header contract, duplicates, payload, cell ceiling). A bill the source changed after the
    sheet's own as-of time is **pending**, counted, never a failure. Writes `Check_Results` in the state's sheet.
-2. **Per-state trust surface** — `trust_surface_guard.py --state PA|CA|NY`: that state's jobs + the shared
-   machinery (`state_checks.yml`, the guard, the ledger drill) + its bill payload + its three outside checks → its own
-   `Guard_Status` and `Incident_Log`. Virginia's run is unchanged (no `--state`); `state_checks.yml` joins
-   `OTHER_STATE_JOBS` so it never touches Virginia's days clean.
-3. **Per-state ledger** — `python3 -m tools.incident_log.log --state XX status|drill`; the monthly fire drill now
-   runs for PA, CA and NY too. A state with no sheet id refuses; it never falls back to Virginia's ledger.
+2. **Per-state trust surface** — `trust_surface_guard.py --state PA|CA|NY`, workflow `state_guard.yml` (every 6 h at
+   :49): that state's jobs + the shared machinery (`state_checks.yml`, `state_guard.yml`, `state_incident_ledger.yml`)
+   + its bill payload + its three outside checks → its own `Guard_Status` and `Incident_Log`. Virginia's run is
+   unchanged (no `--state`, `trust_surface_guard.yml`); all three shared workflows are in `OTHER_STATE_JOBS`.
+   **Isolation (Codex #285):** each shared workflow is a matrix with one job per state ("guard (PA)"), and a state
+   judges only its own job's conclusion (`state_job_runs`) — so PA's outage reddens neither CA's rows nor any
+   workflow Virginia watches. Virginia's own guard and ledger workflows hold no other state's step (a test pins it).
+3. **Per-state ledger** — `python3 -m tools.incident_log.log --state XX status|drill`, workflow
+   `state_incident_ledger.yml` (monthly, 06:29 UTC on the 1st). A state with no sheet id refuses; it never falls back
+   to Virginia's ledger. A failed ledger write is counted and turns the run red (open_anti_patterns #16).
+4. **Sheets read quota** — one service account, 60 reads a minute: the guard and ledger retry a 429 and open each
+   sheet once per run; the state jobs run one state at a time (`max-parallel: 1`) and twelve minutes after
+   Virginia's ([[failures/assumptions_audit]] #166).
 
 Sheet ids: `<STATE>_SPREADSHEET_ID` if set, else the state's `wrangler.<st>.toml` (`state_checks.sheet_id`).
 

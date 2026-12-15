@@ -609,3 +609,32 @@ run (`max_pages`) advanced it after checking only its pages; a run cut short by 
 the same update tokens came back every run and the budget never got past the first bills. **Rule: never let one
 watermark carry two meanings. "Which updates have I SEEN" (advance once the feed was read) and "which bills are
 FRESH" (a persistent pending set, drained one fetch at a time) are separate state.** Fixed that way.
+
+## 2026-12-15 — PR #285 (full Health part 1). Codex 1 × P2; Gemini 4 × high, 1 × medium. Merged before fold-in.
+**Process miss first:** #285 was merged ~4 minutes after the reviews landed, before they were read. Folded into #286.
+**Rule: merge waits for the bot reviews to be READ, not just for CI to be green.**
+
+### Codex: a sibling's failure leaks through a shared workflow conclusion (P2)
+PA/CA/NY guard and ledger steps were added to Virginia's own guard and ledger workflows. The watcher judges a
+workflow by its overall conclusion, so any other state's failure would have opened an `unverified` incident on
+Virginia's ledger. The first live run proved it: the 19:14 run failed on the PA/CA/NY steps alone. **Rule: one
+verdict, one unit of evidence. A job whose outcome is judged per tenant runs as its own job (matrix, one job per
+tenant), and the judge reads that job's conclusion, never the workflow's.** Fixed: `state_guard.yml` /
+`state_incident_ledger.yml` / `state_checks.yml` matrices + `state_job_runs`; a test pins that Virginia's watched
+workflows hold no `--state` step.
+
+### Gemini: NULL columns in a bulk export (high × 3)
+`pacific(None)`, `CONTRIBUTION.upper()`, `ACTION_DATE[:10]` — a NULL in CA's pubinfo would crash the outside check.
+It would fail loudly (every row `unknown`, run red), not silently, but a crash on one NULL hides every other verdict.
+Fixed with guards; `pacific` returns None for a non-string.
+
+### Gemini: broad `except` around the Check_Results read (high) — the #105 class, third PR running
+Fixed in the guard: only the read is guarded, with `_sheet_io_errors()`. **Kept broad, on purpose, in
+`state_checks.run`:** every exception there turns every row `unknown` AND exits 1, so a bug is loud; a narrower catch
+would let the last PASS stand on the page. That is the opposite trade-off from a gate that silently continues.
+
+### Gemini: pin the published header contract as literals in the test (medium)
+Done. Same rule as the #283 contract pins: test the contract with literals, never with the constant under test.
+
+### Declined: "use `PA.code` instead of `"PA"`"
+`STATES` in `state_checks.py` is keyed by the same two-letter codes the workflows pass; the literal is the key.

@@ -145,7 +145,36 @@ ok({"bill_tracker.yml", "calendar_worker.yml", "trust_surface_guard.yml", "incid
 ok(not (va & {"pa_bill_tracker.yml", "ca_bill_tracker.yml", "ny_bill_tracker.yml"}), "no other state's bill job on VA")
 for st, own in (("PA", "pa_bill_tracker.yml"), ("CA", "ca_bill_tracker.yml"), ("NY", "ny_bill_tracker.yml")):
     got = {fn for fn, *_ in T.scheduled_workflows(state=st)}
-    ok(got == {own, "state_checks.yml", "trust_surface_guard.yml", "incident_ledger.yml"}, f"{st} surface: {sorted(got)}")
+    ok(got == {own, "state_checks.yml", "state_guard.yml", "state_incident_ledger.yml"}, f"{st} surface: {sorted(got)}")
+# Codex #285: another state's machinery is never on Virginia's surface, and Virginia's own guard/ledger workflows hold
+# no other state's step — so no other state's failure can fail a workflow Virginia watches.
+ok(not (va & {"state_guard.yml", "state_incident_ledger.yml"}), "the other states' guard + ledger are off VA's surface")
+for wf in ("trust_surface_guard.yml", "incident_ledger.yml"):
+    txt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".github", "workflows", wf)).read()
+    ok("--state" not in txt, f"{wf} (watched by Virginia) runs no other state's step")
+# ...and inside the shared matrix workflows each state judges ONLY its own job.
+def _run(i, concl):
+    return {"id": i, "status": "completed", "conclusion": concl, "event": "schedule",
+            "created_at": iso(NOW - timedelta(hours=6 * i))}
+_jobs = {1: [{"name": "guard (PA)", "conclusion": "failure"}, {"name": "guard (CA)", "conclusion": "success"}],
+         2: [{"name": "guard (PA)", "conclusion": "success"}, {"name": "guard (CA)", "conclusion": "failure"}]}
+_calls = []
+def _jobs_of(i):
+    _calls.append(i)
+    return _jobs.get(i, [])
+runs = [_run(1, "failure"), _run(2, "failure"), _run(3, "success")]
+ca = T.state_job_runs(runs, "CA", _jobs_of)
+pa = T.state_job_runs(runs, "PA", _jobs_of)
+ok([r["conclusion"] for r in ca] == ["success", "failure", "success"], f"CA sees its own job -> {ca}")
+ok([r["conclusion"] for r in pa] == ["failure", "success", "success"], f"PA sees its own job -> {pa}")
+ok(3 not in _calls, "a workflow success needs no lookup (every matrix job succeeded)")
+ok(T.state_job_runs([_run(4, "failure")], "NY", _jobs_of)[0]["conclusion"] == "skipped",
+   "a run with no job for this state is no evidence either way")
+ok(T.judge_runs(ca, timedelta(hours=6), NOW)["state"] == "ok", "PA's failure does not redden CA")
+_calls.clear()
+many = [_run(i, "failure") for i in range(10, 30)]
+T.state_job_runs(many, "CA", _jobs_of)
+ok(len(_calls) == T.STATE_JOB_LOOKUPS, f"lookups are capped -> {len(_calls)}")
 # Check_Results -> Guard_Status rows: never a silent pass
 H = ["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]
 good = [H, [iso(NOW - timedelta(hours=3)), "accuracy", "pass", "0", "0", "fine"],

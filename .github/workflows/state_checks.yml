@@ -31,8 +31,16 @@ concurrency:
 
 jobs:
   checks:
+    # One job per state (Codex #285): each state's guard judges only its own job's conclusion, so one state's outage
+    # never reddens another's rows (trust_surface_guard.state_job_runs).
+    name: checks (${{ matrix.state }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1   # one Sheets read quota for the one service account (assumptions_audit #166)
+      matrix:
+        state: [PA, CA, NY]
     env:
       DRY: ${{ github.event.inputs.mode == 'dry-run' && '--dry' || '' }}
       GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
@@ -42,20 +50,10 @@ jobs:
         with:
           python-version: '3.10'
       - run: pip install --quiet -r requirements-ny.txt   # requests + gspread + google-auth (the NY client needs requests)
-      # Every state runs even when an earlier one fails (!cancelled), so one state's outage never hides another's.
-      - name: Pennsylvania
-        if: ${{ !cancelled() }}
+      - name: Outside checks
         env:
-          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
-        run: python3 tools/verification/state_checks.py --state PA $DRY
-      - name: California
-        if: ${{ !cancelled() }}
-        env:
-          CA_SPREADSHEET_ID: ${{ secrets.CA_SPREADSHEET_ID }}
-        run: python3 tools/verification/state_checks.py --state CA $DRY
-      - name: New York
-        if: ${{ !cancelled() }}
-        env:
-          NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
-          NY_OPENLEG_API_KEY: ${{ secrets.NY_OPENLEG_API_KEY }}
-        run: python3 tools/verification/state_checks.py --state NY $DRY
+          PA_SPREADSHEET_ID: ${{ matrix.state == 'PA' && secrets.PA_SPREADSHEET_ID || '' }}
+          CA_SPREADSHEET_ID: ${{ matrix.state == 'CA' && secrets.CA_SPREADSHEET_ID || '' }}
+          NY_SPREADSHEET_ID: ${{ matrix.state == 'NY' && secrets.NY_SPREADSHEET_ID || '' }}
+          NY_OPENLEG_API_KEY: ${{ matrix.state == 'NY' && secrets.NY_OPENLEG_API_KEY || '' }}
+        run: python3 tools/verification/state_checks.py --state "${{ matrix.state }}" $DRY
