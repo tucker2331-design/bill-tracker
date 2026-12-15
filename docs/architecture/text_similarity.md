@@ -38,6 +38,13 @@ Any page that shows "% similar" must show this baseline beside it, or 14% reads 
 the words ("near-identical / substantially similar"). The 2026-07-27 "% different" rule was the same measure; the
 owner chose the "similar" direction for this surface.
 
+**Research note (internal; title-word match, so NOT for the lobbyist surface — Standard #3):** of the 79 bills, 36
+carry "moratorium" in their title across 19 states. Drop Montana SB 239 (2019, a broadband property-tax moratorium)
+and HB 1515's own 2027 carry-over record, and **34 other data-center moratorium bills remain. 0 passed a chamber**
+(Open States `latest_passage_date` empty on all 34; Wisconsin's two "failed to pass" at adjournment, South Dakota
+SB 232 tabled in committee). A structural version of this fact (bill subject codes, not title words) would be a
+strong "Other states" line; it needs a subject source first.
+
 **Open:** legislature party per row (owner 2026-09-23) is not sourced yet — left off rather than estimated.
 Virginia 2027 prefiled bills (SB 843, SB 850 — data centers, moratorium) were found but not compared: the blob
 text approval covers 2025/2026 only.
