@@ -196,6 +196,17 @@ data-age limit to 1.25 × interval + 7 quiet hours (daily → 37 h; a daily sour
 switch never raises a false "stale"; `fast`/`slow` keep the learned rhythm. `test_states.py` pins that the site's and
 the jobs' speed tables agree; `cadence_test.py` (62 checks) pins the floors and their order.
 
+### Measured delivery — PA's "fast" is not what runs (2026-12-15)
+GitHub's cron drops most frequent ticks (the reason VA's ticks moved to Cloudflare, 2026-11-02), and the Cloudflare
+tick offers only `calendar_worker.yml` and `bill_tracker.yml` (`worker/ticks.js` `TICK_WORKFLOWS`). PA's job
+(`23 * * * 1-5`, speed `fast` = hourly on weekdays) ran **31 times in 17 weekdays (1.8 a weekday, promised 24)**,
+Nov 23 → Dec 15; in the last 48 h, 2 of 46 expected. Daily and weekly crons arrive (CA, NY, sentinels: all on time).
+**Health does not flag it:** at `fast`, PA's data-age limit is the learned rhythm (`rhythmLimitHours`: ≥ 2 × the median
+gap), which has learned the slow pace. **Owner call, two honest options:** (a) set PA to `daily` in
+`cadence_profiles.json` (matches what runs; Health then gets a real 37 h limit) — free; or (b) offer PA's job from the
+Cloudflare tick behind a PA `Tick_Gate` row — real hourly, ≈ +450 Actions minutes a month once private (each run is
+billed ≥ 1 min). PA's session ended Nov 30 and the next opens Jan 5, so (a) loses nothing until January.
+
 ## 50-state scaling
 This charter is **per-source**. Every new state's source gets the same five guardrails and
 its own activity-correlated cadence, recorded as a sibling of this page. Never assume an

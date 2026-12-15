@@ -303,6 +303,25 @@ PA workflows; a test that each state job's alert path imports with only its own 
   alert). The next cycles re-fetch, so it self-heals; changing the alert text is an output change (version
   bump), so it waits for the next worker PR.
 
+## 19. The rollover archive overwrites `Session_<code>` with no quality check (found 2026-12-15)
+
+**Status:** open. **Severity:** `CRITICAL` (silent data-quality loss in the permanent record).
+
+The calendar worker's rollover copies live Sheet1 to the archive tab `Session_<old>`, REPLACING any tab of that name
+(`_copy_tab`: delete-old-then-rename). It checks the row count (verified) and capacity, never quality. On
+2026-12-15 23:02 UTC the 20261 → 20271 rollover replaced the Dec 9 copy of `Session_20261` (Sheet1 with a full LegEvent
+cache: **5 unconfirmed rows**) with the Dec 14 Sheet1, captured mid-refill after the Dec 9–11 session flip-flop
+(**5,419 unconfirmed rows**; 1,500 of 3,645 bills re-hydrated). Both copies are 38,123 rows, so "verified" passed.
+Measured per cycle (calendar logs, unconfirmed rows on the written sheet): Dec 7–8: 5 · Dec 9: 7,089 · Dec 11: 11,118 ·
+Dec 13: 6,537 · Dec 14: 5,419. [[knowledge/session_rollover_2026_27]] had planned the re-archive for AFTER the refill
+(~Dec 20) — the precondition lived in a doc, not in the code, and LIS flagging 20271 four weeks early skipped it.
+
+**Recovery (owner, Google Sheets UI):** open the VA·Archive workbook → File → Version history → a version from
+Dec 9 23:31 to Dec 15 23:01 UTC → ⋮ → *Make a copy* → copy its `Session_20261` tab back (safer than restoring the
+whole workbook). **Fix plan (code, measure first):** an archive write never replaces an existing `Session_<code>`
+with a sheet whose unconfirmed count is higher — write `Session_<code>_<date>` beside it and alert `DATA_ANOMALY`
+WARN instead. The worker already reads the count (state cell Y3), so the gate compares two numbers it holds.
+
 ---
 
 ## How this page is kept current

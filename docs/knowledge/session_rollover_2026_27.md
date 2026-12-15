@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, session, rollover, multi-state, watch]
-updated: 2026-12-14
+updated: 2026-12-15
 status: active
 ---
 
@@ -34,6 +34,17 @@ Wednesday after the first Monday of January]. Verify against each legislature's 
   before then, during prefiling), the worker follows it, newest wins, and archives `Session_20261` from Sheet1 —
   replacing the Dec 9 snapshot with the re-derived 20261 sheet, so the LegEvent cache should be refilled by then
   (500 bills/cycle; ~3,100 queued on Dec 13).
+
+## What actually happened — VA rolled over on Dec 15, not Jan 13
+LIS flagged **20271** active/default by Dec 15 (flags: 20271, 20262, 20261). Both workers followed it as designed
+(newest wins, probe-verified once): the bill job at 19:45 UTC wrote **501 bills** — 443 bills continued from 2026,
+carrying their 2026 history (115 had crossed over), and 58 new prefiles with no history (their outcome is the keyword
+fallback; WARN "unverified outcomes 12 → 58"). The calendar at 23:02 UTC archived `Session_20261` (38,123 rows,
+verified) and now publishes 0 meetings; 20271's `DOCKET.CSV` is 404 until committees meet (reported, not fatal).
+**The early date skipped the plan's precondition:** the re-archive was meant to follow the LegEvent refill (~Dec 20),
+so `Session_20261` now holds the mid-refill sheet (5,419 unconfirmed rows) instead of the Dec 9 copy (5) —
+[[state/open_anti_patterns]] #19 (recovery: Sheets version history). Lesson: a precondition that lives only in a
+doc ("before then") is not enforced; a source can move the date.
 
 ## What to look at, on the day
 - **CA, Dec 1–8:** the CA job's run log either stops with "no regular-session bills" (expected until bills exist) or

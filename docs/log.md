@@ -8,6 +8,19 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-15] health | VA rolled over to the 2027 session (LIS flagged 20271 early); the 2026 archive regressed
+Bill job 19:45 UTC: 501 bills (443 continued from 2026, 58 prefiles). Calendar 23:02: archived `Session_20261`
+(38,123 rows) and shows 0 meetings. The archive replaced the Dec 9 copy (5 unconfirmed rows) with the mid-refill
+Dec 14 sheet (5,419): [[state/open_anti_patterns]] #19 — owner restore from Sheets version history.
+[[knowledge/session_rollover_2026_27]].
+
+## [2026-12-15] measure | PA's hourly job ran 1.8 times a weekday (GitHub cron drops); Health cannot see it
+31 scheduled runs in 17 weekdays (Nov 23 → Dec 15) against 24 a weekday at PA's "fast" speed; in 48 h, 2 of 46.
+The Cloudflare tick offers only VA's two jobs. PA's data-age limit is the learned rhythm, which learned the slow pace.
+Owner call: [[knowledge/lis_api_safety]] "Measured delivery".
+
+## [2026-12-15] pr | #293 merged — PA governor-end verbs; pinned test + date tool folded in (Codex P2, Gemini medium)
+
 ## [2026-12-15] fix | PA: governor-end verbs mapped from PA's own 2009–2023 exports; `<date>` is sometimes the entry date
 The live PA job had warned of an unclassified verb (`Originated in House Committee on`) on every run since 12-09.
 Fixing it surfaced 63 PA verbs from earlier sessions the map lacked — notably the veto verbs, with the 2025–26 session
