@@ -1,6 +1,6 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-14
+updated: 2026-12-15
 status: active
 ---
 
@@ -286,15 +286,22 @@ PA workflows; a test that each state job's alert path imports with only its own 
 
 ## 18. Two Sheets writes swallowed by a broad `except` (found by the new `sheets-write-swallowed` rule, 2026-12-15)
 
-**Status:** open, report-only (the rule blocks NEW cases on PRs). **Severity:** `WARN`.
+**Status:** resolved (2026-12-15, the PR after #291). One was real, one was a false positive of the rule.
 
-- The calendar worker's API_Cache append (the compaction branch, ~line 8259): a failed `append_rows` that is not a
-  cell-limit error is only printed. API_Cache is a cache, so the cost is one lost cache write, re-fetched next cycle.
-- `tools/parity/endpoint_audit.py` `_alert`: a failed SYSTEM_ALERT write is printed, "fail-open by design". The
-  audit's own findings are still in the job log, but the Health surface never sees them.
-
-**Fix plan:** count the failure (or `push_system_alert` in the worker), or mark a deliberate fail-open with
-`# nosemgrep: sheets-write-swallowed` and the reason on the same line. Rule: `.semgrep/house-rules.yml`.
+- `tools/parity/endpoint_audit.py` `_maybe_alert` — **real, fixed.** A failed SYSTEM_ALERT write was only printed
+  ("fail-open by design"), so the job went green and Health never heard. It now returns `False`, prints a
+  `::error::` annotation, and `main()` exits 1. The weekly run turns red, which the trust-surface guard watches
+  (`endpoint_parity_audit.yml` is on its list). Test: `test_endpoint_audit.py` check 4 (bad credentials →
+  `False`; no credentials, i.e. a local run → `True`). The `try` carries `# nosemgrep` with that reason.
+- The calendar worker's API_Cache append (~line 8259) — **false positive, first read wrong.** A non-cell-limit
+  failure is RE-RAISED (`raise append_err`), and the outer `except` builds a CRITICAL `system_alert` row that
+  publishes to Sheet1 with the cycle. The rule now treats an except that builds a
+  `pd.DataFrame([{..., "Origin": "system_alert", ...}])` row as reporting (fixture-checked: 3 bad shapes still
+  flagged; alert-row, nested re-raise, `nosemgrep` shapes not).
+- **Small residual, `INFO`, not fixed:** if the compaction write fails AND its rollback fails, the cache is left
+  cleared, but the published alert says only "N records lost" (the rollback failure is printed, not in the
+  alert). The next cycles re-fetch, so it self-heals; changing the alert text is an output change (version
+  bump), so it waits for the next worker PR.
 
 ---
 

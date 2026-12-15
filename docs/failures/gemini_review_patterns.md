@@ -650,8 +650,17 @@ Now `_sheet_io_errors()`. Each new Sheets read gets the same catch, so this rule
 house Semgrep rule (`except Exception` within a few lines of a gspread call).
 **Follow-up (2026-12-15):** the house rule now exists, scoped to WRITES: `sheets-write-swallowed` in
 `.semgrep/house-rules.yml`. It flags a gspread write (`append_rows`, `batch_update`, …) inside `except Exception` that
-neither re-raises nor counts or alerts. On a PR it blocks new cases; it reports 2 existing ones
-([[state/open_anti_patterns]] #18).
+neither re-raises nor counts or alerts. On a PR it blocks new cases; it reported 2 existing ones
+([[state/open_anti_patterns]] #18): one real (fixed), one a false positive (the worker's in-band `system_alert` row,
+now an accepted shape). **Lesson: a new lint's first findings need the same verify-the-row pass as any other data.**
+
+## 2026-12-15 — PR #292 (endpoint audit alert write). Gemini 2 × high. Valid, folded in.
+### Gemini: "report the failure" is not enough — the catch must also be NARROW (high)
+The fix made a failed alert write return `False` and exit 1, but kept `except Exception`. A `NameError` in that block
+would still exit 1, labelled "alert write failed": the #105 costume again (a bug dressed as an outage). **Rule: when
+turning a swallowed write into a reported one, narrow the catch in the same change** — the expected Sheets / network /
+auth / bad-key failures (`trust_surface_guard._sheet_io_errors()` is the set) report; anything else raises with its
+traceback. Imports move above the `try`, so a missing library is not mistaken for a failed write either.
 
 ## 2026-12-15 — PR #287 / #289 (cross-state scan). Codex 5 × P2; Gemini 6 × medium/high. All valid, all folded in.
 ### Codex: a denominator must be what was LISTED, not what the loop REACHED (P2)
