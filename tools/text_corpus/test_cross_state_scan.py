@@ -3,7 +3,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from cross_state_scan import MAX_WORDS, coverage, fetch_refusal, must_stop, pick_version, score  # noqa: E402
+from cross_state_scan import (MAX_WORDS, candidate_row, coverage, fetch_refusal, must_stop,  # noqa: E402
+                              pick_version, score, search_pages)
 from normalize import normalize, shingles  # noqa: E402
 
 
@@ -69,3 +70,29 @@ def test_provider_refusal_stops_the_whole_scan():
     assert must_stop("401 on /bills: the key was rejected (key value NOT logged).")
     assert not must_stop("HTTP 500 on /bills")
     assert not must_stop("request to /bills failed: ReadTimeout")
+
+
+class _FakeOS:
+    def __init__(self, pages):
+        self.pages, self.calls = pages, 0
+
+    def get(self, path, **params):
+        self.calls += 1
+        return {"results": self.pages[params["page"] - 1], "pagination": {"max_page": len(self.pages)}}
+
+
+def test_search_pages_stops_at_the_last_page_and_reports_more():
+    fake = _FakeOS([[{"id": "a"}], [{"id": "b"}]])
+    res, max_page = search_pages(fake, "j", "q", 20, 5)
+    assert [r["id"] for r in res] == ["a", "b"] and fake.calls == 2 and max_page == 2
+    fake = _FakeOS([[{"id": "a"}], [{"id": "b"}], [{"id": "c"}]])
+    res, max_page = search_pages(fake, "j", "q", 20, 1)
+    assert len(res) == 1 and fake.calls == 1 and max_page == 3   # the caller marks the page full
+
+
+def test_candidate_row_keeps_a_refused_hit_with_the_rule_named():
+    b = {"id": "x", "identifier": "AB 12", "session": "20272028", "title": "Data centers: moratorium.",
+         "versions": [{"note": "I", "date": "2026-12-01", "links": [
+             {"url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml", "media_type": "text/html"}]}]}
+    r = candidate_row("California", b, "q", "t", set(), http=None)   # http never touched: refused before fetching
+    assert r["same_pct"] is None and "bulk files only" in r["reason"]

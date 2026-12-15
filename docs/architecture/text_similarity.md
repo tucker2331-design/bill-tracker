@@ -1,6 +1,6 @@
 ---
 tags: [architecture, text-intelligence, similarity, cross-state, rush, scoping]
-updated: 2026-07-17
+updated: 2026-12-15
 status: active
 open_loop: CORPUS SOURCE CHANGED 2026-07-27 — LegiScan is OFF the plan (its free key requires a binding non-commercial + internal-use-only attestation that conflicts with monetization and cannot be edited after submission); replaced by Open States/Plural Open bulk JSON (full text, PUBLIC DOMAIN, no registration or survey). See [[knowledge/legiscan_terms]]. W2/W3/W4 are VA-only and need NO external corpus at all. RUSHED to front of line behind the counter. Owner decisions 2026-07-25 banked — LegiScan TEMPORARY (seam + exit criteria), ALL states (two-stage corpus design), historical depth YES (VA pre-2025 never via the API; legacylis CSV/text location UNLOCATED — probe flagged; LegiScan VA-historical is the no-conflict channel), companion tracker PROMOTED to a feature (progress + chamber-to-chamber drift; resolves the companion-sourcing unknown via sasts + our detector). Remaining owner blocker: the LegiScan key + terms check (dual-use with the NY oracle). Verify-at-key-time: whether dataset archives embed full texts or only doc_id references.
 ---
@@ -10,6 +10,37 @@ open_loop: CORPUS SOURCE CHANGED 2026-07-27 — LegiScan is OFF the plan (its fr
 > **Why rushed:** owner 2026-07-17 — *"a lobbyist informed me the bill text similarity identifier could be very
 > helpful in the coming weeks — rush it in a restaurant way, not a sacrificing-quality way."* Front of the
 > queue behind the counter. This page is the sufficient-scoping pass so the build is mechanical.
+
+## CROSS-STATE SCAN — first real run, HB 1515 (2026-12-15)
+
+Owner, on the War Room draft: *"swap the state comparisons of similar bills from diction to percentages similar and
+make sure its actually scanning all 50 states or clarify which ones its cross refrencing."* Tool:
+`tools/text_corpus/cross_state_scan.py` (manual workflow `cross_state_scan.yml`, run 49637346396).
+
+**Coverage, proved by the run:** every Open States jurisdiction classified `state` — **56** (50 states, DC, Puerto
+Rico, American Samoa, Guam, Northern Mariana Islands, US Virgin Islands) — searched for `"data center" moratorium`
+and `"data center" rezoning`. 127 API requests. **79 bills found in 31 jurisdictions; 46 compared.** Not compared
+(33): owner source rules 7 (PA ×3, CA ×1, VA pre-2025/2027 ×3), omnibus/budget bills over 30,000 words 9, state
+text unavailable 17 (NC site 403 ×9, SSL ×2, timeout ×2, 404 ×1, unreadable PDF ×1, no text listed ×2; the
+run's JSON names each). 7 + 9 + 17 = 33. Open States' `q` matches titles/abstracts, not full text — so a bill on the subject with an
+unrelated title is not found; the phrases are the scope, and the page must say so.
+
+**The finding: nothing anywhere is a copy.** Best match **14%** similar (Oklahoma SB 1488, South Carolina H 5526);
+11 of 46 at 10% or more; **0** share an 8-word phrase with HB 1515 beyond 0.6%.
+
+**The baseline that makes the % readable (measured, same day):** two UNRELATED Virginia 2026 bills (120–900
+words, `.va_text_corpus/20261`, 163 pairs) are **median 10% similar, p90 16%, max 27%** — legal drafting shares its
+function words. Companion pairs (the same bill filed in both chambers) are **78–100%**. So the scale has a floor:
+**below ~27% is indistinguishable from unrelated text**; HB 1515's best cross-state match sits inside that noise.
+Any page that shows "% similar" must show this baseline beside it, or 14% reads as a finding.
+
+**Unit change (owner, 2026-12-15):** the War Room shows **% similar** (= 100 − `textdiff.difference_pct`), replacing
+the words ("near-identical / substantially similar"). The 2026-07-27 "% different" rule was the same measure; the
+owner chose the "similar" direction for this surface.
+
+**Open:** legislature party per row (owner 2026-09-23) is not sourced yet — left off rather than estimated.
+Virginia 2027 prefiled bills (SB 843, SB 850 — data centers, moratorium) were found but not compared: the blob
+text approval covers 2025/2026 only.
 
 ## OWNER DECISIONS 2026-09-23 — "Tried before", two halves, and statistical backing
 

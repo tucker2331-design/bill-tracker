@@ -23,6 +23,12 @@ on:
       queries:
         description: "Search phrases, separated by |"
         default: '"data center" moratorium|"data center" rezoning'
+      only:
+        description: "Only these jurisdictions, comma-separated names (blank = every state)"
+        default: ""
+      pages:
+        description: "Result pages per search (20 bills each, one request each)"
+        default: "1"
 
 permissions:
   contents: read
@@ -62,11 +68,14 @@ jobs:
           IN_SESSION: ${{ inputs.session }}
           IN_BILL: ${{ inputs.bill }}
           IN_QUERIES: ${{ inputs.queries }}
+          IN_ONLY: ${{ inputs.only }}
+          IN_PAGES: ${{ inputs.pages }}
         run: |
           args=()
           IFS='|' read -ra qs <<< "$IN_QUERIES"
           for q in "${qs[@]}"; do args+=(--query "$q"); done
-          python3 -u tools/text_corpus/cross_state_scan.py --state "$IN_STATE" --session "$IN_SESSION" --bill "$IN_BILL" "${args[@]}"
+          python3 -u tools/text_corpus/cross_state_scan.py --state "$IN_STATE" --session "$IN_SESSION" --bill "$IN_BILL" \
+            --only "$IN_ONLY" --pages "$IN_PAGES" "${args[@]}"
       - name: Save today's Open States spend
         if: always()
         uses: actions/cache/save@v4

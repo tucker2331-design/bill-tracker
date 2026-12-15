@@ -62,5 +62,12 @@ Proof that the check is independent AND agrees with each adapter when both are r
 - ~~Health pages: PA and CA from "intake" to full~~ — done in #286 (`health: "full"`, outside checks per state).
 - A publish breaker for every bill job (in-session shrink), calibrated on `Metrics_History` first — Virginia's bill
   job gets it too (the owner's "if you go beyond, update VA").
+  **Scoped 2026-12-15, not built — measure-first blocks it for now.** PA already fails closed on a partial universe
+  (`pa_adapter.run_intake`). VA, CA and NY have no shrink guard. The calibration data is not there yet:
+  `Metrics_History` keeps ~45 days, and every state's session is adjourned or just opened, so no in-session
+  shrink can be observed. Design when it is built: shared pure `should_block(prior, current)` → block only within
+  one `session_code`, and **un-stick on its own** — the same lower count seen on 3 consecutive cycles is a real
+  upstream change, not a truncated download (pre-push #11: a gate that can stay true must not be the only path to
+  recovery). Measure against the first in-session weeks (VA from 2027-01-13).
 - New York has no site; its Health lives in its sheet until one exists.
 - Actions minutes: measure the new jobs ([[ideas/going_private]] budget).

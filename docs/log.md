@@ -8,7 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
-## [2026-12-15] pr | Open States pacing: the server enforces ~10 a minute
+## [2026-12-15] pr | cross-state scan: Virginia-only mode + first results banked
+Run 49637346396: 56 of 56 jurisdictions searched, 79 bills found, 46 compared; best match 14% similar — inside the
+measured unrelated-text baseline (two unrelated VA bills: median 10%, max 27%; companions 78–100%). Adds `--only` /
+`--pages` so the Virginia half can be searched more broadly. [[architecture/text_similarity]].
+
+## [2026-12-15] pr | #288 merged — Open States pacing: the server enforces ~10 a minute
 The first cross-state scan (#287 merged as f8bee72) stopped cleanly on a 429 at call 12 while pacing at 1.2 s —
 the documented "1 a second" is not what the server keeps. Spacing → 7.2 s ([[knowledge/legiscan_terms]]).
 

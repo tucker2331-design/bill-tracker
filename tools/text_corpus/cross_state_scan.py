@@ -146,6 +146,36 @@ def outcome(b):
             "passed_a_chamber_date": b.get("latest_passage_date")}
 
 
+def search_pages(os_, jurisdiction_id, q, per_page, pages):
+    """Up to `pages` result pages of one search (one request each; stops at the last page). -> (results, max_page)."""
+    results, max_page = [], 1
+    for pg in range(1, pages + 1):
+        d = os_.get("/bills", jurisdiction=jurisdiction_id, q=q, sort="latest_action_desc",
+                    per_page=per_page, page=pg, include=["versions"])
+        results += d.get("results", [])
+        max_page = (d.get("pagination") or {}).get("max_page", 1)
+        if pg >= max_page:
+            break
+    return results, max_page
+
+
+def candidate_row(state, b, q, tnorm, tsh, http):
+    """One search hit -> one output row: scored, or carrying the stated reason it could not be."""
+    v = pick_version(b)
+    row = {"state": state, "identifier": b.get("identifier"), "session": b.get("session"),
+           "title": (b.get("title") or "")[:200], "openstates_url": b.get("openstates_url"), "query": q, **outcome(b)}
+    refusal = fetch_refusal(v["url"], b.get("session")) if v else None
+    if not v:
+        row.update(same_pct=None, reason="no version text listed")
+    elif refusal:
+        row.update(version=v, same_pct=None, reason=refusal)
+    else:
+        text, err = fetch_text(v["url"], v["media_type"], http)
+        row["version"] = v
+        row.update(score(tnorm, tsh, text) if text else {"same_pct": None, "reason": err})
+    return row
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True, help="target bill's jurisdiction, e.g. va")
@@ -153,6 +183,8 @@ def main(argv):
     ap.add_argument("--bill", required=True, help="identifier, e.g. 'HB 1515'")
     ap.add_argument("--query", action="append", required=True, help="search phrase (repeatable)")
     ap.add_argument("--per-page", type=int, default=20)
+    ap.add_argument("--pages", type=int, default=1, help="result pages per search (each page is one request)")
+    ap.add_argument("--only", default="", help="comma-separated jurisdiction names to search (default: every state)")
     args = ap.parse_args(argv)
 
     import requests
@@ -192,13 +224,17 @@ def main(argv):
             page += 1
         out["listed"] = len(juris)
         print(f"[scan] {len(juris)} jurisdictions classified 'state'")
+        if args.only:
+            wanted = {w.strip().lower() for w in args.only.split(",") if w.strip()}
+            juris = [j for j in juris if (j.get("name") or "").lower() in wanted]
+            out["listed"] = len(juris)
+            print(f"[scan] --only: {len(juris)} of {len(wanted)} named jurisdictions found")
         seen = set()
         for j in sorted(juris, key=lambda x: x.get("name", "")):
             rec = {"name": j.get("name"), "id": j.get("id"), "searched": 0, "hits": 0, "page_full": False, "error": None}
             for q in args.query:
                 try:
-                    d = os_.get("/bills", jurisdiction=j["id"], q=q, sort="latest_action_desc",
-                                per_page=args.per_page, include=["versions"])
+                    results, max_page = search_pages(os_, j["id"], q, args.per_page, args.pages)
                 except OpenStatesError as e:
                     rec["error"] = redact(str(e))
                     out["errors"].append(f"{j.get('name')}: {rec['error']}")
@@ -207,29 +243,15 @@ def main(argv):
                         raise
                     continue
                 rec["searched"] += 1
-                res = d.get("results", [])
-                rec["hits"] += len(res)
-                rec["page_full"] = rec["page_full"] or (d.get("pagination") or {}).get("max_page", 1) > 1
-                for b in res:
+                rec["hits"] += len(results)
+                rec["page_full"] = rec["page_full"] or max_page > args.pages
+                for b in results:
                     b_id = b.get("id")
                     if b_id and (b_id in seen or b_id == tb.get("id")):   # a known duplicate / the target itself
                         continue
                     if b_id:
                         seen.add(b_id)   # an id-less hit is never deduped against another (None == None, Gemini #287)
-                    v = pick_version(b)
-                    row = {"state": j.get("name"), "identifier": b.get("identifier"), "session": b.get("session"),
-                           "title": (b.get("title") or "")[:200], "openstates_url": b.get("openstates_url"),
-                           "query": q, **outcome(b)}
-                    refusal = fetch_refusal(v["url"], b.get("session")) if v else None
-                    if not v:
-                        row.update(same_pct=None, reason="no version text listed")
-                    elif refusal:
-                        row.update(version=v, same_pct=None, reason=refusal)
-                    else:
-                        text, err = fetch_text(v["url"], v["media_type"], http)
-                        row["version"] = v
-                        row.update(score(tnorm, tsh, text) if text else {"same_pct": None, "reason": err})
-                    out["rows"].append(row)
+                    out["rows"].append(candidate_row(j.get("name"), b, q, tnorm, tsh, http))
             out["jurisdictions"].append(rec)
             print(f"[scan] {rec['name']}: {rec['searched']} of {len(args.query)} searches, {rec['hits']} hits"
                   + (" (page full: more matched than were checked)" if rec["page_full"] else "")
