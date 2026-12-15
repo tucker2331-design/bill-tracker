@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-15] fix | PA: governor-end verbs mapped from PA's own 2009–2023 exports; `<date>` is sometimes the entry date
+The live PA job had warned of an unclassified verb (`Originated in House Committee on`) on every run since 12-09.
+Fixing it surfaced 63 PA verbs from earlier sessions the map lacked — notably the veto verbs, with the 2025–26 session
+just closed. Now mapped and measured (vetoed == PA's own `Veto No.` bills on every closed session). Also measured,
+not fixed: PA's `<date>` disagrees with its own prose on 1,299 live actions (0 on closed 2023_0) — owner decision.
+[[knowledge/pa_bill_history_xml]] · [[failures/assumptions_audit]] #167.
+
+## [2026-12-15] pr | #292 merged — endpoint audit: a failed alert write turns the run red
+Gemini (2 × high) folded in: the catch is narrowed to expected Sheets/network/auth errors.
+
 ## [2026-12-15] fix | open_anti_patterns #18 closed — endpoint audit alert failures now turn the run red
 The weekly LIS endpoint audit printed a failed SYSTEM_ALERT write and went green; it now exits 1 (guard-watched).
 The calendar worker's API_Cache case was a false positive (it re-raises into a Sheet1 `system_alert` row), so the

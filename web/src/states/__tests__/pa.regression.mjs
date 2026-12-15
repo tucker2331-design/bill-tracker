@@ -16,9 +16,9 @@ is("VA screens unchanged: everything on incl. predictions, no roster section, fu
    VA.features, { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: false, summaries: true, health: "full", calendarWorker: true });
 is("PA's calendar says future session days are not published; VA has no note",
    [/no future list of session days is published/.test(PA.calendarNote), VA.calendarNote], [true, ""]);
-is("PA's subway: concurrence back on the first chamber; resolutions not drawn; law and waiting at the Governor",
+is("PA's subway: concurrence back on the first chamber; resolutions not drawn; the Governor forks to law, waiting and vetoed (veto verbs mapped 2026-12-15)",
    [PA.pipelineMap.otherChamber, PA.pipelineMap.mapBills.test("HB20"), PA.pipelineMap.mapBills.test("HR1"), PA.pipelineMap.governorOutcomes],
-   [["committee2", "floor2"], true, false, ["signed", "awaiting_governor"]]);
+   [["committee2", "floor2"], true, false, ["signed", "awaiting_governor", "vetoed"]]);
 is("one map, two settings: PA vs VA words, sources and the first track change",
    [PA.pipelineMap.stageSource, VA.pipelineMap.stageSource, PA.pipelineMap.swapLabel, VA.pipelineMap.swapLabel,
     PA.pipelineMap.endedWord, VA.pipelineMap.endedWord, PA.pipelineMap.parkedWord, VA.pipelineMap.parkedWord],

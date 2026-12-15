@@ -1,8 +1,8 @@
 ---
 tags: [knowledge, pennsylvania, multistate, source-contract, xml, rss]
-updated: 2026-10-31
+updated: 2026-12-15
 status: active
-open_loop: The next-meeting join reads the committee-schedule RSS's own Bills field, but on the 2026-10-31 sample all 7 meetings list no bills (session winding down), so the populated join is unproven on real data — capture an in-session schedule sample (January 2027) and add it to the PA goldens.
+open_loop: January 2027 — (1) capture an in-session committee-schedule sample (the populated Bills join is unproven on real data: all 7 meetings on the 2026-10-31 sample list no bills) and add it to the PA goldens; (2) re-run tools/verification/pa_action_dates.py on the closed 2025_0 export to test whether PA rewrites <date> to the event date at session close (2023_0 shows 0 disagreements, live 2025_0 1,299).
 ---
 
 # Pennsylvania bulk feeds — the source contract (measured 2026-10-31)
@@ -81,9 +81,36 @@ lastUpdate>` (2,757 HB · 1,427 SB · 673 HR · 412 SR). Per bill: `body` (H/S),
 - **`<verb>` is a closed vocabulary — 59 values on 2025_0**, mapped one-to-one in `VERB_CLASS`; an unseen verb is
   counted (`verbs_unclassified`) and never moves a bill. PA's own `Undefined Action` label: 22 rows, counted.
 - **No veto verb exists in this export**, so none is mapped (no guessing); 200 bills became law, matching the
-  200 `Act No.` actions exactly.
+  200 `Act No.` actions exactly. **Update 2026-12-15 — the governor-end verbs ARE mapped now, from PA's own earlier
+  exports** (2009_0–2023_0, all committed under `tools/historical_cache/pa/`): `Vetoed by the Governor,` → `Veto No.`
+  (70 of 70 each, always after `Presented to the Governor,`), `Approved by the Acting Governor,` (2),
+  `Became Law without Governor's signature,` (29, always followed by `Act No.`), `(Line Item Veto)` (22, always after
+  `Act No.` — the bill is law), `Defeated on final passage,` (2). Measured result on every closed session: outcome
+  `vetoed` == the bills PA gave a `Veto No.`, minus the one veto overridden into an Act (2009 HB101 → signed); and
+  `signed` == the `Act No.` bills, unchanged. Why now: the 2025–26 session ended 30 Nov 2026 and the Governor is acting
+  on the last bills, so a December veto would otherwise have sat at "To Governor" as an unclassified verb.
+- **`Originated in House Committee on`** — new on the live 2025_0 export from 2026-12-09 (HR600, HR676, both RULES):
+  a resolution the committee itself introduces, then `Reported as committed,` → adopted. Mapped to `referral`. It
+  fired the `verbs_unclassified` warning on every run from 2026-12-09 to the fix.
+- **Still unmapped (counted, never moving a bill):** 57 rarer verbs seen only in 2009–2021 — conference committees,
+  non-concurrence, veto-override motions, electorate votes on amendments, discharge petitions. Each would surface as
+  `verbs_unclassified` with the job's `::warning::` the first time it appears in a current session.
 - **Journal-remarks rows** (`(Remarks see House/Senate Journal Page`, 1,450 rows) carry the FILING date, not the
   event date (HB1099: a 2025-09-30 vote filed 2026-05-13) — kept in history, never used as status.
+- **NOT only journal rows (measured 2026-12-15): `<date>` is sometimes the day the clerk ENTERED the action.** On the
+  live 2025_0 export (Dec 15), 1,299 of the 19,137 actions whose `<fullAction>` ends in a date disagree with it: 1,087
+  journal-remarks rows and **212 others**, e.g. HB211 "Approved by the Governor, June 30, 2025" with `<date>` 07/01/25;
+  HR99 "Laid on the table (Pursuant to House Rule 71), Sept. 11, 2025" with `<date>` 08/12/26; HR600's July 2026
+  actions all dated 12/09/26. Most gaps are 1 day (144); the longest is 546 days. **The closed 2023_0 export (taken
+  31 Dec 2024) has 0 disagreements** — so PA may rewrite `<date>` to the event date once a session closes (a hypothesis
+  to check against the 2025_0 export in January 2027). Effect on our records: the history row date, `last_action_date`
+  and `latest_vote.date` show PA's `<date>`; stages are unaffected (actions are read in the export's own order). The
+  comparison parses the prose line, so it is an INTERNAL diagnostic only (Standard #3) — an owner decision whether
+  the product labels these dates "as recorded by PA" or waits for the rewrite. Re-measure with
+  `python3 tools/verification/pa_action_dates.py <export.zip>` (local files only, no request), not from this note.
+- **No end-of-session mark (2023_0, the closed 2023–24 session):** 3,418 of 4,786 bills simply end on
+  `Referred to`. "Left in committee" for PA must come from the session having closed + the bill's last stage, not
+  from a verb — unlike LIS's explicit "Left in committee" action.
 - **Reconsideration voids a result:** three verbs reconsider a vote (SB49: defeated 10 Jun 2026, reconsidered
   16 Jun; SR1: adopted, reconsidered, adopted again). The earlier floor result is cleared until a new vote.
 - **`<subType>` matters for resolutions:** R = simple (1,073), **C = concurrent (12)** — a concurrent resolution

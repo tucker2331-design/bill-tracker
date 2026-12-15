@@ -15,8 +15,9 @@ STRUCTURAL, NOT TEXT (Standard #3). Every routing decision reads a FIELD of the 
 Schema, counts and samples: docs/knowledge/pa_bill_history_xml.md (measured on the real 2025_0 export).
 
 NO PREDICTIONS. Outcomes come only from recorded events: a bill is never declared dead from silence inside an open
-two-year session, and no veto verb exists in the 2025_0 export, so none is mapped — the first one will surface as an
-unclassified verb, not as a guess.
+two-year session. No veto verb existed in the 2025_0 export at intake (2026-10-31); the governor-end verbs below were
+added 2026-12-15 from PA's OWN earlier exports (2009_0-2023_0, tools/historical_cache/pa/), each with its measured
+neighbours — PA's vocabulary, not a guess. Any verb still unmapped surfaces as `verbs_unclassified`.
 """
 from __future__ import annotations
 
@@ -34,6 +35,9 @@ from .pa import PA
 VERB_CLASS: Dict[str, str] = {
     # into a committee (the <committee> field names it)
     "Referred to": "referral", "Re-referred to": "referral", "Re-committed to": "referral",
+    # a resolution the committee itself introduces (live 2025_0 from 2026-12-09: HR600, HR676, both RULES, each then
+    # "Reported as committed," -> adopted). Only the House form has ever been seen, so only it is mapped.
+    "Originated in House Committee on": "referral",
     # out of a committee
     "Reported as committed,": "reported", "Re-reported as committed,": "reported",
     "Reported as amended,": "reported", "Re-reported as amended,": "reported",
@@ -57,6 +61,7 @@ VERB_CLASS: Dict[str, str] = {
     "Motion to revert to Prior Printer's No.": "floor",
     "Third consideration and final passage,": "passed", "Final passage,": "passed",
     "Third consideration and defeated on final passage,": "defeated",
+    "Defeated on final passage,": "defeated",   # 2009_0, 2023_0 (after "Third consideration," / a reconsideration)
     # a resolution's end in one chamber
     "Adopted,": "adopted", "Introduced and adopted,": "adopted",
     # arrival in the second chamber
@@ -72,6 +77,14 @@ VERB_CLASS: Dict[str, str] = {
     # enrolment and the Governor
     "Signed in House,": "signed_in_chamber", "Signed in Senate,": "signed_in_chamber",
     "Presented to the Governor,": "to_governor", "Approved by the Governor,": "approved", "Act No.": "act",
+    # Measured on 2009_0-2023_0 (2026-12-15): "Vetoed by the Governor," always follows "Presented to the Governor,"
+    # (70 of 70) and is always followed by "Veto No." (70 of 70), which ends the history or returns the bill to a
+    # chamber ("In the Senate" / "In the House" -> `arrived`, which cannot move a stage backwards). An override is
+    # recorded by a later "Act No.", which still wins (`act` sets signed).
+    "Vetoed by the Governor,": "vetoed", "Veto No.": "vetoed",
+    "Approved by the Acting Governor,": "approved",              # 2011_0, 2019_0; then "Act No." (2 of 2)
+    "Became Law without Governor's signature,": "act",           # then "Act No." in 29 of 29 — same outcome
+    "(Line Item Veto)": "record",   # always AFTER "Act No." (22 of 22): the bill is law; the approval stands
     # record-keeping (no movement)
     "Introduced,": "introduced", "INTRODUCED AS NONCONTROVERSIAL RESOLUTION UNDER RULE 35,": "introduced",
     "(Remarks see House Journal Page": "record", "(Remarks see Senate Journal Page": "record",
@@ -307,6 +320,8 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
                 stage, outcome = _advance(stage, "governor"), "awaiting_governor"
             elif cls in ("approved", "act"):
                 stage, outcome = _advance(stage, "law"), "signed"
+            elif cls == "vetoed" and outcome != "signed":   # a veto never undoes a recorded Act (2009-2023: never seen)
+                stage, outcome = _advance(stage, "governor"), "vetoed"
         if is_resolution and adopted_in >= ({"House", "Senate"} if concurrent else {origin}):
             outcome, stage = "adopted", _advance(stage, "adopted")
         # Both floors passed = the bill is past floor2 even before any concurrence/enrolment action is recorded.
