@@ -319,8 +319,10 @@ Dec 13: 6,537 · Dec 14: 5,419. [[knowledge/session_rollover_2026_27]] had plann
 **Recovery (owner, Google Sheets UI):** open the VA·Archive workbook → File → Version history → a version from
 Dec 9 23:31 to Dec 15 23:01 UTC → ⋮ → *Make a copy* → copy its `Session_20261` tab back (safer than restoring the
 whole workbook). **Fix plan (code, measure first):** an archive write never replaces an existing `Session_<code>`
-with a sheet whose unconfirmed count is higher — write `Session_<code>_<date>` beside it and alert `DATA_ANOMALY`
-WARN instead. The worker already reads the count (state cell Y3), so the gate compares two numbers it holds.
+with a sheet whose unconfirmed RATE (unconfirmed ÷ rows) is higher, or that has fewer rows — write
+`Session_<code>_<date>` beside it and alert `DATA_ANOMALY` WARN instead. A rate, not a count: a larger, better sheet
+can hold more unconfirmed rows (Gemini on #294). The worker holds both numbers (state cell Y3 and the verified row
+count); the archived tab's rate must be stored with it at write time to compare against later.
 
 ---
 
