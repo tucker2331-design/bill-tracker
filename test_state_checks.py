@@ -1,0 +1,152 @@
+"""Goldens for tools/verification/state_checks.py — the pure comparison, stability and row logic, network-free.
+
+The real-data proof is separate and recorded in docs/testing/state_outside_checks.md: run against each adapter's own
+output on the same source version, PA (5,290 bills) and CA (147 bills) both compared clean, 0 problems either way.
+Run: python3 test_state_checks.py
+"""
+import datetime as dt
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "verification"))
+import state_checks as S  # noqa: E402
+
+_checks = 0
+
+
+def ok(cond, msg):
+    global _checks
+    _checks += 1
+    if not cond:
+        raise AssertionError(msg)
+
+
+UTC = dt.timezone.utc
+T0 = dt.datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
+
+
+def src_bill(title="An Act", patron="SMITH", actions=(("2026-12-01", "Referred to X"),), updated=None):
+    return {"title": title, "patrons": {patron}, "actions": list(actions), "updated": updated}
+
+
+def pub_bill(title="An Act", patron="SMITH", history=(("2026-12-01", "Referred to X"),), status=None, last=None):
+    h = [{"action": a, "date": d} for d, a in history]
+    st = status if status is not None else (h[-1]["action"] if h else "")
+    la = last if last is not None else (h[-1]["date"] if h else "")
+    return {"title": title, "status": st, "patron": patron, "last_action": la, "history": h}
+
+
+def kinds(probs):
+    return sorted(k for _, k in probs)
+
+
+# ── clean ──
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill()}, T0, True)
+ok(r["accuracy"] == [] and r["completeness"] == [], "identical source and sheet are clean")
+ok(not r["source_newer"], "same as-of: the source is not newer")
+
+# whitespace never counts (sources wrap lines; jobs strip or collapse)
+r = S.compare({"HB1": src_bill(title="An  Act")}, T0, {"HB1": pub_bill(title=" An Act ")}, T0, True)
+ok(r["accuracy"] == [], "whitespace-only title difference is not a problem")
+
+# ── accuracy: each kind ──
+r = S.compare({}, T0, {"HB9": pub_bill()}, T0, True)
+ok(kinds(r["accuracy"]) == ["not in the source"], "a published bill the source does not list")
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill(title="Wrong")}, T0, True)
+ok(kinds(r["accuracy"]) == ["title differs"], "title")
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill(patron="JONES")}, T0, True)
+ok(kinds(r["accuracy"]) == ["chief sponsor differs"], "sponsor")
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill(history=(("2026-12-01", "Referred to X"),
+                                                                 ("2026-12-02", "Invented")))}, T0, True)
+ok("history line not in the source" in kinds(r["accuracy"]), "an invented history line")
+ok("latest action not in the source" in kinds(r["accuracy"]), "the invented line is also the status")
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill(status="Signed", last="2026-12-01")}, T0, True)
+ok(kinds(r["accuracy"]) == ["latest action not in the source"], "status words not among the actions")
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill(status="Signed", last="2026-12-01")}, T0, False)
+ok(r["accuracy"] == [], "status is not compared where it is not an action (NY)")
+p = pub_bill()
+p["history"] = None
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": p}, T0, True)
+ok(kinds(r["accuracy"]) == ["history unreadable"], "unreadable history is a problem, never skipped")
+# a sponsor list with several acceptable names (CA: every LEAD author)
+r = S.compare({"AB1": {**src_bill(), "patrons": {"A", "B"}}}, T0, {"AB1": pub_bill(patron="B")}, T0, True)
+ok(r["accuracy"] == [], "any of the source's lead authors is accepted")
+# duplicate history lines are counted as a multiset (two identical lines in the source must both be published)
+two = (("2026-12-01", "Read"), ("2026-12-01", "Read"))
+r = S.compare({"HB1": src_bill(actions=two)}, T0, {"HB1": pub_bill(history=two[:1])}, T0, True)
+ok(kinds(r["completeness"]) == ["source action missing from history"], "a repeated action is counted twice")
+
+# ── completeness ──
+r = S.compare({"HB1": src_bill(), "HB2": src_bill()}, T0, {"HB1": pub_bill()}, T0, True)
+ok(kinds(r["completeness"]) == ["bill missing"], "a source bill not published")
+r = S.compare({"HB1": src_bill(actions=(("2026-12-01", "Referred to X"), ("2026-12-03", "Reported")))}, T0,
+              {"HB1": pub_bill()}, T0, True)
+ok(kinds(r["completeness"]) == ["source action missing from history"], "a source action not published")
+
+# ── timing: the source newer than our data is PENDING, never a failure ──
+later = T0 + dt.timedelta(hours=6)
+r = S.compare({"HB1": src_bill(actions=(("2026-12-01", "Referred to X"), ("2026-12-15", "Reported")),
+                               updated=later)}, later, {"HB1": pub_bill()}, T0, True)
+ok(r["completeness"] == [] and r["completeness_pending"] == 1, "a bill changed after our as-of is pending")
+r = S.compare({"HB1": src_bill(actions=(("2026-12-01", "Referred to X"), ("2026-12-15", "Reported")),
+                               updated=T0 - dt.timedelta(hours=1))}, later, {"HB1": pub_bill()}, T0, True)
+ok(len(r["completeness"]) == 1, "a bill changed BEFORE our as-of and still missing an action is a real miss")
+r = S.compare({"HB1": src_bill(), "HB2": src_bill(updated=later)}, later, {"HB1": pub_bill()}, T0, True)
+ok(r["completeness"] == [] and r["completeness_pending"] == 1, "a bill new since our data is pending")
+# same source version: nothing can be pending, even with a later per-bill stamp (a clock quirk is not an excuse)
+r = S.compare({"HB1": src_bill(updated=later), "HB2": src_bill(updated=later)}, T0, {"HB1": pub_bill()}, T0, True)
+ok(len(r["completeness"]) == 1 and r["completeness_pending"] == 0, "same version: no pending")
+# no per-bill stamp (NY): pending when the newest action is on/after the day before our as-of day
+r = S.compare({"S1": src_bill(actions=(("2026-12-14", "Referred"),))}, later, {}, T0, True)
+ok(r["completeness_pending"] == 1, "NY rule: an action dated the day before our as-of is pending")
+r = S.compare({"S1": src_bill(actions=(("2026-12-10", "Referred"),))}, later, {}, T0, True)
+ok(len(r["completeness"]) == 1, "NY rule: an older bill missing is a real miss")
+# accuracy problems on a pending bill are pending too (an amended title the sheet has not caught up with)
+r = S.compare({"HB1": src_bill(title="Amended", updated=later)}, later, {"HB1": pub_bill()}, T0, True)
+ok(r["accuracy"] == [] and r["accuracy_pending"] == 1, "a title changed after our data is pending")
+
+# ── time stamps ──
+ok(S.parse_us_stamp("December 15, 2026 1:30:13 PM EST") == dt.datetime(2026, 12, 15, 18, 30, 13, tzinfo=UTC),
+   "PA export stamp in EST")
+ok(S.parse_us_stamp("May 13, 2026 12:05:00 PM EDT") == dt.datetime(2026, 5, 13, 16, 5, tzinfo=UTC), "EDT")
+ok(S.parse_us_stamp("garbage") is None and S.parse_us_stamp("May 13, 2026 12:05:00 PM XYZ") is None,
+   "unreadable stamps are None, not a guess")
+ok(S.mdy("12/01/26") == "2026-12-01" and S.mdy("12/01/1999") == "1999-12-01" and S.mdy("02/30/26") == "",
+   "PA dates: two- and four-digit years, impossible dates rejected")
+ok(S.pacific("2026-12-08 11:53:02") == dt.datetime(2026, 12, 8, 19, 53, 2, tzinfo=UTC), "CA stamps are Pacific")
+ok(S.published_as_of({"source_published_utc": "2026-12-15T12:20:09Z"}) == dt.datetime(2026, 12, 15, 12, 20, 9, tzinfo=UTC),
+   "CA: the file's own publication time")
+ok(S.published_as_of({"export_date": "December 15, 2026 1:30:13 PM EST", "checked_at_utc": "2026-12-15T19:00:00Z"})
+   == dt.datetime(2026, 12, 15, 18, 30, 13, tzinfo=UTC), "PA: the export's own date wins over our run time")
+ok(S.published_as_of({"checked_at_utc": "2026-12-15T19:00:00Z"}) == dt.datetime(2026, 12, 15, 19, tzinfo=UTC),
+   "NY: our read time")
+ok(S.published_as_of(None) is None, "no payload, no as-of")
+
+# ── the sheet ──
+hdr = ["Bill", "Title", "Status (PA General Assembly)", "Outcome", "Patron", "Patron ID", "Chamber", "Crossed Over",
+       "Last Committee", "Referrals", "Last Action", "Latest Vote (JSON)", "Upcoming (JSON)", "History (JSON)",
+       "Data As Of (UTC)", "Source"]
+row = ["HB1", "An Act", "Referred to X", "", "SMITH", "", "House", "no", "", "1", "2026-12-01", "{}", "[]",
+       '[{"action": "Referred to X", "date": "2026-12-01"}]', "", "PA"]
+header, pub, dups = S.read_published([hdr + ['{"records_written": 1}'], row, row, [""] * 16])
+ok(list(pub) == ["HB1"] and dups == ["HB1"], "a duplicate is counted; blank padding is not a bill")
+ok(S.find_payload(header) == {"records_written": 1}, "the payload is found by content")
+ok(S.find_payload(["{not json", '{"records_written": 2}']) == {"records_written": 2}, "a broken brace cell is skipped")
+ok(S.stability(header, [], {"x": 1}, 1000) == [], "a clean sheet is stable")
+ok(any("duplicate" in s for s in S.stability(header, ["HB1"], {}, 1000)), "duplicates fail stability")
+ok(any("header column 2" in s for s in S.stability(["Bill", "Name"] + hdr[2:], [], {}, 1000)), "header drift")
+ok(any("payload" in s for s in S.stability(header, [], None, 1000)), "missing payload")
+ok(any("cells" in s for s in S.stability(header, [], {}, 8_000_001)), "over 80% of the cell ceiling")
+ok(any("unreadable" in s for s in S.stability(header, [], {}, None)), "an unreadable size is a failure, not a pass")
+_, pub2, _ = S.read_published([hdr, row[:13] + ["not json"] + row[14:]])
+ok(pub2["HB1"]["history"] is None, "unreadable history JSON is kept as None (compare reports it)")
+
+# ── result rows ──
+r = S.compare({"HB1": src_bill()}, T0, {"HB1": pub_bill(title="Wrong")}, T0, True)
+rows = S.result_rows(r, [], T0, {})
+ok([x[1] for x in rows] == ["accuracy", "completeness", "stability"], "three checks, fixed order")
+ok(rows[0][2] == "fail" and rows[0][3] == 1 and "title differs" in rows[0][5], "a failing row names the problem")
+ok(rows[1][2] == "pass" and rows[2][2] == "pass", "the others pass")
+ok(all(x[2] == "unknown" for x in S.unknown_rows("boom", T0)), "could not run -> unknown in every row, never pass")
+
+print(f"test_state_checks: {_checks} checks passed")

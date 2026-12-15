@@ -1,0 +1,61 @@
+name: 🔍 State outside checks (PA, CA, NY)
+
+# The outside checks of every state but Virginia (owner 2026-12-15: "full health checks for all states … at least up to
+# VA standards"). A job that is NOT the bill job re-reads each state's source on its own and compares it with what that
+# state's site publishes: accuracy (nothing published the source does not say), completeness (nothing the source says
+# left out), stability (header, duplicates, payload, room under the cell limit). tools/verification/state_checks.py.
+# Each state writes three rows to its own Check_Results tab; the trust-surface guard folds them into that state's
+# Guard_Status and its incident ledger. A failing VERDICT is a row, not a failed run; a run fails only when a state's
+# checks could not run (then its rows say unknown, never pass).
+# Fetching rules are the bill jobs' own transports: PA and CA bulk files only, NY OpenLeg's listing (26 pages).
+# Daily at 20:23 UTC: after NY's 17:40 job, an odd minute off every other job's slot. NOT on Virginia's trust surface:
+# trust_surface_guard.OTHER_STATE_JOBS lists it; each other state's surface watches it.
+
+on:
+  schedule:
+    - cron: "23 20 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "write = record the results; dry-run = print only"
+        default: write
+        type: choice
+        options: [write, dry-run]
+
+permissions:
+  contents: read      # sheet reads/writes use GCP_CREDENTIALS; the token only checks out the code
+
+concurrency:
+  group: state-checks
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DRY: ${{ github.event.inputs.mode == 'dry-run' && '--dry' || '' }}
+      GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install --quiet -r requirements-ny.txt   # requests + gspread + google-auth (the NY client needs requests)
+      # Every state runs even when an earlier one fails (!cancelled), so one state's outage never hides another's.
+      - name: Pennsylvania
+        if: ${{ !cancelled() }}
+        env:
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+        run: python3 tools/verification/state_checks.py --state PA $DRY
+      - name: California
+        if: ${{ !cancelled() }}
+        env:
+          CA_SPREADSHEET_ID: ${{ secrets.CA_SPREADSHEET_ID }}
+        run: python3 tools/verification/state_checks.py --state CA $DRY
+      - name: New York
+        if: ${{ !cancelled() }}
+        env:
+          NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
+          NY_OPENLEG_API_KEY: ${{ secrets.NY_OPENLEG_API_KEY }}
+        run: python3 tools/verification/state_checks.py --state NY $DRY

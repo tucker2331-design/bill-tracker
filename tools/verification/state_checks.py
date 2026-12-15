@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""Outside checks for a state's published bill list — accuracy, completeness, stability (owner 2026-12-15:
+"full health checks for all states … at least up to VA standards").
+
+WHY THIS EXISTS. Pennsylvania, California and New York checked only themselves: each bill job counted what it built
+and published that count. Nothing re-read the source on its own and asked whether the PUBLISHED sheet agrees with it.
+Virginia has outside checks (accuracy sentinel, completeness tripwire, sustainability audit); these are the same three
+categories for the other states, run by a job that is NOT the bill job.
+
+INDEPENDENT BY CONSTRUCTION. The transports are shared (the polite bulk fetchers and the OpenLeg client: they carry
+the owner's fetching rules), but the INTERPRETATION is not: this file reads the source's own fields itself — the bill
+id, title, chief sponsor and every dated action — and never imports an adapter's record builder. Where the adapter and
+this file disagree, one of them is wrong, and the check says so.
+
+THE COMPARISON (pure, `compare`, unit-tested):
+  ACCURACY — what we published that the source does not say: a bill the source does not list, a title or chief
+    sponsor the source does not carry, a history line (date + words) the source does not have, a latest action that
+    is not one of the source's actions.
+  COMPLETENESS — what the source says that we did not publish: a bill, or a dated action, missing from the sheet.
+  TIMING IS NOT AN ERROR. The source can be newer than the sheet. A bill the source changed AFTER the sheet's own
+    as-of time is PENDING (counted and shown, never a failure). When the source gives no per-bill change time
+    (New York), a bill is pending when its newest action is dated on or after the day before the sheet's as-of day.
+  STABILITY — the published sheet's own shape: header contract, no duplicate bill, the completeness payload readable,
+    and room left under Google's 10M-cell workbook ceiling.
+
+OUTPUT. Three rows in the state's own `Check_Results` tab (rewritten each run); the trust-surface guard folds them into
+that state's Guard_Status and its incident ledger — one truth pipeline, as for Virginia.
+
+Run:  python3 tools/verification/state_checks.py --state PA [--dry]     (CI: GCP_CREDENTIALS + <STATE>_SPREADSHEET_ID)
+Exit: 0 when the checks ran and were written (a failing VERDICT is a row, not a crash); 1 when they could not run.
+"""
+from __future__ import annotations
+
+import collections
+import datetime as _dt
+import io
+import json
+import os
+import re
+import sys
+import time
+import xml.etree.ElementTree as ET
+import zipfile
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+RESULTS_TAB = "Check_Results"
+RESULTS_HEADER = ["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]
+CELL_CEILING = 10_000_000          # Google Sheets: cells per workbook
+CELL_LIMIT_PCT = 80                # stability fails above this share of the ceiling (room for a session's growth)
+EXAMPLES = 5
+
+# The columns every state's bill tab shares (bill_rows.BILL_TRACKER_HEADER and ny_bill_tracker.NY_SHEET_HEADER agree
+# on the first 16). Column C's label is the state's own ("Status (PA General Assembly)"), so it is not compared.
+SHARED_HEADER = ["Bill", "Title", None, "Outcome", "Patron", "Patron ID", "Chamber", "Crossed Over",
+                 "Last Committee", "Referrals", "Last Action", "Latest Vote (JSON)", "Upcoming (JSON)",
+                 "History (JSON)", "Data As Of (UTC)", "Source"]
+COL = {"bill": 0, "title": 1, "status": 2, "patron": 4, "last_action": 10, "history": 13}
+
+STATES: Dict[str, Dict[str, Any]] = {
+    # status_is_action: the published "Status" is the words of the bill's latest action (PA, CA). New York publishes
+    # OpenLeg's status object instead, so its status is not compared to the action list.
+    # toml: the state's Worker config, whose SPREADSHEET_ID is the site's sheet (not a secret: the sheet's sharing and
+    # the Worker's sign-in guard it). The env var wins when set, as in each bill job.
+    "PA": {"sheet_env": "PA_SPREADSHEET_ID", "toml": "wrangler.pa.toml", "tab": "Bill_Tracker", "status_is_action": True},
+    "CA": {"sheet_env": "CA_SPREADSHEET_ID", "toml": "wrangler.ca.toml", "tab": "Bill_Tracker", "status_is_action": True},
+    "NY": {"sheet_env": "NY_SPREADSHEET_ID", "toml": None, "tab": "NY_Bill_Tracker", "status_is_action": False},
+}
+
+
+def sheet_id(state: str) -> str:
+    """The state's spreadsheet: <STATE>_SPREADSHEET_ID if set, else its wrangler toml's SPREADSHEET_ID. '' = unknown
+    (the caller refuses to run — never falls back to another state's sheet)."""
+    cfg = STATES[state]
+    sid = os.environ.get(cfg["sheet_env"], "").strip()
+    if sid or not cfg["toml"]:
+        return sid
+    try:
+        with open(os.path.join(ROOT, cfg["toml"]), encoding="utf-8") as f:
+            m = re.search(r'^SPREADSHEET_ID\s*=\s*"([^"]*)"', f.read(), re.M)
+    except OSError as e:
+        print(f"⚠️ [state_checks] {state}: cannot read {cfg['toml']} ({type(e).__name__})")
+        return ""
+    return m.group(1).strip() if m else ""
+
+
+def norm(s: Any) -> str:
+    """Whitespace-insensitive text (the sources wrap long lines; the jobs collapse or strip). Nothing else changes."""
+    return " ".join(str(s or "").split())
+
+
+def _utc(d: _dt.datetime) -> _dt.datetime:
+    return d if d.tzinfo else d.replace(tzinfo=_dt.timezone.utc)
+
+
+def iso(d: Optional[_dt.datetime]) -> str:
+    return _utc(d).astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if d else ""
+
+
+# ── time stamps in each source's own format ─────────────────────────────────────────────────────────────────────
+_US_TZ = {"EST": -5, "EDT": -4, "CST": -6, "CDT": -5, "MST": -7, "MDT": -6, "PST": -8, "PDT": -7}
+
+
+def parse_us_stamp(s: str) -> Optional[_dt.datetime]:
+    """'December 15, 2026 1:30:13 PM EST' (PA's exportDate / lastUpdate) -> aware UTC; None when unreadable."""
+    m = re.match(r"^\s*(.+?\d{1,2}:\d{2}:\d{2} [AP]M) ([A-Z]{3})\s*$", s or "")
+    if not m or m.group(2) not in _US_TZ:
+        return None
+    try:
+        local = _dt.datetime.strptime(m.group(1), "%B %d, %Y %I:%M:%S %p")
+    except ValueError:
+        return None
+    return local.replace(tzinfo=_dt.timezone(_dt.timedelta(hours=_US_TZ[m.group(2)])))
+
+
+def parse_iso(s: str) -> Optional[_dt.datetime]:
+    try:
+        return _utc(_dt.datetime.fromisoformat(str(s).strip().replace("Z", "+00:00")))
+    except ValueError:
+        return None
+
+
+def pacific(s: str) -> Optional[_dt.datetime]:
+    """California's TRANS_UPDATE ('2026-12-08 11:53:02', Sacramento local time) -> aware UTC."""
+    try:
+        from zoneinfo import ZoneInfo
+        return _dt.datetime.strptime(s.strip()[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ZoneInfo("America/Los_Angeles"))
+    except (ValueError, KeyError):
+        return None
+
+
+def mdy(d: str) -> str:
+    """PA's action date MM/DD/YY (or YYYY) -> YYYY-MM-DD; '' when unreadable (counted by the caller)."""
+    m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{2}|\d{4})\s*$", d or "")
+    if not m:
+        return ""
+    y = m.group(3)
+    year = int(y) if len(y) == 4 else (1900 + int(y) if int(y) >= 69 else 2000 + int(y))
+    try:
+        return _dt.date(year, int(m.group(1)), int(m.group(2))).isoformat()
+    except ValueError:
+        return ""
+
+
+# ── the source, read independently ──────────────────────────────────────────────────────────────────────────────
+# Each loader returns (bills, as_of, meta). bills = {bill_id: {"title", "patrons" (the published chief sponsor must be
+# one of these), "actions" [(date, words)], "updated" (aware datetime or None)}}. as_of = the source's own publication
+# time (None when it gives none).
+
+def load_pa() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
+    from states import pa_fetch
+    from states.pa import PA
+    f = pa_fetch.PoliteFetcher(os.environ.get("PA_CHECK_CACHE_DIR", ".pa_check_cache"))
+    html = f.get(PA.urls["data_index"]).decode("utf-8", "replace")
+    regular = sorted(set(re.findall(r"documentType=BillHistoryData&(?:amp;)?session=(\d{4}_0)", html)))
+    if not regular:
+        raise RuntimeError("PA data page lists no regular-session export")
+    blob = f.get(PA.urls["bill_history"].format(session=regular[-1]))
+    if blob[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:
+            xmls = [n for n in z.namelist() if n.lower().endswith(".xml")]
+            if len(xmls) != 1:
+                raise RuntimeError(f"PA export ZIP holds {len(xmls)} XML files, expected 1")
+            blob = z.read(xmls[0])
+    root = ET.fromstring(blob)
+    bills: Dict[str, dict] = {}
+    bad_dates = 0
+    for b in root.iter("bill"):
+        body, typ, num = ((b.findtext(k) or "").strip() for k in ("body", "type", "number"))
+        if not (body and typ and num.isdigit()):
+            raise RuntimeError(f"PA bill without a readable id: {body!r} {typ!r} {num!r}")
+        seq = [(int(s.get("sequenceNumber")), (s.text or "").strip()) for s in b.iter("sponsor")
+               if (s.get("sequenceNumber") or "").isdigit()]
+        actions = []
+        for a in b.iter("action"):
+            d = mdy(a.findtext("date") or "")
+            bad_dates += not d
+            actions.append((d, norm(a.findtext("fullAction"))))
+        bills[f"{body}{typ}{int(num)}"] = {
+            "title": norm(b.findtext("shortTitle")),
+            "patrons": {norm(min(seq)[1])} if seq else {""},
+            "actions": actions,
+            "updated": parse_us_stamp(b.get("lastUpdate", "")),
+        }
+    declared = int(root.get("totalDocuments", "-1"))
+    if declared != len(bills):
+        raise RuntimeError(f"PA export declares {declared} documents but holds {len(bills)} bills")
+    return bills, parse_us_stamp(root.get("exportDate", "")), {"session": regular[-1], "action_dates_unreadable": bad_dates}
+
+
+CA_TYPES = ("AB", "SB", "ACA", "SCA", "ACR", "SCR", "AJR", "SJR", "HR", "SR")   # measures a house originates
+
+
+def load_ca() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
+    from states import ca_pubinfo
+    from states.ca import CA
+    from states.ca_fetch import BulkFetcher, newest_daily
+    f = BulkFetcher(os.environ.get("CA_CHECK_CACHE_DIR", ".ca_check_cache"))
+    name = newest_daily(f.get(CA.urls["index"]).decode("utf-8", "replace"))
+    url = CA.urls["index"] + name
+    f.get(url)
+    ex = ca_pubinfo.Export(f.path(url), ca_pubinfo.load_schema(f.get(CA.urls["index"] + "pubinfo_load.zip")))
+    raw = list(ex.rows("BILL_TBL"))
+    session = max((r["SESSION_YEAR"] for r in raw), default="")
+    rows = {r["BILL_ID"]: r for r in raw if r["SESSION_YEAR"] == session and r["SESSION_NUM"] == "0"
+            and r["MEASURE_TYPE"] in CA_TYPES}
+    latest = {r["LATEST_BILL_VERSION_ID"]: bid for bid, r in rows.items()}
+    title: Dict[str, str] = {}
+    for v in ex.rows("BILL_VERSION_TBL"):
+        if v["BILL_VERSION_ID"] in latest:
+            title[latest[v["BILL_VERSION_ID"]]] = norm(v["SUBJECT"])
+    leads: Dict[str, set] = collections.defaultdict(set)
+    for a in ex.rows("BILL_VERSION_AUTHORS_TBL"):
+        if a["BILL_VERSION_ID"] in latest and a["CONTRIBUTION"].upper().startswith("LEAD"):
+            leads[latest[a["BILL_VERSION_ID"]]].add(norm(a["NAME"]))
+    actions: Dict[str, list] = collections.defaultdict(list)
+    updated: Dict[str, Optional[_dt.datetime]] = {bid: pacific(r["TRANS_UPDATE"]) for bid, r in rows.items()}
+    for h in ex.rows("BILL_HISTORY_TBL"):
+        if h["BILL_ID"] in rows:
+            actions[h["BILL_ID"]].append((h["ACTION_DATE"][:10], norm(h["ACTION"])))
+            t = pacific(h["TRANS_UPDATE_DT"])
+            if t and (updated[h["BILL_ID"]] is None or t > updated[h["BILL_ID"]]):
+                updated[h["BILL_ID"]] = t
+    bills = {}
+    for bid, r in rows.items():
+        m = re.match(r"^\d{9}([A-Z]+)(\d+)$", bid)
+        if not m:
+            raise RuntimeError(f"CA bill id unreadable: {bid!r}")
+        bills[f"{m.group(1)}{int(m.group(2))}"] = {"title": title.get(bid, ""), "patrons": leads.get(bid) or {""},
+                                                  "actions": actions.get(bid, []), "updated": updated[bid]}
+    return bills, parse_iso(f.published_utc(url)), {"source_file": name, "session": session,
+                                                    "bad_rows": dict(ex.bad_rows)}
+
+
+def load_ny(session_year: int) -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
+    import ny_bill_tracker as ny
+    client = ny.NYOpenLegClient(api_key=os.environ.get("NY_OPENLEG_API_KEY", ""))
+    bills: Dict[str, dict] = {}
+    fetched = _dt.datetime.now(_dt.timezone.utc)
+    for item in client.iter_bills(session_year):
+        bid = str(item.get("basePrintNo") or item.get("printNo") or "").replace(" ", "").upper()
+        if not bid:
+            raise RuntimeError("OpenLeg listed a bill with no print number")
+        sp = item.get("sponsor") if isinstance(item.get("sponsor"), dict) else {}
+        mem = sp.get("member") if isinstance(sp.get("member"), dict) else {}
+        acts = item.get("actions") if isinstance(item.get("actions"), dict) else {}
+        items = acts.get("items") if isinstance(acts.get("items"), list) else []
+        bills[bid] = {"title": norm(item.get("title")),
+                      "patrons": {norm(mem.get("fullName") or mem.get("shortName"))},
+                      "actions": [(str(a.get("date") or "")[:10], norm(a.get("text"))) for a in items if isinstance(a, dict)],
+                      "updated": None}
+    return bills, fetched, {"session": session_year}
+
+
+# ── the published sheet ──────────────────────────────────────────────────────────────────────────────────────────
+def _json_obj(c: str) -> Optional[dict]:
+    """The cell as a JSON object, or None when it is brace-shaped but not one (the caller keeps looking)."""
+    try:
+        v = json.loads(c)
+    except ValueError:
+        return None
+    return v if isinstance(v, dict) else None
+
+
+def find_payload(header: List[str]) -> Optional[dict]:
+    """The bill job's completeness JSON, found by CONTENT in the header row (PA/CA: AA1; NY: R1). None when no cell
+    holds one — stability then reports the payload missing (never a silent pass)."""
+    for c in header:
+        c = (c or "").strip()
+        if c.startswith("{") and '"records_written"' in c:
+            v = _json_obj(c)
+            if v is not None:
+                return v
+    return None
+
+
+def published_as_of(payload: Optional[dict]) -> Optional[_dt.datetime]:
+    """When the source data we published was itself published: the source's stamp first (CA: the file's
+    Last-Modified; PA: the export's own date), else the time we read it."""
+    if not payload:
+        return None
+    if payload.get("source_published_utc"):
+        return parse_iso(payload["source_published_utc"])
+    if payload.get("export_date"):
+        return parse_us_stamp(payload["export_date"])
+    return parse_iso(payload.get("checked_at_utc", ""))
+
+
+def read_published(values: List[List[str]]) -> Tuple[List[str], Dict[str, dict], List[str]]:
+    """Sheet values -> (header, {bill: row}, duplicate bill ids). Pure."""
+    header = values[0] if values else []
+    pub: Dict[str, dict] = {}
+    dups: List[str] = []
+    for r in values[1:]:
+        r = r + [""] * (16 - len(r))
+        bill = r[COL["bill"]].strip()
+        if not bill:
+            continue                                    # Sheets padding below the data (never a bill)
+        if bill in pub:
+            dups.append(bill)
+            continue                                    # counted in dups -> a stability failure
+        try:
+            hist = json.loads(r[COL["history"]] or "[]")
+        except ValueError:
+            hist = None                                 # unreadable history -> an accuracy problem (see compare)
+        pub[bill] = {"title": r[COL["title"]], "status": r[COL["status"]], "patron": r[COL["patron"]],
+                     "last_action": r[COL["last_action"]], "history": hist}
+    return header, pub, dups
+
+
+# ── the comparison (pure) ────────────────────────────────────────────────────────────────────────────────────────
+def _pairs(rows: Iterable[Tuple[str, str]]) -> collections.Counter:
+    return collections.Counter((d, norm(t)) for d, t in rows)
+
+
+def compare(src: Dict[str, dict], src_as_of: Optional[_dt.datetime], pub: Dict[str, dict],
+            pub_as_of: Optional[_dt.datetime], status_is_action: bool) -> Dict[str, Any]:
+    """Accuracy and completeness of `pub` against `src`. Every problem is (bill, kind); a problem on a PENDING bill
+    (the source changed it after our data) is counted apart and never fails the check."""
+    source_newer = src_as_of is None or pub_as_of is None or src_as_of > pub_as_of
+    cutoff_day = (pub_as_of - _dt.timedelta(days=1)).date().isoformat() if pub_as_of else ""
+
+    def pending(bill: str) -> bool:
+        s = src.get(bill)
+        if not source_newer or s is None:
+            return False
+        if s["updated"] is not None and pub_as_of is not None:
+            return s["updated"] > pub_as_of
+        newest = max((d for d, _ in s["actions"] if d), default="")
+        return bool(cutoff_day) and newest >= cutoff_day
+
+    acc: List[Tuple[str, str]] = []
+    com: List[Tuple[str, str]] = []
+    for bill, p in pub.items():
+        s = src.get(bill)
+        if s is None:
+            acc.append((bill, "not in the source"))
+            continue
+        if norm(p["title"]) != norm(s["title"]):
+            acc.append((bill, "title differs"))
+        if norm(p["patron"]) not in {norm(x) for x in s["patrons"]}:
+            acc.append((bill, "chief sponsor differs"))
+        if p["history"] is None or not isinstance(p["history"], list):
+            acc.append((bill, "history unreadable"))
+            continue
+        ours = _pairs((str(h.get("date", "")), h.get("action", "")) for h in p["history"] if isinstance(h, dict))
+        theirs = _pairs(s["actions"])
+        if ours - theirs:
+            acc.append((bill, "history line not in the source"))
+        if theirs - ours:
+            com.append((bill, "source action missing from history"))
+        if status_is_action and (norm(p["status"]) or p["last_action"]) and \
+                (p["last_action"], norm(p["status"])) not in theirs:
+            acc.append((bill, "latest action not in the source"))
+    for bill in src:
+        if bill not in pub:
+            com.append((bill, "bill missing"))
+
+    def split(probs):
+        real = [x for x in probs if not pending(x[0])]
+        return real, len(probs) - len(real)
+
+    acc_real, acc_pending = split(acc)
+    com_real, com_pending = split(com)
+    return {"accuracy": acc_real, "accuracy_pending": acc_pending, "completeness": com_real,
+            "completeness_pending": com_pending, "source_bills": len(src), "published_bills": len(pub),
+            "source_newer": source_newer}
+
+
+def stability(header: List[str], dups: List[str], payload: Optional[dict], cells_used: Optional[int]) -> List[str]:
+    """The failing stability sub-checks, in words ([] = clean). Pure."""
+    bad = []
+    for i, want in enumerate(SHARED_HEADER):
+        got = (header[i] if i < len(header) else "").strip()
+        if want is not None and got != want:
+            bad.append(f"header column {i + 1} is {got!r}, contract says {want!r}")
+            break
+    if dups:
+        bad.append(f"{len(dups)} duplicate bill row(s): {', '.join(dups[:EXAMPLES])}")
+    if payload is None:
+        bad.append("the bill job's completeness payload is missing or unreadable")
+    if cells_used is None:
+        bad.append("workbook size unreadable")
+    elif cells_used * 100 > CELL_CEILING * CELL_LIMIT_PCT:
+        bad.append(f"workbook uses {cells_used:,} of {CELL_CEILING:,} cells (limit {CELL_LIMIT_PCT}%)")
+    return bad
+
+
+def _examples(probs: List[Tuple[str, str]]) -> str:
+    kinds = collections.Counter(k for _, k in probs)
+    first = {}
+    for b, k in probs:
+        first.setdefault(k, []).append(b)
+    return "; ".join(f"{n} {k} (e.g. {', '.join(first[k][:EXAMPLES])})" for k, n in kinds.most_common())
+
+
+def result_rows(r: Dict[str, Any], stab: List[str], now: _dt.datetime, src_meta: dict) -> List[List[Any]]:
+    """The three Check_Results rows. Pure."""
+    t = iso(now)
+    src = f"{r['source_bills']:,} bills in the source, {r['published_bills']:,} published"
+    acc, com = r["accuracy"], r["completeness"]
+    return [
+        [t, "accuracy", "fail" if acc else "pass", len(acc), 0,
+         (_examples(acc) if acc else "every published title, sponsor and action matches the source")
+         + f" · {r['accuracy_pending']} on bills the source changed since our data · {src}"],
+        [t, "completeness", "fail" if com else "pass", len(com), 0,
+         (_examples(com) if com else "every source bill and action is published")
+         + f" · {r['completeness_pending']} on bills the source changed since our data · {src}"],
+        [t, "stability", "fail" if stab else "pass", len(stab), 0,
+         "; ".join(stab) if stab else "header, no duplicates, payload readable, workbook under the cell limit"],
+    ]
+
+
+def unknown_rows(why: str, now: _dt.datetime) -> List[List[Any]]:
+    """The checks could not run: every row says so (never a silent pass)."""
+    return [[iso(now), c, "unknown", "", 0, why[:400]] for c in ("accuracy", "completeness", "stability")]
+
+
+# ── I/O (CI) ───────────────────────────────────────────────────────────────────────────────────────────────────
+def _open(sheet_id: str):
+    import sheets_retry
+    from google.oauth2.service_account import Credentials
+    gc = sheets_retry.authorize(Credentials.from_service_account_info(
+        json.loads(os.environ["GCP_CREDENTIALS"]), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
+    return gc.open_by_key(sheet_id)
+
+
+def write_results(sh, rows: List[List[Any]]) -> None:
+    import gspread
+    try:
+        ws = sh.worksheet(RESULTS_TAB)
+    except gspread.exceptions.WorksheetNotFound:
+        ws = sh.add_worksheet(title=RESULTS_TAB, rows=20, cols=len(RESULTS_HEADER))
+        print(f"🆕 [state_checks] created the {RESULTS_TAB} tab")
+    ws.clear()
+    ws.update(values=[RESULTS_HEADER] + rows, range_name="A1", value_input_option="RAW")
+
+
+def run(state: str, dry: bool) -> int:
+    cfg = STATES[state]
+    now = _dt.datetime.now(_dt.timezone.utc)
+    sid = sheet_id(state)
+    if not sid or not os.environ.get("GCP_CREDENTIALS"):
+        print(f"❌ [API_FAILURE] [state_checks] {state}: no spreadsheet id ({cfg['sheet_env']} / {cfg['toml']}) "
+              f"or GCP_CREDENTIALS unset")
+        return 1
+    sh = _open(sid)
+    try:
+        ws = sh.worksheet(cfg["tab"])
+        values = ws.get_all_values()
+        header, pub, dups = read_published(values)
+        payload = find_payload(header)
+        cells = sum(w.row_count * w.col_count for w in sh.worksheets())
+        t0 = time.time()
+        if state == "PA":
+            src, src_as_of, meta = load_pa()
+        elif state == "CA":
+            src, src_as_of, meta = load_ca()
+        else:
+            year = int((payload or {}).get("session_year") or 0)
+            if not year:
+                raise RuntimeError("the NY sheet's completeness payload names no session_year")
+            src, src_as_of, meta = load_ny(year)
+        print(f"[state_checks] {state}: source read in {time.time() - t0:.0f}s, meta {meta}")
+        r = compare(src, src_as_of, pub, published_as_of(payload), cfg["status_is_action"])
+        rows = result_rows(r, stability(header, dups, payload, cells), now, meta)
+    except Exception as e:   # the checks could not run: say so in every row (unknown), never a silent pass
+        print(f"❌ [API_FAILURE] [state_checks] {state}: {type(e).__name__}: {e}")
+        rows = unknown_rows(f"could not run: {type(e).__name__}: {e}", now)
+    for row in rows:
+        flag = "::error::" if row[2] != "pass" else ""
+        print(f"{flag}{state} {row[1]}: {row[2]} ({row[3]}) — {row[5]}")
+    if dry:
+        return 0
+    write_results(sh, rows)
+    print(f"[state_checks] {state}: wrote {len(rows)} rows to {RESULTS_TAB}")
+    return 1 if any(r[2] == "unknown" for r in rows) else 0
+
+
+def main(argv: List[str]) -> int:
+    if "--state" not in argv or argv.index("--state") + 1 >= len(argv):
+        print("usage: state_checks.py --state PA|CA|NY [--dry]")
+        return 2
+    state = argv[argv.index("--state") + 1].upper()
+    if state not in STATES:
+        print(f"unknown state {state!r}; known: {', '.join(STATES)}")
+        return 2
+    return run(state, "--dry" in argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -22,6 +22,8 @@ on:
       - 'sheets_retry.py'
       - 'lis_authorization.py'
       - 'lis_session.py'
+      - 'tools/verification/**'
+      - 'tools/incident_log/**'
       - 'structural_router.py'
       - 'tools/session_archive/**'
       - 'test_*.py'
@@ -42,6 +44,8 @@ on:
       - 'sheets_retry.py'
       - 'lis_authorization.py'
       - 'lis_session.py'
+      - 'tools/verification/**'
+      - 'tools/incident_log/**'
       - 'structural_router.py'
       - 'tools/session_archive/**'
       - 'test_*.py'
@@ -91,6 +95,7 @@ jobs:
             test_incident_log.py \
             test_incident_log_wiring.py \
             test_trust_surface_guard.py \
+            test_state_checks.py \
             test_bill_outcome_provenance.py \
             test_bill_tracker_cells.py \
             test_bill_summaries.py \

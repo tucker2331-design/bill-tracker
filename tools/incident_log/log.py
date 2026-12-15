@@ -348,6 +348,26 @@ def _cli(argv):
     `record` exists so the owner's "before intervention" definition is loggable BY HAND: if a human had to
     correct product data, the data did not hold clean on its own and the intervention IS the incident.
     """
+    global SPREADSHEET_ID
+    if "--state" in argv:
+        # Another state's ledger, in its own spreadsheet (owner 2026-12-15: full Health for every state).
+        i = argv.index("--state")
+        if i + 1 >= len(argv):
+            print("usage: --state PA|CA|NY <command>")
+            return 2
+        state = argv[i + 1].upper()
+        argv = argv[:i] + argv[i + 2:]
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                        "tools", "verification"))
+        from state_checks import STATES, sheet_id
+        if state not in STATES:
+            print(f"unknown state {state!r}; known: {', '.join(STATES)}")
+            return 2
+        SPREADSHEET_ID = sheet_id(state)
+        if not SPREADSHEET_ID:
+            print(f"❌ [incident_log] {state}: no spreadsheet id — refusing to fall back to Virginia's ledger.")
+            return 1
+        print(f"[incident_log] {state} ledger")
     cmd = argv[0] if argv else "status"
     if cmd == "status":
         return 0 if status() is not None else 1

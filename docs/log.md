@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-14] pr | #284 merged — the three state outages fixed (f555f73)
+Bot fold-in before merge: Codex 2 × P2 (NY's single watermark split into a feed position + a persistent `pending`
+set, so big update batches drain and capped runs never mark unseen bills fresh), Gemini 1 high + 3 medium (one
+session-code normalizer for `is_backwards`; Sheets-only excepts; fixture encoding) — [[failures/gemini_review_patterns]]
+2026-12-14. All Actions checks green; the CA Workers build is the non-main project setting. Dispatched on `main`: CA
+write (2027-28 session), NY write (first per-bill detail fill — publishes only when complete).
+
 ## [2026-12-14] pr | #284 opened — fix the three state outages (VA session flip, CA new-session export, NY OpenLeg contract)
 VA: `lis_session.choose_session` (newest flagged, never below Sheet1!V1) + rollover backstop. CA: a missing hearing
 file is zero hearings only while the agenda lists no meeting (real 2027-28 export: 140 bills, every zero-check 0). NY:

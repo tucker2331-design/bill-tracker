@@ -1,6 +1,6 @@
 ---
 tags: [ny, log, meta]
-updated: 2026-12-14
+updated: 2026-12-15
 status: active
 ---
 
@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological. Use the same prefix shape as the main log:
 `## [YYYY-MM-DD] <kind> | <title>`.
+
+## [2026-12-15] health | NY restored: first detail fill complete, 25,557 bills published and read back
+
+The fill took 4 runs on main (f555f73), not the ~3 estimated: 7,741 / 8,579 / 8,070 / the last 1,208 bill details
+fetched, 0 fetch failures in any run. Runs 1-3 published nothing (WARN `TIMING_LAG`, missing > 0), as designed.
+Run 4 (49442409622, 6 min) wrote and read back: 25,557 bills (25,511 with sponsor, 25,557 with action history),
+`health_status` WARN for the standing `UNKNOWN_STRUCTURAL_OUTCOME` bucket only. That is the same shape as the last good
+run before the outage (2026-12-01: 25,552 / 25,506 / 25,552, WARN), +5 new bills. From here, scheduled runs fetch
+detail only for new, updated or changed bills.
 
 ## [2026-12-14] fix | OpenLeg stopped returning full bills in listings — engine moved to summaries + per-bill detail
 
