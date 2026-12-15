@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import collections
 import datetime
+import os
 import re
 import sys
-import xml.etree.ElementTree as ET
-import zipfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from states.pa_adapter import read_export  # noqa: E402
 
 _MON = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 _TEXT_DATE = re.compile(r"(Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),\s+(\d{4})")
@@ -49,8 +51,9 @@ def _text(full: str) -> datetime.date | None:
 
 
 def measure(path: str) -> dict:
-    with zipfile.ZipFile(path) as z:
-        root = ET.fromstring(z.read(z.namelist()[0]))
+    # The adapter's own reader: picks the member by being .xml and fails closed unless there is exactly one (Gemini #293).
+    with open(path, "rb") as fh:
+        root = read_export(fh.read())
     out = {"export_date": root.get("exportDate", ""), "actions": 0, "compared": 0, "field_unreadable": 0,
            "disagree": 0, "disagree_journal": 0, "disagree_bills": set(), "gap_days": collections.Counter(),
            "by_verb": collections.Counter()}
