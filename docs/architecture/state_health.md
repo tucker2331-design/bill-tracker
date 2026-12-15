@@ -2,7 +2,7 @@
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
 updated: 2026-12-15
 status: active
-open_loop: Backend built (outside checks + per-state guard + per-state ledger). Next — measure the first live runs, then switch the PA and CA Health pages to full (jobs strip, days clean, outside checks), add a publish breaker for every state's bill job (VA's bill job has none either), and decide NY's site.
+open_loop: Shipped (#285, #286) and live-verified 2026-12-15. Left — a publish breaker for every state's bill job (VA's bill job has none either), measure the new jobs' Actions minutes, and NY's site (owner decision).
 ---
 
 # Full Health for every state
@@ -49,8 +49,17 @@ Sheet ids: `<STATE>_SPREADSHEET_ID` if set, else the state's `wrangler.<st>.toml
 ## Verified before merge
 Proof that the check is independent AND agrees with each adapter when both are right: [[testing/state_outside_checks]].
 
+## First live runs (2026-12-15, after #286 = a37f09a)
+| Run | Result |
+|---|---|
+| VA guard 49628892613 | success · 14 checks, 1 not OK = `accuracy_sentinel.yml` (the known §9 breach, incident already open) |
+| state_checks 49628895704 | checks (PA), (CA), (NY) all success |
+| state_guard 49629315274 | each state 8 checks, 0 not OK — PA 5,290/5,290 · CA 147 source / 140 published, 14 pending · NY 25,557/25,557 |
+| state_incident_ledger (drill) | all three success; drill rows written and read back |
+| CA site | bundle `index-DDmOeKja.js` live 19:46 UTC with the full Health page |
+
 ## Still to do (the open loop)
-- Health pages: PA and CA from "intake" to full, once the first live runs are measured.
+- ~~Health pages: PA and CA from "intake" to full~~ — done in #286 (`health: "full"`, outside checks per state).
 - A publish breaker for every bill job (in-session shrink), calibrated on `Metrics_History` first — Virginia's bill
   job gets it too (the owner's "if you go beyond, update VA").
 - New York has no site; its Health lives in its sheet until one exists.
