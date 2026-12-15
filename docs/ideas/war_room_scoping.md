@@ -31,6 +31,19 @@ https://claude.ai/artifact/311hd8hv1eaQpSmntDQDVE
   2027 prefiles (SB 843, SB 850 — data centers, moratorium) found but not compared: the blob-text approval covers
   2025/2026 only — extending it to the active session is the owner's call.
 
+**Before "push it to all states" — can each state fill the v11 sections from data we already hold?** (checked
+2026-12-15 against the vault; nothing built)
+
+| v11 section | PA | CA | NY |
+|---|---|---|---|
+| room tile: members' no votes | ✅ 11,440 committee roll calls in Open States bulk, CC0 ([[testing/pa_replication]] batch 3) | ✅ `BILL_DETAIL_VOTE_TBL` per-member votes ([[knowledge/ca_pubinfo]]) | not checked |
+| room tiles: reported / left in committee | 🟡 reported yes; whether PA's history export carries an end-of-session mark like LIS's "Left in committee" is not verified — if not, the tile is "never reported", a different count with a different label | 🟡 same question (CA marks bills "held in committee" — to verify in pubinfo) | not checked |
+| similar bills, % similar | ✅ the scan runs for any target bill — but PA's own texts are refused (bulk feeds only), so PA's "own state" half needs text from PA's bulk feed first | ✅ same; CA text must come from pubinfo's `BILL_VERSION_TBL`, never leginfo | ✅ (OpenLeg has text) |
+| continued → floor vote base rate | PA has no carry-over (two-year sessions) — the chip becomes a different state's own vocabulary | CA two-year session, same | NY two-year, same |
+
+So the template carries over, but the **counts are each state's own**: no chip or tile may reuse Virginia's
+wording for a different count (P26 + Standard #3).
+
 ## BUILT 2026-10-31 — the War Room bill page (`/war-room/<bill>`)
 - **War Room list → click a bill → `web/src/views/WarRoomBill.tsx`**, under the War Room tab (the tab stays lit,
   Back returns to the list). Layout follows the approved HB 1515 mockup
