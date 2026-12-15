@@ -168,10 +168,17 @@ def _maybe_alert(msg: str, *, severity: str, dedup: str) -> bool:
     if not creds:
         print(f"[{severity}] {msg}")
         return True   # local run: the printed line IS the surface
-    try:  # nosemgrep: sheets-write-swallowed — not swallowed: the except returns False and main() exits 1
-        import gspread
-        from google.oauth2.service_account import Credentials
-        from datetime import datetime, timezone
+    # Imports OUTSIDE the try: a missing library is a setup bug, not a failed write (Gemini on #292).
+    import gspread
+    import google.auth.exceptions
+    import requests
+    from google.oauth2.service_account import Credentials
+    from datetime import datetime, timezone
+    # The failures a Sheets write can EXPECT (the set trust_surface_guard._sheet_io_errors uses; ValueError covers a
+    # malformed key's JSON). Anything else is a bug and raises with its traceback (case law #105), never "write failed".
+    expected = (gspread.exceptions.GSpreadException, requests.exceptions.RequestException,
+                google.auth.exceptions.GoogleAuthError, OSError, ValueError)
+    try:
         gc = gspread.authorize(Credentials.from_service_account_info(
             json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
         ws = gc.open_by_key("1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM").worksheet("Metrics_History")
@@ -180,7 +187,7 @@ def _maybe_alert(msg: str, *, severity: str, dedup: str) -> bool:
                       value_input_option="RAW")
         print(f"alert written ({severity}): {dedup}")
         return True
-    except Exception as e:
+    except expected as e:
         print(f"::error::alert write failed ({type(e).__name__}: {e}); message was: {msg}")
         return False
 
