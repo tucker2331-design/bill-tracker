@@ -1,7 +1,7 @@
 /**
  * Team membership — who may read or write the org's private data (positions, interactions).
  *
- * WHY THIS EXISTS: `authenticatedEmail()` proves WHO someone is, not that they belong here. Before this gate,
+ * WHY THIS EXISTS: `authenticate()` proves WHO someone is, not that they belong here. Before this gate,
  * any Google account on the internet passed auth and could read the org's stances and contact log -- the exact
  * disclosure the auth comment in index.js calls the worse failure ("a leaked whip count is a leaked strategy").
  * Found 2026-09-28 while wiring the first UI write; the tables were still empty, so nothing had leaked.

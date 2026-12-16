@@ -8,6 +8,17 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-16] pr | Stay signed in: login sessions, and header clocks that tick
+Owner: the live sites signed him out whenever he stepped away and never refreshed data. Google's one-hour ID token
+was the only credential; now it is traded once for an HttpOnly session cookie (30 days sliding, 90 max), and the
+header clocks re-render every minute. All three Workers (shared code). [[failures/assumptions_audit]] #169.
+
+## [2026-12-16] decision | Owner: War Room position is a word scale; the star means "involved"
+Support / Support if amended / Watching / Oppose unless amended / Oppose, with a confirm step and a history; Support
+if amended counts as support for alignment. The star is separate and means we wrote the bill or got it introduced;
+on the bill page it always shows with the word ("★ Involved · Support"). "Can't call" stays. Percents only for the
+text-match similarity case; other stats are counts ("12 of 30"). Demos: HB 1515 War Room, PA Drafting Room.
+
 ## [2026-12-16] ops | `Session_20261` restored from version history (#19 closed)
 Owner enabled the Drive API on the worker's GCP project. `probe`: Dec 9 and Dec 11 saves 38,120 rows / 5 unconfirmed,
 Dec 15 37,973 / 5,419. `restore` of version 28 (Dec 11) wrote `Session_20261_rev28` (38,123 × 29), confirmed every

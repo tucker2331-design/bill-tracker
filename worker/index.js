@@ -14,7 +14,7 @@
  * sign-in, which has no per-seat cost and which we needed anyway, because the interaction log is worthless
  * without knowing WHO made contact.
  *
- * EVERY /api route except /health requires a verified identity -- reads included. `authenticatedEmail()`
+ * EVERY /api route except /health requires a verified identity -- reads included. `authenticate()`
  * returns null on any failure and the handler rejects on null. Two distinct reasons, both load-bearing:
  * an unauthenticated WRITE path silently accepts data that outlives the mistake, and an unauthenticated
  * READ path discloses the org's stances and its contact history to anyone who guesses a URL. For this
@@ -25,6 +25,7 @@ import { withSecurityHeaders } from "./headers.js";
 import { verifyGoogleIdToken } from "./auth.js";
 import { membership, teamGate } from "./team.js";
 import { handleSheet } from "./sheets.js";
+import { CSRF_HEADER, clearCookie, createSession, endSession, lookupSession, readCookie } from "./session.js";
 import { validateContact } from "./contacts.js";
 import { runAlerts } from "./alerts.js";
 import { offerTicks, TICK_STATE } from "./ticks.js";
@@ -47,12 +48,73 @@ const STANCES = new Set(["involved", "supporting", "watching", "opposing"]);
  * Callers MUST treat null as "reject", never as "anonymous is fine" — the sentinel-collision trap
  * (assumptions_audit #53) applied to auth: absence of an identity must not read as a valid one.
  */
-async function authenticatedEmail(request, env) {
+async function bearerEmail(request, env) {
   if (!env.GOOGLE_CLIENT_ID) return null;          // unconfigured => nobody is authenticated
   const header = request.headers.get("Authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!token) return null;
   return verifyGoogleIdToken(token, env.GOOGLE_CLIENT_ID);
+}
+
+/**
+ * Who is calling: `{ email, via }` or null. A Google ID token (`via: "token"`) or a login-session cookie
+ * (`via: "cookie"`, worker/session.js). A session lookup that THROWS (D1 down) is logged and reads as null:
+ * fail closed, never anonymous.
+ */
+async function authenticate(request, env) {
+  if (!env.GOOGLE_CLIENT_ID) return null;
+  const email = await bearerEmail(request, env);
+  if (email) return { email, via: "token" };
+  const sid = readCookie(request);
+  if (!sid || !env.DB) return null;
+  try {
+    const s = await lookupSession(env.DB, sid);
+    return s ? { email: s.email, via: "cookie" } : null;
+  } catch (e) {
+    console.error("session_lookup_failed", e && e.stack ? e.stack : String(e));
+    return null;
+  }
+}
+
+/** /api/session: start (Google token in), read (cookie), end. Answered before the general gate. */
+async function handleSession(request, env) {
+  const withCookie = (body, status, setCookie) =>
+    new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, "set-cookie": setCookie } });
+  if (request.method === "POST") {
+    // Only a fresh Google token can START a session -- a cookie cannot mint another cookie.
+    if (request.headers.get(CSRF_HEADER) !== "1") return json({ error: "missing client header" }, 403);
+    const email = await bearerEmail(request, env);
+    if (!email) return json({ error: "not authenticated" }, 401);
+    if (!env.DB) return json({ error: "sessions unavailable: database binding missing", category: "API_FAILURE" }, 503);
+    const body = await request.json().catch(() => null);
+    const name = String(body?.name ?? "").trim().slice(0, 80) || email;   // display only; identity is the email
+    try {
+      return withCookie({ email, name }, 200, await createSession(env.DB, email, name));
+    } catch (e) {
+      // The browser keeps its one-hour Google token and carries on: a degraded sign-in, not a failed one.
+      console.error("session_create_failed", e && e.stack ? e.stack : String(e));
+      return json({ error: "sessions unavailable", category: "API_FAILURE" }, 503);
+    }
+  }
+  const sid = readCookie(request);
+  if (request.method === "GET") {
+    if (!sid || !env.DB) return json({ error: "no session" }, 401);
+    let s = null;
+    try { s = await lookupSession(env.DB, sid); } catch (e) {
+      console.error("session_lookup_failed", e && e.stack ? e.stack : String(e));
+      return json({ error: "sessions unavailable", category: "API_FAILURE" }, 503);
+    }
+    return s ? json(s) : withCookie({ error: "no session" }, 401, clearCookie());
+  }
+  if (request.method === "DELETE") {
+    if (sid && env.DB) {
+      try { await endSession(env.DB, sid); } catch (e) {
+        console.error("session_end_failed", e && e.stack ? e.stack : String(e));   // the cookie is cleared anyway
+      }
+    }
+    return withCookie({ ok: true }, 200, clearCookie());
+  }
+  return json({ error: "method not allowed" }, 405);
 }
 
 async function handleApi(request, env, url) {
@@ -88,8 +150,17 @@ async function handleApi(request, env, url) {
   // legislator and how it went. I had gated only the mutations, which protects the data from being CHANGED
   // while leaving it readable by anyone who guessed the URL. For this product, disclosure is the worse
   // failure -- a leaked whip count is a leaked strategy.
-  const email = await authenticatedEmail(request, env);
-  if (!email) return json({ error: "not authenticated" }, 401);
+  if (path === "/session") return handleSession(request, env);
+
+  const who = await authenticate(request, env);
+  if (!who) return json({ error: "not authenticated" }, 401);
+  const email = who.email;
+  // CSRF: a cookie rides along on any request the browser makes, so a cookie-authenticated WRITE must also carry
+  // a header only our own page sets. SameSite=Strict already blocks cross-site sends; this is the second lock.
+  if (who.via === "cookie" && request.method !== "GET" && request.method !== "HEAD"
+      && request.headers.get(CSRF_HEADER) !== "1") {
+    return json({ error: "missing client header" }, 403);
+  }
 
   // TEAM GATE for the org-private routes (positions, interactions). Identity is not membership: without this,
   // any Google account could read the org's stances. /me stays open -- it is scoped to the caller's own row.

@@ -35,7 +35,7 @@ const src = readFileSync(new URL("./index.js", import.meta.url), "utf8");
 const gateAt = src.indexOf("teamGate(path, email, env)");
 const firstOrgRoute = src.indexOf('path === "/positions"');
 is("gate precedes the first org route in index.js", gateAt > 0 && gateAt < firstOrgRoute, true);
-is("gate follows authentication",        src.indexOf("await authenticatedEmail(request, env)") < gateAt, true);
+is("gate follows authentication",        src.indexOf("await authenticate(request, env)") > 0 && src.indexOf("await authenticate(request, env)") < gateAt, true);
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);

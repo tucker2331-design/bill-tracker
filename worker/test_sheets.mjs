@@ -75,7 +75,7 @@ globalThis.fetch = realFetch;
 const src = readFileSync(new URL("./index.js", import.meta.url), "utf8");
 const at = (needle) => src.indexOf(needle);
 is("/sheet route after the team gate", at("teamGate(path, email, env)") > 0 && at("teamGate(path, email, env)") < at('path === "/sheet"'), true);
-is("team gate after authentication", at("await authenticatedEmail(request, env)") < at("teamGate(path, email, env)"), true);
+is("team gate after authentication", at("await authenticate(request, env)") > 0 && at("await authenticate(request, env)") < at("teamGate(path, email, env)"), true);
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);

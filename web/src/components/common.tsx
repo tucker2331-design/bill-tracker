@@ -99,6 +99,22 @@ export function ScopeSwitch() {
   );
 }
 
+/**
+ * Re-render once a minute, and as soon as the tab is shown again. The clocks below were worked out only when new
+ * data arrived, so a quiet hour left "Bills 3 hr ago" frozen on screen and a stale feed never turned red until
+ * something else re-rendered -- it read as "the site never updates" (owner 2026-12-16).
+ */
+function useMinuteTick(): void {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick((n) => n + 1);
+    const id = setInterval(bump, 60_000);
+    const onShow = () => { if (document.visibilityState === "visible") bump(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", onShow); };
+  }, []);
+}
+
 function relativeTime(d: Date | null): { text: string; stale: boolean } {
   if (!d) return { text: "unknown", stale: true };
   const ms = Date.now() - d.getTime();
@@ -115,6 +131,7 @@ export function TrustHeader({ dataAsOf, calendarAsOf, completeness, tracked }: {
    *  completeness count "Tracking", so it read "Tracking 3,645 / 3,645" as if every bill were tracked. */
   tracked?: number;
 }) {
+  useMinuteTick();
   const fresh = relativeTime(dataAsOf);
   const cal = calendarAsOf !== undefined ? relativeTime(calendarAsOf) : null;
   const universe = completeness?.universe_count;

@@ -10,17 +10,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { APP_NAME, REQUIRE_SIGN_IN } from "../config";
-import { initSignIn, useIdentity } from "../state/auth";
+import { initSignIn, useAuthReady, useIdentity } from "../state/auth";
 
 export function SignInGate({ children }: { children: React.ReactNode }) {
   const identity = useIdentity();
+  // Whether we have asked the server for an existing session yet. Until we have, show neither the app nor the
+  // button: a signed-in person must not see "Sign in" flash on every load (state/auth.ts restoreSession).
+  const ready = useAuthReady();
   const slot = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
   const open = !REQUIRE_SIGN_IN || !!identity;
 
   useEffect(() => {
-    if (open || !slot.current) return;
+    if (open || !ready || !slot.current) return;
     let alive = true;
     initSignIn(slot.current).catch((e) => {
       // Surfaced, never swallowed. A blocked script must SAY so — a gate that shows a dead button teaches
@@ -29,9 +32,19 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
       if (alive) setFailed(e?.message || "Sign-in is unavailable right now.");
     });
     return () => { alive = false; };
-  }, [open]);
+  }, [open, ready]);
 
   if (open) return <>{children}</>;
+  if (!ready) {
+    return (
+      <div className="gate">
+        <div className="gate-panel">
+          <h1 className="gate-h">{APP_NAME}</h1>
+          <p className="gate-p">Checking your sign-in…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="gate">
