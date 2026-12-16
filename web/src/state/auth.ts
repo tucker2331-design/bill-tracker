@@ -9,11 +9,16 @@
 // against a user base of volunteers that grows with adoption, which would make our cost scale with our own
 // success at the segment least able to pay (docs/architecture/verification_durability.md).
 //
-// THE TOKEN IS HELD IN MEMORY ONLY. Not localStorage, not a cookie we manage:
+// THE GOOGLE TOKEN IS HELD IN MEMORY ONLY, AND ONLY UNTIL IT IS TRADED FOR A SESSION (2026-12-16).
 //   - localStorage is readable by any script on the origin, so one XSS is a stolen identity that outlives
-//     the page. An in-memory token dies with the tab.
-//   - Google's library re-issues silently on reload, so persistence buys nothing a refresh does not.
-// The cost is honest and small: a hard reload requires a re-prompt, which is usually invisible.
+//     the page. Nothing here persists anything a script can read.
+//   - The old design kept the one-hour Google token and sent it on every call. An hour after sign-in the next
+//     call (the freshness poll, fired the moment the tab regains focus) got a 401 and signed the person out,
+//     and a reload signed them out too. Owner: "every time I'm away it forces me to log back in".
+//   - Now: the token is sent ONCE to POST /api/session, which answers with an HttpOnly session cookie
+//     (worker/session.js) that page scripts cannot read. On load we ask GET /api/session who we are, so a
+//     reload or a long break keeps you signed in. If the session cannot be created (D1 down) we keep the token
+//     and behave exactly as before: degraded, never locked out.
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -26,15 +31,71 @@ export { GOOGLE_CLIENT_ID };
 export interface Identity {
   email: string;
   name: string;
-  /** The raw ID token. Sent as `Authorization: Bearer …`; never logged, never persisted. */
-  token: string;
+  /** The raw Google ID token, ONLY while no session cookie exists (the fallback path). Never logged, never
+   *  persisted. Absent once a session is established -- a kept token would expire in an hour and its 401
+   *  would sign the person out, the very bug the session fixes. */
+  token?: string;
 }
+
+/** Header the Worker requires on cookie-authenticated writes (worker/session.js CSRF_HEADER). */
+const CLIENT_HEADER = "x-bt-client";
+
+/** Whether we have finished asking the server for an existing session. Until then the gate shows a loading
+ *  state, not the sign-in button -- otherwise a signed-in person sees "Sign in" flash on every load. */
+let ready = false;
+const readyListeners = new Set<(r: boolean) => void>();
 
 type Listener = (id: Identity | null) => void;
 
 let current: Identity | null = null;
 const listeners = new Set<Listener>();
 const emit = () => listeners.forEach((l) => l(current));
+const markReady = () => { if (!ready) { ready = true; readyListeners.forEach((l) => l(true)); } };
+
+/**
+ * Ask the Worker whether this browser already has a session. Runs once per page load. Any failure (offline,
+ * 401, 503) leaves us signed out and READY -- the sign-in button is the honest answer -- and is logged.
+ */
+let restoring: Promise<void> | null = null;
+export function restoreSession(): Promise<void> {
+  if (restoring) return restoring;
+  restoring = fetch("/api/session", { credentials: "same-origin", cache: "no-store" })
+    .then(async (r) => {
+      if (r.ok) {
+        const d = await r.json();
+        if (d?.email && !current) { current = { email: d.email, name: d.name || d.email }; emit(); }
+      } else if (r.status !== 401) {
+        console.warn("session check failed: HTTP " + r.status);
+      }
+    })
+    .catch((e) => console.warn("session check failed:", e))
+    .finally(markReady);
+  return restoring;
+}
+
+/** The session being created right now, if any. Sign-out waits for it (see signOut). */
+let pendingSession: Promise<void> | null = null;
+
+/** Trade a fresh Google token for a session cookie. On success the token is dropped from memory. */
+function startSession(token: string, name: string): Promise<void> {
+  const p = createSessionNow(token, name).finally(() => { if (pendingSession === p) pendingSession = null; });
+  pendingSession = p;
+  return p;
+}
+async function createSessionNow(token: string, name: string): Promise<void> {
+  try {
+    const r = await fetch("/api/session", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Authorization": `Bearer ${token}`, "content-type": "application/json", [CLIENT_HEADER]: "1" },
+      body: JSON.stringify({ name }),
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (current?.token === token) { current = { email: current.email, name: current.name }; emit(); }
+  } catch (e) {
+    // Visible, not silent: the person stays signed in on the one-hour token, as before this change.
+    console.warn("session not started; staying on the one-hour sign-in:", e);
+  }
+}
 
 /** Decode the payload for DISPLAY ONLY. The Worker is the only thing that VERIFIES. */
 function readClaims(jwt: string): { email?: string; name?: string; given_name?: string } | null {
@@ -93,6 +154,7 @@ export async function initSignIn(target: HTMLElement): Promise<void> {
       if (!c?.email) return;                    // an identity without an email cannot attribute anything
       current = { email: c.email, name: c.given_name || c.name || c.email, token };
       emit();
+      void startSession(token, current.name);
     },
       auto_select: false,
       cancel_on_tap_outside: true,
@@ -116,8 +178,25 @@ function gsi(): { accounts?: { id?: GsiId } } | undefined {
 export function signOut(): void {
   const g = gsi();
   try { g?.accounts?.id?.disableAutoSelect?.(); } catch { /* best effort; local state is what matters */ }
+  // End the server session too, or the cookie would sign the person straight back in on the next load. Wait for a
+  // session still being created first: a DELETE sent before that POST lands cannot revoke it, and the POST's
+  // Set-Cookie would arrive afterwards and sign them back in on reload (PR #298 review).
+  const inFlight = pendingSession ?? Promise.resolve();
+  void inFlight.then(() => fetch("/api/session", { method: "DELETE", credentials: "same-origin", keepalive: true, headers: { [CLIENT_HEADER]: "1" } }))
+    .catch((e) => console.warn("sign-out did not reach the server; the session will lapse on its own:", e));
   current = null;
   emit();
+}
+
+/** Whether the existing-session check has finished. */
+export function useAuthReady(): boolean {
+  const [r, setR] = useState<boolean>(ready);
+  useEffect(() => {
+    readyListeners.add(setR);
+    void restoreSession();
+    return () => { readyListeners.delete(setR); };
+  }, []);
+  return r;
 }
 
 /** Current identity, re-rendering on sign-in/out. */
@@ -139,9 +218,11 @@ export function useIdentity(): Identity | null {
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   if (!current) throw new Error("not signed in");
   const headers = new Headers(init.headers);
-  headers.set("Authorization", `Bearer ${current.token}`);
-  const res = await fetch(path, { ...init, headers });
-  // A 401 means the Google ID token expired (about an hour) or was revoked. Treat it as a closed session so the
+  if (current.token) headers.set("Authorization", `Bearer ${current.token}`);   // fallback path only
+  headers.set(CLIENT_HEADER, "1");
+  const res = await fetch(path, { ...init, headers, credentials: "same-origin" });
+  // A 401 means the session ended (signed out elsewhere, idle 30 days, or the 90-day cap) or, on the fallback
+  // path, the Google ID token expired (about an hour). Treat it as a closed session so the
   // sign-in gate reopens, instead of every background read failing behind a screen that still looks signed in
   // (Codex #242). 403 (signed in, not on the team) is a different answer and is left to the caller.
   if (res.status === 401) signOut();

@@ -232,6 +232,12 @@ adoption is disqualifying regardless of the rate.
 - **What we give up:** Access's admin UI for managing who is allowed, its audit log, and device-posture
   checks. We rebuild the allow-list ourselves — but that list is org membership, which is product data we
   own anyway, not infrastructure config.
+- **Sessions (2026-12-16).** Google's ID token is verified once, at `POST /api/session`, and traded for a random
+  session id in an HttpOnly, Secure, SameSite=Strict cookie (`worker/session.js`; only its SHA-256 is stored, in
+  D1 `sessions`). Sliding 30 days, capped at 90 from sign-in; `TEAM_EMAILS` is still checked on every request, so
+  removal from the list cuts access at once. Cookie-authenticated writes also need the `x-bt-client` header (CSRF).
+  Before this, the browser sent the one-hour token on every call and was signed out an hour after sign-in and on
+  every reload ([[failures/assumptions_audit]] #169).
 
 **Access may still be right later for a small internal admin surface** (a handful of staff, well under 50).
 It is wrong for the volunteer-facing path, which is the whole product.
