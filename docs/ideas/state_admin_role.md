@@ -1,6 +1,6 @@
 ---
 tags: [ideas, access, roles, admin, multi-state, owner-request]
-updated: 2026-11-19
+updated: 2026-12-16
 status: stub
 open_loop: Per-state admin role (owner 2026-11-19) — not started; needs the clients decision (F1 in [[ideas/executive_site]]) before the data model is built.
 ---
@@ -46,3 +46,17 @@ Three levels, each state separate:
   organization key too (today positions are keyed by state + bill only). That fork is F1 in [[ideas/executive_site]].
 - "See what districts they are in": recorded as each person's own home districts (the existing `users` columns).
   If you meant assigning legislators or districts for a person to cover, that's a different field. Say which.
+
+## Owner question, 2026-12-16: "am I expected to manually add every volunteer? how can we automate it?"
+Today, yes: only the owner can, by editing a Cloudflare secret per state. Fully automatic joining is not an option:
+anyone who gets in can read the team's positions and contact log (the reason `worker/team.js` exists). So the aim is
+"a person still decides, but it takes one click and anyone you trust can do it". Options, in the order recommended:
+1. **Invite link** — an admin makes a link (expires in 7 days, one use or N uses); a volunteer signs in with Google
+   through it and is added. No typing emails; works with personal Gmail accounts.
+2. **Request and approve** — anyone who signs in and isn't on the team sees "Ask to join"; the state's admins see the
+   request on a Team screen and approve or decline with one click.
+3. **Email-domain rule** — anyone signed in with an `@<org domain>` Google account is a member automatically. Fully
+   hands-off, but only if volunteers have org accounts (volunteers usually use personal Gmail), and it trusts whoever
+   controls that domain.
+All three need the D1 `team_members` table and the admin role above; the Cloudflare secret stays as the owner's
+break-glass list (always members, can't be removed from the app).
