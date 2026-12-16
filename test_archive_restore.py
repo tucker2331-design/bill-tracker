@@ -60,6 +60,33 @@ for new_q, old_q in [((5, 38123), (5419, 38123)), ((5419, 38123), (5, 38123)), (
 ok(rr.free_name("S", set()) == "S", "free name when free")
 ok(rr.free_name("S", {"S", "S_2"}) == "S_3", "free name skips taken suffixes")
 
+# _revisions follows nextPageToken to the end (Codex #296)
+class _Resp:
+    status_code = 200
+
+    def __init__(self, body):
+        self._b = body
+
+    def json(self):
+        return self._b
+
+
+class _Sess:
+    def __init__(self):
+        self.tokens = []
+
+    def get(self, url, params=None, timeout=None):
+        self.tokens.append(params.get("pageToken"))
+        ok("nextPageToken" in params["fields"], "the field mask asks for nextPageToken")
+        if not params.get("pageToken"):
+            return _Resp({"revisions": [{"id": "1"}], "nextPageToken": "t2"})
+        return _Resp({"revisions": [{"id": "2"}]})
+
+
+_s = _Sess()
+ok([r["id"] for r in rr._revisions(_s)] == ["1", "2"] and _s.tokens == [None, "t2"],
+   "every page of the version history is read")
+
 if _fails:
     print(f"{_fails} archive-restore check(s) FAILED")
     sys.exit(1)

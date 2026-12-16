@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import zipfile
 from datetime import datetime, timezone
 
 import gspread
@@ -119,11 +120,21 @@ def _creds():
 
 
 def _revisions(session):
-    r = session.get(f"https://www.googleapis.com/drive/v3/files/{ARCHIVE_ID}/revisions",
-                    params={"fields": "revisions(id,modifiedTime,exportLinks)", "pageSize": 200})
-    if r.status_code != 200:
-        sys.exit(f"ERROR: Drive revisions list failed: HTTP {r.status_code}: {r.text[:600]}")
-    return r.json().get("revisions", [])
+    """Every saved version, following nextPageToken to the end (Codex #296: one page is not the history)."""
+    out, token = [], None
+    while True:
+        params = {"fields": "nextPageToken,revisions(id,modifiedTime,exportLinks)", "pageSize": 200}
+        if token:
+            params["pageToken"] = token
+        r = session.get(f"https://www.googleapis.com/drive/v3/files/{ARCHIVE_ID}/revisions",
+                        params=params, timeout=60)
+        if r.status_code != 200:
+            sys.exit(f"ERROR: Drive revisions list failed: HTTP {r.status_code}: {r.text[:600]}")
+        body = r.json()
+        out.extend(body.get("revisions", []))
+        token = body.get("nextPageToken")
+        if not token:
+            return out
 
 
 def _tab_grid_at(session, rev, tab):
@@ -135,13 +146,14 @@ def _tab_grid_at(session, rev, tab):
     if r.status_code != 200:
         return None, f"export HTTP {r.status_code}: {r.text[:200]}"
     import openpyxl   # lazy: only the workflow installs it
-    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
-    if tab not in wb.sheetnames:
-        return None, f"no '{tab}' tab (tabs: {', '.join(wb.sheetnames)})"
     try:
+        wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
+        if tab not in wb.sheetnames:
+            return None, f"no '{tab}' tab (tabs: {', '.join(wb.sheetnames)})"
         return grid_from_rows(wb[tab].iter_rows(values_only=True)), f"{len(r.content):,} bytes"
-    except ValueError as exc:
-        return None, f"cannot render faithfully: {exc}"
+    except (zipfile.BadZipFile, KeyError, ValueError, OSError) as exc:
+        # cell_str's "no faithful string form" is a ValueError too; either way this version is reported, not used
+        return None, f"unreadable or not renderable ({type(exc).__name__}): {exc}"
 
 
 def _fmt(q):
@@ -187,7 +199,7 @@ def restore(session, book, tab, rev_id):
     ws = book.add_worksheet(title=target, rows=rows, cols=cols)
     for start in range(0, rows, WRITE_CHUNK_ROWS):
         chunk = grid[start:start + WRITE_CHUNK_ROWS]
-        ws.update(values=chunk, range_name=f"A{start + 1}", raw=True)
+        ws.update(values=chunk, range_name=f"A{start + 1}", value_input_option="RAW")
     back = ws.get_all_values()
     back = [r + [""] * (cols - len(r)) for r in back] + [[""] * cols] * (rows - len(back))
     if back != grid:
