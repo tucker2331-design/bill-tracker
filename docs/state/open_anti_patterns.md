@@ -319,7 +319,8 @@ Measured per cycle (calendar logs, unconfirmed rows on the written sheet): Dec 7
 Dec 13: 6,537 · Dec 14: 5,419. [[knowledge/session_rollover_2026_27]] had planned the re-archive for AFTER the refill
 (~Dec 20) — the precondition lived in a doc, not in the code, and LIS flagging 20271 four weeks early skipped it.
 
-**Recovery (owner, Google Sheets UI):** open the VA·Archive workbook → File → Version history → a version from
+**Recovery — now a workflow (2026-12-16):** run `🗄️ Session Archive — restore from version history` with
+`probe` to measure every saved version, then `restore` with the best version id. **Manual fallback (Google Sheets UI):** open the VA·Archive workbook → File → Version history → a version from
 Dec 9 23:31 to Dec 15 23:01 UTC → ⋮ → *Make a copy* → copy its `Session_20261` tab back (safer than restoring the
 whole workbook). **Fix plan (code, measure first):** an archive write never replaces an existing `Session_<code>`
 with a sheet whose unconfirmed RATE (unconfirmed ÷ rows) is higher, or that has fewer rows — write
