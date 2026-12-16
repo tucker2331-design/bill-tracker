@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-16] ops | `Session_20261` restored from version history (#19 closed)
+Owner enabled the Drive API on the worker's GCP project. `probe`: Dec 9 and Dec 11 saves 38,120 rows / 5 unconfirmed,
+Dec 15 37,973 / 5,419. `restore` of version 28 (Dec 11) wrote `Session_20261_rev28` (38,123 × 29), confirmed every
+cell, and swapped names; the Dec 15 copy is kept as `Session_20261_20261216`. Re-probe: `Session_20261` 38,120 rows,
+5 unconfirmed. Archive now ~4.9M of 10M cells. [[state/open_anti_patterns]] #19.
+
 ## [2026-12-16] pr | Session archive: restore a tab from the workbook's version history (#19 recovery)
 Owner asked me to do the restore myself; Chrome was not reachable from the cloud session and the Drive connector
 cannot download old versions, so the worker's service account does it through the Drive API. New
