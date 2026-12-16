@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
-updated: 2026-11-18
+updated: 2026-12-16
 status: active
-open_loop: Legislator page v2 mocked 2026-11-18 in the v9 language (artifact CBPg2ZZ3uoiwiUkbirWL3o, Legislator board, Rep. Lisa Borowski): district map with zoomed inset, district facts, bills vs expected, committees, votes, co-signers, memos, team history — awaiting review.
+open_loop: Legislator page v3 mocked 2026-12-16 map-first (artifact PZDNqxWPTBVFgJjD7z6aB4, PA HD 168) — tract-level census map, measure picker, township table, PA comparisons; awaiting owner review. Live build not started.
 ---
 
 # The legislator portfolio — a member as a whole
@@ -15,6 +15,21 @@ open_loop: Legislator page v2 mocked 2026-11-18 in the v9 language (artifact CBP
 > crossed, rank in party; crossing repeats r 0.84 except across a majority change), Who they work with (co-signers
 > both ways, other-party share), Ideas they circulated (memo titles), Our history (team only). Facts only; no score.
 > Data: `tools/calibration/pa/pa_legislator_example.py`.
+
+> **v3 (2026-12-16), map first.** Owner: the district map was too small, and the grid of equal boxes gave no place to
+> look first. The page now opens on one large district map (shaded by any census measure, neighbourhood by
+> neighbourhood) with a small "where it is in the state" locator in its corner; what explains the map sits beside it
+> (the chosen measure vs county and state, a by-township table that highlights on the map, the biggest differences from
+> the state, which re-shade the map when clicked) and under it (ZIPs, places, school districts, senate overlap). Bills,
+> co-signers, elections and our history follow in that order, reached by a sticky jump bar. One panel, no box grid.
+> Why: a page needs one primary focus and a reading order; put the explanation next to the thing it explains; compare
+> every figure with its parent geography ([Census Reporter](https://censusreporter.org/),
+> [Axis Maps: map interaction](https://www.axismaps.com/guide/map-interaction),
+> [Quorum: datasets to map a district](https://www.quorum.us/blog/four-datasets-map-legislative-district/)).
+> Data: ACS 2020–24 5-year summary files (tracts, county subdivisions), TIGER 2024 shapes, NCES schools, CMS
+> facilities; tracts where the estimate's CV is over 30% are hatched "rough estimate". Mockup:
+> https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4. Next ideas: a Senate-district overlay toggle, our members by
+> district, district office contact (needs a source), block-group detail (finer, rougher).
 
 **Owner (2026-11-16/17):** instead of only committees or individual votes, look at a legislator as a whole — to decide
 who should carry what, or whenever we need to look at legislators for other reasons, or who is more likely to do what.

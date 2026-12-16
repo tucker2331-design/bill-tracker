@@ -27,7 +27,7 @@ status: active
   page with positions and contact log, Health); NY is a data engine only (25,557 bills in a sheet, no site).
   **War Room:** built on VA (2026-10-31) and PA (#258); the redesign (v8 demo, and the v4 change list in
   [[ideas/war_room_scoping]]) is NOT built — waits on the owner's go-ahead, the MVP cut (D4), the votes store (D1 vs blob,
-  [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room + legislator page:** v5 mockups (2026-11-20) awaiting
+  [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room** (paused by owner) **+ legislator page:** legislator v3 map-first mockup (2026-12-16) awaiting
   owner review, nothing built ([[ideas/drafting_war_room]], [[ideas/legislator_portfolio]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
   **Full Health for every state — DONE (#285, #286); residual (publish breaker for every bill job, VA too):**
