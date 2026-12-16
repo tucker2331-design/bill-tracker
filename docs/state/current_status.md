@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-12-15
+updated: 2026-12-16
 status: active
 ---
 
@@ -36,14 +36,11 @@ status: active
   **HB 1515 draft v11 (2026-12-15):** every number windowed, similar bills as % across all 50 states —
   [[ideas/war_room_scoping]] (two owner calls listed there).
   History of the July build-out: [[log]] 2026-07-15 → 2026-10-31.
-- **🟡 HEALTH (2026-12-15 23:45 UTC): VA ROLLED OVER TO 2027 TODAY — four weeks before Jan 13, the date the plan assumed.** LIS now flags 20271 (with 20262, 20261), so both VA workers followed it, as #163 designs: the bill job (19:45) wrote **501 bills** (443 continued from 2026 with their history, 58 new prefiles; a WARN fired for the 58 prefiles' keyword-fallback outcomes), and the calendar (23:02) archived 2026 and now shows 0 meetings (2027 has none yet; its DOCKET.CSV is 404 until committees meet). **⚠️ The 2026 archive got WORSE:** the plan was to re-archive `Session_20261` AFTER the LegEvent refill finished (~Dec 20); the early rollover archived Sheet1 mid-refill (**5,419 unconfirmed rows**) over the Dec 9 copy (**5**). Owner: restore the archive workbook's `Session_20261` from Google Sheets version history (any version from Dec 9 23:31 to Dec 15 23:01 UTC) — [[state/open_anti_patterns]] #19. CA (#164) and NY (restored, 25,557 bills) green; PA green, now maps vetoes (#293). Cloudflare tick: owner renewed the token 12-15; dispatches at 19:45, 23:00, 23:15 verified. Detail: [[log]] 2026-12-15, [[knowledge/session_rollover_2026_27]].
+- **🟡 HEALTH (2026-12-15 23:45 UTC): VA ROLLED OVER TO 2027 TODAY — four weeks before Jan 13, the date the plan assumed.** LIS now flags 20271 (with 20262, 20261), so both VA workers followed it, as #163 designs: the bill job (19:45) wrote **501 bills** (443 continued from 2026 with their history, 58 new prefiles; a WARN fired for the 58 prefiles' keyword-fallback outcomes), and the calendar (23:02) archived 2026 and now shows 0 meetings (2027 has none yet; its DOCKET.CSV is 404 until committees meet). **⚠️ The 2026 archive got WORSE:** the plan was to re-archive `Session_20261` AFTER the LegEvent refill finished (~Dec 20); the early rollover archived Sheet1 mid-refill (**5,419 unconfirmed rows**) over the Dec 9 copy (**5**). Owner: restore the archive workbook's `Session_20261` from Google Sheets version history (any version from Dec 9 23:31 to Dec 15 23:01 UTC) — [[state/open_anti_patterns]] #19. **The code half is fixed (2026-12-16):** a rollover now keeps a better archived copy and saves a worse sheet beside it ([[architecture/session_archive]]). CA (#164) and NY (restored, 25,557 bills) green; PA green, now maps vetoes (#293). Cloudflare tick: owner renewed the token 12-15; dispatches at 19:45, 23:00, 23:15 verified. Detail: [[log]] 2026-12-15, [[knowledge/session_rollover_2026_27]].
 
 ## NEXT (needs owner infra / a decision — then I execute)
 
-- **🔒 GitHub repo goes private (owner, 2026-11-19, next up) — DON'T FLIP YET.** No live keys anywhere in the code or
-  its 1,894 commits; 0 forks. Actions minutes measured ~1,840/month after the tick gate (2,000 free; was
-  ~11,000), **+~450 from Full Health for every state → ~2,290, ≈$1.75/month over: set a small Actions budget**; the Health page no longer reads GitHub; every workflow declares its token rights (audit point 19). ~15 min of owner checks (sheets Restricted, Streamlit private, workflow
-  permissions, commit email), then my fixes, then the flip: [[ideas/going_private]].
+- **⏸️ GitHub repo going private — ON HOLD (owner 2026-12-16: "not going private rn").** Repo stays public, so Actions minutes stay free; prep is done and the secret scan keeps running. Revive from [[ideas/going_private]].
 - **Per-state admin role** (owner, 2026-11-19, to-do): state leads manage their team's sign-ins and each person's districts; admins see the full Health page — needs F1 (clients) first: [[ideas/state_admin_role]].
 - **Executive site** (owner decided the shape 2026-11-19: two halves, tiered health, exec site for 2+ states; groundwork behind session-critical tracking): [[ideas/executive_site]] §7.
 - **Every state at Virginia's baseline** — PA bill documents done; PA bill-fate stats level with VA (round 3); full Health done (#285, #286); summaries + PA vote predictions are your calls: [[ideas/state_baseline_parity]].

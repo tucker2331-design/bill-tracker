@@ -167,6 +167,10 @@ def _create_next_archive(gc, title, share_with):
 
 
 def snapshot_session(main, archive, gc=None):
+    """Copy live Sheet1 to the archive as Session_<SESSION_CODE>, REPLACING an existing tab of that name: a person
+    ran this and named the session, so replacing is their choice. The worker's automatic rollover does NOT do this
+    blindly: it replaces only with a sheet at least as good, else saves beside it (calendar_worker archive quality
+    gate, open_anti_patterns #19). Restoring a better copy by hand is exactly what this tool is for."""
     code = (os.environ.get("SESSION_CODE") or "").strip()
     if not code:
         print("ERROR: SESSION_CODE not set (e.g. 20261).", file=sys.stderr)

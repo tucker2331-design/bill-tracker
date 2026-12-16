@@ -1,12 +1,25 @@
 ---
 tags: [log, meta]
-updated: 2026-12-15
+updated: 2026-12-16
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-16] pr | Calendar worker: archive quality gate — a rollover never replaces a better `Session_<code>` (#19)
+`_archive_completed_session` now measures the existing archive tab and the live sheet (unconfirmed rate, same rule as
+the state cell) and keeps the better one; a worse sheet is saved beside it as `Session_<code>_<YYYYMMDD>` with a
+`DATA_ANOMALY` WARN. Sheet1 output unchanged (no version bump). The Dec 15 damage still needs the owner's restore from
+version history. [[state/open_anti_patterns]] #19 · [[failures/assumptions_audit]] #168 · [[architecture/session_archive]].
+
+## [2026-12-16] decision | Owner: the GitHub repo stays public for now
+*"i dont think im going to go private rn to prevent such a headache."* The repo flip is ON HOLD (no date). The
+engineering prep stays done (no live keys in code or history, the secret scan and workflow-rights checks keep
+running on every push). Side effect: public repos get free Actions minutes, so the ~2,000-minute budget question and
+the PA real-hourly option cost nothing while public. The separate app-privacy steps (Google Sheet Restricted,
+Streamlit private) are a different item and are unchanged. [[ideas/going_private]].
 
 ## [2026-12-15] health | VA rolled over to the 2027 session (LIS flagged 20271 early); the 2026 archive regressed
 Bill job 19:45 UTC: 501 bills (443 continued from 2026, 58 prefiles). Calendar 23:02: archived `Session_20261`

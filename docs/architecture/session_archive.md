@@ -1,6 +1,6 @@
 ---
 tags: [architecture, capacity, archive, trends]
-updated: 2026-07-31
+updated: 2026-12-16
 status: active
 ---
 
@@ -85,10 +85,29 @@ tool treats that as a hard stop with the exact manual remedy, never as "carry on
 `ARCHIVE_SHARE_WITH` is **required** for a roll: a workbook created by the service account is invisible to
 a human until shared, and an archive nobody can open is not an archive.
 
-## Next (not yet built) — the auto-rollover hook
-The "automatic" half: a worker hook that calls `snapshot-session` when it detects the
-active session has changed from the last-archived one (the worker already detects rollover
-for the cache prune — same trigger). Fires first at the 2027 session open. Tracked in
-[[ideas/future_improvements]]. The **trend-analytics layer** (per-committee survival rates
-across sessions) READS this archive and is a separate, later project — explicitly out of
-scope for the maintenance work.
+## The auto-rollover hook (built) — and its quality gate (2026-12-16, open_anti_patterns #19)
+The calendar worker archives automatically: when LIS flags a new session, `_archive_completed_session`
+(`calendar_worker.py`) copies Sheet1 to `Session_<old code>` and confirms the copy row-for-row before the session
+advances (A-2). It first fired 2026-12-15, four weeks early (LIS flagged 20271 on Dec 15) — see
+[[knowledge/session_rollover_2026_27]].
+
+**Quality gate.** That first run replaced a good copy (Dec 9: 5 unconfirmed rows) with a sheet caught mid-refill
+(5,419 unconfirmed, same 38,123 rows), because the only check was the row count. Now, before replacing an existing
+`Session_<code>`, the worker measures both sheets — *unconfirmed* = a non-SYSTEM row whose `Outcome`,
+`LegEventRoute`, `RefidClass`, `ScheduleClass` and `Source` classify as unconfirmed under
+`structural_router.classify_action`, the same rule as the state cell — and replaces only if the new sheet:
+
+- has at least as many rows, AND
+- has an unconfirmed RATE no higher (compared by cross-multiplying, no floats; a larger, better sheet may hold
+  more unconfirmed rows).
+
+Otherwise it keeps the existing copy, saves the new sheet beside it as `Session_<code>_<YYYYMMDD>` (a same-day
+retry replaces only that beside copy), and raises a `DATA_ANOMALY` WARN alert saying both copies are there. A
+live sheet it cannot measure (a column missing) never replaces one it can; a Sheets error while measuring keeps
+the existing copy too. With no existing copy it writes the canonical name, as before.
+
+The manual `snapshot-session` tool is NOT gated: a person running it chose to replace (and that is how a better
+copy is put back by hand).
+
+**Out of scope.** The **trend-analytics layer** (per-committee survival rates across sessions) READS this archive
+and is a separate, later project.

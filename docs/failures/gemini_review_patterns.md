@@ -660,6 +660,18 @@ The #19 fix plan said "never replace an archive with a sheet whose unconfirmed C
 sheet can hold more unconfirmed rows at a lower rate and would be wrongly refused. **Rule: compare unconfirmed ÷ rows
 (and the rows themselves) — the same "ratios, not counts" lesson as a young session's chronic alert.**
 
+## 2026-12-16 — PR #295 (archive quality gate). Gemini 1 × high (folded in), 1 × medium (declined, evidence).
+### Gemini: `str(None)` is `"None"` — a truthy blank (high)
+The padding-row skip tested `any(str(v).strip() ...)`; a `None` cell would read as the text "None" and count as a
+data row. gspread's reads return strings, so it was not reachable today, but the pure helper is generic and the
+guard is free. **Rule: normalise `None` to `""` BEFORE any `str()`-based emptiness test** — the same trap as
+`or` on nullable pandas values (open_anti_patterns #10). Kept the values passed on to `classify_action` otherwise
+unchanged, so the archive measure stays the same rule as the state cell's count.
+### Gemini: "use `gspread.utils.col_to_a1`" — declined: the installed gspread (6.2.1) has no such function (medium)
+Checked with `hasattr(gspread.utils, "col_to_a1")` → False. The suggestion would raise `AttributeError` on the first
+rollover — inside a measured `except`, where it would read as "could not be read" and save beside every time.
+**Rule: check a bot's suggested library call against the pinned version before applying it.**
+
 ## 2026-12-15 — PR #293 (PA governor-end verbs). Codex 1 × P2; Gemini 1 × medium. Both valid, folded in.
 ### Codex: a config change has a pinned twin in a test I did not grep (P2)
 Adding `vetoed` to PA's Governor fork broke `web/src/states/__tests__/pa.regression.mjs`, which pins the list. My
