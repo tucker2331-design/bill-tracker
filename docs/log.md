@@ -8,6 +8,18 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-16] pr | Live sites update themselves (#299)
+Owner: "I have to force refresh to see up-to-date info." Two causes: only the bill/calendar feeds were re-read (team
+positions, contact log, call board, roster and Health were read once), and the freshness gate adopted a new stamp
+before confirming the full read, so a stale or failed read stuck the tab until the next change. Now every copy on the
+page re-reads (on new data, on return after 30s away, and team data every 2 minutes), and a read older than the stamp
+is retried up to 3 times. Browser test against the real Worker: old code 3 fail, new code 13/13.
+[[failures/assumptions_audit]] #170, [[ideas/auto_refresh_on_new_data]].
+
+## [2026-12-16] decision | Legislator page v3: map first
+Owner: map too small, equal boxes give no place to look. Mockup now opens on a large tract-level census map with a small
+state locator, district facts beside it. [[ideas/legislator_portfolio]].
+
 ## [2026-12-16] pr | Stay signed in: login sessions, and header clocks that tick
 Owner: the live sites signed him out whenever he stepped away and never refreshed data. Google's one-hour ID token
 was the only credential; now it is traded once for an HttpOnly session cookie (30 days sliding, 90 max), and the
