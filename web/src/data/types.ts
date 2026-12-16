@@ -113,4 +113,8 @@ export interface BillData {
   // CENSUS (case law #155): rows whose outcome cell is not one the site knows. They are shown as "in progress" (the
   // site needs a value) but COUNTED, and the count is a Health check, so a new outcome never hides as "in progress".
   unrecognisedOutcomes: { count: number; examples: string[] };
+  // The raw "Data As Of" cell of the FIRST data row (sheet cell O2), exactly as this read returned it. The
+  // freshness gate polls that one cell; comparing the two tells it whether the full read it just made is the
+  // cycle the stamp announced, or an older copy (state/live.ts, App.tsx).
+  firstRowStamp: string;
 }

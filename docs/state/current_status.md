@@ -117,6 +117,10 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-16 — Live sites stay signed in and update themselves.** Login sessions (#298: an HttpOnly cookie, 30-day
+  idle / 90-day cap; header clocks tick each minute), then every copy on the page re-reads on its own (bill and
+  calendar feeds, team positions and contacts, War Room calls, roster, Health), and the gate confirms a read before
+  holding its stamp. Browser-checked: [[failures/assumptions_audit]] #169, #170.
 - **2026-12-15 — Full Health for every state (#285, #286).** PA, CA and NY each get Virginia's outside checks
   (accuracy, completeness, stability), their own 6-hourly guard, an incident ledger with a monthly drill, and one
   matrix job per state so one state's outage reddens no other. PA and CA Health pages are full; first live runs all
@@ -131,12 +135,6 @@ status: active
 - **2026-11-17/18 — PA statistics + the pre-introduction drafting room.** Virginia's tests re-run on 9 PA sessions
   (batches 1–2), element-value test, ten drafting tests; district profiles for every PA/VA seat (count + share,
   facilities, overlap); mock v2 in the v9 language ([[testing/pa_replication]], [[ideas/drafting_war_room]]).
-- **2026-11-16 — Sheets retry + Virginia on the chamber subway.** All three jobs wait out a Sheets 429 instead of
-  losing the write (#271, case law #160); ticks only from Virginia's Worker. Virginia's map is now the shared chamber
-  subway: ended = dead (incl. tabled), parked = carried over, idle 31 d (measured), Crossover label
-  ([[architecture/multi_state_config]]).
-
-## Watch items
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].

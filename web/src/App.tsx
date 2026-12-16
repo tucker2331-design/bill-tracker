@@ -3,6 +3,8 @@ import type { Bill, BillData } from "./data/types";
 import { loadBillData } from "./data/gviz";
 import { loadCalendarFreshness, invalidateCalendar } from "./data/calendar";
 import { fetchBillStamp, fetchCalendarStamp } from "./data/refresh";
+import { startLive, bumpLive } from "./state/live";
+import { afterFullRead, stampMoved } from "./data/refresh_rules";
 import { scopedBills } from "./data/derive";
 import { useScope, useStarred } from "./state/tracking";
 import { ScopeSwitch, TrustHeader } from "./components/common";
@@ -26,6 +28,9 @@ import { useRoute, navigate, tabPath, linkProps, detailPath, tabOf, type TabId }
 // Freshness-gate cadence: poll the two ~22-byte stamp cells this often (and on window-focus). Well under any
 // worker cadence, and cheap enough that an idle off-season tab costs a few bytes a minute. (auto_refresh doc)
 const POLL_MS = 90_000;
+// A full read that comes back OLDER than the stamp that triggered it is asked again on the next poll, this many
+// times, before the gate gives up and accepts it (so a stamp that can never match cannot re-download forever).
+const STALE_READ_RETRIES = 3;
 
 // No standalone Timeline tab — the timeline lives on the landing (owner, 2026-06-23: redundant).
 // Tab identity now comes from the URL (state/router.ts) rather than useState — every tab is linkable.
@@ -103,10 +108,18 @@ function AppMain() {
   // "…54.000Z") would read as a phantom change. Refs, not state — the poll reads them without re-subscribing.
   const billStamp = useRef<string>("");
   const calStamp = useRef<string>("");
+  const staleReads = useRef(0);
+
+  // Every other copy on the page (team positions, contact log, War Room calls, roster, Health) re-reads on the
+  // signals in state/live.ts; the timers start once someone is signed in and this component is mounted.
+  useEffect(() => startLive(), []);
 
   useEffect(() => {
     let alive = true;
-    loadBillData().then((d) => { if (alive) setData(d); })
+    // The bill stamp is seeded from the data actually ON SCREEN (its first row's stamp), not from a separate read
+    // of the stamp cell: if this first full read is an older copy than the cell, the first poll then sees the
+    // difference and reads again, instead of the tab sitting on the older copy until the next worker cycle.
+    loadBillData().then((d) => { if (alive) { setData(d); if (d.firstRowStamp) billStamp.current = d.firstRowStamp; } })
       .catch((e) => alive && setError(String(e?.message || e)));
     // Non-blocking: a lightweight AA1 read; failure just leaves the calendar clock "unknown" (never blocks).
     // loadCalendarFreshness() already resolves to null on error, but keep a defensive, OBSERVABLE catch —
@@ -116,7 +129,7 @@ function AppMain() {
       .then((d) => { if (alive) setCalendarAsOf(d); })
       .catch((e) => { console.warn("calendar freshness load failed; header clock shows 'unknown'", e); if (alive) setCalendarAsOf(null); });
     // Seed the stamp refs from the SAME raw cells the poll reads, so the first comparison is like-for-like.
-    fetchBillStamp().then((s) => { if (alive && s) billStamp.current = s; }).catch(() => {});
+    fetchBillStamp().then((s) => { if (alive && s && !billStamp.current) billStamp.current = s; }).catch(() => {});
     if (STATE.features.calendar) fetchCalendarStamp().then((s) => { if (alive && s) calStamp.current = s; }).catch(() => {});
     return () => { alive = false; };
   }, []);
@@ -135,25 +148,43 @@ function AppMain() {
         const [bs, cs] = await Promise.all([fetchBillStamp(),
           STATE.features.calendar ? fetchCalendarStamp() : Promise.resolve("")]);   // "" = unknown, never a change
         if (!alive) return;
-        const billMoved = bs !== "" && billStamp.current !== "" && bs !== billStamp.current;
-        const calMoved = cs !== "" && calStamp.current !== "" && cs !== calStamp.current;
+        const billMoved = stampMoved(bs, billStamp.current);
+        const prevBill = billStamp.current;
+        const calMoved = stampMoved(cs, calStamp.current);
         // Adopt the new RAW stamps immediately (before the slow re-fetch) so a second poll mid-refetch doesn't
         // re-trigger. The refs stay raw-only — never overwritten with a Date round-trip.
         if (bs) billStamp.current = bs;
         if (cs) calStamp.current = cs;
-        if (billMoved) {
-          const d = await loadBillData();
-          if (!alive) return;
-          setData(d);
-        }
+        // The calendar first: it is a cheap invalidate, and a failed bill read below must not skip it.
         if (calMoved) {
           invalidateCalendar();
           setCalRefresh((n) => n + 1);
           loadCalendarFreshness().then((d) => { if (alive) setCalendarAsOf(d); }).catch(() => {});
         }
-        if (billMoved || calMoved) {
-          const label = billMoved && calMoved ? "Updated with the latest bill & calendar data"
-            : billMoved ? "Updated with the latest bill data"
+        let billFresh = billMoved;
+        if (billMoved) {
+          let d: BillData;
+          try { d = await loadBillData(); }
+          catch (e) {
+            // A failed full read must not leave the new stamp held: that would skip this cycle until the NEXT one
+            // (hours). Put the old stamp back so the next poll asks again.
+            billStamp.current = prevBill;
+            throw e;
+          }
+          if (!alive) return;
+          setData(d);
+          // Confirm before advancing (reasoning doctrine): is this full read the cycle the stamp announced?
+          // An older copy keeps the old stamp and is asked again next poll (data/refresh_rules.ts).
+          const r = afterFullRead(prevBill, bs, d.firstRowStamp, staleReads.current, STALE_READ_RETRIES);
+          billStamp.current = r.stamp;
+          staleReads.current = r.staleReads;
+          billFresh = r.fresh;
+          if (r.note) console.warn(r.note);
+        }
+        if (billFresh || calMoved) {
+          bumpLive("feed");   // the War Room calls, roster and Health re-read too (state/live.ts)
+          const label = billFresh && calMoved ? "Updated with the latest bill & calendar data"
+            : billFresh ? "Updated with the latest bill data"
             : "Updated with the latest calendar data";
           setRefresh((r) => ({ token: r.token + 1, label }));
         }

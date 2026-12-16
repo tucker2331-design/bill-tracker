@@ -1,6 +1,6 @@
 ---
 tags: [ideas, web, product, ux, freshness]
-updated: 2026-07-10
+updated: 2026-12-16
 status: shipped
 ---
 
@@ -16,6 +16,26 @@ status: shipped
 `calRefresh` threaded to the three calendar-consuming components. Verified in the preview: the notice fires on
 a real stamp change with the correct per-feed label, does NOT false-fire on a formatting difference, and a
 no-change poll stays silent.
+
+---
+
+## 0. 2026-12-16 — every copy on the page, and confirm before holding the stamp
+
+The July gate re-read only the two feeds. The owner still had to reload (case law #170): every other copy was read
+once (team positions and contacts in D1, War Room calls, the roster, Health), and the gate held a new stamp before
+checking the full read it triggered, so an older or failed full read left the tab on old data until the NEXT cycle.
+
+| Copy | Re-read when | Source |
+|---|---|---|
+| Bill feed | its stamp (O2) moves; poll every 90 s + on focus | `App.tsx` + `data/refresh_rules.ts` |
+| Calendar feed | its stamp (Sheet1!AA1) moves | `App.tsx`, `invalidateCalendar()` |
+| Team positions, contact log | every 2 min while visible + back after 30 s away (`team`) | `state/live.ts` |
+| War Room calls, roster | a feed stamp moved, or back after away (`feed` + `away`) | `data/warroom.ts`, `data/roster.ts` |
+| Health tab reads | same (their 2-minute caches bound the cost) | `views/Health.tsx` |
+
+Rules: a background re-read that fails keeps what is on screen; an older full read keeps the old stamp and is asked
+again (up to 3 times); a failed one puts the old stamp back; the stamp is seeded from the data on screen. Whole-page
+check in a real browser: `tools/e2e/live_refresh.mjs` (13 checks; 3 fail on the July code).
 
 ---
 

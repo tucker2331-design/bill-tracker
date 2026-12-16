@@ -227,5 +227,6 @@ export async function loadBillData(): Promise<BillData> {
   const stamped = (completeness?.session_code || "").trim();
   const sessionCode = /^\d{5}$/.test(stamped) ? stamped : inferSessionCode(dataAsOf);
 
-  return { bills, completeness, dataAsOf, sessionCode, unrecognisedOutcomes };
+  const firstRowStamp = (rows[1]?.[COL.dataAsOf] ?? "").trim();
+  return { bills, completeness, dataAsOf, sessionCode, unrecognisedOutcomes, firstRowStamp };
 }

@@ -10,17 +10,26 @@ import { parseCallsGrid, type CallsLoad } from "./warroom_rules";
 export * from "./warroom_rules";
 
 const TAB = "War_Room_Calls";
-let cached: Promise<CallsLoad> | null = null;
+// Cached per EPOCH (state/live.ts: a new worker cycle, or back after being away), so an open page re-reads
+// this tab when it may have moved instead of keeping the first read for the page's life (owner 2026-12-16).
+// A re-read that fails keeps the last good read on screen -- a blip must not turn every call into "can't call".
+let cached: { epoch: number; p: Promise<CallsLoad> } | null = null;
+let lastOk: CallsLoad | null = null;
 
-export function loadCalls(): Promise<CallsLoad> {
-  if (cached) return cached;
+export function loadCalls(epoch = 0): Promise<CallsLoad> {
+  if (cached && cached.epoch === epoch) return cached.p;
   const p: Promise<CallsLoad> = apiFetch(sheetUrl(TAB), { cache: "no-store" })
     .then(async (res) => (res.ok ? parseCallsGrid(parseCsv(await res.text())) : { status: "unavailable", reason: "no_tab" } as CallsLoad))
     .catch((e) => {
       console.warn("War Room calls: read failed", e);
       return { status: "unavailable", reason: "no_tab" } as CallsLoad;
     })
-    .then((r) => { if (r.status !== "ok") cached = null; return r; });
-  cached = p;
+    .then((r) => {
+      if (r.status === "ok") { lastOk = r; return r; }
+      if (cached?.p === p) cached = null;          // never cache an "unavailable" answer (the #240 lesson)
+      if (lastOk) { console.warn("War Room calls: re-read unavailable; keeping the last good read"); return lastOk; }
+      return r;
+    });
+  cached = { epoch, p };
   return p;
 }
