@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-16] investigation | The red California build check is a branch build, not a broken site
+Every main build of `bill-tracker-ca` succeeds and deploys; every non-main branch build fails, and GitHub's default
+check listing shows only the later (failed) run for a commit built both ways. Live CA serves the latest main bundle.
+Owner fix: turn off CA's non-production branch builds (PA already has them off). [[architecture/multi_state_config]].
+Owner also asked how to stop adding volunteers by hand: options recorded in [[ideas/state_admin_role]].
+
 ## [2026-12-16] pr | Live refresh review fold-in (#301)
 Bot reviews of #299 landed after it merged; all real. A save could be undone by a background positions read whose
 body was still arriving (reproduced in the browser test: old FAIL, new 15/15). Health's counter, history and

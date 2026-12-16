@@ -78,6 +78,18 @@ contract differs. Source facts: [[knowledge/pa_bill_history_xml]]. Scheduled job
   committee hearing's bills and votes; intake Health with CA's own checks (each key pinned to the payload by
   `test_ca_intake.py`). Goldens: `test_ca_intake.py`, `test_ca_bill_tracker.py`, `ca.regression.mjs`; CI builds VA,
   PA and CA.
+- **The red `Workers Builds: bill-tracker-ca` check (measured 2026-12-16).** Not a broken site. Every MAIN build of
+  `bill-tracker-ca` succeeded and deployed (each ends with a "Version ID"); the red one is a SECOND build of the same
+  commit, from a non-main branch push (our working branch is reset to the merged commit and pushed after each merge,
+  and every PR push builds too). GitHub's default check listing shows only the latest run per name, so the later
+  branch-build failure hides the earlier main success — list with `check-runs?filter=all` to see both. Branch builds of
+  CA fail 100% (PR heads 57b7631, 46ad712; post-merge 927fc3f, 3a1522b, f22131d), main builds never (15 of 15
+  that ran on main since 2026-12-14 succeeded; 3 merges got no CA build). Most likely cause (logs need a Cloudflare login): branch builds use the default non-production command,
+  which reads VA's `wrangler.toml` — the reason PA has them OFF. Live check: the CA site serves the same bundle
+  (`index-D0XqNt_a.js`) as a local CA build of main. **Owner fix:** `bill-tracker-ca` → Settings → Build → turn off
+  non-production branch builds (as on PA). Also seen: merges 929b8b2, 58b012f and 6f82762 got no CA main build at
+  all, likely superseded in Cloudflare's build queue by the next main commit, which did deploy them. Harmless while a
+  later merge follows; if the LAST merge of a day is skipped, that site lags until the next one.
 
 ## PA War Room (built 2026-11-01) — the VA War Room with PA data, no vote predictions
 - `features.predictions` (VA on, PA off): the War Room list hides the member bar, its key and the call-based order
