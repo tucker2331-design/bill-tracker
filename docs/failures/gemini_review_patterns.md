@@ -750,3 +750,8 @@ history as the authority for alerts, so a kept clean history hid a NEW live aler
 clear" beside a current WARN) — returning EMPTY had triggered the live-alert fallback. **Rule: "keep the last good
 read" means keep it for DISPLAY, flagged `stale`; anything that decides (alerts, "readable", ledger OK) must refuse a
 stale copy.** Both kept copies (history, incident counter) now carry `stale: true`.
+### Gemini (on the #301 fold-in): a read that WORKS but holds nothing is the same hole (medium)
+The calendar-stamp loader kept its last good stamp when the read failed, but a successful read of a blank or invalid
+cell still returned `null` and erased it. Kept now, with a warning; a kept timestamp only ever looks older, so it
+cannot overstate freshness. **Rule: "keep the last good read" covers every path that would produce a worse value
+than the one on screen, not just the `catch`.**

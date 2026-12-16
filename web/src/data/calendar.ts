@@ -127,8 +127,11 @@ async function fetchFreshness(): Promise<Date | null> {
     // Only a full ISO timestamp is a freshness stamp. Anything else (an empty tab's stray value, "0", a number)
     // reads as "unknown" — new Date("1") is 2001, which showed "Calendar 9650 days ago" on a not-yet-written tab.
     const d = parseStamp(cell);
-    if (d) _calFreshOk = d;
-    return d;
+    if (d) { _calFreshOk = d; return d; }
+    // A read that worked but holds no stamp, after a good one: an anomaly, not "unknown". Keep the older stamp -- it
+    // can only make the calendar look OLDER, never fresher (Gemini #301).
+    if (_calFreshOk) console.warn(`calendar freshness (Sheet1!AA1) holds no timestamp (${JSON.stringify(cell.slice(0, 40))}); keeping the last good stamp`);
+    return _calFreshOk;
   } catch (e) {
     // Optional must not mean SILENT (Qodo): freshness is non-blocking, but operators/devs still need an
     // observable signal when Sheet1!AA1 can't be read — surface it rather than swallow (Standard #4).
