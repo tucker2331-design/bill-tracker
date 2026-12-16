@@ -3685,7 +3685,10 @@ def _unconfirmed_from_columns(cols):
     n = max((len(c) for c in cols), default=0)
     padded = [list(c) + [""] * (n - len(c)) for c in cols]
     unconfirmed = rows = 0
-    for o, r, rc, sc, src in zip(*padded):
+    for row in zip(*padded):
+        # None -> "" first: str(None) is the truthy text "None" (Gemini #295). Values otherwise go to
+        # classify_action unchanged, so this stays the same rule as the cycle's count.
+        o, r, rc, sc, src = ("" if v is None else v for v in row)
         if str(src).strip().upper() == "SYSTEM" or not any(str(v).strip() for v in (o, r, rc, sc, src)):
             continue
         rows += 1

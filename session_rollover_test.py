@@ -82,6 +82,7 @@ ragged = cols_of([U, M, M])
 ragged[4] = ragged[4][:1]   # Sheets drops trailing blanks: Source shorter than the rest
 ok(cw._unconfirmed_from_columns(ragged) == (1, 3), "ragged columns are padded, not truncated by zip")
 ok(cw._unconfirmed_from_columns([[], [], [], [], []]) == (0, 0), "an empty tab is (0, 0)")
+ok(cw._unconfirmed_from_columns([[None], [None], [None], [None], [None]]) == (0, 0), "an all-None row is padding, not data (Gemini #295)")
 
 D = cw._archive_replace_decision
 ok(D((5419, 37000), (5, 37000))[0] is False, "Dec 15 case: mid-refill sheet (5,419) never replaces the Dec 9 copy (5)")
