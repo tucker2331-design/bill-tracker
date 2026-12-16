@@ -1,6 +1,6 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-15
+updated: 2026-12-16
 status: active
 ---
 
@@ -305,7 +305,10 @@ PA workflows; a test that each state job's alert path imports with only its own 
 
 ## 19. The rollover archive overwrites `Session_<code>` with no quality check (found 2026-12-15)
 
-**Status:** open. **Severity:** `CRITICAL` (silent data-quality loss in the permanent record).
+**Status:** code half resolved 2026-12-16 (archive quality gate, see [[architecture/session_archive]]) — a rollover
+now keeps a better existing copy and saves the new sheet beside it as `Session_<code>_<YYYYMMDD>`. **Still open: the
+owner's restore** of the Dec 9 `Session_20261` (recovery below); the gate prevents a repeat, it cannot undo Dec 15.
+*Was:* open. **Severity:** `CRITICAL` (silent data-quality loss in the permanent record).
 
 The calendar worker's rollover copies live Sheet1 to the archive tab `Session_<old>`, REPLACING any tab of that name
 (`_copy_tab`: delete-old-then-rename). It checks the row count (verified) and capacity, never quality. On
@@ -323,6 +326,8 @@ with a sheet whose unconfirmed RATE (unconfirmed ÷ rows) is higher, or that has
 `Session_<code>_<date>` beside it and alert `DATA_ANOMALY` WARN instead. A rate, not a count: a larger, better sheet
 can hold more unconfirmed rows (Gemini on #294). The worker holds both numbers (state cell Y3 and the verified row
 count); the archived tab's rate must be stored with it at write time to compare against later.
+*As built:* no stored rate was needed — the gate reads the five columns of both sheets at rollover time and
+measures them with the same rule (`_sheet_quality`, two batch reads per sheet; a rollover happens once a session).
 
 ---
 

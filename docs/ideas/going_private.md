@@ -1,11 +1,14 @@
 ---
 tags: [ideas, security, github, privacy, owner-request]
-updated: 2026-12-15
+updated: 2026-12-16
 status: active
-open_loop: Repo going private (owner 2026-11-19) — do NOT flip until your §D step 1 is done (VA key, then sheets Restricted). Engineering side done: A2, headers, tick gate (~1,840 min/month measured, A1‴), workflow token rights. Full Health for every state adds ~450 (A1⁗) → ~2,290 of 2,000, ≈$1.75/month over. Your calls: Actions budget, review bot, contact address.
+open_loop: ON HOLD (owner 2026-12-16, "not going private rn") — repo stays public; no date. If revived: §D step 1 first (VA key, then sheets Restricted), then set a small Actions budget (~2,290 of 2,000 free minutes). Engineering side stays done.
 ---
 
 # Going private: checklist and security audit (owner, 2026-11-19)
+
+> **ON HOLD (2026-12-16).** Owner: *"i dont think im going to go private rn to prevent such a headache."* The repo
+> stays public. Everything below stays valid if the decision is revived. While public, GitHub Actions minutes are free.
 
 > *"im getting ready to change the github repository to private so prepare what ever to make sure everything goes
 > prviate and nothing gets broken off, also make there there are no keys anywhere public at all … look in reddit data

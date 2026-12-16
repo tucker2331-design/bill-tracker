@@ -82,7 +82,11 @@ def notify_slack(text):
 # 2026-10-31.1: bill_tracker's DOCKET ingest now reads LIS's real `Bill_no`/`Com_no` columns, so every bill's
 # `upcoming` (Bill_Tracker output) changes from [] to its scheduled meetings (assumptions_audit #152). This is the
 # repo's one output-logic stamp, so it moves for a bill-pipeline output change too (owner 2026-10-31).
-WORKER_OUTPUT_LOGIC_VERSION = "2026-10-31.1"   # DOCKET Bill_no/Com_no ingest (bill_tracker upcoming meetings); prior: 2026-07-31.1 ABC row-conservation counters
+# 2026-12-16.1: the rollover archive quality gate (open_anti_patterns #19) reads classify_action to measure archive
+# copies. Sheet1 values do NOT change; bumped because the pre-push audit (#96) cannot tell a read-only use of an
+# output anchor from an output change, and a recompute costs one cycle with no extra LIS calls. Conservative, not
+# a claim that output moved.
+WORKER_OUTPUT_LOGIC_VERSION = "2026-12-16.1"   # archive quality gate (no Sheet1 value change); prior: 2026-10-31.1 DOCKET Bill_no/Com_no ingest
 
 
 def _sha(*parts):
@@ -3665,6 +3669,59 @@ def _verify_archived_snapshot(archive, target, source_ws):
     return int(arch_ws.row_count)
 
 
+# ── ARCHIVE QUALITY GATE (open_anti_patterns #19, 2026-12-16) ──────────────────────────────────────────────────────
+# A rollover used to REPLACE any existing Session_<code> tab with live Sheet1, checking size but never quality. On
+# 2026-12-15 that swapped the Dec 9 copy of Session_20261 (5 unconfirmed rows) for a mid-refill sheet (5,419): both
+# 38,123 rows, so "verified" passed. The gate measures both copies by the SAME rule as the cycle's "Unconfirmed
+# (surfaced) rows" count and only replaces when the live sheet is at least as good; otherwise it saves the live sheet
+# BESIDE the existing copy as Session_<code>_<YYYYMMDD> and the caller alerts. Nothing is ever lost either way.
+_ARCHIVE_QUALITY_COLS = ("Outcome", "LegEventRoute", "RefidClass", "ScheduleClass", "Source")
+
+
+def _unconfirmed_from_columns(cols):
+    """Pure (unit-tested): (unconfirmed, rows) from the five _ARCHIVE_QUALITY_COLS columns' values (rows below the
+    header), by the cycle's own rule: SYSTEM rows excluded, structural_router.classify_action. A row blank in all
+    five is grid padding, not data. Columns may be ragged (Sheets drops trailing blanks), so they are padded."""
+    n = max((len(c) for c in cols), default=0)
+    padded = [list(c) + [""] * (n - len(c)) for c in cols]
+    unconfirmed = rows = 0
+    for o, r, rc, sc, src in zip(*padded):
+        if str(src).strip().upper() == "SYSTEM" or not any(str(v).strip() for v in (o, r, rc, sc, src)):
+            continue
+        rows += 1
+        if _classify_action(o, r, rc, sc) == "unconfirmed":
+            unconfirmed += 1
+    return unconfirmed, rows
+
+
+def _archive_replace_decision(new_q, old_q):
+    """Pure (unit-tested): may the live sheet (new_q) REPLACE the existing archived copy (old_q)? Each is
+    (unconfirmed, rows), or None when that copy cannot be measured. Returns (replace, reason).
+    A RATE, not a count (Gemini on #294): a larger, better sheet may hold more unconfirmed rows. Cross-multiplied so
+    there is no float and no zero division. Fewer rows never replaces (a shrunk copy loses history)."""
+    if old_q is None:
+        return True, "no measurable existing copy"
+    if new_q is None:
+        return False, "the live sheet cannot be measured but the existing copy can"
+    (nu, nr), (ou, orows) = new_q, old_q
+    if nr < orows:
+        return False, f"the live sheet has fewer rows ({nr:,} vs {orows:,})"
+    if nu * orows > ou * nr:
+        return False, f"the live sheet has a higher unconfirmed rate ({nu:,} of {nr:,} vs {ou:,} of {orows:,})"
+    return True, f"as good or better ({nu:,} of {nr:,} unconfirmed vs {ou:,} of {orows:,})"
+
+
+def _sheet_quality(ws):
+    """(unconfirmed, rows) for a published calendar tab, from ONE batch_get of its five quality columns; None when
+    the tab lacks one of them (an older schema: not comparable). Sheets I/O errors propagate to the caller."""
+    header = ws.row_values(1) or []
+    if not all(c in header for c in _ARCHIVE_QUALITY_COLS):
+        return None
+    letters = [re.sub(r"\d", "", gspread.utils.rowcol_to_a1(1, header.index(c) + 1)) for c in _ARCHIVE_QUALITY_COLS]
+    got = ws.batch_get([f"{col}2:{col}" for col in letters])
+    return _unconfirmed_from_columns([[(row[0] if row else "") for row in vr] for vr in got])
+
+
 def _open_book_by_key(sheet, key):
     """Open ANOTHER workbook by key using an existing Spreadsheet's authenticated transport — gspread
     version-safe. gspread 6.x removed the authorized Client from `Spreadsheet.client`: that attribute is now
@@ -3712,9 +3769,11 @@ def _archive_capacity_check(archive, source_ws):
 
 def _archive_completed_session(sheet, worksheet, old_code):
     """Snapshot the live Sheet1 (`worksheet`, already fetched by the caller) into the
-    archive workbook as ``Session_<old_code>``, replacing any existing snapshot of that
-    session (idempotent). Returns ``(target_tab_name, verified_row_count, capacity_warning)`` where the
-    warning is "" unless the archive is down to its last session of room; raises on
+    archive workbook as ``Session_<old_code>``, replacing an existing snapshot of that
+    session ONLY when the live sheet is at least as good (the quality gate above; otherwise it is saved
+    beside it as ``Session_<old_code>_<YYYYMMDD>``). Returns ``(target_tab_name, verified_row_count,
+    capacity_warning, kept_note)``: the warning is "" unless the archive is down to its last session of room;
+    kept_note is "" unless the gate kept the existing copy (the caller alerts). Raises on
     failure OR on a failed post-copy verification (the caller decides whether to advance
     the marker — it does NOT advance on a raise).
 
@@ -3722,7 +3781,8 @@ def _archive_completed_session(sheet, worksheet, old_code):
     full worksheet-list fetch, and no reliance on the gspread Worksheet constructor /
     get_worksheet_by_id typing (version-robust). Then CONFIRM-BEFORE-ADVANCE via
     _verify_archived_snapshot (A-2). Canonical standalone tool, kept in sync:
-    tools/session_archive/archive.py."""
+    tools/session_archive/archive.py — EXCEPT the quality gate, which is the automatic path's alone (a person
+    running `snapshot-session` chooses to replace; that is also how a better copy is restored by hand)."""
     archive = _open_book_by_key(sheet, SESSION_ARCHIVE_ID)
     target = f"Session_{old_code}"
 
@@ -3752,19 +3812,35 @@ def _archive_completed_session(sheet, worksheet, old_code):
     print(f"📏 Archive capacity: {_cap_msg}")
 
     try:
-        old_id = archive.worksheet(target).id
+        old_ws = archive.worksheet(target)
     except gspread.exceptions.WorksheetNotFound:
-        old_id = None
+        old_ws = None
+    # QUALITY GATE (open_anti_patterns #19): an existing copy is replaced only by a sheet at least as good.
+    kept_note = ""
+    if old_ws is not None:
+        try:
+            replace, why = _archive_replace_decision(_sheet_quality(worksheet), _sheet_quality(old_ws))
+        except _tick_gate_io_errors() as _q_err:
+            # A copy we could not judge is never destroyed: fail toward keeping data (the live sheet goes beside it).
+            replace, why = False, f"the quality comparison could not be read ({type(_q_err).__name__}: {_q_err})"
+        print(f"🔎 Archive quality gate for '{target}': {'REPLACE' if replace else 'KEEP the existing copy'} — {why}")
+        if not replace:
+            existing_name, target = target, f"{target}_{datetime.now(timezone.utc):%Y%m%d}"
+            kept_note = f"kept the existing '{existing_name}' because {why}; saved this sheet beside it as '{target}'"
+            try:
+                old_ws = archive.worksheet(target)   # a same-day retry replaces only its own beside copy
+            except gspread.exceptions.WorksheetNotFound:
+                old_ws = None
     props = worksheet.copy_to(SESSION_ARCHIVE_ID)
     requests = []
-    if old_id is not None:
-        requests.append({"deleteSheet": {"sheetId": int(old_id)}})
+    if old_ws is not None:
+        requests.append({"deleteSheet": {"sheetId": int(old_ws.id)}})
     requests.append({"updateSheetProperties": {
         "properties": {"sheetId": int(props["sheetId"]), "title": target},
         "fields": "title"}})
     archive.batch_update({"requests": requests})
     verified_rows = _verify_archived_snapshot(archive, target, worksheet)   # raises if the snapshot is bad
-    return target, verified_rows, (_cap_msg if _cap_low else "")
+    return target, verified_rows, (_cap_msg if _cap_low else ""), kept_note
 
 
 # ── A-2 Part 2 · zero-touch witness shard (Standard #8: the system moves its own data, never pings a human) ──
@@ -5523,7 +5599,15 @@ def run_calendar_update():
         raise RuntimeError(_bw)
     if _sheet_session and _sheet_session != ACTIVE_SESSION:
         try:
-            _archived_to, _archived_rows, _cap_warn = _archive_completed_session(sheet, worksheet, _sheet_session)
+            _archived_to, _archived_rows, _cap_warn, _kept_note = _archive_completed_session(sheet, worksheet, _sheet_session)
+            if _kept_note:
+                # The quality gate kept a better existing copy (open_anti_patterns #19). Both copies are in the
+                # archive, so nothing is lost and the rollover proceeds; a human picks which to keep.
+                push_system_alert(
+                    f"Session archive: {_kept_note}. Both copies are in the archive workbook — compare them and "
+                    f"delete the one you do not want (the canonical name is the one the archive tools read).",
+                    status="WARN", category="DATA_ANOMALY", severity="WARN",
+                    dedup_key=f"archive_kept_better::{_sheet_session}")
             if _cap_warn:
                 # Emitted HERE because push_system_alert is nested in this function and does not exist at
                 # module scope — the archive helpers return the signal rather than reaching for it.
