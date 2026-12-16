@@ -86,6 +86,8 @@ jobs:
           node web/src/data/__tests__/action_where.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/agenda.ts /tmp/agenda.mjs
           node web/src/data/__tests__/agenda.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/refresh_rules.ts /tmp/refresh_rules.mjs
+          node web/src/data/__tests__/refresh.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/guard_rules.ts /tmp/guard_rules.mjs
           node web/src/data/__tests__/guard_rules.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/health_rules.ts /tmp/health_rules.mjs

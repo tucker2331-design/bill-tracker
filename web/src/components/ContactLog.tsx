@@ -3,6 +3,7 @@
 // labelled as such (P20a), never styled like LIS data.
 import { useEffect, useState } from "react";
 import { useIdentity } from "../state/auth";
+import { useLive } from "../state/live";
 import { SOURCE } from "../config";
 import { addContact, loadContacts, todayLocal, type ContactsResult } from "../state/contacts";
 
@@ -26,11 +27,13 @@ export function ContactLog({ bill, sessionCode }: { bill: string; sessionCode: s
   const signedName = identity?.name ?? "";
   if (signedName && !touched && actor !== signedName) setActor(signedName);
 
+  const live = useLive("team");   // teammates' new entries show without a reload (state/live.ts)
   useEffect(() => {
     let alive = true;
-    loadContacts(sessionCode, bill).then((r) => { if (alive) setRes(r); });
+    // A background re-read that fails keeps the list already on screen (the next re-read tries again).
+    loadContacts(sessionCode, bill).then((r) => { if (alive) setRes((prev) => (r.status !== "ok" && prev?.status === "ok" ? prev : r)); });
     return () => { alive = false; };
-  }, [bill, sessionCode, tick]);
+  }, [bill, sessionCode, tick, live]);
 
   const save = async () => {
     setErr(""); setSaving(true);

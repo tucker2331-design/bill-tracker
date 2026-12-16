@@ -13,6 +13,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { APP_STATE } from "../config";
 import { apiFetch, useIdentity } from "./auth";
+import { useLive } from "./live";
 
 export const STANCES = ["involved", "supporting", "watching", "opposing"] as const;
 export type Stance = (typeof STANCES)[number];
@@ -41,12 +42,23 @@ async function statusFrom(res: Response): Promise<PositionsStatus> {
   return "error";
 }
 
-async function load(key: string, session: string) {
-  set({ status: "loading", byBill: EMPTY, key });
+// Bumped by every save. A background re-read that started before a save must not land after it and put the
+// old position back on screen (it would correct itself only on the next re-read, minutes later).
+let writes = 0;
+
+/** `quiet`: a background re-read of positions already on screen -- keep showing them while it runs, and keep
+ *  them if it fails (a blip must not blank the team's positions; the next re-read tries again). */
+async function load(key: string, session: string, quiet = false) {
+  const startedAt = writes;
+  if (!quiet) set({ status: "loading", byBill: EMPTY, key });
   try {
-    const res = await apiFetch(`/api/positions?state=${encodeURIComponent(APP_STATE)}&session=${encodeURIComponent(session)}`);
+    const res = await apiFetch(`/api/positions?state=${encodeURIComponent(APP_STATE)}&session=${encodeURIComponent(session)}`, { cache: "no-store" });
     if (snap.key !== key) return;                                   // identity/session changed mid-flight
-    if (!res.ok) { set({ status: await statusFrom(res), byBill: EMPTY, key }); return; }
+    if (quiet && writes !== startedAt) return;                      // a save landed meanwhile: it is newer
+    if (!res.ok) {
+      if (quiet) { console.warn(`Positions: background re-read failed (HTTP ${res.status}); keeping what is on screen`); return; }
+      set({ status: await statusFrom(res), byBill: EMPTY, key }); return;
+    }
     const body = await res.json();
     const m = new Map<string, Position>();
     let dropped = 0;
@@ -59,21 +71,26 @@ async function load(key: string, session: string) {
     if (dropped) console.warn(`Positions: ${dropped} row(s) with a stance outside ${STANCES.join("/")} were not shown.`);
     set({ status: "ready", byBill: m, key });
   } catch (e) {
-    console.warn("Positions: load failed", e);
-    if (snap.key === key) set({ status: "error", byBill: EMPTY, key });
+    console.warn(quiet ? "Positions: background re-read failed; keeping what is on screen" : "Positions: load failed", e);
+    if (!quiet && snap.key === key) set({ status: "error", byBill: EMPTY, key });
   }
 }
 
-/** The team's positions for this session, reloaded when the signed-in person changes. */
+/** The team's positions for this session, reloaded when the signed-in person changes, and re-read in the
+ *  background while the page is open (state/live.ts "team") so a teammate's change shows without a reload. */
+let lastTick = -1;
 export function usePositions(session: string) {
   const identity = useIdentity();
   const key = identity && session ? `${identity.email}|${session}` : "";
+  const tick = useLive("team");
   useEffect(() => {
     if (!key) { if (snap.key !== "" || snap.status !== "signed_out") set({ status: "signed_out", byBill: EMPTY, key: "" }); return; }
     // reload on a new person/session, and RETRY after a failed load -- otherwise a transient error sticks
     // until a page reload or sign-out (Codex #241)
-    if (snap.key !== key || snap.status === "error") void load(key, session);
-  }, [key, session]);
+    if (snap.key !== key || snap.status === "error") { lastTick = tick; void load(key, session); return; }
+    // Many components call this hook; one re-read per tick, not one per component.
+    if (snap.status === "ready" && tick !== lastTick) { lastTick = tick; void load(key, session, true); }
+  }, [key, session, tick]);
   return useSyncExternalStore(subscribe, () => snap);
 }
 
@@ -96,6 +113,7 @@ export async function savePosition(session: string, bill: string, stance: Stance
       : s === "not_configured" ? "The team list isn't set up yet."
       : `Couldn't save (HTTP ${res.status}). Nothing was changed.`);
   }
+  writes++;
   const m = new Map(snap.byBill);
   if (stance) m.set(bill, { stance, updatedAt: new Date().toISOString(), updatedBy: by });
   else m.delete(bill);

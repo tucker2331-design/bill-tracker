@@ -18,6 +18,7 @@ import { warRoomBillPath, linkProps } from "../state/router";
 import { PositionTag } from "../components/PositionControl";
 import { usePositions, STANCES, STANCE_LABEL, type Stance } from "../state/positions";
 import { loadContacts, type ContactsResult } from "../state/contacts";
+import { useLive, useFeedOrAway } from "../state/live";
 import { dayKey } from "../data/dates";
 import { useScope } from "../state/tracking";
 import { OutcomeChip } from "../components/common";
@@ -43,10 +44,11 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
   const [filter, setFilter] = useState<Stance | "all">("all");
   const positions = usePositions(sessionCode);
   const predictions = STATE.features.predictions;
+  const feed = useFeedOrAway();   // a new worker cycle, or back after being away: ask again (state/live.ts)
   useEffect(() => {
     if (!predictions) return;   // no model for this state: nothing to read, the bar is not drawn
-    let alive = true; loadCalls().then((r) => { if (alive) setCalls(r); }); return () => { alive = false; };
-  }, [predictions]);
+    let alive = true; loadCalls(feed).then((r) => { if (alive) setCalls(r); }); return () => { alive = false; };
+  }, [predictions, feed]);
 
   const today = dayKey(new Date());
   const ours = useMemo(() => bills.filter((b) => (all || starred.has(b.bill))
@@ -187,10 +189,13 @@ function MemberBar({ c }: { c: BillCalls | null }) {
 // The team's own facts for the bill. An absence is set in words, not as a zero (P27 corollary).
 function TeamRow({ bill, sessionCode, contacts: withContacts }: { bill: string; sessionCode: string; contacts: boolean }) {
   const [res, setRes] = useState<ContactsResult | undefined>(undefined);
+  const live = useLive("team");
   useEffect(() => {
     if (!withContacts) return;   // Full GA: no per-card request; the count is on the bill page
-    let alive = true; loadContacts(sessionCode, bill).then((r) => { if (alive) setRes(r); }); return () => { alive = false; };
-  }, [bill, sessionCode, withContacts]);
+    let alive = true;
+    loadContacts(sessionCode, bill).then((r) => { if (alive) setRes((prev) => (r.status !== "ok" && prev?.status === "ok" ? prev : r)); });
+    return () => { alive = false; };
+  }, [bill, sessionCode, withContacts, live]);
   if (!withContacts) return <div className="team"><PositionTag bill={bill} sessionCode={sessionCode} /><span>contacts on the bill page</span></div>;
   const contacts = res?.status === "ok" ? res.contacts : null;
   const lastOn = contacts && contacts.length ? contacts.map((c) => c.occurredOn).sort().slice(-1)[0] : "";

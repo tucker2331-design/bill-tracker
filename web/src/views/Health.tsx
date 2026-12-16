@@ -10,7 +10,8 @@ import { SOURCE, STALE_AFTER_HOURS } from "../config";
 import { speedLimitHours, speedOf } from "../data/speed";
 import { STATE } from "../states";
 import { loadCalendarFreshness } from "../data/calendar";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFeedOrAway } from "../state/live";
 import type { Completeness } from "../data/types";
 import { loadHealth, type HealthData, type HealthAlert } from "../data/health";
 import { guardsFromStatus, type GuardRun } from "../data/verification";
@@ -127,6 +128,11 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const [counter, setCounter] = useState<CounterState | null>(null);
   const [gs, setGs] = useState<GuardLoad | null>(null);
   const [calAsOf, setCalAsOf] = useState<Date | null | undefined>(undefined);
+  // Re-read on a new worker cycle or on coming back to the tab (state/live.ts); the loaders' own 2-minute caches
+  // keep that from re-downloading on every return.
+  const live = useFeedOrAway();
+  const gsOk = useRef(false);
+  const hOk = useRef(false);
   useEffect(() => {
     let alive = true;
     if (trust) {
@@ -134,6 +140,9 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
       // One read: the job list, each job's last 10 runs and the outside checks all come from Guard_Status.
       loadGuardStatus().then((g) => {
         if (!alive) return;
+        // a background re-read that fails keeps the last good read (the next return to the tab tries again)
+        if (g.status !== "ok" && gsOk.current) { console.warn("Health: Guard_Status re-read unavailable; keeping the last good read"); return; }
+        gsOk.current = g.status === "ok";
         setGs(g);
         setGuards(guardsFromStatus(g));
       });
@@ -144,10 +153,15 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
         .then(([hd, cd]) => { if (alive) { setHist(hd); setCalAsOf(cd); } });
       return () => { alive = false; };
     }
-    loadHealth().then((d) => alive && setH(d)).catch((e) => alive && setHErr(String(e?.message || e)));
+    loadHealth().then((d) => { if (alive) { hOk.current = true; setH(d); setHErr(null); } })
+      .catch((e) => {
+        if (!alive) return;
+        if (hOk.current) { console.warn("Health: background re-read failed; keeping the last good read", e); return; }
+        setHErr(String(e?.message || e));
+      });
     loadHistory().then((d) => alive && setHist(d)).catch(() => alive && setHist(null));
     return () => { alive = false; };
-  }, [trust, cal]);
+  }, [trust, cal, live]);
 
   // ── THE ONE LIST ──
   const c = completeness, m = h?.metrics ?? {};

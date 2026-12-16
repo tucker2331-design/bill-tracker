@@ -4,6 +4,7 @@
 // one fixed template over those fields (P25): no sentence is written per member.
 import { useEffect, useState } from "react";
 import { loadCalls, callsFor, type BillCalls, type CallsLoad, type MemberCall } from "../data/warroom";
+import { useFeedOrAway } from "../state/live";
 
 const EVIDENCE: [string, string][] = [
   ["mpat", "this patron's bills"], ["mroom", "this room"], ["sim", "similar bills"], ["msubj", "this subject"],
@@ -12,7 +13,8 @@ const CALL_LABEL = { yes: "yes", no: "no", cant_call: "can't call" } as const;
 
 export function MemberCalls({ bill, sessionCode }: { bill: string; sessionCode: string }) {
   const [res, setRes] = useState<CallsLoad | undefined>(undefined);
-  useEffect(() => { let alive = true; loadCalls().then((r) => { if (alive) setRes(r); }); return () => { alive = false; }; }, []);
+  const feed = useFeedOrAway();
+  useEffect(() => { let alive = true; loadCalls(feed).then((r) => { if (alive) setRes(r); }); return () => { alive = false; }; }, [feed]);
   if (!res) return null;
   const c: BillCalls | null = res.status === "ok" ? callsFor(res.byBill, bill, sessionCode) : null;
   if (!c) {

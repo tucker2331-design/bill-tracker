@@ -3,6 +3,7 @@
 // source gives (Chair / Vice Chair / Secretary). No call, no chance, no order by likely vote.
 import { useEffect, useState } from "react";
 import { loadRoster, rosterFor, partySplit, type RosterLoad } from "../data/roster";
+import { useFeedOrAway } from "../state/live";
 import { SOURCE } from "../config";
 import { STATE, chamberLabel } from "../states";
 
@@ -12,7 +13,8 @@ const ROSTER_SOURCE = STATE.rosterSourceName || SOURCE;
 
 export function CommitteeMembers({ lastCommittee, chamber }: { lastCommittee: string; chamber: string }) {
   const [res, setRes] = useState<RosterLoad | undefined>(undefined);
-  useEffect(() => { let alive = true; loadRoster().then((r) => { if (alive) setRes(r); }); return () => { alive = false; }; }, []);
+  const feed = useFeedOrAway();
+  useEffect(() => { let alive = true; loadRoster(feed).then((r) => { if (alive) setRes(r); }); return () => { alive = false; }; }, [feed]);
   if (!lastCommittee) {
     return <div className="metarow"><span className="k">Committee</span>
       <span className="muted">{chamber ? `${label(chamber)} · ` : ""}no committee yet</span></div>;
