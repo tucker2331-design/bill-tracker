@@ -305,9 +305,10 @@ PA workflows; a test that each state job's alert path imports with only its own 
 
 ## 19. The rollover archive overwrites `Session_<code>` with no quality check (found 2026-12-15)
 
-**Status:** code half resolved 2026-12-16 (archive quality gate, see [[architecture/session_archive]]) — a rollover
-now keeps a better existing copy and saves the new sheet beside it as `Session_<code>_<YYYYMMDD>`. **Still open: the
-owner's restore** of the Dec 9 `Session_20261` (recovery below); the gate prevents a repeat, it cannot undo Dec 15.
+**Status:** resolved 2026-12-16 — the gate (#295) stops a repeat; the restore (#296 tool) put the good copy back.
+Probe measured every saved version: Dec 9 and Dec 11 saves both 38,120 rows / 5 unconfirmed; Dec 15 37,973 / 5,419.
+Restored version 28 (Dec 11 23:02 UTC) → `Session_20261` now **38,120 rows, 5 unconfirmed** (re-probed). The bad copy
+is kept as `Session_20261_20261216` for the owner to delete.
 *Was:* open. **Severity:** `CRITICAL` (silent data-quality loss in the permanent record).
 
 The calendar worker's rollover copies live Sheet1 to the archive tab `Session_<old>`, REPLACING any tab of that name
