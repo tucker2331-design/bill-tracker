@@ -13,7 +13,7 @@
  * (one XSS must not be a stolen identity that outlives the page). Only the id's SHA-256 is stored, so a leaked
  * database row cannot be replayed as a cookie.
  *
- *   - Sliding 30 days, capped at 90 from sign-in. Membership is still checked on EVERY request from TEAM_EMAILS,
+ *   - Sliding 30 days (server-side), capped at 90 from sign-in; the cookie itself lives the 90 days. Membership is still checked on EVERY request from TEAM_EMAILS,
  *     so taking someone off the list cuts them off at once, cookie or not.
  *   - SameSite=Strict + a required header on cookie-authenticated writes (CSRF_HEADER): a cross-site page can
  *     neither send the cookie nor set the header.
@@ -78,7 +78,9 @@ export async function createSession(db, email, name, now = Date.now()) {
   await db.prepare(
     "INSERT INTO sessions (id_hash, email, name, created_at, seen_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
   ).bind(await sha256hex(id), email, name, now, now, now + IDLE_MS).run();
-  return cookie(id, Math.floor(IDLE_MS / 1000));
+  // The cookie lives the ABSOLUTE cap; the server enforces the 30-day idle limit. A 30-day cookie would be dropped
+  // by the browser at day 30 however active the person was, because the slide only moved the D1 row (PR #298 review).
+  return cookie(id, Math.floor(MAX_MS / 1000));
 }
 
 /**

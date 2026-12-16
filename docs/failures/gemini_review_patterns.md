@@ -684,6 +684,19 @@ Checked with `hasattr(gspread.utils, "col_to_a1")` → False. The suggestion wou
 rollover — inside a measured `except`, where it would read as "could not be read" and save beside every time.
 **Rule: check a bot's suggested library call against the pinned version before applying it.**
 
+## 2026-12-16 — PR #298 (login sessions). Codex 2 × P2; Gemini 1 × high. All valid, folded in.
+### Codex + Gemini: a sliding expiry has TWO clocks — the server row and the browser cookie (P2 / high)
+`lookupSession` slid the D1 row's expiry, but the cookie was set once with a 30-day `Max-Age` and never re-sent, so
+the browser dropped it at day 30 however active the person was — the sliding window existed only on the server.
+**Rule: when a credential's lifetime is enforced in two places, the client-side one must be at least as long as the
+longest the server allows (or be renewed with it).** Fixed Gemini's way: the cookie lives the absolute cap (90 days)
+and the server alone enforces the 30-day idle limit — no `Set-Cookie` on every response.
+### Codex: sign-out raced a session still being created (P2)
+`signOut()` sent `DELETE` at once; a `POST /api/session` still in flight could land after it and install a fresh
+cookie, so a reload signed the person back in. The in-memory guard could not stop the browser applying `Set-Cookie`.
+**Rule: a revoke must be ordered after every grant already in flight — keep the pending grant and chain the revoke
+on it.** Same class as any cancel-vs-create race: clearing local state is not revoking server state.
+
 ## 2026-12-15 — PR #293 (PA governor-end verbs). Codex 1 × P2; Gemini 1 × medium. Both valid, folded in.
 ### Codex: a config change has a pinned twin in a test I did not grep (P2)
 Adding `vetoed` to PA's Governor fork broke `web/src/states/__tests__/pa.regression.mjs`, which pins the list. My

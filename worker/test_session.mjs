@@ -57,6 +57,7 @@ const call = (env, path, { method = "GET", cookie, header, body } = {}) => {
   const t0 = Date.UTC(2026, 11, 16);
   const sc = await createSession(env.DB, "tucker@example.org", "Tucker", t0);
   is("cookie is HttpOnly, Secure, SameSite=Strict, host-only", /HttpOnly/.test(sc) && /Secure/.test(sc) && /SameSite=Strict/.test(sc) && /Path=\//.test(sc) && !/Domain/i.test(sc), true);
+  is("cookie lives the 90-day cap, so an active person is not dropped at day 30 (PR #298 review)", /Max-Age=7776000\b/.test(sc), true);
   const id = idFrom(sc);
   is("id is 64 hex chars", /^[0-9a-f]{64}$/.test(id), true);
   is("only the hash is stored", [...env.DB.rows.keys()], [await sha256hex(id)]);

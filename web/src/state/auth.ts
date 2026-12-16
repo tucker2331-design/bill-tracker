@@ -73,8 +73,16 @@ export function restoreSession(): Promise<void> {
   return restoring;
 }
 
+/** The session being created right now, if any. Sign-out waits for it (see signOut). */
+let pendingSession: Promise<void> | null = null;
+
 /** Trade a fresh Google token for a session cookie. On success the token is dropped from memory. */
-async function startSession(token: string, name: string): Promise<void> {
+function startSession(token: string, name: string): Promise<void> {
+  const p = createSessionNow(token, name).finally(() => { if (pendingSession === p) pendingSession = null; });
+  pendingSession = p;
+  return p;
+}
+async function createSessionNow(token: string, name: string): Promise<void> {
   try {
     const r = await fetch("/api/session", {
       method: "POST", credentials: "same-origin",
@@ -170,9 +178,12 @@ function gsi(): { accounts?: { id?: GsiId } } | undefined {
 export function signOut(): void {
   const g = gsi();
   try { g?.accounts?.id?.disableAutoSelect?.(); } catch { /* best effort; local state is what matters */ }
-  // End the server session too, or the cookie would sign the person straight back in on the next load.
-  fetch("/api/session", { method: "DELETE", credentials: "same-origin", keepalive: true, headers: { [CLIENT_HEADER]: "1" } })
-    .catch((e) => console.warn("sign-out did not reach the server; the cookie will lapse on its own:", e));
+  // End the server session too, or the cookie would sign the person straight back in on the next load. Wait for a
+  // session still being created first: a DELETE sent before that POST lands cannot revoke it, and the POST's
+  // Set-Cookie would arrive afterwards and sign them back in on reload (PR #298 review).
+  const inFlight = pendingSession ?? Promise.resolve();
+  void inFlight.then(() => fetch("/api/session", { method: "DELETE", credentials: "same-origin", keepalive: true, headers: { [CLIENT_HEADER]: "1" } }))
+    .catch((e) => console.warn("sign-out did not reach the server; the session will lapse on its own:", e));
   current = null;
   emit();
 }
