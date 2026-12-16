@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-16] pr | Live refresh review fold-in (#301)
+Bot reviews of #299 landed after it merged; all real. A save could be undone by a background positions read whose
+body was still arriving (reproduced in the browser test: old FAIL, new 15/15). Health's counter, history and
+calendar-stamp loaders turned a failed re-read into EMPTY and erased good reads; they now keep the last good read,
+flagged `stale` so it never decides alerts or "readable" (Codex on #301). Lesson for me: wait for the bot reviews
+before merging, not just CI. [[failures/assumptions_audit]] #171.
+
 ## [2026-12-16] pr | Live sites update themselves (#299)
 Owner: "I have to force refresh to see up-to-date info." Two causes: only the bill/calendar feeds were re-read (team
 positions, contact log, call board, roster and Health were read once), and the freshness gate adopted a new stamp
