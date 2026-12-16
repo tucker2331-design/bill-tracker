@@ -1,0 +1,59 @@
+name: 🗄️ Session Archive — restore from version history
+
+# Puts a Session_<code> archive tab back from the archive workbook's own Google version history
+# (open_anti_patterns #19: the 2026-12-15 rollover replaced the good Session_20261 with a mid-refill copy).
+# `probe` is READ-ONLY: it lists the saved versions and measures each one's tab. `restore` needs a version id
+# from probe AND confirm=restore; it writes that version beside, confirms it, and swaps names only if it is
+# as good or better by the archive gate's rule. Nothing is ever deleted. Tool: tools/session_archive/restore_revision.py
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe (read-only) | restore"
+        type: choice
+        default: "probe"
+        options:
+          - probe
+          - restore
+      session_code:
+        description: "session code (e.g. 20261)"
+        type: string
+        default: "20261"
+      revision:
+        description: "restore only: the version id that probe listed"
+        type: string
+        default: ""
+      confirm:
+        description: "restore only: type 'restore'"
+        type: string
+        default: ""
+
+permissions:
+  contents: read      # the token only checks out the code; sheet + Drive access use GCP_CREDENTIALS
+
+concurrency:
+  group: calendar-worker   # never races a worker write to the archive
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install gspread google-auth requests openpyxl
+      - name: Restore from version history (${{ inputs.mode }})
+        env:
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          MODE: ${{ inputs.mode }}
+          SESSION_CODE: ${{ inputs.session_code }}
+          REVISION: ${{ inputs.revision }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: python3 tools/session_archive/restore_revision.py

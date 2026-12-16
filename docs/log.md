@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-16] pr | Session archive: restore a tab from the workbook's version history (#19 recovery)
+Owner asked me to do the restore myself; Chrome was not reachable from the cloud session and the Drive connector
+cannot download old versions, so the worker's service account does it through the Drive API. New
+`tools/session_archive/restore_revision.py` + workflow: `probe` (read-only) measures `Session_<code>` in every saved
+version; `restore` writes the chosen one beside, confirms every cell, and swaps names only if it is as good or
+better (nothing deleted). `test_archive_restore.py` asserts the measure matches the worker's gate. [[architecture/session_archive]].
+
 ## [2026-12-16] pr | Calendar worker: archive quality gate — a rollover never replaces a better `Session_<code>` (#19)
 `_archive_completed_session` now measures the existing archive tab and the live sheet (unconfirmed rate, same rule as
 the state cell) and keeps the better one; a worse sheet is saved beside it as `Session_<code>_<YYYYMMDD>` with a

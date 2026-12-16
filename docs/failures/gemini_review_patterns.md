@@ -660,6 +660,18 @@ The #19 fix plan said "never replace an archive with a sheet whose unconfirmed C
 sheet can hold more unconfirmed rows at a lower rate and would be wrongly refused. **Rule: compare unconfirmed ÷ rows
 (and the rows themselves) — the same "ratios, not counts" lesson as a young session's chronic alert.**
 
+## 2026-12-16 — PR #296 (archive restore from version history). Codex 1 × P2, Gemini 2 × medium (folded in); Gemini 1 × critical (premise false).
+### Codex: a list API that pages must be followed to the end (P2)
+`revisions.list` was read once with `nextPageToken` left out of the field mask, so a long history would be cut short
+with no sign of it — probe would miss versions and restore would call a real id "not found". **Rule: every list call
+requests `nextPageToken` and loops until it is absent.** (Same family as #287's "denominator = what was LISTED".)
+### Gemini: one unreadable export must not end the probe; every request needs a timeout (medium ×2)
+`openpyxl` raising on a bad download now reports that version and moves on; the revisions request has a timeout.
+### Gemini: "`raw=` was removed from `Worksheet.update` in gspread 6" — false (critical, premise checked)
+The pinned gspread 6.2.1 still takes `raw=True` (checked with `help(gspread.Worksheet.update)`). Switched to the
+equivalent `value_input_option="RAW"` anyway, which works on both. Second bot claim in two PRs about gspread's API
+that the installed version contradicts — **check, don't trust, a library claim.**
+
 ## 2026-12-16 — PR #295 (archive quality gate). Gemini 1 × high (folded in), 1 × medium (declined, evidence).
 ### Gemini: `str(None)` is `"None"` — a truthy blank (high)
 The padding-row skip tested `any(str(v).strip() ...)`; a `None` cell would read as the text "None" and count as a

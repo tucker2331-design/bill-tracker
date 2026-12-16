@@ -109,5 +109,13 @@ the existing copy too. With no existing copy it writes the canonical name, as be
 The manual `snapshot-session` tool is NOT gated: a person running it chose to replace (and that is how a better
 copy is put back by hand).
 
+**Restoring from version history** (`tools/session_archive/restore_revision.py`, workflow `🗄️ Session Archive —
+restore from version history`). Sheets cannot read old versions, but the Drive API can export one (the service
+account adds `drive.readonly`). `probe` is read-only: it measures the `Session_<code>` tab in every saved version
+by the gate's rule. `restore` (needs a version id + `confirm=restore`) writes that version as
+`Session_<code>_rev<id>`, re-reads every cell, and swaps names only if it is as good or better — the current tab is
+renamed `Session_<code>_<YYYYMMDD>`, never deleted. Built because the owner asked for the Dec 15 restore to be
+done for them (2026-12-16).
+
 **Out of scope.** The **trend-analytics layer** (per-committee survival rates across sessions) READS this archive
 and is a separate, later project.
