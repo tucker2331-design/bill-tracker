@@ -136,7 +136,8 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   useEffect(() => {
     let alive = true;
     if (trust) {
-      loadCounter().then((c) => alive && setCounter(c)).catch(() => alive && setCounter(null));
+      // loadCounter never rejects and keeps its own last good read; a rejection here is a bug -- say so, keep the screen
+      loadCounter().then((c) => { if (alive) setCounter(c); }).catch((e) => console.warn("Health: counter re-read failed; keeping what is on screen", e));
       // One read: the job list, each job's last 10 runs and the outside checks all come from Guard_Status.
       loadGuardStatus().then((g) => {
         if (!alive) return;
@@ -159,7 +160,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
         if (hOk.current) { console.warn("Health: background re-read failed; keeping the last good read", e); return; }
         setHErr(String(e?.message || e));
       });
-    loadHistory().then((d) => alive && setHist(d)).catch(() => alive && setHist(null));
+    loadHistory().then((d) => { if (alive) setHist(d); }).catch((e) => console.warn("Health: history re-read failed; keeping what is on screen", e));
     return () => { alive = false; };
   }, [trust, cal, live]);
 

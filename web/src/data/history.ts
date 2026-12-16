@@ -75,12 +75,17 @@ function parseMetrics(cell: string): Record<string, number> {
 }
 
 let _cache: { at: number; data: Promise<HistoryData> } | null = null;
+let _lastOk: HistoryData | null = null;
 
 export function loadHistory(): Promise<HistoryData> {
   const now = Date.now();
   if (!_cache || now - _cache.at > CACHE_TTL_MS) {
     // Resolve to EMPTY (not reject) on any failure: the trend store is OPTIONAL chrome over the live tab.
-    _cache = { at: now, data: _loadHistory().catch((e) => { console.warn("History: trend store read failed", e); return EMPTY; }) };
+    // A re-read that fails keeps the last good read (the Health tab re-reads in the background now; EMPTY would
+    // erase a good trend on one blip -- Gemini #299). EMPTY only when there never was a good read.
+    _cache = { at: now, data: _loadHistory()
+      .then((d) => { if (d !== EMPTY) _lastOk = d; return d; })
+      .catch((e) => { console.warn(`History: trend store read failed${_lastOk ? "; keeping the last good read" : ""}`, e); return _lastOk ?? EMPTY; }) };
   }
   return _cache.data;
 }
@@ -89,7 +94,10 @@ async function _loadHistory(): Promise<HistoryData> {
   const txt = await fetchText(gvizUrl());
   // The tab not existing yet (pre-first-worker-run) comes back as an error/HTML page, NOT our CSV.
   if (txt.trimStart().startsWith("<") || /google\.visualization\.Query\.setResponse[\s\S]*"status":"error"/.test(txt)) {
-    return EMPTY; // honest empty — the UI shows "trend will populate once the worker has run"
+    // Before any good read: the tab does not exist yet -- honest empty, the UI shows "trend will populate once
+    // the worker has run". After one, the tab exists, so this is a failed read: keep the last good one.
+    if (_lastOk) { console.warn("History: trend store returned an error page; keeping the last good read"); return _lastOk; }
+    return EMPTY;
   }
   const rows = parseCsv(txt);
   const metricSeries: MetricPoint[] = [];

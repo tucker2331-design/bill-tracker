@@ -156,12 +156,22 @@ export async function loadCounter(): Promise<CounterState> {
   const url = sheetUrl(TAB);
   try {
     const res = await apiFetch(url, { cache: "no-store" });
-    if (!res.ok) return EMPTY;
+    if (!res.ok) return keepOr(`HTTP ${res.status}`);
     const txt = await res.text();
     // A missing tab comes back as an HTML error page, not CSV — that is "not seeded yet", not a failure.
-    if (txt.trimStart().startsWith("<") || /"status":"error"/.test(txt)) return EMPTY;
-    return counterFromRows(parseCsv(txt));
-  } catch {
-    return EMPTY;   // optional chrome: the trust line must never blank the Health tab
+    // After a good read the tab exists, so the same page is a failed read (keepOr keeps the last good one).
+    if (txt.trimStart().startsWith("<") || /"status":"error"/.test(txt)) return _counterOk ? keepOr("error page") : EMPTY;
+    const c = counterFromRows(parseCsv(txt));
+    _counterOk = c;
+    return c;
+  } catch (e) {
+    return keepOr(String((e as Error)?.message || e));   // optional chrome: the trust line must never blank the Health tab
   }
+}
+// The Health tab re-reads in the background now: a failed re-read keeps the last good counter rather than
+// resetting it to EMPTY (Gemini #299). EMPTY only when there never was a good read.
+let _counterOk: CounterState | null = null;
+function keepOr(why: string): CounterState {
+  console.warn(`Incident counter: read failed (${why}); ${_counterOk ? "keeping the last good read" : "showing none"}`);
+  return _counterOk ?? EMPTY;
 }

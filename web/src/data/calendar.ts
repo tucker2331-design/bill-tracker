@@ -126,14 +126,19 @@ async function fetchFreshness(): Promise<Date | null> {
     const cell = (parseCsv(txt)?.[0]?.[0] || "").trim();
     // Only a full ISO timestamp is a freshness stamp. Anything else (an empty tab's stray value, "0", a number)
     // reads as "unknown" — new Date("1") is 2001, which showed "Calendar 9650 days ago" on a not-yet-written tab.
-    return parseStamp(cell);
+    const d = parseStamp(cell);
+    if (d) _calFreshOk = d;
+    return d;
   } catch (e) {
     // Optional must not mean SILENT (Qodo): freshness is non-blocking, but operators/devs still need an
     // observable signal when Sheet1!AA1 can't be read — surface it rather than swallow (Standard #4).
-    console.warn("calendar freshness (Sheet1!AA1) read failed; freshness shows 'unknown'", e);
-    return null;
+    // A re-read (after invalidateCalendar) that fails keeps the last good stamp: its age keeps growing on
+    // screen, which is honest; "unknown" would erase a stamp we did read (Gemini #299 class).
+    console.warn(`calendar freshness (Sheet1!AA1) read failed; ${_calFreshOk ? "keeping the last good stamp" : "freshness shows 'unknown'"}`, e);
+    return _calFreshOk;
   }
 }
+let _calFreshOk: Date | null = null;
 
 // Lightweight standalone freshness read (just Sheet1!AA1, ~a few bytes) so the app-level trust header can
 // show the CALENDAR subsystem's clock NEXT TO the bill backend's — the two workers run on different
