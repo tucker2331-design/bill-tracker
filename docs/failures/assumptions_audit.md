@@ -2857,6 +2857,9 @@ and assumed the rest held.
 **Fix (2026-12-16).** `positions.ts`: re-check the identity and write counter after `res.json()`, right before the
 write. The three loaders keep their last good read and return it (with a warning) when a later read fails, or hits
 the "tab not there yet" error page after a good read proved the tab exists; EMPTY / unknown only before any good read.
+The kept copy is flagged `stale` and never decides anything (Codex on #301: a kept clean history hid a new live
+alert): alerts fall back to the live read, "Heartbeat readable" and the ledger check fail, and the problem list says
+"last read failed".
 A kept timestamp is still honest: its age keeps growing on screen. `tools/e2e/live_refresh.mjs` gained the stalled-body
 case: old code FAIL, new code 15/15.
 

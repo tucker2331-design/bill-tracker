@@ -744,3 +744,9 @@ history reads beside them on `.catch(() => setX(null))` — which was fine when 
 now that it re-runs. The non-Virginia history / calendar-age read had the same shape (found while fixing). **Rule: when
 an effect goes from run-once to re-run, audit every setter in it for the failure path; a `null` that meant "never
 loaded" now also erases a good read.**
+### Codex (on the #301 fold-in): a kept copy must say it is kept — or it becomes the authority by accident (P2)
+The fix for the blanking Health reads returned the last good history unchanged. But Health treats an available
+history as the authority for alerts, so a kept clean history hid a NEW live alert from the health read ("All
+clear" beside a current WARN) — returning EMPTY had triggered the live-alert fallback. **Rule: "keep the last good
+read" means keep it for DISPLAY, flagged `stale`; anything that decides (alerts, "readable", ledger OK) must refuse a
+stale copy.** Both kept copies (history, incident counter) now carry `stale: true`.

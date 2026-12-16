@@ -46,6 +46,9 @@ export interface CounterState {
   available: boolean;
   /** true = we received a sheet that is NOT Incident_Log. A DEFECT to surface, not an empty state. */
   wrongSheet: boolean;
+  /** true = the latest read FAILED and this is the last good read, kept on screen. Not current: the ledger check
+   *  must not pass on it (Codex #301). */
+  stale: boolean;
   /** The last STRIP_DAYS days, oldest first: "unmeasured" before genesis, "incident" when any incident was open
    *  that day, else "clean". The Health tab's 90-day strip — same rows as the counter, so they cannot disagree. */
   strip: DayState[];
@@ -58,7 +61,7 @@ const UNMEASURED: DayState[] = Array(STRIP_DAYS).fill("unmeasured");
 
 const EMPTY: CounterState = {
   daysClean: null, monitoringDays: null, incidentsEver: 0, openNow: [],
-  lastDrillDays: null, malformedRows: 0, available: false, wrongSheet: false, strip: UNMEASURED,
+  lastDrillDays: null, malformedRows: 0, available: false, wrongSheet: false, stale: false, strip: UNMEASURED,
 };
 
 /** Distinct from EMPTY: "we read the wrong sheet" is a bug to fix, not "nothing has happened yet". */
@@ -137,6 +140,7 @@ export function counterFromRows(rows: string[][], now: Date = new Date()): Count
     malformedRows,
     available: genesis !== null || incidentsEver > 0,
     wrongSheet: false,
+    stale: false,
     strip: dayStrip(spans, genesis, nowMs),
   };
 }
@@ -173,5 +177,5 @@ export async function loadCounter(): Promise<CounterState> {
 let _counterOk: CounterState | null = null;
 function keepOr(why: string): CounterState {
   console.warn(`Incident counter: read failed (${why}); ${_counterOk ? "keeping the last good read" : "showing none"}`);
-  return _counterOk ?? EMPTY;
+  return _counterOk ? { ..._counterOk, stale: true } : EMPTY;
 }
