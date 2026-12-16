@@ -60,6 +60,10 @@ async function load(key: string, session: string, quiet = false) {
       set({ status: await statusFrom(res), byBill: EMPTY, key }); return;
     }
     const body = await res.json();
+    // Again after the body: a save can complete while the body is still streaming (Codex #299). Every await
+    // before the write needs its own check.
+    if (snap.key !== key) return;
+    if (quiet && writes !== startedAt) return;
     const m = new Map<string, Position>();
     let dropped = 0;
     for (const p of body?.positions ?? []) {

@@ -18,7 +18,8 @@ const HEADER = ["Bill", "Title", "Status (LIS)", "Outcome", "Patron", "Patron ID
 const sheet = { v: 1, stamp: "2026-12-16T06:00:00Z", titles: ["Alpha water bill", "Alpha school bill"] };
 let old = null;            // the previous version, served by a "lagging" full read
 let lagReads = 0;          // how many upcoming FULL reads return the old version (a stale upstream copy)
-let failReads = 0;         // how many upcoming FULL reads fail outright (upstream error)
+let failReads = 0;
+let stallPositions = false, releaseStall = null, stalledReads = 0;   // see the http server below         // how many upcoming FULL reads fail outright (upstream error)
 const q = (x) => '"' + String(x).replace(/"/g, '""') + '"';
 function csv(s) {
   const rows = [HEADER];
@@ -67,7 +68,16 @@ const srv = http.createServer(async (req, res) => {
   const r = new Request("http://localhost:8792" + req.url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks) });
   const out = await worker.fetch(r, env, {});
   const h = {}; out.headers.forEach((v, k) => { h[k] = v; });
-  res.writeHead(out.status, h); res.end(Buffer.from(await out.arrayBuffer()));
+  const buf = Buffer.from(await out.arrayBuffer());
+  // Stall a positions READ mid-body: headers and half the body now, the rest when the test releases it
+  // (Codex #299: a save that completes while a background read's body is still streaming).
+  if (stallPositions && req.method === "GET" && req.url.startsWith("/api/positions")) {
+    stallPositions = false;
+    res.writeHead(out.status, h); res.write(buf.subarray(0, buf.length >> 1));
+    await new Promise((r) => { releaseStall = r; }); stalledReads++;
+    res.end(buf.subarray(buf.length >> 1)); return;
+  }
+  res.writeHead(out.status, h); res.end(buf);
 }).listen(8792);
 
 const results = [];
@@ -141,6 +151,17 @@ try {
   await advance(121_000);
   t = await body();
   check("teammate's change shows within the team interval, no reload", (await chosen()) === "Opposing", await chosen());
+  // --- a background positions read is mid-body when we save: the older read must not undo the save ---
+  stallPositions = true;
+  await advance(121_000);                      // team tick: quiet re-read starts, body stalls (says "opposing")
+  const stalledAtSave = releaseStall !== null;
+  await p.click('[role=radio]:has-text("Supporting")');
+  await advance(3000);                         // the save completes (server now says "supporting")
+  const savedShown = await chosen();
+  releaseStall?.(); releaseStall = null;
+  await advance(3000);                         // the stale body finishes arriving
+  check("a background read was mid-body when we saved", stalledAtSave && stalledReads === 1, `stalled=${stalledAtSave} finished=${stalledReads}`);
+  check("our confirmed save is not undone by the older read", savedShown === "Supporting" && (await chosen()) === "Supporting", `after save: ${savedShown}; after stale body: ${await chosen()}`);
   check("no page errors", errs.length === 0, errs.join(" | "));
   console.log("logs:", logs.join(" || "));
   await p.screenshot({ path: path.join(os.tmpdir(), "live_refresh_end.png") });

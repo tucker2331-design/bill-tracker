@@ -731,3 +731,27 @@ UTC day. **Rule: state that must outlive a run needs a store that outlives a run
 A generator now hands each page over before the next request; argparse rejects < 1.
 ### Gemini: link with no url; unknown encodings; `None == None` dedupe; `--only` by code (medium/high)
 All applied. The `None` dedupe fix keeps an id-less hit (never silently dropped) and only exempts it from dedupe.
+
+## 2026-12-16 — PR #299 (live sites update themselves). Codex 1 × P2; Gemini 2 × medium. All valid; fixed in a follow-up (#299 merged before the reviews landed).
+### Codex: a "did a save land meanwhile?" check must sit AFTER the last await, not after the first (P2)
+The background positions re-read checked the write counter once the response headers arrived, then awaited the body.
+A save that completed while the body streamed passed the check, and the older read then overwrote the confirmed save
+on screen. **Rule: a staleness guard (write counter, identity key, epoch) goes immediately before the state write, after
+every await that precedes it.** Each `await` is a point where the world can change; a guard above it guards nothing below.
+### Gemini: "keep what is on screen on a background failure" must cover EVERY read in the effect, not the ones you edited (medium ×2)
+#299 made Guard_Status and the health read keep their last good value on a failed re-read, but left the counter and
+history reads beside them on `.catch(() => setX(null))` — which was fine when the effect ran once, and blanks the screen
+now that it re-runs. The non-Virginia history / calendar-age read had the same shape (found while fixing). **Rule: when
+an effect goes from run-once to re-run, audit every setter in it for the failure path; a `null` that meant "never
+loaded" now also erases a good read.**
+### Codex (on the #301 fold-in): a kept copy must say it is kept — or it becomes the authority by accident (P2)
+The fix for the blanking Health reads returned the last good history unchanged. But Health treats an available
+history as the authority for alerts, so a kept clean history hid a NEW live alert from the health read ("All
+clear" beside a current WARN) — returning EMPTY had triggered the live-alert fallback. **Rule: "keep the last good
+read" means keep it for DISPLAY, flagged `stale`; anything that decides (alerts, "readable", ledger OK) must refuse a
+stale copy.** Both kept copies (history, incident counter) now carry `stale: true`.
+### Gemini (on the #301 fold-in): a read that WORKS but holds nothing is the same hole (medium)
+The calendar-stamp loader kept its last good stamp when the read failed, but a successful read of a blank or invalid
+cell still returned `null` and erased it. Kept now, with a warning; a kept timestamp only ever looks older, so it
+cannot overstate freshness. **Rule: "keep the last good read" covers every path that would produce a worse value
+than the one on screen, not just the `catch`.**

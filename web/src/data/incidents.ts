@@ -46,6 +46,9 @@ export interface CounterState {
   available: boolean;
   /** true = we received a sheet that is NOT Incident_Log. A DEFECT to surface, not an empty state. */
   wrongSheet: boolean;
+  /** true = the latest read FAILED and this is the last good read, kept on screen. Not current: the ledger check
+   *  must not pass on it (Codex #301). */
+  stale: boolean;
   /** The last STRIP_DAYS days, oldest first: "unmeasured" before genesis, "incident" when any incident was open
    *  that day, else "clean". The Health tab's 90-day strip — same rows as the counter, so they cannot disagree. */
   strip: DayState[];
@@ -58,7 +61,7 @@ const UNMEASURED: DayState[] = Array(STRIP_DAYS).fill("unmeasured");
 
 const EMPTY: CounterState = {
   daysClean: null, monitoringDays: null, incidentsEver: 0, openNow: [],
-  lastDrillDays: null, malformedRows: 0, available: false, wrongSheet: false, strip: UNMEASURED,
+  lastDrillDays: null, malformedRows: 0, available: false, wrongSheet: false, stale: false, strip: UNMEASURED,
 };
 
 /** Distinct from EMPTY: "we read the wrong sheet" is a bug to fix, not "nothing has happened yet". */
@@ -137,6 +140,7 @@ export function counterFromRows(rows: string[][], now: Date = new Date()): Count
     malformedRows,
     available: genesis !== null || incidentsEver > 0,
     wrongSheet: false,
+    stale: false,
     strip: dayStrip(spans, genesis, nowMs),
   };
 }
@@ -156,12 +160,22 @@ export async function loadCounter(): Promise<CounterState> {
   const url = sheetUrl(TAB);
   try {
     const res = await apiFetch(url, { cache: "no-store" });
-    if (!res.ok) return EMPTY;
+    if (!res.ok) return keepOr(`HTTP ${res.status}`);
     const txt = await res.text();
     // A missing tab comes back as an HTML error page, not CSV — that is "not seeded yet", not a failure.
-    if (txt.trimStart().startsWith("<") || /"status":"error"/.test(txt)) return EMPTY;
-    return counterFromRows(parseCsv(txt));
-  } catch {
-    return EMPTY;   // optional chrome: the trust line must never blank the Health tab
+    // After a good read the tab exists, so the same page is a failed read (keepOr keeps the last good one).
+    if (txt.trimStart().startsWith("<") || /"status":"error"/.test(txt)) return _counterOk ? keepOr("error page") : EMPTY;
+    const c = counterFromRows(parseCsv(txt));
+    _counterOk = c;
+    return c;
+  } catch (e) {
+    return keepOr(String((e as Error)?.message || e));   // optional chrome: the trust line must never blank the Health tab
   }
+}
+// The Health tab re-reads in the background now: a failed re-read keeps the last good counter rather than
+// resetting it to EMPTY (Gemini #299). EMPTY only when there never was a good read.
+let _counterOk: CounterState | null = null;
+function keepOr(why: string): CounterState {
+  console.warn(`Incident counter: read failed (${why}); ${_counterOk ? "keeping the last good read" : "showing none"}`);
+  return _counterOk ? { ..._counterOk, stale: true } : EMPTY;
 }

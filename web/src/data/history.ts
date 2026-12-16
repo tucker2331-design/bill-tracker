@@ -37,10 +37,14 @@ export interface HistoryData {
   /** Rows that carried data but no parseable timestamp. >0 means this history may be INCOMPLETE, which can
    *  make a still-active alert condition look self-resolved — so it is surfaced, never silently dropped. */
   malformedRows: number;
+  /** true = the latest read FAILED and this is the last good read, kept for the trend lines and rhythm. It is not
+   *  current, so it must never be the authority for alerts or for "readable" (Codex #301: a kept clean history
+   *  hid a new live alert). */
+  stale: boolean;
 }
 
 const EMPTY: HistoryData = { metricSeries: [], alerts: [], cycleTs: { calendar: 0, bill: 0 }, beats: { calendar: [], bill: [] },
-  available: false, malformedRows: 0 };
+  available: false, malformedRows: 0, stale: false };
 
 const gvizUrl = () =>
   sheetUrl(TAB, { tq: QUERY });
@@ -75,12 +79,17 @@ function parseMetrics(cell: string): Record<string, number> {
 }
 
 let _cache: { at: number; data: Promise<HistoryData> } | null = null;
+let _lastOk: HistoryData | null = null;
 
 export function loadHistory(): Promise<HistoryData> {
   const now = Date.now();
   if (!_cache || now - _cache.at > CACHE_TTL_MS) {
     // Resolve to EMPTY (not reject) on any failure: the trend store is OPTIONAL chrome over the live tab.
-    _cache = { at: now, data: _loadHistory().catch((e) => { console.warn("History: trend store read failed", e); return EMPTY; }) };
+    // A re-read that fails keeps the last good read (the Health tab re-reads in the background now; EMPTY would
+    // erase a good trend on one blip -- Gemini #299). EMPTY only when there never was a good read.
+    _cache = { at: now, data: _loadHistory()
+      .then((d) => { if (d !== EMPTY) _lastOk = d; return d; })
+      .catch((e) => { console.warn(`History: trend store read failed${_lastOk ? "; keeping the last good read" : ""}`, e); return _lastOk ? { ..._lastOk, stale: true } : EMPTY; }) };
   }
   return _cache.data;
 }
@@ -89,7 +98,10 @@ async function _loadHistory(): Promise<HistoryData> {
   const txt = await fetchText(gvizUrl());
   // The tab not existing yet (pre-first-worker-run) comes back as an error/HTML page, NOT our CSV.
   if (txt.trimStart().startsWith("<") || /google\.visualization\.Query\.setResponse[\s\S]*"status":"error"/.test(txt)) {
-    return EMPTY; // honest empty — the UI shows "trend will populate once the worker has run"
+    // Before any good read: the tab does not exist yet -- honest empty, the UI shows "trend will populate once
+    // the worker has run". After one, the tab exists, so this is a failed read: keep the last good one.
+    if (_lastOk) { console.warn("History: trend store returned an error page; keeping the last good read"); return { ..._lastOk, stale: true }; }
+    return EMPTY;
   }
   const rows = parseCsv(txt);
   const metricSeries: MetricPoint[] = [];
@@ -150,7 +162,7 @@ async function _loadHistory(): Promise<HistoryData> {
   }
   const newestFirst = (x: Set<number>) => [...x].sort((a, b) => b - a);
   const beats = { calendar: newestFirst(beatSet.calendar), bill: newestFirst(beatSet.bill) };
-  return { metricSeries, alerts, cycleTs, beats, malformedRows,
+  return { metricSeries, alerts, cycleTs, beats, malformedRows, stale: false,
            // a bill-job heartbeat alone is a readable history too (PA has no calendar worker: heartbeats, no series)
            available: metricSeries.length > 0 || alerts.length > 0 || beats.bill.length > 0 };
 }

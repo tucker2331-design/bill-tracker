@@ -136,7 +136,8 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   useEffect(() => {
     let alive = true;
     if (trust) {
-      loadCounter().then((c) => alive && setCounter(c)).catch(() => alive && setCounter(null));
+      // loadCounter never rejects and keeps its own last good read; a rejection here is a bug -- say so, keep the screen
+      loadCounter().then((c) => { if (alive) setCounter(c); }).catch((e) => console.warn("Health: counter re-read failed; keeping what is on screen", e));
       // One read: the job list, each job's last 10 runs and the outside checks all come from Guard_Status.
       loadGuardStatus().then((g) => {
         if (!alive) return;
@@ -159,7 +160,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
         if (hOk.current) { console.warn("Health: background re-read failed; keeping the last good read", e); return; }
         setHErr(String(e?.message || e));
       });
-    loadHistory().then((d) => alive && setHist(d)).catch(() => alive && setHist(null));
+    loadHistory().then((d) => { if (alive) setHist(d); }).catch((e) => console.warn("Health: history re-read failed; keeping what is on screen", e));
     return () => { alive = false; };
   }, [trust, cal, live]);
 
@@ -209,7 +210,8 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
 
   // ── alert state (unchanged model: self-clearing conditions, judged on each worker's own clock) ──
   const alertModel: AlertModel | null = useMemo(() => {
-    if (!hist?.available) return null;
+    // a kept copy (latest read failed) is not current: fall back to the live alerts (Codex #301)
+    if (!hist?.available || hist.stale) return null;
     const latestCycleTs = Math.max(0, ...hist.metricSeries.map((p) => p.ts), ...hist.alerts.map((a) => a.ts));
     const ACTIVE_TOL_MS = 6 * 60 * 1000;
     const conds = groupConditions(hist.alerts);
@@ -230,10 +232,10 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
 
   if (intake ? calAsOf === undefined : (!completeness && !h && !hErr)) return <p className="center-msg">Loading health…</p>;
 
-  const ledgerOk = !!counter && counter.available && !counter.wrongSheet && counter.malformedRows === 0;
+  const ledgerOk = !!counter && counter.available && !counter.wrongSheet && counter.malformedRows === 0 && !counter.stale;
   const extras: RingExtra[] = intake ? [
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
-    { cat: "Stability", name: "Heartbeat readable", ok: !!hist?.available },
+    { cat: "Stability", name: "Heartbeat readable", ok: !!hist?.available && !hist.stale },
     ...(trust ? [{ cat: "Stability" as Category, name: "Incident ledger readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ] : [
     { cat: "Stability", name: "Circuit breaker armed", ok: !!h && !h.breakerTrip },
@@ -255,14 +257,14 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
       wrong: "unknown", fix: r.url ? { text: "latest run", url: r.url } : null });
   }
   if (!trust) { /* no incident ledger for this state: not read, not a problem */ }
-  else if (!ledgerOk) problems.push({ check: "Incident ledger", state: counter?.wrongSheet ? "wrong sheet" : counter?.available ? "unreadable rows" : "unreadable", since: "this read", affects: "days clean", wrong: "unknown", fix: null });
+  else if (!ledgerOk) problems.push({ check: "Incident ledger", state: counter?.wrongSheet ? "wrong sheet" : counter?.stale ? "last read failed" : counter?.available ? "unreadable rows" : "unreadable", since: "this read", affects: "days clean", wrong: "unknown", fix: null });
   // Every ring input that is not clean is ALSO a problem row (Codex #250): the verdict must never read clean beside
   // a red ring. Same fields, one row per input.
   else if (counter!.openNow.length > 0) problems.push({ check: "Open incident", state: "open", since: "—", affects: counter!.openNow.join(", "), wrong: "unknown", fix: null });
   if (!cal) { /* no calendar-worker circuit breaker for this state */ }
   else if (!h) problems.push({ check: "Circuit breaker", state: "no result", since: "this read", affects: "every write", wrong: "unknown", fix: null });
   else if (h.breakerTrip) problems.push({ check: "Circuit breaker", state: "tripped", since: "this read", affects: "every write", wrong: "unknown", fix: null });
-  if (hist === null || !hist.available) problems.push({ check: "Alert history", state: "unreadable", since: "this read", affects: "alerts", wrong: "unknown", fix: null });
+  if (hist === null || !hist.available || hist.stale) problems.push({ check: "Alert history", state: hist?.stale ? "last read failed" : "unreadable", since: "this read", affects: "alerts", wrong: "unknown", fix: null });
   else if (hist.malformedRows > 0) problems.push({ check: "Alert history", state: "incomplete", since: "this read",
     affects: `${n(hist.malformedRows)} undateable rows — a live alert could read as cleared`, wrong: "unknown", fix: null });
   for (const c of lookConds) problems.push({ check: `Alert · ${c.source === "bill" ? "bill job" : "calendar job"} · ${catLabel(c.category)}`,
@@ -389,6 +391,7 @@ function DaysClean({ counter }: { counter: CounterState | null }) {
       {unread ? <div className="gc red">{counter?.wrongSheet ? "wrong sheet read" : "ledger unreadable"}</div> : <>
         <div className="gc">monitoring for {counter!.monitoringDays ?? "?"} days</div>
         {counter!.openNow.length > 0 && <div className="gc red">{counter!.openNow.length} open now</div>}
+        {counter!.stale && <div className="gc red">last read failed · showing the one before</div>}
         <div className={`gv${counter!.lastDrillDays === null ? " red" : ""}`}>{counter!.lastDrillDays === null ? "alarm never tested" : `last drill ${counter!.lastDrillDays} d ago`}</div>
       </>}
     </div>
