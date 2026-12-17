@@ -123,3 +123,85 @@ Sample rows, to show the shape. The full table is the audit's first output.
 1. The three-part schema and the Kind list above: keep, change, or add words.
 2. Emoji in titles: keep as a visual cue, or drop. They don't sort and don't search.
 3. Whether the vault's own page names follow the schema too, or only what the product and its alerts show.
+
+## Draft rename list (2026-12-17, for the owner's review)
+
+Owner liked the direction and asked for the full list. Display name first, then the file name it implies. Two kinds
+were added to the Kind list while drafting: **Test** (code tests that run on every change) and **Restore** (manual
+recovery). Three "What" nouns were added: **Code**, **Source** (the state's official feed) and **Storage** (our sheets).
+Marked *(owner)* = only the owner can do it; everything else is a repo change.
+
+### GitHub jobs (42)
+1. 🛡️ Accuracy Sentinel (Section 9 + unclassified guard) --> VA · Calendar · Check — every meeting action has a time (`va_calendar_check_accuracy.yml`)
+2. 🗂️ Bill Tracker --> VA · Bills · Update (`va_bills_update.yml`)
+3. 🧮 Derived Classifier Math Audit (PR-C7.1a) --> VA · Calendar · Report — inferred-meeting math (`va_calendar_report_inferred_math.yml`)
+4. ✅ Structural Router Full Validation (PR-C7.1b) --> VA · Calendar · Report — action sorting, full re-check (`va_calendar_report_sorting.yml`)
+5. 🔠 EventCode Namespace Dump (PR-C7.1b prereq) --> VA · Calendar · Report — LIS action code list (`va_calendar_report_action_codes.yml`)
+6. 🔬 Structural Audit of Section 9 Flagged Rows (PR-C7.1d) --> VA · Calendar · Report — actions missing a meeting time (`va_calendar_report_missing_times.yml`)
+7. CA bill tracker (California site) --> CA · Bills · Update (`ca_bills_update.yml`)
+8. 🤖 Mastermind Ghost Worker 2 --> VA · Calendar · Update (`va_calendar_update.yml`)
+9. 🔍 Cell Count Audit (Mastermind DB) --> VA · Storage · Check — sheet under Google's size limit (`va_storage_check_size.yml`)
+10. 🛡️ Code Scan (Semgrep + mypy) --> All states · Code · Test — security and type scan (`all_code_test_scan.yml`)
+11. 🗜️ Compact Session Archive --> VA · Archive · Cleanup — compact old sessions (`va_archive_cleanup_compact.yml`)
+12. 🗓️ Completeness Tripwire (no hidden meeting) --> VA · Calendar · Check — no meeting missing (`va_calendar_check_completeness.yml`)
+13. 🗺️ Cross-State Bill Scan --> All states · Bills · Report — similar bills in other states (`all_bills_report_similar.yml`)
+14. 🩺 Dump Unrecovered Meeting Outcomes (PR-C6.3 triage) --> VA · Calendar · Report — meeting outcomes not recovered (`va_calendar_report_unrecovered.yml`)
+15. 🛰️ LIS Endpoint Parity Audit --> VA · Source · Check — LIS feeds return what we expect (`va_source_check_feeds.yml`)
+16. 🧪 Golden Tests (worker logic) --> All states · Code · Test — worker results unchanged (`all_code_test_golden.yml`)
+17. 🧯 Incident ledger (fire drill + status) --> VA · Health · Incident record — monthly test (`va_health_incident_record.yml`)
+18. ⏩ LegEvent Backfill Burst (one-shot) --> VA · Calendar · Update — one-time catch-up (`va_calendar_update_catchup.yml`)
+19. 🔎 Reconciliation Tripwire (Sheet1 vs official minutes) --> VA · Votes · Check — committee votes match the minutes (`va_votes_check_minutes.yml`)
+20. 📐 LegEvent Sizing Audit (PR-C6.4) --> VA · Calendar · Report — data size (`va_calendar_report_size.yml`)
+21. 📈 Metrics_History Retention Prune --> VA · Health · Cleanup — trim alert history (`va_health_cleanup_alerts.yml`)
+22. New York Bill Tracker --> NY · Bills · Update (`ny_bills_update.yml`)
+23. New York Calendar Probe --> NY · Calendar · Probe (`ny_calendar_probe.yml`)
+24. 🔎 Open States Probe --> All states · Source · Probe — Open States (`all_source_probe_openstates.yml`)
+25. PA bill tracker (Pennsylvania site) --> PA · Bills · Update (`pa_bills_update.yml`)
+26. 🗄️ Session Archive (preserve + roll over) --> VA · Archive · Update — save the finished session (`va_archive_update.yml`)
+27. 🗄️ Session Archive — restore from version history --> VA · Archive · Restore (`va_archive_restore.yml`)
+28. 🔔 Slack Webhook Test --> All states · Alerts · Test — Slack delivery (`all_alerts_test_slack.yml`)
+29. 🔍 State outside checks (PA, CA, NY) --> PA CA NY · Bills · Check — outside checks (`pa_ca_ny_bills_check.yml`)
+30. 🔭 State trust-surface guard (PA, CA, NY) --> PA CA NY · Health · Watch (`pa_ca_ny_health_watch.yml`)
+31. 🧯 State incident ledger (PA, CA, NY) --> PA CA NY · Health · Incident record (`pa_ca_ny_health_incident_record.yml`)
+32. 🔬 STM Order-Invariance Oracle --> VA · Calendar · Check — same result in any data order (`va_calendar_check_order.yml`)
+33. 🎬 STM Replay Sim (2026 validation) --> VA · Calendar · Report — 2026 day-by-day replay (`va_calendar_report_replay.yml`)
+34. ✅ Structural Tests (golden + drift guards) --> All states · Code · Test — structure and drift (`all_code_test_structure.yml`)
+35. 🧭 Sustainability Audit (time-bomb sweep) --> VA · Storage · Check — capacity, schema, retention (`va_storage_check_limits.yml`)
+36. ✂️ Trim API_Cache Columns --> VA · Storage · Cleanup — cache columns (`va_storage_cleanup_cache_columns.yml`)
+37. 🔧 Trim API_Cache rows (one-shot) --> VA · Storage · Cleanup — cache rows (`va_storage_cleanup_cache_rows.yml`)
+38. 🔭 Trust-surface guard (watches the watchers) --> VA · Health · Watch — every job ran on time (`va_health_watch.yml`)
+39. 🤖 Mastermind Ghost Worker (PAUSED) --> delete (paused since 2026-06-22; replaced by VA · Bills · Update) *(owner decision)*
+40. 🎯 War Room calls (frozen arm C) --> VA · War Room · Report — vote-call test (`va_warroom_report_calls.yml`)
+41. 📊 Docket-drop Histogram --> VA · Calendar · Report — dropped docket entries (`va_calendar_report_docket_drops.yml`)
+42. 🧹 Witness Retention Prune (L3b) --> VA · Calendar · Cleanup — trim schedule change record (`va_calendar_cleanup_changes.yml`)
+
+### Sites and sheets
+43. Cloudflare `bill-tracker` --> `bill-tracker-va` *(owner: rename in Cloudflare, add the sign-in origin; [[workflow/va_worker_rename]])*
+44. "Mastermind DB" / "Mastermind Database" (in code and titles) --> VA · Live (the workbook already has this name in Drive)
+45. Tab `Sheet1` --> `Calendar`
+46. Tab `Bug_Logs` --> `Alerts`
+47. Tab `Metrics_History` --> `Alert_History`
+48. Tab `API_Cache` --> `LIS_Cache`
+49. Tab `Schedule_Witness` --> `Schedule_Changes`
+50. Tab `Guard_Status` --> `Job_Watch`
+51. Tab `Incident_Log` --> `Incidents`
+52. Tab `Tick_Gate` --> `Job_Schedule`
+
+Tabs 45–52 are read by name by the site and the jobs. Each rename has to land together with its code change, so they
+are phase 3. Nobody outside the team sees them, so leaving them is also an option.
+
+### What the Health page, emails and Slack say
+53. Section 9 --> Meeting actions missing a meeting time
+54. UNCLASSIFIED legislative rows --> Actions not yet sorted
+55. UNCONFIRMED (surfaced fail-safe lane) --> Actions waiting for confirmation
+56. BALANCE (row conservation) --> Every row read is written or explained
+57. ROUTER RESOLUTION (LegEventRoute) --> Actions sorted by LIS's own codes
+58. HISTORY WINDOW --> Every history row counted
+59. STRUCTURAL COVERAGE --> Actions sorted by codes or meeting links
+60. DERIVED volume --> Inferred meetings (cap)
+61. STALENESS --> Newest action is recent
+62. Circuit breaker --> Bad-data stop switch
+63. Trust-surface guard / "watches the watchers" --> Job watch
+64. Fire drill --> Monthly incident-record test
+65. Days clean --> Days since the last failure
+66. X-Ray (Streamlit page) --> VA · Calendar · Report — diagnostics page
