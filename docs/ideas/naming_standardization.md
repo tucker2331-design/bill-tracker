@@ -83,7 +83,7 @@ Sample rows, to show the shape. The full table is the audit's first output.
 | 🗂️ Bill Tracker (`bill_tracker.yml`) | VA · Bills · Update |
 | 🛡️ Accuracy Sentinel (Section 9 + unclassified guard) | VA · Calendar · Check — meeting actions have a meeting time |
 | 🗓️ Completeness Tripwire (no hidden meeting) | VA · Calendar · Check — no meeting missing |
-| 🔭 Trust-surface guard (watches the watchers) | All states · Health · Watch |
+| 🔭 Trust-surface guard (watches the watchers) | VA · Health · Watch |
 | 🧯 Incident ledger (fire drill + status) | VA · Health · Incident record |
 | X-Ray (Streamlit page) | VA · Calendar · Report |
 | Mastermind DB | VA · Live (Sheet), already named this way in Google Drive |
