@@ -131,6 +131,21 @@ def profile_for(state: str, path: str = None) -> str:
     return word
 
 
+def gap_alert_minutes(profile: str, warn_base: float, crit_base: float) -> tuple:
+    """(WARN, CRITICAL) active-hours gap limits for the calendar's "time since the last write" alert, at this speed.
+
+    The alert assumed the fast speed's ~3-hour rhythm (warn 360 / critical 720 active minutes). On the daily speed a
+    normal run lands ~24 h after the last one, so it fired CRITICAL "outage" every single day (2026-12-16 and -17,
+    owner 2026-12-17: "a ton of red and concerning alerts"). The limits now scale with the speed's own promise, the
+    same 1.25x the site uses for its freshness limit: WARN after 1.25 intervals (one run missed), CRITICAL after 2.
+    Never LOWER than the base: speeds faster than the base keep today's limits, so a real daytime outage on the fast
+    speed still fires exactly as before.
+    """
+    hours = SPEED_INTERVAL_HOURS.get(profile)
+    interval = (hours or 0) * 60
+    return max(warn_base, round(1.25 * interval)), max(crit_base, 2 * interval)
+
+
 def floors_for(worker: str, state: str, path: str = None) -> dict:
     """The tier floors for 'calendar' or 'bill' in this state's current speed."""
     speed = profile_for(state, path)

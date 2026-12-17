@@ -5830,6 +5830,11 @@ def run_calendar_update():
                 # (and any self-throttle inside quiet hours) doesn't count toward "missed cycle" (owner 2026-07-07).
                 _quiet_overlap_min = _quiet_window_overlap_minutes(_y1_parsed, _cycle_start_utc)
                 _active_gap_min = max(0.0, gap_minutes - _quiet_overlap_min)
+                # The alarm limits follow VA's speed switch (cadence_profiles.json): a daily run 24 h after the
+                # last one is on time, not an outage (audit #175, owner 2026-12-17).
+                _gap_speed = cadence.profile_for("VA")
+                _gap_warn_min, _gap_crit_min = cadence.gap_alert_minutes(_gap_speed, GAP_WARN_MINUTES,
+                                                                         GAP_CRITICAL_MINUTES)
                 if _breaker_carryforward_detected:
                     gap_cause = "breaker_carryforward"
                     # Carry-forward alert already fired in the W1 block above;
@@ -5839,11 +5844,11 @@ def run_calendar_update():
                         f"🕒 Gap detection: breaker_carryforward — gap={gap_minutes:.1f} min "
                         f"(trip_utc={_breaker_carryforward_trip_utc})"
                     )
-                elif _active_gap_min >= GAP_CRITICAL_MINUTES:
+                elif _active_gap_min >= _gap_crit_min:
                     gap_cause = "outage"
                     push_system_alert(
                         f"Cycle gap is {gap_minutes:.1f} min ({_active_gap_min:.0f} min in ACTIVE hours, "
-                        f">{GAP_CRITICAL_MINUTES}) since last successful overwrite at "
+                        f">{_gap_crit_min:.0f} at the {_gap_speed} speed) since last successful overwrite at "
                         f"{last_successful_cycle_end_utc} — a real DAYTIME outage, not the nightly quiet skip. "
                         f"PR-C2 Part C will attempt reconciliation if gap ≤ {GAP_RECONCILIATION_MAX_DAYS} days.",
                         status="CRITICAL",
@@ -5851,16 +5856,24 @@ def run_calendar_update():
                         severity="CRITICAL",
                         dedup_key=f"gap_critical::{_cycle_start_utc.strftime('%Y-%m-%d %H')}",
                     )
-                elif _active_gap_min >= GAP_WARN_MINUTES:
+                elif _active_gap_min >= _gap_warn_min:
                     gap_cause = "outage"
                     push_system_alert(
                         f"Cycle gap is {gap_minutes:.1f} min ({_active_gap_min:.0f} min in ACTIVE hours, "
-                        f">{GAP_WARN_MINUTES}) — 2+ missed DAYTIME cycles since {last_successful_cycle_end_utc}.",
+                        f">{_gap_warn_min:.0f} at the {_gap_speed} speed) — a scheduled run was missed since "
+                        f"{last_successful_cycle_end_utc}.",
                         status="WARN",
                         category="API_FAILURE",
                         severity="WARN",
                         dedup_key=f"gap_warn::{_cycle_start_utc.strftime('%Y-%m-%d %H')}",
                     )
+                elif _active_gap_min >= GAP_WARN_MINUTES:
+                    # Past the fast-speed limits but on time for this state's slower speed switch: no alert. gap_cause
+                    # stays "outage" so the Part C blind-window reconciliation (Sheets-only, no LIS) still checks
+                    # the gap exactly as before -- only the alarm follows the speed (audit #175).
+                    gap_cause = "outage"
+                    print(f"🕒 Gap {_active_gap_min:.0f} active min is on schedule for the {_gap_speed} speed "
+                          f"(WARN at {_gap_warn_min:.0f}) — no alert")
                 else:
                     gap_cause = "normal"
                 print(
