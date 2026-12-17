@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-17] process | Scale became proposal check 9 (owner correction)
+The first naming draft failed Standard #6 three ways (an "All states" value that breaks with a federal site, a
+"PA CA NY" prefix that grows per state, no capacity math for GitHub's flat workflow folder). The owner found it, not
+me. Fixed in the plan ("Scale check"); check 9 added to [[workflow/proposal_audit]] and to the per-turn hook
+(`tools/hooks/proposal_gate.py`), so the 56-jurisdiction test runs before a proposal is shown.
+
 ## [2026-12-17] decision | Naming standardization queued
 Owner: names like "Section 9" and "Accuracy Sentinel" don't say what they are. Queued an audit and plan:
 [[ideas/naming_standardization]]. It gathers the three earlier partial plans ([[ideas/multi_state_org_structure]],
