@@ -1,6 +1,6 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-16
+updated: 2026-12-17
 status: active
 ---
 
@@ -330,6 +330,19 @@ can hold more unconfirmed rows (Gemini on #294). The worker holds both numbers (
 count); the archived tab's rate must be stored with it at write time to compare against later.
 *As built:* no stored rate was needed — the gate reads the five columns of both sheets at rollover time and
 measures them with the same rule (`_sheet_quality`, two batch reads per sheet; a rollover happens once a session).
+
+## 20. The vote reconciliation is pinned to the 2026 session (found 2026-12-17)
+
+**Status:** open. **Severity:** `WARN` (a false alarm once 2027 votes exist; no wrong data reaches users).
+
+`tools/reconciliation/reconcile_votes.py` defaults `--session 20261`, and `legevent_reconcile.yml` passes no
+session. It compares whatever Sheet1 holds against that session's MinutesBook. Since the 20271 rollover, Sheet1
+holds 2027 rows: today there are 0 recorded-vote reports, so #172 makes it report NOT JUDGED. Once 2027 committees
+vote, every report is checked against 2026 minutes and reads as mis-attribution. That is a false accuracy incident,
+the same shape as #172.
+**Fix plan:** derive the session from the sheet (the calendar worker's session choice), refuse with NOT JUDGED when
+the sheet's session and `--session` differ, and pass the derived code from the workflow. LIS authorization for 2027
+(`assert_lis_authorized`) must be settled first: the MinutesBook API is LIS API surface.
 
 ---
 

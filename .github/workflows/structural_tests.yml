@@ -139,7 +139,8 @@ jobs:
             test_secret_scan.py \
             test_workflow_permissions.py \
             test_lis_session.py \
-            test_room_record.py; do
+            test_room_record.py \
+            test_evidence.py; do
             echo "::group::$t"
             if python3 -u "$t"; then echo "PASS  $t"; else echo "FAIL  $t"; fail=1; fi
             echo "::endgroup::"

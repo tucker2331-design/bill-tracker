@@ -27,6 +27,11 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from lis_authorization import (assert_lis_authorized,  # LIS API 2025/2026-only gate (ban-safe)
     LIS_API_KEY as API_KEY, LIS_PUBLIC_API_KEY as PUB_KEY)  # S-1: single env-first key source (no literal here)
+from tools.verification.evidence import judge, PASS as EV_PASS, INSUFFICIENT as EV_INSUFFICIENT  # audit #172
+
+# Mis-attribution drift measured on a healthy run: 11 of 3,320 checkable reports (0.33%, 2026 session). Used only
+# to derive how many checkable reports it takes to judge drift at all (evidence.min_sample); never a threshold.
+HEALTHY_DRIFT_RATE = 0.0033
 
 SHEET = "1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM"
 
@@ -189,10 +194,17 @@ def main():
             if bid not in cache:
                 try:
                     cache[bid] = _norm(_get(f"https://lis.virginia.gov/MinutesBook/api/getminutesbookasync?minutesBookId={bid}&sessionCode={args.session}", HP).decode())
-                except Exception:
-                    cache[bid] = ""
+                except Exception as e:
+                    # A book we could not READ is not a book that lacks the bill. It used to cache "" and fall
+                    # through to MISATTRIB, so a fetch outage read as mis-attribution drift (audit #172).
+                    cache[bid] = None
+                    print(f"  ⚠️ minutes book {bid} unreadable ({type(e).__name__}) — rows needing it are UNCHECKED")
+            if cache[bid] is None:
+                continue
             if nbill in cache[bid]:
                 hit_off = off; break
+        if hit_off is None and all(cache.get(bid) is None for _, bid in near):
+            cats["UNREADABLE_BOOK"] += 1; continue
         if hit_off == 0:
             cats["MATCH_SAMEDAY"] += 1
         elif hit_off is not None:
@@ -207,19 +219,29 @@ def main():
 
     checkable = cats["MATCH_SAMEDAY"] + cats["MATCH_NEARBY"] + cats["MISATTRIB"]  # committee had minutes to check against
     drift = cats["MISATTRIB"]
-    drift_pct = (100.0 * drift / checkable) if checkable else 0.0
+    # Three-state verdict, never `drift / checkable if checkable else 0.0`: with nothing checkable that read as 0%
+    # drift, a PASS that CLOSED a real accuracy incident on a day nothing was verified (audit #172).
+    verdict = judge(drift, checkable, limit=args.max_drift / 100.0, healthy_rate=HEALTHY_DRIFT_RATE,
+                    higher_is_better=False)
     print("\n=== RECONCILIATION RESULT (Sheet1 committee reports vs independent official minutes) ===")
-    for k in ("MATCH_SAMEDAY", "MATCH_NEARBY", "MISATTRIB", "NO_BOOK"):
+    for k in ("MATCH_SAMEDAY", "MATCH_NEARBY", "MISATTRIB", "NO_BOOK", "UNREADABLE_BOOK"):
         print(f"  {k:14s} {cats.get(k, 0)}")
     print(f"\n  checkable (committee had minutes near the date): {checkable}")
     print(f"  date-drift (found ±{DATE_TOL}d, not same-day):       {cats.get('MATCH_NEARBY',0)} (informational)")
     print(f"  coverage gap (no book near date):                {cats.get('NO_BOOK',0)} (thin House minutes / subcommittee / unpublished)")
-    print(f"  DRIFT (mis-attribution): {drift}  ({drift_pct:.2f}%)   threshold {args.max_drift:.2f}%")
+    print(f"  unchecked (minutes book unreadable):             {cats.get('UNREADABLE_BOOK',0)}")
+    print(f"  DRIFT (mis-attribution): {verdict.describe()}   threshold {args.max_drift:.2f}%")
     if drift_examples:
         print("\n  mis-attribution examples (bill, our-date, our-committee-core):")
         for bill, date, core in drift_examples:
             print(f"    {bill:8s} {date:11s} {core}")
-    ok = drift_pct <= args.max_drift
+    if verdict.verdict == EV_INSUFFICIENT:
+        # Not judged: neither a pass (that would bank a day we could not check) nor a failure (nothing shows
+        # drift). The ledger is left exactly as it was -- an open incident stays open until a run that CAN judge.
+        print(f"\n  NOT JUDGED — {checkable} checkable report(s); judging drift needs {verdict.needed}+. "
+              f"Ledger left unchanged.")
+        return 0
+    ok = verdict.verdict == EV_PASS
     print(f"\n  {'PASS' if ok else 'FAIL — DRIFT EXCEEDS THRESHOLD'}")
     # Mis-attribution means a WRONG committee reached the product, so this is an `accuracy` incident, not a
     # parity gap. MinutesBook is an INDEPENDENT LIS surface, which is what makes this tier-2 verification
@@ -227,7 +249,7 @@ def main():
     if ok:
         _ledger_close("accuracy")
     else:
-        _ledger("accuracy", f"vote mis-attribution drift {drift_pct:.2f}% exceeds {args.max_drift:.2f}% "
+        _ledger("accuracy", f"vote mis-attribution drift {verdict.describe()} exceeds {args.max_drift:.2f}% "
                             f"vs the MinutesBook oracle ({drift} row(s))")
     return 0 if ok else 1
 

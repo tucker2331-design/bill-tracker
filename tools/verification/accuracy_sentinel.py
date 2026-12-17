@@ -53,6 +53,47 @@ REQUIRED_COLUMNS = ("Outcome", "Time", "LegEventRoute", "Origin", "Source", "Ref
 # PASS. But the structural router goes BLANK en masse, so the resolution rate
 # COLLAPSES — which IS the failure, un-gameable. Below this floor = CRITICAL.
 MIN_STRUCTURAL_RESOLUTION = 0.70
+# The router's MEASURED healthy rate, used only to decide how many rows it takes to judge it (evidence.min_sample):
+# 89.6% on Source=CSV rows, the last PASS before the 2026-12-09 session flip (run 48370628346). With the 70% floor
+# that needs 34+ rows (derived at run time, never typed in); below that the check reports "not enough to judge" instead of a fake 0.0% (audit #172).
+ROUTER_HEALTHY_RATE = 0.896
+# Structural coverage's measured healthy rate: 99.99% (same run; 5 unconfirmed of 38,120).
+COVERAGE_HEALTHY_RATE = 0.9999
+
+try:                                   # run as a script: sys.path[0] is tools/verification
+    from evidence import judge, PASS as EV_PASS, INSUFFICIENT as EV_INSUFFICIENT
+except ImportError:                    # imported as a package module (tests, other tools)
+    from tools.verification.evidence import (judge, PASS as EV_PASS,
+                                             INSUFFICIENT as EV_INSUFFICIENT)
+
+
+def history_accounted(metrics):
+    """(ok, why): does the worker's own accounting show that EVERY row of HISTORY.CSV is either in this cycle's
+    window or was left out for a counted, benign reason (dated outside the session window)? The proof that a
+    tiny history denominator is the source's truth and not a loss (audit #172).
+
+    Fails closed: no metrics, a worker that predates the counters, a cycle that never reached the window filter
+    (`history_window_counted` false), any undated row, or counts that do not add up."""
+    if not metrics:
+        return False, "worker metrics unreadable"
+    if not metrics.get("history_window_counted"):
+        return False, "worker did not count the HISTORY.CSV window this cycle"
+    try:
+        file_rows = int(metrics["history_rows_file"])
+        before = int(metrics["history_rows_before_window"])
+        after = int(metrics["history_rows_after_window"])
+        undated = int(metrics["history_rows_undated"])
+        visited = int(metrics["total_processed"])
+    except (KeyError, TypeError, ValueError) as e:
+        return False, f"HISTORY.CSV window counters incomplete ({type(e).__name__}: {e})"
+    if undated:
+        return False, f"{undated} HISTORY.CSV row(s) had an unreadable date"
+    if file_rows != before + after + visited:
+        return False, (f"HISTORY.CSV rows do not add up: {file_rows} in file != {before} before + {after} after "
+                       f"+ {visited} processed")
+    newest = metrics.get("history_newest_date") or "none"
+    return True, (f"HISTORY.CSV has {file_rows} row(s); {before} dated before the session window, {after} after, "
+                  f"{visited} in it (newest {newest})")
 
 
 def _get(url, tries=4):
@@ -225,6 +266,7 @@ def main():
     s9_future_rows = []
     _TODAY = time.strftime("%Y-%m-%d", time.gmtime())   # UTC, matching the sheet's date strings
     latest_date = ""  # newest action Date seen (ISO sorts lexically) — for the staleness gate
+    future_dated = 0  # rows dated after today (scheduled meetings): shown, never counted as fresh data
     for r in rows[1:]:
         if not any(x.strip() for x in r):
             continue
@@ -240,8 +282,13 @@ def main():
             continue
         total += 1
         _d = cell(r, "Date").strip()
-        if len(_d) == 10 and _d[4] == "-" and _d > latest_date:  # YYYY-MM-DD, lexical max
-            latest_date = _d
+        # Only dates that have HAPPENED count toward freshness: a meeting scheduled for next month made a frozen
+        # pipeline read "0 days old" (2026-12-17: newest "action" 2027-01-27 on a 20271 prefile sheet). (#172)
+        if len(_d) == 10 and _d[4] == "-":
+            if _d > _TODAY:
+                future_dated += 1
+            elif _d > latest_date:  # YYYY-MM-DD, lexical max
+                latest_date = _d
         # ROUTER RESOLUTION NEEDS THE RIGHT DENOMINATOR (2026-07-30, and Standard #7 verbatim: "your metric
         # must have a denominator"). It was routed/ALL rows, which includes SCHEDULE and DOCKET entries --
         # meetings that have not happened, so there is no event to route and there never will be until they
@@ -327,6 +374,7 @@ def main():
     # The worker computes this per cycle and publishes the residual. It is provably right on day 1 and
     # day 90, at ANY size, with NO constant to calibrate — and it is strictly STRONGER than the floor:
     # a truncation that still left 6,000 rows passed `>= 5000` and fails this.
+    balance_proven = False   # True only when the worker's own accounting shows every row accounted for
     if metrics is None:
         print("  [FAIL] BALANCE (row conservation): SYSTEM_METRICS row absent or unparseable — "
               "the worker's own accounting could not be read")
@@ -349,6 +397,7 @@ def main():
         rows_in = metrics.get("rows_final", 0) + residual + sum(
             metrics.get(k, 0) for k in ("dropped_placeholder_dup", "dropped_key_dup", "dropped_out_of_window"))
         bal_ok = residual == 0
+        balance_proven = bal_ok
         print(f"  [{'PASS' if bal_ok else 'FAIL'}] BALANCE (row conservation): {rows_in} in → "
               f"{metrics.get('rows_final', 0)} written + "
               f"{metrics.get('dropped_placeholder_dup', 0)} placeholder-dup + "
@@ -372,18 +421,50 @@ def main():
     #      is the honest "we replaced the 16% text with structure" number (~99.8%); only the
     #      'unconfirmed' fail-safe lane is uncovered. (PR-C8.3: the headline the owner expected —
     #      the old "83.8%" was only metric (a) and undersold the structural work.)
-    resolution = (routed / routable) if routable else 0.0
-    res_ok = resolution >= args.min_resolution
-    print(f"  [{'PASS' if res_ok else 'FAIL'}] ROUTER RESOLUTION (LegEventRoute): {resolution:.1%} (min {args.min_resolution:.0%}) "
-          f"— un-gameable mass-degradation guard")
-    if not res_ok:
-        failed.append(f"ROUTER RESOLUTION collapsed to {resolution:.1%} (CRITICAL: possible LIS schema break — the router is falling through en masse)")
-    coverage = ((total - unconfirmed) / total) if total else 0.0
-    cov_ok = coverage >= args.min_coverage
-    print(f"  [{'PASS' if cov_ok else 'FAIL'}] STRUCTURAL COVERAGE (any signal): {coverage:.2%} (min {args.min_coverage:.0%}) "
-          f"— the 16% is now structural, not text; only the surfaced 'unconfirmed' lane is uncovered")
-    if not cov_ok:
-        failed.append(f"STRUCTURAL COVERAGE dropped to {coverage:.2%} (too many rows fell to the unconfirmed lane — new LIS structure?)")
+    # A ratio is a verdict with THREE states (tools/verification/evidence.py, audit #172). It was
+    # `routed / routable if routable else 0.0`: on 2026-12-15 the new 20271 sheet held 0 history rows, the check
+    # printed "0.0% — CRITICAL: possible LIS schema break", and held the days-clean incident open with every
+    # published value correct. "Not enough to judge" is acceptable ONLY when BALANCE proves the small denominator
+    # is the truth (every row the pipeline read is accounted for) — otherwise a pipeline that DROPPED the history
+    # rows would hide behind its own empty denominator, so it fails closed.
+    res = judge(routed, routable, limit=args.min_resolution, healthy_rate=ROUTER_HEALTHY_RATE)
+    hist_ok, hist_why = history_accounted(metrics)
+    if res.verdict == EV_INSUFFICIENT and balance_proven and hist_ok:
+        print(f"  [PASS] ROUTER RESOLUTION (LegEventRoute): {res.describe()} history rows — too few to judge the "
+              f"router. The small number is the source's, not a loss: {hist_why}; BALANCE shows none dropped "
+              f"after that. Judged again from {res.needed} rows.")
+    elif res.verdict == EV_INSUFFICIENT:
+        _missing = "; ".join(w for ok, w in ((balance_proven, "BALANCE not proven"), (hist_ok, hist_why)) if not ok)
+        print(f"  [FAIL] ROUTER RESOLUTION (LegEventRoute): {res.describe()} history rows, and nothing proves "
+              f"that is the source's real size ({_missing}) — a lost history feed would look exactly like this")
+        failed.append(f"ROUTER RESOLUTION unjudgeable ({routable} history rows) with no proof the source is that "
+                      f"small ({_missing})")
+    else:
+        res_ok = res.verdict == EV_PASS
+        print(f"  [{'PASS' if res_ok else 'FAIL'}] ROUTER RESOLUTION (LegEventRoute): {res.describe()} "
+              f"(min {args.min_resolution:.0%}) — un-gameable mass-degradation guard")
+        if not res_ok:
+            failed.append(f"ROUTER RESOLUTION collapsed to {res.describe()} (CRITICAL: possible LIS schema break — "
+                          f"the router is falling through en masse)")
+    # HISTORY WINDOW accounting, every run (not only when the router is unjudgeable): rows that leave HISTORY.CSV
+    # must leave for a counted reason. Arms itself when the worker first publishes the counters (#172).
+    if metrics and metrics.get("history_window_counted"):
+        print(f"  [{'PASS' if hist_ok else 'FAIL'}] HISTORY WINDOW (every HISTORY.CSV row accounted for): {hist_why}")
+        if not hist_ok:
+            failed.append(f"HISTORY WINDOW ({hist_why})")
+    else:
+        print(f"  [note] HISTORY WINDOW: {hist_why} — the gate arms when a worker publishes the counters")
+    # total == 0 already FAILS as NON-EMPTY above; below the sample size the coverage claim is not made either way.
+    cov = judge(total - unconfirmed, total, limit=args.min_coverage, healthy_rate=COVERAGE_HEALTHY_RATE)
+    if cov.verdict == EV_INSUFFICIENT:
+        print(f"  [note] STRUCTURAL COVERAGE (any signal): {cov.describe()} — too few rows to judge "
+              f"(NON-EMPTY and BALANCE above carry this sheet)")
+    else:
+        cov_ok = cov.verdict == EV_PASS
+        print(f"  [{'PASS' if cov_ok else 'FAIL'}] STRUCTURAL COVERAGE (any signal): {cov.describe()} "
+              f"(min {args.min_coverage:.0%}) — the 16% is now structural, not text; only the surfaced 'unconfirmed' lane is uncovered")
+        if not cov_ok:
+            failed.append(f"STRUCTURAL COVERAGE dropped to {cov.describe()} (too many rows fell to the unconfirmed lane — new LIS structure?)")
 
     # STALENESS GATE (Gemini SRE C): the checks above verify data SHAPE, not data FLOW.
     # If LIS stops publishing (or the API returns empty) the worker preserves last-known-
@@ -421,7 +502,8 @@ def main():
                           if (_latest + _dt.timedelta(days=n)).weekday() < 5)  # weekdays only
             stale_ok = biz_age <= args.staleness_max_business_days
             print(f"  [{'PASS' if stale_ok else 'FAIL'}] STALENESS (active session): newest action {latest_date} "
-                  f"is {biz_age} business day(s) old (max {args.staleness_max_business_days}) — data-FLOW guard")
+                  f"is {biz_age} business day(s) old (max {args.staleness_max_business_days}) — data-FLOW guard"
+                  f"{f'; {future_dated} future-dated row(s) not counted' if future_dated else ''}")
             if not stale_ok:
                 failed.append(f"STALENESS: newest action {latest_date} is {biz_age} business days old during an "
                               f"ACTIVE session — LIS ingestion may be broken / the API returning empty")

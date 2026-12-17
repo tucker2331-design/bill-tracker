@@ -4881,6 +4881,20 @@ def run_calendar_update():
         "dropped_placeholder_dup": 0,  # "No agenda listed." placeholder rows removed as duplicates
         "dropped_key_dup": 0,          # (Date,Committee,Bill) dedup drops
         "dropped_out_of_window": 0,    # rows outside the investigation viewport
+        # === HISTORY.CSV window accounting (audit #172) ===
+        # The date-window filter below dropped history rows with no counter, so "0 rows processed" could not be
+        # told apart from "the source has nothing in this session window" (2026-12-15: the 20271 file held the
+        # carried-over bills' 2026 history, every row dated before Nov 1 -> 0 processed, and the accuracy
+        # sentinel read that as a router collapse). Conservation, checkable by any reader:
+        #     history_rows_file == before + after + undated + total_processed
+        # `history_window_counted` is a separate presence flag (pre-push #15): 0/0/0 from a cycle that never
+        # reached the filter must not read as "the file was empty".
+        "history_window_counted": False,
+        "history_rows_file": 0,        # rows in the downloaded HISTORY.CSV (after the bill-column parse)
+        "history_rows_before_window": 0,
+        "history_rows_after_window": 0,
+        "history_rows_undated": 0,     # HistoryDate unparseable: dropped by the filter, now counted + alerted
+        "history_newest_date": "",     # newest parseable HistoryDate in the file (YYYY-MM-DD), any window
         "rows_final": 0,               # rows actually written to Sheet1
         "balance_residual": 0,         # rows_in - rows_final - accounted drops; MUST be 0
         # Stamped so a READER can tell "this sheet predates the counters" from "a current worker ran and
@@ -6950,7 +6964,29 @@ def run_calendar_update():
         # session. Standard #2 (no silent shrink) + #5 (fully API-derived).
         _eff_start = test_start_date
         _eff_end = max(test_end_date, _today_naive)
+        # Count every row the window removes, by reason, BEFORE removing it (audit #172). An unparseable date
+        # compares False on both sides and used to vanish here without a trace.
+        _pd_dates = df_past['ParsedDate']
+        _undated = int(_pd_dates.isna().sum())
+        source_miss_counts["history_rows_file"] = int(len(df_past))
+        source_miss_counts["history_rows_before_window"] = int((_pd_dates < _eff_start).sum())
+        source_miss_counts["history_rows_after_window"] = int((_pd_dates > _eff_end).sum())
+        source_miss_counts["history_rows_undated"] = _undated
+        _newest = _pd_dates.max()
+        source_miss_counts["history_newest_date"] = _newest.strftime('%Y-%m-%d') if pd.notna(_newest) else ""
+        source_miss_counts["history_window_counted"] = True
+        if _undated:
+            push_system_alert(f"HISTORY.CSV: {_undated} row(s) have an unparseable date and were left out of the "
+                              f"calendar window this cycle (column {date_col!r}). LIS may have changed the date "
+                              f"format; these actions are not on the calendar.",
+                              status="WARN", category="DATA_ANOMALY", severity="WARN",
+                              dedup_key="history_undated_rows")
         df_past = df_past[(df_past['ParsedDate'] >= _eff_start) & (df_past['ParsedDate'] <= _eff_end)]
+        print(f"🗓️  HISTORY window {_eff_start:%Y-%m-%d}..{_eff_end:%Y-%m-%d}: {len(df_past)} of "
+              f"{source_miss_counts['history_rows_file']} rows in window "
+              f"({source_miss_counts['history_rows_before_window']} before, "
+              f"{source_miss_counts['history_rows_after_window']} after, {_undated} undated; "
+              f"newest {source_miss_counts['history_newest_date'] or 'none'})")
 
         # ============================================================
         # PR-C2 Part C: HISTORY-vs-witness reconciliation (gap recovery)
