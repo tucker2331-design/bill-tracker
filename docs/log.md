@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-17] decision | Naming standardization queued
+Owner: names like "Section 9" and "Accuracy Sentinel" don't say what they are. Queued an audit and plan:
+[[ideas/naming_standardization]]. It gathers the three earlier partial plans ([[ideas/multi_state_org_structure]],
+[[workflow/va_worker_rename]], the `<Jurisdiction> · <Role>` sheet schema) into one schema for everything a person
+reads. Nothing renamed yet; the owner signs off on the schema first.
+
 ## [2026-12-17] pr | Team access: invite links and ask-to-join
 Owner: "implement both 1 and 2". Volunteers no longer need the owner to edit a Cloudflare secret.
 - An admin makes an invite link (1/5/25 people, 1/7/14 days). Anyone who opens it and signs in joins.
