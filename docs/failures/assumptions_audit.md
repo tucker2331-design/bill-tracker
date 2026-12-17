@@ -2888,11 +2888,13 @@ rows, including meetings scheduled weeks ahead, so a frozen pipeline could read 
     34 rows).
   - Below it, an extreme result still counts as BREACH.
 - `calendar_worker.py` publishes HISTORY.CSV window accounting in SYSTEM_METRICS:
-  - `history_rows_file`, `_before_window`, `_after_window`, `_undated`, `history_newest_date`.
+  - `history_rows_file`, `_before_window`, `_after_window`, `_undated`, `_in_window`, `history_newest_date`.
   - A separate presence flag `history_window_counted` (pre-push #15).
   - Undated rows raise a WARN alert.
 - The sentinel accepts "too few to judge" only when BALANCE is proven AND those counters add up
-  (file = before + after + processed, 0 undated). Otherwise it fails closed. A new HISTORY WINDOW gate checks the
+  (file = before + after + in_window, 0 undated) AND the window itself holds fewer rows than the sample size.
+  Review fold-in (#304): log-space binomial (no overflow); the sum uses the filter's own output, not the
+  incremental STM's workload. Otherwise it fails closed. A new HISTORY WINDOW gate checks the
   same sum on every run.
 - Staleness counts only dates up to today; future rows are shown, not counted.
 - `reconcile_votes.py`:

@@ -68,32 +68,35 @@ except ImportError:                    # imported as a package module (tests, ot
 
 
 def history_accounted(metrics):
-    """(ok, why): does the worker's own accounting show that EVERY row of HISTORY.CSV is either in this cycle's
-    window or was left out for a counted, benign reason (dated outside the session window)? The proof that a
-    tiny history denominator is the source's truth and not a loss (audit #172).
+    """(ok, why, in_window): does the worker's own accounting show that EVERY row of HISTORY.CSV either entered this
+    cycle's date window or was left out for a counted, benign reason (dated outside it)? `in_window` is the window's
+    row count (None when unproven) -- the source-side size the sentinel compares a tiny denominator against (#172).
+
+    Sums the window filter's OWN counts only. `total_processed` is a work counter: in the incremental path it holds
+    only the changed bills' rows, so summing it would fail every healthy incremental cycle (Codex on #304).
 
     Fails closed: no metrics, a worker that predates the counters, a cycle that never reached the window filter
     (`history_window_counted` false), any undated row, or counts that do not add up."""
     if not metrics:
-        return False, "worker metrics unreadable"
+        return False, "worker metrics unreadable", None
     if not metrics.get("history_window_counted"):
-        return False, "worker did not count the HISTORY.CSV window this cycle"
+        return False, "worker did not count the HISTORY.CSV window this cycle", None
     try:
         file_rows = int(metrics["history_rows_file"])
         before = int(metrics["history_rows_before_window"])
         after = int(metrics["history_rows_after_window"])
         undated = int(metrics["history_rows_undated"])
-        visited = int(metrics["total_processed"])
+        in_window = int(metrics["history_rows_in_window"])
     except (KeyError, TypeError, ValueError) as e:
-        return False, f"HISTORY.CSV window counters incomplete ({type(e).__name__}: {e})"
+        return False, f"HISTORY.CSV window counters incomplete ({type(e).__name__}: {e})", None
     if undated:
-        return False, f"{undated} HISTORY.CSV row(s) had an unreadable date"
-    if file_rows != before + after + visited:
+        return False, f"{undated} HISTORY.CSV row(s) had an unreadable date", None
+    if file_rows != before + after + in_window:
         return False, (f"HISTORY.CSV rows do not add up: {file_rows} in file != {before} before + {after} after "
-                       f"+ {visited} processed")
+                       f"+ {in_window} in window"), None
     newest = metrics.get("history_newest_date") or "none"
     return True, (f"HISTORY.CSV has {file_rows} row(s); {before} dated before the session window, {after} after, "
-                  f"{visited} in it (newest {newest})")
+                  f"{in_window} in it (newest {newest})"), in_window
 
 
 def _get(url, tries=4):
@@ -428,13 +431,19 @@ def main():
     # is the truth (every row the pipeline read is accounted for) — otherwise a pipeline that DROPPED the history
     # rows would hide behind its own empty denominator, so it fails closed.
     res = judge(routed, routable, limit=args.min_resolution, healthy_rate=ROUTER_HEALTHY_RATE)
-    hist_ok, hist_why = history_accounted(metrics)
-    if res.verdict == EV_INSUFFICIENT and balance_proven and hist_ok:
+    hist_ok, hist_why, hist_in_window = history_accounted(metrics)
+    # The source must be as small as the denominator: few rows IN THE WINDOW (not merely a conserved file). Thousands
+    # of in-window history rows behind 0 routable sheet rows would be a loss, whatever BALANCE says downstream.
+    src_small = hist_ok and hist_in_window is not None and hist_in_window < res.needed
+    if res.verdict == EV_INSUFFICIENT and balance_proven and src_small:
         print(f"  [PASS] ROUTER RESOLUTION (LegEventRoute): {res.describe()} history rows — too few to judge the "
               f"router. The small number is the source's, not a loss: {hist_why}; BALANCE shows none dropped "
               f"after that. Judged again from {res.needed} rows.")
     elif res.verdict == EV_INSUFFICIENT:
-        _missing = "; ".join(w for ok, w in ((balance_proven, "BALANCE not proven"), (hist_ok, hist_why)) if not ok)
+        _missing = "; ".join(w for ok, w in (
+            (balance_proven, "BALANCE not proven"), (hist_ok, hist_why),
+            (src_small or not hist_ok, f"{hist_in_window} history rows are in the window, so the source is not small"),
+        ) if not ok)
         print(f"  [FAIL] ROUTER RESOLUTION (LegEventRoute): {res.describe()} history rows, and nothing proves "
               f"that is the source's real size ({_missing}) — a lost history feed would look exactly like this")
         failed.append(f"ROUTER RESOLUTION unjudgeable ({routable} history rows) with no proof the source is that "

@@ -23,6 +23,7 @@ exceeds --max-drift. Designed to run one-shot AND on a schedule (manual until
 proven). Usage: python3 tools/reconciliation/reconcile_votes.py [--max-drift 0.5] [--limit N]
 """
 import sys, io, csv, re, json, time, argparse, urllib.request, os
+import http.client
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from lis_authorization import (assert_lis_authorized,  # LIS API 2025/2026-only gate (ban-safe)
@@ -194,8 +195,8 @@ def main():
             if bid not in cache:
                 try:
                     cache[bid] = _norm(_get(f"https://lis.virginia.gov/MinutesBook/api/getminutesbookasync?minutesBookId={bid}&sessionCode={args.session}", HP).decode())
-                except Exception as e:
-                    # A book we could not READ is not a book that lacks the bill. It used to cache "" and fall
+                except (OSError, http.client.HTTPException, UnicodeDecodeError, ValueError) as e:
+                    # Network / HTTP / decode failures only; our own bugs raise (Gemini #304). A book we could not READ is not a book that lacks the bill. It used to cache "" and fall
                     # through to MISATTRIB, so a fetch outage read as mis-attribution drift (audit #172).
                     cache[bid] = None
                     print(f"  ⚠️ minutes book {bid} unreadable ({type(e).__name__}) — rows needing it are UNCHECKED")
@@ -203,7 +204,8 @@ def main():
                 continue
             if nbill in cache[bid]:
                 hit_off = off; break
-        if hit_off is None and all(cache.get(bid) is None for _, bid in near):
+        # ANY unreadable book leaves the row unchecked: the bill may be in the one we could not read (Gemini #304).
+        if hit_off is None and any(cache.get(bid) is None for _, bid in near):
             cats["UNREADABLE_BOOK"] += 1; continue
         if hit_off == 0:
             cats["MATCH_SAMEDAY"] += 1

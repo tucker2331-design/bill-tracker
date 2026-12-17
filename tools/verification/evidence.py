@@ -29,30 +29,64 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
-from math import ceil, comb
+from math import ceil, exp, lgamma, log, log1p
 
 PASS, BREACH, INSUFFICIENT = "PASS", "BREACH", "INSUFFICIENT"
+
+
+def _log_pmf(n: int, k: int, p: float) -> float:
+    """log P(X = k), X ~ Binomial(n, p). Log space: `comb(n, k)` as a float overflows past ~1e308 (n in the low
+    thousands), which crashed the drift guard at its documented 0.5% limit (Codex + Gemini on #304)."""
+    return lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1) + k * log(p) + (n - k) * log1p(-p)
+
+
+def _tail(n: int, k0: int, p: float, upper: bool) -> float:
+    """P(X >= k0) when `upper`, else P(X <= k0). Walks outward from k0 only as far as the terms still matter
+    (past the mode and 40 e-folds below the largest term), so each call is short and nothing overflows."""
+    if upper:
+        if k0 <= 0:
+            return 1.0
+        if k0 > n:
+            return 0.0
+        ks = range(k0, n + 1)
+    else:
+        if k0 < 0:
+            return 0.0
+        if k0 >= n:
+            return 1.0
+        ks = range(k0, -1, -1)
+    mode = (n + 1) * p
+    logs = []
+    top = float("-inf")
+    for k in ks:
+        lp = _log_pmf(n, k, p)
+        logs.append(lp)
+        top = max(top, lp)
+        past_mode = k > mode if upper else k < mode
+        if past_mode and lp < top - 40:
+            break
+    return min(1.0, sum(exp(x - top) for x in logs) * exp(top))
 
 
 def _p_healthy_breaches(n: int, p: float, limit: float, higher_is_better: bool) -> float:
     """P(a healthy system with true rate p lands on the wrong side of `limit` in a sample of n). Exact binomial."""
     if higher_is_better:
         need = ceil(limit * n - 1e-12)                       # at least this many successes to pass
-        return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(0, need))
+        return _tail(n, need - 1, p, upper=False)            # P(successes <= need-1)
     allowed = int(limit * n + 1e-12)                          # at most this many "bad" events to pass
-    return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(allowed + 1, n + 1))
+    return _tail(n, allowed + 1, p, upper=True)              # P(bad >= allowed+1)
 
 
 def _p_as_extreme(part: int, whole: int, p: float, higher_is_better: bool) -> float:
     """One-sided exact p-value: P(a healthy system with rate p does this badly or worse in `whole` trials)."""
     if higher_is_better:   # bad = few successes
-        return sum(comb(whole, k) * p ** k * (1 - p) ** (whole - k) for k in range(0, part + 1))
-    return sum(comb(whole, k) * p ** k * (1 - p) ** (whole - k) for k in range(part, whole + 1))
+        return _tail(whole, part, p, upper=False)
+    return _tail(whole, part, p, upper=True)
 
 
 @lru_cache(maxsize=64)
 def min_sample(healthy_rate: float, limit: float, *, higher_is_better: bool = True,
-               alpha: float = 1e-3, cap: int = 5000) -> int:
+               alpha: float = 1e-3, cap: int = 100_000) -> int:
     """Smallest n from which a system at `healthy_rate` breaches `limit` by chance with probability < alpha,
     for n and every size up to 20 above it (the exact binomial is not monotone in n, so one lucky n is not enough).
 
@@ -62,9 +96,11 @@ def min_sample(healthy_rate: float, limit: float, *, higher_is_better: bool = Tr
         raise ValueError(f"rates must be in (0,1): healthy={healthy_rate} limit={limit}")
     if (healthy_rate <= limit) if higher_is_better else (healthy_rate >= limit):
         raise ValueError(f"healthy rate {healthy_rate} is not on the passing side of limit {limit}")
-    for n in range(1, cap + 1):
-        if all(_p_healthy_breaches(m, healthy_rate, limit, higher_is_better) < alpha for m in range(n, n + 21)):
-            return n
+    ok_run = 0                       # consecutive sizes, ending at m, that a healthy system passes
+    for m in range(1, cap + 21):
+        ok_run = ok_run + 1 if _p_healthy_breaches(m, healthy_rate, limit, higher_is_better) < alpha else 0
+        if ok_run == 21:
+            return m - 20
     raise ValueError(f"no sample size up to {cap} separates {healthy_rate} from {limit} at alpha={alpha}")
 
 

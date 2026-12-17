@@ -79,19 +79,37 @@ for bad in ((-1, 5), (6, 5), (1.5, 3)):
 
 print("4. The sentinel accepts 'too few to judge' only with proof the source is that small")
 good = {"history_window_counted": True, "history_rows_file": 3812, "history_rows_before_window": 3812,
-        "history_rows_after_window": 0, "history_rows_undated": 0, "total_processed": 0,
+        "history_rows_after_window": 0, "history_rows_undated": 0, "history_rows_in_window": 0, "total_processed": 0,
         "history_newest_date": "2026-03-14"}
-acc, why = sentinel.history_accounted(good)
-ok(acc, f"every row dated before the window, counted: accepted ({why})")
+acc, why, in_win = sentinel.history_accounted(good)
+ok(acc and in_win == 0, f"every row dated before the window, counted: accepted, 0 in window ({why})")
 ok(not sentinel.history_accounted(None)[0], "no worker metrics: rejected")
 ok(not sentinel.history_accounted({**good, "history_window_counted": False})[0],
    "a cycle that never reached the window filter: rejected (0/0/0 is not an empty file)")
-ok(not sentinel.history_accounted({k: v for k, v in good.items() if k != "history_rows_after_window"})[0],
+ok(not sentinel.history_accounted({k: v for k, v in good.items() if k != "history_rows_in_window"})[0],
    "a missing counter: rejected")
 ok(not sentinel.history_accounted({**good, "history_rows_before_window": 3000})[0],
    "812 rows that left for no counted reason: rejected")
 ok(not sentinel.history_accounted({**good, "history_rows_file": 3815, "history_rows_undated": 3})[0],
    "rows with an unreadable date: rejected even when they add up")
+incr = {**good, "history_rows_before_window": 812, "history_rows_in_window": 3000, "total_processed": 40}
+acc, why, in_win = sentinel.history_accounted(incr)
+ok(acc and in_win == 3000, "incremental cycle (40 processed, 3,000 in window reused from cache): the sum still "
+   "holds, because it counts the filter's output, not the STM's workload (Codex #304)")
+ok(in_win >= min_sample(0.896, 0.70), "…and 3,000 in-window rows are NOT 'a small source': a tiny router "
+   "denominator beside them would fail")
+
+print("4b. No overflow at any limit a workflow input can pass (Codex + Gemini #304)")
+for pct in (0.5, 1.0, 2.0, 5.0):
+    try:
+        n = min_sample(0.0033, pct / 100, higher_is_better=False)
+        ok(True, f"drift limit {pct}% -> needs {n:,} checkable reports")
+    except (OverflowError, ValueError) as e:
+        ok(False, f"drift limit {pct}% -> {type(e).__name__}: {e}")
+r = judge(11, 3320, limit=0.005, healthy_rate=0.0033, higher_is_better=False)
+ok(r.verdict == INSUFFICIENT and r.needed > 3320,
+   f"at 0.5% the season's 3,320 reports cannot separate healthy 0.33% from a breach: {r.describe()}")
+ok(judge(2000, 5000, limit=0.70, healthy_rate=0.896).verdict == BREACH, "large samples judge without overflow")
 
 print("5. Lint: no new raw guarded ratio anywhere in the Python tree")
 # Every site below was reviewed on 2026-12-17: each is a DISPLAYED or published telemetry value, or a ratio

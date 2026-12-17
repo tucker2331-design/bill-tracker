@@ -4886,7 +4886,7 @@ def run_calendar_update():
         # told apart from "the source has nothing in this session window" (2026-12-15: the 20271 file held the
         # carried-over bills' 2026 history, every row dated before Nov 1 -> 0 processed, and the accuracy
         # sentinel read that as a router collapse). Conservation, checkable by any reader:
-        #     history_rows_file == before + after + undated + total_processed
+        #     history_rows_file == before + after + undated + in_window
         # `history_window_counted` is a separate presence flag (pre-push #15): 0/0/0 from a cycle that never
         # reached the filter must not read as "the file was empty".
         "history_window_counted": False,
@@ -4894,6 +4894,8 @@ def run_calendar_update():
         "history_rows_before_window": 0,
         "history_rows_after_window": 0,
         "history_rows_undated": 0,     # HistoryDate unparseable: dropped by the filter, now counted + alerted
+        "history_rows_in_window": 0,   # the filter's OWN output -- not total_processed, which in the incremental
+                                       # path counts only changed bills' rows (Codex on #304)
         "history_newest_date": "",     # newest parseable HistoryDate in the file (YYYY-MM-DD), any window
         "rows_final": 0,               # rows actually written to Sheet1
         "balance_residual": 0,         # rows_in - rows_final - accounted drops; MUST be 0
@@ -6982,6 +6984,7 @@ def run_calendar_update():
                               status="WARN", category="DATA_ANOMALY", severity="WARN",
                               dedup_key="history_undated_rows")
         df_past = df_past[(df_past['ParsedDate'] >= _eff_start) & (df_past['ParsedDate'] <= _eff_end)]
+        source_miss_counts["history_rows_in_window"] = int(len(df_past))
         print(f"🗓️  HISTORY window {_eff_start:%Y-%m-%d}..{_eff_end:%Y-%m-%d}: {len(df_past)} of "
               f"{source_miss_counts['history_rows_file']} rows in window "
               f"({source_miss_counts['history_rows_before_window']} before, "
