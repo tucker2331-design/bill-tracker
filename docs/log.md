@@ -1,12 +1,27 @@
 ---
 tags: [log, meta]
-updated: 2026-12-16
+updated: 2026-12-17
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-17] pr | No gate may read "nothing to judge" as 0% (audit #172)
+The Section 9 email: the Accuracy Sentinel has failed every run since the Dec 15 rollover. It was a false alarm.
+The 2027 HISTORY.CSV holds only the carried-over bills' 2026 history, all dated before the session window, so 0 rows
+reached the router check, and `0 / 0` printed as "0.0%, possible LIS schema break". Every published value passed.
+Fix:
+- Ratios become three-state verdicts (`tools/verification/evidence.py`).
+- The calendar worker counts every HISTORY.CSV row its window leaves out.
+- The sentinel accepts "too few to judge" only when those counts and BALANCE prove nothing was lost.
+- Staleness ignores future-dated rows.
+- The vote reconciliation no longer closes incidents on days it checked nothing.
+- A CI lint (`test_evidence.py`) blocks new raw ratios repo-wide.
+
+The sentinel stays red until the first worker cycle after merge publishes the counts, and only turns green if they
+prove the rows were really absent. Found in passing: [[state/open_anti_patterns]] #20 (vote check pinned to 2026).
 
 ## [2026-12-16] investigation | The red California build check is a branch build, not a broken site
 Every main build of `bill-tracker-ca` succeeds and deploys; every non-main branch build fails, and GitHub's default

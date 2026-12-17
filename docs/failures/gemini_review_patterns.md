@@ -755,3 +755,20 @@ The calendar-stamp loader kept its last good stamp when the read failed, but a s
 cell still returned `null` and erased it. Kept now, with a warning; a kept timestamp only ever looks older, so it
 cannot overstate freshness. **Rule: "keep the last good read" covers every path that would produce a worse value
 than the one on screen, not just the `catch`.**
+
+## 2026-12-17 — PR #304 (no gate reads "nothing to judge" as 0%). Codex 2 × P2; Gemini 3 × high, 1 × medium. All valid, folded in.
+### Codex + Gemini: exact binomial with `comb(n, k)` overflows a float well inside the supported range (P2 + high ×2)
+`min_sample(0.0033, 0.005)` (the documented `--max-drift 0.5`) raised `OverflowError` once `comb(n, k)` passed 1e308,
+so the guard would crash before it could report. Small-n tests passed because the overflow starts in the thousands.
+**Rule: probability code works in log space (`lgamma`, `log1p`) and walks only the tail it needs; and a test must run
+every limit a workflow input can actually pass, not just the defaults.**
+### Codex: a "processed" counter is a work counter, not a source count (P2)
+The new HISTORY WINDOW sum used `total_processed`, which in the incremental path counts only the CHANGED bills' rows
+(the rest are reused from cache). Every healthy incremental cycle would have failed the sum. **Rule: a conservation
+check must sum counters that describe the same set at the same step: count the filter's own output
+(`history_rows_in_window`), never a downstream stage's workload.**
+### Gemini: "skip only if ALL inputs failed" lets a partial failure through as a verdict (high)
+A row needing two minutes books, one unreadable and one readable without the bill, fell through to MISATTRIB.
+**Rule: an observation is UNCHECKED if ANY input it depends on could not be read (`any`, not `all`).**
+### Gemini: broad `except Exception` around a fetch hides our own bugs as "source unreadable" (medium)
+Narrowed to the network/decode errors a fetch can actually raise; a `NameError` now fails loudly.
