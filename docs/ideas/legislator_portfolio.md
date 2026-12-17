@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-16
 status: active
-open_loop: Legislator page v3 mocked 2026-12-16 map-first (artifact PZDNqxWPTBVFgJjD7z6aB4, PA HD 168) — tract-level census map, measure picker, township table, PA comparisons; awaiting owner review. Live build not started.
+open_loop: Legislator page v6 mocked 2026-12-17 (artifact PZDNqxWPTBVFgJjD7z6aB4, PA HD 168) after two owner reviews — see [[design/owner_design_voice]]; elections wait on the PA results source (owner call); live build not started.
 ---
 
 # The legislator portfolio — a member as a whole

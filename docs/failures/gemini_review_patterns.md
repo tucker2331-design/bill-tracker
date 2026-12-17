@@ -810,3 +810,15 @@ reference names a workflow that exists.**
 under `### The 8 checks`), so taking the suggestion verbatim would have planted a dead link. Linked to the real
 heading instead. **Lesson:** a bot's anchor suggestion is a claim about the target file; grep the heading before
 applying it.
+
+## 2026-12-17 — PR #308 (legislator v6 notes; carryover answer corrected). Codex clean; Gemini 2 × medium. Both valid; one fixed a better way than suggested.
+### Gemini: "first history date before the session start" also catches prefiles (medium)
+Option D said a bill "came from" last session if its first history date fell before the new session's start. VA
+prefiling for the next session opens weeks before it convenes, so every prefile would match too and be marked failed.
+Gemini suggested "before the prefiling period". Used LIS's own `Carried_over` flag as the test instead (a prefile never
+carries it) and only date the "from" label off the history. **Rule: a "which session did this come from" test keyed
+on a date boundary must survive the run-up period (prefiles, special sessions); prefer the source's own flag to any
+date window we pick.**
+### Gemini: a revised recommendation left its scale check naming the old option (medium)
+The "Scale check" under the options still said "Option A keys on…" after D replaced A. **Rule: when a recommendation
+changes, re-read every paragraph that names the old one.**
