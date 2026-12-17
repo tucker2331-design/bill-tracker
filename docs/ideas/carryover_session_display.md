@@ -55,4 +55,4 @@ On every 2027 view (the Today pipeline, Search, counts), 443 bills from last yea
 `carried_over`; PA none). Option A keys on that setting plus the session start date, so it works in any state
 with carryover and is a no-op elsewhere. One shared rule, no per-state copy.
 
-Linked from [[state/current_status]] READY.
+Linked from [[state/current_status#READY]].

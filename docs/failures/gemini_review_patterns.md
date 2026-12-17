@@ -802,3 +802,11 @@ triggers (`workflow_run.workflows`), and make the rename and its consumers one c
 reference names a workflow that exists.**
 ### Gemini: frontmatter `status:` outside the vault's convention; inline code split across lines (medium ×2)
 `status: plan` is not in `active | archived | stub` (docs/index.md). Set to `active`; joined the split inline code.
+
+## 2026-12-17 — PR #307 (owner design notes, research rule, carryover). Codex clean; Gemini 2 × medium. One applied as given, one corrected.
+### Gemini: a section reference written as plain text instead of a `#` anchor wikilink (medium ×2)
+"Linked from [[state/current_status]] READY" → `[[state/current_status#READY]]`. Applied: the `## READY` heading exists.
+"[[workflow/proposal_audit]] check 8" — the suggested anchor `#8 VISUAL` **is not a heading** (the checks are a list
+under `### The 8 checks`), so taking the suggestion verbatim would have planted a dead link. Linked to the real
+heading instead. **Lesson:** a bot's anchor suggestion is a claim about the target file; grep the heading before
+applying it.

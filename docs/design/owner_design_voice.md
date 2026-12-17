@@ -79,7 +79,7 @@ Mockup: https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4 (v5 carries the fixes 
     ("D", muted). Newspapers do the same, and it stays learnable because the position never moves.
   - **One meaning per form:** party is never a coloured bubble. Red and blue would clash with our standing
     colours (red = dead/stale), and a filled chip should mean only a state that changes. This is already
-    canon: [[workflow/proposal_audit]] check 8 says category = text, not a filled chip. Any page that still
+    canon: [[workflow/proposal_audit#The 8 checks|proposal_audit check 8]] says category = text, not a filled chip. Any page that still
     shows party as a bubble is the one out of step, and it changes.
 - **Status:** v5 follows this. The live site already shows `name D` in member rows (`MemberCalls.tsx`,
   `CommitteeMembers.tsx`). Owner to confirm or overrule.
