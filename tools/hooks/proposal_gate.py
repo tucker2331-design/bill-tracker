@@ -52,7 +52,9 @@ TERSE = ("Proposal audit is live (docs/workflow/proposal_audit.md). If this turn
          "the visual grey-by-default -- no coloured bands or accent rails, colour only for standing meanings. "
          "SCALE (Standard #6): before showing any name, layout, schema or structure, test it against all 56 "
          "jurisdictions + the federal site + the master site -- no overlap, no lists of states inside a name, "
-         "no per-state copies where one shared thing would do.")
+         "no per-state copies where one shared thing would do. "
+         "RESEARCH (owner rule 2026-12-17): read the FULL source -- whole book, paper or transcript -- never a "
+         "summary, and a fetch agent's report counts as one; if the full text can't be had, say so and ask first.")
 
 def main() -> int:
     """Emit the right gate for the event.

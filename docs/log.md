@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-17] design | Legislator page v5 + the owner's design voice + research rule
+Owner review of legislator v4: darker = more on every shading scale; map symbols must be pictures (cap, bed, cross
+in one white badge), on at open; the detailed state locator back, sized to fit; the header as one sentence; the
+district number block decluttered (residents moved to a "Whole district" row). Claude's answer to the owner's
+consistency principle: one form, one meaning, one place (party straight after the name; word in sentences, letter
+in rows; never a bubble). Recorded in [[design/owner_design_voice]]. New owner rule: research reads the full source,
+never a summary ([[workflow/research_full_sources]]). Carryover measured and an option set written
+([[ideas/carryover_session_display]]); new anti-pattern #21 (class covers only new bills after a rollover).
+
 ## [2026-12-17] process | Scale became proposal check 9 (owner correction)
 The first naming draft failed Standard #6 three ways (an "All states" value that breaks with a federal site, a
 "PA CA NY" prefix that grows per state, no capacity math for GitHub's flat workflow folder). The owner found it, not
