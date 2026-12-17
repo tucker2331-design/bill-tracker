@@ -7,7 +7,9 @@
  * Found 2026-09-28 while wiring the first UI write; the tables were still empty, so nothing had leaked.
  *
  * THE LIST IS A WORKER SECRET (`TEAM_EMAILS`, comma-separated), never committed config: the repo is public and
- * a member list is personal data. Set it with `npx wrangler secret put TEAM_EMAILS`.
+ * a member list is personal data. Set it with `npx wrangler secret put TEAM_EMAILS`. Since 2026-12-17 it is the
+ * OWNER list (break-glass: always members, always admins); everyone else joins through an invite link or an
+ * approved request, held in D1 (worker/teamdb.js).
  *
  * FAILS CLOSED. Unset, empty, or unparseable => nobody is a member, and the data routes answer 403 with a reason
  * the UI can show. The self-scoped /me route is NOT gated: a person may always manage their own profile.
@@ -35,15 +37,17 @@ export function membership(email, env) {
   return e && team.has(e) ? "member" : "not_member";
 }
 
-/** Routes that are scoped to the caller's own row and so need identity only, not membership. */
-const SELF_SCOPED = new Set(["/me"]);
+/** Routes that are scoped to the caller's own row and so need identity only, not membership. The three /team
+ *  routes are how a NON-member gets in (see their status, ask to join, accept an invite) -- worker/teamdb.js. */
+export const SELF_SCOPED = new Set(["/me", "/team/status", "/team/request", "/team/join"]);
 
 /**
- * The gate the API applies after authentication: null = proceed, otherwise `{status, body}` to return.
- * Pulled out of the handler so the test exercises the SAME decision the Worker makes.
+ * The gate the Worker applies, given the caller's resolved membership (worker/teamdb.js `resolveMember`):
+ * "member" proceeds; "not_member" | "not_configured" | "unavailable" answer 403 with that reason. Fails closed:
+ * anything that is not exactly a member is refused.
  */
-export function teamGate(path, email, env) {
+export function teamGateFor(path, me) {
   if (SELF_SCOPED.has(path)) return null;
-  const m = membership(email, env);
+  const m = me && typeof me.membership === "string" ? me.membership : "unavailable";
   return m === "member" ? null : { status: 403, body: { error: "not on this team", reason: m } };
 }

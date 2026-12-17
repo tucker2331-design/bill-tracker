@@ -102,7 +102,7 @@ jobs:
           node web/src/states/__tests__/ca.regression.mjs
       # The Worker's auth + team gate had tests but no runner. Stdlib node only, no network.
       - name: Worker tests (auth, team gate)
-        run: node worker/test_auth.mjs && node worker/test_session.mjs && node worker/test_team.mjs && node worker/test_sheets.mjs && node worker/test_contacts.mjs && node worker/test_alerts.mjs && node worker/test_ticks.mjs && node worker/test_headers.mjs
+        run: node worker/test_auth.mjs && node worker/test_session.mjs && node worker/test_team.mjs && node worker/test_teamdb.mjs && node worker/test_sheets.mjs && node worker/test_contacts.mjs && node worker/test_alerts.mjs && node worker/test_ticks.mjs && node worker/test_headers.mjs
 
   structural-tests:
     runs-on: ubuntu-latest
@@ -140,7 +140,8 @@ jobs:
             test_workflow_permissions.py \
             test_lis_session.py \
             test_room_record.py \
-            test_evidence.py; do
+            test_evidence.py \
+            test_team_sql.py; do
             echo "::group::$t"
             if python3 -u "$t"; then echo "PASS  $t"; else echo "FAIL  $t"; fail=1; fi
             echo "::endgroup::"

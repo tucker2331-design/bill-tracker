@@ -23,7 +23,8 @@
 
 import { withSecurityHeaders } from "./headers.js";
 import { verifyGoogleIdToken } from "./auth.js";
-import { membership, teamGate } from "./team.js";
+import { membership, teamGateFor } from "./team.js";
+import * as teamdb from "./teamdb.js";
 import { handleSheet } from "./sheets.js";
 import { CSRF_HEADER, clearCookie, createSession, endSession, lookupSession, readCookie } from "./session.js";
 import { validateContact } from "./contacts.js";
@@ -165,8 +166,14 @@ async function handleApi(request, env, url) {
   // TEAM GATE for the org-private routes (positions, interactions). Identity is not membership: without this,
   // any Google account could read the org's stances. /me stays open -- it is scoped to the caller's own row.
   // 403 carries a machine-readable reason so the UI can say "not set up yet" vs "not on this team".
-  const denied = teamGate(path, email, env);
+  // Membership = the owner list (TEAM_EMAILS, checked first, never needs D1) OR an active row in D1 from an invite
+  // or an approved request (worker/teamdb.js). Anything else -- including a D1 read that fails -- is refused.
+  const me = await teamdb.resolveMember(email, env);
+  const denied = teamGateFor(path, me);
   if (denied) return json(denied.body, denied.status);
+
+  // ---- team access: status / ask to join / accept an invite (any signed-in person), and the admin screen ----
+  if (path === "/team" || path.startsWith("/team/")) return handleTeam(request, env, url, path, email, me);
 
   // Every read of the Google Sheet (bills, calendar, health) — the data itself is behind the team gate now.
   if (request.method === "GET" && path === "/sheet") return handleSheet(url, env);
@@ -309,6 +316,33 @@ async function handleApi(request, env, url) {
     }
   }
 
+  return json({ error: "not found" }, 404);
+}
+
+/** /api/team/*. Self-scoped routes are open to any signed-in person (teamGateFor lets them through); every other
+ *  route is admin-only, enforced inside worker/teamdb.js against the membership resolved for THIS request. */
+async function handleTeam(request, env, url, path, email, me) {
+  const send = (r) => json(r.body, r.status);
+  const m = request.method;
+  if (path === "/team/status" && m === "GET") return send(teamdb.status(me));
+  if (!env.DB || !teamdb.stateOf(env)) {
+    return json({ error: "team access unavailable: database or state not configured", category: "API_FAILURE" }, 503);
+  }
+  await teamdb.ensureTeamTables(env.DB);
+  const body = m === "POST" || m === "PUT" ? await request.json().catch(() => null) : null;
+  if (path === "/team/request" && m === "POST") return send(await teamdb.requestToJoin(env, email, me, body));
+  if (path === "/team/join" && m === "POST") return send(await teamdb.joinWithInvite(env, email, me, body));
+  if (path === "/team" && m === "GET") return send(await teamdb.listTeam(env, me));
+  if (path === "/team/invites" && m === "POST") return send(await teamdb.createInvite(env, email, me, body));
+  if (path === "/team/invites" && m === "DELETE") {
+    return send(await teamdb.revokeInvite(env, email, me, url.searchParams.get("id")));
+  }
+  if (path === "/team/decide" && m === "POST") return send(await teamdb.decideRequest(env, email, me, body));
+  if (path === "/team/members" && m === "POST") return send(await teamdb.addMember(env, email, me, body));
+  if (path === "/team/members" && m === "PUT") return send(await teamdb.setRole(env, email, me, body));
+  if (path === "/team/members" && m === "DELETE") {
+    return send(await teamdb.removeMember(env, email, me, url.searchParams.get("email")));
+  }
   return json({ error: "not found" }, 404);
 }
 

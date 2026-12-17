@@ -11,6 +11,8 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_NAME, REQUIRE_SIGN_IN } from "../config";
 import { initSignIn, useAuthReady, useIdentity } from "../state/auth";
+import { hasInviteInHash } from "../state/team";
+import { STATE } from "../states";
 
 export function SignInGate({ children }: { children: React.ReactNode }) {
   const identity = useIdentity();
@@ -50,7 +52,10 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
     <div className="gate">
       <div className="gate-panel">
         <h1 className="gate-h">{APP_NAME}</h1>
-        <p className="gate-p">Sign in to continue.</p>
+        {/* An invite link (#invite=...) waits in the address bar through sign-in; TeamGate redeems it after. */}
+        <p className="gate-p">{hasInviteInHash()
+          ? `You've been invited to the ${STATE.name} team. Sign in with Google to accept.`
+          : "Sign in to continue."}</p>
         {failed ? (
           <>
             <p className="gate-err">{failed}</p>

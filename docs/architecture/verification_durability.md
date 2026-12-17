@@ -203,6 +203,28 @@ UI shows a different sentence for each. `/me` is open to any signed-in person be
 **Owner step:** `npx wrangler secret put TEAM_EMAILS` (comma-separated emails). Until then, positions answer
 "not set up yet". Why it exists: [[failures/assumptions_audit]] #143.
 
+## TEAM ACCESS 2026-12-17 — invite links and ask-to-join (the owner list becomes break-glass)
+
+The owner asked not to add every volunteer by hand. Joining still needs a person's yes (a member reads the positions
+and contact log), but it is one click and need not be the owner. `worker/teamdb.js`, D1 tables in
+`migrations/0005_team.sql` (the Worker also creates them on first use):
+- **Owners = `TEAM_EMAILS`.** Always members and admins, checked BEFORE the database, never stored in it, never
+  removable from the app. If D1 is down, owners still get in; nobody else does.
+- **Everyone else** is a `team_members` row per (state, email): `active` (member / admin), `pending` (asked to join),
+  `declined` (cannot ask again; an invite still works), `removed` (may ask again). Every request re-checks the row,
+  so a removal cuts access at once, cookie or not.
+- **Invite links:** an admin picks how many people (1, 5, 25) and how long (1, 7, 14 days; hard caps 100 / 14). Only the
+  SHA-256 of the secret is stored. The secret rides in the URL fragment (`/#invite=…`), which browsers never send to a
+  server, and the page removes it from the address bar on arrival. The use is spent in one conditional `UPDATE`, so two
+  people cannot share the last use. At most 20 live links per state.
+- **Who may do what:** admins approve/decline requests, make/turn off links, add members by email, remove members.
+  Only owners make or unmake admins or remove an admin. Nobody acts on an owner or on themselves. Every change is
+  written to `team_audit`.
+- **Screens:** a signed-in non-member sees a join panel (ask to join with a note; pending; declined; a bad link in
+  words), never the broken app. Admins and owners get a **Team** tab. A pending page opens by itself once approved.
+- **Tests:** `worker/test_teamdb.mjs` (50 route checks, fake D1), `test_team_sql.py` (every statement on real SQLite;
+  migration == Worker DDL), `tools/e2e/team_access.mjs` (the whole flow in a browser).
+
 ## AUTH DECISION 2026-07-27 — Cloudflare Access REJECTED on pricing model, not price
 
 **I proposed Cloudflare Access for the F2 write path and did not check how it is priced against our user

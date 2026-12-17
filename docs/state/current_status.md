@@ -41,7 +41,7 @@ status: active
 ## NEXT (needs owner infra / a decision — then I execute)
 
 - **⏸️ GitHub repo going private — ON HOLD (owner 2026-12-16: "not going private rn").** Repo stays public, so Actions minutes stay free; prep is done and the secret scan keeps running. Revive from [[ideas/going_private]].
-- **Per-state admin role** (owner, 2026-11-19, to-do): state leads manage their team's sign-ins and each person's districts; admins see the full Health page — needs F1 (clients) first: [[ideas/state_admin_role]].
+- **Per-state admin role** — invite links, ask-to-join and state admins BUILT 2026-12-17 (Team tab). Still open: admins editing a member's districts, full Health by role, and F1 (clients): [[ideas/state_admin_role]].
 - **Executive site** (owner decided the shape 2026-11-19: two halves, tiered health, exec site for 2+ states; groundwork behind session-critical tracking): [[ideas/executive_site]] §7.
 - **Every state at Virginia's baseline** — PA bill documents done; PA bill-fate stats level with VA (round 3); full Health done (#285, #286); summaries + PA vote predictions are your calls: [[ideas/state_baseline_parity]].
 - **Rename the Virginia site to `bill-tracker-va`** (owner, 2026-11-19, parked for later) — owner renames the Worker in Cloudflare + adds the new sign-in origin first, then I change `wrangler.toml`: [[workflow/va_worker_rename]].

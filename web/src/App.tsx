@@ -12,6 +12,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RefreshNotice } from "./components/RefreshNotice";
 import { SignIn } from "./components/SignIn";
 import { SignInGate } from "./components/SignInGate";
+import { TeamGate } from "./components/TeamGate";
+import { useTeamRole } from "./state/teamRole";
 import { FirstRun } from "./components/FirstRun";
 import { apiFetch, useIdentity } from "./state/auth";
 import { BillCard } from "./components/BillCard";
@@ -21,6 +23,7 @@ import { Search } from "./views/Search";
 import { Health } from "./views/Health";
 import { WarRoom } from "./views/WarRoom";
 import { WarRoomBill } from "./views/WarRoomBill";
+import { Team } from "./views/Team";
 import { APP_NAME } from "./config";
 import { STATE } from "./states";
 import { useRoute, navigate, tabPath, linkProps, detailPath, tabOf, type TabId } from "./state/router";
@@ -42,6 +45,7 @@ const TABS: { id: TabId; label: string }[] = ([
   { id: "search", label: "Search" },
   { id: "warroom", label: "War Room" },
   { id: "health", label: "Health" },
+  { id: "team", label: "Team" },
 ] as { id: TabId; label: string }[]).filter((t) =>
   (t.id !== "calendar" || STATE.features.calendar) && (t.id !== "warroom" || STATE.features.warroom));
 
@@ -49,7 +53,7 @@ const TABS: { id: TabId; label: string }[] = ([
 // every sheet read — mounts only once someone is signed in; signing out unmounts it. Every read now goes through
 // the Worker (/api/sheet), which checks the sign-in AND the team list, so this is the front door AND the lock.
 export default function App() {
-  return <SignInGate><AppMain /></SignInGate>;
+  return <SignInGate><TeamGate><AppMain /></TeamGate></SignInGate>;
 }
 
 function AppMain() {
@@ -59,7 +63,10 @@ function AppMain() {
   // The tab is derived from the route. A detail/list route keeps the surrounding chrome on its parent tab so
   // the nav never blanks out while a bill card is open; a War Room bill page lights the War Room tab.
   const routeTab: TabId = tabOf(route);
-  const tab: TabId = TABS.some((t) => t.id === routeTab) ? routeTab : "today";
+  // The Team tab is for admins and owners only (the server enforces it; this keeps it out of everyone else's nav).
+  const role = useTeamRole();
+  const tabs = TABS.filter((t) => t.id !== "team" || role === "owner" || role === "admin");
+  const tab: TabId = tabs.some((t) => t.id === routeTab) ? routeTab : "today";
   const warRoomBill = route.kind === "warroom_bill" && STATE.features.warroom ? route.id : null;
   // `selected` is DERIVED from the route, not stored. Two sources of truth for "which bill is open" would
   // drift the moment someone used Back, and the card would outlive its URL.
@@ -224,7 +231,7 @@ function AppMain() {
         </header>
 
         <nav className="nav">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <a key={t.id} className={tab === t.id ? "active" : ""} {...linkProps(tabPath(t.id))}>
               {t.label}
             </a>
@@ -234,11 +241,13 @@ function AppMain() {
 
       {/* Calendar needs the wider container (7 day columns + month picker); see `.main-wide` in index.css. */}
       <main className={tab === "calendar" ? "main main-wide" : "main"}>
-        {error && <p className="center-msg" style={{ color: "var(--stale)" }}>
+        {/* Team does not need the bill data: an admin can manage access even when the sheet read is failing. */}
+        {tab === "team" && <ErrorBoundary resetKey="team"><Team /></ErrorBoundary>}
+        {tab !== "team" && error && <p className="center-msg" style={{ color: "var(--stale)" }}>
           Couldn't load data: {error}<br /><span className="muted">{STATE.name}'s data sheet must be readable by the site.</span>
         </p>}
-        {!data && !error && <p className="center-msg">Loading {STATE.legislatureName}…</p>}
-        {data && (
+        {tab !== "team" && !data && !error && <p className="center-msg">Loading {STATE.legislatureName}…</p>}
+        {tab !== "team" && data && (
           <ErrorBoundary resetKey={warRoomBill ? `warroom/${warRoomBill}` : tab}>
             {tab === "today" && <Landing bills={visible} onOpen={open} calRefresh={calRefresh} />}
             {/* Calendar reads the calendar subsystem (Sheet1) and scopes itself via the global switch,

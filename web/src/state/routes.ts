@@ -3,7 +3,8 @@
 // router.ts re-exports everything here; callers keep importing from "./router".
 
 /** The tabs that existed before routing. Kept as-is so nothing about them changes except the URL. */
-export const TAB_IDS = ["today", "calendar", "search", "warroom", "health"] as const;
+/** `team` (2026-12-17) is the admins' screen; App.tsx shows its tab only to admins and owners. */
+export const TAB_IDS = ["today", "calendar", "search", "warroom", "health", "team"] as const;
 export type TabId = (typeof TAB_IDS)[number];
 
 /** Entity kinds that have their own pages. `subject` is a filter AND a profile (owner, 2026-07-27). */
@@ -24,6 +25,7 @@ const TAB_PATH: Record<TabId, string> = {
   search: "/search",
   warroom: "/war-room",
   health: "/health",
+  team: "/team",
 };
 
 const PATH_TAB = new Map<string, TabId>(

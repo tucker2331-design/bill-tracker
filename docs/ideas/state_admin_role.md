@@ -1,8 +1,8 @@
 ---
 tags: [ideas, access, roles, admin, multi-state, owner-request]
-updated: 2026-12-16
-status: stub
-open_loop: Per-state admin role (owner 2026-11-19) — not started; needs the clients decision (F1 in [[ideas/executive_site]]) before the data model is built.
+updated: 2026-12-17
+status: active
+open_loop: Admin role BUILT per state with invite links + ask-to-join (2026-12-17); still open — admins editing a member's districts, full Health by role, and the clients/org key (F1 in [[ideas/executive_site]]).
 ---
 
 # Per-state admin role — to-do (owner, 2026-11-19)
@@ -46,6 +46,11 @@ Three levels, each state separate:
   organization key too (today positions are keyed by state + bill only). That fork is F1 in [[ideas/executive_site]].
 - "See what districts they are in": recorded as each person's own home districts (the existing `users` columns).
   If you meant assigning legislators or districts for a person to cover, that's a different field. Say which.
+
+## Built 2026-12-17: options 1 and 2 (owner: "implement both 1 and 2")
+Invite links and request-and-approve are live per state, with state admins and the owner list as break-glass.
+Design and rules: [[architecture/verification_durability]] (TEAM ACCESS). Not built yet: an admin editing someone's
+districts (the Team screen shows them read-only), full Health unlocked by role, and the clients/org key (F1).
 
 ## Owner question, 2026-12-16: "am I expected to manually add every volunteer? how can we automate it?"
 Today, yes: only the owner can, by editing a Cloudflare secret per state. Fully automatic joining is not an option:
