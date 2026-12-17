@@ -48,8 +48,8 @@ Every name is built from three parts, in this order:
 
 **`<Where> · <What it's about> · <What kind of thing>`**
 
-1. **Where:** `VA`, `PA`, `CA`, `NY`, `All states`, or `Master` (the executive site). Always first, so sorting
-   groups by state.
+1. **Where:** a 2-letter postal code (`VA`, `PA`, `DC`, `PR`), `US` (the federal site), `ALL` (every jurisdiction) or
+   `MASTER` (the executive site). Always first, so sorting groups by jurisdiction. See "Scale check" below.
 2. **What it's about**, from one fixed list of plain nouns: Bills, Calendar, Votes, Team, Health, Archive, Search,
    War Room, Legislators.
 3. **What kind of thing**, from one fixed list. Each word has exactly one meaning:
@@ -147,13 +147,13 @@ Marked *(owner)* = only the owner can do it; everything else is a repo change.
 7. CA bill tracker (California site) --> CA · Bills · Update (`ca_bills_update.yml`)
 8. 🤖 Mastermind Ghost Worker 2 --> VA · Calendar · Update (`va_calendar_update.yml`)
 9. 🔍 Cell Count Audit (Mastermind DB) --> VA · Storage · Check — sheet under Google's size limit (`va_storage_check_size.yml`)
-10. 🛡️ Code Scan (Semgrep + mypy) --> All states · Code · Test — security and type scan (`all_code_test_scan.yml`)
+10. 🛡️ Code Scan (Semgrep + mypy) --> ALL · Code · Test — security and type scan (`all_code_test_scan.yml`)
 11. 🗜️ Compact Session Archive --> VA · Archive · Cleanup — compact old sessions (`va_archive_cleanup_compact.yml`)
 12. 🗓️ Completeness Tripwire (no hidden meeting) --> VA · Calendar · Check — no meeting missing (`va_calendar_check_completeness.yml`)
-13. 🗺️ Cross-State Bill Scan --> All states · Bills · Report — similar bills in other states (`all_bills_report_similar.yml`)
+13. 🗺️ Cross-State Bill Scan --> ALL · Bills · Report — similar bills elsewhere (`all_bills_report_similar.yml`)
 14. 🩺 Dump Unrecovered Meeting Outcomes (PR-C6.3 triage) --> VA · Calendar · Report — meeting outcomes not recovered (`va_calendar_report_unrecovered.yml`)
 15. 🛰️ LIS Endpoint Parity Audit --> VA · Source · Check — LIS feeds return what we expect (`va_source_check_feeds.yml`)
-16. 🧪 Golden Tests (worker logic) --> All states · Code · Test — worker results unchanged (`all_code_test_golden.yml`)
+16. 🧪 Golden Tests (worker logic) --> ALL · Code · Test — worker results unchanged (`all_code_test_golden.yml`)
 17. 🧯 Incident ledger (fire drill + status) --> VA · Health · Incident record — monthly test (`va_health_incident_record.yml`)
 18. ⏩ LegEvent Backfill Burst (one-shot) --> VA · Calendar · Update — one-time catch-up (`va_calendar_update_catchup.yml`)
 19. 🔎 Reconciliation Tripwire (Sheet1 vs official minutes) --> VA · Votes · Check — committee votes match the minutes (`va_votes_check_minutes.yml`)
@@ -161,17 +161,17 @@ Marked *(owner)* = only the owner can do it; everything else is a repo change.
 21. 📈 Metrics_History Retention Prune --> VA · Health · Cleanup — trim alert history (`va_health_cleanup_alerts.yml`)
 22. New York Bill Tracker --> NY · Bills · Update (`ny_bills_update.yml`)
 23. New York Calendar Probe --> NY · Calendar · Probe (`ny_calendar_probe.yml`)
-24. 🔎 Open States Probe --> All states · Source · Probe — Open States (`all_source_probe_openstates.yml`)
+24. 🔎 Open States Probe --> ALL · Source · Probe — Open States (`all_source_probe_openstates.yml`)
 25. PA bill tracker (Pennsylvania site) --> PA · Bills · Update (`pa_bills_update.yml`)
 26. 🗄️ Session Archive (preserve + roll over) --> VA · Archive · Update — save the finished session (`va_archive_update.yml`)
 27. 🗄️ Session Archive — restore from version history --> VA · Archive · Restore (`va_archive_restore.yml`)
-28. 🔔 Slack Webhook Test --> All states · Alerts · Test — Slack delivery (`all_alerts_test_slack.yml`)
-29. 🔍 State outside checks (PA, CA, NY) --> PA CA NY · Bills · Check — outside checks (`pa_ca_ny_bills_check.yml`)
-30. 🔭 State trust-surface guard (PA, CA, NY) --> PA CA NY · Health · Watch (`pa_ca_ny_health_watch.yml`)
-31. 🧯 State incident ledger (PA, CA, NY) --> PA CA NY · Health · Incident record (`pa_ca_ny_health_incident_record.yml`)
+28. 🔔 Slack Webhook Test --> ALL · Alerts · Test — Slack delivery (`all_alerts_test_slack.yml`)
+29. 🔍 State outside checks (PA, CA, NY) --> ALL · Bills · Check — outside checks; each state's run is labelled `PA · Bills · Check` etc. (`all_bills_check.yml`)
+30. 🔭 State trust-surface guard (PA, CA, NY) --> ALL · Health · Watch; runs labelled per state (`all_health_watch.yml`)
+31. 🧯 State incident ledger (PA, CA, NY) --> ALL · Health · Incident record; runs labelled per state (`all_health_incident_record.yml`)
 32. 🔬 STM Order-Invariance Oracle --> VA · Calendar · Check — same result in any data order (`va_calendar_check_order.yml`)
 33. 🎬 STM Replay Sim (2026 validation) --> VA · Calendar · Report — 2026 day-by-day replay (`va_calendar_report_replay.yml`)
-34. ✅ Structural Tests (golden + drift guards) --> All states · Code · Test — structure and drift (`all_code_test_structure.yml`)
+34. ✅ Structural Tests (golden + drift guards) --> ALL · Code · Test — structure and drift (`all_code_test_structure.yml`)
 35. 🧭 Sustainability Audit (time-bomb sweep) --> VA · Storage · Check — capacity, schema, retention (`va_storage_check_limits.yml`)
 36. ✂️ Trim API_Cache Columns --> VA · Storage · Cleanup — cache columns (`va_storage_cleanup_cache_columns.yml`)
 37. 🔧 Trim API_Cache rows (one-shot) --> VA · Storage · Cleanup — cache rows (`va_storage_cleanup_cache_rows.yml`)
@@ -211,3 +211,39 @@ are phase 3. Nobody outside the team sees them, so leaving them is also an optio
 64. Fire drill --> Monthly incident-record test
 65. Days clean --> Days since the last failure
 66. X-Ray (Streamlit page) --> VA · Calendar · Report — diagnostics page
+
+## Scale check (owner 2026-12-17: "assuming you've audited for future capacity ... all the other states and a federal site without causing overlap")
+
+Checked the draft against 50 states + DC + 5 territories + a federal site + the master site. Three problems were found
+and fixed in the list above; the rules below keep them fixed.
+
+**1. "Where" values: one per jurisdiction, no overlap.**
+- A state, DC or a territory: its 2-letter postal code (`VA`, `DC`, `PR`). The 56 codes are all different.
+- The federal site (Congress): `US`. No state or territory uses it.
+- Every jurisdiction at once: `ALL`. The draft said "All states", which would have been wrong the day the federal site
+  exists. File prefix `all_`, which can't be confused with Alabama's `al_`.
+- The executive site: `MASTER`.
+
+**2. No lists of states inside a name.** The draft had "PA CA NY · Health · Watch". At 50 states that name grows to
+47 codes and changes every time a state is added. A job that runs the same steps for many states is ONE job named
+`ALL · <What> · <Kind>`, run once per state from the state registry. Each state's run is labelled
+`PA · Health · Watch`, so the per-state result is still findable by its own name.
+
+**3. Capacity: the job folder can't hold one copy per state.** GitHub keeps every workflow in one flat folder (no
+subfolders). Today it holds 42 files, 28 of them Virginia-only. Copying Virginia's depth to 56 jurisdictions would mean
+roughly 28 × 56 = 1,568 files. So the rule is: one `all_` job with a per-state run whenever the steps are the same;
+a state gets its own file only when its source needs different code (today: the four bill jobs, which read four
+different sources). The names work either way, because a per-state run and a per-state file share the same display
+name.
+
+**Also checked:**
+- Workbook names `<Jurisdiction> · <Role>`: each state has its own workbooks, so the same tab names repeat safely
+  (`US · Live` works the same way).
+- Cloudflare: `bill-tracker-<code>` gives `bill-tracker-us` for the federal site and `bill-tracker-master` for the
+  executive site; no two collide.
+- "What" nouns fit Congress unchanged (Bills, Calendar = hearings and floor schedule, Votes, Source).
+- Sorting: names start with the jurisdiction, so a list of 300 jobs groups by state, then by subject.
+
+**Not yet solved, needs a decision later:** the federal site has two chambers that publish separately. If its jobs
+need to be split by chamber, the chamber goes in the descriptor after the dash (`US · Votes · Update — House`), never
+as a new "Where".
