@@ -96,6 +96,7 @@ status: active
 - Also open (owner-triggered): `/code-review ultra`. ~~co-patrons backfill~~ — superseded, see above.
 
 ## READY
+- [[ideas/naming_standardization]] — **QUEUED (owner 2026-12-17): one name schema `<Where> · <What> · <Kind>` for every workflow, check, alert, sheet and site** (today: 42 workflows, 4 state-prefixed, 6 named after PRs; "Section 9" in 65 files). Next: the read-only audit table → owner signs off on the schema → rename in 3 phases → a CI naming check.
 - **📋 OWNER LIST 2026-11-16/18:** ✅ Sheets retry (#271) · ✅ VA on the chamber subway (#272) · ✅ census guards +
   speed switch (#273) · ✅ Cloudflare ticks verified · ✅ PA stats batches 1–2 + element-value + drafting tests
   ([[testing/pa_replication]], plan [[testing/pa_predictive_plan]]) · ✅ batch 3 (member votes, 2026-11-18) · ✅ party position tested ([[testing/pa_party_position]] — owner decision on memos) · drafting room + legislator page **v5 desktop mocks (2026-11-20, owner feedback folded; PA election source is your call)** · 🇨🇦 California: bills (#274) + calendar + committee members (#275) + stats ([[testing/ca_replication]]) — **owner steps: Worker secrets + Google sign-in origin + turn off non-main branch builds** ([[knowledge/ca_pubinfo]])

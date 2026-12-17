@@ -1,6 +1,6 @@
 ---
 tags: [workflow, process, audit, design, rule]
-updated: 2026-07-27
+updated: 2026-12-17
 status: active
 ---
 
@@ -79,6 +79,17 @@ audit did not happen.
    prior art on features. **Nothing looked at the pixels.** The audit was blind to an entire class of
    violation it was supposed to prevent, and the same publish also carried colour-chip provenance tags and a
    red tone column. One miss surfaced three.
+
+9. **SCALE — added 2026-12-17, after the owner had to ask for it.** Before showing any name, layout, schema, file
+   structure or process, test it against all 56 jurisdictions (50 states, DC, 5 territories) + the federal site +
+   the master site (Standard #6). Three questions: does any value overlap another jurisdiction's? Does any name hold
+   a list of states that grows with each new one? Would it need one copy per state where one shared thing would do?
+
+   **Why this check exists:** the first naming draft ([[ideas/naming_standardization]]) shipped with "All states"
+   (wrong the day the federal site exists), a "PA CA NY" prefix (grows to 47 codes), and no word on capacity
+   (Virginia's 28 own jobs × 56 jurisdictions = 1,568 files in GitHub's one flat folder). The owner: *"it shouldn't
+   take my reaffirmation of longstanding standards for you to find those 3 problems in the work you just did."*
+   Checks 1–8 cover data and pixels; none asked "does this survive state number 56?" Now the hook asks it every turn.
 
 ## ENFORCEMENT — a hook, not this page (owner correction, same day)
 

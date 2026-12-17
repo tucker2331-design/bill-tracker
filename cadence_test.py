@@ -226,4 +226,10 @@ ok(c.next_due("", now10, daily, now10 - timedelta(hours=25)) == now10,
 ok(c.TICK_GATE_HEADER == ["Workflow", "NextDueUTC", "WrittenUTC", "Reason"],
    "Tick_Gate header pinned as literals: worker/ticks.js reads exactly these (pinned the same way in test_ticks.mjs)")
 ok(c.TICK_GATE_TAB == "Tick_Gate", "tab name pinned (worker/ticks.js TICK_GATE_TAB)")
+# Gap alert at each speed (owner 2026-12-17: the daily speed fired CRITICAL "outage" on every normal run).
+ok(c.gap_alert_minutes("daily", 360, 720) == (1800, 2880), "daily: WARN after 1.25 days, CRITICAL after 2 (active minutes)")
+ok(c.gap_alert_minutes("daily", 360, 720)[0] > 1440, "daily: a normal run 24 h later stays silent")
+for sp in ("fast", "slow", "instant", "4h"):
+    ok(c.gap_alert_minutes(sp, 360, 720) == (360, 720), f"{sp}: today's limits unchanged (a daytime outage still fires)")
+ok(c.gap_alert_minutes("not-a-speed", 360, 720) == (360, 720), "an unknown speed keeps the base limits (never silenced)")
 print(f"ALL {_checks} cadence tests passed")

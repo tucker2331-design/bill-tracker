@@ -49,7 +49,10 @@ TERSE = ("Proposal audit is live (docs/workflow/proposal_audit.md). If this turn
          "stat list, feature proposal or recommendation: source every number (LIS = 2025/26 only), "
          "label claim class, check docs/ for prior decisions, apply every clause of any rule you cite, "
          "no prose-per-case, verify the arithmetic, write for a volunteer rather than an expert, and keep "
-         "the visual grey-by-default -- no coloured bands or accent rails, colour only for standing meanings.")
+         "the visual grey-by-default -- no coloured bands or accent rails, colour only for standing meanings. "
+         "SCALE (Standard #6): before showing any name, layout, schema or structure, test it against all 56 "
+         "jurisdictions + the federal site + the master site -- no overlap, no lists of states inside a name, "
+         "no per-state copies where one shared thing would do.")
 
 def main() -> int:
     """Emit the right gate for the event.

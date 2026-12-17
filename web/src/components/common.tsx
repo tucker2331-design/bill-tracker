@@ -3,6 +3,8 @@ import type { Bill, Outcome } from "../data/types";
 import { useScope, useStarred, toggleTracked, type Scope } from "../state/tracking";
 import { STALE_AFTER_HOURS, SOURCE } from "../config";
 import type { Completeness } from "../data/types";
+import { speedLimitHours, speedOf } from "../data/speed";
+import { SPEED_DETAIL, speedWords, staleAfterHours } from "../data/speed_rules";
 
 const OUTCOME_LABEL: Record<Outcome, string> = {
   signed: "Signed", vetoed: "Vetoed", awaiting_governor: "To Governor",
@@ -115,11 +117,11 @@ function useMinuteTick(): void {
   }, []);
 }
 
-function relativeTime(d: Date | null): { text: string; stale: boolean } {
+function relativeTime(d: Date | null, staleAfter: number = STALE_AFTER_HOURS): { text: string; stale: boolean } {
   if (!d) return { text: "unknown", stale: true };
   const ms = Date.now() - d.getTime();
   const hrs = ms / 3.6e6;
-  const stale = hrs >= STALE_AFTER_HOURS;
+  const stale = hrs >= staleAfter;
   if (hrs < 1) return { text: `${Math.max(1, Math.round(ms / 6e4))} min ago`, stale };
   if (hrs < 48) return { text: `${Math.round(hrs)} hr ago`, stale };
   return { text: `${Math.round(hrs / 24)} days ago`, stale };
@@ -132,8 +134,12 @@ export function TrustHeader({ dataAsOf, calendarAsOf, completeness, tracked }: {
   tracked?: number;
 }) {
   useMinuteTick();
-  const fresh = relativeTime(dataAsOf);
-  const cal = calendarAsOf !== undefined ? relativeTime(calendarAsOf) : null;
+  // The red line follows this state's speed switch (cadence_profiles.json), the same limit the Health page uses: a
+  // daily site's 18-hour-old data is on time, and the flat 12-hour rule painted it red (owner 2026-12-17).
+  const speed = speedOf();
+  const staleAfter = staleAfterHours(speedLimitHours(), STALE_AFTER_HOURS);
+  const fresh = relativeTime(dataAsOf, staleAfter);
+  const cal = calendarAsOf !== undefined ? relativeTime(calendarAsOf, staleAfter) : null;
   const universe = completeness?.universe_count;
   const written = completeness?.records_written;
   const anomalies = completeness?.in_history_not_in_universe?.length ?? 0;
@@ -162,6 +168,10 @@ export function TrustHeader({ dataAsOf, calendarAsOf, completeness, tracked }: {
           Calendar <b className={cal.stale ? "stale" : ""}>{cal.text}</b>
         </span>
       </>)}
+      <span className="tr-div" aria-hidden="true" />
+      <span className="tr-speed" title={`${SPEED_DETAIL[speed] ?? ""} A clock turns red after ${staleAfter} hours.`}>
+        {speedWords(speed)}
+      </span>
       {universe != null && (<>
         <span className="tr-div" aria-hidden="true" />
         <span className="tr-item" title={`Bills we hold vs bills ${SOURCE} lists this session: ${written}/${universe}; ${anomalies} in-history-not-in-universe`}>
