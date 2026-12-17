@@ -346,6 +346,19 @@ the sheet's session and `--session` differ, and pass the derived code from the w
 
 ---
 
+## 21. Bill class covers only new bills after a rollover, with no Health counter (found 2026-12-17)
+
+**Status:** open. **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
+
+`bill_tracker.py` (~line 756) asks `LegislationSearch` for the session's classes. In 20271 it returns only the 58
+bills introduced in 2027, so the 443 bills carried over from 2026 have a blank Class. The count is printed to the
+job log ("58 of 501 classified") but no Health counter shows the coverage, so a partial class list looks the same
+as a complete one. **Fix plan:** publish `class_coverage = classified / universe` in the run summary with a WARN
+below a measured floor, and look up carried bills' class from the session they were introduced in (their own
+history's first session). Details: [[ideas/carryover_session_display]].
+
+---
+
 ## How this page is kept current
 
 - Every new silent-fallback discovered: add here with location + fix plan + severity.

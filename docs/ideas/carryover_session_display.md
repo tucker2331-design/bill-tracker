@@ -1,0 +1,58 @@
+---
+tags: [ideas, va, session-rollover, display]
+updated: 2026-12-17
+status: active
+open_loop: owner decision on how bills carried over from 2026 show in the 2027 views (recommended option A below); then build it, in every state that has carryover
+---
+
+# Carried-over bills in a new session
+
+**Owner question, 2026-12-17:** "we are now in 2027 session … but our database is full of carryovers and stuff
+that's technically still in committee … won't LIS wipe all of this once prefile is done? … the timeline being
+flooded with them."
+
+## Measured (live VA `Bill_Tracker`, written 2026-12-16 19:46 UTC)
+- **501 bills** in session 20271: **443 carried over** from 2026 (88%) and **58 new** 2027 prefiles.
+- Every carried bill ends on a 2026 action such as "Continued to next session in Rules". Their last actions run
+  Jan–Mar 2026, so none has a 2027 action yet.
+- **LIS's own status field says "Failed" on all 443**, while its structural `Carried_over` flag is true. We already
+  trust the flag (outcome = carried over), so `outcome_keyword_mismatch_rate` reads 1.0. Two LIS fields disagree,
+  and the bill card shows our label, not LIS's "Failed".
+- The 2027 numbers continue after 2026's (HB1532+, SB837+), so a carried bill keeps its number. LIS has moved
+  these bills into the 2027 list; it has not wiped them.
+- **Class is blank on all 443.** The class call (`LegislationSearch` by session code, `bill_tracker.py` ~756) returns
+  only bills introduced in 2027, so 58 of 501 are classified. It fails open by design (one ungrouped list) and
+  prints the count to the log, but no Health counter shows the partial coverage → [[state/open_anti_patterns]].
+
+## Will they be wiped? No — but they are almost certainly dead (sourced from our own research)
+LIS keeps them in the 2027 list, so nothing is wiped. But [[testing/continuance]] measured what happens to them:
+- **25 of 1,346** bills continued by a committee in 2018–2026 ever moved again (1.9%). All 25 were reconsidered
+  within **12 days**, while the committee was still sitting. None came back after the session ended.
+- **0 of 333** bills continued out of 2024 had any action in the 2025 session, and LIS wrote `Left in <committee>`
+  on all 333 on 18–19 Nov 2024.
+- A forward test is frozen for this cycle: 430 bills continued out of 2026, prediction "at most ~1% get any committee
+  action in 2027" (`tools/calibration/frozen/continued_2026_to_2027.json`), to be scored once 2027 convenes.
+
+So **LIS's "Failed" status on all 443 is closer to the truth than our "Carried over" chip**, which reads as alive.
+On the live data there is no `Left in` row yet on any of the 443 (0 history rows after April 2026), so this
+cycle's epitaph may sit only in the status field. That gets checked when the 20271 history next changes.
+
+## The problem
+On every 2027 view (the Today pipeline, Search, counts), 443 bills from last year sit "in committee" beside
+58 new ones. A volunteer can't tell what is new this session.
+
+## Options (design proposal protocol: competing options, the rule that kills each)
+- **A — RECOMMENDED. Split by where the bill started; never hide.** Views count 2027 bills by default. Carried bills
+  sit in their own collapsed group, "Carried over from 2026 · 443", with one derived line (amber, our count):
+  "last cycle 0 of 333 moved again". A carried bill rejoins the normal flow on its first 2027 action (structural:
+  an action dated inside the 2027 session). The bill card shows LIS's own words ("Continued to next session in
+  Rules") and the same derived line, so a volunteer knows the number is likely spent and the idea needs refiling.
+- **B — Hide carried bills until they move.** Killed: no hidden rows on the lobbyist surface (Standard #3), and the
+  rare one that does move (1.9% historically) must already be on screen when it does.
+- **C — Leave as is, add a label.** Killed: 88% of the list stays noise; the label doesn't fix the counts.
+
+**Scale check:** "carried over" is a per-state setting that already exists (`pipelineMap.parkedOutcomes`, VA
+`carried_over`; PA none). Option A keys on that setting plus the session start date, so it works in any state
+with carryover and is a no-op elsewhere. One shared rule, no per-state copy.
+
+Linked from [[state/current_status#READY]].
