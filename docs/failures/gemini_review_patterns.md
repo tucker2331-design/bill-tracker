@@ -772,3 +772,22 @@ A row needing two minutes books, one unreadable and one readable without the bil
 **Rule: an observation is UNCHECKED if ANY input it depends on could not be read (`any`, not `all`).**
 ### Gemini: broad `except Exception` around a fetch hides our own bugs as "source unreadable" (medium)
 Narrowed to the network/decode errors a fetch can actually raise; a `NameError` now fails loudly.
+
+## 2026-12-17 — PR #305 (team access: invite links + ask-to-join). Codex 2 × P2; Gemini 2 × medium. All valid, folded in.
+### Codex: spending a use and granting the thing it pays for must commit together (P2)
+`joinWithInvite` spent the invite use in one statement, then wrote the membership in a second. If the second failed,
+the use stayed spent and the person was not added; on a one-use link every retry then said "used up". **Rule: a
+consumable claim (an invite use, a quota slot, a one-time token) and the write it authorizes go in ONE transaction
+(D1 `batch()`), and the test must fail the second write on purpose and show the claim rolled back.**
+### Codex: an effect keyed on a whole object re-runs when the object is merely replaced (P2)
+TeamGate's invite effect depended on the `identity` object. Sign-in swaps that object for an equal one after the
+cookie exchange, so the effect re-ran, marked the in-flight join "not alive", and a status check that landed first
+showed "not on the team" to someone who had just joined. **Rule: key an effect on the stable value it actually means
+(the email), and keep a one-shot side effect (a token already cleared from the URL) in a ref that a re-run awaits
+instead of abandoning.**
+### Gemini: join on an email with `COLLATE NOCASE` when one side is not ours to normalize (medium)
+`team_members.email` is lowercased by us; `users.email` is written elsewhere. A join on plain `=` would silently drop a
+member's profile on a case difference. **Rule: a cross-table join on an identifier one table does not normalize
+states the comparison it means.**
+### Gemini: `read_text()` without `encoding=` (medium)
+Same as earlier rounds; one call in `test_team_sql.py` missed it.
