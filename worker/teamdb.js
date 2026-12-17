@@ -183,12 +183,30 @@ export async function joinWithInvite(env, email, me, body, now = Date.now()) {
   if (!/^[0-9a-f]{64}$/.test(token)) return out(400, { error: "that invite link is not valid", reason: "invalid" });
   const state = stateOf(env);
   const hash = await sha256hex(token);
-  // Atomic claim: the WHERE re-checks every condition in the same statement that spends the use, so two people
-  // racing for the last use cannot both get it, and an expired or revoked link spends nothing.
-  const claim = await env.DB.prepare(
-    `UPDATE team_invites SET uses = uses + 1
-      WHERE token_hash = ? AND state = ? AND revoked_at IS NULL AND expires_at > ? AND uses < max_uses`,
-  ).bind(hash, state, now).run();
+  const e = norm(email);
+  // ONE TRANSACTION (D1 batch): the membership, its audit row, and the spent use commit together or not at all, so a
+  // failed write can never leave a one-use link spent with nobody added (PR #305 Codex P2). The first two are guarded
+  // by the same "is this link claimable" test the claim uses; inside one transaction all three see the same rows, so
+  // either all three happen or none do. The claim's WHERE re-checks every condition in the statement that spends the
+  // use, so two people racing for the last use cannot both get it, and an expired or revoked link spends nothing.
+  const claimable = `EXISTS (SELECT 1 FROM team_invites WHERE token_hash = ?3 AND state = ?1 AND revoked_at IS NULL
+                                AND expires_at > ?4 AND uses < max_uses)`;
+  const [, , claim] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO team_members (state, email, role, status, name, note, via, requested_at, updated_at, updated_by)
+       SELECT ?1, ?2, 'member', 'active', NULL, NULL, 'invite', NULL, ?4, ?2 WHERE ${claimable}
+       ON CONFLICT(state, email) DO UPDATE SET role = 'member', status = 'active', via = 'invite', updated_at = ?4,
+         updated_by = ?2`,
+    ).bind(state, e, hash, now),
+    env.DB.prepare(
+      `INSERT INTO team_audit (state, at, actor, action, target, detail)
+       SELECT ?1, ?4, ?2, 'join_invite', ?2, NULL WHERE ${claimable}`,
+    ).bind(state, e, hash, now),
+    env.DB.prepare(
+      `UPDATE team_invites SET uses = uses + 1
+        WHERE token_hash = ?3 AND state = ?1 AND revoked_at IS NULL AND expires_at > ?4 AND uses < max_uses`,
+    ).bind(state, e, hash, now),
+  ]);
   if (!claim?.meta || claim.meta.changes !== 1) {
     // Say WHY, from the row itself, so the person knows whether to ask for a new link.
     const inv = await env.DB.prepare(
@@ -199,9 +217,6 @@ export async function joinWithInvite(env, email, me, body, now = Date.now()) {
       expired: "that invite link has expired", used_up: "that invite link has been used up" }[reason];
     return out(410, { error: `${words}; ask your team admin for a new one`, reason });
   }
-  const e = norm(email);
-  await setRow(env.DB, state, e, { role: "member", status: "active", via: "invite" }, e, now);
-  await audit(env.DB, state, e, "join_invite", e, null);
   return out(201, { ok: true, membership: "member", role: "member" });
 }
 
@@ -215,7 +230,7 @@ export async function listTeam(env, me, now = Date.now()) {
   const people = await env.DB.prepare(
     `SELECT m.email, m.role, m.status, m.name, m.note, m.via, m.requested_at, m.updated_at, m.updated_by,
             u.display_name, u.district_house, u.district_senate, u.district_congress
-       FROM team_members m LEFT JOIN users u ON u.email = m.email
+       FROM team_members m LEFT JOIN users u ON u.email = m.email COLLATE NOCASE
       WHERE m.state = ? AND m.status IN ('active','pending')
       ORDER BY m.status DESC, m.role, m.email`,
   ).bind(state).all();

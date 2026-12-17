@@ -71,6 +71,21 @@ is("max_uses over the cap -> 400", (await call(env, owner, "/team/invites", { me
 is("days over 14 -> 400", (await call(env, owner, "/team/invites", { method: "POST", body: { days: 30 } })).status, 400);
 is("a member (not admin) cannot make links", (await call(env, vol, "/team/invites", { method: "POST", body: {} })).status, 403);
 
+// PR #305 Codex P2: spending the use and adding the person commit together (one D1 batch), or neither happens.
+const once = await call(env, owner, "/team/invites", { method: "POST", body: {} });   // 1 use
+const sam = await signIn(env, "sam@example.org");
+const auditBefore = env.DB.audit.length;
+env.DB.failNext(/^INSERT INTO team_members/);
+is("a membership write that fails -> 500", (await call(env, sam, "/team/join", { method: "POST", body: { token: once.body.token } })).status, 500);
+is("…the one-use link is NOT spent", env.DB.invites.find((i) => i.id === once.body.id).uses, 0);
+is("…nobody was added", env.DB.members.has("PA|sam@example.org"), false);
+is("…no audit row claims a join", env.DB.audit.length, auditBefore);
+env.DB.failNext(/^UPDATE team_invites SET uses/);
+is("a claim that fails after the membership write -> 500", (await call(env, sam, "/team/join", { method: "POST", body: { token: once.body.token } })).status, 500);
+is("…the membership write rolled back with it", env.DB.members.has("PA|sam@example.org"), false);
+is("the retry joins", (await call(env, sam, "/team/join", { method: "POST", body: { token: once.body.token } })).status, 201);
+is("…spending exactly one use", env.DB.invites.find((i) => i.id === once.body.id).uses, 1);
+
 console.log("3. Ask to join, and an admin decides");
 is("eve asks", (await call(env, eve, "/team/request", { method: "POST", body: { note: "From the Pittsburgh chapter" } })).status, 201);
 is("asking twice is harmless", (await call(env, eve, "/team/request", { method: "POST", body: {} })).body, { ok: true, request: "pending" });
@@ -78,7 +93,7 @@ is("eve's status: pending", (await call(env, eve, "/team/status")).body.request,
 is("pending is not membership", (await call(env, eve, "/positions?state=PA")).status, 403);
 const list = await call(env, owner, "/team");
 is("owner sees eve's request with her note", list.body.requests.map((r) => [r.email, r.note]), [["eve@example.org", "From the Pittsburgh chapter"]]);
-is("owner sees both members, with districts", list.body.members.map((m) => [m.email, m.district_house ?? null]).sort(), [["vol2@example.org", null], ["vol@example.org", "12"]]);
+is("owner sees every link-joined member, with districts", list.body.members.map((m) => [m.email, m.district_house ?? null]).sort(), [["sam@example.org", null], ["vol2@example.org", null], ["vol@example.org", "12"]]);
 is("live invites listed without secrets", list.body.invites.every((i) => !("token" in i) && !("token_hash" in i)), true);
 is("a member cannot approve", (await call(env, vol, "/team/decide", { method: "POST", body: { email: "eve@example.org", decision: "approve" } })).status, 403);
 is("owner declines", (await call(env, owner, "/team/decide", { method: "POST", body: { email: "eve@example.org", decision: "decline" } })).body.status, "declined");

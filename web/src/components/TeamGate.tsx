@@ -7,7 +7,7 @@
 // LIKE SignInGate, THIS GATES THE UI ONLY. The Worker refuses every org read for a non-member whatever this decides.
 // It fails closed in the UI too: until the server says "member", the app does not mount.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { APP_NAME, REQUIRE_SIGN_IN } from "../config";
 import { STATE } from "../states";
 import { signOut, useIdentity } from "../state/auth";
@@ -36,20 +36,29 @@ export function TeamGate({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Keyed on the EMAIL, not the identity object: sign-in swaps that object for an equal one after the cookie exchange,
+  // and re-running on the swap abandoned an in-flight invite join (PR #305 Codex P2). The join itself lives in a ref,
+  // because the token is wiped from the address bar the moment it is read: any re-run awaits the SAME join rather
+  // than finding no token and showing "not on the team" to someone who just joined.
+  const email = identity?.email ?? null;
+  const redeem = useRef<Promise<string | null> | null>(null);
   useEffect(() => {
-    if (!REQUIRE_SIGN_IN || !identity) return;
+    if (!REQUIRE_SIGN_IN || !email) return;
     let alive = true;
     (async () => {
-      const token = readInviteFromHash();
-      if (token) {
-        clearInviteFromHash();                  // out of the address bar (and history) before anything else
-        const why = await joinWithInvite(token).catch((e) => (e instanceof Error ? e.message : String(e)));
-        if (alive && why) setInviteError(why);
+      if (!redeem.current) {
+        const token = readInviteFromHash();
+        if (token) {
+          clearInviteFromHash();                // out of the address bar (and history) before anything else
+          redeem.current = joinWithInvite(token).catch((e) => (e instanceof Error ? e.message : String(e)));
+        }
       }
+      const why = redeem.current ? await redeem.current : null;
+      if (alive && why) setInviteError(why);
       if (alive) await check();
     })();
     return () => { alive = false; };
-  }, [identity, check]);
+  }, [email, check]);
 
   // While a request is pending, look again whenever the tab comes back into view: an approval opens the app.
   const pending = phase.kind === "status" && phase.status.membership === "not_member" && phase.status.request === "pending";
