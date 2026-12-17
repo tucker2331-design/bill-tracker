@@ -1,7 +1,7 @@
 ---
 tags: [ideas, organization, naming, multi-state, plan]
 updated: 2026-12-17
-status: plan
+status: active
 open_loop: Naming standardization — run the audit (full current→standard table for every workflow, Worker, sheet, check, alert and page), get the owner's sign-off on the schema, then rename in the three phases below.
 ---
 
@@ -70,8 +70,8 @@ A **check's** name ends with what it proves, in words. The metric is named for w
 diagnostic page. For example, "Section 9" would become **"meeting actions with no meeting time"**.
 
 **Spellings of one name:**
-- **Display** (email subjects, Slack, Health, GitHub titles): `VA · Calendar · Check — meeting actions have a
-  meeting time`.
+- **Display** (email subjects, Slack, Health, GitHub titles):
+  `VA · Calendar · Check — meeting actions have a meeting time`.
 - **File and identifier:** the same parts, lowercase with underscores: `va_calendar_check_meeting_times.yml`.
 - **Cloudflare:** the existing `bill-tracker-<state>` pattern stays.
 
@@ -96,9 +96,15 @@ Sample rows, to show the shape. The full table is the audit's first output.
 - For each one, give its standard name and every place that refers to it.
 - Output: one table on this page. The owner signs off on the schema and the table before anything is renamed.
 
-**Phase 1 — what people read (low risk, no identifiers change).**
+**Phase 1 — what people read (low risk, but not zero).**
 - Change workflow titles (the `name:` line), email and Slack subjects, Health labels, and doc headings.
-- Nothing keys on these, so the jobs and the watchers are unaffected.
+- **Some titles are keys.** GitHub's `workflow_run` trigger matches a workflow by its TITLE:
+  `accuracy_sentinel.yml` starts after each calendar run via `workflows: ["🤖 Mastermind Ghost Worker 2"]`.
+  Renaming that title alone would silently stop the after-each-cycle accuracy check (PR #306 Codex review).
+  Every title-keyed reference is updated in the same PR as the title.
+- The same PR adds a check that every `workflow_run.workflows` entry names a workflow title that exists, so a later
+  rename can't break it silently.
+- Slack text in `calendar_worker.py` names the job ("Mastermind Ghost Worker 2 (calendar)"); it changes with the title.
 - One PR.
 
 **Phase 2 — identifiers (needs care).**

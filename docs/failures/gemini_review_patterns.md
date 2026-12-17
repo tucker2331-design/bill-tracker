@@ -791,3 +791,14 @@ member's profile on a case difference. **Rule: a cross-table join on an identifi
 states the comparison it means.**
 ### Gemini: `read_text()` without `encoding=` (medium)
 Same as earlier rounds; one call in `test_team_sql.py` missed it.
+
+## 2026-12-17 — PR #306 (freshness follows the speed switch; naming plan). Codex 1 × P2; Gemini 2 × medium. All valid, folded in.
+### Codex: a "display-only" name can still be a key (P2)
+The naming plan said workflow titles are safe to rename because nothing keys on them. `accuracy_sentinel.yml` starts
+after each calendar run through `workflow_run.workflows: ["🤖 Mastermind Ghost Worker 2"]`, which matches the TITLE.
+Renaming the title alone would have silently stopped the after-each-cycle accuracy check, leaving only the daily
+backstop. **Rule: before calling a name cosmetic, grep every consumer of it, including GitHub's own title-keyed
+triggers (`workflow_run.workflows`), and make the rename and its consumers one change, with a check that each such
+reference names a workflow that exists.**
+### Gemini: frontmatter `status:` outside the vault's convention; inline code split across lines (medium ×2)
+`status: plan` is not in `active | archived | stub` (docs/index.md). Set to `active`; joined the split inline code.
