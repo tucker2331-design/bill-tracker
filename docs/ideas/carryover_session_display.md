@@ -62,11 +62,13 @@ calls failed, and our own history agrees with LIS (0 of 333 moved last cycle). S
 - **D — RECOMMENDED. In the session a bill was carried INTO, LIS's status wins:** the outcome is *dead*, labelled
   "Failed · carried over from 2026". It counts with the other ended bills, not as in committee. If LIS ever logs a 2027
   action on one (the ~1–2% case), the next run reads LIS's new status and it shows live again with no code change.
-  Structural only: the session the bill came from (its first history date before the session start) plus LIS's own
-  `Failed` flag. No text matching. Needs a `WORKER_OUTPUT_LOGIC_VERSION` bump, because outcome values change.
+  Structural only: LIS's own `Carried_over` flag (a prefile for the new session never has it) plus its `Failed`
+  status. The "from 2026" in the label is the session of the bill's first history action. A date window ("first
+  action before the session start") is NOT the test: prefiles also land before the start. No text matching. Needs a
+  `WORKER_OUTPUT_LOGIC_VERSION` bump, because outcome values change.
 
 **Scale check:** "carried over" is a per-state setting that already exists (`pipelineMap.parkedOutcomes`, VA
-`carried_over`; PA none). Option A keys on that setting plus the session start date, so it works in any state
-with carryover and is a no-op elsewhere. One shared rule, no per-state copy.
+`carried_over`; PA none). Option D keys on that setting plus the source's own carried-over and failed flags, so it
+works in any state with carryover and is a no-op elsewhere. One shared rule, no per-state copy.
 
 Linked from [[state/current_status#READY]].
