@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-17] design | Legislator page v6 + carryover corrected to "failed"
+Owner review 2: symbols fill their badge and are sized in screen pixels; colleges added (NCES IPEDS, 5 in HD 168); every
+bill count opens its bills, each row opens the bill page; bipartisanship percentile replaces the loyalty rank (58% /
+33%); elections laid out by year with primary under general (numbers wait on the PA results source); a +/− zoom on the
+state locator that closes in on the district. Carryover: the owner caught that "carried over" contradicts LIS's own
+Failed status — recommendation revised to option D (LIS's status wins in the session a bill was carried into).
+[[design/owner_design_voice]], [[ideas/carryover_session_display]].
+
 ## [2026-12-17] design | Legislator page v5 + the owner's design voice + research rule
 Owner review of legislator v4: darker = more on every shading scale; map symbols must be pictures (cap, bed, cross
 in one white badge), on at open; the detailed state locator back, sized to fit; the header as one sentence; the

@@ -2,7 +2,7 @@
 tags: [ideas, va, session-rollover, display]
 updated: 2026-12-17
 status: active
-open_loop: owner decision on how bills carried over from 2026 show in the 2027 views (recommended option A below); then build it, in every state that has carryover
+open_loop: owner go-ahead on option D (LIS's Failed status wins in the session a bill was carried into); then build it, in every state that has carryover
 ---
 
 # Carried-over bills in a new session
@@ -50,6 +50,20 @@ On every 2027 view (the Today pipeline, Search, counts), 443 bills from last yea
 - **B — Hide carried bills until they move.** Killed: no hidden rows on the lobbyist surface (Standard #3), and the
   rare one that does move (1.9% historically) must already be on screen when it does.
 - **C — Leave as is, add a label.** Killed: 88% of the list stays noise; the label doesn't fix the counts.
+
+### Owner reaction (2026-12-17) and the revised recommendation
+> "your saying lis has them as failed, which means they aren't in committee or continued, they are failed right? i would
+> go with option A if they were still considered alive"
+
+Right. Two LIS fields describe one bill: `Carried_over` says **how** it left 2026, `Status = Failed` says **what it is
+now**. Our outcome logic lets the first win, which is why the site says "carried over" (alive-sounding) about bills LIS
+calls failed, and our own history agrees with LIS (0 of 333 moved last cycle). So option A is the wrong frame.
+
+- **D — RECOMMENDED. In the session a bill was carried INTO, LIS's status wins:** the outcome is *dead*, labelled
+  "Failed · carried over from 2026". It counts with the other ended bills, not as in committee. If LIS ever logs a 2027
+  action on one (the ~1–2% case), the next run reads LIS's new status and it shows live again with no code change.
+  Structural only: the session the bill came from (its first history date before the session start) plus LIS's own
+  `Failed` flag. No text matching. Needs a `WORKER_OUTPUT_LOGIC_VERSION` bump, because outcome values change.
 
 **Scale check:** "carried over" is a per-state setting that already exists (`pipelineMap.parkedOutcomes`, VA
 `carried_over`; PA none). Option A keys on that setting plus the session start date, so it works in any state

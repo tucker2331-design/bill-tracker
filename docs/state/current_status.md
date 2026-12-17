@@ -96,8 +96,8 @@ status: active
 - Also open (owner-triggered): `/code-review ultra`. ~~co-patrons backfill~~ — superseded, see above.
 
 ## READY
-- [[ideas/carryover_session_display]] — **OWNER DECISION (2026-12-17): 443 of 501 VA 2027 bills are carried over from 2026 and swamp the 58 new ones.** LIS keeps them, but our own count says they are almost certainly dead (0 of 333 carried out of 2024 moved in 2025; LIS's status already says "Failed"). Recommended: their own collapsed "Carried over from 2026" group with that line, rejoining the normal flow on a first 2027 action.
-- [[design/owner_design_voice]] — **legislator page v5 published (owner notes 2026-12-17 applied); next: the full-source design reading pass** ([[workflow/research_full_sources]]).
+- [[ideas/carryover_session_display]] — **OWNER GO-AHEAD NEEDED (2026-12-17): 443 of 501 VA 2027 bills are 2026 carryovers that LIS itself marks Failed** (and 0 of 333 moved last cycle). Recommended option D: in the session a bill was carried into, LIS's Failed status wins — shown as "Failed · carried over from 2026", back to live automatically if LIS ever logs a 2027 action.
+- [[design/owner_design_voice]] — **legislator page v6 published (two owner reviews 2026-12-17 applied). QUEUED for idle time (owner 2026-12-17): the full-source design reading pass** ([[workflow/research_full_sources]]).
 - [[ideas/naming_standardization]] — **QUEUED (owner 2026-12-17): one name schema `<Where> · <What> · <Kind>` for every workflow, check, alert, sheet and site** (today: 42 workflows, 4 state-prefixed, 6 named after PRs; "Section 9" in 65 files). Next: the read-only audit table → owner signs off on the schema → rename in 3 phases → a CI naming check.
 - **📋 OWNER LIST 2026-11-16/18:** ✅ Sheets retry (#271) · ✅ VA on the chamber subway (#272) · ✅ census guards +
   speed switch (#273) · ✅ Cloudflare ticks verified · ✅ PA stats batches 1–2 + element-value + drafting tests

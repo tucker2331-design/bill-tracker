@@ -102,6 +102,32 @@ Mockup: https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4 (v5 carries the fixes 
 
 - Rule recorded as [[workflow/research_full_sources]]. The reading list is below; the open_loop above tracks it.
 
+## 2026-12-17 (round 2) — legislator page v5 review
+
+v6 at the same link carries these.
+
+1. **Symbols must read from a distance.** "a cross filling out a circle is a perfect example of a good one." Rule: the
+   picture fills its badge edge to edge, and the badge is sized in screen pixels (about 24 px), not map units, so it
+   reads the same on any screen. Pictures: graduation cap = public school, columns = college, bed = nursing home,
+   cross = hospital.
+2. **Add universities.** Done as "Colleges": NCES IPEDS 2024, degree-granting and open (5 in HD 168, incl. Villanova
+   and Eastern). Public domain, one national file, so it works the same in every state.
+3. **Every bill count opens its bills.** "u should be able to click on that number … a drop down with just their names
+   and descriptions similar to calendar items and then … it brings you to their bill page." Rule: a count is a door.
+   Each number in "Bills they sponsor" opens the list behind it (one row per bill: number, plain-English name, last
+   step, where it got to), and each row opens the bill page. The old memo list became "Newest bills" with the same
+   rows, because every 2025–26 memo there is one of those bills.
+4. **Bipartisanship, not loyalty.** "people think more in terms of AOC vs Hillary Clinton than loyalty to the party."
+   Rule: show "more bipartisan than X% of their party" with a dot on a line from "votes with their party most" to
+   "crosses party most". Same data as the old rank (rank 75 of 128 → 74 of the other 127 crossed less → 58%;
+   2023–24: rank 43 of 129 → 42 of 128 → 33%). Within-party on purpose: each party is measured against its own line.
+5. **Elections were neglected.** Rule: lay results out by year, primary under its own general, every bar on one
+   0–100% scale with a tick at 50%. Beside them: seat safety, registration, the district's presidential vote and the
+   next election date. The numbers wait on the PA results source (owner decision, still open). Nothing is invented.
+6. **Zoom on the state locator.** A small vertical +/− in the inset's right-hand corner away from the district (district
+   in the top half → bottom right, else top right). Each press moves toward THIS district, from the whole state down
+   to a frame where the district fills about a third of the box.
+
 ## Reading list (proposed 2026-12-17; nothing read yet)
 
 | Source | Why | Full text available to us? |
