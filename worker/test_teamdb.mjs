@@ -16,7 +16,8 @@ const is = (name, got, want) => {
 };
 
 const OWNER = "owner@example.org";
-const env0 = () => ({ GOOGLE_CLIENT_ID: "cid", TEAM_EMAILS: OWNER, BILL_TRACKER_STATE: "PA", DB: fakeDb(),
+const LISTED = "listed@example.org";   // on TEAM_EMAILS: a break-glass MEMBER, not an owner
+const env0 = () => ({ GOOGLE_CLIENT_ID: "cid", OWNER_EMAILS: OWNER, TEAM_EMAILS: LISTED, BILL_TRACKER_STATE: "PA", DB: fakeDb(),
   ASSETS: { fetch: async () => new Response("spa") } });
 const signIn = async (env, email) => {
   const setCookie = await createSession(env.DB, email, email.split("@")[0]);
@@ -100,12 +101,25 @@ is("bad email -> 400", (await call(env, vol, "/team/members", { method: "POST", 
 is("every change audited", env.DB.audit.map((x) => x.action).filter((x, i, a) => a.indexOf(x) === i).sort(),
   ["invite_create", "invite_revoke", "join_invite", "member_add", "member_remove", "request", "request_decline", "role_set"]);
 
+console.log("4b. The Cloudflare member list is NOT an owner list");
+const listed = await signIn(env, LISTED);
+is("TEAM_EMAILS person: member, not owner", (await call(env, listed, "/team/status")).body, { membership: "member", role: "member" });
+is("…cannot open the Team screen", (await call(env, listed, "/team")).status, 403);
+is("…cannot make invite links", (await call(env, listed, "/team/invites", { method: "POST", body: {} })).status, 403);
+is("admins cannot remove them in the app", (await call(env, vol, `/team/members?email=${LISTED}`, { method: "DELETE" })).status, 403);
+const ol = await call(env, owner, "/team");
+is("owner sees them listed separately", [ol.body.listed, ol.body.listed_count], [[LISTED], 1]);
+is("an admin sees only the count", [(await call(env, vol, "/team")).body.listed, (await call(env, vol, "/team")).body.listed_count], [null, 1]);
+is("only OWNER_EMAILS people are owners", (await resolveMember(OWNER, env)).role, "owner");
+
 console.log("5. Fails closed");
 env.DB.break();
 is("DB down: a D1 member reads as unavailable, never member", (await resolveMember("vol@example.org", env)).membership, "unavailable");
 is("DB down: the owner is still in (break-glass)", (await resolveMember(OWNER, env)).membership, "member");
 env.DB.heal();
-is("no owner list: nobody, not even D1 members", (await resolveMember("vol@example.org", { ...env, TEAM_EMAILS: "" })).membership, "not_configured");
+is("no lists at all: nobody, not even D1 members", (await resolveMember("vol@example.org", { ...env, TEAM_EMAILS: "", OWNER_EMAILS: "" })).membership, "not_configured");
+is("DB down: a TEAM_EMAILS member is still in, as a member", (env.DB.break(), await resolveMember(LISTED, env)), { membership: "member", role: "member" });
+env.DB.heal();
 is("no state configured: unavailable, never Virginia", (await resolveMember("vol@example.org", { ...env, BILL_TRACKER_STATE: "" })).membership, "unavailable");
 is("another state's member is not ours", (await resolveMember("vol@example.org", { ...env, BILL_TRACKER_STATE: "CA" })).membership, "not_member");
 

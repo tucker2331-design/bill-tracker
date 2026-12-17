@@ -24,6 +24,9 @@ is("stranger -> not_member",             membership("eve@example.org", env), "no
 is("suffix trick -> not_member",         membership("xtucker@example.org", env), "not_member");
 is("empty email -> not_member",          membership("", env), "not_member");
 is("entries without @ dropped",          [...teamSet(env)].sort(), ["dana@example.org", "tucker@example.org"]);
+// OWNER_EMAILS alone also configures the team (owners are members); the two lists never merge into one role.
+is("owner list only -> owner is member",  membership("boss@example.org", { OWNER_EMAILS: "boss@example.org" }), "member");
+is("owner list only -> stranger not",     membership("eve@example.org", { OWNER_EMAILS: "boss@example.org" }), "not_member");
 // The gate the Worker applies, on the membership resolved for the caller (owner list first; no DB needed for it).
 const gate = async (path, email, e) => teamGateFor(path, await resolveMember(email, e));
 is("positions: stranger -> 403",         (await gate("/positions", "eve@example.org", env))?.status, 403);

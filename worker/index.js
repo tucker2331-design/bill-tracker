@@ -23,7 +23,7 @@
 
 import { withSecurityHeaders } from "./headers.js";
 import { verifyGoogleIdToken } from "./auth.js";
-import { membership, teamGateFor } from "./team.js";
+import { membership, ownerSet, teamGateFor } from "./team.js";
 import * as teamdb from "./teamdb.js";
 import { handleSheet } from "./sheets.js";
 import { CSRF_HEADER, clearCookie, createSession, endSession, lookupSession, readCookie } from "./session.js";
@@ -131,6 +131,8 @@ async function handleApi(request, env, url) {
       // oracle for probing whether a given token is valid.
       auth_configured: Boolean(env.GOOGLE_CLIENT_ID),
       team_configured: membership("", env) !== "not_configured",
+      // Whether anyone can run the Team screen (approve requests, make invite links): OWNER_EMAILS is set.
+      owners_configured: ownerSet(env).size > 0,
       // Whether /api/sheet is CONFIGURED to read with a service account. Configured is not working (a bad key,
       // a revoked account, or one never shared on the sheet all still say true) -- the proof is a real read:
       // /api/sheet answers with `x-sheet-auth: service_account` (Codex #242). Configuration only.

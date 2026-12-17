@@ -132,13 +132,21 @@ export function Team() {
       </section>
 
       <section className="panel team-sec">
-        <h3>Members <span className="n">{team.members.length + team.owner_count}</span></h3>
+        <h3>Members <span className="n">{team.members.length + team.owner_count + team.listed_count}</span></h3>
         <div className="team-row">
           <div className="team-who">
             <b>{team.owner_count === 1 ? "1 owner" : `${team.owner_count} owners`}</b>{" "}
-            <span className="muted">· set in Cloudflare, always on the team{team.owners ? `: ${team.owners.join(", ")}` : ""}</span>
+            <span className="muted">· set in Cloudflare (OWNER_EMAILS){team.owners?.length ? `: ${team.owners.join(", ")}` : ""}</span>
           </div>
         </div>
+        {team.listed_count > 0 && (
+          <div className="team-row">
+            <div className="team-who">
+              <b>{team.listed_count === 1 ? "1 member" : `${team.listed_count} members`}</b>{" "}
+              <span className="muted">· on the Cloudflare list (TEAM_EMAILS), changed only there{team.listed?.length ? `: ${team.listed.join(", ")}` : ""}</span>
+            </div>
+          </div>
+        )}
         {team.members.map((p) => {
           const canRemove = p.role === "member" || isOwner;
           return (

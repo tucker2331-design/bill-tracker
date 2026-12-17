@@ -208,8 +208,12 @@ UI shows a different sentence for each. `/me` is open to any signed-in person be
 The owner asked not to add every volunteer by hand. Joining still needs a person's yes (a member reads the positions
 and contact log), but it is one click and need not be the owner. `worker/teamdb.js`, D1 tables in
 `migrations/0005_team.sql` (the Worker also creates them on first use):
-- **Owners = `TEAM_EMAILS`.** Always members and admins, checked BEFORE the database, never stored in it, never
-  removable from the app. If D1 is down, owners still get in; nobody else does.
+- **Owners = `OWNER_EMAILS`** (a new Worker secret, one per state). Always members, the only people who can make
+  admins, checked BEFORE the database, never removable from the app. **Owner step:** `npx wrangler secret put
+  OWNER_EMAILS` on each state's Worker; until it is set nobody sees the Team tab and everything else works as before.
+- **`TEAM_EMAILS` stays the break-glass MEMBER list**: plain members, also checked before the database, changed only
+  in Cloudflare. It was deliberately NOT made the owner list: that would have silently given every volunteer already
+  on it the power to make admins. If D1 is down, people on either list still get in; nobody else does.
 - **Everyone else** is a `team_members` row per (state, email): `active` (member / admin), `pending` (asked to join),
   `declined` (cannot ask again; an invite still works), `removed` (may ask again). Every request re-checks the row,
   so a removal cuts access at once, cookie or not.

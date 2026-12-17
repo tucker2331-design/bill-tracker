@@ -7,8 +7,11 @@
  * (docs/ideas/state_admin_role.md).
  *
  * THE MODEL
- *   - OWNERS are `TEAM_EMAILS` (the Worker secret). Always members, always admins, never stored here, never
- *     removable from the app. It is the break-glass list: if this database is down, owners still get in.
+ *   - OWNERS are `OWNER_EMAILS` (a Worker secret). Always members, the only ones who can make admins, never stored
+ *     here, never removable from the app. Checked before the database, so an outage never locks them out.
+ *   - `TEAM_EMAILS` (the original Worker secret) is the BREAK-GLASS MEMBER list: plain members, also checked before
+ *     the database, managed only in Cloudflare. It is NOT an owner list: promoting everyone already on it would have
+ *     silently handed each listed volunteer the power to make admins.
  *   - `team_members` holds everyone else, one row per (state, email), with a status:
  *       active   -> on the team (role member | admin)
  *       pending  -> asked to join; an admin decides
@@ -29,7 +32,7 @@
  * Tables are created here with IF NOT EXISTS (as worker/session.js does), so a deploy that lands before
  * migrations/0005_team.sql is applied still works.
  */
-import { teamSet } from "./team.js";
+import { ownerSet, teamSet } from "./team.js";
 import { sha256hex } from "./session.js";
 
 const DAY = 86_400_000;
@@ -96,15 +99,17 @@ export function stateOf(env) {
  * Who the caller is to this team. Never throws.
  *   { membership: "member", role: "owner" | "admin" | "member" }
  *   { membership: "not_member", request: null | "pending" | "declined" | "removed" }
- *   { membership: "not_configured" }   -- no owner list: the root of trust is missing
+ *   { membership: "not_configured" }   -- neither list is set: the root of trust is missing
  *   { membership: "unavailable" }      -- could not read the team table; fail closed
  */
 export async function resolveMember(email, env) {
-  const owners = teamSet(env);
-  if (!owners) return { membership: "not_configured" };
+  const owners = ownerSet(env);
+  const listed = teamSet(env);
+  if (!owners.size && !listed) return { membership: "not_configured" };
   const e = norm(email);
   if (!e) return { membership: "not_member", request: null };
   if (owners.has(e)) return { membership: "member", role: "owner" };
+  if (listed?.has(e)) return { membership: "member", role: "member" };   // break-glass member, no DB needed
   const state = stateOf(env);
   if (!env?.DB || !state) return { membership: "unavailable" };
   try {
@@ -218,14 +223,18 @@ export async function listTeam(env, me, now = Date.now()) {
     `SELECT id, created_by, created_at, expires_at, max_uses, uses FROM team_invites
       WHERE state = ? AND revoked_at IS NULL AND expires_at > ? AND uses < max_uses ORDER BY created_at DESC`,
   ).bind(state, now).all();
-  const owners = [...(teamSet(env) ?? [])];
+  const owners = [...ownerSet(env)];
+  const listed = [...(teamSet(env) ?? [])].filter((e) => !owners.includes(e));
   const rows = people?.results ?? [];
   return out(200, {
     state,
     you: { role: me.role },
+    // Addresses on the Cloudflare lists go to owners only; admins see the counts.
     owners: me.role === "owner" ? owners : null,
     owner_count: owners.length,
-    members: rows.filter((r) => r.status === "active" && !owners.includes(r.email)),
+    listed: me.role === "owner" ? listed : null,
+    listed_count: listed.length,
+    members: rows.filter((r) => r.status === "active" && !owners.includes(r.email) && !listed.includes(r.email)),
     requests: rows.filter((r) => r.status === "pending"),
     invites: invites?.results ?? [],
   });
@@ -277,7 +286,10 @@ export async function revokeInvite(env, email, me, id, now = Date.now()) {
 function guardTarget(env, actorEmail, target) {
   if (!EMAIL_RE.test(target)) return out(400, { error: "a valid email is required" });
   if (target === norm(actorEmail)) return out(400, { error: "you can't change your own access" });
-  if (teamSet(env)?.has(target)) return out(403, { error: "owners are managed in Cloudflare, not here" });
+  if (ownerSet(env).has(target)) return out(403, { error: "owners are managed in Cloudflare, not here" });
+  if (teamSet(env)?.has(target)) {
+    return out(403, { error: "that person is on the Cloudflare member list (TEAM_EMAILS); change them there" });
+  }
   return null;
 }
 

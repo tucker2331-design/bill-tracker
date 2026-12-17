@@ -12,7 +12,8 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 Owner: "implement both 1 and 2". Volunteers no longer need the owner to edit a Cloudflare secret.
 - An admin makes an invite link (1/5/25 people, 1/7/14 days). Anyone who opens it and signs in joins.
 - Or a signed-in person asks to join with a note, and an admin approves or declines on the new **Team** tab.
-- `TEAM_EMAILS` stays as the owner list: always members, checked before the database, never removable in the app.
+- Owners come from a new `OWNER_EMAILS` secret; `TEAM_EMAILS` stays a break-glass member list (not owners, so
+  nobody already on it silently gains admin powers). Owner step: set `OWNER_EMAILS` on each state's Worker.
 - Admins manage members; only owners make admins. Every change is audited.
 - Fails closed when D1 is down (owners still in).
 Design: [[architecture/verification_durability]] (TEAM ACCESS); residuals in [[ideas/state_admin_role]].

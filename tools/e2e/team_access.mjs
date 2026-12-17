@@ -25,7 +25,7 @@ const ASSETS = { fetch: async (req) => { const u = new URL(req.url); let f = pat
   const ct = f.endsWith(".js") ? "text/javascript" : f.endsWith(".css") ? "text/css" : f.endsWith(".svg") ? "image/svg+xml" : "text/html";
   return new Response(fs.readFileSync(f), { headers: { "content-type": ct } }); } };
 const OWNER = "owner@example.org";
-const env = { GOOGLE_CLIENT_ID: "test-client", TEAM_EMAILS: OWNER, BILL_TRACKER_STATE: "VA", DB, ASSETS };
+const env = { GOOGLE_CLIENT_ID: "test-client", OWNER_EMAILS: OWNER, BILL_TRACKER_STATE: "VA", DB, ASSETS };
 const srv = http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const r = new Request(`http://localhost:${PORT}` + req.url, { method: req.method, headers: req.headers,

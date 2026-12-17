@@ -8,8 +8,8 @@
  *
  * THE LIST IS A WORKER SECRET (`TEAM_EMAILS`, comma-separated), never committed config: the repo is public and
  * a member list is personal data. Set it with `npx wrangler secret put TEAM_EMAILS`. Since 2026-12-17 it is the
- * OWNER list (break-glass: always members, always admins); everyone else joins through an invite link or an
- * approved request, held in D1 (worker/teamdb.js).
+ * break-glass MEMBER list (always members, even with the database down); `OWNER_EMAILS` names the owners, and
+ * everyone else joins through an invite link or an approved request, held in D1 (worker/teamdb.js).
  *
  * FAILS CLOSED. Unset, empty, or unparseable => nobody is a member, and the data routes answer 403 with a reason
  * the UI can show. The self-scoped /me route is NOT gated: a person may always manage their own profile.
@@ -21,8 +21,19 @@ const norm = (e) => String(e ?? "").trim().toLowerCase();
 /** The configured team as a Set, or null when the secret is missing/empty (=> "not configured", distinct from
  *  "configured, and you are not on it" -- the UI says different things for the two). */
 export function teamSet(env) {
-  const raw = env && typeof env.TEAM_EMAILS === "string" ? env.TEAM_EMAILS : "";
-  const list = raw.split(/[\s,;]+/).map(norm).filter((e) => e.includes("@"));
+  return listSet(env && env.TEAM_EMAILS);
+}
+
+/** OWNERS (`OWNER_EMAILS` Worker secret, 2026-12-17): the people who may make admins. Kept SEPARATE from
+ *  TEAM_EMAILS on purpose: when team access arrived, treating everyone already on TEAM_EMAILS as an owner would have
+ *  silently handed every listed volunteer the power to make admins. Unset => no owners: the Team screen is hidden
+ *  and everything else works as before. Never null-vs-empty ambiguous: an empty Set. */
+export function ownerSet(env) {
+  return listSet(env && env.OWNER_EMAILS) ?? new Set();
+}
+
+function listSet(raw) {
+  const list = (typeof raw === "string" ? raw : "").split(/[\s,;]+/).map(norm).filter((e) => e.includes("@"));
   return list.length ? new Set(list) : null;
 }
 
@@ -32,9 +43,10 @@ export function teamSet(env) {
  */
 export function membership(email, env) {
   const team = teamSet(env);
-  if (!team) return "not_configured";
+  const owners = ownerSet(env);
+  if (!team && !owners.size) return "not_configured";
   const e = norm(email);
-  return e && team.has(e) ? "member" : "not_member";
+  return e && (team?.has(e) || owners.has(e)) ? "member" : "not_member";
 }
 
 /** Routes that are scoped to the caller's own row and so need identity only, not membership. The three /team

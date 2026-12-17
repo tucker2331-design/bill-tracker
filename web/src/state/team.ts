@@ -31,6 +31,8 @@ export interface TeamList {
   you: { role: TeamRole };
   owners: string[] | null;          // addresses only for owners; admins see the count
   owner_count: number;
+  listed: string[] | null;          // TEAM_EMAILS (break-glass members): addresses only for owners
+  listed_count: number;
   members: TeamPerson[];
   requests: TeamPerson[];
   invites: TeamInvite[];
