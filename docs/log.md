@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-18] research | Magic Ink read in full (design reading list #1)
+Bret Victor's *Magic Ink* read whole (text, about 26,000 words; 7 of its 99 figures, the main redesigns). Notes in
+[[design/reading_notes]], one row added to the canon in [[design/information_display]], status marked in
+[[design/owner_design_voice]]. Proposals only, nothing adopted on a live surface: settings as sentences; remember
+each user's last view. PR #308 merged earlier (squash f20ecf6).
+
 ## [2026-12-17] design | Legislator page v6 + carryover corrected to "failed"
 Owner review 2: symbols fill their badge and are sized in screen pixels; colleges added (NCES IPEDS, 5 in HD 168); every
 bill count opens its bills, each row opens the bill page; bipartisanship percentile replaces the loyalty rank (58% /

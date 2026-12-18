@@ -1,6 +1,6 @@
 ---
 tags: [design, owner-feedback, principles]
-updated: 2026-12-17
+updated: 2026-12-18
 status: active
 open_loop: research pass — read the full-length sources in the reading list below (owner rule: full versions, never summaries) and fold what holds into [[design/information_display]]
 ---
@@ -128,11 +128,11 @@ v6 at the same link carries these.
    in the top half → bottom right, else top right). Each press moves toward THIS district, from the whole state down
    to a frame where the district fills about a third of the box.
 
-## Reading list (proposed 2026-12-17; nothing read yet)
+## Reading list (proposed 2026-12-17; progress in the Status column)
 
-| Source | Why | Full text available to us? |
+| Source | Why | Full text available to us? / Status |
 |---|---|---|
-| Bret Victor, *Magic Ink* (2006 essay, book-length) | Information software: showing data that answers the question without interaction. This is our product's exact genre. | Free online. Needs the host allowed. |
+| Bret Victor, *Magic Ink* (2006 essay, book-length) | Information software: showing data that answers the question without interaction. This is our product's exact genre. | **Read in full 2026-12-18** (text; 7 of 99 figures): [[design/reading_notes]]. |
 | Massimo Vignelli, *The Vignelli Canon* | Grid, type and the discipline of fewer forms. | Free PDF from the author (to confirm at fetch). |
 | Steve Jobs Archive, *Make Something Wonderful* | Jobs in Jobs' own words on taste and simplicity. | Free book from the Archive (to confirm at fetch). |
 | Matthew Butterick, *Practical Typography* | Type rules that apply directly to our dense tables. | Free online. |

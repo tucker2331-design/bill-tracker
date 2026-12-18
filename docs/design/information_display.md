@@ -1,6 +1,6 @@
 ---
 tags: [design, ui, information-display, reference, web]
-updated: 2026-07-31
+updated: 2026-12-18
 status: active
 ---
 
@@ -30,6 +30,7 @@ are already textbook; this page sharpens them and catches where the current buil
 | **Prater (OOUX/ORCA) · Salesforce record page · NN/G tabs · Jira issue view · provenance-in-UI** | ✅ **deep-read 2026-07-17** ([[design/object_page_patterns]]) | the **central-object page** — objects-not-features, compact layout (card↔page one source), next-steps vs past-activity, when tabs fail, control-vs-content (the sidebar question), **§5b/P20 the provenance partition** |
 | **Norman — affordances vs *signifiers*** ([jnd.org](https://jnd.org/signifiers-not-affordances/)) | ✅ **read 2026-07-17** | **§5c/P21** — discoverability comes from signifiers, not affordances; names the scroll-cue failure we already shipped a fix for |
 | **Wroblewski — web form design** ([label placement](https://www.lukew.com/ff/entry.asp?504) · [layout](https://www.lukew.com/ff/entry.asp?1502)) | ✅ **read 2026-07-17** | **§5c/P22** — the product's FIRST input surface (the war room); label placement, primary-vs-secondary action weight, no decoration |
+| **Victor — *Magic Ink* (2006)** | ✅ **read in full 2026-12-18** (text; 7 of 99 figures) ([[design/reading_notes]]) | information software is graphic design first; a list must let the reader choose without opening rows; arrange axes by the main question; shade the past; show the distribution, not just the average; settings as a sentence; start where the user left off |
 
 ---
 

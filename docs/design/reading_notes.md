@@ -1,6 +1,6 @@
 ---
 tags: [design, reading-notes, ui, information-display]
-updated: 2026-06-23
+updated: 2026-12-18
 status: active
 ---
 
@@ -312,6 +312,78 @@ calendar-UX surveys — agenda-vs-grid, overflow, today/selected differentiation
   *designed* empty state, not a grey sentence — the sliver already does this; carry it into the full calendar.
 - **Trust inline:** a "data as of X ago" freshness cue; if a meeting time is derived/TBA, mark it (vision §7
   — "allowed not to know; never to pretend").
+
+## Bret Victor — *Magic Ink: Information Software and the Graphical Interface* (2006) — **READ in full, 2026-12-18**
+Whole text read from worrydream.com/MagicInk (about 26,000 words, every section through the epilogue). Of its 99
+figures, the 7 main redesigns were viewed (train graph, bookstore, movie times, moving-company dates, BART widget
+sentences, airline planner); the remaining 92 (mostly step-by-step tool snapshots) were not. Under
+[[workflow/research_full_sources]] that counts as full text, figures partial.
+
+**Why it matters here.** Victor splits software into *information* software (you use it to learn: build a model in
+your head) and *manipulation* software (you use it to make something outside you). A bill tracker is almost entirely
+information software. His thesis: information software is graphic design first, and interaction is the last resort
+for getting context, after the environment and history.
+
+### The ideas, and where each lands in our product
+- **"Designed as an index, used as a catalog."** His bookstore critique: search results that only link out force the
+  reader to "navigate by hand instead of by eye" and compare "across time instead of space" (memory instead of the
+  page). His fix puts what each item is about, plus whether it is any good, on the one page.
+  → *Applies to:* the legislator page's clickable bill counts (v6 lists name + last step + stage, not bare
+  numbers: consistent with this), Search results, and the calendar's bill rows. Test for any list: can the reader
+  choose between rows without opening one?
+- **Arrange by the primary question.** "Given the two spatial dimensions available to us," the main question picks
+  the axes. Movie times: movies down, time across, so "what's on around 7?" is a vertical scan. His airline redesign
+  does the same for flights.
+  → *Applies to:* the calendar (committees × time) and the Timeline. When a screen feels wrong, first ask which
+  question its axes answer.
+- **Now is the prime landmark; shade the past.** The movie chart and the BART widget both grey out time already
+  passed, and keep the next item in a fixed place. "A button to manually refresh the display would be almost
+  obscenely mechanical."
+  → *Applies to:* the calendar day view and the Timeline (past greyed, next meeting fixed in place); confirms the
+  auto-update work (task #14).
+- **Show the distribution, not just the average.** Star ratings get whiskers underneath: a book everyone found middling
+  and one people loved or hated both average 3 stars. The whiskers also show how many ratings there are, so the reader
+  can judge how much to trust the average.
+  → *Agrees with* [[design/information_display]] §5d (never a lone number) and the v6 bipartisanship strip (the
+  member's dot on the spread of their caucus, not a bare percentile).
+- **Grey recedes when skimming.** "Text in grey can be read when focused upon, but disappears as background texture
+  when skimming." Critical facts sit in one column an eyespan wide; extras go to the side.
+  → *Agrees with* our grey-by-default rule ([[workflow/proposal_audit#The 8 checks|proposal audit check 8]]) and the two-type-sizes rule (P15).
+- **The sentence is a graphic.** For settings, the BART widget shows a plain sentence describing what it will do,
+  with the changeable words coloured; you click a word to change it. There is no OK button: "the sentence always
+  represents the current configuration." Parameters get meaning from the words around them, which is why it scales
+  better than a dialog of labelled fields.
+  → *Applies to:* alert and notification settings, team-invite settings, and the legislator header the owner asked
+  to read as a sentence ([[design/owner_design_voice]] round 1). **Proposal, not adopted:** design the first
+  settings surface (alerts) as sentences.
+- **Context from history: start where they left off.** "Last-value prediction": reopen showing what the person was
+  last looking at. "Most software wakes up each day with a fresh case of amnesia."
+  → *Proposal, not adopted:* remember a user's last state, chamber, committee filter and view, per user. Fits our
+  structural rules because it only remembers the person's own choices; it never guesses a fact.
+- **Hide the controls until wanted.** The widget's buttons disappear when the pointer leaves it, so at rest it is a
+  pure graphic (Tufte's "administrative debris").
+  → *Possible use:* the locator's +/− zoom. Not on touch screens, which have no hover, so it is an
+  option to weigh, not a rule.
+- **When interaction is needed: show, don't tell.** Pick places on a map and dates on a calendar, not from drop-down
+  menus (his moving-company redesign). Let people *correct* a good starting guess rather than build the answer from
+  nothing (relative navigation), and give feedback on every input, with no Submit step.
+  → *Applies to:* any future "pick a district / committee / date" control. Choose a district on the map, not from
+  a list of 203.
+- **Features silt up.** "It's easier on both the designer and the programmer to plug in another menu item and dialog
+  box than to redesign a dynamic graphic… After ten versions, the software can grow into a monstrosity."
+  → The same worry as the object-page work ([[design/object_page_patterns]]): every new feature should be asked to
+  fit the existing graphic before it gets its own panel.
+
+### Where we disagree with him (and why)
+- **Confidence as emphasis.** His "information ecosystem" shows uncertain inferences fainter and certain ones
+  stronger. On our lobbyist surface a fact is shown or it is not: Standard #3 forbids a probabilistic guess there.
+  The idea is usable only for clearly labelled DERIVED items (War Room similar bills, "% similar"), never to fade an
+  LIS fact.
+- **Starting zoomed in.** He faults Google Maps for opening on the whole continent. The owner asked the PA locator
+  to open on the whole state, and that is right here, because the inset's one question is "where is this district in
+  PA?" The answer depends on the question the graphic is for, which is his own rule.
+- **Inferring context from email and documents.** That part of his platform is outside what we'd do with a client's
+  data. Not adopted.
 
 ## Reading / discovery queue (read as the relevant feature comes up)
 
