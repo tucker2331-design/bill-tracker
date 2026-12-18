@@ -479,6 +479,86 @@ content is thin but direct, so it is collected here.
 - **Paid fonts.** He argues professional writers should buy professional fonts and ranks system fonts as a "harm-reduction device". Our `web/` uses the system UI stack (SF Pro, Segoe UI, Roboto), and his chart puts Segoe UI on the B list. Our product is interface and tables, not long reading. That keeps native-feeling UI type defensible, but it is a choice, not a law. A licensed face is an owner decision with a cost; it is not proposed here.
 - **Ratios and modular scales.** He refuses them: "When your headings look right, they are right. The ratio is irrelevant." We still want a short, named type scale for consistency (#16). Pick its values by eye, side by side, as he says, and then hold them fixed as a structural rule. That is our consistency standard, not a claim that any ratio is right.
 
+## Apple — *Human Interface Guidelines* (developer.apple.com/design/human-interface-guidelines) — **READ in scope, 2026-12-18**
+**Scope, stated plainly.**
+- *Read in full:* 45 pages, about 69,600 words, taken from Apple's own JSON (the same text the site renders), in nav order.
+  - Getting started: Design principles (reintroduced June 8, 2026) and Designing for iOS.
+  - Foundations: Accessibility, Branding, Color, Dark Mode, Icons, Inclusion, Layout, Materials, Motion, Typography, Writing.
+  - Patterns: Charting data, Collaboration and sharing, Entering data, Feedback, Loading, Managing notifications, Modality, Offering help, Onboarding, Searching, Settings.
+  - Components: Charts, Labels, Lists and tables, Disclosure controls, Tab views, Buttons, Menus, Toolbars, Search fields, Sidebars, Tab bars, Token fields, Popovers, Sheets, Alerts, Segmented controls, Toggles, Gauges, Progress indicators, Notifications, Maps.
+- *Not read:* the other ~128 entries of the 173 in Apple's index. They cover watch, TV, visionOS, games, CarPlay, input devices (Pencil, remotes, keyboards), and technologies other than Maps (Siri, Wallet, HealthKit, etc.). None applies to a web app read on a phone or laptop. The owner can ask for any of them.
+- *Not seen:* the guide's 507 images and videos. I read the text around each one.
+
+**Why it matters here.** The owner named Ive and Dye as the standard. This is the closest thing to their written house rules: what Apple tells everyone building on its platforms. It is a rulebook, not an argument, so it is most useful as a checklist we can measure `web/` against.
+
+### The principles (its own 8, as of June 2026)
+Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, Delight. Two lines match the owner's critiques almost word for word:
+- *Familiarity:* "Keep visuals and interactions consistent." This is the owner's cross-platform principle again ([[design/owner_design_voice]]).
+- *Simplicity:* "Simplicity isn't minimalism… every element earning its place." And under *Delight:* "Don't mistake delight for decoration." These point the same way as Tufte's data-ink and the owner's "crowding" critique of the legislator header.
+
+### The ideas, and where each lands in our product
+- **Order by importance, top and leading edge first; group with space before lines or boxes; reveal detail progressively** (Layout). The same shape as Butterick's "75" test, above.
+- **Keep the functions the same as the screen shrinks; only how much is visible changes** (Layout). → A phone user must be able to do everything a laptop user can, just with more taps. It is a test to run on every view before sign-off.
+- **A small set of named text styles makes the hierarchy** (Typography). iOS gets by on 11 named styles, from Large Title 34pt down to Caption 2 at 11pt. → *Measured above:* we have 22 distinct sizes. Apple's own system needs half that. This supports a short named type scale (#16).
+- **Minimum text size: 11pt on iOS, 10pt on macOS** (Accessibility). → Our 11 declarations at 9.5–10px sit at or under Apple's macOS floor and under its iOS floor. CSS px and Apple pt are close enough on screen for this comparison. Same list to check on a phone as in the Butterick notes.
+- **Contrast: at least 4.5:1 for small text, aim for 7:1 for custom colors and small text in dark UI** (Accessibility, Dark Mode).
+  - *Measured 2026-12-18*, WCAG formula, from the `:root` tokens in `web/src/index.css`.
+
+  | Text color | on `--canvas` #0B0D0E | on `--surface` #1A1E20 | on `--surface-2` #22272A |
+  |---|---|---|---|
+  | `--ink` #F0F2F3 | 17.3 | 15.0 | — |
+  | `--ink-soft` #A6AFB4 | 8.7 | 7.5 | 6.8 |
+  | `--accent` #86B6D3 | 9.0 | 7.7 | — |
+  | `--ink-faint` #727B80 | **4.51** | **3.89** | **3.49** |
+
+  → **Finding:** `--ink-faint` passes the 4.5:1 minimum only on the page background, by 0.01. It fails on both card surfaces. It is used as a text color in 62 CSS rules, and there are 52 surface background rules (37 `--surface`, 15 `--surface-2`), so some faint text certainly sits on a card. Which rules overlap was not traced.
+  - Candidate fix: lighten `--ink-faint` until it clears 4.5:1 on `--surface-2`. That is a visual change, so it needs owner sign-off. The lasting guard belongs in the structural consistency layer (#16): a test that fails when any text token drops under 4.5:1 on any surface token.
+- **Don't use one color to mean two things; keep the interactive color for interactive things** (Color, Branding). Butterick says the same.
+  - *Measured:* `--accent` is our link color (`a { color: var(--accent) }`). Five rules also put it on text that cannot be clicked: `.feedrow .ftime` (meeting time on the landing feed), `.cal-mtg-t` (meeting time on the calendar), `.cal-wcol-tag.today`, `.mini-cell.today .mini-d`, and `.wl-card .kv dd.when` (the War Room "Next" date). Each was checked in the `.tsx` and is a plain `<span>` or `<dd>`.
+  - → A reader who learns "blue = tap" will tap a time and nothing happens. Candidate: give times their own token. Owner sign-off needed.
+- **Respect the system's light/dark setting; don't add an app-only appearance switch** (Dark Mode, Settings).
+  - *Measured:* `web/` is dark only: `color-scheme: dark` on `:root`, and no `prefers-color-scheme` rule anywhere. It does honor `prefers-reduced-motion` (two rules).
+  - → A light theme is an owner decision with real cost (every token, every chart color). It is not proposed here. Worth knowing: Apple treats following the system setting as the default, and our product ignores it.
+- **Convey information with more than color** (Accessibility, Charts, Toggles). → Already our rule (reserved status colors ship with a word or icon). The HIG adds a test: every state that is shown by color must still be readable in grayscale.
+- **Icons: simple, recognizable, one consistent size, weight and perspective across the set; match the weight of adjacent text** (Icons). → Applies directly to the legislator map symbols the owner asked to be "easy to see from a distance". All symbols in a set get the same badge, stroke and fill treatment.
+- **Hit targets: 44×44pt by default, 28×28 minimum** (Accessibility, Buttons). → Not measured. Several of our text-buttons (`.cal-more` at 10.5px with 2px 4px padding) look well under 28pt tall. Measure in the browser before claiming it.
+- **Writing.**
+  - Decide the voice, then keep a list of common terms and use them the same way everywhere. That list is the naming audit (#18).
+  - "Avoid using *we* altogether… 'Unable to load content' is much clearer."
+    - *Measured:* one user-facing "we", a tooltip in `views/Calendar.tsx`: "we can't place it on the clock". There are no "click here" links and no "oops".
+  - Errors go next to the problem, don't blame, and say how to fix it.
+  - Empty states give a next step but never hold information that matters, because they disappear.
+- **Charts** (Charts, Charting data).
+  - Summarize the main message in text above the chart, as Weather's "Chance of light rain in the next hour" does.
+  - Prefer consistency across charts, and keep one style for one dataset shown in several places.
+  - Don't require interaction to reveal critical information.
+  - Use familiar tick sequences (0, 5, 10, not 1, 6, 11).
+  - In accessibility text use actual values, not "rapidly" or "almost".
+  → All of this agrees with the `dataviz` method and Few. The summary-line rule is the one we use least.
+- **Feedback matches its weight to the message** (Feedback, Alerts, Notifications).
+  - Status is passive, near the thing it describes.
+  - Interrupt only for unexpected, irreversible loss.
+  - Don't confirm what people expect to succeed.
+  - Alerts are rare, actionable and never shown at launch.
+  - Notifications must state their urgency honestly. The "Time Sensitive" level is only for things happening now or within the hour.
+  → For the alert work (bill movement alerts to lobbyists), this is the rule set. The "within the hour" test is a usable cut between a push alert and a digest.
+  - *Measured:* one browser `window.confirm` in the app, on removing a team member (`views/Team.tsx`). That matches the HIG: removal is uncommon and can't be undone, so it warrants an interruption.
+- **Loading: show something at once, and prefer a determinate progress bar to a spinner when the duration is known; avoid vague words like "loading"** (Loading, Progress indicators).
+- **Search** (Searching, Search fields). Use one place to search everything; always show the current scope; begin broad and let people narrow. → Agrees with Hearst (above).
+- **Maps** (Maps).
+  - Make it interactive.
+  - Use a muted base map when your own information should stand out.
+  - Cluster points that overlap.
+  - Add detail as the reader zooms in.
+  - Put enough contrast (a thin stroke or light shadow) on any control that sits on the map.
+  → All five apply to the legislator-page district map and the +/− zoom the owner asked for. "Add detail as you zoom" is exactly the owner's "starts broad and gradually focuses in".
+- **Settings: good defaults, as few settings as possible, and put a task's options on the screen they affect, not in a settings page** (Settings). → Agrees with Victor's settings-as-sentences, above.
+- **Tables, menus, segmented controls.** Use nouns for column heads. Start with the most important items. Use no more than about 5–7 segments, and no more than about 6 tabs. Put icons on all items in a group or on none.
+
+### Where we part from it
+- **Platform conventions.** Much of the HIG is "use the system component so it behaves as people expect" (Back buttons, sheets, share sheets, SF Symbols). We are a web app on every platform, so we take the *reasons*, not the components.
+- **Liquid Glass.** Apple's current look puts controls on a translucent layer over content. It is Apple's material, it needs Apple's renderer, and it does nothing for dense tables. Not adopted; the useful rule underneath it is "controls layer and content layer stay distinct".
+
 ## Reading / discovery queue (read as the relevant feature comes up)
 
 **NOTE (2026-07-16): a canon GAP was found + filled — see [[design/object_page_patterns]].** Everything in

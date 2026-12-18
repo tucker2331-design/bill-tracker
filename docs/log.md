@@ -1,12 +1,23 @@
 ---
 tags: [log, meta]
-updated: 2026-12-17
+updated: 2026-12-18
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-18] research | Apple Human Interface Guidelines read in scope; PR #309 merged
+45 of the 173 pages in Apple's index read in full (about 69,600 words of text; images not viewed; watch, TV, vision,
+games and other platform-only pages skipped). Notes in [[design/reading_notes]], canon row in
+[[design/information_display]], status in [[design/owner_design_voice]]. Measured against `web/`:
+- `--ink-faint` passes 4.5:1 only on the page background (4.51). It fails on `--surface` (3.89) and `--surface-2` (3.49).
+- The link color is also used on 5 rules for non-clickable text (times, the today mark, the next date).
+- The app is dark only and ignores the system light/dark setting.
+- One user-facing "we".
+Proposals only, no live change.
+PR #309 (Magic Ink, Make Something Wonderful, Practical Typography) merged, squash 7607077, no bot findings.
 
 ## [2026-12-18] research | Magic Ink, Make Something Wonderful and Practical Typography read in full (design reading list)
 Bret Victor's *Magic Ink* read whole (text, about 26,000 words; 7 of its 99 figures, the main redesigns). Notes in
