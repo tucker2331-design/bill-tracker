@@ -8,6 +8,18 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-18] research | Magic Ink, Make Something Wonderful and Practical Typography read in full (design reading list)
+Bret Victor's *Magic Ink* read whole (text, about 26,000 words; 7 of its 99 figures, the main redesigns). Notes in
+[[design/reading_notes]], one row added to the canon in [[design/information_display]], status marked in
+[[design/owner_design_voice]]. Proposals only, nothing adopted on a live surface: settings as sentences; remember
+each user's last view. *Make Something Wonderful* read whole from the Archive's free EPUB (about 48,000 words; an
+edited selection). The Vignelli Canon was not found: vignelli.com is now an unrelated spam blog, so that host was
+removed from the environment allowlist. PR #308 merged earlier (squash f20ecf6).
+Butterick's *Practical Typography* read whole: the book proper (138 pages, about 62,000 words) and its 4 design
+essays (about 11,400 words); the before/after sample images were not viewed. Measured against `web/` CSS: 22 font
+sizes; 3 of 7 all-caps rules below his 5–12% letterspacing; body 15px at 140%, which is in range. Proposals only, no
+live change. Its key point for the owner's bipartisanship ask: a percentile is an ordinal, so show it as a position.
+
 ## [2026-12-17] design | Legislator page v6 + carryover corrected to "failed"
 Owner review 2: symbols fill their badge and are sized in screen pixels; colleges added (NCES IPEDS, 5 in HD 168); every
 bill count opens its bills, each row opens the bill page; bipartisanship percentile replaces the loyalty rank (58% /

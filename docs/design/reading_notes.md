@@ -1,6 +1,6 @@
 ---
 tags: [design, reading-notes, ui, information-display]
-updated: 2026-06-23
+updated: 2026-12-18
 status: active
 ---
 
@@ -312,6 +312,172 @@ calendar-UX surveys — agenda-vs-grid, overflow, today/selected differentiation
   *designed* empty state, not a grey sentence — the sliver already does this; carry it into the full calendar.
 - **Trust inline:** a "data as of X ago" freshness cue; if a meeting time is derived/TBA, mark it (vision §7
   — "allowed not to know; never to pretend").
+
+## Bret Victor — *Magic Ink: Information Software and the Graphical Interface* (2006) — **READ in full, 2026-12-18**
+Whole text read from worrydream.com/MagicInk (about 26,000 words, every section through the epilogue). Of its 99
+figures, the 7 main redesigns were viewed (train graph, bookstore, movie times, moving-company dates, BART widget
+sentences, airline planner); the remaining 92 (mostly step-by-step tool snapshots) were not. Under
+[[workflow/research_full_sources]] that counts as full text, figures partial.
+
+**Why it matters here.** Victor splits software into *information* software (you use it to learn: build a model in
+your head) and *manipulation* software (you use it to make something outside you). A bill tracker is almost entirely
+information software. His thesis: information software is graphic design first, and interaction is the last resort
+for getting context, after the environment and history.
+
+### The ideas, and where each lands in our product
+- **"Designed as an index, used as a catalog."** His bookstore critique: search results that only link out force the
+  reader to "navigate by hand instead of by eye" and compare "across time instead of space" (memory instead of the
+  page). His fix puts what each item is about, plus whether it is any good, on the one page.
+  → *Applies to:* the legislator page's clickable bill counts (v6 lists name + last step + stage, not bare
+  numbers: consistent with this), Search results, and the calendar's bill rows. Test for any list: can the reader
+  choose between rows without opening one?
+- **Arrange by the primary question.** "Given the two spatial dimensions available to us," the main question picks
+  the axes. Movie times: movies down, time across, so "what's on around 7?" is a vertical scan. His airline redesign
+  does the same for flights.
+  → *Applies to:* the calendar (committees × time) and the Timeline. When a screen feels wrong, first ask which
+  question its axes answer.
+- **Now is the prime landmark; shade the past.** The movie chart and the BART widget both grey out time already
+  passed, and keep the next item in a fixed place. "A button to manually refresh the display would be almost
+  obscenely mechanical."
+  → *Applies to:* the calendar day view and the Timeline (past greyed, next meeting fixed in place); confirms the
+  auto-update work (task #14).
+- **Show the distribution, not just the average.** Star ratings get whiskers underneath: a book everyone found middling
+  and one people loved or hated both average 3 stars. The whiskers also show how many ratings there are, so the reader
+  can judge how much to trust the average.
+  → *Agrees with* [[design/information_display]] §5d (never a lone number) and the v6 bipartisanship strip (the
+  member's dot on the spread of their caucus, not a bare percentile).
+- **Grey recedes when skimming.** "Text in grey can be read when focused upon, but disappears as background texture
+  when skimming." Critical facts sit in one column an eyespan wide; extras go to the side.
+  → *Agrees with* our grey-by-default rule ([[workflow/proposal_audit#The 8 checks|proposal audit check 8]]) and the two-type-sizes rule (P15).
+- **The sentence is a graphic.** For settings, the BART widget shows a plain sentence describing what it will do,
+  with the changeable words coloured; you click a word to change it. There is no OK button: "the sentence always
+  represents the current configuration." Parameters get meaning from the words around them, which is why it scales
+  better than a dialog of labelled fields.
+  → *Applies to:* alert and notification settings, team-invite settings, and the legislator header the owner asked
+  to read as a sentence ([[design/owner_design_voice]] round 1). **Proposal, not adopted:** design the first
+  settings surface (alerts) as sentences.
+- **Context from history: start where they left off.** "Last-value prediction": reopen showing what the person was
+  last looking at. "Most software wakes up each day with a fresh case of amnesia."
+  → *Proposal, not adopted:* remember a user's last state, chamber, committee filter and view, per user. Fits our
+  structural rules because it only remembers the person's own choices; it never guesses a fact.
+- **Hide the controls until wanted.** The widget's buttons disappear when the pointer leaves it, so at rest it is a
+  pure graphic (Tufte's "administrative debris").
+  → *Possible use:* the locator's +/− zoom. Not on touch screens, which have no hover, so it is an
+  option to weigh, not a rule.
+- **When interaction is needed: show, don't tell.** Pick places on a map and dates on a calendar, not from drop-down
+  menus (his moving-company redesign). Let people *correct* a good starting guess rather than build the answer from
+  nothing (relative navigation), and give feedback on every input, with no Submit step.
+  → *Applies to:* any future "pick a district / committee / date" control. Choose a district on the map, not from
+  a list of 203.
+- **Features silt up.** "It's easier on both the designer and the programmer to plug in another menu item and dialog
+  box than to redesign a dynamic graphic… After ten versions, the software can grow into a monstrosity."
+  → The same worry as the object-page work ([[design/object_page_patterns]]): every new feature should be asked to
+  fit the existing graphic before it gets its own panel.
+
+### Where we disagree with him (and why)
+- **Confidence as emphasis.** His "information ecosystem" shows uncertain inferences fainter and certain ones
+  stronger. On our lobbyist surface a fact is shown or it is not: Standard #3 forbids a probabilistic guess there.
+  The idea is usable only for clearly labelled DERIVED items (War Room similar bills, "% similar"), never to fade an
+  LIS fact.
+- **Starting zoomed in.** He faults Google Maps for opening on the whole continent. The owner asked the PA locator
+  to open on the whole state, and that is right here, because the inset's one question is "where is this district in
+  PA?" The answer depends on the question the graphic is for, which is his own rule.
+- **Inferring context from email and documents.** That part of his platform is outside what we'd do with a client's
+  data. Not adopted.
+
+## Steve Jobs Archive (ed. Leslie Berlin) — *Make Something Wonderful: Steve Jobs in his own words* (2023) — **READ in full, 2026-12-18**
+The Archive's own free EPUB (stevejobsarchive.com/book/download), every chapter, about 48,000 words. Caveat that
+belongs on every quote: the book is itself an edited selection. Its editors mark cuts with a scissors sign, so "in
+full" here means the whole book, not the whole of each original speech or interview. Mostly a life story; the design
+content is thin but direct, so it is collected here.
+
+### What bears on our product
+- **Editing is the job.** Asked what would be on a phone in five years (2007): "the art of it is balancing what's on
+  there and what's not on there—the editing function." On returning in 1997 he cut 70% of the product roadmap and
+  then explained the whole line as one 2×2 (consumer/pro × desktop/portable): "How are we going to explain this to
+  others when we don't even know which products to recommend to our friends?"
+  → *Test for us:* if the product's parts can't be explained to a volunteer on one small grid, there are too many
+  parts. Use it on the naming audit (task #18) and on the War Room / Drafting Room / Legislator page set.
+- **A feature nobody finds does not exist.** The conference call "on page 93 of the manual they didn't read… nobody
+  ever does it—because they don't know it's there." Apple's stated skill: "making complex technology easy to use and
+  self-discoverable."
+  → *Agrees with* Norman's signifiers ([[design/information_display]] §5c/P21). Every capability needs a visible
+  cue where the user already is, not a help page.
+- **Fixed buttons can't serve every task.** His case against phone keyboards: controls "fixed in plastic and are the
+  same for every application", and none can be added when a better idea comes six months later.
+  → Same point as Victor: controls should follow the context. Supports page-specific actions over one global toolbar.
+- **Edit the film before you make it.** From Disney, via Pixar: animation is too costly to over-shoot, "so the only
+  conclusion you can come to is, you have to edit your film before you make it."
+  → *Agrees with* our mockup-first, owner-sign-off flow: settle the design on a mockup (cheap) before building on a
+  live surface (expensive).
+- **Leapfrog, don't trade off.** The 2007 iPhone slide: phones were "not so smart" and "not so easy"; smartphones
+  smarter but harder. The aim was the corner neither occupied.
+  → Our positioning against LIS and other trackers: more information AND less effort, not one at the cost of the
+  other.
+- **Keep the steering wheel.** On changing a familiar product: users "don't want a car with six wheels… They don't want
+  to drive with a joystick. They like the steering wheel." Augment where people already have habits; reinvent where
+  they don't.
+  → Lobbyists already know LIS's words and stages. We keep LIS's own wording (already our rule) and change the
+  presentation, not the vocabulary.
+- **Taste is mostly time and a trained eye.** "It doesn't take any more energy—and rarely does it take more money—to
+  make it really great. All it takes is a little more time." And: "good aesthetics result from just your eye."
+- **Disagree on the route, not the destination.** "Management by values": agree where you are going (San Diego), then
+  argue freely about how. To a colleague who had stopped pushing back: "Please continue to challenge me."
+  → Matches the owner's standing invitation to disagree ([[design/owner_design_voice]]). Disagreement stays about
+  the HOW; the owner sets the WHERE.
+
+### Where we part from him
+- **"It wasn't driven by a bunch of market research."** The iPhone started from the team's own dislike of phones.
+  Taste may choose a direction here too, but Standard #7 still applies: no change ships without a measured reason.
+
+## Matthew Butterick — *Butterick's Practical Typography* (web book, practicaltypography.com) — **READ in full, 2026-12-18**
+**Scope, stated plainly.**
+- *Read:* the whole book proper, 138 pages in the site's own order, about 62,000 words. That covers the front matter, type composition, text formatting, the font recommendations (including his own font pages), page layout, the sample documents, the appendix and the afterword.
+- *Also read:* the four commentary essays that are about design, about 11,400 words: "The billionaire's typewriter", "The infinite-pixel screen", "Drowning the Crystal Goblet" and "Are two spaces better than one?".
+- *Not read:* the other commentary essays. They cover his book's economics, ad blockers, browsers, Racket, programming ligatures and two joke listicles, and none is about design.
+- *Not seen:* the before/after pictures in the sample documents. I read their written lists of changes, not the images.
+
+**Why it matters here.** His core claim is that typography is "the visual component of the written word" and that its job is utilitarian: "Typography that reinforces the meaning of the text, even if aesthetically unpleasant, is a success." His readers are professional writers who must persuade busy people. A lobbyist reading our pages between meetings is exactly that reader.
+
+### The ideas, and where each lands in our product
+- **Reader attention is the scarce resource.** "Most readers are looking for reasons to stop reading… Readers are always looking for the exit." His two "laws of typography" follow from this. First: readers judge by typography more as substance gets harder to judge. Second: "readers with limited attention are more likely to make judgments based on typography."
+  → *Agrees with* Victor's "information software is graphic design" (above). Every view should give its answer before the reader looks for the exit.
+- **The speed-limit sign.** There are three signs in the same font, and only one gets the balance right: "The most important element is the number 75." Good typography sets the visual weight of each element by how much it matters.
+  → *Test for us:* for each header, name its "75" first. On the legislator page that is probably name, party and district. Everything else is caption-sized. This is the owner's "title reads like a list" critique ([[design/owner_design_voice]]) restated as a rule.
+- **Be consistent.** From his maxims of page layout: "Things that are the same should look the same. Things that look different should actually be different."
+  → This is the owner's cross-platform principle, almost word for word: party shown as a bubble on one page, spelled out on another and as a bare D/R on a third breaks it. It also gives a test for the naming audit (#18): one concept, one look.
+- **Foreground and background.** "Don't let the background elements upstage the foreground elements." He also notes that the tools for drawing that line are few: position, size, font and sometimes color.
+  → *Agrees with* grey-by-default (proposal-audit check 8) and Victor's "grey recedes".
+- **Make adjustments with the smallest visible increments.** For headings he says go up "just a little" in size, and his favourite emphasis is space above and below: "emphasis without adding a single mark to the page."
+  → *Measured 2026-12-18:* `web/src/*.css` has **22 distinct font sizes across 193 `font-size` declarations**, from 9.5px to 22px. Small steps are his advice, but 22 sizes is more than any single view needs. Candidate: settle on a short type scale as part of the structural consistency work (#16). Per his "try it both ways", do it side by side, not by ratio.
+- **Grids of numbers: the type follows the number's meaning.** He separates three kinds of number. *Quantities* (counts and money) align right on tabular figures. *Ordinals* (positions in a series) can be compared but not subtracted: "a ranking of #8 cannot be said to be '20% better' than #10." *Nominal* numbers (identifiers like zip codes) are labels.
+  → *Directly bears on the bipartisanship percentile the owner asked for.* A percentile is an ordinal. Show it as a position ("more bipartisan than 80% of House members"). Never do arithmetic on two members' percentiles, and never draw them as if they were amounts.
+  → Bill numbers and district numbers are nominal. They are labels, never summed or sized.
+  → Vote counts are quantities. They go right-aligned on tabular figures. *Measured:* `body` already sets `font-variant-numeric: tabular-nums` app-wide, so this conforms.
+- **All caps needs 5–12% letterspacing, and only for less than one line.**
+  → *Measured 2026-12-18:* 7 CSS rules set uppercase. 4 are inside the range: `.chip` 6%, `.grouphdr .gt` 5.7%, `.daycol .dchead .dow` 9%, and `.h` at 5% before the v9 block. 3 fall below it: `.metarow .k` (.3px at 12px = 2.5%), `.histtable th` (.4px at 11px = 3.6%), and `.h` after the v9 override (`.02em` = 2%, still uppercase).
+  → A small, measured fix, but it is a visual change, so it waits for owner sign-off. Uppercase set in `.tsx` files was not measured.
+- **Body text first: point size, line spacing, line length and font.** He gives 15–25px on the web, 120–145% line spacing and 45–90 characters per line.
+  → *Measured:* the v9 `body` is 15px at `line-height: 1.4` (140%), inside both ranges.
+  → Our dense tables and labels run smaller: 35 declarations are 11px or less. He allows smaller type with tighter spacing and shorter lines (the newspaper case). The 9.5–10px rules (11 declarations) are the ones to check on a real phone.
+- **Tables: start with borders off and add back only what helps.** "You want to see the data, not the lines around the data." Cell padding, not lines, is "the best way to improve the legibility of a dense table". Rules on headings go *above* the heading, so they separate sections rather than cut a heading off from its own text.
+- **Headings: fewer levels, subtler emphasis.** Use at most three levels, and two is better. Use bold, not italic, especially in a sans serif. No all caps for full-sentence headings, and no title case.
+- **Underline and color.** Underline nothing except links. His view is that underlined links are "dying". "Color remains the idiomatic way to denote clickability on the web… be careful using it on non-clickable text."
+  → *Measured:* links are `text-decoration: none` with underline on hover, which conforms.
+  → *Tension to watch:* our outcome tags color non-clickable text. That follows the reserved-color rule ([[design/information_display]]), so it isn't wrong. But his warning is the reason that palette must stay small and never reuse the link blue.
+- **Test in the reader's conditions.** For slides he says turn off the lights, "work hard to see your text as an actual reader will". And "for a website, insist on some real HTML pages, not a Photoshop prototype."
+  → *Agrees with* our live-data artifacts for sign-off. Adds a step: look at the candidate on a phone at arm's length before calling it done.
+- **Approval by the smallest group.** "Consensus kills… approval authority for design work should be vested in the smallest possible group." This matches the standing rule that live design changes need the owner's sign-off.
+
+### From the four design essays
+- **Typography is not invisible ("Drowning the Crystal Goblet").** Text has no look until it is set, so presentation "reinforces our core message by adding its own complementary meaning". This supports the owner's push for a deliberate design language over a neutral default.
+- **Homogeneous vs. consistent ("The billionaire's typewriter").** He attacks one fixed template for every kind of text: "different texts demand distinct typography." This does not contradict "be consistent". The rule we keep is *same kind of element, same look*, and *different kinds of content may look different*. A bill's history and a legislator's election record should not be forced into one shape just to match.
+- **What legibility research can settle ("Are two spaces better than one?").** Research helps "specifically because the problem domain was narrow". For any study, the second question after "what did it find?" is "what did it test?". His teardown: the two-space study used Courier New on a 2002 CRT, and the 3% speed gain appeared only in people who already type two spaces.
+  → *Agrees with* Standard #7, and sharpens it. When we cite a usability or legibility number, record what was tested and on whom.
+
+### Where we part from him
+- **Paid fonts.** He argues professional writers should buy professional fonts and ranks system fonts as a "harm-reduction device". Our `web/` uses the system UI stack (SF Pro, Segoe UI, Roboto), and his chart puts Segoe UI on the B list. Our product is interface and tables, not long reading. That keeps native-feeling UI type defensible, but it is a choice, not a law. A licensed face is an owner decision with a cost; it is not proposed here.
+- **Ratios and modular scales.** He refuses them: "When your headings look right, they are right. The ratio is irrelevant." We still want a short, named type scale for consistency (#16). Pick its values by eye, side by side, as he says, and then hold them fixed as a structural rule. That is our consistency standard, not a claim that any ratio is right.
 
 ## Reading / discovery queue (read as the relevant feature comes up)
 
