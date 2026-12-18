@@ -133,8 +133,8 @@ v6 at the same link carries these.
 | Source | Why | Full text available to us? / Status |
 |---|---|---|
 | Bret Victor, *Magic Ink* (2006 essay, book-length) | Information software: showing data that answers the question without interaction. This is our product's exact genre. | **Read in full 2026-12-18** (text; 7 of 99 figures): [[design/reading_notes]]. |
-| Massimo Vignelli, *The Vignelli Canon* | Grid, type and the discipline of fewer forms. | Free PDF from the author (to confirm at fetch). |
-| Steve Jobs Archive, *Make Something Wonderful* | Jobs in Jobs' own words on taste and simplicity. | Free book from the Archive (to confirm at fetch). |
+| Massimo Vignelli, *The Vignelli Canon* | Grid, type and the discipline of fewer forms. | **Not found (2026-12-18):** vignelli.com is now an unrelated spam blog. The book is sold by Lars Müller; owner's copy, or ask. |
+| Steve Jobs Archive, *Make Something Wonderful* | Jobs in Jobs' own words on taste and simplicity. | **Read in full 2026-12-18** (the Archive's free EPUB): [[design/reading_notes]]. |
 | Matthew Butterick, *Practical Typography* | Type rules that apply directly to our dense tables. | Free online. |
 | Apple Human Interface Guidelines | The Ive/Dye house rules for hierarchy, clarity and deference. | Public. |
 | Don Norman, *The Design of Everyday Things* | Affordances, signifiers, mapping (the map-symbol question). | Paid book: owner's copy, or ask. |

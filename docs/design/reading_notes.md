@@ -385,6 +385,51 @@ for getting context, after the environment and history.
 - **Inferring context from email and documents.** That part of his platform is outside what we'd do with a client's
   data. Not adopted.
 
+## Steve Jobs Archive (ed. Leslie Berlin) — *Make Something Wonderful: Steve Jobs in his own words* (2023) — **READ in full, 2026-12-18**
+The Archive's own free EPUB (stevejobsarchive.com/book/download), every chapter, about 48,000 words. Caveat that
+belongs on every quote: the book is itself an edited selection. Its editors mark cuts with a scissors sign, so "in
+full" here means the whole book, not the whole of each original speech or interview. Mostly a life story; the design
+content is thin but direct, so it is collected here.
+
+### What bears on our product
+- **Editing is the job.** Asked what would be on a phone in five years (2007): "the art of it is balancing what's on
+  there and what's not on there—the editing function." On returning in 1997 he cut 70% of the product roadmap and
+  then explained the whole line as one 2×2 (consumer/pro × desktop/portable): "How are we going to explain this to
+  others when we don't even know which products to recommend to our friends?"
+  → *Test for us:* if the product's parts can't be explained to a volunteer on one small grid, there are too many
+  parts. Use it on the naming audit (task #18) and on the War Room / Drafting Room / Legislator page set.
+- **A feature nobody finds does not exist.** The conference call "on page 93 of the manual they didn't read… nobody
+  ever does it—because they don't know it's there." Apple's stated skill: "making complex technology easy to use and
+  self-discoverable."
+  → *Agrees with* Norman's signifiers ([[design/information_display]] §5c/P21). Every capability needs a visible
+  cue where the user already is, not a help page.
+- **Fixed buttons can't serve every task.** His case against phone keyboards: controls "fixed in plastic and are the
+  same for every application", and none can be added when a better idea comes six months later.
+  → Same point as Victor: controls should follow the context. Supports page-specific actions over one global toolbar.
+- **Edit the film before you make it.** From Disney, via Pixar: animation is too costly to over-shoot, "so the only
+  conclusion you can come to is, you have to edit your film before you make it."
+  → *Agrees with* our mockup-first, owner-sign-off flow: settle the design on a mockup (cheap) before building on a
+  live surface (expensive).
+- **Leapfrog, don't trade off.** The 2007 iPhone slide: phones were "not so smart" and "not so easy"; smartphones
+  smarter but harder. The aim was the corner neither occupied.
+  → Our positioning against LIS and other trackers: more information AND less effort, not one at the cost of the
+  other.
+- **Keep the steering wheel.** On changing a familiar product: users "don't want a car with six wheels… They don't want
+  to drive with a joystick. They like the steering wheel." Augment where people already have habits; reinvent where
+  they don't.
+  → Lobbyists already know LIS's words and stages. We keep LIS's own wording (already our rule) and change the
+  presentation, not the vocabulary.
+- **Taste is mostly time and a trained eye.** "It doesn't take any more energy—and rarely does it take more money—to
+  make it really great. All it takes is a little more time." And: "good aesthetics result from just your eye."
+- **Disagree on the route, not the destination.** "Management by values": agree where you are going (San Diego), then
+  argue freely about how. To a colleague who had stopped pushing back: "Please continue to challenge me."
+  → Matches the owner's standing invitation to disagree ([[design/owner_design_voice]]). Disagreement stays about
+  the HOW; the owner sets the WHERE.
+
+### Where we part from him
+- **"It wasn't driven by a bunch of market research."** The iPhone started from the team's own dislike of phones.
+  Taste may choose a direction here too, but Standard #7 still applies: no change ships without a measured reason.
+
 ## Reading / discovery queue (read as the relevant feature comes up)
 
 **NOTE (2026-07-16): a canon GAP was found + filled — see [[design/object_page_patterns]].** Everything in

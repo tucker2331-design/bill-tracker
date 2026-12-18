@@ -31,6 +31,7 @@ are already textbook; this page sharpens them and catches where the current buil
 | **Norman — affordances vs *signifiers*** ([jnd.org](https://jnd.org/signifiers-not-affordances/)) | ✅ **read 2026-07-17** | **§5c/P21** — discoverability comes from signifiers, not affordances; names the scroll-cue failure we already shipped a fix for |
 | **Wroblewski — web form design** ([label placement](https://www.lukew.com/ff/entry.asp?504) · [layout](https://www.lukew.com/ff/entry.asp?1502)) | ✅ **read 2026-07-17** | **§5c/P22** — the product's FIRST input surface (the war room); label placement, primary-vs-secondary action weight, no decoration |
 | **Victor — *Magic Ink* (2006)** | ✅ **read in full 2026-12-18** (text; 7 of 99 figures) ([[design/reading_notes]]) | information software is graphic design first; a list must let the reader choose without opening rows; arrange axes by the main question; shade the past; show the distribution, not just the average; settings as a sentence; start where the user left off |
+| **Steve Jobs Archive — *Make Something Wonderful* (2023)** | ✅ **read in full 2026-12-18** (an edited selection; cuts are the editors') ([[design/reading_notes]]) | editing as the job (fewer parts, explainable on one small grid); a feature nobody finds does not exist; edit before you build (mockup first); keep familiar vocabulary, change the presentation |
 
 ---
 
