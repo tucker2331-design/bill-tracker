@@ -8,6 +8,21 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] build | Every member name links; search finds members and districts; open tabs pick up releases
+Owner: "none of the legislators names are clickable … you should also be able to search by district and legislator."
+**Names:** the patron in every list box (Search, Today, timeline), on every War Room card and in a member page's
+"carried by" lines now opens the member's page, by Patron ID. Inside another link the name is a span with the link
+role (no `<a>` in `<a>`; Enter, click and cmd/middle-click all work); a click on the name never opens the bill behind it.
+Not linkable yet: War Room member calls (no member id in the vote model's output; open loop on
+[[ideas/legislator_portfolio]]). **Search:** a Legislators group above the bills for a name (any word order) or a
+district in the forms people type ("72", "district 72", "HD 72", "Senate 5", CA "Assembly 17"/"AD 17", using the
+state's own chamber label); the matched members' bills join the results by Patron ID. The directory box uses the same
+matcher; a "browse all legislators" link sits under the search bar. Rendered on the real builds: VA "HD 72" → Lee
+Ware + 2 bills, "mcnamara" → 5 bills; CA "Assembly 17" → Matt Haney; PA "senate 5" → Joe Picozzi + 20 bills.
+**Fixed on the way:** the list box showed "Jr." for VA HB28 and merged PA's "M. BROWN"/CA's "Weber Pierson" to one
+word ([[failures/assumptions_audit]] #182); an open tab ran stale code indefinitely — now the next navigation loads
+a new release (#181).
+
 ## [2026-12-19] pr | Site probe merged (#321, 0ed1df1)
 Bot fold-in before merge: Codex 2 × P2 (cadence_profiles.json is a deploy input, now tested against what
 `vite.config.ts` reads; a page needs a script, not just any asset), Gemini (HTTPException translated to OSError;

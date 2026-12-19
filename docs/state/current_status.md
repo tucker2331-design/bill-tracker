@@ -34,8 +34,9 @@ status: active
   **Full Health for every state — DONE (#285, #286); publish breaker built for all four bill jobs (2026-12-19), read-back
   after VA's first in-session weeks:** [[architecture/state_health]], [[architecture/publish_breaker]]. **Forward-looking health (2026-12-19):** every state's bill tab is profiled each guard
   run and fails when it stops looking like itself; calibration read-back after VA's first in-session weeks —
-  [[architecture/shape_watch]]. The live sites themselves are probed too (works for a visitor, runs main's code); **owner: turn off VA's
-  non-production branch builds in Cloudflare, they deploy PRs to the live site** — [[architecture/site_probe]].
+  [[architecture/shape_watch]]. The live sites themselves are probed too (works for a visitor, runs main's code); **VA's non-production
+  branch builds turned off by the owner 2026-12-19 (confirm on the next PR); CA's setting is on a different page, its
+  PR builds fail before deploying** — [[architecture/site_probe]].
   Cross-state text-corpus residual (Open States bulk needs a login): [[architecture/text_similarity]].
   **HB 1515 draft v11 (2026-12-15):** every number windowed, similar bills as % across all 50 states —
   [[ideas/war_room_scoping]] (two owner calls listed there).

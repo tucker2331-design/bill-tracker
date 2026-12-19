@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-19
 status: active
-open_loop: Live page built 2026-12-19 (header, key numbers, bills, committees, who they work with, district map + facts, directory) — still to build: the map's neighborhood shading and place pins (tract-level files per district), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change).
+open_loop: Live page built 2026-12-19 (header, key numbers, bills, committees, who they work with, district map + facts, directory) — still to build: the map's neighborhood shading and place pins (tract-level files per district), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change); the War Room member calls cannot link their names yet: the vote model names voters by LIS vote-record name with no member id, so the served calls need a member id (a change to the frozen model's output, re-pinned) before those names can link without a name match.
 ---
 
 # The legislator portfolio — a member as a whole

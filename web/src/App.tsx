@@ -4,6 +4,7 @@ import { loadBillData } from "./data/gviz";
 import { loadCalendarFreshness, invalidateCalendar } from "./data/calendar";
 import { fetchBillStamp, fetchCalendarStamp } from "./data/refresh";
 import { startLive, bumpLive } from "./state/live";
+import { startReleaseWatch } from "./state/release";
 import { afterFullRead, stampMoved } from "./data/refresh_rules";
 import { scopedBills } from "./data/derive";
 import { useScope, useStarred } from "./state/tracking";
@@ -125,6 +126,7 @@ function AppMain() {
   // Every other copy on the page (team positions, contact log, War Room calls, roster, Health) re-reads on the
   // signals in state/live.ts; the timers start once someone is signed in and this component is mounted.
   useEffect(() => startLive(), []);
+  useEffect(() => startReleaseWatch(), []);
 
   useEffect(() => {
     let alive = true;
