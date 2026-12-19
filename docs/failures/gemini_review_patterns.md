@@ -822,3 +822,13 @@ date window we pick.**
 ### Gemini: a revised recommendation left its scale check naming the old option (medium)
 The "Scale check" under the options still said "Option A keys on…" after D replaced A. **Rule: when a recommendation
 changes, re-read every paragraph that names the old one.**
+
+## 2026-12-19 — PR #311 (faint text contrast + contrast guard). Codex pending; Gemini 1 × medium. Valid, fixed a stronger way than suggested.
+### Gemini: the contrast test's CSS parser did not strip comments, and needed a newline before `:root`'s `}` (medium)
+Real, and worse than stated. The token regex `--name: value;` also matches text inside `/* */`, and
+`Object.fromEntries` keeps the LAST match, so a comment such as `/* was --ink-faint: #727B80; */` inside `:root` would
+silently replace the real token and the guard would test the wrong color. Gemini's suggestion stripped comments only
+after cutting out the `:root` block, which still lets a `}` inside a comment end the block early. Fixed by stripping
+comments from the whole file first, then matching `:root { … }` without requiring a newline. Added a self-test that
+feeds the parser a decoy comment and a `}` in a comment. **Rule: a test that reads values out of source text must
+strip comments before matching, and must have a case proving a decoy in a comment cannot win.**

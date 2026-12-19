@@ -1,12 +1,18 @@
 ---
 tags: [log, meta]
-updated: 2026-12-18
+updated: 2026-12-19
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-19] fix | Faint text now readable on cards; contrast checked in CI
+Owner approved the HIG finding. `--ink-faint` #727B80 → #889095. On cards it went from 3.89 to 5.17, and on
+`--surface-2` from 3.49 to 4.65. New guard `web/src/__tests__/contrast.regression.mjs` runs in the web-build job and
+fails if any text color token drops under 4.5:1. [[failures/assumptions_audit]] #176.
+PR #310 (Apple HIG reading notes) merged 2026-12-18, squash 6b2d267, no bot findings.
 
 ## [2026-12-18] research | Apple Human Interface Guidelines read in scope; PR #309 merged
 45 of the 173 pages in Apple's index read in full (about 69,600 words of text; images not viewed; watch, TV, vision,
