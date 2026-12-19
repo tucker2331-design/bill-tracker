@@ -51,5 +51,20 @@ const check = (texts, bgs) => { for (const t of texts) for (const b of bgs) {
 check(["ink", "ink-soft", "ink-faint", "accent", "amber", "red"], ["canvas", "surface", "surface-2"]);
 check(["ink"], ["fill", "fill-on"]);
 
+// Link color means "you can click this" (Apple HIG; Butterick). Text colored --accent is allowed only on selectors that
+// are links, buttons or summaries. A new rule that paints plain text in the link color fails here; if the element really
+// is clickable, add its selector below. Backgrounds, borders and focus outlines in --accent are not text and are not
+// checked. (2026-12-19, assumptions_audit #177.)
+const CLICKABLE = new Set(["a", ".sum > summary", ".daycol .evbill", ".cal-bchip.on", ".cal-more", ".cal-link",
+  ".fr-link", ".gtoggle", ".ttl-more", ".wb-back"]);
+const accentText = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^}]*)\}/g)]
+  .filter(m => /(^|[;\s])color\s*:\s*var\(--accent\)/.test(m[2]))
+  .flatMap(m => m[1].split(",").map(s => s.trim().replace(/\s+/g, " ")));
+ok("accent parser: finds text color, skips background/border/comment",
+  JSON.stringify(accentText("a{color:var(--accent)} .x{background:var(--accent)} .y{border-color:var(--accent)} /* .z{color:var(--accent)} */"))
+  === JSON.stringify(["a"]));
+const strays = accentText(css).filter(s => !CLICKABLE.has(s));
+ok("link color only on clickable text", strays.length === 0, strays.length ? "not clickable: " + strays.join(" | ") : "");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

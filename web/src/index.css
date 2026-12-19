@@ -15,13 +15,15 @@
   /* Every text token must clear 4.5:1 (WCAG AA, small text) on --canvas, --surface and --surface-2.
      --ink-faint was #727B80: 3.89 on cards, 3.49 on --surface-2 (assumptions_audit #176). Guard:
      web/src/__tests__/contrast.regression.mjs fails CI if any token drops under the floor. */
+  /* --accent means "you can click this" (Apple HIG, Butterick): links, buttons, summaries only. Plain text that
+     needs emphasis (meeting times, today, the next date) uses --ink + weight, never --accent (2026-12-19). */
   --line: rgba(255,255,255,.08);   --line-strong: rgba(255,255,255,.14);
   --accent: #86B6D3;   --accent-soft: rgba(134,182,211,.14);
   --amber: #D9B26A;    --red: #E0796B;
   /* outcomes: text colour only (no fills) — signed reads near-white, the rest take their standing meaning */
   --o-signed: #E6EAEC; --o-signed-bg: transparent;
   --o-vetoed: var(--red);   --o-vetoed-bg: transparent;
-  --o-await: var(--accent); --o-await-bg: transparent;
+  --o-await: var(--ink-soft); --o-await-bg: transparent;
   --o-dead: var(--red);     --o-dead-bg: transparent;
   --o-carry: var(--amber);  --o-carry-bg: transparent;
   --o-prog: var(--ink-soft); --o-prog-bg: transparent;
@@ -218,7 +220,7 @@ h2, h3 { margin: 0; }
 /* The time of the MEETING this action happened in — a fixed leftmost column so times line up and scan in one
    vertical sweep. Administrative actions (referral, printing, filing) have no meeting, so they show a muted
    "—" rather than a guessed clock. Accent-coloured to match the calendar, where the time is also the accent. */
-.feedrow .ftime { color: var(--accent); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feedrow .ftime { color: var(--ink); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .feedrow .ftime.none { color: var(--ink-faint); font-weight: 600; }   /* administrative action — no meeting clock */
 .feedrow .fnum { font-weight: 800; }
 .feedrow .fact { color: var(--ink); }
@@ -276,7 +278,7 @@ h2, h3 { margin: 0; }
    Chamber is no longer colour-coded — the name already says "House…"/"Senate…", so colouring it was
    decoration you had to decode (docs/design: a signal must vary to exist). Floor markers stay grey by FORM. */
 .cal-mtg-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
-.cal-mtg-t { font-weight: 800; font-size: 11.5px; color: var(--accent); }
+.cal-mtg-t { font-weight: 800; font-size: 11.5px; color: var(--ink); }
 .cal-mtg-t.tba { font-weight: 700; color: var(--ink-faint); font-style: italic; }
 /* An UNPLACEABLE meeting's "time" is a long relative phrase ("30 minutes after adjournment of…"). Give the
    badge its own line so that phrase gets the full column width and stays readable (owner 2026-07-09). */
@@ -335,7 +337,7 @@ h2, h3 { margin: 0; }
 .cal-wcol-dow { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--ink-faint); }
 .cal-wcol-date { font-size: 14px; font-weight: 800; color: var(--ink); }
 .cal-wcol-tag { font-size: 11px; }
-.cal-wcol-tag.today { color: var(--accent); }
+.cal-wcol-tag.today { color: var(--ink); }
 .cal-wcol-tag.cross { color: var(--o-vetoed); }
 .cal-wcol-n { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--ink-faint); }
 .cal-wcol-body { padding: 4px; display: flex; flex-direction: column; gap: 4px; }
@@ -355,7 +357,7 @@ h2, h3 { margin: 0; }
 .mini-cell.out .mini-d { color: var(--line-strong); }
 .mini-cell.band { background: var(--accent-soft); }          /* the 7-cell WEEK BAND = the week the big view shows */
 .mini-cell.focus { outline: 2px solid var(--accent); outline-offset: -2px; }  /* the picked day */
-.mini-cell.today .mini-d { color: var(--accent); font-weight: 800; }
+.mini-cell.today .mini-d { color: var(--ink); font-weight: 800; }
 .mini-cell.cross { box-shadow: inset 0 0 0 1.5px var(--o-vetoed); }  /* ring, not bg, so the week band survives ON crossover (CodeRabbit #185) */
 .mini-cell.cross .mini-d { color: var(--o-vetoed); font-weight: 800; }
 .mini-d { font-size: 11px; font-weight: 700; color: var(--ink-soft); line-height: 1; }
@@ -741,7 +743,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .wl-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
 .wl-wd { background: var(--surface); border-radius: 10px; padding: 8px 6px; min-height: 58px; font-size: 12px; color: var(--ink-faint); min-width: 0; }
 .wl-wd b { display: block; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
-.wl-wd .hit { display: block; margin-top: 5px; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.wl-wd .hit { display: block; margin-top: 5px; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 .wl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-top: 10px; }
 .wl-card { display: block; background: var(--surface); border-radius: 14px; padding: 14px 16px; color: inherit; min-width: 0; text-decoration: none; }
 .wl-card:hover { background: #20252A; text-decoration: none; }
@@ -751,7 +753,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .wl-card .ttl { margin-top: 4px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 .wl-card .kv { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 10px; margin: 10px 0 0; font-size: 13px; }
 .wl-card .kv dt { color: var(--ink-faint); } .wl-card .kv dd { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
-.wl-card .kv dd.when { color: var(--accent); font-weight: 600; }
+.wl-card .kv dd.when { color: var(--ink); font-weight: 600; }
 .wl-card .ml { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 .wl-card .bar { position: relative; display: flex; height: 8px; gap: 2px; margin-top: 4px; }
 .wl-card .bar i { display: block; border-radius: 2px; }
