@@ -1,6 +1,6 @@
 ---
 tags: [ideas, va, session-rollover, display]
-updated: 2026-12-17
+updated: 2026-12-19
 status: active
 open_loop: owner go-ahead on option D (LIS's Failed status wins in the session a bill was carried into); then build it, in every state that has carryover
 ---
@@ -34,8 +34,13 @@ LIS keeps them in the 2027 list, so nothing is wiped. But [[testing/continuance]
   action in 2027" (`tools/calibration/frozen/continued_2026_to_2027.json`), to be scored once 2027 convenes.
 
 So **LIS's "Failed" status on all 443 is closer to the truth than our "Carried over" chip**, which reads as alive.
-On the live data there is no `Left in` row yet on any of the 443 (0 history rows after April 2026), so this
-cycle's epitaph may sit only in the status field. That gets checked when the 20271 history next changes.
+
+**Update 2026-12-19 — the epitaph IS there; our source was frozen.** LIS's per-bill events (and `BILLS.CSV`) show
+**"Left in Committee <name>" on 11/17/2026 for all 443** (e.g. HB9 "Left in Committee Rules", event code H2094,
+`Status: Failed`). We never saw it because LIS's `HISTORY.CSV` stopped updating on 2026-07-30
+([[failures/assumptions_audit]] #181). Once the bill job's event fill catches up (about 4 runs), every carried bill's
+own history ends in "Left in Committee", which makes option D's label true on the bill card's own timeline, not
+only in the status field. Same pattern as 2024 → 2025 (333 of 333 "Left in" on 18–19 Nov).
 
 ## The problem
 On every 2027 view (the Today pipeline, Search, counts), 443 bills from last year sit "in committee" beside

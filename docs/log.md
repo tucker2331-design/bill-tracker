@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] fix | LIS's history file froze in July: VA history now filled from LIS's per-bill events, and Health counts the gap
+Owner found HB1532 with no dates while LIS shows two rows on 9/23/2026. Measured: `HISTORY.CSV` last modified
+2026-07-30 in every session, while LIS's other bulk files update nightly; 510 of 510 VA bills were behind (67 with no
+history, 443 missing "Left in Committee", 11/17/2026). Fix on `claude/history-from-lis-events`: `bill_events_fill.py`
+fetches LIS's per-bill events only for bills `BILLS.CSV` shows as newer (150/run cap, `Bill_Events` cache), and VA
+Health gains "Bills where LIS has a newer action than our history" (limit 0). Case law [[failures/assumptions_audit]]
+#181; open item [[state/open_anti_patterns]] #22 (same-day actions in session). Network: this environment now allows
+`lis.virginia.gov` and `lis.blob.core.windows.net` (owner-approved), so LIS facts can be checked from here.
+
 ## [2026-12-19] build | Site probe: the live sites read the way a visitor reads them
 The owner's "ensure health into the future without knowing what will break", applied to the sites themselves. Each
 guard run probes every state's live site (VA in its guard, PA and CA in `state_guard.yml`, never NY): two Guard_Status

@@ -48,6 +48,7 @@ from google.oauth2.service_account import Credentials
 
 import states   # Standard #6: every Virginia assumption lives in states/va.py, not in this pipeline
 import action_where   # What's new "(In the House)" side tab (additive; Bill_Tracker unchanged)
+import bill_events_fill   # history the bulk file is missing, from LIS's per-bill events (audit #181)
 import cadence   # LIS-safety guardrail #5 — the SHARED cadence decision (same signal the calendar worker maintains)
 # When this cycle STARTED (process start, before jitter) -- the cadence marker in Z1 (cadence.IN_WINDOW_MIN_INTERVAL).
 CYCLE_START_UTC = datetime.datetime.now(pytz.utc)
@@ -374,18 +375,27 @@ def _build_bills_meta(blob_code):
     def is_y(v):
         return str(v).strip().upper() == "Y"
 
+    # The bill's LATEST action date across LIS's four "last action" columns, plus LIS's own id for that action. Read
+    # as dates and an id (structural), never the action text. Used by bill_events_fill to tell whether our history
+    # is behind LIS (audit #181): HISTORY.CSV froze on 2026-07-30 while this file kept updating nightly.
+    last_dates = [series(c) for c in ("last_house_action_date", "last_senate_action_date",
+                                      "last_conference_action_date", "last_governor_action_date")]
     meta, skipped_no_bill = {}, 0
-    for b, pnm, pid, vet, app, chap, car, fail, pas in zip(
+    for b, pnm, pid, vet, app, chap, car, fail, pas, actid, *dates in zip(
             df[bill_col].map(_clean_bill), series("patron_name"), series("patron_id"),
             series("vetoed"), series("approved"), series("chapter_id"),
-            series("carried_over"), series("failed"), series("passed")):
+            series("carried_over"), series("failed"), series("passed"), series("last_actid"), *last_dates):
         if not b:
             skipped_no_bill += 1   # malformed BILLS.CSV row, no bill id — counted (source-miss visibility)
             continue
+        parsed = [d for d in (_parse_date(x) for x in dates if str(x).strip()) if d is not None]
+        latest = max(parsed) if parsed else None
         meta[b] = {
             "patron_name": pnm.strip(), "patron_id": pid.strip(),
             "vetoed": is_y(vet), "approved": is_y(app), "chaptered": bool(chap.strip()),
             "carried_over": is_y(car), "failed": is_y(fail), "passed": is_y(pas),
+            "latest_action_date": latest,
+            "latest_action_sig": f"{actid.strip()}|{latest.isoformat() if latest else ''}",
         }
     return meta, len(df), skipped_no_bill
 
@@ -699,6 +709,45 @@ def _action_where(rows, bill, stats=None):
     return "".join(codes)
 
 
+def _fill_history_from_events(http_session, blob_code, universe, bills_meta, hist_by_bill, extras):
+    """Fill missing history from the state's per-bill event list, then count what is still behind. Returns the
+    completeness fields. Fetching runs only when the live job passed the `Bill_Events` cache in
+    `extras["events_cache_grid"]` (a list of rows, possibly just the header); without it (tests, the golden replay)
+    nothing is fetched and the counter still reports the gap. A state whose adapter has no `fetch_bill_events`
+    never fetches either."""
+    ids = {}
+    for item in universe:
+        b = _clean_bill(item.get("LegislationNumber", ""))
+        if b:
+            ids[b] = item.get("LegislationID")
+    source = {b: {"latest": m.get("latest_action_date"), "sig": m.get("latest_action_sig", "")}
+              for b, m in bills_meta.items() if b in ids}
+    stats = {"events_due": 0, "events_backlog": 0, "events_no_id": 0, "events_fetched": 0,
+             "events_fetch_failed": 0, "events_fetch_failed_sample": [], "events_skipped_no_date": 0,
+             "events_filled_bills": 0, "events_rows_added": 0, "events_cache_unreadable_rows": 0,
+             "events_fill_ran": False}
+    grid = (extras or {}).get("events_cache_grid")
+    fetcher = getattr(_ADAPTER, "fetch_bill_events", None)
+    if grid is not None and fetcher is not None and source:
+        cache, bad = bill_events_fill.load_cache(grid, blob_code)
+        to_fetch, planned = bill_events_fill.plan(ids, source, hist_by_bill, cache, _parse_date)
+        got = bill_events_fill.fetch(to_fetch, ids, source, cache,
+                                     lambda lid: fetcher(http_session, lid, blob_code))
+        merged = bill_events_fill.merge(hist_by_bill, cache, set(ids), _parse_date)
+        stats.update(planned, **got, **merged, events_cache_unreadable_rows=bad, events_fill_ran=True)
+        extras["events_cache"] = cache          # run_bill_tracker writes it back after a successful publish
+        if got["events_fetch_failed"]:
+            _alert("WARN", "API_FAILURE",
+                   f"LIS bill events: {got['events_fetch_failed']} of {len(to_fetch)} fetches failed "
+                   f"(e.g. {got['events_fetch_failed_sample'][:3]}); those bills keep their older history.")
+        if bad:
+            _alert("WARN", "DATA_ANOMALY", f"{bill_events_fill.EVENTS_TAB}: {bad} cached row(s) unreadable; refetched.")
+    behind, sample = bill_events_fill.count_behind(source, hist_by_bill, _parse_date)
+    stats.update(history_behind_lis=behind, history_behind_lis_sample=sample,
+                 history_behind_lis_of=sum(1 for v in source.values() if v["latest"] is not None))
+    return stats
+
+
 def build_bill_records(http_session, session_code, extras=None):
     """Build one structural record per bill. Returns (records, completeness).
     `extras` (a dict, optional) receives side outputs that are NOT part of Bill_Tracker — today `action_where`
@@ -863,6 +912,8 @@ def build_bill_records(http_session, session_code, extras=None):
                f"committee map cannot name ({sorted(docket_unmatched_codes)[:10]}); published with a blank committee.")
     # 5) BILLS.CSV (one guarded BULK blob) → chief patron + structural outcome flags for every bill.
     bills_meta, bills_meta_rows, bills_skipped_no_bill = _build_bills_meta(blob_code)
+    # 5a) History the bulk file is MISSING, from LIS's per-bill event list (bill_events_fill.py, audit #181).
+    fill_stats = _fill_history_from_events(http_session, blob_code, universe, bills_meta, hist_by_bill, extras)
     # 5b) Sponsors.csv (one guarded BULK blob) -> co-patrons for every bill.
     copatrons_by_bill, copatron_stats = _build_copatrons(blob_code)
     if copatron_stats["rows"] == 0:
@@ -1022,6 +1073,10 @@ def build_bill_records(http_session, session_code, extras=None):
         "records_written": len(records),
         "history_bills": len(history_bills),
         "prefiled_no_history": len(universe_bills - history_bills),
+        # The instrument that was missing (audit #181): bills whose latest action in LIS's nightly BILLS.CSV is newer
+        # than our newest history row, counted AFTER the event fill. 0 is the only healthy value. It does not care
+        # WHY a bill is behind, so it also catches the next unknown way a source goes stale.
+        **fill_stats,
         "in_history_not_in_universe": sorted(history_bills - universe_bills),  # should be empty
         "skipped_malformed_universe": skipped_universe,
         # Unparseable DOCKET dates as a RATE with its explicit denominator (Standard #7), not a bare
@@ -1118,6 +1173,27 @@ def _publish_bill_tick_after_success(sheet):
     except _tick_gate_io_errors() as e:   # audited: categorized alert; the cycle's own writes are already done
         _alert("WARN", "API_FAILURE", f"tick gate write after the cycle failed ({type(e).__name__}: {e}) — Cloudflare "
                f"dispatches every tick until it is written.")
+
+
+def _read_events_cache():
+    """Rows of the `Bill_Events` tab (bill_events_fill.py). [] when the tab does not exist yet (first run: everything
+    behind is fetched, capped per run). None, with an alert, when it cannot be read: the caller then fetches nothing
+    this run rather than refetch blind."""
+    creds_json = os.environ.get("GCP_CREDENTIALS")
+    if not creds_json:
+        return None
+    try:
+        gc = sheets_retry.authorize(Credentials.from_service_account_info(
+            json.loads(creds_json), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
+        try:
+            ws = gc.open_by_key(SPREADSHEET_ID).worksheet(bill_events_fill.EVENTS_TAB)
+        except gspread.exceptions.WorksheetNotFound:
+            return []
+        return sheets_retry.call_with_retry(ws.get_all_values, label="Bill_Events read")
+    except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException, ValueError) as err:
+        _alert("WARN", "API_FAILURE", f"{bill_events_fill.EVENTS_TAB} read failed ({type(err).__name__}: {err}); "
+                                      f"no LIS event fetch this run, history may stay behind LIS.")
+        return None
 
 
 def write_bill_tracker(records, completeness):
@@ -1290,7 +1366,9 @@ def run_bill_tracker():
             _flush_best_effort()          # ditto: an authorization halt must reach the Health tab
             return
 
-        extras = {}
+        extras = {"events_cache_grid": _read_events_cache()}
+        if extras["events_cache_grid"] is None:
+            del extras["events_cache_grid"]     # unreadable this run: fetch nothing (the behind-count still reports)
         records, completeness = build_bill_records(http_session, session_code, extras)
         # Summaries (one guarded bulk blob) go to their OWN tab, read lazily by the bill card -- built before the
         # main write so their counts ride in this cycle's completeness payload.
@@ -1327,6 +1405,25 @@ def run_bill_tracker():
         except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as _aw_err:
             _alert("WARN", "API_FAILURE", f"{action_where.ACTION_WHERE_TAB} write failed ({type(_aw_err).__name__}: "
                                           f"{_aw_err}); What's new shows actions without where they happened.")
+        if extras.get("events_cache") is not None:
+            try:
+                _grid, _oversize = bill_events_fill.cache_rows(extras["events_cache"], completeness["session_code"],
+                                                               {r["bill"] for r in records},
+                                                               records[0]["data_as_of_utc"] if records else "")
+                sheet_replace.replace_or_create(_sheet, bill_events_fill.EVENTS_TAB, _grid,
+                                                width=len(bill_events_fill.EVENTS_HEADER))
+                if _oversize:
+                    _alert("WARN", "DATA_ANOMALY", f"{bill_events_fill.EVENTS_TAB}: {_oversize} bill(s) have more events "
+                                                   f"than one cell holds; used this run, fetched again next run.")
+            except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as _ev_err:
+                _alert("WARN", "API_FAILURE", f"{bill_events_fill.EVENTS_TAB} write failed ({type(_ev_err).__name__}: "
+                                              f"{_ev_err}); this run's history is published, next run refetches.")
+        if completeness["history_behind_lis"]:
+            _alert("WARN", "DATA_ANOMALY",
+                   f"{completeness['history_behind_lis']} of {completeness['history_behind_lis_of']} bills: LIS's "
+                   f"BILLS.CSV shows an action newer than our history (e.g. {completeness['history_behind_lis_sample'][:5]}); "
+                   f"{completeness['events_backlog']} wait for the next run's event fetch, "
+                   f"{completeness['events_fetch_failed']} fetches failed this run.")
         if not summary_rows:
             _alert("WARN", "API_FAILURE",
                    f"Summaries.csv unavailable or unreadable ({summary_stats}); {BILL_SUMMARIES_TAB} left as last "

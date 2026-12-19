@@ -1,0 +1,165 @@
+"""Fill the dated history that the state's bulk history file is missing, from the state's per-bill event list.
+
+WHY (2026-12-19, assumptions_audit #181): Virginia's `HISTORY.CSV` stopped updating on 29-30 July 2026, in EVERY
+session (20261, 20262, 20271), while LIS's other bulk files (`BILLS.CSV`, `Sponsors.csv`, `Summaries.csv`,
+`VOTE.CSV`) kept updating every night. So every bill prefiled since then had NO dated history on our site (67 of 510
+on 2026-12-19, e.g. HB1532: LIS shows "Prefiled and ordered printed" and "Committee Referral Pending" on 9/23/2026,
+we showed "pending" with no date), and every carried-over bill was missing its latest action ("Left in Committee
+Rules", 11/17/2026 on all 443). Health said nothing: it counted `prefiled_no_history` but read it as normal.
+
+HOW (structural only, no text matching):
+  1. `behind`: the state's nightly bills file carries each bill's latest action date. A bill whose latest action
+     there is NEWER than the newest row of its history is behind. Two of the state's own sources, compared by date.
+  2. Only behind bills are fetched, one call each, from the state's per-bill event list (VA: LIS
+     `GetPublicLegislationEventHistoryListAsync`, the same list LIS's own bill page shows). At most
+     `FETCHES_PER_RUN` per run; the rest wait, counted, for the next run.
+  3. What was fetched is cached in the `Bill_Events` tab, keyed by the bills file's signature for that bill
+     (latest action id + date). A bill is fetched again only when that signature changes, so a quiet night
+     costs zero calls.
+  4. Merge: a bill with no history rows takes all its events; a bill with history rows takes only events dated
+     AFTER its newest history row (strictly after, so nothing is ever duplicated; if the bulk file starts updating
+     again, its rows win and the appended events fall away by themselves).
+  5. `history_behind_lis` is counted AFTER the merge and published in the completeness payload. Health shows it,
+     with 0 as the only healthy value. It is the instrument that was missing: it does not care WHY a bill is behind,
+     so it also catches the next unknown way a source goes stale.
+
+The state supplies `fetch_events(legislation_id) -> [row]` (rows already in history-row shape) through its adapter;
+a state without one simply never fills, and `history_behind_lis` still reports the gap.
+"""
+import datetime
+import json
+from typing import Any, Callable, Dict, List, Tuple
+
+EVENTS_TAB = "Bill_Events"
+EVENTS_HEADER = ["Bill", "Session", "Signature", "FetchedAtUTC", "Events"]
+# LIS-safety: one GET per behind bill, never more than this per run. 150 drains the 2026-12-19 cold start (510 bills)
+# in 4 runs, and the shared per-run cap (LIS_REQUEST_CAP, 15,000) is never approached.
+FETCHES_PER_RUN = 150
+# A Google Sheets cell holds at most 50,000 characters. A bill whose events would not fit is fetched and used this
+# run but not cached, and counted (`events_cache_oversize`), so it can never break the tab write.
+CELL_LIMIT = 49_000
+
+
+def _newest(rows, parse_date):
+    """Newest parseable date among history rows, or None."""
+    best = None
+    for r in rows:
+        d = parse_date(r.get("date", ""))
+        if d is not None and (best is None or d > best):
+            best = d
+    return best
+
+
+def is_behind(source_latest, rows, parse_date) -> bool:
+    """True when the bills file says the bill has an action newer than anything in `rows`."""
+    if source_latest is None:
+        return False
+    newest = _newest(rows, parse_date)
+    return newest is None or source_latest > newest
+
+
+def load_cache(grid: List[List[str]], session: str) -> Tuple[Dict[str, Dict[str, Any]], int]:
+    """Rows of the `Bill_Events` tab -> ({bill: {"sig", "events"}}, unreadable_rows). Other sessions' rows are ignored
+    (a rollover starts the cache over). An unreadable row is counted, never guessed, and the bill is fetched again."""
+    cache, bad = {}, 0
+    for row in grid[1:] if grid and grid[0][:1] == ["Bill"] else grid:
+        cells = list(row) + [""] * (len(EVENTS_HEADER) - len(row))
+        bill, sess, sig, at, events = (str(c) for c in cells[:5])
+        if not bill or sess != session:
+            continue
+        try:
+            parsed = json.loads(events)
+            if not isinstance(parsed, list):
+                raise ValueError("not a list")
+        except ValueError:
+            bad += 1
+            continue
+        cache[bill] = {"sig": sig, "events": parsed, "at": at}
+    return cache, bad
+
+
+def plan(ids: Dict[str, Any], source: Dict[str, Dict[str, Any]], hist_by_bill: Dict[str, list],
+         cache: Dict[str, Dict[str, Any]], parse_date: Callable, cap: int = FETCHES_PER_RUN):
+    """Which behind bills to fetch this run, most useful first. Returns (to_fetch, stats).
+
+    `source[bill]` = {"latest": date | None, "sig": str} from the bills file; `ids[bill]` = the state's id for the
+    per-bill call. Order: bills with NO dated history first (the user sees no date at all), then the most recently
+    moved. A bill whose cached signature already matches is not fetched again."""
+    behind, no_id = [], 0
+    for bill, src in source.items():
+        rows = hist_by_bill.get(bill, [])
+        if not is_behind(src.get("latest"), rows, parse_date):
+            continue
+        cached = cache.get(bill)
+        if cached and cached.get("sig") == src.get("sig"):
+            continue                       # already have the events for this exact state of the bill
+        if not ids.get(bill):
+            no_id += 1                     # cannot ask for it; counted (the bill still shows as behind)
+            continue
+        behind.append((0 if not rows else 1, -(src["latest"].toordinal()), bill))
+    behind.sort()
+    to_fetch = [b for _, _, b in behind[:max(0, cap)]]
+    return to_fetch, {"events_due": len(behind), "events_backlog": max(0, len(behind) - len(to_fetch)),
+                      "events_no_id": no_id}
+
+
+def fetch(to_fetch: List[str], ids: Dict[str, Any], source: Dict[str, Dict[str, Any]],
+          cache: Dict[str, Dict[str, Any]], fetch_events: Callable[[Any], List[dict]]):
+    """Fetch each bill's events into `cache` (in place). One failure never stops the rest; every failure is counted
+    with a sample, and the bill keeps whatever was cached before. Returns stats."""
+    fetched, failed, sample, skipped_no_date = 0, 0, [], 0
+    for bill in to_fetch:
+        try:
+            events = fetch_events(ids[bill])
+        except Exception as err:   # noqa: BLE001 — any per-bill failure is counted + sampled, never fatal or silent
+            failed += 1
+            if len(sample) < 5:
+                sample.append(f"{bill}: {type(err).__name__}: {err}"[:200])
+            continue
+        skipped_no_date += getattr(events, "skipped_no_date", 0)   # events the source sent with no readable date
+        cache[bill] = {"sig": source[bill].get("sig", ""), "events": list(events), "fresh": True}
+        fetched += 1
+    return {"events_fetched": fetched, "events_fetch_failed": failed, "events_fetch_failed_sample": sample,
+            "events_skipped_no_date": skipped_no_date}
+
+
+def merge(hist_by_bill: Dict[str, list], cache: Dict[str, Dict[str, Any]], universe: set, parse_date: Callable):
+    """Append cached events to `hist_by_bill` (in place): all of them for a bill with no history, only those dated
+    after its newest history row otherwise. Returns stats."""
+    filled_bills, rows_added = 0, 0
+    for bill in sorted(universe):
+        entry = cache.get(bill)
+        if not entry:
+            continue
+        rows = hist_by_bill.get(bill, [])
+        newest = _newest(rows, parse_date)
+        add = [dict(e) for e in entry["events"]
+               if newest is None or (parse_date(e.get("date", "")) or datetime.date.min) > newest]
+        if add:
+            hist_by_bill[bill] = rows + add
+            filled_bills += 1
+            rows_added += len(add)
+    return {"events_filled_bills": filled_bills, "events_rows_added": rows_added}
+
+
+def count_behind(source: Dict[str, Dict[str, Any]], hist_by_bill: Dict[str, list], parse_date: Callable,
+                 sample_size: int = 10) -> Tuple[int, List[str]]:
+    """The Health instrument: bills whose latest action in the bills file is still newer than our history."""
+    behind = sorted(b for b, src in source.items()
+                    if is_behind(src.get("latest"), hist_by_bill.get(b, []), parse_date))
+    return len(behind), behind[:sample_size]
+
+
+def cache_rows(cache: Dict[str, Dict[str, Any]], session: str, universe: set,
+               now_utc: str) -> Tuple[List[List[str]], int]:
+    """The `Bill_Events` tab to write: one row per cached bill still in the universe. Returns (grid, oversize)."""
+    grid, oversize = [EVENTS_HEADER], 0
+    for bill in sorted(b for b in cache if b in universe):
+        entry = cache[bill]
+        text = json.dumps(entry["events"], ensure_ascii=False, separators=(",", ":"))
+        if len(text) > CELL_LIMIT:
+            oversize += 1
+            continue
+        at = now_utc if entry.get("fresh") else entry.get("at", "")
+        grid.append([bill, session, entry.get("sig", ""), at, text])
+    return grid, oversize

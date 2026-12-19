@@ -19,7 +19,55 @@ from calendar_worker import (  # noqa: F401  (re-exported — the adapter contra
     SPREADSHEET_ID,
 )
 from lis_authorization import normalize_session_code  # noqa: F401  (5-digit LIS session code, e.g. "20261")
+import datetime
+
 import calendar_worker as _cw
+
+# LIS's per-bill event list: the same list LIS's own bill page shows (verified 2026-12-19, HB1532 and HB9 in 20271).
+# One GET per bill, by LIS's own LegislationID (carried on every bill in the bill-list call the job already makes).
+BILL_EVENTS_URL = "https://lis.virginia.gov/LegislationEvent/api/GetPublicLegislationEventHistoryListAsync"
+
+
+def fetch_bill_events(http_session, legislation_id, session_code):
+    """One bill's dated events from LIS, as history rows: [{action, date "M/D/YYYY", refid, code}] oldest first.
+
+    Structural fields only (Standard #3): `EventDate` (date), `ReferenceNumber` (the committee code the history file
+    calls the refid, e.g. "H20"), `ChamberCode` (H/S; blank = the event names no chamber, like the history file's
+    blank code field). Anything else in ChamberCode becomes "?", which the Action_Where census counts and alerts.
+    Raises on a bad status or shape, so the caller counts the failure; an event with no readable date is skipped and
+    counted in the returned list's `skipped_no_date` attribute."""
+    resp = http_session.get(BILL_EVENTS_URL, headers=_cw.LEGISLATION_EVENT_HEADERS,
+                            params={"legislationID": legislation_id, "sessionCode": session_code}, timeout=15)
+    resp.raise_for_status()
+    payload = resp.json()
+    events = payload.get("LegislationEvents") if isinstance(payload, dict) else None
+    if not isinstance(events, list):
+        raise ValueError(f"LegislationEvents missing or not a list (keys={list(payload)[:8] if isinstance(payload, dict) else type(payload).__name__})")
+    dated = []
+    skipped = 0
+    for i, ev in enumerate(events):
+        when = str((ev or {}).get("EventDate") or "")[:10]
+        try:
+            day = datetime.date.fromisoformat(when)
+        except ValueError:
+            skipped += 1
+            continue
+        chamber = str(ev.get("ChamberCode") or "").strip().upper()
+        dated.append((day, str(ev.get("EventDate")), i, {
+            "action": str(ev.get("Description") or "").strip(),
+            "date": f"{day.month}/{day.day}/{day.year}",
+            "refid": str(ev.get("ReferenceNumber") or "").strip().upper(),
+            "code": chamber if chamber in ("H", "S") else (" " if not chamber else "?"),
+        }))
+    dated.sort(key=lambda t: (t[1], t[2]))   # LIS's own timestamp, then LIS's order for same-minute events
+    rows = _EventRows(r for _d, _t, _i, r in dated if r["action"])
+    rows.skipped_no_date = skipped
+    return rows
+
+
+class _EventRows(list):
+    """A list of history rows that also carries how many events had no readable date."""
+    skipped_no_date = 0
 
 
 def committee_name_for_code(code):
@@ -31,4 +79,4 @@ def committee_name_for_code(code):
 
 __all__ = ["safe_fetch_csv", "get_armored_session", "get_active_session_info", "build_committee_maps",
            "resolve_committee_from_refid", "notify_slack", "session_follow_gate", "HEADERS", "SPREADSHEET_ID",
-           "normalize_session_code", "committee_name_for_code"]
+           "normalize_session_code", "committee_name_for_code", "fetch_bill_events"]
