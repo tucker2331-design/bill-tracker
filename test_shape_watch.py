@@ -365,6 +365,21 @@ ok(any("sponsor -> Legislators: 0 of 100 ids resolve (0%)" in x and "e.g. H1" in
    f"collapse fails before any learning, with an example id: {f}")
 ok("sample" not in p["joins"]["sponsor -> Legislators"], "the example ids are not saved in the profile")
 ok(p.get("join_flags") == ["sponsor -> Legislators"], "the failed join is flagged in the profile")
+# Codex #319: the break keeps failing on later publishes until it recovers (the failed publish is not a baseline)
+hc = h3 + [p]
+for d in (21, 22, 23, 24):
+    p2, f2, _ = joined(tab(asof=f"2026-12-{d}T10:00:00Z"), padded, list(hc))
+    ok(any("sponsor -> Legislators: 0 of 100 ids resolve" in x for x in f2),
+       f"still broken on publish {len(hc) - 2} after the collapse: still failing {f2}")
+    hc.append(p2)
+hr = list(hc)
+for d in range(25, 25 + S.LEARN_MIN):                       # a long break past the rise window: still failing
+    p2, f2, _ = joined(tab(asof=f"2026-12-{d:02d}T10:00:00Z" if d < 32 else f"2027-01-{d - 31:02d}T10:00:00Z"),
+                       padded, list(hr))
+    hr.append(p2)
+ok(any("sponsor -> Legislators" in x for x in f2), f"a break longer than the rise window still fails: {f2}")
+p2, f2, _ = joined(tab(asof="2027-02-01T10:00:00Z"), TARGETS, list(hc))
+ok(not any("sponsor ->" in x for x in f2), f"recovered: the join passes again {f2}")
 
 # a rise past the session's best, once learned (LEARN_MIN publishes)
 part = {"Legislators": LEG, "Committee_Roster": [RST[0]] + [RST[1]]}

@@ -273,6 +273,7 @@ def judge_joins(cur: dict, base: List[dict], learned: bool) -> Tuple[List[str], 
     """(failures, notes, held) for cur["joins"] against this session's earlier publishes. Two rules, both on the
     unresolved SHARE so growth never trips them:
       * COLLAPSE (not gated on learning): resolved >= COLLAPSE_FROM% in each of the last 3 publishes, now < COLLAPSE_TO%.
+        Both rules' baselines skip publishes where the join failed, so a break keeps failing until it recovers.
         The id-format break (#114, #119, #127, #132: "H0285" written, "H285" looked up) takes a join to ~0% at once.
       * RISE (learned): unresolved share more than JOIN_PTS points, and JOIN_MIN references, above the best of the
         last LEARN_MIN publishes. A join that has risen this way before is reported, not failed (learned volatility).
@@ -281,13 +282,15 @@ def judge_joins(cur: dict, base: List[dict], learned: bool) -> Tuple[List[str], 
     notes: List[str] = []
     held: List[str] = []
     flagged: List[str] = []
-    window = base[-LEARN_MIN:]
     for name, j in (cur.get("joins") or {}).items():
         refs, un = j["refs"], j["unresolved"]
         if not refs:
             continue
         share = _share(j)
-        series = [p["joins"][name] for p in base if name in (p.get("joins") or {}) and p["joins"][name]["refs"]]
+        # baselines come only from publishes where this join did NOT fail: a failed publish must never become the
+        # thing the next one is compared with, or a break fails once and then passes while still broken (Codex #319)
+        series = [p["joins"][name] for p in base if name in (p.get("joins") or {}) and p["joins"][name]["refs"]
+                  and name not in p.get("join_flags", [])]
         sample = f" (e.g. {', '.join(j.get('sample') or [])})" if j.get("sample") else ""
         last3 = series[-3:]
         if (len(last3) == 3 and all((1 - x["unresolved"] / x["refs"]) * 100 >= COLLAPSE_FROM for x in last3)
@@ -296,7 +299,7 @@ def judge_joins(cur: dict, base: List[dict], learned: bool) -> Tuple[List[str], 
                          f"{len(last3)} publishes at {COLLAPSE_FROM}%+{sample}")
             flagged.append(name)
             continue
-        wseries = [p["joins"][name] for p in window if name in (p.get("joins") or {}) and p["joins"][name]["refs"]]
+        wseries = series[-LEARN_MIN:]
         if not wseries:
             continue
         best = min(_share(x) for x in wseries)
