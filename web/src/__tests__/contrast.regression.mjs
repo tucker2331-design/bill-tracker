@@ -57,12 +57,20 @@ check(["ink"], ["fill", "fill-on"]);
 // checked. (2026-12-19, assumptions_audit #177.)
 const CLICKABLE = new Set(["a", ".sum > summary", ".daycol .evbill", ".cal-bchip.on", ".cal-more", ".cal-link",
   ".fr-link", ".gtoggle", ".ttl-more", ".wb-back"]);
-const accentText = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^}]*)\}/g)]
+// @-block headers (@media, @supports, @container) are dropped so their inner rules read as plain rules, and
+// pseudo-classes are stripped before the lookup (a:hover is the link a). (Gemini, PR #312.)
+const accentText = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@[^{};]+\{/g, "")
+  .matchAll(/([^{}]+)\{([^}]*)\}/g)]
   .filter(m => /(^|[;\s])color\s*:\s*var\(--accent\)/.test(m[2]))
-  .flatMap(m => m[1].split(",").map(s => s.trim().replace(/\s+/g, " ")));
+  .flatMap(m => m[1].split(",").map(s => s.replace(/::?[a-z-]+(\([^)]*\))?/g, "").trim().replace(/\s+/g, " ")));
 ok("accent parser: finds text color, skips background/border/comment",
   JSON.stringify(accentText("a{color:var(--accent)} .x{background:var(--accent)} .y{border-color:var(--accent)} /* .z{color:var(--accent)} */"))
   === JSON.stringify(["a"]));
+ok("accent parser: a rule inside @media reads with its own selector",
+  JSON.stringify(accentText("@media (max-width: 600px) { .x { color: var(--accent) } } a{color:red}")) === JSON.stringify([".x"]));
+ok("accent parser: a:hover and .sum > summary:focus-visible read as their base selector",
+  JSON.stringify(accentText("a:hover{color:var(--accent)} .sum > summary:focus-visible{color:var(--accent)}"))
+  === JSON.stringify(["a", ".sum > summary"]));
 const strays = accentText(css).filter(s => !CLICKABLE.has(s));
 ok("link color only on clickable text", strays.length === 0, strays.length ? "not clickable: " + strays.join(" | ") : "");
 

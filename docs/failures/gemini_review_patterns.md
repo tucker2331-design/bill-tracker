@@ -832,3 +832,15 @@ after cutting out the `:root` block, which still lets a `}` inside a comment end
 comments from the whole file first, then matching `:root { … }` without requiring a newline. Added a self-test that
 feeds the parser a decoy comment and a `}` in a comment. **Rule: a test that reads values out of source text must
 strip comments before matching, and must have a case proving a decoy in a comment cannot win.**
+
+## 2026-12-19 — PR #312 (link color only on clickable text). Codex clean; Gemini 2 × medium. Both valid, fixed.
+### Gemini: the accent check read CSS as flat, so an `@media` block or a `:hover` rule would break it (medium)
+Real, and both ways wrong. A rule inside `@media (…) { … }` would be read with the `@media` line as its selector (a
+false failure), and its real selector skipped. A clickable rule written `a:hover { color: var(--accent) }` would fail,
+because only `a` is on the allowed list. Neither shape exists in `index.css` today; the check would have broken the
+first time someone added one. Fixed by dropping `@`-block headers before matching and stripping pseudo-classes from
+each selector before the lookup, with self-tests for both. **Rule: a check that parses source text must be tested on
+the shapes the language allows, not only the shapes the file has today.**
+### Gemini: a comment still said the meeting time is "accent-coloured to match the calendar" (medium)
+The color changed and the comment above it did not. **Rule: when a value changes, grep the comments beside it for the
+old value's name. Same lesson as PR #307's scale check.**

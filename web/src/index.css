@@ -219,7 +219,7 @@ h2, h3 { margin: 0; }
 .feedrow:hover { background: var(--surface-2); }
 /* The time of the MEETING this action happened in — a fixed leftmost column so times line up and scan in one
    vertical sweep. Administrative actions (referral, printing, filing) have no meeting, so they show a muted
-   "—" rather than a guessed clock. Accent-coloured to match the calendar, where the time is also the accent. */
+   "—" rather than a guessed clock. Plain ink + bold, as on the calendar: the link color is kept for links (#177). */
 .feedrow .ftime { color: var(--ink); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .feedrow .ftime.none { color: var(--ink-faint); font-weight: 600; }   /* administrative action — no meeting clock */
 .feedrow .fnum { font-weight: 800; }
