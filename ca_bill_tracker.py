@@ -27,6 +27,7 @@ import yaml
 
 import action_where
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
+import publish_breaker   # never publish a smaller bill list within a session
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
 from states import ca_adapter, ca_calendar, ca_pubinfo, ca_roster, get_state, members
@@ -44,7 +45,7 @@ PEOPLE_DIR = os.environ.get("CA_PEOPLE_DIR", os.path.join(os.path.dirname(os.pat
                                                           ".openstates_people", "data", "ca"))
 CALENDAR_TAB = "Sheet1"              # the layout the Calendar screen reads (shared with Virginia and Pennsylvania)
 # every count that must be 0 on a healthy run (the same keys the site's Health screen checks, web/src/states/ca.ts)
-CHECKS_AT_ZERO = ("end_status_unclassified", "members_directory_missing", "rows_with_wrong_field_count_total", "committee_house_prefix_disagrees",
+CHECKS_AT_ZERO = ("end_status_unclassified", "members_directory_missing", "publish_held_runs", "rows_with_wrong_field_count_total", "committee_house_prefix_disagrees",
                   "calendar_floor_desc_unclassified", "calendar_slot_code_unknown", "calendar_agenda_bills_unmatched",
                   "calendar_hearings_without_agenda", "bills_committee_without_roster", "roster_files_unreadable",
                   "action_where_unknown")
@@ -104,10 +105,31 @@ def build(fetcher: BulkFetcher, now=None, out=None):
 def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, legislators=None):
     import gspread
     rows = bill_tracker_rows(records, status_label=STATUS_HEADER, pipeline=True)
-    # ONE request (audit #179): rows over A..V with blanks down to the last row (old rows past today's universe go),
-    # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
-    sheet_replace.replace_or_create(sheet, TAB, rows, width=22, cells={
-        COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
+    # Publish breaker (publish_breaker.py): never a smaller bill list within the session, never an older session. On
+    # HOLD the rows stay, the prior payload is stamped (Health counts publish_held_runs), and NOTHING ELSE built from this
+    # run publishes either (calendar, What's new places, roster): a run whose bill list is anomalous is suspect as a
+    # whole, and Action_Where is keyed to the rows it guards (Codex #317). The Legislators directory comes from Open
+    # States, not this run, so it still publishes; the heartbeat always does.
+    try:
+        _bt = sheet.worksheet(TAB)
+        prior = publish_breaker.read_prior(_bt, COMPLETENESS_CELL)
+    except gspread.exceptions.WorksheetNotFound:
+        _bt, prior = None, None
+    ok, why, held = publish_breaker.judge(prior, comp.get("session_code"), comp.get("records_written", len(records)))
+    comp["publish_breaker"], comp["publish_held_runs"] = why, 0
+    if not ok:
+        publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
+        comp["publish_held_runs"] = held["runs"]
+        print(f"::error::CA {TAB} NOT replaced: {why}; the previous {prior.get('records_written')} bills stay on the site")
+    else:
+        if why.startswith("accepted"):
+            print(f"::warning::CA {TAB} published a lower bill count: {why}")
+        # ONE request (audit #179): rows over A..V with blanks down to the last row (old rows past today's universe go),
+        # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
+        sheet_replace.replace_or_create(sheet, TAB, rows, width=22, cells={
+            COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
+    if not ok:
+        calendar = where_grid = roster = None
     if calendar is not None:
         # AA1 = the calendar's freshness clock. It is the EXPORT's publication time, not our check time: a source that
         # stops publishing must show its real age on the calendar too, as it does on the bills (Codex #275)
@@ -141,7 +163,8 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
         "records_written", "end_status_unclassified", "actions_rescinded", "end_status_blank", "calendar_meetings",
         "calendar_floor_sessions", "calendar_bill_rows_with_vote", "roster_status", "roster_seats",
         "bills_committee_without_roster", "action_where_status", "action_where_unknown", "members_status",
-        "members_linked", "members_unlinked", "members_directory_missing", "legislators_status") if k in comp})])
+        "members_linked", "members_unlinked", "members_directory_missing", "legislators_status", "publish_breaker",
+        "publish_held_runs") if k in comp})])
 
 
 def sheet_id() -> str:

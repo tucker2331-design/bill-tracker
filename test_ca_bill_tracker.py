@@ -69,10 +69,13 @@ class WS:
         self.row_count, self.col_count, self.cells, self.appended = 10, 5, {}, []
 
     def resize(self, rows, cols): self.row_count, self.col_count = rows, cols
+    def acell(self, a1):   # the publish breaker reads the prior payload (publish_breaker.read_prior)
+        v = self.cells.get(a1)
+        return type("Cell", (), {"value": v[0][0] if v else None})()
     def batch_clear(self, ranges):
         if any(r.startswith("A1:") for r in ranges):   # a clear of the tail (A{n}:…) leaves row 1 onward alone
             self.cells.clear()
-    def update(self, values, range_name): self.cells[range_name] = values
+    def update(self, values, range_name, value_input_option=None): self.cells[range_name] = values
     def batch_update(self, data, value_input_option=None):
         # sheet_replace writes ONE block "A1:<col><last row>" padded with blanks (audit #179); file it under "A1" with the
         # padding trimmed (the header never ends blank, so its width is the table's) so every check reads the table.
@@ -138,6 +141,23 @@ check("one OK heartbeat under the bill worker's origin, carrying the calendar an
       len(beat) == 1 and beat[0][1:3] == ["OK", "bill_system_metrics"]
       and json.loads(beat[0][3]).get("bills_committee_without_roster") == 0
       and json.loads(beat[0][3]).get("calendar_meetings") == payload["calendar_meetings"])
+
+check("the first publish has no baseline and says so", payload["publish_breaker"] == "no prior payload"
+      and payload["publish_held_runs"] == 0)
+# Publish breaker: a SMALLER list in the same session is held. The old rows and payload stay, nothing else built from the
+# run publishes (calendar, What's new places, roster; Codex #317), and the heartbeat carries the hold.
+held = Sheet()
+held.tabs["Bill_Tracker"].cells["AA1"] = [[json.dumps(dict(payload, records_written=9999))]]
+held.tabs["Bill_Tracker"].cells["A1"] = [["old rows"]]
+J.write(records, dict(comp), held, calendar, roster, where_grid)
+hp = json.loads(held.tabs["Bill_Tracker"].cells["AA1"][0][0])
+check("publish breaker: a shrink in the session keeps the old rows and their count",
+      held.tabs["Bill_Tracker"].cells["A1"] == [["old rows"]] and hp["records_written"] == 9999
+      and hp["publish_held"]["kind"] == "shrink" and hp["publish_held_runs"] == 1, json.dumps(hp.get("publish_held")))
+check("... nothing else built from the held run publishes",
+      not ({"Sheet1", "Committee_Roster", "Action_Where"} & set(held.tabs)), sorted(held.tabs))
+check("... and the heartbeat carries the hold",
+      json.loads(held.tabs["Metrics_History"].appended[0][3]).get("publish_held_runs") == 1)
 
 # The site reads these payload keys as Health checks (web/src/states/ca.ts intakeChecks): each must be in the JOB's payload.
 import re  # noqa: E402

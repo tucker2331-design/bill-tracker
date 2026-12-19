@@ -70,5 +70,7 @@ export const CA: StateConfig = {
     { key: "titles_blank", label: "Bills with no subject line in the source (House and Senate resolutions)", limit: 300, cat: "Completeness" },
     // The Open States member list the job matches sponsors against (states/members.py). Missing = every sponsor id blank.
     { key: "members_directory_missing", label: "Member list unavailable (sponsor names not linked)", limit: 0, cat: "Completeness" },
+    // The publish breaker (publish_breaker.py): runs in a row the bill list was NOT replaced because it shrank within its session.
+    { key: "publish_held_runs", label: "Runs held back: the bill list shrank within its session", limit: 0, cat: "Accuracy" },
   ],
 };

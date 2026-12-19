@@ -1,6 +1,6 @@
 ---
 tags: [ny, log, meta]
-updated: 2026-12-15
+updated: 2026-12-19
 status: active
 ---
 
@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological. Use the same prefix shape as the main log:
 `## [YYYY-MM-DD] <kind> | <title>`.
+
+## [2026-12-19] health | Publish breaker: NY_Bill_Tracker never shrinks inside its session
+
+`ny_bill_tracker.publish_to_worksheet` now asks the shared `publish_breaker.judge` before the one-batch replace,
+reading the prior `R1` payload and keyed on `session_year` (an int; compared as text). A smaller list in the same
+year writes no rows: `R1` keeps the prior payload plus `publish_held`, and `_alert` CRITICAL goes to Slack. The
+same lower count on 3 runs in a row is accepted (WARN). A year read backwards is held every run. Design and the
+measured basis: [[architecture/publish_breaker]]. Tests: 5 new in `test_ny_bill_tracker.py`.
 
 ## [2026-12-15] health | NY restored: first detail fill complete, 25,557 bills published and read back
 

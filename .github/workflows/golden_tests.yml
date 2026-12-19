@@ -22,6 +22,7 @@ on:
       - 'cadence.py'
       - 'sheets_retry.py'
       - 'sheet_replace.py'
+      - 'publish_breaker.py'
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'tools/verification/**'
@@ -91,6 +92,7 @@ jobs:
             cadence_test.py \
             test_sheets_retry.py \
             test_sheet_replace.py \
+            test_publish_breaker.py \
             lis_authorization_test.py \
             session_rollover_test.py \
             test_archive_restore.py \

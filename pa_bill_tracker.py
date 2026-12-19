@@ -23,6 +23,7 @@ import pytz
 
 import action_where
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
+import publish_breaker   # never publish a smaller bill list within a session
 import cadence   # the speed switch (cadence_profiles.json)
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
@@ -132,10 +133,31 @@ def build(fetcher, now=None, people_dir=None, out=None):
 def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, legislators=None):
     import gspread
     rows = bill_tracker_rows(records, status_label=STATUS_HEADER, pipeline=True, links=True)
-    # ONE request (audit #179): rows over A..W with blanks down to the last row (old rows past today's universe go),
-    # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
-    sheet_replace.replace_or_create(sheet, TAB, rows, width=23, cells={
-        COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
+    # Publish breaker (publish_breaker.py): never a smaller bill list within the session, never an older session. On
+    # HOLD the rows stay, the prior payload is stamped (Health counts publish_held_runs), and NOTHING ELSE built from this
+    # run publishes either (calendar, What's new places, roster): a run whose bill list is anomalous is suspect as a
+    # whole, and Action_Where is keyed to the rows it guards (Codex #317). The Legislators directory comes from Open
+    # States, not this run, so it still publishes; the heartbeat always does.
+    try:
+        _bt = sheet.worksheet(TAB)
+        prior = publish_breaker.read_prior(_bt, COMPLETENESS_CELL)
+    except gspread.exceptions.WorksheetNotFound:
+        _bt, prior = None, None
+    ok, why, held = publish_breaker.judge(prior, comp.get("session_code"), comp.get("records_written", len(records)))
+    comp["publish_breaker"], comp["publish_held_runs"] = why, 0
+    if not ok:
+        publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
+        comp["publish_held_runs"] = held["runs"]
+        print(f"::error::PA {TAB} NOT replaced: {why}; the previous {prior.get('records_written')} bills stay on the site")
+    else:
+        if why.startswith("accepted"):
+            print(f"::warning::PA {TAB} published a lower bill count: {why}")
+        # ONE request (audit #179): rows over A..W with blanks down to the last row (old rows past today's universe go),
+        # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
+        sheet_replace.replace_or_create(sheet, TAB, rows, width=23, cells={
+            COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
+    if not ok:
+        calendar = where_grid = roster = None
     if calendar is not None:
         # AA1 = the calendar's freshness clock (the site's header reads it, as it does Virginia's Sheet1!AA1)
         # ONE request (audit #179): the calendar over A..Q, blanks below, and the AA1 clock.
@@ -169,7 +191,8 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                                       "calendar_meetings_without_bills", "calendar_session_days", "action_where_unknown",
                                       "action_short_from_full_unexplained", "calendar_committee_not_in_roster",
                                       "calendar_no_bills_not_from_source", "members_status", "members_linked",
-                                      "members_unlinked", "members_directory_missing", "legislators_status") if k in comp})
+                                      "members_unlinked", "members_directory_missing", "legislators_status",
+                                      "publish_breaker", "publish_held_runs") if k in comp})
     mh.append_rows([[comp["checked_at_utc"], "OK", ORIGIN, json.dumps(beat, ensure_ascii=False)]])
 
 

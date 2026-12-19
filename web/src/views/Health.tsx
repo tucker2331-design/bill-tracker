@@ -192,6 +192,9 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const vaInsts: Instrument[] = [
     { id: "s9", cat: "Accuracy", name: "Meeting actions without a time", value: num(m.meeting_unsourced), limit: 0, max: 50, impeaches: "yes" },
     { id: "wrong", cat: "Accuracy", name: "Outcomes published wrong", value: num(c?.outcome_impeached), limit: 0, max: 5, impeaches: "yes" },
+    // the publish breaker: an absent key is a payload from before the breaker existed, read as 0 once the payload exists
+    { id: "held", cat: "Accuracy", name: "Runs held back: the bill list shrank within its session", value: c ? num(c.publish_held_runs) ?? 0 : null,
+      limit: 0, max: 3, impeaches: "no", note: c?.publish_held_runs ? c.publish_breaker : undefined },
     { id: "noflag", cat: "Accuracy", name: "Settled bills with no flag", value: num(c?.outcome_unverified_terminal), limit: 0, max: 25, impeaches: "unknown" },
     { id: "missing", cat: "Completeness", name: "Bills missing from our list", value: c && universe > 0 ? universe - written : null, of: universe || undefined, limit: 0, max: 20, impeaches: "no" },
     { id: "hist", cat: "Completeness", name: "Bills in history, not in the bill list", value: c ? c.in_history_not_in_universe?.length ?? 0 : null, limit: 0, max: 20, impeaches: "no" },

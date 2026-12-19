@@ -59,7 +59,8 @@ def main():
          mock.patch.object(bt, "Credentials") as C, mock.patch.object(bt.gspread, "authorize") as A:
         A.return_value.open_by_key.return_value = sheet
         C.from_service_account_info.return_value = None
-        bt.write_bill_tracker([rec], comp)
+        out = bt.write_bill_tracker([rec], comp)
+    check("a published run tells the caller so (it then writes the companion tabs)", out[3] is True, str(out[3]))
     gate_rows = [u["values"][0] for b in gate.batches for u in b if u["range"] != "A1:D1"]
     check("a successful write moves the bill's Tick_Gate row forward (Codex #279)",
           len(gate_rows) == 1 and gate_rows[0][0] == "bill_tracker.yml" and gate_rows[0][3] == "full cycle succeeded",
@@ -97,6 +98,31 @@ def main():
     ci = bt.BILL_TRACKER_HEADER.index("Co-Patrons (JSON)")
     check("co-patrons written as JSON at the header's column",
           len(grid) > 1 and json.loads(grid[1][ci]) == rec["copatrons"], f"row {grid[1:2]}")
+    # Publish breaker: a prior payload in the SAME session with MORE bills -> no tab write, one payload stamp, no tick.
+    class HeldWS(FakeWS):
+        def __init__(self, prior):
+            super().__init__(); self.prior, self.updates = prior, []
+        def acell(self, a1):
+            self.read.append(a1)
+            return mock.Mock(value=self.prior if a1 == comp_cell else None)
+        def update(self, values, range_name, value_input_option=None):
+            self.updates.append((range_name, values))
+    hws, hgate = HeldWS(json.dumps({"session_code": "20271", "records_written": 9999, "universe_count": 9999})), FakeWS()
+    hsheet = mock.Mock()
+    hsheet.worksheet.side_effect = lambda name: hgate if name == cadence.TICK_GATE_TAB else hws
+    hcomp = {"universe_count": 1, "records_written": 1, "session_code": "20271"}
+    with mock.patch.dict(os.environ, {"GCP_CREDENTIALS": "{}"}), \
+         mock.patch.object(bt, "Credentials") as C2, mock.patch.object(bt.gspread, "authorize") as A2:
+        A2.return_value.open_by_key.return_value = hsheet
+        C2.from_service_account_info.return_value = None
+        hout = bt.write_bill_tracker([rec], hcomp)
+    check("a held run tells the caller so: no companion tab may publish from it (Codex #317)", hout[3] is False,
+          str(hout[3]))
+    stamped = json.loads(hws.updates[0][1][0][0]) if hws.updates else {}
+    check("publish breaker: a shrink within the session writes NO rows, stamps the prior payload, and leaves the tick gate",
+          not hws.batches and len(hws.updates) == 1 and hws.updates[0][0] == comp_cell
+          and stamped.get("records_written") == 9999 and stamped.get("publish_held_runs") == 1 and not hgate.batches
+          and hcomp["publish_held_runs"] == 1, f"batches {len(hws.batches)} updates {hws.updates[:1]} gate {hgate.batches}")
     check("_col_number reads multi-letter columns", bt._col_number("AA1") == 27 and bt._col_number("Z1") == 26)
     print(f"\n{'ALL PASS' if not FAILS else str(FAILS) + ' FAILED'}")
     return 1 if FAILS else 0

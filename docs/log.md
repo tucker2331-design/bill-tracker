@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] fix | Publish breaker: no bill job replaces its list with a smaller one inside a session
+Forward-looking health, prevention half (shape watch is the detection half). Measured first: ~200 publishes across
+VA/PA/CA `Metrics_History`, no in-session shrink ever; the three drops on record were session changes (VA 12-10 the
+backwards read #163, CA 12-14 and VA 12-15 new sessions). `publish_breaker.py` holds a shrink within a session and a
+session read backwards, keeps the old rows on screen, stamps the refusal on the prior payload, and alerts; the same
+lower count on 3 runs un-sticks. Wired into all four bill jobs (VA `bill_tracker.py`, PA, CA, NY). Health gains a
+counted `publish_held_runs` row (VA instrument "held", PA/CA intake rows) — additive, nothing on the site changes
+while it reads 0. Page: [[architecture/publish_breaker]].
+
 ## [2026-12-19] fix | One-request tab replace in every writer; a CI rule against clear-then-write
 Forward-looking health (owner: "ensure health into the future without knowing what exactly will break"). A sweep after
 Codex's PR #314 finding showed every bill job cleared its published tab and then wrote it in a second request, so one

@@ -40,6 +40,7 @@ import datetime
 import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
+import publish_breaker   # never publish a smaller bill list within a session
 import pytz
 import pandas as pd
 from html.parser import HTMLParser
@@ -1123,7 +1124,10 @@ def write_bill_tracker(records, completeness):
     """Write records + a completeness summary to the Bill_Tracker tab (create if missing).
     Resizes the grid first — gspread.update does NOT auto-expand and errors past the grid.
 
-    RETURNS `(prior_unverified, prior_universe, sheet)`:
+    RETURNS `(prior_unverified, prior_universe, sheet, published)`:
+      * `published` — False when the publish breaker HELD this run (publish_breaker.py): no row was written, and the
+        caller must not publish any other tab built from this run either (Codex #317: a held bill tab with a fresh
+        Bill_Summaries tab beside it would show another session's summary on a reused bill id).
       * `prior_unverified`, `prior_universe` — last cycle's counts (read from the completeness cell *before* the overwrite), or
         None when there is no usable prior payload. The caller uses it as the baseline for the
         unverified-population delta guard — a fixed threshold can't work there (the population is
@@ -1165,10 +1169,12 @@ def write_bill_tracker(records, completeness):
     # are still on the sheet. Wrapped: a missing/garbled prior payload must never block today's write.
     prior_unverified = None
     prior_universe = None
+    prior_payload = None   # the whole prior payload, for the publish breaker (publish_breaker.py)
     try:
         _raw_prior = ws.acell(completeness_cell).value
         if _raw_prior:
             _prior = json.loads(_raw_prior)
+            prior_payload = _prior if isinstance(_prior, dict) else None
             _pv = _prior.get("outcome_unverified")
             if isinstance(_pv, int):
                 prior_unverified = _pv
@@ -1195,6 +1201,27 @@ def write_bill_tracker(records, completeness):
                f"of {len(records)} bills — the trust surface cannot classify those rows as verified or not. "
                f"Register the value in OUTCOME_ORIGINS or fix the producer.")
 
+    # Publish breaker (publish_breaker.py): never replace the tab with a SMALLER bill list within the same session, nor
+    # with an older session. Measured: no in-session shrink in 89 VA publishes; the only drop that was not a new
+    # session was the session read backwards (#163). On HOLD the rows stay, the prior payload is stamped with the
+    # refusal (Health counts it), and the tick gate is NOT moved, so the next tick retries; the same lower count on
+    # UNSTICK runs in a row is accepted.
+    _held_ok, _held_why, _held = publish_breaker.judge(
+        prior_payload, completeness.get("session_code"), completeness.get("records_written", len(records)))
+    completeness["publish_breaker"] = _held_why
+    completeness["publish_held_runs"] = 0
+    if not _held_ok:
+        publish_breaker.hold(ws, completeness_cell, prior_payload, _held, _held_why,
+                             CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        completeness["publish_held_runs"] = _held["runs"]
+        _alert("CRITICAL", "DATA_ANOMALY",
+               f"Bill_Tracker NOT replaced — {_held_why}. The previous {prior_payload.get('records_written')} bills stay "
+               f"on the site. A truncated or partial source read is the usual cause; the same count on "
+               f"{publish_breaker.UNSTICK} runs in a row is accepted (a backwards session never is).")
+        return prior_unverified, prior_universe, sheet, False
+    if _held_why.startswith("accepted"):
+        _alert("WARN", "DATA_ANOMALY", f"Bill_Tracker published a lower bill count — {_held_why}.")
+
     # ONE request replaces the whole tab: rows + the completeness summary (front-end trust header) + the guardrail-#5
     # last-run marker (cadence.BILL_LAST_RUN_CELL, Z1), with blanks over everything else (what ws.clear() did). It was
     # clear() then write — two calls — so a failed write left the site with NO bills until the next good cycle
@@ -1206,7 +1233,7 @@ def write_bill_tracker(records, completeness):
         cadence.BILL_LAST_RUN_CELL: CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),   # the cycle's START (cadence.py)
     })
     _publish_bill_tick_after_success(sheet)
-    return prior_unverified, prior_universe, sheet
+    return prior_unverified, prior_universe, sheet, True
 
 
 def _flush_best_effort(sheet=None, completeness=None):
@@ -1278,7 +1305,14 @@ def run_bill_tracker():
         completeness.update({"action_where_unknown": _aw.get("action_where_unknown", 0),
                              "action_where_disagree": _aw.get("action_where_disagree", 0),
                              "action_where_no_chamber": _aw.get("action_where_no_chamber", 0)})
-        prior_unverified, prior_universe, _sheet = write_bill_tracker(records, completeness)
+        prior_unverified, prior_universe, _sheet, published = write_bill_tracker(records, completeness)
+        if not published:
+            # The breaker held this run (CRITICAL already raised). Every tab built from it holds too: Action_Where and
+            # Bill_Summaries are keyed to the bill rows, and summaries are looked up by bill id alone (Codex #317).
+            print(f"⏸️  [BILL_TRACKER] publish held ({completeness.get('publish_breaker')}); "
+                  f"{action_where.ACTION_WHERE_TAB} and {BILL_SUMMARIES_TAB} also left as last published.")
+            _flush_best_effort(_sheet, completeness)
+            return
         if _aw.get("action_where_unknown"):
             _alert("WARN", "DATA_ANOMALY", f"Action_Where: {_aw['action_where_unknown']} history rows carry no LIS chamber "
                                            f"code field at all (steady state 0) — LIS may have changed the HISTORY "

@@ -2,7 +2,7 @@
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
 updated: 2026-12-19
 status: active
-open_loop: Shipped (#285, #286) and live-verified 2026-12-15. Left — a publish breaker for every state's bill job (VA's bill job has none either), measure the new jobs' Actions minutes, and NY's site (owner decision).
+open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision).
 ---
 
 # Full Health for every state
@@ -62,15 +62,11 @@ Proof that the check is independent AND agrees with each adapter when both are r
 ## Still to do (the open loop)
 - ~~Health pages: PA and CA from "intake" to full~~ — done in #286 (`health: "full"`, outside checks per state).
 - **Detection half done 2026-12-19:** [[architecture/shape_watch]] fails any in-session shrink within one guard run, for
-  every state. The PREVENTION half below (block the write) is still open.
-- A publish breaker for every bill job (in-session shrink), calibrated on `Metrics_History` first — Virginia's bill
-  job gets it too (the owner's "if you go beyond, update VA").
-  **Scoped 2026-12-15, not built — measure-first blocks it for now.** PA already fails closed on a partial universe
-  (`pa_adapter.run_intake`). VA, CA and NY have no shrink guard. The calibration data is not there yet:
-  `Metrics_History` keeps ~45 days, and every state's session is adjourned or just opened, so no in-session
-  shrink can be observed. Design when it is built: shared pure `should_block(prior, current)` → block only within
-  one `session_code`, and **un-stick on its own** — the same lower count seen on 3 consecutive cycles is a real
-  upstream change, not a truncated download (pre-push #11: a gate that can stay true must not be the only path to
-  recovery). Measure against the first in-session weeks (VA from 2027-01-13).
+  every state. The PREVENTION half (block the write) is [[architecture/publish_breaker]].
+- ~~A publish breaker for every bill job (in-session shrink)~~ — **built 2026-12-19, all four bill jobs (VA, PA, CA,
+  NY):** [[architecture/publish_breaker]]. Measured first: ~200 publishes, no in-session shrink ever; the three drops
+  on record were session changes (one a fault, #163). Holds a shrink within a session, un-sticks after 3 identical
+  runs, never un-sticks a backwards session. **Left:** read it back after VA's first in-session weeks (from
+  2027-01-13) — a hold on healthy operation is a calibration bug (pre-push #14).
 - New York has no site; its Health lives in its sheet until one exists.
 - Actions minutes: measure the new jobs ([[ideas/going_private]] budget).

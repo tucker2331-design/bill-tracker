@@ -33,8 +33,11 @@ class WS:
         self.row_count, self.col_count, self.cells, self.appended = 10, 5, {}, []
 
     def resize(self, rows, cols): self.row_count, self.col_count = rows, cols
+    def acell(self, a1):   # the publish breaker reads the prior payload (publish_breaker.read_prior)
+        v = self.cells.get(a1)
+        return type("Cell", (), {"value": v[0][0] if v else None})()
     def batch_clear(self, ranges): self.cells.clear()
-    def update(self, values, range_name): self.cells[range_name] = values
+    def update(self, values, range_name, value_input_option=None): self.cells[range_name] = values
     def batch_update(self, data, value_input_option=None):
         # sheet_replace writes ONE block "A1:<col><last row>" padded with blanks (audit #179); file it under "A1" with the
         # padding trimmed (the header never ends blank, so its width is the table's) so every check reads the table.
@@ -87,6 +90,25 @@ check("the grid clear reaches column W (A..W), so a stale Links cell can never s
       bt.col_count >= 23)
 check("HB17 row: signed, LDPC source, both floors passed", hb17[3] == "signed" and hb17[15] == J.PA.source_name
       and hb17[16] == hb17[17] == "passed")
+check("the first publish has no baseline and says so", payload["publish_breaker"] == "no prior payload"
+      and payload["publish_held_runs"] == 0)
+# Publish breaker: a SMALLER list within the same session is held; the rows on screen and their payload stay.
+held_sheet = Sheet()
+held_sheet.tabs["Bill_Tracker"].cells["AA1"] = [[json.dumps(dict(payload, records_written=9999, universe_count=9999))]]
+held_sheet.tabs["Bill_Tracker"].cells["A1"] = [["old rows"]]
+comp_h = dict(comp)
+J.write(records, comp_h, held_sheet, roster, calendar, where_grid)
+hb = held_sheet.tabs["Bill_Tracker"]
+held_payload = json.loads(hb.cells["AA1"][0][0])
+check("publish breaker: a shrink within the session is NOT published; the old rows and their count stay",
+      hb.cells["A1"] == [["old rows"]] and held_payload["records_written"] == 9999 and held_payload["publish_held_runs"] == 1
+      and held_payload["publish_held"]["count"] == 5269, json.dumps(held_payload.get("publish_held")))
+check("... nothing else built from the held run publishes (calendar, What's new places, roster) (Codex #317)",
+      not ({J.CALENDAR_TAB, J.ROSTER_TAB, J.action_where.ACTION_WHERE_TAB} & set(held_sheet.tabs)), sorted(held_sheet.tabs))
+check("... and the heartbeat still carries the hold",
+      json.loads(held_sheet.tabs["Metrics_History"].appended[0][3]).get("publish_held_runs") == 1)
+check("the same run, not held, does publish those tabs",
+      {J.CALENDAR_TAB, J.ROSTER_TAB, J.action_where.ACTION_WHERE_TAB} <= set(sheet.tabs), sorted(sheet.tabs))
 # Committee roster (the PA War Room's member list)
 rt = sheet.tabs.get("Committee_Roster")
 check("Committee_Roster tab created with its header", rt is not None and rt.cells["A1"][0] == J.pa_roster.ROSTER_HEADER)

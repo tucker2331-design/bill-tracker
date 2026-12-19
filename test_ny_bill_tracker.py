@@ -730,3 +730,67 @@ def test_a_full_run_drops_pending_bills_that_left_the_universe(tmp_path):
     c = _WindowedClient(full, updated=["Z999"])
     _, st = ny.attach_details(c, 2025, full, ny.NYDetailCache(root, 2025), pace_seconds=0)
     assert st["detail_pending_dropped_outside_universe"] == 1 and st["detail_pending"] == 0
+
+
+# --- publish breaker (publish_breaker.py): a smaller list inside the session never replaces the published one ---
+
+class _BreakerSheet:
+    def __init__(self):
+        self.batches, self.cells, self.row_count, self.col_count = [], {}, 60, 18
+
+    def batch_update(self, updates):
+        self.batches.append(updates)
+
+    def update(self, values, range_name, value_input_option=None):
+        self.cells[range_name] = values[0][0]
+
+
+def _breaker_run(monkeypatch, prior, n_records=2):
+    class FakeClient:
+        def iter_bills(self, session_year, *, full, limit, max_pages):
+            for i in range(n_records):
+                yield _sample_bill(basePrintNo=f"S{i + 1}")
+
+    alerts = []
+    monkeypatch.setattr(ny, "_alert", lambda sev, cat, msg: alerts.append((sev, cat, msg)))
+    monkeypatch.setattr(ny, "_verify_written_sheet", lambda *a, **k: {"verified": True})
+    records, completeness = ny.build_ny_bill_records(FakeClient(), 2025)
+    ws = _BreakerSheet()
+    result = ny.publish_to_worksheet(ws, ny._sheet_rows(records), records, completeness, prior, len(records) + 50)
+    return ws, result, completeness, alerts
+
+
+def test_breaker_holds_a_shrink_inside_the_session(monkeypatch):
+    prior = {"session_year": 2025, "records_written": 3, "checked_at_utc": "earlier"}
+    ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
+    assert ws.batches == []                                   # no row was touched
+    stamped = ny.json.loads(ws.cells[ny.NY_COMPLETENESS_CELL])
+    assert stamped["records_written"] == 3                    # R1 still describes the rows on screen
+    assert stamped["publish_held"]["kind"] == "shrink" and stamped["publish_held_runs"] == 1
+    assert "held" in result and alerts[0][:2] == ("CRITICAL", "DATA_ANOMALY")
+
+
+def test_breaker_publishes_a_list_that_did_not_shrink(monkeypatch):
+    ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2025, "records_written": 2})
+    assert len(ws.batches) == 1 and result == {"verified": True}
+    assert completeness["publish_breaker"] == "ok" and alerts == []
+
+
+def test_breaker_accepts_the_same_lower_count_on_the_third_run(monkeypatch):
+    prior = {"session_year": 2025, "records_written": 3,
+             "publish_held": {"kind": "shrink", "session": "2025", "from": 3, "count": 2, "runs": 2}}
+    ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
+    assert len(ws.batches) == 1
+    assert completeness["publish_breaker"].startswith("accepted")
+    assert alerts[0][0] == "WARN"
+
+
+def test_breaker_holds_a_session_read_backwards(monkeypatch):
+    ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2027, "records_written": 1})
+    assert ws.batches == [] and "backwards" in result["held"]
+
+
+def test_breaker_publishes_a_first_run_and_a_new_session(monkeypatch):
+    for prior in (None, {"session_year": 2023, "records_written": 900}):
+        ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
+        assert len(ws.batches) == 1, prior
