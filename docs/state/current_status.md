@@ -123,6 +123,10 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-19 — Virginia gets committee seats; every bill tab gets a publish breaker.** VA now writes the
+  `Committee_Roster` PA and CA had (LIS committee API, with roles: 25 committees, 466 seats), so its legislator page
+  shows seats ([[architecture/roster_and_votes_ingestion]]). No bill job replaces its list with a smaller one inside a
+  session (#317, [[architecture/publish_breaker]]).
 - **2026-12-19 — Health that looks ahead, and member ids for PA and CA.** Shape watch (#313) judges each state's
   published tab against its own history (no rows, a column gone or emptied, a shrink, a value the site cannot show)
   and found PA's committee roster empty since Dec 2 ([[architecture/shape_watch]], #178). Sponsors now carry member
@@ -140,10 +144,6 @@ status: active
 - **2026-11-19 — California at parity (#275).** Calendar (every hearing with its bills and votes, floor sessions),
   committee members (Open States CC0, 100% of bills joined), What's new "In the Assembly", and Virginia's tests re-run
   on CA ([[testing/ca_replication]]: Appropriations is the gate; the author's record is the strongest signal).
-- **2026-11-18 — California + four speeds (#274).** CA intake from Legislative Counsel's daily pubinfo export (public
-  domain; bulk files only): 5,040 measures, 0 unclassified, resolutions adopted never signed, fail closed on a
-  malformed bill row (Codex fold-in, case law #162). One speed switch: daily · 4h · fast · instant — VA/CA/NY daily, PA
-  fast ([[knowledge/ca_pubinfo]], [[knowledge/lis_api_safety]]).
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].
