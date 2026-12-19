@@ -107,6 +107,7 @@ jobs:
             test_incident_log_wiring.py \
             test_trust_surface_guard.py \
             test_shape_watch.py \
+            test_site_probe.py \
             test_state_checks.py \
             test_bill_outcome_provenance.py \
             test_bill_tracker_cells.py \

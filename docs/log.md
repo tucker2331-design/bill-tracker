@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] build | Site probe: the live sites read the way a visitor reads them
+The owner's "ensure health into the future without knowing what will break", applied to the sites themselves. Each
+guard run probes every state's live site (VA in its guard, PA and CA in `state_guard.yml`, never NY): two Guard_Status
+rows, `check:site` (stamp says this state, files load, security headers equal `worker/headers.js`, the sign-in gate
+answers 401, deep links, district JSON) and `check:deploy` (the live commit is on main, no site change waits > 3 h).
+The build now stamps `index.html` with state + commit (`web/vite.config.ts`); CI asserts each build carries its own.
+**First run found VA's PR branch builds deploying to production** (PR #320's code was live before merge): case law
+#180, owner fix in [[architecture/site_probe]]. `test_site_probe.py` 56 checks, 13 of 13 mutants caught; guard test
+asserts the probe runs for VA, PA and CA and never NY.
+
 ## [2026-12-19] build | Legislator page: District section for every state (PA, VA, CA)
 The v6 design's District section, built from the census profiles: a map of the district with its bordering districts
 named and linked and a locator of the state; residents, median income, counties, school districts, places, the other

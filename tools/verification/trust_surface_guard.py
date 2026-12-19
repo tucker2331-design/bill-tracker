@@ -650,6 +650,14 @@ def check_shape(now, sheet, tab, write, has_site=True, others=()):
     return rows
 
 
+def check_live_site(now, state, bill_tab):
+    """The site probe (site_probe.py): the live site works for a visitor and runs the code on main. Two rows. Needs no
+    sheet credentials: it reads the site the way a visitor does, and main's commits through GH_TOKEN."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import site_probe
+    return site_probe.check_site(state, now, site_probe.github_get, REPO, bill_tab)
+
+
 def main(argv):
     now = _now()
     state = argv[argv.index("--state") + 1].upper() if "--state" in argv and argv.index("--state") + 1 < len(argv) else None
@@ -684,6 +692,8 @@ def main(argv):
                          for r in check_rows([["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]], now)]
             else:
                 rows += check_rows(results, now)
+    if state is None or STATE_SURFACES[state].get("site", True):
+        rows += check_live_site(now, state or "VA", STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker")
     if os.environ.get("GCP_CREDENTIALS"):
         rows += check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
                             write="--dry" not in argv,

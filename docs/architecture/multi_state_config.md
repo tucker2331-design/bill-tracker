@@ -90,6 +90,8 @@ contract differs. Source facts: [[knowledge/pa_bill_history_xml]]. Scheduled job
   non-production branch builds (as on PA). Also seen: merges 929b8b2, 58b012f and 6f82762 got no CA main build at
   all, likely superseded in Cloudflare's build queue by the next main commit, which did deploy them. Harmless while a
   later merge follows; if the LAST merge of a day is skipped, that site lags until the next one.
+- **VA's branch builds DEPLOY (measured 2026-12-19).** `bill-tracker`'s non-main builds produce a production version: PR
+  #320's code was live before merge. Owner fix and the guard row that now watches it: [[architecture/site_probe]] (case law #180).
 
 ## PA War Room (built 2026-11-01) — the VA War Room with PA data, no vote predictions
 - `features.predictions` (VA on, PA off): the War Room list hides the member bar, its key and the call-based order
