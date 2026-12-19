@@ -2,7 +2,7 @@
 tags: [ideas, va, session-rollover, display]
 updated: 2026-12-19
 status: active
-open_loop: owner go-ahead on option D (LIS's Failed status wins in the session a bill was carried into); then build it, in every state that has carryover
+open_loop: build option D (owner YES 2026-12-19), and first check each carryover state's source the same way VA was checked, in the per-state source register the owner asked for
 ---
 
 # Carried-over bills in a new session
@@ -71,6 +71,19 @@ calls failed, and our own history agrees with LIS (0 of 333 moved last cycle). S
   status. The "from 2026" in the label is the session of the bill's first history action. A date window ("first
   action before the session start") is NOT the test: prefiles also land before the start. No text matching. Needs a
   `WORKER_OUTPUT_LOGIC_VERSION` bump, because outcome values change.
+
+### Owner decision (2026-12-19): YES to D, with a condition
+> "yes but this is kind of a va specific solution and given how many bugs we already have had we need to be concious of
+> this potnetial problem in other states it may operate differently etc and that goes for a lot of different things and
+> we should be consitently documenting and aware of them all since we use the base universally thats something that
+> needs to be tuned state by state"
+
+So D ships on the shared rule below, but it is switched on for a state only once that state's source has been checked
+for the same facts (does it flag carried-over bills? does it mark them failed? does it log a "left in committee"
+action, and when?). The answers live in ONE shared register of what the shared code assumes about each state's source,
+with each state's answer, its evidence, and the Health check that catches it drifting (same idea as
+`docs/ny/failures/assumptions_register.md`, but one page for every state). The HISTORY.CSV freeze (audit #181) is the
+first row: "the history feed is live" was assumed for every state and checked for none.
 
 **Scale check:** "carried over" is a per-state setting that already exists (`pipelineMap.parkedOutcomes`, VA
 `carried_over`; PA none). Option D keys on that setting plus the source's own carried-over and failed flags, so it
