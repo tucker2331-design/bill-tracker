@@ -924,3 +924,13 @@ Valid in principle (#105). The roster step had a broad catch so a failure would 
 it ran first. **Rule: order the steps so the protected write happens before the risky one, then catch only the errors
 the risky step can expect (`OSError` covers `requests` errors, and `ValueError`). A code bug then fails the run
 loudly with its own traceback, and the protected write has already landed.**
+
+## 2026-12-19 — PR #319 (shape watch joins). Codex 1 × P2, valid, fixed.
+### Codex P2: a collapsed join failed for one publish, then passed while still broken
+The collapse rule compared against "the last 3 publishes". The failing publish was itself one of those 3 on the next
+run, so the condition stopped matching and the check went back to ok with no ids resolving. Three healthy publishes
+then two broken ones reproduced it. The rise rule had the same flaw over a longer window (best of the last 8: after 8
+broken publishes the broken level became the baseline). **Rule: a baseline that a failure is judged against must be
+built only from observations that did not fail. Record what failed (here `join_flags`) and leave those rows out of
+every later baseline, so a break keeps failing until it recovers. A failure that can become its own baseline
+self-heals silently.**

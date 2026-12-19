@@ -40,7 +40,7 @@ draws Guard_Status rows generically, so no front-end code changed.
 | Invariant | the yes/no flag holds only yes or no | yes |
 | Never shrink | fewer rows than this session's high mark | yes, until the same lower count is **published** 3 times; then it is a real upstream change, is noted, and becomes the new high mark |
 | Learned | a column that had values in ≥3 publishes this session is now empty in every row | yes, and it keeps failing while the column stays empty |
-| Learned | a column's filled count falls >5% and ≥5 cells below its high in the last 8 publishes | yes, after 8 publishes this session; earlier it only reports "would flag" |
+| Learned | a column's filled count falls >5% and ≥5 cells below its high in the last 8 publishes where it did not fail | yes, after 8 publishes this session; earlier it only reports "would flag". It keeps failing until the column recovers: a failed publish never becomes the reference |
 | Learned | the same fall in a column that has fallen before this session (without being flagged) | no, noted as "watched" |
 | Learned | a value never seen before in a short-list column | no, noted (a session's first "signed" is news, not a bug) |
 
@@ -109,10 +109,36 @@ repeat. This was added the same day for a reason. Measuring for this page turned
 been empty since 2026-12-02, and its status said "ok" ([[failures/assumptions_audit]] #178). The bill tab alone would
 never have shown it.
 
+## Joins between tabs (2026-12-19)
+A tab can look exactly like itself and still be broken *against another tab*. The site joins its tabs: a sponsor's
+member id opens a Legislators row, a bill's Last Committee opens a Committee_Roster committee. If one side changes
+how it writes an id, every row still has a value, every column is still full, and the link silently goes nowhere.
+That is the padding class, which shipped four times before anyone saw it ([[failures/assumptions_audit]] #114, #119,
+#127, #132: "H0285" written, "H285" looked up).
+
+So the bill tab's profile carries a `joins` block, one entry per join in `JOINS` (the same list for every state,
+because the tabs are shared formats): how many ids the bill tab points with, and how many resolve. It is saved in
+Shape_History with the rest of the profile, so it learns from the same history.
+- **Collapse (fails at once, no learning needed):** a join that resolved 90%+ in each of the last 3 publishes and now
+  resolves under 50%. An id-format change takes a join to about 0% in one publish.
+- **Rise (learned):** the unresolved share is more than 5 points above the best of the last 8 publishes, and at least
+  5 more ids. A join that has risen before this session (and was not itself a failure) is reported, not failed.
+- **Both rules' baselines skip publishes where the join failed** (Codex on #319). Without that, a broken join
+  failed once and then passed on the next publish, because the failed publish had become one of the "last 3".
+- A join is judged only when both its column and its target tab exist. A new tab is learned from its first run, never
+  failed. The failure message names up to 5 ids that do not resolve; they are not saved.
+
+Measured on the live tabs when it was built:
+
+| state | sponsor → Legislators | co-sponsor → Legislators | committee → Committee_Roster |
+|---|---|---|---|
+| VA | 509 of 509 | 880 of 880 | 443 of 443 |
+| PA | 5,285 of 5,285 | 66,055 of 66,055 | 0 of 5,207 (the roster feed is empty between sessions; that is its baseline, so it cannot fail) |
+| CA | 303 of 303 | 174 of 174 | 1 of 1 |
+
 ## What it does not do
-- It does not block a write. It detects within one guard run (≤6 h); it does not prevent. The publish breaker (stop a
-  shrinking write before it lands) is still open in [[architecture/state_health]]. It can reuse this module's
-  never-shrink rule once the first in-session weeks show its false-alarm rate.
+- It does not block a write. It detects within one guard run (≤6 h); it does not prevent. The prevention half is the
+  publish breaker ([[architecture/publish_breaker]]), which stops a shrinking bill-tab write before it lands.
 - It does not judge whether a value is true. That is the accuracy check's job.
 
 ## Files
