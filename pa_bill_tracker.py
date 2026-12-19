@@ -26,7 +26,7 @@ import cadence   # the speed switch (cadence_profiles.json)
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
 from states import get_state
-from states import pa_adapter, pa_calendar, pa_fetch, pa_roster
+from states import members, pa_adapter, pa_calendar, pa_fetch, pa_roster
 
 PA = get_state("PA")
 TAB = "Bill_Tracker"
@@ -37,11 +37,35 @@ if len(BILL_TRACKER_HEADER) >= 27:
 STATUS_HEADER = "Status (PA General Assembly)"   # column C's label on PA's sheet (Virginia's says "Status (LIS)")
 CALENDAR_TAB = "Sheet1"              # the layout the Calendar screen reads (VA's calendar subsystem output)
 ROSTER_TAB = "Committee_Roster"     # the War Room's committee members (no vote calls in PA: no model)
+LEGISLATORS_TAB = "Legislators"     # one row per member: the legislator page's header (states/members.py)
 METRICS_TAB, METRICS_HEADER = "Metrics_History", ["RunTimestampUTC", "Status", "Origin", "Outcome"]
 ORIGIN = "bill_system_metrics"       # the bill worker's heartbeat origin, so Health reads PA the same way
 
 
-def build(fetcher, now=None):
+def link_members(records, extras, fetcher, today, now_utc, people_dir, out):
+    """Sponsor -> PA member id (the bill tab's Patron ID, and each co-sponsor's member_id), and the Legislators tab
+    (states/members.py). Each link is checked on PA's own members feed (already fetched by the roster: a cache hit):
+    if the feed names a different member for the same seat and surname, the link is refused and counted."""
+    seats = {}
+    try:
+        for ch, name in pa_roster.CHAMBERS.items():
+            seats.update(pa_roster.member_seats(fetcher.get(PA.urls["members"].format(chamber=ch)), name))
+        feed_status = "ok"
+    except (urllib.error.URLError, ET.ParseError, OSError) as e:
+        feed_status = f"unavailable: {type(e).__name__}"
+
+    def check(ch, dist, printed):
+        hit = seats.get((ch, str(dist).lstrip("0")))
+        return hit[0] if hit and members.surname(hit[1]) == members.surname(printed) else ""
+
+    stats = members.link_state(records, extras.get("sponsor_seats", {}), people_dir, members.pa_keys, today, now_utc,
+                               out, check, "PA")
+    stats["members_feed_check"] = feed_status
+    return stats
+
+
+def build(fetcher, now=None, people_dir=None, out=None):
+    """people_dir: the Open States data/pa checkout (PA_PEOPLE_DIR); out: receives the Legislators rows."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
     today = now.astimezone(pytz.timezone(PA.timezone)).date()
     extras: dict = {}
@@ -98,11 +122,13 @@ def build(fetcher, now=None):
                  "action_short_from_full_action": from_full,
                  "action_short_from_full_by_reason": dict(sorted(reasons.items())),
                  "action_short_from_full_unexplained": reasons.get("none", 0)})
+    comp.update(link_members(records, extras, fetcher, today, now.strftime("%Y-%m-%dT%H:%M:%SZ"), people_dir,
+                             out if out is not None else {}))
     comp["requests_made"] = getattr(fetcher, "requests_made", None)
     return records, comp, roster, calendar, action_where.rows_for(where, short)
 
 
-def write(records, comp, sheet, roster=None, calendar=None, where_grid=None):
+def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, legislators=None):
     import gspread
     rows = bill_tracker_rows(records, status_label=STATUS_HEADER, pipeline=True, links=True)
     need_rows, need_cols = len(rows) + 50, 27   # AA = column 27
@@ -145,6 +171,12 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None):
         except gspread.exceptions.WorksheetNotFound:
             rw = sheet.add_worksheet(title=ROSTER_TAB, rows=len(rrows) + 20, cols=len(pa_roster.ROSTER_HEADER))
         rw.update(values=rrows, range_name="A1")
+    if legislators is not None:
+        try:
+            comp["legislators_status"] = members.write_tab(sheet, legislators, LEGISLATORS_TAB)
+        except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as e:
+            comp["legislators_status"] = f"write failed: {type(e).__name__}"   # rides in the heartbeat below
+            print(f"::warning::PA {LEGISLATORS_TAB} write failed ({type(e).__name__}: {e}); the previous tab stays")
     try:
         mh = sheet.worksheet(METRICS_TAB)
     except gspread.exceptions.WorksheetNotFound:
@@ -156,7 +188,8 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None):
     beat.update({k: comp[k] for k in ("roster_status", "action_where_status", "bills_committee_without_roster", "calendar_meetings",
                                       "calendar_meetings_without_bills", "calendar_session_days", "action_where_unknown",
                                       "action_short_from_full_unexplained", "calendar_committee_not_in_roster",
-                                      "calendar_no_bills_not_from_source") if k in comp})
+                                      "calendar_no_bills_not_from_source", "members_status", "members_linked",
+                                      "members_unlinked", "legislators_status") if k in comp})
     mh.append_rows([[comp["checked_at_utc"], "OK", ORIGIN, json.dumps(beat, ensure_ascii=False)]])
 
 
@@ -205,7 +238,8 @@ def main(argv):
     if _slow_gate():
         return 0
     fetcher = pa_fetch.PoliteFetcher(os.environ.get("PA_CACHE_DIR", ".pa_cache"))
-    records, comp, roster, calendar, where_grid = build(fetcher)
+    side: dict = {}
+    records, comp, roster, calendar, where_grid = build(fetcher, people_dir=os.environ.get("PA_PEOPLE_DIR"), out=side)
     print(json.dumps({k: v for k, v in comp.items() if k != "verbs_unclassified_sample"}, ensure_ascii=False))
     if comp["verbs_unclassified"]:
         # Counted and published, never guessed — but a new verb is PA changing its vocabulary: say so loudly.
@@ -221,7 +255,7 @@ def main(argv):
     from google.oauth2.service_account import Credentials
     gc = sheets_retry.authorize(Credentials.from_service_account_info(
         json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
-    write(records, comp, gc.open_by_key(sid), roster, calendar, where_grid)
+    write(records, comp, gc.open_by_key(sid), roster, calendar, where_grid, side.get("legislators"))
     print(f"wrote {len(records)} PA records to {TAB} (sheet {sid[:6]}…)")
     if sheets_retry.retries():   # visible, never silent: the limit was hit and waited out
         print(f"::notice::Sheets rate limit hit {sheets_retry.retries()} time(s) this run; every call recovered on retry")

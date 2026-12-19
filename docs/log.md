@@ -8,6 +8,18 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] feat | Member ids for PA and CA sponsors + a Legislators tab in every state
+Parity with Virginia, first step toward the legislator page (owner: "get them all level to va … also implement the
+legislators page"). PA and CA bill tabs named sponsors only by printed name (Patron ID 0%). New `states/members.py`
+links each sponsor by the SEAT the source gives (PA export body+district; CA LEGISLATOR_TBL district), checked by
+surname, against Open States people data (CC0); PA also checks each link on its own members feed (0 disagreements).
+Live dry runs: PA 5,285 / 5,290 bills, CA 303 / 303; every refusal counted by reason. A `Legislators` directory tab
+for PA and CA (inside their bill jobs) and VA (new daily `va_legislators.yml`; 138 / 138 bill-tab ids covered). Page:
+[[architecture/members]]; parity row in [[ideas/state_baseline_parity]].
+Also merged: PR #313 (shape watch, squash aa32c1b) after folding in its review (healthy baseline, rebase after an
+accepted lower count, site values recorded apart from the INFO vocab, empty history tab started; Semgrep
+except/continue removed).
+
 ## [2026-12-19] feat | Shape watch: health that does not wait for a known failure
 Owner: "it's all retrospective … ensure health into the future without knowing what exactly will break." Every
 state's trust-surface guard (VA included) now profiles the published bill tab each run and writes `check:shape`.

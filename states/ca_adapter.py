@@ -78,6 +78,13 @@ def origin_house(measure_type: str) -> str:
     return {"House": "Assembly", "Senate": "Senate"}[CA.origin_chamber(measure_type)]
 
 
+def _seat(seat_of: Dict[Tuple[str, str], Tuple[str, str, str]], author: Optional[dict]) -> Tuple[str, str, str]:
+    """An author row -> (chamber, district, printed surname); a committee or unknown author -> no seat, name kept."""
+    if author is None:
+        return ("", "", "")
+    return seat_of.get(((author["HOUSE"] or "").upper()[:1], author["NAME"]), ("", "", author["NAME"]))
+
+
 def committee_names(ex: Export) -> Dict[str, str]:
     out = {}
     for r in ex.rows("LOCATION_CODE_TBL"):
@@ -146,9 +153,16 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
         if a["BILL_VERSION_ID"] in latest_ver:
             authors[latest_ver[a["BILL_VERSION_ID"]]].append(a)
     party = {}
+    seat_of: Dict[Tuple[str, str], Tuple[str, str, str]] = {}
     for lg in ex.rows("LEGISLATOR_TBL"):
         if lg["SESSION_YEAR"] == session:
             party[(lg["HOUSE_TYPE"], lg["AUTHOR_NAME"])] = (lg["PARTY"], lg["DISTRICT"])
+            # The author's SEAT ("AD36" -> House 36), the key states/members.py links to a member id. AUTHOR_NAME is
+            # the publisher's own key between the two tables (exact equality, measured 294 of 296 authors 2027-28).
+            seat_of[(lg["HOUSE_TYPE"], lg["AUTHOR_NAME"])] = (
+                {"A": "House", "S": "Senate"}.get(lg["HOUSE_TYPE"], ""), "".join(ch for ch in lg["DISTRICT"] if ch.isdigit()),
+                lg.get("LAST_NAME") or lg["AUTHOR_NAME"])
+    sponsor_seats: Dict[str, List[Tuple[str, str, str]]] = {}
     votes: Dict[str, dict] = {}
     for sv in ex.rows("BILL_SUMMARY_VOTE_TBL"):
         k = sv["BILL_ID"]
@@ -260,6 +274,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
         last_vote = votes.get(bid)       # Optional: a bill with no recorded vote has none
         rec_bill = f"{mtype}{num}"
         bill_name[bid] = rec_bill
+        sponsor_seats[rec_bill] = [_seat(seat_of, chief)] + [_seat(seat_of, a) for a in others]
         where_by_bill[rec_bill] = "".join(where)
         records.append({
             "bill": rec_bill,
@@ -270,7 +285,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
             "outcome": outcome,
             "outcome_origin": "structural_end_status",
             "patron": chief["NAME"] if chief else "",
-            "patron_id": "",
+            "patron_id": "",                     # filled by states/members.py from the author's seat
             "chamber": TO_CONTRACT.get(chamber, chamber),
             "crossed_over": crossed,
             "floor_house": floor["Assembly"],
@@ -322,6 +337,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     if extras is not None:
         dates = [h["date"] for r in records for h in r["history"] if h["date"]]
         extras.update({"bill_name": bill_name, "committees": coms, "action_where": where_by_bill,
+                       "sponsor_seats": sponsor_seats,
                        "session_start": min(dates) if dates else "", "names": names})
     return records, completeness
 

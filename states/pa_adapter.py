@@ -337,6 +337,11 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         last_action = status
         if extras is not None:
             extras.setdefault("action_parts", {})[bill_key(body, typ, num)] = parts
+            # Each sponsor's SEAT as the export gives it (body + districtNumber), chief first, then co-sponsors in the
+            # record's order: states/members.py links them to PA member ids (the bill tab's Patron ID, as Virginia).
+            extras.setdefault("sponsor_seats", {})[bill] = [
+                ({"H": "House", "S": "Senate"}.get(s.get("body", ""), ""), s.get("districtNumber", ""),
+                 (s.text or "").strip()) for s in sponsors]
         links, rej, dup = bill_links(b)
         links_rejected += rej
         links_duplicates += dup
@@ -354,7 +359,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
             "outcome": outcome,
             "outcome_origin": "structural_verb",                 # every outcome comes from a <verb> field
             "patron": (chief.text or "").strip() if chief is not None else "",
-            "patron_id": "",                                     # the export carries no member id
+            "patron_id": "",                                     # filled by states/members.py from the seat
             "chamber": chamber,
             "crossed_over": crossed,                             # reached the second chamber (PA has no deadline)
             "floor_house": floor["House"],

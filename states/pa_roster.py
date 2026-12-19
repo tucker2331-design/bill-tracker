@@ -51,6 +51,18 @@ def parse_members(xml_bytes: bytes) -> Dict[str, str]:
     return out
 
 
+def member_seats(xml_bytes: bytes, chamber: str) -> Dict[Tuple[str, str], Tuple[str, str]]:
+    """(chamber, district) -> (memberId, the feed's printed name), from the session/members feed. The second source
+    states/members.link_records checks each sponsor link against (PA's own feed vs Open States)."""
+    out = {}
+    for it in ET.fromstring(xml_bytes).iter("item"):
+        mid = _member_id(it)
+        district = (it.findtext(NS + "District") or "").strip().lstrip("0")
+        if mid and district:
+            out[(chamber, district)] = (mid, (it.findtext("title") or "").strip())
+    return out
+
+
 def _display_name(title: str) -> str:
     # "Abney, Aerion (D) District 19" -> "Aerion Abney". The title is the feed's display string; the party and
     # district in it are NOT used (those come from structural fields). Only the name part is shown.
