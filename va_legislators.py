@@ -87,11 +87,12 @@ def fetch_roster(legislator_rows, values):
     http = va_lis.get_armored_session()
     info, ok, _auth_failed = va_lis.get_active_session_info(http)
     if not ok or not info or not info.get("code"):
-        return None, {"roster_status": "kept: could not derive the active session"}
+        return None, {"roster_status": "kept: could not derive the active session", "roster_alarm": True}
     code = str(info["code"])
     proceed, why = va_lis.session_follow_gate(code, http)
     if not proceed:
-        return None, {"roster_status": f"kept: LIS authorization halt for {code}: {why}", "roster_session": code}
+        return None, {"roster_status": f"kept: LIS authorization halt for {code}: {why}", "roster_session": code,
+                      "roster_alarm": True}
     fetcher = lis_roster.RosterFetcher(code, http.get, headers=va_lis.HEADERS, active_session=code)
     committees = [c for c in fetcher.committees() if c.get("parent_id") is None]
     rosters = {c["committee_id"]: fetcher.roster_for(c["committee_id"]) for c in committees}
@@ -104,11 +105,13 @@ def fetch_roster(legislator_rows, values):
     if not committees or fetcher.stats["committee_miss"]:
         stats["roster_status"] = (f"kept: LIS answered {len(committees)} standing committees with "
                                   f"{fetcher.stats['committee_miss']} miss(es); a partial roster is never written")
+        stats["roster_alarm"] = True
         return None, stats
     if not rows:
         stats["roster_status"] = f"kept: LIS lists no committee members for {code} yet"
+        stats["roster_alarm"] = False        # between sessions this is routine (Standard #8): a warning, no alarm
         return None, stats
-    stats["roster_status"] = "ok"
+    stats["roster_status"], stats["roster_alarm"] = "ok", False
     return va_roster.roster_rows(rows), stats
 
 
@@ -144,9 +147,11 @@ def main(argv):
     try:
         roster_grid, roster_stats = fetch_roster(rows, values)
     except Exception as e:    # categorised, printed, and fails the run below (Slack): never a silent skip
-        roster_grid, roster_stats = None, {"roster_status": f"failed: {type(e).__name__}: {e}"}
+        roster_grid, roster_stats = None, {"roster_status": f"failed: {type(e).__name__}: {e}", "roster_alarm": True}
     print(json.dumps(roster_stats))
-    roster_failed = roster_stats["roster_status"].startswith("failed")
+    # An alarm (LIS failed us: no session, an authorization halt, a committee unanswered, an exception) fails the run so
+    # Slack is told; a kept tab is otherwise silent staleness. "No members yet" is routine between sessions: no alarm.
+    roster_failed = roster_stats["roster_alarm"]
     if roster_grid is None:
         print(f"::warning::{ROSTER_TAB}: {roster_stats['roster_status']} (the previous tab stays)")
     elif roster_stats.get("bills_committee_without_roster"):

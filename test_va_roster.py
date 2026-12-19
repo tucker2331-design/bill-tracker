@@ -150,6 +150,7 @@ s = FakeSession()
 fake_lis(s)
 g, st = J.fetch_roster(LEG, BILLS)
 ok(st["roster_status"] == "ok" and g[0] == ROSTER_HEADER and len(g) == 3, "a full answer is written")
+ok(st["roster_alarm"] is False, "no alarm on a full answer")
 ok(st["roster_session"] == "20271", "the active session LIS declares (the bill job's gate), not the frozen set")
 ok(not any(p.get("committeeID") == 801 for _u, p in s.calls), "no call for a subcommittee roster")
 ok(st["roster_requests"] == 3 and st["bills_committee_without_roster"] == 0, "1 list + 2 rosters; every bill keyed")
@@ -158,21 +159,53 @@ fake_lis(FakeSession(fail={9}))
 g, st = J.fetch_roster(LEG, BILLS)
 ok(g is None and st["roster_status"].startswith("kept") and st["roster_committee_miss"] == 1,
    "one committee unanswered -> the previous tab stays (never a partial roster)")
+ok(st["roster_alarm"] is True, "...and it is an alarm (the run fails, Slack is told), not silent staleness")
 
 fake_lis(FakeSession(), proceed=False)
 g, st = J.fetch_roster(LEG, BILLS)
-ok(g is None and "authorization halt" in st["roster_status"], "the session gate halts the roster too")
+ok(g is None and "authorization halt" in st["roster_status"] and st["roster_alarm"], "the session gate halts the roster too")
 
 fake_lis(FakeSession(), ok_info=False)
 g, st = J.fetch_roster(LEG, BILLS)
-ok(g is None and "active session" in st["roster_status"], "no active session -> kept")
+ok(g is None and "active session" in st["roster_status"] and st["roster_alarm"], "no active session -> kept, alarm")
 
 saved = dict(LIS_ROS)
 LIS_ROS.clear()
 fake_lis(FakeSession())
 g, st = J.fetch_roster(LEG, BILLS)
 ok(g is None and "no committee members" in st["roster_status"], "LIS answers but lists nobody -> kept, said why")
+ok(st["roster_alarm"] is False, "...routine between sessions: a warning, not an alarm (Standard #8)")
 LIS_ROS.update(saved)
+
+# ── main: an alarm fails the run (Slack); routine "no members yet" does not ────────────────────────────────────────
+import io  # noqa: E402
+import urllib.request  # noqa: E402
+
+os.environ.pop("GCP_CREDENTIALS", None)
+_real_open, _real_fetch, _real_build = urllib.request.urlopen, J.fetch_roster, J.build
+
+
+class _Body(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+urllib.request.urlopen = lambda *a, **k: _Body(b"Bill,Last Committee\nHB1,House Rules\n")
+J.build = lambda values, d, t, n: (LEG, {"bill_ids_without_legislator": 0})
+try:
+    J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: x", "roster_alarm": True})
+    ok(J.main(["--dry-run"]) == 1, "a roster alarm fails the run")
+    J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: no members yet", "roster_alarm": False})
+    ok(J.main(["--dry-run"]) == 0, "no members yet: the run passes (warning only)")
+    def _boom(rows, values):
+        raise RuntimeError("LIS down")
+    J.fetch_roster = _boom
+    ok(J.main(["--dry-run"]) == 1, "an exception in the roster step fails the run, never a silent skip")
+finally:
+    urllib.request.urlopen, J.fetch_roster, J.build = _real_open, _real_fetch, _real_build
 
 print(f"PASS  test_va_roster.py ({_n} checks)")
 print(json.dumps({"checks": _n}))
