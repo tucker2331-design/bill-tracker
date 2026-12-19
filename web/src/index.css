@@ -11,7 +11,10 @@
 :root {
   --canvas: #0B0D0E;   --canvas-2: rgba(11,13,14,.86);   --surface: #1A1E20;   --surface-2: #22272A;
   --fill: #2A3034;     --fill-on: #3A4146;                /* segmented controls / pills, and their selected state */
-  --ink: #F0F2F3;      --ink-soft: #A6AFB4;   --ink-faint: #727B80;
+  --ink: #F0F2F3;      --ink-soft: #A6AFB4;   --ink-faint: #889095;
+  /* Every text token must clear 4.5:1 (WCAG AA, small text) on --canvas, --surface and --surface-2.
+     --ink-faint was #727B80: 3.89 on cards, 3.49 on --surface-2 (assumptions_audit #176). Guard:
+     web/src/__tests__/contrast.regression.mjs fails CI if any token drops under the floor. */
   --line: rgba(255,255,255,.08);   --line-strong: rgba(255,255,255,.14);
   --accent: #86B6D3;   --accent-soft: rgba(134,182,211,.14);
   --amber: #D9B26A;    --red: #E0796B;

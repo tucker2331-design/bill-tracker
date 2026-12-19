@@ -1,6 +1,6 @@
 ---
 tags: [design, reading-notes, ui, information-display]
-updated: 2026-12-18
+updated: 2026-12-19
 status: active
 ---
 
@@ -512,7 +512,7 @@ Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, De
   | `--ink-faint` #727B80 | **4.51** | **3.89** | **3.49** |
 
   → **Finding:** `--ink-faint` passes the 4.5:1 minimum only on the page background, by 0.01. It fails on both card surfaces. It is used as a text color in 62 CSS rules, and there are 52 surface background rules (37 `--surface`, 15 `--surface-2`), so some faint text certainly sits on a card. Which rules overlap was not traced.
-  - Candidate fix: lighten `--ink-faint` until it clears 4.5:1 on `--surface-2`. That is a visual change, so it needs owner sign-off. The lasting guard belongs in the structural consistency layer (#16): a test that fails when any text token drops under 4.5:1 on any surface token.
+  - **Fixed 2026-12-19 (owner approved):** `--ink-faint` is now #889095 (6.00 / 5.17 / 4.65), and `web/src/__tests__/contrast.regression.mjs` fails CI if any text token drops under 4.5:1 on any of the three backgrounds. [[failures/assumptions_audit]] #176.
 - **Don't use one color to mean two things; keep the interactive color for interactive things** (Color, Branding). Butterick says the same.
   - *Measured:* `--accent` is our link color (`a { color: var(--accent) }`). Five rules also put it on text that cannot be clicked: `.feedrow .ftime` (meeting time on the landing feed), `.cal-mtg-t` (meeting time on the calendar), `.cal-wcol-tag.today`, `.mini-cell.today .mini-d`, and `.wl-card .kv dd.when` (the War Room "Next" date). Each was checked in the `.tsx` and is a plain `<span>` or `<dd>`.
   - → A reader who learns "blue = tap" will tap a time and nothing happens. Candidate: give times their own token. Owner sign-off needed.
