@@ -105,8 +105,8 @@ export function DistrictSection({ me, directory }: { me: Member; directory: Memb
             </button>
           )}
           <p className="lg-foot">Census ACS 2020–24. Sorted by how far the district is from the state, either way. Each share uses
-            its own base (children for child poverty, households for SNAP). "Rough": the census margin of error is more than 30% of
-            the number.</p>
+            its own base (children for child poverty, households for SNAP). "Rough": the census's own error on the number is more than
+            30% of it (a margin of error above about half the number), the census rule for an estimate to use with care.</p>
         </div>
       </div>
     </section>
@@ -138,13 +138,14 @@ function DistrictMap({ file, code, ch, seat }: { file: { map: { w: number; h: nu
     for (const [d, p] of Object.entries(paths)) { const b = pathBox(p); if (b) out[d] = { box: b, c: centroid(p) }; }
     return out;
   }, [paths]);
+  // the districts that border this one, listed under the map in number order (memoised: it compares outlines)
+  const named = useMemo(() => bordering(paths, code, w)
+    .sort((a, b) => Number(districtKey(a)) - Number(districtKey(b)) || a.localeCompare(b)), [paths, code, w]);
   const me = geo[code];
   if (!me) return null;
   const view = viewAround(me.box, w, h);
   const vw = view.x1 - view.x0, vh = view.y1 - view.y0;
   const near = Object.keys(geo).filter((d) => d !== code && overlaps(geo[d].box, view));
-  // the districts that border this one, listed under the map in number order
-  const named = bordering(paths, code, w).sort((a, b) => Number(districtKey(a)) - Number(districtKey(b)) || a.localeCompare(b));
   const font = vw / 40;
   const lbl = (d: string, cls: string) => {
     const b = geo[d].box;

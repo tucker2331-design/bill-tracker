@@ -6,7 +6,8 @@
 // the census writes "072", the Legislators tab "72"), never by name.
 
 export interface Measure { k: string; label: string; of: string }
-/** [count, of (the denominator), census margin of error, 1 = rough estimate (margin over 30% of the count)] */
+/** [count, of (the denominator), census margin of error (90%), 1 = rough estimate: coefficient of variation over 30%,
+ *  i.e. margin / 1.645 / count > 0.30 (tools/districts/build_profiles.py measure_block)] */
 export type Cell = [number, number, number, number];
 export interface DistrictRow {
   people: number;
@@ -73,6 +74,11 @@ export interface Gap {
 
 const share = (count: number, of: number): number | null => (of > 0 ? count / of : null);
 
+/** Farthest first, then the file's order. Equal first, written out: two infinite distances subtract to NaN, which the
+ *  old `(b - a) || tiebreak` survived only because NaN is falsy (Gemini #320 flagged it). Always a finite number. */
+export const byDistance = (fa: number, ia: number, fb: number, ib: number): number =>
+  fa === fb ? ia - ib : fb > fa ? 1 : -1;
+
 /** Every measure, the district's share beside the state's, farthest from the state first (the v6 design's
  *  "Biggest differences"). A share of 0 where the state has some is the farthest of all; a measure the state has
  *  none of is not a difference and goes last. Ties keep the file's order. */
@@ -85,7 +91,7 @@ export function gaps(file: DistrictFile, row: DistrictRow): Gap[] {
     if (s != null && st != null && st > 0) far = s === 0 ? Infinity : Math.max(s / st, st / s);
     return { g: { k: m.k, label: m.label, of: m.of, count, share: s, state: st, rough: rough === 1, far }, i };
   });
-  out.sort((a, b) => (b.g.far - a.g.far) || (a.i - b.i));
+  out.sort((a, b) => byDistance(a.g.far, a.i, b.g.far, b.i));
   return out.map((x) => x.g);
 }
 

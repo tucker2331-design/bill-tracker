@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-  bordering, centroid, inside, chamberFile, districtKey, findDistrict, gaps, labelPoint, overlaps, parseDistrictFile, pathBox, viewAround, FILE_VERSION,
+  bordering, byDistance, centroid, inside, chamberFile, districtKey, findDistrict, gaps, labelPoint, overlaps, parseDistrictFile, pathBox, viewAround, FILE_VERSION,
 } from "/tmp/district_rules.mjs";
 
 let pass = 0, fail = 0;
@@ -63,6 +63,19 @@ is("sorted by distance either way", g.every((x, i) => i === 0 || g[i - 1].far >=
 const z = structuredClone(pa168);
 z.m.farm_jobs = [0, 100, 5, 0];
 is("a zero share where the state has some is the farthest", gaps(paL, z)[0].k, "farm_jobs");
+// two zero shares (both infinitely far): file order between them, never a NaN comparator (Gemini #320)
+const z2 = structuredClone(pa168);
+z2.m.snap = [0, 100, 5, 0]; z2.m.seniors = [0, 100, 5, 0];
+const order = paL.measures.map((m) => m.k).filter((k) => k === "snap" || k === "seniors");
+is("the comparator never returns NaN (two infinite distances)", [byDistance(Infinity, 0, Infinity, 1), byDistance(Infinity, 3, Infinity, 1)], [-1, 2]);
+is("farther sorts first", [byDistance(2, 0, 5, 1) > 0, byDistance(5, 0, 2, 1) < 0, byDistance(Infinity, 1, 2, 0) < 0], [true, true, true]);
+is("two infinite distances keep the file's order", gaps(paL, z2).slice(0, 2).map((x) => x.k), order);
+// "rough" is the census CV rule (margin / 1.645 / count > 0.30), not margin / count > 0.30 (Codex #320):
+// PA HD 168 child poverty 462 +- 195 is a 42% margin, a CV of 0.26: not rough
+is("462 +- 195 is not rough (CV 0.26)", [pa168.m.child_poverty.slice(0, 1)[0], pa168.m.child_poverty[2], g.find((x) => x.k === "child_poverty").rough], [462, 195, false]);
+const cv = (c) => c[2] / 1.645 / c[0];
+is("every PA House rough flag is exactly CV > 0.30", Object.values(paL.districts).every((d) =>
+  paL.measures.every((m) => { const c = d.m[m.k]; return !c[0] || (c[3] === 1) === (cv(c) > 0.30); })), true);
 const s0 = structuredClone(paL);
 s0.statewide.m.veterans = [0, 1000];
 is("a measure the state has none of goes last", gaps(s0, pa168).at(-1).k, "veterans");

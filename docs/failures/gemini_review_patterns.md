@@ -934,3 +934,21 @@ broken publishes the broken level became the baseline). **Rule: a baseline that 
 built only from observations that did not fail. Record what failed (here `join_flags`) and leave those rows out of
 every later baseline, so a break keeps failing until it recovers. A failure that can become its own baseline
 self-heals silently.**
+
+## 2026-12-19 — PR #320 (District section). Codex 1 × P2 valid; Gemini 1 × high NOT a bug (made explicit anyway), 1 × medium valid.
+### Codex P2: the on-screen definition of "rough" did not match the flag
+The page said "rough: the margin of error is more than 30% of the number". The flag is the census rule of thumb, a
+coefficient of variation over 30%: margin / 1.645 / count > 0.30, which is a margin above about half the number. The
+wrong sentence came from the mockup and was copied. PA HD 168 child poverty, 462 ± 195 (a 42% margin), is correctly
+not flagged, yet the text said it should be. **Rule: a definition shown to the user is checked against the code that
+computes the flag, not against an earlier description of it. Put a test on a case that sits between the two readings.**
+### Gemini high (false positive): "two infinite distances make the comparator return NaN"
+The comparator was `(b.far - a.far) || (a.i - b.i)`. `Infinity - Infinity` is NaN, but NaN is falsy, so `||` returns
+the index tiebreak: it never returned NaN. A mutation test showed it: the old form passes every check the new one
+does. It was rewritten as an explicit `byDistance` (equal first) and tested directly, because the intent should not
+rest on NaN being falsy. **Rule: before "fixing" a bot's correctness claim, reproduce it. A mutation test that puts the
+old code back is the quickest way; if the old code passes, the finding is wrong, so say so in the reply.**
+### Gemini medium: the border search ran on every render
+`bordering()` compares outline points to edges across neighbouring districts. Measured at 0.5–2 ms per district, but
+it ran again on every re-render (for example "Show all"). **Rule: geometry derived only from static props is memoised
+on those props, and the hook sits above any early return.**
