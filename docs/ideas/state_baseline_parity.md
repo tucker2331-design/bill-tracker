@@ -1,6 +1,6 @@
 ---
 tags: [ideas, multi-state, parity, pennsylvania, california, virginia]
-updated: 2026-12-15
+updated: 2026-12-19
 status: active
 open_loop: PA (and CA) at Virginia's baseline — bill documents done 2026-11-19; full Health done 2026-12-15 (#285, #286); what is left waits on owner decisions (summaries, PA vote predictions).
 ---
@@ -16,6 +16,7 @@ holds for the baseline). What Virginia's site has, and where PA and CA stand:
 |---|---|---|---|
 | bills, search, timeline, chamber map, calendar, War Room positions + contact log | ✅ | ✅ | — |
 | a link to the bill on the state's site | ✅ **2026-11-19:** the bill's own documents from the export: current text, the sponsor's memo (its own title, e.g. HB17 "Mandating Cursive Handwriting"), House/Senate fiscal notes, IFO actuarial notes. 5,267 / 5,269 bills | ❌ pubinfo carries no bill URL; leginfo is bot-challenged and never fetched, so no address is guessed | CA: only if Legislative Counsel publishes a URL field |
+| **a member id on every sponsor** (Patron ID, co-patron member_id) + a member directory | ✅ **2026-12-19:** 0% → 99.9% (5,285 / 5,290); co-sponsors 66,055 / 66,153; PA member id, the roster's own key ([[architecture/members]]) | ✅ **2026-12-19:** 0% → 303 / 303; co-authors 174 / 177; Open States person id, the roster's own key | `Legislators` tab in all three states (VA from a daily job) |
 | official bill summaries | ❌ PA's bulk feeds carry none; the sponsor's memo title is the nearest plain-language line (now shown) | ❌ pubinfo has none (the analyses in `BILL_ANALYSIS_TBL` are committee staff analyses, not summaries) | **your decision:** write summaries by reading bill text (an AI read; Virginia costed ~$4–8 per 11.6k summaries, [[testing/pa_replication]]), or stay with the memo title |
 | vote predictions (member calls) | ❌ model tested: 89.2% vs always-yes 87.5% (2025–26); 97.7% on the most confident two thirds; crossover AUC 0.822 | ❌ 88.2% vs 88.3% (no gain overall); crossover 0.676 ([[testing/ca_replication]]) | **your decision:** PA only gains on contested votes. Showing calls there needs a live member-vote feed (Open States CSVs, refreshed by hand today) |
 | **bill-fate stats** | ✅ **level 2026-11-19:** clean (filing-day seats) 0.791 / 0.820; with co-sponsors 0.809–0.843 vs Virginia 0.676–0.809 by year ([[testing/pa_replication]] round 3) | tested, weaker: 0.705 / 0.763 (the first committee is not CA's gate) | — |

@@ -28,7 +28,7 @@ import yaml
 import action_where
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
-from states import ca_adapter, ca_calendar, ca_pubinfo, ca_roster, get_state
+from states import ca_adapter, ca_calendar, ca_pubinfo, ca_roster, get_state, members
 from states.ca_fetch import BulkFetcher, newest_daily
 
 CA = get_state("CA")
@@ -38,11 +38,12 @@ if len(BILL_TRACKER_HEADER) >= 27:
     raise RuntimeError(f"Bill_Tracker data ({len(BILL_TRACKER_HEADER)} cols) would reach {COMPLETENESS_CELL}")
 STATUS_HEADER = "Status (California Legislature)"
 ROSTER_TAB = "Committee_Roster"     # the War Room's committee members (the same tab Pennsylvania writes)
+LEGISLATORS_TAB = "Legislators"     # one row per member: the legislator page's header (states/members.py)
 PEOPLE_DIR = os.environ.get("CA_PEOPLE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                           ".openstates_people", "data", "ca"))
 CALENDAR_TAB = "Sheet1"              # the layout the Calendar screen reads (shared with Virginia and Pennsylvania)
 # every count that must be 0 on a healthy run (the same keys the site's Health screen checks, web/src/states/ca.ts)
-CHECKS_AT_ZERO = ("end_status_unclassified", "rows_with_wrong_field_count_total", "committee_house_prefix_disagrees",
+CHECKS_AT_ZERO = ("end_status_unclassified", "members_directory_missing", "rows_with_wrong_field_count_total", "committee_house_prefix_disagrees",
                   "calendar_floor_desc_unclassified", "calendar_slot_code_unknown", "calendar_agenda_bills_unmatched",
                   "calendar_hearings_without_agenda", "bills_committee_without_roster", "roster_files_unreadable",
                   "action_where_unknown")
@@ -51,7 +52,8 @@ ORIGIN = "bill_system_metrics"
 CACHE = os.environ.get("CA_CACHE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".ca_cache"))
 
 
-def build(fetcher: BulkFetcher, now=None):
+def build(fetcher: BulkFetcher, now=None, out=None):
+    """out: receives the Legislators rows (states/members.py)."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
     today = now.astimezone(pytz.timezone(CA.timezone)).date()
     name = newest_daily(fetcher.get(CA.urls["index"]).decode("utf-8", "replace"))
@@ -90,12 +92,15 @@ def build(fetcher: BulkFetcher, now=None):
     except (OSError, KeyError, yaml.YAMLError) as e:  # missing checkout, a file without a field, unparseable YAML
         comp["roster_status"] = f"unavailable: {type(e).__name__}"
         print(f"::error::CA committee roster not refreshed ({type(e).__name__}: {e}); the previous tab stays")
+    # Sponsor -> member id (Open States person id: pubinfo has no member id, and CA's roster already keys on it)
+    comp.update(members.link_state(records, extras.get("sponsor_seats", {}), PEOPLE_DIR, members.ocd_keys, today,
+                                   now.strftime("%Y-%m-%dT%H:%M:%SZ"), out if out is not None else {}, label="CA"))
     comp.update({"source_file": name, "source_published_utc": published, "requests_made": fetcher.requests_made})
     where_grid = action_where.rows_for(extras["action_where"])     # What's new: where each action happened
     return records, comp, calendar, roster, where_grid
 
 
-def write(records, comp, sheet, calendar=None, roster=None, where_grid=None):
+def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, legislators=None):
     import gspread
     rows = bill_tracker_rows(records, status_label=STATUS_HEADER, pipeline=True)
     need_rows, need_cols = len(rows) + 50, 27
@@ -139,6 +144,12 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None):
         except gspread.exceptions.WorksheetNotFound:
             rw = sheet.add_worksheet(title=ROSTER_TAB, rows=len(rrows) + 20, cols=len(rrows[0]))
         rw.update(values=rrows, range_name="A1")
+    if legislators is not None:
+        try:
+            comp["legislators_status"] = members.write_tab(sheet, legislators, LEGISLATORS_TAB)
+        except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as e:
+            comp["legislators_status"] = f"write failed: {type(e).__name__}"   # rides in the heartbeat below
+            print(f"::warning::CA {LEGISLATORS_TAB} write failed ({type(e).__name__}: {e}); the previous tab stays")
     try:
         mh = sheet.worksheet(METRICS_TAB)
     except gspread.exceptions.WorksheetNotFound:
@@ -148,7 +159,8 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None):
     mh.append_row([comp["checked_at_utc"], status, ORIGIN, json.dumps({k: comp[k] for k in (
         "records_written", "end_status_unclassified", "actions_rescinded", "end_status_blank", "calendar_meetings",
         "calendar_floor_sessions", "calendar_bill_rows_with_vote", "roster_status", "roster_seats",
-        "bills_committee_without_roster", "action_where_status", "action_where_unknown") if k in comp})])
+        "bills_committee_without_roster", "action_where_status", "action_where_unknown", "members_status",
+        "members_linked", "members_unlinked", "members_directory_missing", "legislators_status") if k in comp})])
 
 
 def sheet_id() -> str:
@@ -168,7 +180,8 @@ def sheet_id() -> str:
 def main(argv):
     fetcher = BulkFetcher(CACHE)
     try:
-        records, comp, calendar, roster, where_grid = build(fetcher)
+        side: dict = {}
+        records, comp, calendar, roster, where_grid = build(fetcher, out=side)
     finally:
         print(f"CA fetch cache: removed {fetcher.prune_untouched()} file(s) this run did not use")
     print(json.dumps(comp, indent=1))
@@ -181,7 +194,7 @@ def main(argv):
         return 1
     import gspread
     gc = gspread.service_account_from_dict(json.loads(creds))
-    write(records, comp, gc.open_by_key(sid), calendar, roster, where_grid)
+    write(records, comp, gc.open_by_key(sid), calendar, roster, where_grid, side.get("legislators"))
     print(f"CA: wrote {len(records)} bills and {len(calendar) - 1} calendar rows")
     return 0
 

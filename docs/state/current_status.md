@@ -122,6 +122,10 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-19 — Health that looks ahead, and member ids for PA and CA.** Shape watch (#313) judges each state's
+  published tab against its own history (no rows, a column gone or emptied, a shrink, a value the site cannot show)
+  and found PA's committee roster empty since Dec 2 ([[architecture/shape_watch]], #178). Sponsors now carry member
+  ids in PA (0% → 99.9%) and CA (0% → 100%), with a Legislators tab in all three states ([[architecture/members]]).
 - **2026-12-16 — Live sites stay signed in and update themselves.** Login sessions (#298: an HttpOnly cookie, 30-day
   idle / 90-day cap; header clocks tick each minute), then every copy on the page re-reads on its own (bill and
   calendar feeds, team positions and contacts, War Room calls, roster, Health), and the gate confirms a read before
@@ -137,9 +141,6 @@ status: active
   domain; bulk files only): 5,040 measures, 0 unclassified, resolutions adopted never signed, fail closed on a
   malformed bill row (Codex fold-in, case law #162). One speed switch: daily · 4h · fast · instant — VA/CA/NY daily, PA
   fast ([[knowledge/ca_pubinfo]], [[knowledge/lis_api_safety]]).
-- **2026-11-17/18 — PA statistics + the pre-introduction drafting room.** Virginia's tests re-run on 9 PA sessions
-  (batches 1–2), element-value test, ten drafting tests; district profiles for every PA/VA seat (count + share,
-  facilities, overlap); mock v2 in the v9 language ([[testing/pa_replication]], [[ideas/drafting_war_room]]).
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].

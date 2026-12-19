@@ -66,5 +66,7 @@ export const PA: StateConfig = {
     { key: "calendar_committee_not_in_roster", label: "Calendar meetings of a House or Senate committee we cannot name", limit: 0, cat: "Completeness" },
     { key: "calendar_no_bills_not_from_source", label: "Meetings shown with no bills although PA lists some", limit: 0, cat: "Accuracy" },
     { key: "links_rejected", label: "Bill documents linked to a site we do not recognise (not shown)", limit: 0, cat: "Accuracy" },
+    // The Open States member list the job matches sponsors against (states/members.py). Missing = every sponsor id blank.
+    { key: "members_directory_missing", label: "Member list unavailable (sponsor names not linked)", limit: 0, cat: "Completeness" },
   ],
 };

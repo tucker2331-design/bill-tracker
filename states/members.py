@@ -1,0 +1,333 @@
+"""Members, every state: who a sponsor IS (a stable member id) and the directory the legislator page reads (2026-12-19).
+
+Owner (2026-12-19): bring PA and CA to Virginia's level, then implement the legislator page. Virginia's bill tab
+carries a Patron ID (LIS member number, e.g. H0308) on every bill and a member_id on every co-patron; PA's and CA's
+carried none, so a sponsor could not be linked to anything (0% filled, measured). This module supplies both halves:
+
+  1. THE LINK — a sponsor -> the state's own member id, by the SEAT the source gives (chamber + district during the
+     session), checked against the surname the source prints. Never by name alone.
+  2. THE DIRECTORY — one row per member (name, chamber, district, party, offices, official page) -> the Legislators
+     tab, which the legislator page's header reads.
+
+Source: Open States `people` (public domain, CC0), a plain git checkout of data/<state> — `legislature/*.yml` (serving
+now) and `retired/*.yml` (served before). Each person carries dated roles (chamber, district, start, end), aliases,
+offices and links; the links carry each state's OWN member id, so the key the site uses is the publisher's:
+  * PA — the PA member id (palegis.us …/members/bio/1742/…, the same `memberId` PA's roster feed uses);
+  * VA — the LIS member number (house.vga.virginia.gov/members/H0308; legp604.exe?…+mbr+S113), the bill tab's own key;
+  * CA — pubinfo has no member id at all, so the Open States person id (the key CA's committee roster already uses).
+
+THE ONE TEXT CHECK (documented heuristic, Standard #1). The link is the seat; the surname only REFUSES. A sponsor at
+seat (H, 116) printed "WATRO" links only if exactly one person held that seat during the session AND one of their
+surnames (family name or an alias's surname) is WATRO. The check can block a link; it can never create one.
+  * Assumes: the source prints a sponsor's surname as the last word (PA "M. MACKENZIE", CA LAST_NAME).
+  * Breaks if: a seat changes hands mid-session between two people with the same surname (never seen), or the source
+    prints a name Open States does not list as an alias.
+  * Runtime check: every refusal is COUNTED by reason (`members_unlinked_by_reason`) and published in the completeness
+    payload; Health reads it. Measured 2026-12-19 on PA 2025-26: 260 of 262 sponsor seats link; the 2 refusals are a
+    placeholder ("SPONSORS WITHDRAWN", Senate district 600) and one member whose earlier House role Open States
+    dropped when he moved to the Senate. Where PA's own members feed also names the seat, the two sources never
+    disagreed (0 of 224).
+"""
+from __future__ import annotations
+
+import datetime
+import glob
+import os
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
+
+CHAMBER = {"lower": "House", "upper": "Senate"}     # the site's Chamber vocabulary (CA's Assembly is "House" there)
+PARTY = {"Democratic": "D", "Republican": "R", "Independent": "I", "Nonpartisan": "NP"}
+_SUFFIX = {"JR", "SR", "II", "III", "IV", "V"}
+LEGISLATORS_HEADER = ["Member ID", "Name", "Chamber", "District", "Party", "Serving", "Offices (JSON)", "Links (JSON)",
+                      "Other IDs (JSON)", "Source", "Data As Of (UTC)"]
+SOURCE = "Open States people (CC0)"
+
+
+# ── each state's own member id, read from the links Open States keeps ─────────────────────────────────────────────
+_PA_ID = re.compile(r"(?:/members/bio/|_bio\.cfm\?id=|[?&]memberId=|/images/members/\d+/)(\d+)")
+_VA_ID = re.compile(r"(?:house\.vga\.virginia\.gov/members/|memberpage\.php\?id=|members\.php\?id=|\+mbr\+|"
+                    r"display_image/)([HS])0*(\d{1,4})\b")
+
+
+def pa_keys(d: dict) -> Set[str]:
+    return set(_PA_ID.findall(" ".join(_urls(d))))
+
+
+def va_keys(d: dict) -> Set[str]:
+    """LIS member numbers as the bill tab writes them: a letter and four digits ("H308" and "H0308" are one id)."""
+    return {f"{c}{int(n):04d}" for c, n in _VA_ID.findall(" ".join(_urls(d)))}
+
+
+def ocd_keys(d: dict) -> Set[str]:
+    return {d["id"]} if d.get("id") else set()
+
+
+KEY_FUNCS: Dict[str, Callable[[dict], Set[str]]] = {"PA": pa_keys, "VA": va_keys, "CA": ocd_keys}
+
+
+def _urls(d: dict) -> List[str]:
+    out = [str(x.get("url", "")) for k in ("links", "sources") for x in (d.get(k) or []) if isinstance(x, dict)]
+    return out + [str(d.get("image") or "")]
+
+
+def iso_date(text: str) -> str:
+    """'2026-01-14…' or '1/14/2026' -> '2026-01-14'; anything else -> '' (the caller counts it). Sources differ: PA
+    and CA write ISO dates in history, Virginia's LIS writes M/D/YYYY."""
+    t = (text or "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", t)
+    if m:
+        return m.group(0)
+    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", t)
+    if m:
+        mo, d, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    return ""
+
+
+def window(dates: Iterable[str], today: datetime.date) -> Tuple[str, str, int]:
+    """(start, end, unreadable) over a session's recorded action dates; today..today when there are none yet."""
+    iso = [iso_date(d) for d in dates]
+    good = sorted(d for d in iso if d)
+    if not good:
+        return today.isoformat(), today.isoformat(), len(iso)
+    return good[0], good[-1], len(iso) - len(good)
+
+
+# ── people ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def surname(text: str) -> str:
+    """'M. MACKENZIE' -> 'MACKENZIE'; 'Rouse, Aaron R.' -> 'ROUSE'; 'Arthur L Haywood III' -> 'HAYWOOD';
+    'Arreguín' -> 'ARREGUIN' (accents folded: one source prints them, the other may not)."""
+    t = unicodedata.normalize("NFKD", text or "")
+    t = "".join(ch for ch in t if not unicodedata.combining(ch)).upper()
+    if "," in t:
+        t = t.split(",")[0]
+    words = [w for w in re.split(r"[\s]+", t.replace(".", ". ").strip()) if w and w.rstrip(".") not in _SUFFIX]
+    return words[-1].rstrip(".") if words else ""
+
+
+@dataclass
+class Person:
+    ocd_id: str
+    name: str
+    keys: Set[str]
+    surnames: Set[str]
+    party: str
+    roles: List[Tuple[str, str, str, str]]        # (chamber, district, start, end) — dates ISO, "" when open
+    offices: List[dict] = field(default_factory=list)
+    page: str = ""
+
+
+def _party(d: dict) -> str:
+    parties = [p for p in (d.get("party") or []) if isinstance(p, dict)]
+    current = [p for p in parties if not p.get("end_date")] or parties
+    return PARTY.get(str(current[0].get("name", "")), str(current[0].get("name", ""))[:1]) if current else ""
+
+
+def person(d: dict, key_fn: Callable[[dict], Set[str]]) -> Optional[Person]:
+    """One Open States record -> a Person, or None when it has no id or name (the caller counts it)."""
+    if not isinstance(d, dict) or not d.get("id") or not d.get("name"):
+        return None
+    roles = []
+    for r in d.get("roles") or []:
+        if isinstance(r, dict) and r.get("type") in CHAMBER and r.get("district") not in (None, ""):
+            roles.append((CHAMBER[r["type"]], str(r["district"]).lstrip("0") or "0",
+                          str(r.get("start_date") or ""), str(r.get("end_date") or "")))
+    names = [d.get("family_name") or d["name"]] + [o.get("name", "") for o in (d.get("other_names") or [])
+                                                   if isinstance(o, dict)]
+    offices = [{"kind": str(o.get("classification", "")), "address": str(o.get("address") or ""),
+                "phone": str(o.get("voice") or "")} for o in (d.get("offices") or []) if isinstance(o, dict)]
+    links = [str(x.get("url", "")) for x in (d.get("links") or []) if isinstance(x, dict)]
+    return Person(ocd_id=d["id"], name=str(d["name"]), keys=key_fn(d), surnames={surname(n) for n in names} - {""},
+                  party=_party(d), roles=roles, offices=offices, page=links[0] if links else "")
+
+
+def load_people(state_dir: str, key_fn: Callable[[dict], Set[str]]) -> Tuple[List[Person], List[str]]:
+    """Every person in legislature/ and retired/, plus the files that could not be read (counted, never dropped
+    silently). A missing directory raises FileNotFoundError: no checkout is not "no members"."""
+    import yaml
+    if not os.path.isdir(os.path.join(state_dir, "legislature")):
+        raise FileNotFoundError(f"no Open States checkout at {state_dir}")
+    people, bad = [], []
+    for f in sorted(glob.glob(os.path.join(state_dir, "legislature", "*.yml"))
+                    + glob.glob(os.path.join(state_dir, "retired", "*.yml"))):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                p = person(yaml.safe_load(fh), key_fn)
+        except (OSError, UnicodeDecodeError, yaml.YAMLError):
+            p = None
+        if p is None:
+            bad.append(os.path.basename(f))
+        else:
+            people.append(p)
+    return people, bad
+
+
+# ── the link ──────────────────────────────────────────────────────────────────────────────────────────────────────
+class Directory:
+    """People who held a seat during [start, end] (ISO dates), indexed by seat."""
+
+    def __init__(self, people: Iterable[Person], start: str, end: str):
+        self.start, self.end = start, end
+        self.by_seat: Dict[Tuple[str, str], List[Person]] = {}
+        self.by_key: Dict[str, Person] = {}
+        for p in people:
+            for ch, dist, s, e in p.roles:
+                if (e or "9999") >= start and (s or "0000") <= end:
+                    lst = self.by_seat.setdefault((ch, dist), [])
+                    if p not in lst:
+                        lst.append(p)
+            for k in p.keys:
+                self.by_key.setdefault(k, p)
+
+    def resolve(self, chamber: str, district: str, printed: str) -> Tuple[str, str]:
+        """(member id, "") or ("", reason). Reasons: no_seat (nobody held it in the window), name_mismatch (somebody
+        did, not this surname), no_name (the source printed none), ambiguous (two people match), no_member_id (the person has no id for this state, or
+        more than one)."""
+        if not chamber or not str(district).strip():
+            return "", "no_seat_in_source"   # the source gives no seat (a committee as author, a placeholder row)
+        seat = self.by_seat.get((chamber, str(district).lstrip("0") or "0"), [])
+        if not seat:
+            return "", "no_seat"
+        sn = surname(printed)
+        if not sn:
+            return "", "no_name"      # the source printed no name for the seat (a vacancy row): nothing to check
+        hits = [p for p in seat if sn and sn in p.surnames]
+        if not hits:
+            return "", "name_mismatch"
+        if len(hits) > 1:
+            return "", "ambiguous"
+        if len(hits[0].keys) != 1:
+            return "", "no_member_id"
+        return next(iter(hits[0].keys)), ""
+
+
+def link_records(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]], directory: Directory,
+                 check: Optional[Callable[[str, str, str], str]] = None) -> dict:
+    """Fill patron_id and each co-patron's member_id IN PLACE from `seats`: bill -> [(chamber, district, printed
+    name), …], the chief first, then the co-patrons in the record's order. `check(chamber, district, printed)` is an
+    optional second source (PA's own members feed): when it names a DIFFERENT id for the same seat and surname, the
+    link is refused as `sources_disagree`. Returns the census (published; Health reads it)."""
+    from collections import Counter
+    reasons: Counter = Counter()
+    linked = total = disagree = 0
+    for r in records:
+        rows = seats.get(r["bill"], [])
+        people = [r] + list(r.get("copatrons") or [])
+        for i, (ch, dist, printed) in enumerate(rows[:len(people)]):
+            total += 1
+            key, why = directory.resolve(ch, dist, printed)
+            if key and check is not None:
+                other = check(ch, dist, printed)
+                if other and other != key:
+                    key, why = "", "sources_disagree"
+                    disagree += 1
+            if key:
+                linked += 1
+            else:
+                reasons[why] += 1
+            people[i]["patron_id" if i == 0 else "member_id"] = key
+    return {"members_sponsor_seats": total, "members_linked": linked,
+            "members_unlinked": total - linked, "members_unlinked_by_reason": dict(sorted(reasons.items())),
+            "members_sources_disagree": disagree}
+
+
+# ── the directory tab ─────────────────────────────────────────────────────────────────────────────────────────────
+def primary_key(p: Person, chamber: str) -> str:
+    """A person with more than one id (VA gives a delegate who becomes a senator a new LIS number: H0237 -> S0122)
+    is listed once, under the id of the chamber they sit in now; the others go in Other IDs, so a bill that names an
+    old id still finds them."""
+    keys = sorted(p.keys)
+    same = [k for k in keys if k[:1] == chamber[:1]]
+    return (same or keys)[0] if keys else ""
+
+
+def legislator_rows(directory: Directory, today: datetime.date, linked_ids: Iterable[str], now_utc: str) -> List[list]:
+    """One row per PERSON who held a seat in the session window, is serving today, or is linked from a bill. The
+    seat shown is the latest one they held up to today. Sorted by chamber, then district number."""
+    iso = today.isoformat()
+    want = set(linked_ids)
+    out = {}
+    seen: Set[str] = set()
+    for p in directory.by_key.values():
+        if p.ocd_id in seen:
+            continue
+        seen.add(p.ocd_id)
+        held = [r for r in p.roles if (r[2] or "0000") <= iso]
+        serving = any(not e or e >= iso for _, _, s, e in held)
+        in_window = any((e or "9999") >= directory.start and (s or "0000") <= directory.end for _, _, s, e in p.roles)
+        if not (serving or in_window or p.keys & want) or not held:
+            continue
+        ch, dist, _, _ = max(held, key=lambda r: (r[2], r[3] or "9999"))
+        key = primary_key(p, ch)
+        out[key] = [key, p.name, ch, dist, p.party, "yes" if serving else "no",
+                    _json([o for o in p.offices if o["address"] or o["phone"]]),
+                    _json({"page": p.page} if p.page else {}), _json(sorted(p.keys - {key})), SOURCE, now_utc]
+    rows = sorted(out.values(), key=lambda x: (x[2], int(x[3]) if x[3].isdigit() else 9999, x[1]))
+    return [LEGISLATORS_HEADER] + rows
+
+
+def _json(v) -> str:
+    import json
+    return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+
+
+def write_tab(sheet, rows: List[list], tab: str = "Legislators") -> str:
+    """Write the Legislators tab; returns a status for the heartbeat. A list with no members is NOT written — an empty
+    answer is not a directory (audit #178: an empty roster replaced a full one and said "ok"); the previous tab stays.
+
+    The replace is ONE values write: the new rows, then blank rows down to the sheet's current last row, so stale
+    members below are cleared in the same call. It lands whole or not at all; a clear-then-write would publish an
+    empty tab whenever the second call failed (Codex, PR #314)."""
+    import gspread
+    if len(rows) <= 1:
+        print(f"::error::{tab}: no members to write; the previous tab stays")
+        return "empty: the previous tab stays"
+    width = len(LEGISLATORS_HEADER)
+    try:
+        ws = sheet.worksheet(tab)
+        if ws.row_count < len(rows) + 20 or ws.col_count < width:
+            ws.resize(rows=max(ws.row_count, len(rows) + 20), cols=max(ws.col_count, width))   # grows only
+    except gspread.exceptions.WorksheetNotFound:
+        ws = sheet.add_worksheet(title=tab, rows=len(rows) + 20, cols=width)
+    padded = [list(r) + [""] * (width - len(r)) for r in rows]
+    padded += [[""] * width for _ in range(max(0, ws.row_count - len(rows)))]
+    ws.update(values=padded, range_name=f"A1:{chr(ord('A') + width - 1)}{len(padded)}", value_input_option="RAW")
+    return "ok"
+
+
+def link_state(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]], people_dir: Optional[str],
+               key_fn: Callable[[dict], Set[str]], today: datetime.date, now_utc: str, out: dict,
+               check: Optional[Callable[[str, str, str], str]] = None, label: str = "") -> dict:
+    """The whole step for one state's bill job: load the checkout, link every sponsor, build the Legislators rows
+    (into out["legislators"]). Returns the census for the completeness payload. A missing checkout never holds back
+    the bills: the ids stay blank and `members_status` says why (Health and the heartbeat read it).
+
+    The window is the session's own span of recorded actions (data-derived, never a calendar constant): anyone who
+    held a seat while this session's bills were acted on."""
+    # Fail open for the bills (the product), loud for the ids (an enrichment): the run goes on with blank ids, and
+    # `members_directory_missing = 1` turns a Health intake row red (Gemini, PR #314: a status string alone is silent).
+    if not people_dir:
+        print(f"::error::{label} members not linked: no Open States checkout path; sponsor ids stay blank")
+        return {"members_status": "failed: no Open States checkout path", "members_directory_missing": 1}
+    try:
+        people, bad = load_people(people_dir, key_fn)
+    except FileNotFoundError as e:
+        print(f"::error::{label} members not linked ({e}); sponsor ids stay blank")
+        return {"members_status": f"failed: {e}", "members_directory_missing": 1}
+    start, end, undated = window((h["date"] for r in records for h in (r.get("history") or []) if h.get("date")),
+                                 today)
+    directory = Directory(people, start, end)
+    stats = link_records(records, seats, directory, check)
+    linked = {r["patron_id"] for r in records if r.get("patron_id")} | \
+             {c["member_id"] for r in records for c in (r.get("copatrons") or []) if c.get("member_id")}
+    out["legislators"] = legislator_rows(directory, today, linked, now_utc)
+    if bad:
+        print(f"::warning::{len(bad)} Open States {label} file(s) unreadable: {bad[:5]}")
+    stats.update({"members_status": "ok", "members_directory_missing": 0, "members_window": [start, end], "members_window_dates_unreadable": undated,
+                  "members_people": len(people),
+                  "members_files_unreadable": len(bad), "legislator_rows": len(out["legislators"]) - 1})
+    return stats
