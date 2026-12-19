@@ -24,6 +24,7 @@ import { SOURCE } from "../config";
 import { MemberName } from "../components/MemberName";
 
 const PREVIEW = 25;
+const STAGE_ORDER = STATE.stages.filter((s) => !s.marker).map((s) => s.id);
 const chamberName = (c: string) => (c === "House" || c === "Senate" ? chamberLabel(c) : c);
 const billHref = (b: Bill) => (STATE.features.warroom ? warRoomBillPath(b.bill) : detailPath("bills", b.bill));
 
@@ -65,7 +66,7 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
   const listed = byId.get(id) ?? null;
   const me = listed ?? fromBills(id, bills);
   const ids = useMemo(() => (me ? idsOf(me) : new Set<string>([id])), [me, id]);
-  const mb = useMemo(() => billsOf(ids, bills, STATE.chambers), [ids, bills]);
+  const mb = useMemo(() => billsOf(ids, bills, STATE.chambers, STAGE_ORDER), [ids, bills]);
   const ties = useMemo(() => (me && listed ? {
     signers: repeatCosigners(ids, me, bills, byId), sponsors: sponsorsTheySign(ids, bills, byId),
     cross: crossPartyBills(ids, me, bills, byId),

@@ -55,6 +55,11 @@ is("unknown prefix after crossing: the other chamber",
    originOf({ ...bill("XB 1", ""), chamber: "Senate", crossedOver: true }, CH), "House");
 is("in committee: not out", outOfCommittee(bill("HB 1", "")), false);
 is("a floor vote either way is out of committee", outOfCommittee(bill("HB 1", "", { floorHouse: "defeated" })), true);
+const ORDER = ["introduced", "committee1", "floor1", "committee2", "floor2", "concurrence", "governor", "law", "adopted"];
+is("reported out, no floor vote yet: the published stage says out (Codex, PR #315)",
+   outOfCommittee(bill("HB 1", "", { pipeline: { stage: "floor1", parked: false } }), ORDER), true);
+is("still at its first committee stage: not out", outOfCommittee(bill("HB 1", "", { pipeline: { stage: "committee1", parked: false } }), ORDER), false);
+is("no stage published (VA): the event fields decide", outOfCommittee(bill("HB 1", "", { pipeline: null }), ORDER), false);
 is("signed without a recorded floor event still counts as out", outOfCommittee(bill("HB 1", "", { outcome: "signed" })), true);
 is("passed the origin floor", passedChamber(bill("SB 1", "", { floorSenate: "passed" }), CH), true);
 is("passing the OTHER floor is not passing the origin", passedChamber(bill("SB 1", "", { floorHouse: "passed" }), CH), false);
@@ -85,6 +90,12 @@ is("old id counts as the same member", billsOf(idsOf(r.byId.get("1002")), B, CH)
 // ── who they work with ──
 const able = r.byId.get("1001");
 const signers = repeatCosigners(idsOf(able), able, B, r.byId);
+// An unknown co-sponsor list is not "nobody signed": three Able bills with copatrons: null must not dilute Cole's rate.
+const withUnknown = [...B, bill("HB 90", "1001", { copatrons: null }), bill("HB 91", "1001", { copatrons: null }),
+                     bill("HB 92", "1001", { copatrons: null })];
+is("bills with an unknown co-sponsor list stay out of the member's denominator (Codex, PR #315)",
+   repeatCosigners(idsOf(r.byId.get("1001")), r.byId.get("1001"), withUnknown, r.byId).map((t) => [t.id, t.shared, t.of]),
+   [["1003", 4, 4]]);
 // Cole signed 4 of 4 of Able's bills; of the other D bills he could sign (1005's three) he signed none -> a tie.
 // Dunn (R) signed 2 of 4 — below MIN_SHARED -> not listed.
 is("MIN_SHARED is 3", MIN_SHARED, 3);

@@ -70,8 +70,13 @@ export function originOf(b: Bill, chambers: Chambers): "House" | "Senate" {
 }
 const FLOOR_OR_LATER = new Set(["signed", "vetoed", "awaiting_governor", "adopted"]);
 
-/** It reached a floor: a floor vote either way, a crossing, or an end only a floor can give. */
-export function outOfCommittee(b: Bill): boolean {
+/** It left its first committee. Where the state publishes a pipeline stage (PA, CA), a stage past the first committee
+ *  station counts: a bill reported out sits at floor1 before any vote (Codex, PR #315). Otherwise (VA) the event
+ *  fields: a floor vote either way, a crossing, or an end only a floor can give. `order` is the state's stage list
+ *  (STATE.stages ids); the stage ids are shared by every state's config. */
+export function outOfCommittee(b: Bill, order: readonly string[] = []): boolean {
+  const at = b.pipeline ? order.indexOf(b.pipeline.stage) : -1, first = order.indexOf("committee1");
+  if (at >= 0 && first >= 0 && at > first) return true;
   return b.floorHouse !== "" || b.floorSenate !== "" || b.crossedOver || FLOOR_OR_LATER.has(b.outcome);
 }
 /** It passed the floor of the chamber it started in. */
@@ -90,10 +95,10 @@ export interface MemberBills {
   out: Bill[]; passed: Bill[]; law: Bill[];
 }
 
-export function billsOf(ids: Set<string>, bills: Bill[], chambers: Chambers): MemberBills {
+export function billsOf(ids: Set<string>, bills: Bill[], chambers: Chambers, order: readonly string[] = []): MemberBills {
   const carried = bills.filter((b) => ids.has(b.patronId));
   const cosigned = bills.filter((b) => !ids.has(b.patronId) && (b.copatrons ?? []).some((c) => ids.has(c.memberId)));
-  return { carried, cosigned, out: carried.filter(outOfCommittee), passed: carried.filter((b) => passedChamber(b, chambers)),
+  return { carried, cosigned, out: carried.filter((b) => outOfCommittee(b, order)), passed: carried.filter((b) => passedChamber(b, chambers)),
            law: carried.filter(becameLaw) };
 }
 
@@ -127,7 +132,8 @@ const byStrength = (a: Tie, b: Tie) => b.shared - a.shared || (b.shared / b.of) 
 /** Who co-signs THIS member's bills unusually often: each co-signer's share of these bills against their share of
  *  other bills sponsored by the same party. */
 export function repeatCosigners(ids: Set<string>, me: Legislator, bills: Bill[], dir: Map<string, Legislator>): Tie[] {
-  const mine = bills.filter((b) => ids.has(b.patronId));
+  // only bills whose co-sponsor list is known: the comparison pool excludes unknown lists, so this side must too
+  const mine = bills.filter((b) => ids.has(b.patronId) && b.copatrons !== null);
   if (!mine.length) return [];
   const shared = new Map<string, number>();
   for (const b of mine) for (const c of new Set((b.copatrons ?? []).map((x) => canon(x.memberId, dir)).filter(Boolean))) {
