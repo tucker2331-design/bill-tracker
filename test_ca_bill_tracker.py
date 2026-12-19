@@ -69,10 +69,13 @@ class WS:
         self.row_count, self.col_count, self.cells, self.appended = 10, 5, {}, []
 
     def resize(self, rows, cols): self.row_count, self.col_count = rows, cols
+    def acell(self, a1):   # the publish breaker reads the prior payload (publish_breaker.read_prior)
+        v = self.cells.get(a1)
+        return type("Cell", (), {"value": v[0][0] if v else None})()
     def batch_clear(self, ranges):
         if any(r.startswith("A1:") for r in ranges):   # a clear of the tail (A{n}:…) leaves row 1 onward alone
             self.cells.clear()
-    def update(self, values, range_name): self.cells[range_name] = values
+    def update(self, values, range_name, value_input_option=None): self.cells[range_name] = values
     def batch_update(self, data, value_input_option=None):
         # sheet_replace writes ONE block "A1:<col><last row>" padded with blanks (audit #179); file it under "A1" with the
         # padding trimmed (the header never ends blank, so its width is the table's) so every check reads the table.

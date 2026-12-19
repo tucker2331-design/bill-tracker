@@ -68,5 +68,7 @@ export const PA: StateConfig = {
     { key: "links_rejected", label: "Bill documents linked to a site we do not recognise (not shown)", limit: 0, cat: "Accuracy" },
     // The Open States member list the job matches sponsors against (states/members.py). Missing = every sponsor id blank.
     { key: "members_directory_missing", label: "Member list unavailable (sponsor names not linked)", limit: 0, cat: "Completeness" },
+    // The publish breaker (publish_breaker.py): runs in a row the bill list was NOT replaced because it shrank within its session.
+    { key: "publish_held_runs", label: "Runs held back: the bill list shrank within its session", limit: 0, cat: "Accuracy" },
   ],
 };

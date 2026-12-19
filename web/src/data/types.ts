@@ -93,6 +93,10 @@ export interface Completeness {
   // SETTLED yet no flag exists — the real anomaly, no legitimate steady state) and `_absent` (still in
   // progress, so no flag is owed yet — expected, disclosed, never alarmed).
   outcome_impeached?: number;
+  /** Publish breaker (publish_breaker.py): runs in a row the bill tab was NOT replaced (a shrink within the session or
+   *  an older session); 0 when it published. Absent on payloads written before the breaker existed. */
+  publish_held_runs?: number;
+  publish_breaker?: string;
   outcome_unverified?: number;
   outcome_unverified_rate?: number;
   outcome_unverified_terminal?: number;

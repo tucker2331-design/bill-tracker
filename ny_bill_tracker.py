@@ -39,9 +39,13 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import gspread
 import requests
 
+import publish_breaker
+
 
 OPENLEG_BASE_URL = "https://legislation.nysenate.gov/api/3"
 NY_BILL_TRACKER_TAB = os.environ.get("NY_BILL_TRACKER_TAB", "NY_Bill_Tracker")
+# Q is intentionally left empty so the run-level completeness JSON is visually separated from row data.
+NY_COMPLETENESS_CELL = "R1"
 DEFAULT_TIMEOUT_SECONDS = 30
 MAX_HTTP_ATTEMPTS = 3
 RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
@@ -1037,16 +1041,33 @@ def write_ny_bill_tracker(records: List[Dict[str, Any]], completeness: Dict[str,
     sheet = gc.open_by_key(_spreadsheet_id())
 
     rows = _sheet_rows(records)
-    # Q is intentionally left empty so the run-level completeness JSON is visually separated from row data.
-    completeness_cell, need_rows, need_cols = "R1", len(rows) + 50, 18
+    need_rows, need_cols = len(rows) + 50, 18
 
     try:
         ws = sheet.worksheet(NY_BILL_TRACKER_TAB)
+        prior = publish_breaker.read_prior(ws, NY_COMPLETENESS_CELL)
         if ws.row_count < need_rows or ws.col_count < need_cols:
             ws.resize(rows=max(ws.row_count, need_rows), cols=max(ws.col_count, need_cols))
     except gspread.exceptions.WorksheetNotFound:
-        ws = sheet.add_worksheet(title=NY_BILL_TRACKER_TAB, rows=need_rows, cols=need_cols)
+        ws, prior = sheet.add_worksheet(title=NY_BILL_TRACKER_TAB, rows=need_rows, cols=need_cols), None
+    return publish_to_worksheet(ws, rows, records, completeness, prior, need_rows)
 
+
+def publish_to_worksheet(ws: Any, rows: List[List[Any]], records: List[Dict[str, Any]], completeness: Dict[str, Any],
+                         prior: Optional[Dict[str, Any]], need_rows: int) -> Dict[str, Any]:
+    """The breaker, then the one-batch replace and its read-back. A shrink inside the session (or a session read
+    backwards) writes NO rows: the published list stays, R1 gets the prior payload plus the refusal, and a CRITICAL
+    alert goes out (publish_breaker.py; the same lower count on 3 runs in a row is accepted)."""
+    ok, why, held = publish_breaker.judge(prior, completeness.get("session_year"), len(records),
+                                          session_key="session_year")
+    completeness["publish_breaker"] = why
+    if not ok and prior is not None and held is not None:
+        publish_breaker.hold(ws, NY_COMPLETENESS_CELL, prior, held, why, completeness.get("checked_at_utc", ""))
+        _alert("CRITICAL", "DATA_ANOMALY", f"NY publish held: {why}. The published list stays as it was.")
+        return {"held": why}
+    if why.startswith("accepted"):
+        _alert("WARN", "DATA_ANOMALY", f"NY publish breaker {why}.")
+    completeness_cell = NY_COMPLETENESS_CELL
     clear_rows = max(ws.row_count, need_rows)
     tail_rows = max(0, clear_rows - len(rows))
     updates = [
@@ -1104,7 +1125,9 @@ def run_ny_bill_tracker(*, write: bool = True) -> Tuple[List[Dict[str, Any]], Di
         f"{completeness['patron_present']} with sponsor; "
         f"{completeness['has_actions']} with action history."
     )
-    if verification:
+    if verification and "held" in verification:
+        print(f"NY_Bill_Tracker NOT replaced (publish breaker): {verification['held']}")
+    elif verification:
         print(f"NY_Bill_Tracker read-back verified: {json.dumps(verification, sort_keys=True)}")
     return records, completeness
 

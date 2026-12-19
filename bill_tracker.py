@@ -40,6 +40,7 @@ import datetime
 import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
+import publish_breaker   # never publish a smaller bill list within a session
 import pytz
 import pandas as pd
 from html.parser import HTMLParser
@@ -1165,10 +1166,12 @@ def write_bill_tracker(records, completeness):
     # are still on the sheet. Wrapped: a missing/garbled prior payload must never block today's write.
     prior_unverified = None
     prior_universe = None
+    prior_payload = None   # the whole prior payload, for the publish breaker (publish_breaker.py)
     try:
         _raw_prior = ws.acell(completeness_cell).value
         if _raw_prior:
             _prior = json.loads(_raw_prior)
+            prior_payload = _prior if isinstance(_prior, dict) else None
             _pv = _prior.get("outcome_unverified")
             if isinstance(_pv, int):
                 prior_unverified = _pv
@@ -1194,6 +1197,27 @@ def write_bill_tracker(records, completeness):
                f"unregistered outcome_origin value(s) {_bad_origins} across {sum(_bad_origins.values())} "
                f"of {len(records)} bills — the trust surface cannot classify those rows as verified or not. "
                f"Register the value in OUTCOME_ORIGINS or fix the producer.")
+
+    # Publish breaker (publish_breaker.py): never replace the tab with a SMALLER bill list within the same session, nor
+    # with an older session. Measured: no in-session shrink in 89 VA publishes; the only drop that was not a new
+    # session was the session read backwards (#163). On HOLD the rows stay, the prior payload is stamped with the
+    # refusal (Health counts it), and the tick gate is NOT moved, so the next tick retries; the same lower count on
+    # UNSTICK runs in a row is accepted.
+    _held_ok, _held_why, _held = publish_breaker.judge(
+        prior_payload, completeness.get("session_code"), completeness.get("records_written", len(records)))
+    completeness["publish_breaker"] = _held_why
+    completeness["publish_held_runs"] = 0
+    if not _held_ok:
+        publish_breaker.hold(ws, completeness_cell, prior_payload, _held, _held_why,
+                             CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        completeness["publish_held_runs"] = _held["runs"]
+        _alert("CRITICAL", "DATA_ANOMALY",
+               f"Bill_Tracker NOT replaced — {_held_why}. The previous {prior_payload.get('records_written')} bills stay "
+               f"on the site. A truncated or partial source read is the usual cause; the same count on "
+               f"{publish_breaker.UNSTICK} runs in a row is accepted (a backwards session never is).")
+        return prior_unverified, prior_universe, sheet
+    if _held_why.startswith("accepted"):
+        _alert("WARN", "DATA_ANOMALY", f"Bill_Tracker published a lower bill count — {_held_why}.")
 
     # ONE request replaces the whole tab: rows + the completeness summary (front-end trust header) + the guardrail-#5
     # last-run marker (cadence.BILL_LAST_RUN_CELL, Z1), with blanks over everything else (what ws.clear() did). It was
