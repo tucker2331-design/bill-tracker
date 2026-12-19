@@ -56,7 +56,7 @@ check(["ink"], ["fill", "fill-on"]);
 // is clickable, add its selector below. Backgrounds, borders and focus outlines in --accent are not text and are not
 // checked. (2026-12-19, assumptions_audit #177.)
 const CLICKABLE = new Set(["a", ".sum > summary", ".daycol .evbill", ".cal-bchip.on", ".cal-more", ".cal-link",
-  ".fr-link", ".gtoggle", ".ttl-more", ".wb-back"]);
+  ".fr-link", ".gtoggle", ".ttl-more", ".wb-back", ".lg-bill .lg-bid", ".lg-dirrow .lg-bid"]);
 // @-block headers (@media, @supports, @container) are dropped so their inner rules read as plain rules, and
 // pseudo-classes are stripped before the lookup (a:hover is the link a). (Gemini, PR #312.)
 const accentText = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@[^{};]+\{/g, "")

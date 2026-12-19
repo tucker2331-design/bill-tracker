@@ -23,6 +23,7 @@ import { Search } from "./views/Search";
 import { Health } from "./views/Health";
 import { WarRoom } from "./views/WarRoom";
 import { WarRoomBill } from "./views/WarRoomBill";
+import { Legislator, LegislatorList } from "./views/Legislator";
 import { Team } from "./views/Team";
 import { APP_NAME } from "./config";
 import { STATE } from "./states";
@@ -68,6 +69,10 @@ function AppMain() {
   const tabs = TABS.filter((t) => t.id !== "team" || role === "owner" || role === "admin");
   const tab: TabId = tabs.some((t) => t.id === routeTab) ? routeTab : "today";
   const warRoomBill = route.kind === "warroom_bill" && STATE.features.warroom ? route.id : null;
+  // A legislator page (/legislators/X) or the member directory (/legislators). Both light the War Room tab (tabOf) but
+  // replace its list, the way a War Room bill page does.
+  const member = route.kind === "detail" && route.entity === "legislators" ? route.id : null;
+  const memberList = route.kind === "list" && route.entity === "legislators";
   // `selected` is DERIVED from the route, not stored. Two sources of truth for "which bill is open" would
   // drift the moment someone used Back, and the card would outlive its URL.
   const selected: Bill | null =
@@ -248,14 +253,16 @@ function AppMain() {
         </p>}
         {tab !== "team" && !data && !error && <p className="center-msg">Loading {STATE.legislatureName}…</p>}
         {tab !== "team" && data && (
-          <ErrorBoundary resetKey={warRoomBill ? `warroom/${warRoomBill}` : tab}>
+          <ErrorBoundary resetKey={warRoomBill ? `warroom/${warRoomBill}` : member ? `legislators/${member}` : memberList ? "legislators" : tab}>
             {tab === "today" && <Landing bills={visible} onOpen={open} calRefresh={calRefresh} />}
             {/* Calendar reads the calendar subsystem (Sheet1) and scopes itself via the global switch,
                 so it gets the FULL bill set for the agenda→card lookup, not the pre-scoped `visible`. */}
             {tab === "calendar" && <Calendar bills={data.bills} sessionCode={data.sessionCode} onOpen={open} calRefresh={calRefresh} />}
             {tab === "search" && <Search bills={visible} onOpen={open} />}
-            {tab === "warroom" && !warRoomBill && <WarRoom bills={data.bills} starred={starred} sessionCode={data.sessionCode} />}
+            {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} starred={starred} sessionCode={data.sessionCode} />}
             {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
+            {member && <Legislator key={member} id={member} bills={data.bills} />}
+            {memberList && <LegislatorList bills={data.bills} />}
             {tab === "health" && <Health completeness={data.completeness} dataAsOf={data.dataAsOf} unrecognisedOutcomes={data.unrecognisedOutcomes} />}
           </ErrorBoundary>
         )}

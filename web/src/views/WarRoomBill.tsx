@@ -14,6 +14,7 @@
 import type { Bill } from "../data/types";
 import { OutcomeChip, Star } from "../components/common";
 import { Copatrons, NextMeeting, Summary } from "../components/BillCard";
+import { MemberName } from "../components/MemberName";
 import { MemberCalls } from "../components/MemberCalls";
 import { ClampedTitle } from "../components/ClampedTitle";
 import { CommitteeMembers } from "../components/CommitteeMembers";
@@ -64,7 +65,7 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
           {bill.referrals > 1 && <span className="chip referral">{bill.referrals} referrals</span>}
         </div>
         <div className="wb-rows">
-          <div className="metarow"><span className="k">Patron</span><span>{bill.patron || "—"}{bill.patronId ? ` (${bill.patronId})` : ""}</span></div>
+          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : "—"}</span></div>
           <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
           <div className="metarow"><span className="k">Latest vote</span>
             <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>

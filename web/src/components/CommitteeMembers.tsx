@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { loadRoster, rosterFor, partySplit, type RosterLoad } from "../data/roster";
 import { useFeedOrAway } from "../state/live";
+import { MemberName } from "./MemberName";
 import { SOURCE } from "../config";
 import { STATE, chamberLabel } from "../states";
 
@@ -39,7 +40,7 @@ export function CommitteeMembers({ lastCommittee, chamber }: { lastCommittee: st
           <div className="mc-sub">{label} · {list.length}</div>
           {list.map((s) => (
             <div key={`${s.memberId}-${s.role}`} className="mc-m mc-row">
-              <span className="mc-who">{s.member} <span className="muted">{s.party}{s.district ? ` · district ${s.district}` : ""}</span></span>
+              <span className="mc-who"><MemberName id={s.memberId} name={s.member} /> <span className="muted">{s.party}{s.district ? ` · district ${s.district}` : ""}</span></span>
               {s.role && <span className="mc-call on">{s.role}</span>}
             </div>
           ))}

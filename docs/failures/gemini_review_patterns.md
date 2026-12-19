@@ -881,3 +881,14 @@ directory is its only output. **Rule: an enrichment may fail open only when its 
 health surface. A status string in a heartbeat nobody alarms on is a silent fallback with extra words.**
 ### Gemini (high): test files written without `with` + `encoding="utf-8"`
 Valid; the two fixture writes now name the encoding (the YAML holds accented names in real data).
+
+## 2026-12-19 — PR #315 (the legislator page). Codex 2 × P2. Both valid, fixed.
+### Codex P2: "out of committee" missed PA bills reported out but not yet voted on the floor
+The rule read only floor events, crossing and outcome. PA's job already places a reported bill at `floor1` in its
+published pipeline stage, without a floor event, so the page undercounted until a vote. **Rule: when the source
+publishes a structural stage, a derived fact must read that stage first and fall back to event fields only where the
+stage is absent (VA). Two signals for one fact must not disagree silently.**
+### Codex P2: an unavailable co-sponsor list counted as "nobody signed" on one side of the rate only
+The comparison pool skipped bills whose co-sponsor list was unavailable (`null`), but the member's own denominator
+kept them, so the two rates were measured on different bases and real ties could vanish. **Rule: a ratio compared
+with another ratio needs the same exclusions on both sides. `null` means unknown, never zero, in every denominator.**
