@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import collections
 import json
-from typing import Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Set, Tuple
 
 from states.pa_roster import ROSTER_HEADER
 
@@ -62,10 +62,11 @@ def directory_of(legislator_rows: List[list]) -> Dict[str, Tuple[str, str, str]]
 
 
 def build_roster(committees: List[dict], rosters: Dict[object, List[dict]], directory: Dict[str, Tuple[str, str, str]],
-                 ) -> Tuple[List[dict], dict]:
+                 ) -> Tuple[List[dict], Dict[str, Any]]:
     """RosterFetcher's committees + per-committee assignments -> roster rows (dicts) + counts for the payload."""
     stats: collections.Counter = collections.Counter()
-    unknown_roles, no_directory = set(), set()
+    unknown_roles: Set[str] = set()
+    no_directory: Set[str] = set()
     rows: List[dict] = []
     for c in committees:
         if c.get("parent_id") is not None:
@@ -95,8 +96,8 @@ def build_roster(committees: List[dict], rosters: Dict[object, List[dict]], dire
                          "member": name or (a.get("name") or "").strip(), "party": party, "district": district,
                          "role": role, "_seq": seq if isinstance(seq, int) else 999})
     rows.sort(key=lambda x: (x["key"], ROLE_ORDER.get(x["role"], 3), x["_seq"], x["member"]))
-    out = {k: stats.get(k, 0) for k in ("roster_committees", "roster_committees_empty", "roster_members_unreadable",
-                                        "roster_roles_unrecognised")}
+    out: Dict[str, Any] = {k: stats.get(k, 0) for k in ("roster_committees", "roster_committees_empty",
+                                                        "roster_members_unreadable", "roster_roles_unrecognised")}
     out.update({"roster_seats": len(rows), "roster_roles_unrecognised_sample": sorted(unknown_roles)[:10],
                 "roster_members_without_legislator": len(no_directory),
                 "roster_members_without_legislator_sample": sorted(no_directory)[:10],
