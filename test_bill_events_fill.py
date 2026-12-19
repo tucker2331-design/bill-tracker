@@ -22,14 +22,16 @@ def check(label, got, want):
         FAILURES.append(label)
 
 
+def _one(s, fmt):
+    try:
+        return datetime.datetime.strptime(s, fmt).date()
+    except ValueError:
+        return None   # this format does not fit; the caller tries the next, and None means "unparseable"
+
+
 def parse(s):
     s = str(s).strip()
-    for fmt in ("%m/%d/%Y", "%Y-%m-%d"):
-        try:
-            return datetime.datetime.strptime(s, fmt).date()
-        except ValueError:
-            continue
-    return None
+    return next((d for d in (_one(s, f) for f in ("%m/%d/%Y", "%Y-%m-%d")) if d is not None), None)
 
 
 D = datetime.date
