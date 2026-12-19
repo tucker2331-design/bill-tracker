@@ -126,6 +126,7 @@ ok(w.live(2) == new and w.values[0][26] == "c" and w.row_count == 22, f"created 
 
 # the pure A1 helpers agree with gspread's own
 from gspread.utils import a1_to_rowcol as g_a1, rowcol_to_a1 as g_rc
+ok(S.a1_to_rowcol("aa1") == g_a1("aa1") == (1, 27), "lowercase accepted, as gspread does (Gemini, PR #316)")
 for a in ("A1", "Z1", "AA1", "AZ9", "BA10", "ZZ100", "AAA3"):
     ok(S.a1_to_rowcol(a) == g_a1(a) and S.rowcol_to_a1(*g_a1(a)) == g_rc(*g_a1(a)) == a, f"A1 helper {a}")
 try:

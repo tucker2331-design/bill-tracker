@@ -892,3 +892,10 @@ stage is absent (VA). Two signals for one fact must not disagree silently.**
 The comparison pool skipped bills whose co-sponsor list was unavailable (`null`), but the member's own denominator
 kept them, so the two rates were measured on different bases and real ties could vanish. **Rule: a ratio compared
 with another ratio needs the same exclusions on both sides. `null` means unknown, never zero, in every denominator.**
+
+## 2026-12-19 — PR #316 (one-request tab replace). Codex: no findings. Gemini 1 × medium, valid, fixed.
+### Gemini: the new A1 parser refused lowercase references that Sheets and gspread both accept
+`sheet_replace.a1_to_rowcol` was written to drop the gspread import, and it was stricter than the function it
+replaced: `"aa1"` raised where `gspread.utils.a1_to_rowcol("aa1")` gives (1, 27). **Rule: a local stand-in for a
+library function must accept everything the original accepts; test it against the original on the shapes the
+original allows, not only on today's callers' inputs.**

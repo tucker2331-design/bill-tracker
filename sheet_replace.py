@@ -21,8 +21,8 @@ _A1 = re.compile(r"^([A-Z]+)([1-9][0-9]*)$")
 
 
 def a1_to_rowcol(a1: str) -> Tuple[int, int]:
-    """'AA1' -> (1, 27). Anything else is an error, never a guess."""
-    m = _A1.match(a1)
+    """'AA1' (or 'aa1', as Sheets and gspread accept) -> (1, 27). Anything else is an error, never a guess."""
+    m = _A1.match(a1.upper())
     if not m:
         raise ValueError(f"not an A1 cell reference: {a1!r}")
     col = 0
