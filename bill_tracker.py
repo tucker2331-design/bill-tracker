@@ -572,25 +572,25 @@ def _chamber_of(ident, kind):
 _LIS_CHAMBER_CODE = {"H": "H", "S": "S"}
 
 
-def _row_committee(r, stats=None):
-    """(committee name, chamber) that a history row's refid names -- or ("", "") when it names none, OR when it
-    contradicts the row's OWN chamber code. Audit #182: LIS's per-bill event list attached House committee H10
-    to two Senate rows it itself codes "S" (SB102 and SB139, "Left in Finance and Appropriations"); trusting the
-    refid drew both bills as crossed over into House Finance. A refid that contradicts its own row is not
-    evidence of anything, so it places nothing; the row's LIS code still says where it happened (_action_where).
-    HISTORY.CSV never did this (10,011 of 10,011 agree, measured 2026), so this changes no row from that file.
-    Each contradiction is counted once per row (`action_where_disagree`) and alerted by run_bill_tracker."""
+def _row_committee(r):
+    """(committee name, chamber, source, disagreed) for a history row's refid. ("", "", "", False) when it names no
+    committee; ("", "", source, True) when it CONTRADICTS the row's own chamber code. Audit #182: LIS's per-bill event
+    list attached House committee H10 to two Senate rows it itself codes "S" (SB102 and SB139, "Left in Finance and
+    Appropriations"); trusting the refid drew both bills as crossed over into House Finance. A refid that contradicts
+    its own row is not evidence of anything, so it places nothing; the row's LIS code still says where it happened
+    (_action_where). HISTORY.CSV never did this (10,011 of 10,011 agree, measured 2026), so no row from that file
+    changes. Pure: the caller counts `disagreed` (gemini_review_patterns #62)."""
     refid = str(r.get("refid", "")).strip()
-    name, _source = resolve_committee_from_refid(refid)
+    if not refid:
+        return "", "", "", False
+    name, source = resolve_committee_from_refid(refid)
     if not name:
-        return "", ""
+        return "", "", "", False
     chamber = _chamber_of(refid, "refid")
     lis = _LIS_CHAMBER_CODE.get(r.get("code", "?"), "")
     if lis and action_where.CODE.get(chamber, "") != lis:
-        if stats is not None:
-            stats["action_where_disagree"] = stats.get("action_where_disagree", 0) + 1
-        return "", ""
-    return name, chamber
+        return "", "", source, True
+    return name, chamber, source, False
 
 
 def _derive_position(rows, bill):
@@ -604,12 +604,10 @@ def _derive_position(rows, bill):
     last_committee, current_chamber, crossed = "", origin, False
     referred = []
     for r in rows:
-        refid = str(r.get("refid", "")).strip()
-        name, chamber = _row_committee(r)
+        name, chamber, source, _disagreed = _row_committee(r)
         if not name:
             continue   # non-committee action (floor/admin), or a self-contradicting refid (audit #182) — no
                        # position info; the row is still kept in `history`
-        source = resolve_committee_from_refid(refid)[1]
         current_chamber, last_committee = chamber, name
         if chamber != origin:
             crossed = True
@@ -715,9 +713,9 @@ def _action_where(rows, bill, stats=None):
     the LIS code (10,011/10,011). Carrying the committee position FORWARD was rejected: wrong on 12,454 of 61,248."""
     codes = []
     for r in rows:
-        before = (stats or {}).get("action_where_disagree", 0)
-        name, chamber = _row_committee(r, stats)      # a refid contradicting the row's own code is dropped (#182)
-        if stats is not None and stats.get("action_where_disagree", 0) > before:
+        name, chamber, _source, disagreed = _row_committee(r)   # a refid contradicting its own row is dropped (#182)
+        if disagreed and stats is not None:
+            stats["action_where_disagree"] = stats.get("action_where_disagree", 0) + 1
             stats.setdefault("action_where_disagree_sample", []).append(f"{bill}:{r.get('refid', '')}")
         structural = action_where.CODE.get(chamber, "") if name else ""
         raw_code = r.get("code", "?")                 # captured at ingestion from the raw line (never prose)
