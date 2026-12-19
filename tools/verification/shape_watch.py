@@ -492,7 +492,6 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     base = pubs[:-1]
     learned = len(base) >= LEARN_MIN
     held: List[str] = []
-    window = base[-LEARN_MIN:]
     flags: List[str] = []
     for name, c in cur["cols"].items():
         series = [(p["cols"][name]["filled"], name in p.get("flags", []), bool(p["cols"][name].get("future")))
@@ -514,12 +513,15 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
                              f"this session)")
                 flags.append(name)
             continue
-        ref = max((p["cols"][name]["filled"] for p in window if name in p["cols"]), default=0)
+        # the reference skips publishes where this column failed (the rule the joins follow): after LEARN_MIN broken
+        # publishes the broken level would otherwise become the reference and the break would pass while still there
+        okpubs = [p for p in base if name in p["cols"] and name not in p.get("flags", [])][-LEARN_MIN:]
+        ref = max((p["cols"][name]["filled"] for p in okpubs), default=0)
         drop = ref - c["filled"]
         if drop >= DROP_MIN and drop * 100 > ref * DROP_PCT:
             # learned volatility: earlier falls this session that were NOT themselves a flagged failure
             falls = sum(1 for (x, _, _), (y, fy, _) in zip(series, series[1:]) if y < x and not fy)
-            msg = f"{name} filled in {c['filled']:,} rows, down from {ref:,} in the last {len(window)} publishes"
+            msg = f"{name} filled in {c['filled']:,} rows, down from {ref:,} in the last {len(okpubs)} publishes"
             if falls >= VOLATILE_DROPS:
                 notes.append(msg + f" (it has fallen {falls}x before this session: watched, not failed)")
             elif learned:

@@ -142,6 +142,16 @@ for r in half2[1:]:
     r[14] = "2026-12-19T11:00:00Z"
 _, f, _ = verdict(half2, h + [p1])
 ok(any("Last Committee filled in 50" in x for x in f), f"the drop keeps failing next publish (flags): {f}")
+# ...and past the learning window: LEARN_MIN+ broken publishes never become the reference (Codex #319, same class)
+hb = h + [p1]
+for k in range(S.LEARN_MIN + 2):
+    hk = copy.deepcopy(half)
+    for r in hk[1:]:
+        r[14] = f"2026-12-2{k // 10}T{k % 10:02d}:00:00Z"
+    pk, f, _ = verdict(hk, list(hb))
+    hb.append(pk)
+ok(any("Last Committee filled in 50 rows, down from 100" in x for x in f),
+   f"a drop longer than the window still fails against the last healthy level: {f}")
 # ...but not while learning: reported, not failed
 _, f, n = verdict(half, history_of(4))
 ok(f == [] and any("would flag" in x for x in n), f"learning: held, not failed: {f} {n}")

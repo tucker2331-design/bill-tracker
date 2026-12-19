@@ -40,7 +40,7 @@ draws Guard_Status rows generically, so no front-end code changed.
 | Invariant | the yes/no flag holds only yes or no | yes |
 | Never shrink | fewer rows than this session's high mark | yes, until the same lower count is **published** 3 times; then it is a real upstream change, is noted, and becomes the new high mark |
 | Learned | a column that had values in ≥3 publishes this session is now empty in every row | yes, and it keeps failing while the column stays empty |
-| Learned | a column's filled count falls >5% and ≥5 cells below its high in the last 8 publishes | yes, after 8 publishes this session; earlier it only reports "would flag" |
+| Learned | a column's filled count falls >5% and ≥5 cells below its high in the last 8 publishes where it did not fail | yes, after 8 publishes this session; earlier it only reports "would flag". It keeps failing until the column recovers: a failed publish never becomes the reference |
 | Learned | the same fall in a column that has fallen before this session (without being flagged) | no, noted as "watched" |
 | Learned | a value never seen before in a short-list column | no, noted (a session's first "signed" is news, not a bug) |
 
@@ -123,6 +123,8 @@ Shape_History with the rest of the profile, so it learns from the same history.
   resolves under 50%. An id-format change takes a join to about 0% in one publish.
 - **Rise (learned):** the unresolved share is more than 5 points above the best of the last 8 publishes, and at least
   5 more ids. A join that has risen before this session (and was not itself a failure) is reported, not failed.
+- **Both rules' baselines skip publishes where the join failed** (Codex on #319). Without that, a broken join
+  failed once and then passed on the next publish, because the failed publish had become one of the "last 3".
 - A join is judged only when both its column and its target tab exist. A new tab is learned from its first run, never
   failed. The failure message names up to 5 ids that do not resolve; they are not saved.
 
