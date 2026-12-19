@@ -69,7 +69,9 @@ const browser = await chromium.launch();
 let failed = 0;
 try {
   const cookie = (await createSession(DB, "check@example.org", SITE.signedInName, Date.now())).split(";")[0].split("=")[1];
-  for (const [w, h] of manifest.compare.viewports) {
+  // DM_WIDTHS=1000,1366: extra widths for a robustness sweep (diagnostics only; CI uses the manifest's)
+  const extra = (process.env.DM_WIDTHS || "").split(",").filter(Boolean).map((x) => [Number(x), 900]);
+  for (const [w, h] of [...manifest.compare.viewports, ...extra]) {
     const shot = async (url, setup) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: "reduce" });
       await ctx.addCookies([{ name: COOKIE, value: cookie, domain: "localhost", path: "/", secure: true, httpOnly: true, sameSite: "Strict" }]);

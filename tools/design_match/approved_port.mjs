@@ -117,5 +117,10 @@ export function amendedApprovedHtml(a, raw) {
   }
   const k = html.lastIndexOf("<script>"), e = html.lastIndexOf("</script>");
   if (k < 0 || e < k) fail("approved page has no inline script to defer");
-  return html.slice(0, k) + "<script>requestAnimationFrame(() => setTimeout(() => {\n" + html.slice(k + 8, e) + "\n}, 0));</script>" + html.slice(e + 9);
+  // "after the first frame" = after the browser reports its own first paint (not a guessed frame count: a guess was
+  // early enough on one machine and too early on CI's), then one more task, as the site's data fetch would be
+  const wait = "new Promise((ok) => { const done = () => setTimeout(ok, 50);"
+    + " if (performance.getEntriesByName('first-paint').length) return done();"
+    + " new PerformanceObserver((l, o) => { if (l.getEntriesByName('first-paint').length) { o.disconnect(); done(); } }).observe({ type: 'paint', buffered: true }); })";
+  return html.slice(0, k) + "<script>" + wait + ".then(() => {\n" + html.slice(k + 8, e) + "\n});</script>" + html.slice(e + 9);
 }

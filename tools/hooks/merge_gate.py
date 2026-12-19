@@ -53,8 +53,10 @@ def verdict(owner: str, repo: str, number: str) -> str | None:
 def main() -> int:
     try:
         event = json.load(sys.stdin)
-    except Exception:
-        return 0  # not a hook event we understand: nothing to gate
+    except Exception as e:
+        # not a hook event we understand: nothing to gate, but say so (no silent pass)
+        print(f"merge gate: unreadable hook input ({e}); not a merge command, allowed", file=sys.stderr)
+        return 0
     tool = event.get("tool_name", "")
     inp = event.get("tool_input", {}) or {}
     if tool == "Bash":

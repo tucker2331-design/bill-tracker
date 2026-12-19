@@ -43,9 +43,11 @@ Anything else that differs is a failure. Each lift and amendment is reported to 
 
 - **The site header is held to one height on both sides** (`compare.chrome`): it is the site's chrome, outside the
   compared region, and the live one is 154.5 px — a half pixel shifts every glyph's anti-aliasing below it.
-- **The approved page's script runs after the browser's first frame**, as the site's must. Measured 2026-12-19: the
+- **The approved page's script runs after the browser reports its first paint**, as the site's must (a guessed
+  "one frame" was late enough locally and too early on CI; the paint signal is the browser's own). Measured 2026-12-19: the
   approved file drawn during load and drawn after its first frame differ by one row of one hairline (the section
-  bar's .5 px rule at y = 325.83 px); drawn the same way, approved and site are identical. Comparing at the same
+  bar's .5 px rule at y = 325.83 px); drawn the same way, approved and site are identical — swept at 1000, 1100,
+  1180, 1250, 1300, 1366, 1440 and 390 px, 0 differing pixels at each. Comparing at the same
   moment compares the design, not the timing.
 - **The viewport is measured from the top of the compared region**, so the page's "fit the map to the screen" sizing
   sees the same room on both sides.
