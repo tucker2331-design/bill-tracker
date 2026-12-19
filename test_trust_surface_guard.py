@@ -197,4 +197,25 @@ ok("Legislators" in T.VA_WATCH_TABS, "VA watches its Legislators tab")
 ok("Committee_Roster" in T.VA_WATCH_TABS, "VA watches its committee roster (2026-12-19), as PA and CA do")
 ok(all("Legislators" in c.get("watch_tabs", ()) for c in T.STATE_SURFACES.values() if c.get("site", True)),
    "PA and CA watch their Legislators tabs")
+# The live-site probe (site_probe.py, 2026-12-19) runs for every state with a site and never for New York, whose
+# rows sit beside the workflow rows; main runs it without sheet credentials (it reads the site as a visitor does).
+_saved = (T.check_workflows, T.check_bill_payload, T.check_bill_payload_api, T.check_live_site)
+_probed = []
+T.check_workflows = lambda now, state=None: []
+T.check_bill_payload = lambda now, *a: {"check": "payload", "state": "ok", "detail": ""}
+T.check_bill_payload_api = lambda now, *a: {"check": "payload", "state": "ok", "detail": ""}
+T.check_live_site = lambda now, st, tab: _probed.append((st, tab)) or []
+_env = {k: os.environ.pop(k, None) for k in ("GCP_CREDENTIALS", "NY_SPREADSHEET_ID")}
+os.environ["NY_SPREADSHEET_ID"] = "test-ny-sheet"
+try:
+    for argv in (["--dry"], ["--dry", "--state", "PA"], ["--dry", "--state", "CA"], ["--dry", "--state", "NY"]):
+        T.main(argv)
+finally:
+    T.check_workflows, T.check_bill_payload, T.check_bill_payload_api, T.check_live_site = _saved
+    os.environ.pop("NY_SPREADSHEET_ID", None)
+    for k, v in _env.items():
+        if v is not None:
+            os.environ[k] = v
+ok(_probed == [("VA", "Bill_Tracker"), ("PA", "Bill_Tracker"), ("CA", "Bill_Tracker")],
+   f"the site probe runs for VA, PA and CA, never NY: {_probed}")
 print(f"ALL {_checks} trust-surface guard tests passed")

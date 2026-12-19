@@ -1,0 +1,67 @@
+---
+tags: [architecture, health, verification, deploy]
+updated: 2026-12-19
+status: active
+open_loop: "Owner, in Cloudflare: bill-tracker (VA) → Settings → Build → turn OFF non-production branch builds (as on PA), or set their deploy command to `npx wrangler versions upload`. Until then every VA PR push is live to visitors before review, and check:deploy says so."
+---
+
+# Site probe — the live site, read the way a visitor reads it
+
+**Code:** `tools/verification/site_probe.py` · **Tests:** `test_site_probe.py` (56 checks, 13 of 13 mutants caught) ·
+**Runs in:** the trust-surface guard (`trust_surface_guard.check_live_site`): VA's guard (every 6 h) and each state's
+guard (`state_guard.yml`) for every state with a site (PA, CA; never NY, `site: False`).
+
+## Why (owner, 2026-12-19)
+
+> "we need a way to ensure health into the future without knowing what exactly will break"
+
+Every other check reads the sheets. None looked at the site a lobbyist opens. A deploy that ships a broken bundle, a
+Worker that throws, a sign-in gate left open, PA's site built as VA, or a deploy that quietly stopped running would
+each leave the sheets perfect and every guard green. [[architecture/shape_watch]] asks "does the data still look like
+itself?"; this asks "does the site still work, and is it the code we reviewed?". Neither predicts *which* part breaks.
+
+## Two rows per state (Guard_Status → Health page → incident ledger)
+
+| Row | Passes when | Fails on |
+|-----|-------------|----------|
+| `check:site` — *Live site works for a visitor* | the page loads with this state's **build stamp**; every script and stylesheet it names loads with its own content type; the 5 security headers equal `worker/headers.js`; `/api/sheet?tab=<bill tab>` without a session is 401/403; `/legislators` answers with the app; `/districts/{lower,upper}.json` are this state's JSON (when the repo has `web/districts/<st>/`) | any one of those; the sign-in gate answering anything else is marked CRITICAL. An unreachable site is `unknown`, never a pass. |
+| `check:deploy` — *Live site runs the code on main* | the stamp's commit is on main, and no commit on main since then that touches the site's inputs (`web/`, `worker/`, `package.json`, the state's wrangler file) is older than 3 h | a commit that is **not on main** (a branch build reached production); a commit GitHub does not know; a site change waiting > 3 h (the deploy did not run or failed); no stamp. GitHub unreadable → `unknown`. |
+
+Non-OK rows reach the Health page through the generic guard-row path (the label splits at " — " into name and what it
+proves) and open an `unverified` incident (`trust_surface:check:site` / `:check:deploy`). No front-end change.
+
+## The build stamp
+
+`web/vite.config.ts` `buildStamp(state)` writes `<meta name="bt-build" content='{"state","commit","built"}'>` into
+`index.html`. The commit is `WORKERS_CI_COMMIT_SHA` (Cloudflare Workers Builds), else `git rev-parse HEAD`, else
+`"unknown"` (which the probe fails). It is structural: the probe reads a declared field, never minified bundle text.
+CI (`structural_tests.yml` → web-build) asserts each of the three builds carries its own state and a 40-hex commit.
+
+## Where each site is
+
+`https://<wrangler name>.<WORKERS_SUBDOMAIN>.workers.dev`, the wrangler file found by its `BILL_TRACKER_STATE` (no
+table of file names), so the pending VA rename ([[workflow/va_worker_rename]]) is followed with no edit here.
+`WORKERS_SUBDOMAIN` (`tucker2331`) is the account's one workers.dev subdomain: not derivable from the repo, overridable
+(`SITE_WORKERS_SUBDOMAIN`, or `SITE_ORIGIN_<ST>` for a custom domain). If it changes, every probe is `unknown` and opens
+an incident: drift is loud.
+
+## Measured on day one (2026-12-19, 10:37Z)
+
+- All three live sites: root 200, the 5 headers, bundles 200, anonymous `/api/sheet` 401, deep link 200. No stamp yet
+  (the stamp ships with this PR), so all six rows fail until the first stamped deploy; that is the honest state.
+- **Finding: the VA site served PR #320's code before it was merged.** `bill-tracker`'s Workers Build for the PR head
+  06f1bf5 produced a production Version ID (`bd8738c9…`), and the live bundle contained the District section while
+  main did not (`git grep` on origin/main: 0 hits). So VA's non-production branch builds deploy to production. PA has
+  them off; CA's fail (reading VA's `wrangler.toml`, [[architecture/multi_state_config]]). Every VA PR push has been
+  live to visitors before review. Owner fix in the frontmatter `open_loop`; `check:deploy` fails while it lasts.
+- Local end-to-end (real Worker, stamped builds): VA build as VA → site OK, deploy "NOT on main" (the PR head);
+  PA build as PA → OK; the same PA build probed as CA → "built for 'PA', not CA" plus both district files.
+
+## Limits (what it does not see)
+
+- It reads as an anonymous visitor: it cannot see a signed-in page failing to render (the data behind sign-in is
+  [[architecture/shape_watch]]'s and the outside checks' job). A signed-in synthetic visitor needs a test account,
+  which assistants may not create: an owner decision.
+- One probe every 6 h: a site down for an hour between runs is missed. Cloudflare's own status covers outages.
+- The 3 h grace assumes builds take minutes; a slow queue (CA's skipped builds, [[architecture/multi_state_config]])
+  shows here as "waiting", which is the point.
