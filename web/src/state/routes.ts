@@ -76,12 +76,15 @@ export function routePath(r: Route): string {
 export const tabPath = (t: TabId) => TAB_PATH[t];
 export const detailPath = (entity: EntityKind, id: string) =>
   routePath({ kind: "detail", entity, id });
+export const listPath = (entity: EntityKind) => routePath({ kind: "list", entity });
 export const warRoomBillPath = (id: string) => routePath({ kind: "warroom_bill", id });
 
-/** Which tab's nav item is lit for a route. A bill card (/bills/X) keeps the old Search chrome. */
+/** Which tab's nav item is lit for a route. A bill card (/bills/X) keeps the old Search chrome. A legislator page
+ *  (/legislators/X, and the directory /legislators) lights the War Room: it is reached from the War Room's names. */
 export function tabOf(r: Route): TabId {
   if (r.kind === "tab") return r.tab;
   if (r.kind === "warroom_bill") return "warroom";
+  if (r.entity === "legislators") return "warroom";
   return "search";
 }
 

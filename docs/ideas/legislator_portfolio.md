@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
-updated: 2026-12-16
+updated: 2026-12-19
 status: active
-open_loop: Legislator page v6 mocked 2026-12-17 (artifact PZDNqxWPTBVFgJjD7z6aB4, PA HD 168) after two owner reviews — see [[design/owner_design_voice]]; elections wait on the PA results source (owner call); live build not started.
+open_loop: Live page built 2026-12-19 (header, key numbers k of n that filter the bills, bills, committees, who they work with, directory) — still to build: the district map + facts (static census profiles per state), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change).
 ---
 
 # The legislator portfolio — a member as a whole
@@ -37,6 +37,27 @@ who should carry what, or whenever we need to look at legislators for other reas
 **Mockup:** https://claude.ai/artifact/CBPg2ZZ3uoiwiUkbirWL3o (second screen: Rep. Liz Hanbidge, PA House, every number
 from PA's public record) · sister page [[ideas/drafting_war_room]] · stats [[testing/pa_replication]],
 [[testing/profiles]], [[testing/carrier_effect]].
+
+## 0. What is live (2026-12-19)
+Built in the site at `/legislators/:id` (and a directory at `/legislators`), reached by tapping a sponsor, co-sponsor or
+committee member wherever the bill data carries their id. Code: `web/src/views/Legislator.tsx`, rules in
+`web/src/data/legislators_rules.ts` (golden: `data/__tests__/legislators.regression.mjs`, 34 checks, 4 mutations caught).
+Data: the `Legislators` tab ([[architecture/members]]) + the bill tab's Patron ID and co-patron member ids + the
+Committee_Roster tab (PA, CA).
+
+| Section | Built | Source |
+|---|---|---|
+| Header: name, party, chamber + district, committee seats, offices, official page | yes | Legislators tab, roster |
+| Key numbers: carried · out of committee · passed the chamber they started in · became law or adopted (k of n) — each a button that filters the bill list | yes | bill tab (floor events, outcome, crossed over); origin chamber from the state's own prefix map |
+| Bills: carried, co-signed, each opening its own page (War Room bill page where the state has one) | yes | bill tab |
+| Committees | yes (PA, CA) | Committee_Roster |
+| Who they work with: cross-party share, repeat co-signers both ways (≥3 shared bills AND ≥1.5× their usual rate on same-party bills) | yes | bill tab ids + party from the Legislators tab |
+| District map + facts | no | static census profiles to ship per state |
+| Elections | no | PA results source: owner call |
+| Our history with them | no | the contact log has no legislator field yet (D1 schema change) |
+
+A member missing from the Legislators tab still gets a page, built from the bills that name them (name only), and the
+page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and phone widths before opening the PR.
 
 ## 1. Why a whole-member page, and what exists
 - The drafting room's hardest question — *who carries it?* — is a question about a person, not a bill. So is "who do we

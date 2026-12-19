@@ -5,6 +5,7 @@ import { OutcomeChip, ChamberChip, Star } from "./common";
 import { sourceBillUrl, SOURCE } from "../config";
 import { useStarred } from "../state/tracking";
 import { linkProps, warRoomBillPath } from "../state/router";
+import { MemberName } from "./MemberName";
 import { loadCalendar, nextMeetingFor, minutesUntil, type Meeting as CalMeeting } from "../data/calendar";
 import { dayKey, parseLisDate } from "../data/dates";
 import { loadSummary, typeLabel, type SummaryResult, type SummaryVersion } from "../data/summaries";
@@ -58,7 +59,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
           <div className="metarow"><span className="k">Status ({SOURCE})</span><span>{bill.statusLis || "—"}</span></div>
           <div className="metarow"><span className="k">Where it is</span>
             <span>{bill.lastCommittee ? `${bill.lastCommittee}` : `${bill.chamber} (no current committee)`}</span></div>
-          <div className="metarow"><span className="k">Patron</span><span>{bill.patron || "—"}{bill.patronId ? ` (${bill.patronId})` : ""}</span></div>
+          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : "—"}</span></div>
           <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
           <div className="metarow"><span className="k">Latest vote</span>
             <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
@@ -160,10 +161,11 @@ export function Copatrons({ list }: { list: Bill["copatrons"] }) {
   const [open, setOpen] = useState(false);
   if (list === null) return <span className="muted">not available right now</span>;
   if (list.length === 0) return <span className="muted">none</span>;
-  const groups: { role: string; names: string[] }[] = [];
+  const groups: { role: string; names: { name: string; id: string }[] }[] = [];
   for (const c of list) {
     const g = groups.find((x) => x.role === c.role);
-    if (g) g.names.push(c.name); else groups.push({ role: c.role, names: [c.name] });
+    const who = { name: c.name, id: c.memberId ?? "" };
+    if (g) g.names.push(who); else groups.push({ role: c.role, names: [who] });
   }
   let budget = open ? Infinity : COPATRON_PREVIEW;
   return (
@@ -176,7 +178,7 @@ export function Copatrons({ list }: { list: Bill["copatrons"] }) {
         const count = shown.length < g.names.length ? `${shown.length} of ${g.names.length}` : `${g.names.length}`;
         return (
           <span key={g.role} className="cp-group">
-            <span className="muted">{g.role || "Patron"} ({count}): </span>{shown.join(", ")}
+            <span className="muted">{g.role || "Patron"} ({count}): </span>{shown.map((w, i) => <span key={`${w.id}-${i}`}>{i > 0 && ", "}<MemberName id={w.id} name={w.name} /></span>)}
           </span>
         );
       })}

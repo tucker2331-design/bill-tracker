@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] feat | The legislator page, live build
+Owner: "also implement the legislators page." `/legislators/:id` in every state's site: header from the new
+Legislators tab, four key numbers as k of n that filter the bill list, carried and co-signed bills, committee seats
+(PA, CA), and who they work with (the rate rule from v5). Names in the bill card, War Room bill page and committee
+list now link to the page where an id exists. Plus a directory at `/legislators`. District, elections and our history
+wait on their sources ([[ideas/legislator_portfolio]] §0). Also: PR #314 merged (squash 89093e5) after its review
+fold-in (one-write tab replace; a missing member list turns a Health row red).
+
 ## [2026-12-19] feat | Member ids for PA and CA sponsors + a Legislators tab in every state
 Parity with Virginia, first step toward the legislator page (owner: "get them all level to va … also implement the
 legislators page"). PA and CA bill tabs named sponsors only by printed name (Patron ID 0%). New `states/members.py`

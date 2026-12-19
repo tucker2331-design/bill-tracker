@@ -5,7 +5,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/state/routes.ts /tmp/routes.mjs \
  *         && node web/src/state/__tests__/routes.regression.mjs
  */
-import { parseRoute, routePath, tabOf, warRoomBillPath, detailPath } from "/tmp/routes.mjs";
+import { parseRoute, routePath, tabOf, warRoomBillPath, detailPath, listPath } from "/tmp/routes.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -31,7 +31,18 @@ is("bill card path unchanged", detailPath("bills", "HB1515"), "/bills/HB1515");
 is("war room bill lights War Room", tabOf({ kind: "warroom_bill", id: "HB1" }), "warroom");
 is("bill card keeps Search chrome", tabOf({ kind: "detail", entity: "bills", id: "HB1" }), "search");
 is("a tab is itself", tabOf({ kind: "tab", tab: "health" }), "health");
+is("a legislator page lights War Room", tabOf({ kind: "detail", entity: "legislators", id: "1742" }), "warroom");
+is("the member directory lights War Room", tabOf({ kind: "list", entity: "legislators" }), "warroom");
+is("a CA person id round-trips through the path", parseRoute(detailPath("legislators", "ocd-person/3b12-5362")),
+   { kind: "detail", entity: "legislators", id: "ocd-person/3b12-5362" });
 is("routePath of a tab", routePath({ kind: "tab", tab: "warroom" }), "/war-room");
 
+// The directory link round-trips to the list route.
+{
+  const p = listPath("legislators");
+  const r = parseRoute(p);
+  const ok = p === "/legislators" && r.kind === "list" && r.entity === "legislators";
+  console.log(`  ${ok ? "ok  " : "FAIL"} listPath("legislators") round-trips`); ok ? pass++ : fail++;
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
