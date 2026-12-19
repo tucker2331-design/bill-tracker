@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] fix | Two Senate bills drawn as crossed over: LIS's events contradicted themselves
+The first full event-fill run (all 510 VA bills, 0 behind) raised `Action_Where: 2 disagree`. SB102 and SB139 carry
+LIS event rows coded Senate with a House committee number (H10), so the site read "crossed over · House Finance". Fix
+on `claude/event-refid-guard`: a refid that contradicts its own row places nothing. Case law
+[[failures/assumptions_audit]] #182; same-chamber cases open as [[state/open_anti_patterns]] #23.
+
 ## [2026-12-19] fix | LIS's history file froze in July: VA history now filled from LIS's per-bill events, and Health counts the gap
 Owner found HB1532 with no dates while LIS shows two rows on 9/23/2026. Measured: `HISTORY.CSV` last modified
 2026-07-30 in every session, while LIS's other bulk files update nightly; 510 of 510 VA bills were behind (67 with no

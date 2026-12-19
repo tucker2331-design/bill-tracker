@@ -370,6 +370,16 @@ counted. **Fix options (decide before Jan 13):** (a) during a meeting window, al
 dockets (the calendar knows them); (b) key the calendar's Tier B on `BILLS.CSV`'s `Last_actid`; (c) confirm with LIS
 whether HISTORY.CSV is retired. **Linked from** [[state/current_status]].
 
+## 23. LIS's per-bill events sometimes name a different committee than their own description (found 2026-12-19)
+**Where:** `states/va_lis.fetch_bill_events` → `bill_tracker._derive_position` (last committee).
+**What:** of 1,514 event rows with a committee refid, about 5 name a committee of the same chamber that their own
+description does not ("Left in Courts of Justice" with S05 = Finance). Cross-chamber cases are caught structurally
+([[failures/assumptions_audit]] #182); same-chamber ones can only be seen by reading the description, which may not
+drive output. Today they can change a bill's "where it is" to the refid's committee.
+**Visible?** No. **Fix options:** (a) an internal text cross-check that only COUNTS these on Health; (b) ask LIS which
+field is right; (c) prefer the committee from HISTORY.CSV-era rows when an event's refid differs and the bill has no
+referral event between them. **Linked from** [[state/current_status]].
+
 ## How this page is kept current
 
 - Every new silent-fallback discovered: add here with location + fix plan + severity.

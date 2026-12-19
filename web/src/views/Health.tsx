@@ -212,7 +212,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     unknownOutcome,
     // What's new "(In the House)": the No-chamber bucket must be exactly the rows LIS leaves blank (bill_tracker.py)
     { id: "aw_unknown", cat: "Completeness", name: "Bill actions with no chamber where LIS gives one", value: num(cx?.action_where_unknown), limit: 0, max: 20, impeaches: "no" },
-    { id: "aw_disagree", cat: "Accuracy", name: "Bill actions where LIS's chamber and the committee disagree", value: num(cx?.action_where_disagree), limit: 0, max: 20, impeaches: "no", note: "the committee's chamber is shown" },
+    { id: "aw_disagree", cat: "Accuracy", name: "Bill actions where LIS's chamber and the committee disagree", value: num(cx?.action_where_disagree), limit: 0, max: 20, impeaches: "no", note: "LIS contradicts itself on these; its own chamber label is shown and the committee is not used" },
   ];
   const insts = intake ? intakeInsts : vaInsts;
 
