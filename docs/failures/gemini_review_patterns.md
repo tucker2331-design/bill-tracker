@@ -952,3 +952,21 @@ old code back is the quickest way; if the old code passes, the finding is wrong,
 `bordering()` compares outline points to edges across neighbouring districts. Measured at 0.5–2 ms per district, but
 it ran again on every re-render (for example "Show all"). **Rule: geometry derived only from static props is memoised
 on those props, and the hook sits above any early return.**
+
+## 2026-12-19 — PR #321 (site probe). Codex 2 × P2 valid; Gemini 3 × medium (2 valid, 1 hygiene).
+### Codex P2: the deploy check's list of site inputs missed a file the build reads from outside `web/`
+`web/vite.config.ts` bakes the repo-root `cadence_profiles.json` into the site (`__SPEED_PROFILES__`). A change to only
+that file, with a failed deploy, would have left the live site's freshness limits out of step with the jobs while the
+probe said "no site change waiting". **Rule: a list of "what this artifact is built from" is derived from, or tested
+against, what the build actually reads. Here a test reads every `../` file `vite.config.ts` loads and fails if the
+probe's inputs leave one out.**
+### Codex P2: "the page names no script" accepted a page with only a stylesheet
+The check was "the page names some file", so a page whose script tag was lost (the app cannot start) but whose
+stylesheet survived passed. **Rule: assert the thing that matters (an entry script), not a proxy that usually
+travels with it.**
+### Gemini medium: `http.client.HTTPException` escaped the probe's error handling
+`IncompleteRead` and `BadStatusLine` are `http.client.HTTPException`, which is not an `OSError`. Raised mid-read they
+would have crashed the guard run instead of reading `unknown` (the other rows and the ledger write lost with it).
+**Rule: when a caller's contract is "network trouble raises OSError", translate every exception family the transport
+can raise at that boundary (`urllib.error.URLError` is an OSError; `http.client.HTTPException` is not).** Also: a
+test file write without `with`/encoding (fixed; hygiene).

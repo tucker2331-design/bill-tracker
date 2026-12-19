@@ -91,7 +91,8 @@ os.environ["SITE_ORIGIN_CA"] = "http://localhost:1/"
 ok(P.site_origin("CA") == "http://localhost:1", "an override wins (a custom domain), without its trailing slash")
 del os.environ["SITE_ORIGIN_CA"]
 with tempfile.TemporaryDirectory() as d:          # a renamed Worker is followed without editing the probe
-    open(os.path.join(d, "wrangler.va.toml"), "w").write('name = "bill-tracker-va"\n[vars]\nBILL_TRACKER_STATE = "VA"\n')
+    with open(os.path.join(d, "wrangler.va.toml"), "w", encoding="utf-8") as f:
+        f.write('name = "bill-tracker-va"\n[vars]\nBILL_TRACKER_STATE = "VA"\n')
     ok(P.site_origin("VA", d) == f"https://bill-tracker-va.{P.WORKERS_SUBDOMAIN}.workers.dev", "the VA rename is followed")
 
 # ── reading the page ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -160,6 +161,25 @@ ok(st == "failing" and fails == ["the page answered 503 text/html"], f"a 503 pag
 st, fails, _, _ = judge(site(**{"/": (200, {"content-type": "text/html", **{k.lower(): v for k, v in HEADERS.items()}},
                                      page(assets=()))}))
 ok(st == "failing" and any("names no script" in f for f in fails), f"an empty build fails: {fails}")
+st, fails, _, _ = judge(site(**{"/": (200, {"content-type": "text/html", **{k.lower(): v for k, v in HEADERS.items()}},
+                                     page(assets=("/assets/index-b.css",)))}))
+ok(st == "failing" and any("names no script" in f for f in fails), f"a stylesheet without a script fails (Codex #321): {fails}")
+import re as _re  # noqa: E402
+outside = set(_re.findall(r"new URL\('\.\./([^']+)'", vite))
+ok(outside and outside <= set(P.SITE_INPUTS), f"every file the build reads from outside web/ is a deploy input (Codex #321): {outside}")
+import http.client as _hc  # noqa: E402
+import urllib.request as _ur  # noqa: E402
+_real = _ur.urlopen
+_ur.urlopen = lambda *a, **k: (_ for _ in ()).throw(_hc.IncompleteRead(b""))
+try:
+    for fn, arg in ((P.http_fetch, "https://x.example/"), (P.github_get, "repos/o/r")):
+        try:
+            fn(arg)
+            ok(False, f"{fn.__name__}: IncompleteRead should raise")
+        except OSError:
+            ok(True, "")
+finally:
+    _ur.urlopen = _real
 
 # ── check:deploy ──────────────────────────────────────────────────────────────────────────────────────────────────
 STAMP = {"state": "VA", "commit": SHA}

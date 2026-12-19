@@ -27,6 +27,7 @@ An unreachable site is `unknown`, never a pass. Run: python3 tools/verification/
 from __future__ import annotations
 
 import datetime as _dt
+import http.client
 import json
 import os
 import re
@@ -42,7 +43,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # probe goes `unknown` (the address does not resolve) and opens an incident: drift is loud, not silent.
 WORKERS_SUBDOMAIN = os.environ.get("SITE_WORKERS_SUBDOMAIN", "tucker2331")
 DEPLOY_GRACE = _dt.timedelta(hours=3)     # a Workers build takes minutes; the guard runs every 6 h
-SITE_INPUTS = ("web", "worker", "package.json")   # + the state's own wrangler file
+SITE_INPUTS = ("web", "worker", "package.json", "cadence_profiles.json")   # + the state's wrangler file;
+# cadence_profiles.json is read by web/vite.config.ts and baked into the site (test_site_probe checks every ../ file it reads)
 TIMEOUT = 30
 UA = "bill-tracker-site-probe"
 
@@ -135,8 +137,8 @@ def judge_site(state: str, fetch: Fetch, origin: str, headers_expected: Dict[str
         fails.append(f"the site is built for {stamp.get('state')!r}, not {state}")
     else:
         ok.append(f"built for {state}")
-    if not assets:
-        fails.append("the page names no script (an empty or broken build)")
+    if not any(kind == "script" for _, kind in assets):
+        fails.append("the page names no script (an empty or broken build: the app cannot start)")
     for path, kind in assets:
         try:
             a_st, a_hd, _ = fetch(origin + path)
@@ -227,6 +229,8 @@ def http_fetch(url: str) -> Tuple[int, Dict[str, str], bytes]:
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
     except urllib.error.HTTPError as e:          # an HTTP answer (401, 404, 500) is a verdict, not an outage
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, e.read() if e.fp else b""
+    except http.client.HTTPException as e:       # IncompleteRead, BadStatusLine: not OSErrors, so translate
+        raise OSError(f"{type(e).__name__}: {e}") from e
 
 
 def github_get(path: str) -> Any:
@@ -239,11 +243,13 @@ def github_get(path: str) -> Any:
         req.add_header("Authorization", f"Bearer {tok}")
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return json.loads(r.read().decode())
+            return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
         raise
+    except http.client.HTTPException as e:
+        raise OSError(f"{type(e).__name__}: {e}") from e
 
 
 def waiting_commits(gh: Callable[[str], Any], repo: str, state: str, since_iso: str, site_sha: str,

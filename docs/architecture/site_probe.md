@@ -7,7 +7,7 @@ open_loop: "Owner, in Cloudflare: bill-tracker (VA) → Settings → Build → t
 
 # Site probe — the live site, read the way a visitor reads it
 
-**Code:** `tools/verification/site_probe.py` · **Tests:** `test_site_probe.py` (56 checks, 13 of 13 mutants caught) ·
+**Code:** `tools/verification/site_probe.py` · **Tests:** `test_site_probe.py` (60 checks; mutants caught, including each bot fix) ·
 **Runs in:** the trust-surface guard (`trust_surface_guard.check_live_site`): VA's guard (every 6 h) and each state's
 guard (`state_guard.yml`) for every state with a site (PA, CA; never NY, `site: False`).
 
