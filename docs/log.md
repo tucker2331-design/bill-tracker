@@ -8,6 +8,18 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] pr | VA committee roster: Virginia level with PA and CA on committee seats
+Found while levelling the states: PA and CA had a `Committee_Roster` tab since November, Virginia had none, so its
+legislator page showed no committee seats. The daily `va_legislators.py` now writes it from the LIS Committee and
+MembersByCommittee API (`tools/roster/roster.RosterFetcher`, built July, never wired): the committee list plus one
+call per standing committee (26 requests a day), behind the bill job's session gate (`session_follow_gate`). Keyed by
+`build_committee_maps`' own name rule, so the join is exact. Never partial: an unanswered committee or no seats keeps
+the old tab. Live dry run (session 20271): 25 committees, 466 seats, 0 unknown roles, every bill's committee keyed.
+Site: VA's `committeeRoster` flag is on, so the legislator page shows seats. The War Room keeps its vote-model member
+list, and the roster list now shows only where there is no vote model, so VA is unchanged there. Showing both lists
+is the owner's call. The bulk `CommitteeMembers.csv` was passed over because it has no role column (audit #131).
+Shape watch also covers VA's roster and every state's Legislators tab.
+
 ## [2026-12-19] fix | Publish breaker: no bill job replaces its list with a smaller one inside a session
 Forward-looking health, prevention half (shape watch is the detection half). Measured first: ~200 publishes across
 VA/PA/CA `Metrics_History`, no in-session shrink ever; the three drops on record were session changes (VA 12-10 the

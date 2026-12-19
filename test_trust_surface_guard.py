@@ -192,4 +192,9 @@ ok(T.check_rows([H, ["yesterday", "accuracy", "pass", "", "", ""]], NOW)[0]["sta
 ok(all(r["state"] not in T.STATES_OK for r in T.check_rows([], NOW)), "every no-result state opens an incident")
 ok(T.payload_in_header(['{"records_written": 25557}'], "records_written"), "NY's payload key")
 ok(not T.payload_in_header(['{"records_written": 25557}']), "VA/PA/CA still need universe_count")
+# Every state with a site watches the tabs its legislator pages read (VA through VA_WATCH_TABS, run without --state)
+ok("Legislators" in T.VA_WATCH_TABS, "VA watches its Legislators tab")
+ok("Committee_Roster" in T.VA_WATCH_TABS, "VA watches its committee roster (2026-12-19), as PA and CA do")
+ok(all("Legislators" in c.get("watch_tabs", ()) for c in T.STATE_SURFACES.values() if c.get("site", True)),
+   "PA and CA watch their Legislators tabs")
 print(f"ALL {_checks} trust-surface guard tests passed")

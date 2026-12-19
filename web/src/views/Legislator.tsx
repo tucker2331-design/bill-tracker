@@ -6,7 +6,7 @@
 //   Header        the Legislators tab (states/members.py): name, chamber, district, party, offices
 //   Key numbers   this session's bills by Patron ID: carried, out of committee, passed their chamber, became law
 //   Bills         carried and co-signed, each opening the bill's own page
-//   Committees    the Committee_Roster tab, by member id (PA, CA)
+//   Committees    the Committee_Roster tab, by member id (PA, CA, VA)
 //   Who they work with   repeat co-signers both ways, by member id, with the usual-rate rule (legislators_rules.ts)
 // Not yet: the district map and facts (static census profiles to ship per state), elections (PA results source is an
 // owner call), our history (the contact log is kept per bill, not per member). docs/ideas/legislator_portfolio.md.

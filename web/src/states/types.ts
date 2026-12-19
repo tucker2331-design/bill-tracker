@@ -40,7 +40,7 @@ export interface StateConfig {
     timeline: boolean;     // the pipeline drawing on Today
     warroom: boolean;      // War Room tab + bill page
     predictions: boolean;  // the vote model's served calls (War Room member bar, order, bill-page member calls)
-    committeeRoster: boolean;   // the bill page lists the current committee's members from a roster tab
+    committeeRoster: boolean;   // a Committee_Roster tab exists: legislator seats; the bill page lists the room (no vote model)
     summaries: boolean;    // the source's summary text on the bill card
     health: "full" | "intake";   // the same Health screen; full = watched jobs + outside checks + incident ledger (every
                                  // state since 2026-12-15); intake = only the state's own job checks

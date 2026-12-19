@@ -1,8 +1,8 @@
 ---
 tags: [architecture, ingestion, roster, votes, war-room, scoping]
-updated: 2026-07-17
+updated: 2026-12-19
 status: active
-open_loop: SCOPED, not built. W5 CLOSED (re-measured 2026-07-27: 9,129 votes / 318,282 member-vote pairs / 147 members / vocab Y,N,X,A / 0 malformed) — the matrix is already in a blob we fetch, so ZERO per-member API calls, and the storage estimate drops ~10x to ~1M cells. Endpoints + fields all probe-confirmed structural (chair/party/district/votes). Unresolved before build — (1) companion-bill sourcing has no confirmed endpoint; (2) the votes store must NOT be Sheets (volume blows the 10M-cell ceiling) — D1 vs Azure-blob-mirror is an owner/architecture call; (3) whether roster/vote ingest lives in calendar_worker or its own worker.
+open_loop: The ROSTER half is BUILT (2026-12-19, va_legislators.py writes Committee_Roster daily; see the section below) — the votes half is SCOPED, not built. W5 CLOSED (re-measured 2026-07-27: 9,129 votes / 318,282 member-vote pairs / 147 members / vocab Y,N,X,A / 0 malformed) — the matrix is already in a blob we fetch, so ZERO per-member API calls, and the storage estimate drops ~10x to ~1M cells. Endpoints + fields all probe-confirmed structural (chair/party/district/votes). Unresolved before build — (1) companion-bill sourcing has no confirmed endpoint; (2) the votes store must NOT be Sheets (volume blows the 10M-cell ceiling) — D1 vs Azure-blob-mirror is an owner/architecture call; (3) whether vote ingest lives in calendar_worker or its own worker (the roster answered it: its own daily job).
 ---
 
 # Roster & member-vote ingestion — scoping (the data under the War Room)
@@ -12,6 +12,24 @@ open_loop: SCOPED, not built. W5 CLOSED (re-measured 2026-07-27: 9,129 votes / 3
 > API, session 20261** on 2026-07-17 — measure-first ([[workflow/reasoning_doctrine]]), not assumed. This page
 > records exactly what LIS returns so the build is mechanical. It is a READ-from-LIS ingest, architecturally
 > separate from the org WRITE path ([[ideas/war_room_scoping]] D2, Worker+D1).
+
+## BUILT 2026-12-19: the roster half (Virginia's `Committee_Roster` tab)
+
+Virginia now publishes the tab PA and CA have had since November, so the War Room can list the committee's members
+and the legislator page can show a member's seats ([[ideas/state_baseline_parity]], the reverse gap).
+
+- **Job:** `va_legislators.py` (daily, `va_legislators.yml`), after the Legislators directory. A roster failure never
+  holds back the directory.
+- **Fetch:** `tools/roster/roster.RosterFetcher` — the committee list (1 call) plus one
+  `GetCommitteeMembersListAsync` per **standing** committee (~25). No per-member calls: name, party and district come
+  from the Legislators rows by MemberNumber, so the roster and the legislator page agree.
+- **Session:** the active session LIS declares, through the bill job's own gate (`session_follow_gate`, A-1).
+  `RosterFetcher` takes `active_session` for that; tools still get the frozen 2025/2026 set.
+- **Key:** `states/va_roster.committee_key` = `build_committee_maps`' full-name rule ("House " + Name), the string a
+  bill's Last Committee carries. `test_va_roster.py` checks the two against the real `build_committee_maps`.
+- **Never partial:** a committee LIS does not answer, or an answer with no seats, keeps the previous tab and says why
+  (`roster_status`). Counts printed each run: `bills_committee_without_roster`, `roster_roles_unrecognised`,
+  `roster_members_without_legislator`, `roster_committees_empty`.
 
 ## Why this exists
 The War Room's entire "FROM LIS · verified" column group — committee roster, who chairs it, each member's party
