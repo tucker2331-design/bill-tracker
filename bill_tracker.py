@@ -728,23 +728,28 @@ def _fill_history_from_events(http_session, blob_code, universe, bills_meta, his
              "events_fill_ran": False}
     grid = (extras or {}).get("events_cache_grid")
     fetcher = getattr(_ADAPTER, "fetch_bill_events", None)
-    if grid is not None and fetcher is not None and source:
+    if grid is not None and fetcher is not None:
         cache, bad = bill_events_fill.load_cache(grid, blob_code)
-        to_fetch, planned = bill_events_fill.plan(ids, source, hist_by_bill, cache, _parse_date)
-        got = bill_events_fill.fetch(to_fetch, ids, source, cache,
-                                     lambda lid: fetcher(http_session, lid, blob_code))
+        # Deciding WHAT to fetch needs BILLS.CSV's change signal; using what is already cached does not. On a night
+        # BILLS.CSV fails, the cache is still merged, so filled bills never lose their dates (Codex P2 #323, lesson #60).
+        if source:
+            to_fetch, planned = bill_events_fill.plan(ids, source, hist_by_bill, cache, _parse_date)
+            got = bill_events_fill.fetch(to_fetch, ids, source, cache,
+                                         lambda lid: fetcher(http_session, lid, blob_code))
+            stats.update(planned, **got)
+            if got["events_fetch_failed"]:
+                _alert("WARN", "API_FAILURE",
+                       f"LIS bill events: {got['events_fetch_failed']} of {len(to_fetch)} fetches failed "
+                       f"(e.g. {got['events_fetch_failed_sample'][:3]}); those bills keep their older history.")
         merged = bill_events_fill.merge(hist_by_bill, cache, set(ids), _parse_date)
-        stats.update(planned, **got, **merged, events_cache_unreadable_rows=bad, events_fill_ran=True)
+        stats.update(merged, events_cache_unreadable_rows=bad, events_fill_ran=True)
         extras["events_cache"] = cache          # run_bill_tracker writes it back after a successful publish
-        if got["events_fetch_failed"]:
-            _alert("WARN", "API_FAILURE",
-                   f"LIS bill events: {got['events_fetch_failed']} of {len(to_fetch)} fetches failed "
-                   f"(e.g. {got['events_fetch_failed_sample'][:3]}); those bills keep their older history.")
         if bad:
             _alert("WARN", "DATA_ANOMALY", f"{bill_events_fill.EVENTS_TAB}: {bad} cached row(s) unreadable; refetched.")
-    behind, sample = bill_events_fill.count_behind(source, hist_by_bill, _parse_date)
-    stats.update(history_behind_lis=behind, history_behind_lis_sample=sample,
-                 history_behind_lis_of=sum(1 for v in source.values() if v["latest"] is not None))
+    # UNKNOWN, not 0, when BILLS.CSV gave no dates: a missing source must never read as "nothing behind" (audit #15).
+    dated = sum(1 for v in source.values() if v["latest"] is not None)
+    behind, sample = bill_events_fill.count_behind(source, hist_by_bill, _parse_date) if dated else (None, [])
+    stats.update(history_behind_lis=behind, history_behind_lis_sample=sample, history_behind_lis_of=dated)
     return stats
 
 
@@ -1418,7 +1423,10 @@ def run_bill_tracker():
             except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as _ev_err:
                 _alert("WARN", "API_FAILURE", f"{bill_events_fill.EVENTS_TAB} write failed ({type(_ev_err).__name__}: "
                                               f"{_ev_err}); this run's history is published, next run refetches.")
-        if completeness["history_behind_lis"]:
+        if completeness["history_behind_lis"] is None and completeness["records_written"]:
+            _alert("WARN", "API_FAILURE", "BILLS.CSV gave no action dates this run, so whether our history is behind "
+                                          "LIS is UNKNOWN (Health shows no reading); cached LIS events were still used.")
+        elif completeness["history_behind_lis"]:
             _alert("WARN", "DATA_ANOMALY",
                    f"{completeness['history_behind_lis']} of {completeness['history_behind_lis_of']} bills: LIS's "
                    f"BILLS.CSV shows an action newer than our history (e.g. {completeness['history_behind_lis_sample'][:5]}); "

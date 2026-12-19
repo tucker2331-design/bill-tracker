@@ -118,6 +118,41 @@ check("oversize bill not cached, counted", F.cache_rows(big, "20271", {"HB9"}, "
 check("bills that left the universe are dropped", len(F.cache_rows(cache, "20271", {"HB9"}, "t")[0]), 2)
 json.dumps(grid)   # the grid must be plain JSON-able cells for the Sheets write
 
+print("bill job wiring: BILLS.CSV down -> cache still merged, behind = unknown (Codex P2 #323)")
+import bill_tracker as BT   # noqa: E402  (heavy import: the real pipeline function, no network used below)
+
+calls = []
+
+
+class _Adapter:   # the state adapter, with a fetcher that must NOT be called when BILLS.CSV is down
+    @staticmethod
+    def fetch_bill_events(_http, lid, _sess):
+        calls.append(lid)
+        return EVENTS[lid]
+
+
+_real = BT._ADAPTER
+BT._ADAPTER = _Adapter
+try:
+    universe = [{"LegislationNumber": "HB 1532", "LegislationID": 102469},
+                {"LegislationNumber": "HB9", "LegislationID": 98631}]
+    hist = {k: [dict(r) for r in v] for k, v in HIST.items()}
+    ex = {"events_cache_grid": grid}          # the cache tab from the round-trip above
+    st = BT._fill_history_from_events(None, "20271", universe, {}, hist, ex)   # {} = BILLS.CSV unavailable
+    check("no LIS fetch without the change signal", calls, [])
+    check("cached events still merged", [r["date"] for r in hist["HB1532"]], ["9/23/2026", "9/23/2026"])
+    check("behind is UNKNOWN, not 0", (st["history_behind_lis"], st["history_behind_lis_of"]), (None, 0))
+    meta = {"HB1532": {"latest_action_date": D(2026, 9, 23), "latest_action_sig": "H2201|2026-09-23"},
+            "HB9": {"latest_action_date": D(2026, 11, 17), "latest_action_sig": "H2094|2026-11-17"}}
+    hist = {k: [dict(r) for r in v] for k, v in HIST.items()}
+    st = BT._fill_history_from_events(None, "20271", universe, meta, hist, {"events_cache_grid": []})
+    check("cold start fetches both behind bills", sorted(calls), [98631, 102469])
+    check("nothing behind after the fill", (st["history_behind_lis"], st["history_behind_lis_of"]), (0, 2))
+    st = BT._fill_history_from_events(None, "20271", universe, meta, {k: [dict(r) for r in v] for k, v in HIST.items()}, None)
+    check("no cache passed (tests/replay): nothing fetched, gap still counted", (st["events_fill_ran"], st["history_behind_lis"]), (False, 2))
+finally:
+    BT._ADAPTER = _real
+
 if FAILURES:
     print(f"\n{len(FAILURES)} FAILED: {FAILURES}")
     sys.exit(1)
