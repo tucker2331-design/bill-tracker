@@ -142,8 +142,8 @@ OTHER_STATE_JOBS["state_checks.yml"] = "the outside checks of PA, CA and NY — 
 # Incident_Log in its own spreadsheet. A state watches its own jobs plus the shared machinery that serves it. Virginia
 # keeps the exact behaviour above (no `--state`): its list is every scheduled job minus OTHER_STATE_JOBS.
 # Virginia's other watched tabs (it runs without --state, so it is not in STATE_SURFACES): the legislator directory,
-# written daily by va_legislators.yml. Virginia has no Committee_Roster tab yet.
-VA_WATCH_TABS = ("Legislators",)
+# and the committee roster (2026-12-19), both written daily by va_legislators.yml.
+VA_WATCH_TABS = ("Committee_Roster", "Legislators")
 
 STATE_SURFACES = {
     # watch_tabs: other tabs the site reads, watched by shape_watch beside the bill tab (PA's roster went empty

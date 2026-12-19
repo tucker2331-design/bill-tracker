@@ -13,7 +13,7 @@ const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
 is("PA screens: Calendar; War Room without vote predictions, with committee rosters; the chamber subway; full Health without the calendar worker (2026-12-15)",
    PA.features, { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false });
 is("VA screens unchanged: everything on incl. predictions, no roster section, full Health",
-   VA.features, { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: false, summaries: true, health: "full", calendarWorker: true });
+   VA.features, { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: true, summaries: true, health: "full", calendarWorker: true });
 is("PA's calendar says future session days are not published; VA has no note",
    [/no future list of session days is published/.test(PA.calendarNote), VA.calendarNote], [true, ""]);
 is("PA's subway: concurrence back on the first chamber; resolutions not drawn; the Governor forks to law, waiting and vetoed (veto verbs mapped 2026-12-15)",

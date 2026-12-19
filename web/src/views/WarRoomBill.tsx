@@ -25,6 +25,11 @@ import { STATE } from "../states";
 import { linkProps, tabPath } from "../state/router";
 import { useStarred } from "../state/tracking";
 
+// The committee's member list from the roster tab: only where there is no vote model. Virginia's War Room lists the
+// room's members through MemberCalls (the vote model's calls), so its roster (2026-12-19) feeds the legislator page's
+// committee seats and is not listed here a second time. Showing both is a design call for the owner.
+const showRoster = STATE.features.committeeRoster && !STATE.features.predictions;
+
 export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bill[]; sessionCode: string }) {
   const tracked = useStarred().has(id);
   const bill = bills.find((b) => b.bill === id);
@@ -78,7 +83,7 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
           <MemberCalls bill={bill.bill} sessionCode={sessionCode} />
         </section>
       )}
-      {STATE.features.committeeRoster && (
+      {showRoster && (
         <section className="wb-group" aria-label="Committee">
           <CommitteeMembers lastCommittee={bill.lastCommittee} chamber={bill.chamber} />
         </section>
@@ -110,8 +115,8 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
       )}
 
       <p className="muted wb-foot">Status, votes, committees{STATE.features.summaries ? " and the summary" : ""}
-        {STATE.features.committeeRoster && !STATE.rosterSourceName ? ", committee members" : ""}: {STATE.sourceLongName}.
-        {STATE.features.committeeRoster && STATE.rosterSourceName ? ` Committee members: ${STATE.rosterSourceName}.` : ""}
+        {showRoster && !STATE.rosterSourceName ? ", committee members" : ""}: {STATE.sourceLongName}.
+        {showRoster && STATE.rosterSourceName ? ` Committee members: ${STATE.rosterSourceName}.` : ""}
         {STATE.features.predictions ? " Member calls: the vote model's served calls." : ""} Position and contacts: your
         team's own entries, not from {SOURCE}.</p>
     </div>

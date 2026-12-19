@@ -29,7 +29,7 @@ The baseline runs both ways ("if you go beyond, update VA").
 
 | PA and CA have | Virginia | what it takes |
 |---|---|---|
-| **committee rosters** (`Committee_Roster` tab): committee seats on the legislator page, members in the War Room | 🟡 **2026-12-19:** the daily `va_legislators.py` writes `Committee_Roster` from the LIS committee API, with roles ([[architecture/roster_and_votes_ingestion]]). The site flag (`committeeRoster`) flips once the live tab is checked | the bulk `CommitteeMembers.csv` was passed over: it has no role column (audit #131) |
+| **committee rosters** (`Committee_Roster` tab): committee seats on the legislator page, members in the War Room | ✅ **2026-12-19:** the daily `va_legislators.py` writes `Committee_Roster` from the LIS committee API, with roles ([[architecture/roster_and_votes_ingestion]]): 25 standing committees, 466 seats, every bill's committee keyed. The legislator page shows seats; the War Room keeps its vote-model member list (showing both lists is an owner call) | the bulk `CommitteeMembers.csv` was passed over: it has no role column (audit #131) |
 
 ## Next, in order
 1. ~~**Full Health for PA and CA**~~ — done 2026-12-15 (#285, #286); New York has the same backend, no site yet.

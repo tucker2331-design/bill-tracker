@@ -101,8 +101,8 @@ compare the sheet with the source. Shape watch catches regressions. The outside 
 but plausible. The two layers cover different classes.
 
 ## Other tabs the site reads
-The same check watches each state's `Committee_Roster` (PA, CA) and, since 2026-12-19, every state's `Legislators`
-tab (VA through `VA_WATCH_TABS`; the legislator page's header and the directory read it). Neither carries a session
+The same check watches each state's `Committee_Roster` (PA, CA; VA since 2026-12-19) and, since 2026-12-19, every
+state's `Legislators` tab (VA's two through `VA_WATCH_TABS`; the legislator page's header and the directory read it). Neither carries a session
 column, so the never-shrink rule does not apply to them (a directory loses departed members by design). Each tab gets its own Guard_Status row
 (`check:shape:<tab>`) and its own history rows (`Tab` column), with no site-vocabulary rules, and its first column may
 repeat. This was added the same day for a reason. Measuring for this page turned up a live break: PA's roster had
