@@ -111,7 +111,8 @@ def fetch(to_fetch: List[str], ids: Dict[str, Any], source: Dict[str, Dict[str, 
     for bill in to_fetch:
         try:
             events = fetch_events(ids[bill])
-        except Exception as err:   # noqa: BLE001 — any per-bill failure is counted + sampled, never fatal or silent
+        except (OSError, ValueError) as err:   # network/HTTP (requests errors are OSError) or a bad body; a coding
+            # error (KeyError, TypeError...) is NOT caught: it must crash loudly, not pose as an LIS outage (lesson #61)
             failed += 1
             if len(sample) < 5:
                 sample.append(f"{bill}: {type(err).__name__}: {err}"[:200])

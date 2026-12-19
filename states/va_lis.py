@@ -46,7 +46,8 @@ def fetch_bill_events(http_session, legislation_id, session_code):
     dated = []
     skipped = 0
     for i, ev in enumerate(events):
-        when = str((ev or {}).get("EventDate") or "")[:10]
+        ev = ev if isinstance(ev, dict) else {}   # normalised once: a null/non-object event has no date -> skipped
+        when = str(ev.get("EventDate") or "")[:10]
         try:
             day = datetime.date.fromisoformat(when)
         except ValueError:

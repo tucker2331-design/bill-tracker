@@ -88,6 +88,11 @@ def fake(lid):
 got = F.fetch(["HB1532", "HB9"], IDS, SOURCE, cache, fake)
 check("one fetched, one failed", (got["events_fetched"], got["events_fetch_failed"]), (1, 1))
 check("failure sampled", got["events_fetch_failed_sample"], ["HB9: TimeoutError: read timed out"])
+try:
+    F.fetch(["HB1532"], IDS, SOURCE, {}, lambda lid: {}["boom"])
+    check("a coding error inside the fetcher propagates", "swallowed", "raised")
+except KeyError:
+    check("a coding error inside the fetcher propagates", "raised", "raised")
 cache = {}
 F.fetch(["HB1532", "HB9"], IDS, SOURCE, cache, lambda lid: EVENTS[lid])
 
@@ -152,6 +157,30 @@ try:
     check("no cache passed (tests/replay): nothing fetched, gap still counted", (st["events_fill_ran"], st["history_behind_lis"]), (False, 2))
 finally:
     BT._ADAPTER = _real
+
+print("VA adapter: a null event is skipped and counted, never a crash (Gemini high #323)")
+import states.va_lis as VL   # noqa: E402
+
+
+class _R:
+    status_code = 200
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return {"LegislationEvents": [None, {"EventDate": "2026-09-23T09:46:00", "ChamberCode": None,
+                                             "Description": "Committee Referral Pending", "ReferenceNumber": None}]}
+
+
+class _S:
+    def get(self, *a, **k):
+        return _R()
+
+
+rows = VL.fetch_bill_events(_S(), 102469, "20271")
+check("null event skipped, real one kept", ([dict(r) for r in rows], rows.skipped_no_date),
+      ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "code": " "}], 1))
 
 if FAILURES:
     print(f"\n{len(FAILURES)} FAILED: {FAILURES}")
