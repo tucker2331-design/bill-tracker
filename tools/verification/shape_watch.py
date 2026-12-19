@@ -46,6 +46,8 @@ DROP_MIN = 5                  # ...when it is also at least this many cells
 VOLATILE_DROPS = 1            # a column that fell (unflagged) this often this session is volatile, not broken
 UNSTICK = 3                   # publishes of the same lower row count that make it the new truth
 PROFILE_MAX_CHARS = 40_000    # a Sheets cell holds 50,000; the vocab of the widest columns is dropped first
+SITE_VALS_MAX = 50            # distinct values recorded per site-read column; any past this are counted, never dropped
+SITE_VAL_LEN = 80             # a value longer than this is cut (no value the site can show is anywhere near it)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TYPES_TS = os.path.join(ROOT, "web", "src", "data", "types.ts")
@@ -110,16 +112,21 @@ def meaningful(cell: str, is_json: bool) -> Optional[bool]:
     return obj is not None
 
 
+def _json_or_none(text: str) -> Any:
+    """Parsed JSON, or None when the text is not JSON. A header cell that is not the payload is simply not it."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
 def _payload(header: List[str]) -> dict:
+    """The run's JSON payload cell in the header row (session code, as-of), or {} when the header has none."""
     for c in header:
         c = (c or "").strip()
-        if c.startswith("{"):
-            try:
-                obj = json.loads(c)
-            except ValueError:
-                continue
-            if isinstance(obj, dict) and ("universe_count" in obj or "records_written" in obj):
-                return obj
+        obj = _json_or_none(c) if c.startswith("{") else None
+        if isinstance(obj, dict) and ("universe_count" in obj or "records_written" in obj):
+            return obj
     return {}
 
 
@@ -182,9 +189,34 @@ def profile(values: List[List[str]], unique_key: bool = True) -> dict:
         cols[name] = col
     prof = {"key": (header[0] if header else "").strip(), "rows": len(rows),
             "blank_keys": sum(1 for k in keys if not k), "dup_keys": dups,
-            "session": session, "asof": asof, "cols": cols}
+            "session": session, "asof": asof, "cols": cols, "site_vals": _site_vals(header, rows)}
     _fit(prof)
     return prof
+
+
+def _site_vals(header: List[str], rows: List[List[str]]) -> Dict[str, dict]:
+    """Every distinct value of each column the site maps to a fixed set (Outcome, Chamber, the floor columns, the
+    yes/no flags), with counts — recorded apart from the INFO vocab, so no vocab cap (25 values, 40 characters, the
+    cell-size trim) can ever hide a value the site cannot show. Past SITE_VALS_MAX distinct values the rest are
+    counted in "more", never dropped silently."""
+    watched = set(SITE_ENUM_COLUMNS) | set(SITE_FLAG_COLUMNS)
+    out: Dict[str, dict] = {}
+    for i, name in _columns(header):
+        if name not in watched:
+            continue
+        vals: Dict[str, int] = {}
+        more = 0
+        for r in rows:
+            cell = (r[i] if i < len(r) else "").strip()
+            if not cell:
+                continue
+            cell = cell if len(cell) <= SITE_VAL_LEN else cell[:SITE_VAL_LEN] + "…"
+            if cell in vals or len(vals) < SITE_VALS_MAX:
+                vals[cell] = vals.get(cell, 0) + 1
+            else:
+                more += 1
+        out[name] = {"vals": vals, "more": more}
+    return out
 
 
 def _fit(prof: dict) -> None:
@@ -198,7 +230,7 @@ def _fit(prof: dict) -> None:
 
 # ── judge: does it still look like itself? ─────────────────────────────────────────────────────────────────────────
 def _session_key(s: str) -> Optional[Tuple[int, ...]]:
-    """"20271" -> (20271,); PA's "2025_0" -> (2025, 0). None when there are no digits. Compared only within one
+    """'20271' -> (20271,); PA's '2025_0' -> (2025, 0). None when there are no digits. Compared only within one
     state's own history, so the shapes always match."""
     parts = re.findall(r"\d+", s or "")
     return tuple(int(x) for x in parts) if parts else None
@@ -227,7 +259,12 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     effect: it sets cur["flags"] (the columns it failed), which the history row carries forward."""
     fails: List[str] = []
     notes: List[str] = []
-    last = history[-1] if history else None
+    # The baseline is the last HEALTHY profile, never simply the last one: a run that failed an invariant is saved
+    # too, and comparing against it would pass the very next run of the same break (a column gone, a session gone
+    # backwards) — one failing run, then silence. Profiles that broke an invariant carry "bad".
+    healthy = [p for p in history if not p.get("bad")]
+    last = healthy[-1] if healthy else None
+    bad: List[str] = []
 
     # invariants
     key = cur.get("key") or "first column"
@@ -243,39 +280,50 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     if last:
         gone = [n for n in last["cols"] if n not in cur["cols"]]
         if gone:
-            fails.append(f"column(s) gone since the last run: {', '.join(gone)}")
+            # A column dropped on purpose is accepted once UNSTICK publishes in a row (this one included) carry the
+            # same column set: the new set is then the baseline. Until then it keeps failing, run after run.
+            tail = (history + [cur])[-UNSTICK:]
+            same = len(tail) == UNSTICK and all(set(p.get("cols", {})) == set(cur["cols"]) for p in tail)
+            if same:
+                notes.append(f"column(s) gone for {UNSTICK} publishes in a row: {', '.join(gone)} — taken as a real "
+                             f"change in the source")
+            else:
+                fails.append(f"column(s) gone since the last healthy run: {', '.join(gone)}")
+                bad.append("columns")
         new = [n for n in cur["cols"] if n not in last["cols"]]
         if new:
             notes.append(f"new column(s): {', '.join(new)}")
-        a, b = _session_key(last.get("session", "")), _session_key(cur.get("session", ""))
-        if a is not None and b is not None and b < a:
-            fails.append(f"the session went backwards: {last['session']} -> {cur['session']}")
-        elif a is not None and b is not None and b > a:
-            notes.append(f"new session {cur['session']} (was {last['session']}): learning starts again")
+        b = _session_key(cur.get("session", ""))
+        keys = [(k, p.get("session", "")) for p in healthy for k in [_session_key(p.get("session", ""))] if k is not None]
+        if b is not None and keys:
+            top_key, top = max(keys)
+            if b < top_key:
+                # No un-stick: a session code never legitimately goes back (#163). It fails until the bill job
+                # publishes the right session again (or a person clears the Shape_History rows).
+                fails.append(f"the session went backwards: {top} -> {cur['session']}")
+                bad.append("session")
+            elif b > top_key and _session_key(last.get("session", "")) == top_key:
+                notes.append(f"new session {cur['session']} (was {top}): learning starts again")
     site_fails: List[str] = []
     if enums is not None:
-        for col, typ in SITE_ENUM_COLUMNS.items():
-            vocab = cur["cols"].get(col, {}).get("vocab")
-            if vocab is None:
+        sv = cur.get("site_vals", {})
+        for col, allowed, what in ([(c, enums.get(t, set()), "the site cannot show") for c, t in SITE_ENUM_COLUMNS.items()]
+                                   + [(c, a, "the site reads as 'no'") for c, a in SITE_FLAG_COLUMNS.items()]):
+            rec = sv.get(col)
+            if rec is None:
                 continue
-            unknown = sorted(v for v in vocab if v not in enums.get(typ, set()))
-            if unknown:
-                site_fails.append(f"{col} has value(s) the site cannot show: "
-                             + ", ".join(f"{v!r} ({vocab[v]})" for v in unknown[:5]))
+            vals = rec.get("vals", {})
+            unknown = sorted(v for v in vals if v not in allowed)
+            extra = f" and {rec['more']:,} more cell(s) past {SITE_VALS_MAX} distinct values" if rec.get("more") else ""
+            if unknown or extra:
+                site_fails.append(f"{col} has value(s) {what}: "
+                                  + ", ".join(f"{v!r} ({vals[v]})" for v in unknown[:5]) + extra)
         for col, typ in SITE_ENUM_COLUMNS.items():
             # A blank is a value too: where the site's type has no "" (Outcome, Chamber), a blank cell is shown as
             # something it is not — "In progress", or a chamber guessed from the bill number (#155, #161).
             c = cur["cols"].get(col)
             if c is not None and "" not in enums.get(typ, set()) and c["filled"] < cur["rows"]:
                 site_fails.append(f"{cur['rows'] - c['filled']:,} row(s) have no {col}; the site has no way to show that")
-        for col, allowed in SITE_FLAG_COLUMNS.items():
-            vocab = cur["cols"].get(col, {}).get("vocab")
-            if vocab is None:
-                continue
-            unknown = sorted(v for v in vocab if v not in allowed)
-            if unknown:
-                site_fails.append(f"{col} has value(s) the site reads as 'no': "
-                             + ", ".join(f"{v!r} ({vocab[v]})" for v in unknown[:5]))
 
     if has_site:
         fails.extend(site_fails)
@@ -284,13 +332,20 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         # what its site would have to map first, so they are reported.
         notes.extend(f"no site yet, so not failed: {x}" for x in site_fails)
 
-    # never shrink within a session
+    if cur["rows"] == 0:
+        bad.append("rows")
+    cur["bad"] = bad
+
+    # never shrink within a session. The high-water mark starts again at the last publish that ACCEPTED a lower
+    # count: once 95 is taken as the real size, 96 is growth, not "down from 100".
     pubs = _publishes(history + [cur], cur.get("session", ""))
     if cur.get("session") and len(pubs) >= 2:
-        high = max(p["rows"] for p in pubs[:-1])
+        since = max((i for i, p in enumerate(pubs[:-1]) if p.get("rows_accepted")), default=0)
+        high = max(p["rows"] for p in pubs[since:-1])
         if cur["rows"] < high:
             tail = pubs[-UNSTICK:]
             if len(tail) == UNSTICK and all(p["rows"] == cur["rows"] for p in tail):
+                cur["rows_accepted"] = True
                 notes.append(f"the bill list is {cur['rows']:,} (was {high:,}) for {UNSTICK} publishes in a row: "
                              f"taken as a real change in the source")
             else:
@@ -445,7 +500,12 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
             ws = sh.add_worksheet(title=HISTORY_TAB, rows=HISTORY_KEEP + 10, cols=len(HISTORY_HEADER))
             ws.update(values=[HISTORY_HEADER], range_name="A1", value_input_option="RAW")
             print(f"🆕 [shape_watch] created the {HISTORY_TAB} tab")
-        elif not hist_values or [c.strip() for c in hist_values[0][:len(HISTORY_HEADER)]] != HISTORY_HEADER:
+        elif not hist_values:
+            # The tab exists but is empty (made by hand, or cleared to reset): nothing of anyone's to lose. Start it.
+            ws.update(values=[HISTORY_HEADER], range_name="A1", value_input_option="RAW")
+            hist_values = [HISTORY_HEADER]
+            print(f"🆕 [shape_watch] {HISTORY_TAB} was empty: wrote its header")
+        elif [c.strip() for c in hist_values[0][:len(HISTORY_HEADER)]] != HISTORY_HEADER:
             # A tab by that name that is not ours: never overwrite what we did not write. Say so, keep judging.
             return guard_row(fails, notes + [f"{HISTORY_TAB} exists but is not this check's history; not written"], bad,
                              tab, bill_tab)

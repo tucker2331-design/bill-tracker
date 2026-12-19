@@ -83,7 +83,12 @@ _, f, n = verdict(tab(asof="2026-12-19T10:00:00Z", extra_rows=300), h)
 ok(f == [], f"300 new prefiled bills (no committee, no history) is growth, not a drop: {f}")
 _, f, n = verdict(tab(session="20281", n=40, asof="2027-12-01T10:00:00Z"), h)
 ok(f == [] and any("new session" in x for x in n), f"a new session starts learning again, never fails: {f} {n}")
-up = lambda i: '[{"date": "2026-12-20", "committee": "Rules"}]' if i < 60 else "[]"  # noqa: E731
+
+
+def up(i):
+    return '[{"date": "2026-12-20", "committee": "Rules"}]' if i < 60 else "[]"
+
+
 hu = history_of(10, upcoming=up)
 _, f, n = verdict(tab(asof="2026-12-21T10:00:00Z"), hu)
 ok(f == [], f"meetings that passed empty the Upcoming column by nature: {f}")
@@ -172,6 +177,51 @@ flag = tab(asof="2026-12-19T10:00:00Z")
 flag[2][7] = "Yes"
 ok(any("Crossed Over" in x for x in verdict(flag, h)[1]), "a yes/no flag the site would read as no")
 
+
+# ── a failed run is never the baseline (PR #313 review: Codex P1) ────────────────────────────────────────────────
+# the session read backwards twice in a row: the second run must fail too, not compare against the first bad one
+pb1, f1, _ = verdict(tab(session="20261", asof="2026-12-19T10:00:00Z"), h)
+pb2, f2, _ = verdict(tab(session="20261", asof="2026-12-19T11:00:00Z"), h + [pb1])
+ok(pb1["bad"] == ["session"] and any("went backwards" in x for x in f2), f"backwards session keeps failing: {f2}")
+_, f3, _ = verdict(tab(session="20261", asof="2026-12-19T12:00:00Z"), h + [pb1, pb2])
+ok(any("went backwards" in x for x in f3), "...with no un-stick: a session never legitimately goes back")
+_, f4, n4 = verdict(tab(asof="2026-12-19T13:00:00Z"), h + [pb1, pb2])
+ok(f4 == [] and not any("new session" in x for x in n4), f"the right session again passes, quietly: {f4} {n4}")
+# a column gone keeps failing on the next run, then is accepted after UNSTICK identical publishes
+g1, f1, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T10:00:00Z")], h)
+g2, f2, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T11:00:00Z")], h + [g1])
+ok(any("column(s) gone" in x for x in f2), f"a gone column keeps failing on the next run: {f2}")
+g3, f3, n3 = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T12:00:00Z")], h + [g1, g2])
+ok(f3 == [] and any("taken as a real change" in x for x in n3) and not g3["bad"], f"accepted after 3: {f3} {n3}")
+_, f4, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T13:00:00Z")], h + [g1, g2, g3])
+ok(f4 == [], f"the accepted column set is the new baseline: {f4}")
+
+# ── an accepted lower count is the new high-water mark (Codex P2) ────────────────────────────────────────────────
+_, f, n = verdict(tab(n=96, asof="2026-12-19T13:00:00Z"), hs)
+ok(f == [] and hs[-1].get("rows_accepted"), f"95 accepted, then 96 is growth, not 'down from 100': {f}")
+_, f, _ = verdict(tab(n=90, asof="2026-12-19T13:00:00Z"), hs)
+ok(any("down from 95" in x for x in f), f"...and a fall below the accepted 95 still fails: {f}")
+
+# ── a site value is checked whatever its length or how many there are (Codex P2) ─────────────────────────────────
+longo = tab(asof="2026-12-19T10:00:00Z")
+longo[4][3] = "awaiting governor action after enrolled bill returned with amendments"   # > VOCAB_LEN
+pl, f, _ = verdict(longo, h)
+ok("vocab" not in pl["cols"]["Outcome"] and any("cannot show" in x and "awaiting governor" in x for x in f),
+   f"a long invalid Outcome fails though the INFO vocab is dropped: {f}")
+many = tab(asof="2026-12-19T10:00:00Z")
+for i, r in enumerate(many[1:]):
+    r[3] = f"code_{i}"                                   # 100 distinct values: past VOCAB_MAX and SITE_VALS_MAX
+pm, f, _ = verdict(many, h)
+ok(any("cannot show" in x and "more cell(s)" in x for x in f), f"100 distinct outcomes fail, the excess counted: {f}")
+ok(pm["site_vals"]["Outcome"]["more"] == 100 - S.SITE_VALS_MAX, "the excess is counted, not dropped")
+wideo = tab(asof="2026-12-19T10:00:00Z")
+wideo[9][3] = "enacted"
+old_max, S.PROFILE_MAX_CHARS = S.PROFILE_MAX_CHARS, 100      # force the cell-size trim
+pw = S.profile(wideo)
+S.PROFILE_MAX_CHARS = old_max
+ok(not any("vocab" in c for c in pw["cols"].values()), "the trim dropped every INFO vocab")
+ok(any("enacted" in x for x in S.judge(pw, h, ENUMS)[0]), "...and the site values still fail the bad Outcome")
+
 # ── history rows round-trip; a foreign row is counted, not fatal ─────────────────────────────────────────────────
 NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
 p, f, n = verdict(tab(), h)
@@ -242,6 +292,10 @@ r = S.run(lambda _id: foreign, "id", "Bill_Tracker", NOW, (OSError,))
 ok(foreign.tabs[S.HISTORY_TAB].values == [["mine", "not yours"]] and "not written" in r["detail"],
    "a Shape_History tab we did not write is never overwritten")
 ok(S.run(lambda _id: FakeSheet({}), "id", "Bill_Tracker", NOW, (OSError,))["state"] == "failing", "missing tab fails")
+empty = FakeSheet({"Bill_Tracker": FakeWS(tab()), S.HISTORY_TAB: FakeWS([])})
+r = S.run(lambda _id: empty, "id", "Bill_Tracker", NOW, (OSError,))
+ok(empty.tabs[S.HISTORY_TAB].values[0] == S.HISTORY_HEADER and len(empty.tabs[S.HISTORY_TAB].values) == 2
+   and "not written" not in r["detail"], "an EMPTY Shape_History tab is started (header + profile), not refused")
 
 
 def boom(_id):

@@ -33,12 +33,12 @@ draws Guard_Status rows generically, so no front-end code changed.
 |---|---|---|
 | Invariant | every row has a bill number, and no number repeats | yes |
 | Invariant | every JSON cell parses | yes |
-| Invariant | every column the last run saw is still there | yes |
-| Invariant | the session never goes backwards | yes |
-| Invariant | every Outcome, Chamber and floor value is one the site can show. The allowed lists are read at run time from the site's own `web/src/data/types.ts`, not copied | yes |
+| Invariant | every column the last **healthy** run saw is still there | yes, until the same column set is seen 3 runs in a row; then it is noted and becomes the baseline |
+| Invariant | the session never goes below the highest session of any healthy run | yes, with no un-stick |
+| Invariant | every Outcome, Chamber and floor value is one the site can show. The allowed lists are read at run time from the site's own `web/src/data/types.ts`, not copied. The values are recorded in their own `site_vals` field (up to 50 distinct, any more counted), apart from the INFO vocab, so no vocab cap can hide one | yes |
 | Invariant | no blank Outcome or Chamber (the site would show "In progress", or guess a chamber) | yes |
 | Invariant | the yes/no flag holds only yes or no | yes |
-| Never shrink | fewer rows than this session's high mark | yes, until the same lower count is **published** 3 times; then it is a real upstream change and is noted |
+| Never shrink | fewer rows than this session's high mark | yes, until the same lower count is **published** 3 times; then it is a real upstream change, is noted, and becomes the new high mark |
 | Learned | a column that had values in ≥3 publishes this session is now empty in every row | yes, and it keeps failing while the column stays empty |
 | Learned | a column's filled count falls >5% and ≥5 cells below its high in the last 8 publishes | yes, after 8 publishes this session; earlier it only reports "would flag" |
 | Learned | the same fall in a column that has fallen before this session (without being flagged) | no, noted as "watched" |
@@ -47,6 +47,12 @@ draws Guard_Status rows generically, so no front-end code changed.
 **Why "publishes" and not "runs".** The guard runs 4 times a day; the bill job may publish once. Repeated reads of
 one publish (same "Data As Of" stamp) count as one observation. Otherwise three guard runs could un-stick a
 truncated publish within a day.
+
+**Why the baseline is the last healthy run.** Every run's profile is saved, failing ones included (marked `bad`).
+Comparing against the previous run would pass the second run of the same break: a column gone, or a session gone
+backwards, would fail once and then go quiet. So the column and session checks compare against healthy runs only.
+To reset after a genuine, deliberate change the un-stick does not cover, delete that tab's rows from Shape_History.
+(PR #313 review, Codex P1.)
 
 **Why the flags.** A failing column is recorded in the saved profile. Without that, the healthy-to-broken step would
 be learned next run as "this column falls sometimes", and a real break would excuse itself after one publish. A
