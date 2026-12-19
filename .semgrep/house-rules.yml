@@ -205,3 +205,48 @@ rules:
           except Exception:
               ...
               raise
+
+  - id: clear-then-write
+    languages: [python]
+    severity: ERROR
+    message: >-
+      This tab is cleared and then written in a SECOND call. If that write fails (a 429 past the retries, a 500,
+      a dropped connection), the published tab sits EMPTY until the next good run, and the site shows nothing.
+      It happened on every bill job (assumptions_audit #179; Codex #240, PR #314). Replace the tab in one request
+      with sheet_replace.replace_tab / replace_or_create. A cache chunked for size on purpose may be exempted with
+      `# nosemgrep: clear-then-write -- <why a failed write is harmless>` on the write line.
+    paths:
+      # PAUSED legacy (CLAUDE.md: the old v2 shadow path is not the product); not run by any workflow.
+      exclude:
+        - backend_worker.py
+        - backend_worker_3col_backup.py
+    patterns:
+      # the WRITE is the finding, in its gspread shapes only (dict.update(x) and set.update(x) are not writes)
+      - pattern-either:
+          - pattern: $WS.batch_update(...)
+          - pattern: $WS.append_rows(...)
+          - pattern: $WS.update(..., values=$V, ...)
+          - pattern: $WS.update(..., range_name=$R, ...)
+          - pattern: $WS.update($V, $R, ...)
+      # ... after a clear of the SAME sheet, in the same block or after the try that cleared it
+      - pattern-either:
+          - pattern-inside: |
+              $WS.clear()
+              ...
+          - pattern-inside: |
+              $WS.batch_clear(...)
+              ...
+          - pattern-inside: |
+              try:
+                  ...
+                  $WS.batch_clear(...)
+              except ...:
+                  ...
+              ...
+          - pattern-inside: |
+              try:
+                  ...
+                  $WS.clear()
+              except ...:
+                  ...
+              ...

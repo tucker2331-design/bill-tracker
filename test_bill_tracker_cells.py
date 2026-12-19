@@ -64,31 +64,36 @@ def main():
     check("a successful write moves the bill's Tick_Gate row forward (Codex #279)",
           len(gate_rows) == 1 and gate_rows[0][0] == "bill_tracker.yml" and gate_rows[0][3] == "full cycle succeeded",
           f"gate rows {gate_rows}")
-    ranges = [u["range"] for u in ws.batches[-1]]
-    tops = [re.match(r"[A-Z]+\d+", r).group(0) for r in ranges]
-    check("no two batched writes share a cell", len(set(tops)) == len(tops), f"ranges {ranges}")
-    # Replay the batch in order, as Sheets does: the LAST write to a cell wins.
-    final = {}
+    # Replay the last batch CELL BY CELL, as Sheets does (the writer sends one padded block plus any cells beside it;
+    # sheet_replace, audit #179). A cell written twice would be a collision: the last write would win silently.
+    from gspread.utils import a1_to_rowcol, rowcol_to_a1
+    cells, writes = {}, {}
     for u in ws.batches[-1]:
-        final[re.match(r"[A-Z]+\d+", u["range"]).group(0)] = u["values"]
-    survived = []
-    for cell, vals in final.items():
-        top = vals[0][0] if vals and vals[0] else None
-        # Only a JSON object can be the payload; the timestamp and the header grid are skipped by SHAPE, not by
-        # swallowing a parse error (house rule: no silent except).
-        if isinstance(top, str) and top.startswith("{") and json.loads(top).get("universe_count") == 1:
-            survived.append(cell)
-    check("the completeness payload SURVIVES the batch (last write per cell wins)", len(survived) == 1,
-          f"final cells {list(final)}")
+        r0, c0 = a1_to_rowcol(u["range"].split(":")[0])
+        for i, row in enumerate(u["values"]):
+            for j, v in enumerate(row):
+                a1 = rowcol_to_a1(r0 + i, c0 + j)
+                writes[a1] = writes.get(a1, 0) + 1
+                cells[a1] = v
+    twice = [a for a, n in writes.items() if n > 1]
+    check("no cell is written twice in the batch", not twice, f"cells {twice[:5]}")
+    survived = [a for a, v in cells.items()
+                if isinstance(v, str) and v.startswith("{") and json.loads(v).get("universe_count") == 1]
+    check("the completeness payload SURVIVES the batch, at the completeness cell", survived == [comp_cell],
+          f"payload at {survived}")
     check("the prior-payload read is the cell the payload survives at", bool(survived) and survived[0] in ws.read,
           f"read {ws.read}, payload at {survived}")
     data_cols = len(bt.BILL_TRACKER_HEADER)
     meta_cols = {k: bt._col_number(c) for k, c in bt.METADATA_CELLS.items()}
     check("no data column reaches a metadata cell", all(n > data_cols for n in meta_cols.values()),
           f"{data_cols} data columns vs metadata {meta_cols}")
-    grid = final.get("A1", [[]])
-    check("row 1 header and every data row are the header's width", all(len(r) == data_cols for r in grid),
-          f"widths {[len(r) for r in grid]}")
+    nrows = 2   # header + the one record
+    grid = [[cells.get(rowcol_to_a1(r, c), "") for c in range(1, data_cols + 1)] for r in range(1, nrows + 1)]
+    stray = [a for a, v in cells.items() if v != "" and a1_to_rowcol(a)[1] > data_cols and a not in bt.METADATA_CELLS.values()]
+    check("row 1 header and every data row fill the header's width, nothing beyond but the metadata cells",
+          grid[0] == list(bt.BILL_TRACKER_HEADER) and not stray, f"header {grid[0][:3]}…, stray {stray[:5]}")
+    blank_below = all(v == "" for a, v in cells.items() if a1_to_rowcol(a)[0] > nrows)
+    check("every row below the table is written blank (stale rows cleared in the same request)", blank_below)
     ci = bt.BILL_TRACKER_HEADER.index("Co-Patrons (JSON)")
     check("co-patrons written as JSON at the header's column",
           len(grid) > 1 and json.loads(grid[1][ci]) == rec["copatrons"], f"row {grid[1:2]}")

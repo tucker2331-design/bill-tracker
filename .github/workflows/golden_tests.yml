@@ -21,6 +21,7 @@ on:
       - 'bill_rows.py'
       - 'cadence.py'
       - 'sheets_retry.py'
+      - 'sheet_replace.py'
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'tools/verification/**'
@@ -89,6 +90,7 @@ jobs:
             test_meeting_links.py \
             cadence_test.py \
             test_sheets_retry.py \
+            test_sheet_replace.py \
             lis_authorization_test.py \
             session_rollover_test.py \
             test_archive_restore.py \

@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 import pytz
 
 import action_where
+import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import cadence   # the speed switch (cadence_profiles.json)
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
@@ -131,29 +132,15 @@ def build(fetcher, now=None, people_dir=None, out=None):
 def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, legislators=None):
     import gspread
     rows = bill_tracker_rows(records, status_label=STATUS_HEADER, pipeline=True, links=True)
-    need_rows, need_cols = len(rows) + 50, 27   # AA = column 27
-    try:
-        ws = sheet.worksheet(TAB)
-        if ws.row_count < need_rows or ws.col_count < need_cols:
-            ws.resize(rows=max(ws.row_count, need_rows), cols=max(ws.col_count, need_cols))
-        ws.batch_clear([f"A1:W{max(ws.row_count, need_rows)}"])   # old rows past today's universe must go (A..W)
-    except gspread.exceptions.WorksheetNotFound:
-        ws = sheet.add_worksheet(title=TAB, rows=need_rows, cols=need_cols)   # new tab: nothing to clear
-    # one call for the table + the completeness payload (Gemini #255)
-    ws.batch_update([{"range": "A1", "values": rows},
-                     {"range": COMPLETENESS_CELL, "values": [[json.dumps(comp, ensure_ascii=False)]]}])
+    # ONE request (audit #179): rows over A..W with blanks down to the last row (old rows past today's universe go),
+    # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
+    sheet_replace.replace_or_create(sheet, TAB, rows, width=23, cells={
+        COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
     if calendar is not None:
-        need = len(calendar) + 50
-        try:
-            cw = sheet.worksheet(CALENDAR_TAB)
-            if cw.row_count < need or cw.col_count < 27:
-                cw.resize(rows=max(cw.row_count, need), cols=max(cw.col_count, 27))
-            cw.batch_clear([f"A1:Q{max(cw.row_count, need)}"])
-        except gspread.exceptions.WorksheetNotFound:
-            cw = sheet.add_worksheet(title=CALENDAR_TAB, rows=need, cols=27)
         # AA1 = the calendar's freshness clock (the site's header reads it, as it does Virginia's Sheet1!AA1)
-        cw.batch_update([{"range": "A1", "values": calendar},
-                         {"range": COMPLETENESS_CELL, "values": [[comp["checked_at_utc"]]]}])
+        # ONE request (audit #179): the calendar over A..Q, blanks below, and the AA1 clock.
+        sheet_replace.replace_or_create(sheet, CALENDAR_TAB, calendar, width=17, cells={COMPLETENESS_CELL: comp["checked_at_utc"]},
+                                        spare_rows=50)
     if where_grid is not None:
         try:
             action_where.write(sheet, where_grid)   # enrichment: never blocks the roster, calendar or heartbeat
@@ -163,14 +150,7 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                   f"What's new shows actions without where they happened (Gemini #260)")
     if roster is not None:
         rrows = pa_roster.roster_rows(roster)
-        try:
-            rw = sheet.worksheet(ROSTER_TAB)
-            if rw.row_count < len(rrows) + 20:
-                rw.resize(rows=len(rrows) + 20, cols=len(pa_roster.ROSTER_HEADER))
-            rw.batch_clear([f"A1:H{rw.row_count}"])
-        except gspread.exceptions.WorksheetNotFound:
-            rw = sheet.add_worksheet(title=ROSTER_TAB, rows=len(rrows) + 20, cols=len(pa_roster.ROSTER_HEADER))
-        rw.update(values=rrows, range_name="A1")
+        sheet_replace.replace_or_create(sheet, ROSTER_TAB, rrows, width=8)   # ONE request (audit #179)
     if legislators is not None:
         try:
             comp["legislators_status"] = members.write_tab(sheet, legislators, LEGISLATORS_TAB)

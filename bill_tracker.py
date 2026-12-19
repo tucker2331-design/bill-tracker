@@ -39,6 +39,7 @@ import datetime
 
 import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
+import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import pytz
 import pandas as pd
 from html.parser import HTMLParser
@@ -1194,17 +1195,16 @@ def write_bill_tracker(records, completeness):
                f"of {len(records)} bills — the trust surface cannot classify those rows as verified or not. "
                f"Register the value in OUTCOME_ORIGINS or fix the producer.")
 
-    ws.clear()
-    # One batched write: rows + the completeness summary (front-end trust header) + the guardrail-#5 last-run
-    # marker (cadence.BILL_LAST_RUN_CELL, Z1). It is written ONLY on a successful cycle (we only reach here on success), so a failed run
-    # leaves the prior marker → the next scheduled tick sees a stale marker and is eligible to run (fail-toward-
-    # freshness). Same write-on-success discipline as the calendar worker's AA1/AC1.
-    ws.batch_update([
-        {"range": "A1", "values": rows},
-        {"range": completeness_cell, "values": [[json.dumps(completeness, ensure_ascii=False)]]},
-        {"range": cadence.BILL_LAST_RUN_CELL,
-         "values": [[CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ")]]},   # the cycle's START (cadence.py)
-    ])
+    # ONE request replaces the whole tab: rows + the completeness summary (front-end trust header) + the guardrail-#5
+    # last-run marker (cadence.BILL_LAST_RUN_CELL, Z1), with blanks over everything else (what ws.clear() did). It was
+    # clear() then write — two calls — so a failed write left the site with NO bills until the next good cycle
+    # (assumptions_audit #179). The marker is written ONLY on a successful cycle (we only reach here on success), so a
+    # failed run leaves the prior marker → the next scheduled tick sees a stale marker and is eligible to run
+    # (fail-toward-freshness). Same write-on-success discipline as the calendar worker's AA1/AC1.
+    sheet_replace.replace_tab(ws, rows, cells={
+        completeness_cell: json.dumps(completeness, ensure_ascii=False),
+        cadence.BILL_LAST_RUN_CELL: CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),   # the cycle's START (cadence.py)
+    })
     _publish_bill_tick_after_success(sheet)
     return prior_unverified, prior_universe, sheet
 

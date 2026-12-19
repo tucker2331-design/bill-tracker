@@ -437,8 +437,8 @@ def write_results(sh, rows: List[List[Any]]) -> None:
     except gspread.exceptions.WorksheetNotFound:
         ws = sh.add_worksheet(title=RESULTS_TAB, rows=20, cols=len(RESULTS_HEADER))
         print(f"🆕 [state_checks] created the {RESULTS_TAB} tab")
-    ws.clear()
-    ws.update(values=[RESULTS_HEADER] + rows, range_name="A1", value_input_option="RAW")
+    import sheet_replace   # repo root is on sys.path (module top)
+    sheet_replace.replace_tab(ws, [RESULTS_HEADER] + rows)   # ONE request (audit #179)
 
 
 def run(state: str, dry: bool) -> int:

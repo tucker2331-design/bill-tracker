@@ -282,20 +282,11 @@ def write_tab(sheet, rows: List[list], tab: str = "Legislators") -> str:
     The replace is ONE values write: the new rows, then blank rows down to the sheet's current last row, so stale
     members below are cleared in the same call. It lands whole or not at all; a clear-then-write would publish an
     empty tab whenever the second call failed (Codex, PR #314)."""
-    import gspread
     if len(rows) <= 1:
         print(f"::error::{tab}: no members to write; the previous tab stays")
         return "empty: the previous tab stays"
-    width = len(LEGISLATORS_HEADER)
-    try:
-        ws = sheet.worksheet(tab)
-        if ws.row_count < len(rows) + 20 or ws.col_count < width:
-            ws.resize(rows=max(ws.row_count, len(rows) + 20), cols=max(ws.col_count, width))   # grows only
-    except gspread.exceptions.WorksheetNotFound:
-        ws = sheet.add_worksheet(title=tab, rows=len(rows) + 20, cols=width)
-    padded = [list(r) + [""] * (width - len(r)) for r in rows]
-    padded += [[""] * width for _ in range(max(0, ws.row_count - len(rows)))]
-    ws.update(values=padded, range_name=f"A1:{chr(ord('A') + width - 1)}{len(padded)}", value_input_option="RAW")
+    import sheet_replace
+    sheet_replace.replace_or_create(sheet, tab, rows, width=len(LEGISLATORS_HEADER))
     return "ok"
 
 

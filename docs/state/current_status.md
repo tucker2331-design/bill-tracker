@@ -127,6 +127,8 @@ status: active
   published tab against its own history (no rows, a column gone or emptied, a shrink, a value the site cannot show)
   and found PA's committee roster empty since Dec 2 ([[architecture/shape_watch]], #178). Sponsors now carry member
   ids in PA (0% → 99.9%) and CA (0% → 100%), with a Legislators tab in all three states ([[architecture/members]]).
+  The legislator page is live-built (#315, [[ideas/legislator_portfolio]] §0). No published tab is emptied before it
+  is rewritten any more: one request per replace, and a CI rule against the old shape ([[failures/assumptions_audit]] #179).
 - **2026-12-16 — Live sites stay signed in and update themselves.** Login sessions (#298: an HttpOnly cookie, 30-day
   idle / 90-day cap; header clocks tick each minute), then every copy on the page re-reads on its own (bill and
   calendar feeds, team positions and contacts, War Room calls, roster, Health), and the gate confirms a read before

@@ -99,7 +99,7 @@ row (X-Ray Section 0 renders them alongside the prior counters).
 
 ### Mass-Violation Circuit Breaker
 
-Just before `worksheet.clear() + worksheet.update()`, the worker evaluates:
+Just before the whole-sheet replace (`sheet_replace.replace_tab`, ONE request since assumptions_audit #179; it was `clear()` + `update()`), the worker evaluates:
 
 - `violation_rate > 10%` (invariants / **`rows_appended`** — see Counter schema below; review-fix from Gemini)
 - OR `invariant_violations >= 50`
@@ -176,7 +176,7 @@ refreshed X ago". It measures TRUE freshness — only a fully successful cycle
 reaches the write, so a failed / GitHub-delayed / breaker-halted run leaves
 the last-good timestamp and the site correctly surfaces staleness (the
 dispatch time is NOT a freshness signal — it precedes the ~variable queue
-delay). `clear()` wipes it each cycle; re-written on every healthy cycle. A
+delay). The whole-sheet replace blanks it each cycle; re-written on every healthy cycle. A
 write error emits a categorized `API_FAILURE` WARN (display-only; non-fatal).
 
 ### State Cell `Sheet1!AC1` — cadence state (LIS-safety guardrail #5, PR #198)
