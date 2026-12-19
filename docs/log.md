@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] pr | Shape watch checks the joins between tabs (sponsor ids, committees)
+Forward-looking health, second piece the same day. A tab can look exactly like itself and still be broken against
+another tab: the padding class (#114, #119, #127, #132) kept every column full while the link went nowhere. The bill
+tab's shape profile now carries a `joins` block (sponsor and co-sponsor member ids → Legislators, Last Committee →
+Committee_Roster), saved in Shape_History. A join that resolved 90%+ for 3 publishes and falls under 50% fails at once;
+a learned rise of 5+ points (and 5+ ids) over the session's best fails after 8 publishes. Measured live: VA, PA and CA
+sponsors and co-sponsors all 100%; PA's roster join is 0% (feed empty between sessions), which is its baseline. Backend
+only: one more Sheets read per watched tab per guard run. [[architecture/shape_watch]] § Joins.
+
 ## [2026-12-19] pr | VA committee roster: Virginia level with PA and CA on committee seats
 Found while levelling the states: PA and CA had a `Committee_Roster` tab since November, Virginia had none, so its
 legislator page showed no committee seats. The daily `va_legislators.py` now writes it from the LIS Committee and

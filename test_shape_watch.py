@@ -317,4 +317,106 @@ ok(r["state"] == "failing" and "no rows" in r["detail"], f"#178 the roster empti
 hist_tabs = {row[6] for row in rs.tabs[S.HISTORY_TAB].values[1:]}
 ok(hist_tabs == {"Committee_Roster"}, f"history rows carry their tab: {hist_tabs}")
 
+# ── joins between tabs (2026-12-19): every id the bill tab points at must resolve where the site looks it up ────────
+LEG = [["Member ID", "Name", "Chamber", "District", "Party", "Serving", "Offices (JSON)", "Links (JSON)",
+        "Other IDs (JSON)", "Source", "Data As Of (UTC)"],
+       ["H1", "Smith", "House", "1", "D", "yes", "[]", "{}", '["S9"]', "x", "t"]]
+RST = [ROSTER[0], ["House", "House Rules", "Rules", "H1", "Smith", "D", "1", "Chair"]]
+TARGETS = {"Legislators": LEG, "Committee_Roster": RST}
+
+js = S.join_stats(tab(n=10), TARGETS)
+ok(js["sponsor -> Legislators"] == {"refs": 10, "unresolved": 0, "sample": []}, f"sponsors resolve: {js}")
+ok(js["committee -> Committee_Roster"]["unresolved"] == 0, "committees resolve by exact key")
+ok("co-sponsor -> Legislators" not in js, "a column the tab lacks is not judged")
+ok(S.join_stats(tab(n=3), {"Legislators": None, "Committee_Roster": RST}).keys() == {"committee -> Committee_Roster"},
+   "a target tab that does not exist: that join is not judged")
+ok(S.join_stats(tab(n=3), {"Legislators": [["Name"], ["Smith"]], "Committee_Roster": None}) == {},
+   "a target without its key column: not judged")
+cop = [HEADER + ["Co-Patrons (JSON)"]] + [r[:len(HEADER)] + ['[{"member_id": "S9"}, {"member_id": "X7"}, {}]']
+                                          for r in tab(n=2)[1:]]
+jc = S.join_stats(cop, TARGETS)["co-sponsor -> Legislators"]
+ok(jc["refs"] == 4 and jc["unresolved"] == 2 and jc["sample"] == ["X7"],
+   f"co-sponsors read from the JSON list; an Other ID resolves; a blank entry is no reference: {jc}")
+blank = tab(n=4)
+blank[1][5] = ""
+ok(S.join_stats(blank, TARGETS)["sponsor -> Legislators"]["refs"] == 3, "a blank Patron ID is not a reference")
+
+
+def joined(values, targets, history):
+    p = S.profile(values)
+    p["joins"] = S.join_stats(values, targets)
+    f, n = S.judge(p, history, ENUMS)
+    return p, f, n
+
+
+def jhist(k, targets=TARGETS, n=100):
+    out = []
+    for j in range(k):
+        p, _, _ = joined(tab(n=n, asof=f"2026-12-{j + 1:02d}T10:00:00Z"), targets, list(out))
+        out.append(p)
+    return out
+
+
+# the padding class (#114, #119, #127, #132): the directory starts writing "H01" where bills say "H1" -> 0% at once
+h3 = jhist(3)
+padded = {"Legislators": [LEG[0], ["H01"] + LEG[1][1:8] + ["[]"] + LEG[1][9:]], "Committee_Roster": RST}
+p, f, n = joined(tab(asof="2026-12-20T10:00:00Z"), padded, h3)
+ok(any("sponsor -> Legislators: 0 of 100 ids resolve (0%)" in x and "e.g. H1" in x for x in f),
+   f"collapse fails before any learning, with an example id: {f}")
+ok("sample" not in p["joins"]["sponsor -> Legislators"], "the example ids are not saved in the profile")
+ok(p.get("join_flags") == ["sponsor -> Legislators"], "the failed join is flagged in the profile")
+
+# a rise past the session's best, once learned (LEARN_MIN publishes)
+part = {"Legislators": LEG, "Committee_Roster": [RST[0]] + [RST[1]]}
+h8 = jhist(S.LEARN_MIN)
+v = tab(asof="2026-12-21T10:00:00Z")
+for r in v[1:11]:
+    r[8] = "House Finance"                                   # 10 bills now sit in a committee the roster lacks
+p, f, n = joined(v, part, h8)
+ok(any("committee -> Committee_Roster: 10 of 100 ids do not resolve (10.0%), up from 0.0%" in x for x in f),
+   f"learned rise fails: {f}")
+p, f, n = joined(v, part, h8[:3])
+ok(not any("committee ->" in x for x in f) and any("would flag" in x and "committee ->" in x for x in n),
+   f"before learning it is reported, not failed: {f} {n}")
+
+# quiet: growth at the same share; a new join absent from history; a join already at 100% unresolved (PA's empty
+# roster between sessions) stays quiet; a small wobble under JOIN_MIN
+p, f, n = joined(tab(n=150, asof="2026-12-22T10:00:00Z"), TARGETS, h8)
+ok(not f, f"growth at the same share is quiet: {f}")
+h_noj = [{k: v for k, v in q.items() if k != "joins"} for q in h8]
+p, f, n = joined(v, part, h_noj)
+ok(not any("committee ->" in x for x in f), "a join the history never judged is learned from here, never failed")
+empty_roster = {"Legislators": LEG, "Committee_Roster": [RST[0]]}
+he = jhist(S.LEARN_MIN, empty_roster)
+p, f, n = joined(tab(n=120, asof="2026-12-23T10:00:00Z"), empty_roster, he)
+ok(not f, f"a roster empty all along (100% unresolved) is its baseline, not a failure: {f}")
+w = tab(asof="2026-12-24T10:00:00Z")
+for r in w[1:5]:
+    r[8] = "House Finance"
+p, f, n = joined(w, part, h8)
+ok(not any("committee ->" in x for x in f), "4 more unresolved (under JOIN_MIN) is quiet")
+
+# learned volatility: a join that rose (unflagged) earlier this session is reported, not failed
+hv = jhist(S.LEARN_MIN)
+p, _, _ = joined(v, part, hv[:2])        # an early rise while still learning: held, not flagged
+hv = hv[:2] + [p] + hv[2:]
+for i, q in enumerate(hv):
+    q["asof"] = f"2026-11-{i + 1:02d}T10:00:00Z"
+p, f, n = joined(tab(asof="2026-12-25T10:00:00Z"), part, hv)
+v2 = tab(asof="2026-12-26T10:00:00Z")
+for r in v2[1:11]:
+    r[8] = "House Finance"
+p, f, n = joined(v2, part, hv + [p])
+ok(not any("committee ->" in x for x in f) and any("risen" in x for x in n), f"a join that rose before is watched: {f} {n}")
+
+# run(): the bill tab's profile carries the joins (read from the state's own tabs) into Shape_History
+js_sheet = FakeSheet({"Bill_Tracker": FakeWS(tab()), "Legislators": FakeWS(LEG), "Committee_Roster": FakeWS(RST)})
+r = S.run(lambda _id: js_sheet, "id", "Bill_Tracker", NOW, (OSError,))
+saved = json.loads(js_sheet.tabs[S.HISTORY_TAB].values[-1][4])
+ok(r["state"] == "ok" and saved["joins"]["sponsor -> Legislators"] == {"refs": 100, "unresolved": 0},
+   f"run saves the joins with the profile: {saved.get('joins')}")
+no_tabs = FakeSheet({"Bill_Tracker": FakeWS(tab())})
+S.run(lambda _id: no_tabs, "id", "Bill_Tracker", NOW, (OSError,))
+ok(json.loads(no_tabs.tabs[S.HISTORY_TAB].values[-1][4])["joins"] == {}, "a state with neither tab: no joins, no error")
+
 print(f"shape_watch: {_checks} checks passed")

@@ -19,6 +19,11 @@ looking like itself:
     has shown such drops before (it is learned as volatile); a value never seen before in a short-list column is
     reported (INFO, not a failure: a session's first "signed" is news, not a bug).
 
+  * JOINS between tabs (2026-12-19): each id the bill tab points with (sponsor and co-sponsor member ids, the Last
+    Committee) must resolve in the tab the site looks it up in (Legislators, Committee_Roster). A join that resolved
+    90%+ and collapses under 50% fails at once (the id-format class: #114, #119, #127, #132); a learned rise in the
+    unresolved share fails once LEARN_MIN publishes have taught it the state's normal.
+
 History lives in the state's own sheet, tab `Shape_History`, one row per run, newest last, capped at HISTORY_KEEP rows.
 The learned rules wait for LEARN_MIN publishes in the current session before they can fail; until then they report
 what they would have said. Nothing here writes to the bill tab: it reads it.
@@ -48,6 +53,9 @@ UNSTICK = 3                   # publishes of the same lower row count that make 
 PROFILE_MAX_CHARS = 40_000    # a Sheets cell holds 50,000; the vocab of the widest columns is dropped first
 SITE_VALS_MAX = 50            # distinct values recorded per site-read column; any past this are counted, never dropped
 SITE_VAL_LEN = 80             # a value longer than this is cut (no value the site can show is anywhere near it)
+JOIN_PTS = 5                  # unresolved share (points) above the session's best that fails a learned join...
+JOIN_MIN = 5                  # ...when it is also at least this many more unresolved references
+COLLAPSE_FROM, COLLAPSE_TO = 90, 50   # a join that resolved >= 90% for 3 publishes and now resolves < 50%: fails at once
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TYPES_TS = os.path.join(ROOT, "web", "src", "data", "types.ts")
@@ -57,6 +65,16 @@ SITE_ENUM_COLUMNS = {"Outcome": "Outcome", "Chamber": "Chamber", "House Floor": 
                      "Senate Floor": "FloorEvent"}
 # Columns the site reads as a yes/no flag (gviz.ts: `=== "yes"`; anything else reads as "no").
 SITE_FLAG_COLUMNS = {"Crossed Over": {"yes", "no"}}
+# The joins the site makes between published tabs (2026-12-19). Each id the bill tab points at must resolve in the tab
+# it points to: a sponsor's member id opens a Legislators row, a bill's Last Committee opens a Committee_Roster
+# committee. The same contract in every state (the tabs are shared formats), so one list serves all of them.
+# (name, bill-tab column, JSON key inside that column or None for a plain cell, target tab, target key columns)
+JOINS = (
+    ("sponsor -> Legislators", "Patron ID", None, "Legislators", ("Member ID", "Other IDs (JSON)")),
+    ("co-sponsor -> Legislators", "Co-Patrons (JSON)", "member_id", "Legislators", ("Member ID", "Other IDs (JSON)")),
+    ("committee -> Committee_Roster", "Last Committee", None, "Committee_Roster", ("CommitteeKey",)),
+)
+JOIN_TABS = tuple(sorted({j[3] for j in JOINS}))
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$")
 # A date or timestamp value is new every day by nature: never reported as "first time seen" (CA's Last Action column
@@ -192,6 +210,119 @@ def profile(values: List[List[str]], unique_key: bool = True) -> dict:
             "session": session, "asof": asof, "cols": cols, "site_vals": _site_vals(header, rows)}
     _fit(prof)
     return prof
+
+
+def _keys_of(values: Optional[List[List[str]]], cols: Tuple[str, ...]) -> Optional[set]:
+    """Every key a target tab answers to (a plain column, or a JSON list column of more ids), or None when the tab is
+    absent or lacks the key column (the join cannot be judged; the tab's own shape row says why)."""
+    if not values:
+        return None
+    head = [(c or "").strip() for c in values[0]]
+    if cols[0] not in head:
+        return None
+    idx = [(head.index(c), "(JSON)" in c) for c in cols if c in head]
+    out: set = set()
+    for r in values[1:]:
+        for i, is_json in idx:
+            cell = (r[i] if i < len(r) else "").strip()
+            if not cell:
+                continue
+            if not is_json:
+                out.add(cell)
+                continue
+            obj = _json_or_none(cell)
+            for v in obj if isinstance(obj, list) else []:
+                if isinstance(v, (str, int)) and str(v).strip():
+                    out.add(str(v).strip())
+    return out
+
+
+def join_stats(values: List[List[str]], targets: Dict[str, Optional[List[List[str]]]]) -> Dict[str, dict]:
+    """{join name: {"refs", "unresolved", "sample"}} for every JOINS entry whose column and target tab exist. Pure.
+    A reference is a non-blank id; resolving is exact equality (the site's own join). "sample" names up to 5 ids that
+    do not resolve, for the failure message; judge() drops it before the profile is saved."""
+    header = [(c or "").strip() for c in (values[0] if values else [])]
+    rows = [r for r in values[1:] if any((x or "").strip() for x in r)]
+    out: Dict[str, dict] = {}
+    for name, col, key, tab, tcols in JOINS:
+        if col not in header:
+            continue
+        keys = _keys_of(targets.get(tab), tcols)
+        if keys is None:
+            continue
+        i = header.index(col)
+        refs: List[str] = []
+        for r in rows:
+            cell = (r[i] if i < len(r) else "").strip()
+            if not cell:
+                continue
+            if key is None:
+                refs.append(cell)
+                continue
+            obj = _json_or_none(cell)
+            for x in obj if isinstance(obj, list) else []:
+                v = str(x.get(key) or "").strip() if isinstance(x, dict) else ""
+                if v:
+                    refs.append(v)
+        miss = [v for v in refs if v not in keys]
+        out[name] = {"refs": len(refs), "unresolved": len(miss), "sample": sorted(set(miss))[:5]}
+    return out
+
+
+def judge_joins(cur: dict, base: List[dict], learned: bool) -> Tuple[List[str], List[str], List[str]]:
+    """(failures, notes, held) for cur["joins"] against this session's earlier publishes. Two rules, both on the
+    unresolved SHARE so growth never trips them:
+      * COLLAPSE (not gated on learning): resolved >= COLLAPSE_FROM% in each of the last 3 publishes, now < COLLAPSE_TO%.
+        The id-format break (#114, #119, #127, #132: "H0285" written, "H285" looked up) takes a join to ~0% at once.
+      * RISE (learned): unresolved share more than JOIN_PTS points, and JOIN_MIN references, above the best of the
+        last LEARN_MIN publishes. A join that has risen this way before is reported, not failed (learned volatility).
+    A join judged now but absent from the history (a new tab) is learned from here, never failed."""
+    fails: List[str] = []
+    notes: List[str] = []
+    held: List[str] = []
+    flagged: List[str] = []
+    window = base[-LEARN_MIN:]
+    for name, j in (cur.get("joins") or {}).items():
+        refs, un = j["refs"], j["unresolved"]
+        if not refs:
+            continue
+        share = _share(j)
+        series = [p["joins"][name] for p in base if name in (p.get("joins") or {}) and p["joins"][name]["refs"]]
+        sample = f" (e.g. {', '.join(j.get('sample') or [])})" if j.get("sample") else ""
+        last3 = series[-3:]
+        if (len(last3) == 3 and all((1 - x["unresolved"] / x["refs"]) * 100 >= COLLAPSE_FROM for x in last3)
+                and 100 - share < COLLAPSE_TO):
+            fails.append(f"{name}: {refs - un:,} of {refs:,} ids resolve ({100 - share:.0f}%), after "
+                         f"{len(last3)} publishes at {COLLAPSE_FROM}%+{sample}")
+            flagged.append(name)
+            continue
+        wseries = [p["joins"][name] for p in window if name in (p.get("joins") or {}) and p["joins"][name]["refs"]]
+        if not wseries:
+            continue
+        best = min(_share(x) for x in wseries)
+        best_un = min(x["unresolved"] for x in wseries)
+        if share - best > JOIN_PTS and un - best_un >= JOIN_MIN:
+            msg = (f"{name}: {un:,} of {refs:,} ids do not resolve ({share:.1f}%), up from {best:.1f}% in the last "
+                   f"{len(wseries)} publishes{sample}")
+            # earlier rises this session that were NOT themselves a flagged failure (a real break that failed must
+            # not later excuse itself as "this join rises sometimes" — the same rule as the column flags)
+            fl = [p for p in base if name in (p.get("joins") or {}) and p["joins"][name]["refs"]]
+            rises = sum(1 for a, b in zip(fl, fl[1:]) if name not in b.get("join_flags", [])
+                        and _share(b["joins"][name]) - _share(a["joins"][name]) > JOIN_PTS)
+            if rises:
+                notes.append(msg + f" (it has risen {rises}x before this session: watched, not failed)")
+            elif learned:
+                fails.append(msg)
+                flagged.append(name)
+            else:
+                held.append(msg)
+    if flagged:
+        cur["join_flags"] = flagged
+    return fails, notes, held
+
+
+def _share(j: dict) -> float:
+    return j["unresolved"] * 100 / j["refs"]
 
 
 def _site_vals(header: List[str], rows: List[List[str]]) -> Dict[str, dict]:
@@ -394,6 +525,12 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
             else:
                 held.append(msg)
     cur["flags"] = flags
+    jf, jn, jh = judge_joins(cur, base, learned)
+    fails.extend(jf)
+    notes.extend(jn)
+    held.extend(jh)
+    for j in (cur.get("joins") or {}).values():
+        j.pop("sample", None)          # for the message only; the saved profile stays small
     # novelty: INFO only
     for name, c in cur["cols"].items():
         vocab = c.get("vocab")
@@ -451,10 +588,11 @@ def guard_row(fails: List[str], notes: List[str], history_bad: int = 0, tab: str
     return {"check": check, "label": label, "every": "every guard run", "last_success": None, "fails": 0,
             "url": "", "last_run": None, "recent": "", "since": None,
             "state": "failing" if fails else "ok",
-            "detail": (detail or "the published tab looks like itself: columns, keys, JSON, session, size, fill")[:300]}
+            "detail": (detail or "the published tab looks like itself: columns, keys, JSON, session, size, fill, joins")[:300]}
 
 
-LABEL = "Shape watch — the published bills still look like themselves (columns, keys, session, size, how full)"
+LABEL = ("Shape watch — the published bills still look like themselves (columns, keys, session, size, how full, "
+         "links to other tabs)")
 
 
 def unknown_row(why: str, tab: str = "", bill_tab: bool = True) -> dict:
@@ -492,7 +630,20 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
         except (OSError, ValueError) as e:
             return unknown_row(f"the site's vocabulary is unreadable ({e})", tab, bill_tab)
     prof = profile(values, unique_key=bill_tab)
+    join_notes: List[str] = []
+    if bill_tab:
+        targets: Dict[str, Optional[List[List[str]]]] = {}
+        for t in JOIN_TABS:
+            try:
+                targets[t] = sh.worksheet(t).get_all_values()
+            except gspread.exceptions.WorksheetNotFound:
+                targets[t] = None                     # a state without this tab: its joins are simply not judged
+            except io_errors as e:
+                targets[t] = None
+                join_notes.append(f"joins to {t} not judged: unreadable ({type(e).__name__})")
+        prof["joins"] = join_stats(values, targets)
     fails, notes = judge(prof, history, enums, has_site)
+    notes = notes + join_notes
     if not write:
         return guard_row(fails, notes + ["dry run: profile not saved"], bad, tab, bill_tab)
     try:
