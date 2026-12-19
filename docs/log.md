@@ -8,6 +8,26 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] feat | Shape watch: health that does not wait for a known failure
+Owner: "it's all retrospective … ensure health into the future without knowing what exactly will break." Every
+state's trust-surface guard (VA included) now profiles the published bill tab each run and writes `check:shape`.
+It fails when the tab stops looking like itself:
+- missing columns, or blank or repeated bill numbers
+- bad JSON
+- the session going backwards
+- values the site cannot show (read from `types.ts`)
+- an in-session shrink (un-sticks after 3 publishes)
+- a column that empties or thins out, learned per state from its own `Shape_History`
+
+Measured first:
+- Live VA/PA/CA tabs pass every invariant today.
+- The only in-session drop in Metrics_History since November (VA 2026-12-10) was #163, which the session rule catches.
+- Back-test: 5 of 8 past data incidents caught; the other 3 belong to the outside checks, with reasons.
+  [[architecture/shape_watch]].
+
+Backend only, no front-end code change. PR #312 (link blue only on clickable text) merged 2026-12-19, squash c0ca460;
+Gemini 2 × medium folded in.
+
 ## [2026-12-19] fix | Link blue now only on things you can click
 Owner approved ("yes"). Six plain-text rules (meeting times, the today mark, the War Room hearing count and next date)
 moved from `--accent` to `--ink`; the "running" status moved to `--ink-soft`. New CI check in

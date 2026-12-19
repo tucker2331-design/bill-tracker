@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-12-17
+updated: 2026-12-19
 status: active
 ---
 
@@ -31,7 +31,9 @@ status: active
   owner review, nothing built ([[ideas/drafting_war_room]], [[ideas/legislator_portfolio]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
   **Full Health for every state — DONE (#285, #286); residual (publish breaker for every bill job, VA too):**
-  [[architecture/state_health]].
+  [[architecture/state_health]]. **Forward-looking health (2026-12-19):** every state's bill tab is profiled each guard
+  run and fails when it stops looking like itself; calibration read-back after VA's first in-session weeks —
+  [[architecture/shape_watch]].
   Cross-state text-corpus residual (Open States bulk needs a login): [[architecture/text_similarity]].
   **HB 1515 draft v11 (2026-12-15):** every number windowed, similar bills as % across all 50 states —
   [[ideas/war_room_scoping]] (two owner calls listed there).

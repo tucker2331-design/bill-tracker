@@ -26,3 +26,12 @@ session the worker wrote.
 
 See also `tools/reconciliation/` (weekly diff vs the independent official minutes)
 and [[architecture/verification_durability]] for the full three-layer guard.
+
+# Shape watch
+
+`shape_watch.py` is the forward-looking check: it does not test a named past failure. It learns what each state's
+published bill tab normally looks like (from that state's `Shape_History` tab) and fails when the tab stops looking
+like itself. That covers missing or renamed columns, repeated or blank bill numbers, unreadable JSON, the session going
+backwards, values the site cannot show, a shrinking bill list, and a column that empties or thins out. It runs inside
+`trust_surface_guard.py` for every state, VA included, and writes `check:shape` to `Guard_Status`.
+Design, measurement and back-test: [[architecture/shape_watch]]. Tests: `test_shape_watch.py`.

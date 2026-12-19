@@ -1,6 +1,6 @@
 ---
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
-updated: 2026-12-15
+updated: 2026-12-19
 status: active
 open_loop: Shipped (#285, #286) and live-verified 2026-12-15. Left — a publish breaker for every state's bill job (VA's bill job has none either), measure the new jobs' Actions minutes, and NY's site (owner decision).
 ---
@@ -20,6 +20,7 @@ open_loop: Shipped (#285, #286) and live-verified 2026-12-15. Left — a publish
 | Incident ledger + days clean + 90-day strip | ✅ | `Incident_Log` tab, `tools/incident_log/log.py`, monthly fire drill |
 | Circuit breaker | ✅ calendar worker (`Sheet1!W1`); **the bill job has none** | `calendar_worker.py` |
 | The job's own checks (instruments) | ✅ | completeness payload + `Metrics_History` |
+| **Shape watch** (forward-looking: fails when the published tab stops looking like itself) | ✅ every state, VA included (2026-12-19) | [[architecture/shape_watch]] → `check:shape` in `Guard_Status` |
 
 PA and CA had only the last row ("intake" Health). NY had the last row and no site.
 
@@ -60,6 +61,8 @@ Proof that the check is independent AND agrees with each adapter when both are r
 
 ## Still to do (the open loop)
 - ~~Health pages: PA and CA from "intake" to full~~ — done in #286 (`health: "full"`, outside checks per state).
+- **Detection half done 2026-12-19:** [[architecture/shape_watch]] fails any in-session shrink within one guard run, for
+  every state. The PREVENTION half below (block the write) is still open.
 - A publish breaker for every bill job (in-session shrink), calibrated on `Metrics_History` first — Virginia's bill
   job gets it too (the owner's "if you go beyond, update VA").
   **Scoped 2026-12-15, not built — measure-first blocks it for now.** PA already fails closed on a partial universe

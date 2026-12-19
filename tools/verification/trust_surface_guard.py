@@ -148,7 +148,7 @@ STATE_SURFACES = {
     # the service account HTTP 401 on 2026-12-15). Its payload is read through the Sheets API instead. The sites keep
     # the gviz read ON PURPOSE: it is the path their pages use, so it fails exactly when they would.
     "NY": {"sheet_env": "NY_SPREADSHEET_ID", "jobs": ("ny_bill_tracker.yml",), "bill_tab": "NY_Bill_Tracker",
-           "payload_via": "api"},
+           "payload_via": "api", "site": False},   # site: shape_watch's site-vocabulary rules are notes, not failures
 }
 # The machinery every other state shares. Each is a MATRIX workflow with one job per state, named "<job> (XX)", and
 # a state judges only ITS OWN job's conclusion (`state_job_runs`): Pennsylvania's outage must not redden California's
@@ -626,6 +626,14 @@ def ledger(rows, sheet=None):
             _LEDGER_ERRORS.append(f"retire {det}: {e}")
 
 
+def check_shape(now, sheet, tab, write, has_site=True):
+    """The forward-looking check (shape_watch.py): does the published bill tab still look like itself? Needs the
+    service account (it reads the whole tab and keeps its history in the state's own sheet)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import shape_watch
+    return shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site)
+
+
 def main(argv):
     now = _now()
     state = argv[argv.index("--state") + 1].upper() if "--state" in argv and argv.index("--state") + 1 < len(argv) else None
@@ -660,6 +668,12 @@ def main(argv):
                          for r in check_rows([["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]], now)]
             else:
                 rows += check_rows(results, now)
+    if os.environ.get("GCP_CREDENTIALS"):
+        rows.append(check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
+                                write="--dry" not in argv,
+                                has_site=STATE_SURFACES[state].get("site", True) if state else True))
+    else:
+        print("⚠️ [trust_surface] GCP_CREDENTIALS unset — shape watch not run (the write below refuses anyway)")
     bad = [r for r in rows if r["state"] not in STATES_OK]
     for r in rows:
         print(f"  [{r['state']:>15}] {r['check']:40s} {r['detail']}")
