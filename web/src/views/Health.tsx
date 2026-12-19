@@ -198,6 +198,11 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     { id: "noflag", cat: "Accuracy", name: "Settled bills with no flag", value: num(c?.outcome_unverified_terminal), limit: 0, max: 25, impeaches: "unknown" },
     { id: "missing", cat: "Completeness", name: "Bills missing from our list", value: c && universe > 0 ? universe - written : null, of: universe || undefined, limit: 0, max: 20, impeaches: "no" },
     { id: "hist", cat: "Completeness", name: "Bills in history, not in the bill list", value: c ? c.in_history_not_in_universe?.length ?? 0 : null, limit: 0, max: 20, impeaches: "no" },
+    // LIS's own bills file dates an action newer than our newest history row (bill_tracker.py, audit #181). Missed for
+    // five months: LIS's history file froze on 2026-07-30 and 67 new bills showed no dates. Absent on older payloads.
+    { id: "behind", cat: "Accuracy", name: "Bills where LIS has a newer action than our history", value: num(cx?.history_behind_lis),
+      of: num(cx?.history_behind_lis_of) ?? undefined, limit: 0, max: 50, impeaches: "yes",
+      note: num(cx?.events_backlog) ? `${cx?.events_backlog} queued for the next runs` : undefined },
     { id: "patron", cat: "Completeness", name: "Bills with no chief patron", value: c && written > 0 ? c.patron_missing ?? written - (c.patron_present ?? 0) : null, of: written || undefined, limit: 0, max: 20, impeaches: "no" },
     // the old 8% band, expressed as the count it allows out of this cycle's rows
     { id: "unclass", cat: "Completeness", name: "Rows with no class", value: h && total > 0 ? m.legevent_route_blank ?? 0 : null, of: total || undefined, limit: Math.floor(0.08 * total), max: Math.floor(0.25 * total) || 1, impeaches: "no" },

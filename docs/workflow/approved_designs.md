@@ -61,7 +61,7 @@ Anything else that differs is a failure. Each lift and amendment is reported to 
 
 ## How the failure happened (so the rule is read with its reason)
 
-[[failures/assumptions_audit]] #183 and [[workflow/gate_scoreboard]] 2026-12-19. In one line: the demo was read
+[[failures/assumptions_audit]] #184 and [[workflow/gate_scoreboard]] 2026-12-19. In one line: the demo was read
 three times and then a different page was built from another page's pattern, and every check tested function, never
 fit to the design — the 07-28 "ran and ignored" class again, closed this time by a machine instead of a promise.
 

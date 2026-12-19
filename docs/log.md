@@ -8,8 +8,17 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] fix | LIS's history file froze in July: VA history now filled from LIS's per-bill events, and Health counts the gap
+Owner found HB1532 with no dates while LIS shows two rows on 9/23/2026. Measured: `HISTORY.CSV` last modified
+2026-07-30 in every session, while LIS's other bulk files update nightly; 510 of 510 VA bills were behind (67 with no
+history, 443 missing "Left in Committee", 11/17/2026). Fix on `claude/history-from-lis-events`: `bill_events_fill.py`
+fetches LIS's per-bill events only for bills `BILLS.CSV` shows as newer (150/run cap, `Bill_Events` cache), and VA
+Health gains "Bills where LIS has a newer action than our history" (limit 0). Case law [[failures/assumptions_audit]]
+#181; open item [[state/open_anti_patterns]] #22 (same-day actions in session). Network: this environment now allows
+`lis.virginia.gov` and `lis.blob.core.windows.net` (owner-approved), so LIS facts can be checked from here.
+
 ## [2026-12-19] build | The legislator page now IS the approved v6 file; design-match CI + merge gate
-Owner STOP (live page ≠ approved v6) → audit ([[failures/assumptions_audit]] #183, [[workflow/gate_scoreboard]]) →
+Owner STOP (live page ≠ approved v6) → audit ([[failures/assumptions_audit]] #184, [[workflow/gate_scoreboard]]) →
 owner go-ahead: "fixing the legislator page to actually match the approved demo and using this as a test of the new
 systems". **System** ([[workflow/approved_designs]]): v6 locked by sha256 in `web/approved_designs/legislator_page/`;
 the site runs that file (styles, markup, script at build time via `tools/design_match/approved_port.mjs`, in a shadow
@@ -33,8 +42,8 @@ state's own chamber label); the matched members' bills join the results by Patro
 matcher; a "browse all legislators" link sits under the search bar. Rendered on the real builds: VA "HD 72" → Lee
 Ware + 2 bills, "mcnamara" → 5 bills; CA "Assembly 17" → Matt Haney; PA "senate 5" → Joe Picozzi + 20 bills.
 **Fixed on the way:** the list box showed "Jr." for VA HB28 and merged PA's "M. BROWN"/CA's "Weber Pierson" to one
-word ([[failures/assumptions_audit]] #182); an open tab ran stale code indefinitely — now the next navigation loads
-a new release (#181).
+word ([[failures/assumptions_audit]] #183); an open tab ran stale code indefinitely — now the next navigation loads
+a new release (#182).
 
 ## [2026-12-19] pr | Site probe merged (#321, 0ed1df1)
 Bot fold-in before merge: Codex 2 × P2 (cadence_profiles.json is a deploy input, now tested against what

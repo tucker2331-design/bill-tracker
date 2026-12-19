@@ -1,6 +1,6 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-17
+updated: 2026-12-19
 status: active
 ---
 
@@ -358,6 +358,17 @@ below a measured floor, and look up carried bills' class from the session they w
 history's first session). Details: [[ideas/carryover_session_display]].
 
 ---
+
+## 22. Same-day VA actions depend on a history file that stopped updating (found 2026-12-19)
+**Where:** `bill_tracker.py` (history) and `calendar_worker.py` (LegEvent cache Tier B, "HISTORY.CSV hash changed").
+**What:** LIS's `HISTORY.CSV` froze on 2026-07-30 in every session ([[failures/assumptions_audit]] #181). The bill job
+now fills from LIS's per-bill events, but it picks WHICH bills to fetch from `BILLS.CSV`, which refreshes nightly. In
+session, an action posted at 2 pm reaches the bill card the next night, not the next 15-minute run. The calendar's
+Tier-B refresh keys on a HISTORY.CSV hash that can no longer change (its 6-hour TTL still refetches).
+**Visible?** Yes, partly: `history_behind_lis` on Health catches anything `BILLS.CSV` has seen; same-day lag is not
+counted. **Fix options (decide before Jan 13):** (a) during a meeting window, also fetch events for bills on that day's
+dockets (the calendar knows them); (b) key the calendar's Tier B on `BILLS.CSV`'s `Last_actid`; (c) confirm with LIS
+whether HISTORY.CSV is retired. **Linked from** [[state/current_status]].
 
 ## How this page is kept current
 
