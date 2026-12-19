@@ -8,8 +8,9 @@
 //   Bills         carried and co-signed, each opening the bill's own page
 //   Committees    the Committee_Roster tab, by member id (PA, CA, VA)
 //   Who they work with   repeat co-signers both ways, by member id, with the usual-rate rule (legislators_rules.ts)
-// Not yet: the district map and facts (static census profiles to ship per state), elections (PA results source is an
-// owner call), our history (the contact log is kept per bill, not per member). docs/ideas/legislator_portfolio.md.
+//   District      the census file for this state's chamber (LegislatorDistrict.tsx): map, facts, biggest differences
+// Not yet: elections (PA results source is an owner call), our history (the contact log is kept per bill, not per
+// member). docs/ideas/legislator_portfolio.md.
 import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import {
@@ -22,6 +23,7 @@ import { detailPath, linkProps, listPath, tabPath, warRoomBillPath } from "../st
 import { STATE, chamberLabel } from "../states";
 import { SOURCE } from "../config";
 import { MemberName } from "../components/MemberName";
+import { DistrictSection } from "./LegislatorDistrict";
 
 const PREVIEW = 25;
 const STAGE_ORDER = STATE.stages.filter((s) => !s.marker).map((s) => s.id);
@@ -130,6 +132,8 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
         </div>
       </div>
 
+      <DistrictSection me={me} directory={dir.status === "ok" ? dir.list : []} />
+
       <section className="lg-sec" aria-labelledby="lg-h-bills">
         <h2 id="lg-h-bills">Bills{seats.length > 0 ? " and committees" : ""}</h2>
         <div className={seats.length > 0 ? "lg-cols" : ""}>
@@ -199,7 +203,8 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
       <p className="lg-foot" style={{ marginTop: 40 }}>Bills, sponsors and votes: {STATE.sourceLongName}; members are matched by id, not by name.
         {dir.status === "ok" && <> Member details: {dir.source}.</>}
         {STATE.features.committeeRoster && <> Committee seats: {STATE.rosterSourceName || SOURCE}.</>}
-        {" "}Not shown yet: the district, elections and your team's history with this member.</p>
+        {me.district && <> District: Census ACS 2020–24 estimates and 2024 district maps; NCES and CMS for places.</>}
+        {" "}Not shown yet: elections and your team's history with this member.</p>
     </div>
   );
 }

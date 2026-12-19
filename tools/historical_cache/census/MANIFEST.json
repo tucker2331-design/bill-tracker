@@ -4,7 +4,7 @@
  "sources": {
   "acs5_2024_<table>.psv": {
    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-<table>.dat",
-   "note": "filtered to PA/VA state legislative districts (sumlev 610/620) and tracts; header kept"
+   "note": "filtered to PA (42), VA (51), CA (06): the state row (040), state legislative districts (610/620) and tracts; header kept. State rows and CA added 2026-12-19 (the comparison column on the legislator page)."
   },
   "shells.psv": {
    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/ACS20245YR_Table_Shells.txt",
@@ -256,5 +256,6 @@
    "bytes": 1678131,
    "sha256": "6e26f41d57897c0fb3fc8e67ee0a297c0a94d28efddbd7e00da82e1e8c49f1ca"
   }
- }
+ },
+ "updated_utc": "2026-12-19"
 }
