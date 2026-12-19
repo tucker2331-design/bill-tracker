@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] fix | One-request tab replace in every writer; a CI rule against clear-then-write
+Forward-looking health (owner: "ensure health into the future without knowing what exactly will break"). A sweep after
+Codex's PR #314 finding showed every bill job cleared its published tab and then wrote it in a second request, so one
+failed write would have left a site blank until the next run: VA Bill_Tracker (every 15 min) and Sheet1, PA/CA bill,
+calendar and roster tabs, the guard tabs. New `sheet_replace.py` does it in ONE request; Semgrep house rule
+`clear-then-write` fails CI on the old shape. Case law [[failures/assumptions_audit]] #179.
+
 ## [2026-12-19] feat | The legislator page, live build
 Owner: "also implement the legislators page." `/legislators/:id` in every state's site: header from the new
 Legislators tab, four key numbers as k of n that filter the bill list, carried and co-signed bills, committee seats

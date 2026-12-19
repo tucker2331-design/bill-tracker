@@ -73,7 +73,17 @@ class WS:
         if any(r.startswith("A1:") for r in ranges):   # a clear of the tail (A{n}:…) leaves row 1 onward alone
             self.cells.clear()
     def update(self, values, range_name): self.cells[range_name] = values
-    def batch_update(self, data): self.cells.update({d["range"]: d["values"] for d in data})
+    def batch_update(self, data, value_input_option=None):
+        # sheet_replace writes ONE block "A1:<col><last row>" padded with blanks (audit #179); file it under "A1" with the
+        # padding trimmed (the header never ends blank, so its width is the table's) so every check reads the table.
+        for d in data:
+            v = d["values"]
+            if ":" in d["range"]:
+                width = len(v[0]) - next(i for i, c in enumerate(reversed(v[0])) if c != "")
+                v = [r[:width] for r in v]
+                while v and not any(c != "" for c in v[-1]):
+                    v.pop()
+            self.cells[d["range"].split(":")[0]] = v
     def append_row(self, row): self.appended.append(row)
 
 

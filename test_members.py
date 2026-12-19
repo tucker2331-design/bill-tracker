@@ -150,6 +150,20 @@ class WS:
     def resize(self, rows, cols):
         self.row_count, self.col_count = rows, cols
 
+    def batch_update(self, data, value_input_option=None):   # sheet_replace sends ONE request (audit #179)
+        if self.fail:
+            raise gspread.exceptions.APIError(type("R", (), {"json": lambda s: {}, "text": "x", "status_code": 500})())
+        self.writes += 1
+        for d in data:
+            assert d["range"].startswith("A1"), d["range"]
+            self._put(d["values"])
+
+    def _put(self, values):
+        grid = self.values + [[] for _ in range(max(0, len(values) - len(self.values)))]
+        for i, r in enumerate(values):
+            grid[i] = list(r) + grid[i][len(r):]
+        self.values = grid
+
     def update(self, values, range_name, value_input_option):
         if self.fail:
             raise gspread.exceptions.APIError(type("R", (), {"json": lambda s: {}, "text": "x", "status_code": 500})())

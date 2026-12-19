@@ -568,8 +568,10 @@ def write_status(rows, now, sheet=None):
                                  _iso(r["last_success"]), r["fails"], r["every"], r["detail"], r["url"],
                                  _iso(r.get("last_run")), r.get("recent", "")]
                                 for r in rows]
-    ws.clear()
-    ws.update(values=values, range_name="A1", value_input_option="RAW")
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import sheet_replace
+    sheet_replace.replace_tab(ws, values)   # ONE request: a failed write leaves the last status whole (audit #179)
     return rows
 
 

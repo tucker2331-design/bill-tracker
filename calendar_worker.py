@@ -8,6 +8,7 @@ import hashlib
 import requests
 import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
+import sheet_replace   # a tab is replaced in ONE request (assumptions_audit #179)
 import pandas as pd
 import re
 import io
@@ -323,7 +324,7 @@ def _persist_stm_bill_cache(sheet, ws, full_events, current_hashes, shared_sig, 
         ws.clear()
         _CHUNK = 1000                    # the EventsJSON cells are large; keep each request small
         for i in range(0, len(rows), _CHUNK):
-            ws.update(values=rows[i:i + _CHUNK], range_name=f"A{i + 1}")
+            ws.update(values=rows[i:i + _CHUNK], range_name=f"A{i + 1}")  # nosemgrep: clear-then-write -- a CACHE, chunked for size on purpose; a failed persist only means the next shadow recomputes
         print(f"🗄️ STM_Bill_Cache: persisted {len(rows) - 1} bills for next-cycle reuse.")
     except Exception as e:
         print(f"⚠️ STM_Bill_Cache persist failed ({e}); next shadow recomputes (no harm).")
@@ -3581,8 +3582,7 @@ def _persist_agenda_cache(sheet, ws, cache, dirty, load_ok):
         elif len(rows) > ws.row_count:
             # Sheets update() does NOT auto-extend the grid; grow it first.
             ws.add_rows(len(rows) - ws.row_count + 100)
-        ws.clear()
-        ws.update(values=rows, range_name="A1")
+        sheet_replace.replace_tab(ws, rows)   # ONE request (audit #179)
         print(f"🗄️ Agenda_Cache: persisted {len(rows) - 1} settled agendas (skip re-parse next cycle).")
     except Exception as e:
         print(f"⚠️ Agenda_Cache persist failed ({e}); affected agendas re-parse next cycle (no data loss).")
@@ -5578,7 +5578,7 @@ def run_calendar_update():
         )
 
     # Consecutive breaker-trip counter (Sheet1!T1) for escalation (Gemini SRE A). It
-    # SURVIVES a trip cycle (the trip path skips worksheet.clear()) and is reset to 0 on a
+    # SURVIVES a trip cycle (the trip path skips the whole-sheet replace) and is reset to 0 on a
     # successful overwrite, so it counts trips-in-a-row since the last healthy write.
     _consec_trips_prev = 0
     try:
@@ -5642,7 +5642,7 @@ def run_calendar_update():
             raise
         # Advance V1 to the active session IMMEDIATELY — before any overwrite touches
         # Sheet1 — so a later failure can never re-archive the new session's data over
-        # Session_<old>. (clear() wipes V1; it is re-asserted at cycle end.)
+        # Session_<old>. (the whole-sheet replace blanks V1; it is re-asserted at cycle end.)
         try:
             worksheet.update_acell(SHEET_SESSION_CELL, ACTIVE_SESSION)
         except Exception as _ss_set_err:
@@ -5722,7 +5722,7 @@ def run_calendar_update():
         )
 
     # Stage-2 (observe-only): read the PREVIOUS cycle's input signature from AB1
-    # BEFORE clear() wipes it, so the recompute path can log whether this cycle's
+    # BEFORE the whole-sheet replace blanks it, so the recompute path can log whether this cycle's
     # inputs match. Read failure → empty → treated as CHANGED (observe-only here).
     _prev_input_signature = ""
     try:
@@ -8400,7 +8400,7 @@ def run_calendar_update():
                     unique_new_entries = [e for e in new_cache_entries if f"{e[0]}_{e[1]}".strip().lower() not in existing_keys]
                     if unique_new_entries:
                         try:
-                            cache_sheet.append_rows(unique_new_entries)
+                            cache_sheet.append_rows(unique_new_entries)  # nosemgrep: clear-then-write -- an append; the clear below is the compaction path
                             print(f"✅ Wrote {len(unique_new_entries)} new records to API_Cache.")
                         except Exception as append_err:
                             if "10000000" in str(append_err) or "limit" in str(append_err).lower():
@@ -8424,11 +8424,11 @@ def run_calendar_update():
                                 CHUNK_SIZE = 10000
                                 cache_sheet.clear()
                                 try:
-                                    cache_sheet.update(values=header, range_name="A1")
+                                    cache_sheet.update(values=header, range_name="A1")  # nosemgrep: clear-then-write -- API_Cache compaction: chunked under the 10M-cell limit on purpose, with the rollback below
                                     for i in range(0, len(rows), CHUNK_SIZE):
                                         chunk = rows[i:i + CHUNK_SIZE]
                                         start_row = i + 2  # row 1 is header
-                                        cache_sheet.update(values=chunk, range_name=f"A{start_row}")
+                                        cache_sheet.update(values=chunk, range_name=f"A{start_row}")  # nosemgrep: clear-then-write -- chunked compaction, rollback below
                                     print(f"✅ Compacted API_Cache: {len(merged)} unique entries (was {len(cache_records)} rows).")
                                 except Exception as compact_err:
                                     # Compaction write failed after clear — attempt to restore original data
@@ -8443,7 +8443,7 @@ def run_calendar_update():
                                                                  str(r.get("Status", "")), str(r.get("Location", ""))])
                                         for i in range(0, len(restore_rows), CHUNK_SIZE):
                                             chunk = restore_rows[i:i + CHUNK_SIZE]
-                                            cache_sheet.update(values=chunk, range_name=f"A{i + 1}")
+                                            cache_sheet.update(values=chunk, range_name=f"A{i + 1}")  # nosemgrep: clear-then-write -- the rollback itself
                                         print(f"✅ Rollback succeeded: restored {len(cache_records)} original rows.")
                                     except Exception as rollback_err:
                                         print(f"🚨 CRITICAL: Rollback also failed: {rollback_err}. Cache data lost.")
@@ -8696,8 +8696,10 @@ def run_calendar_update():
                     sys.exit(1)
             else:
                 print("💾 Writing to Enterprise Database...")
-                worksheet.clear()
-                worksheet.update(values=sheet_data, range_name="A1")
+                # ONE request replaces the whole sheet (what clear() + update() did, without the window where a
+                # failed update left the calendar EMPTY — assumptions_audit #179). The state cells it blanks are
+                # restored below exactly as they were after clear().
+                sheet_replace.replace_tab(worksheet, sheet_data)
 
                 # Non-destructive: clear any stale breaker banner from a prior
                 # tripped cycle so X1 reflects CURRENT state. Cheap cell write.
@@ -8717,14 +8719,14 @@ def run_calendar_update():
                     print(f"⚠️ Failed to clear Sheet1!W1 breaker record: {_w1_clear_err}")
 
                 # Reset the consecutive breaker-trip counter on a healthy write — the
-                # clear() above wiped T1, so restore it to 0 (Gemini SRE A).
+                # the whole-sheet replace above blanked T1, so restore it to 0 (Gemini SRE A).
                 try:
                     worksheet.update_acell("T1", "0")
                 except Exception as _t1_reset_err:
                     print(f"⚠️ Failed to reset Sheet1!T1: {_t1_reset_err}")
 
                 # Session-active flag for the sentinel's staleness gate (Gemini SRE C).
-                # clear() wiped it; re-write each healthy cycle. The sentinel reads S1 and,
+                # the whole-sheet replace blanked it; re-write each healthy cycle. The sentinel reads S1 and,
                 # during an ACTIVE session, enforces a freshness gate on the newest action
                 # date — catching a frozen pipeline that preserves last-known-good and
                 # therefore passes every shape check.
@@ -8758,8 +8760,8 @@ def run_calendar_update():
                 # gviz…&range=AA1 and show "data refreshed X ago". It measures TRUE
                 # freshness, immune to GitHub dispatch/queue delay — ONLY a fully
                 # successful cycle reaches here, so a failed/delayed/halted run leaves
-                # the last-good time and the site correctly shows staleness. clear()
-                # wipes it each cycle; re-written here like the other state cells.
+                # the last-good time and the site correctly shows staleness. The whole-sheet
+                # replace blanks it each cycle; re-written here like the other state cells.
                 # State-cell map: docs/architecture/calendar_pipeline.md.
                 try:
                     # Sheet1 is the default 26-col grid (A–Z) — the existing state
@@ -8767,7 +8769,7 @@ def run_calendar_update():
                     # Stage-2 input signature) and AC (col 29, cadence state, guardrail
                     # #5) are beyond it, and update_acell does NOT auto-expand the grid
                     # (it would APIError every cycle, Gemini #142). Widen once to fit all
-                    # three; idempotent — clear() empties values but never shrinks the
+                    # three; idempotent — the whole-sheet replace writes values but never shrinks the
                     # grid, so after the first cycle col_count >= 29 and this is a no-op.
                     if worksheet.col_count < 29:
                         worksheet.add_cols(29 - worksheet.col_count)
@@ -8901,7 +8903,7 @@ def run_calendar_update():
                     )
 
                 # PR (auto-rollover): re-assert the sheet-session marker (V1) to the
-                # active session — `worksheet.clear()` above wiped ALL cells (incl. V1),
+                # active session — the whole-sheet replace above (replace_tab) blanked ALL cells (incl. V1),
                 # so like Y2/Y3 it must be restored each successful cycle. Reaching here
                 # means any rollover was already archived AND V1 advanced before the
                 # overwrite (failures raised), so the value is unconditionally the active
@@ -8917,7 +8919,7 @@ def run_calendar_update():
                         dedup_key="sheet_session_write_fail",
                     )
 
-                # A-1 (Gemini CRITICAL fold-in): the session-probe cache S2 is ALSO wiped by worksheet.clear()
+                # A-1 (Gemini CRITICAL fold-in): the session-probe cache S2 is ALSO blanked by the whole-sheet replace
                 # above. Restore it unconditionally each successful cycle for a FOLLOWED (non-historical)
                 # session — reaching the success path means the gate already probe-verified it — else S2 would
                 # be empty next cycle and the "probe once" design would re-probe LIS EVERY cycle (a ban risk;
@@ -8933,12 +8935,11 @@ def run_calendar_update():
                             dedup_key="session_probe_cell_write_fail",
                         )
 
-                _phase("Sheet1 clear() + full update() + state-cell writes")
+                _phase("Sheet1 whole-sheet replace + state-cell writes")
                 print("✅ SUCCESS: Regression Test Build is complete.")
         else:
             print("⚠️ Viewport slice resulted in an empty dataframe.")
-            worksheet.clear()
-            worksheet.update(values=[["Date", "Time", "SortTime", "Status", "Committee", "Bill", "Outcome", "AgendaOrder", "Source", "Origin"]], range_name="A1")
+            sheet_replace.replace_tab(worksheet, [["Date", "Time", "SortTime", "Status", "Committee", "Bill", "Outcome", "AgendaOrder", "Source", "Origin"]])   # ONE request (audit #179)
     else:
         print("⚠️ No data generated for the window.")
 
