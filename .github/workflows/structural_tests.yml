@@ -80,6 +80,9 @@ jobs:
           node web/src/data/__tests__/warroom.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/roster_rules.ts /tmp/roster_rules.mjs
           node web/src/data/__tests__/roster.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/district_rules.ts /tmp/district_rules.mjs
+          node web/src/data/__tests__/district.regression.mjs
+          python3 tools/districts/export_web.py --check   # the committed web/districts files match the census build
           node web/tools/ts2mjs.mjs web/src/data/legislators_rules.ts /tmp/legislators_rules.mjs
           node web/src/data/__tests__/legislators.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/pipeline_rules.ts /tmp/pipeline_rules.mjs

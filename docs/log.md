@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] build | Legislator page: District section for every state (PA, VA, CA)
+The v6 design's District section, built from the census profiles: a map of the district with its bordering districts
+named and linked and a locator of the state; residents, median income, counties, school districts, places, the other
+chamber's overlap; the biggest differences from the state. The ACS cache gained the state rows (the comparison column)
+and California (same bulk route). Each site ships only its own state's file. The outlines now keep holes (VA HD 54
+inside HD 55). Not yet: the map's neighborhood shading and place pins (tract files per district).
+[[knowledge/district_profiles]], [[ideas/legislator_portfolio]].
+
 ## [2026-12-19] pr | Shape watch checks the joins between tabs (sponsor ids, committees)
 Forward-looking health, second piece the same day. A tab can look exactly like itself and still be broken against
 another tab: the padding class (#114, #119, #127, #132) kept every column full while the link went nowhere. The bill

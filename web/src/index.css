@@ -972,3 +972,25 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
   .lg-dirrow { grid-template-columns: 40px minmax(0, 1fr) auto; }
   .lg-dirrow > span:last-child { display: none; }
 }
+/* legislator page: District (v6). The map is the one panel on the page; the district is white, neighbors grey. */
+.lg-map { position: relative; background: var(--surface); border-radius: var(--radius); padding: 10px; }
+.lg-map path { fill-rule: evenodd; }
+.lg-map-main { display: block; width: 100%; height: auto; max-height: 520px; }
+.lg-map-bg { fill: var(--surface); }
+.lg-map-nb { fill: var(--surface-2); stroke: var(--ink-faint); stroke-width: 1; }
+.lg-map a:hover .lg-map-nb, .lg-map a:focus .lg-map-nb { fill: var(--fill-on); }
+.lg-map-me { fill: var(--ink); fill-opacity: .22; stroke: var(--ink); stroke-width: 3; pointer-events: none; }
+.lg-map-lbl { fill: var(--ink-soft); font-weight: 600; pointer-events: none; paint-order: stroke; stroke: var(--surface-2); stroke-width: .3em; }
+.lg-map-lbl.me { fill: var(--ink); font-weight: 750; stroke: var(--canvas); stroke-opacity: .6; }
+.lg-cmp { display: block; }
+.lg-nb { line-height: 1.6; }
+.lg-map-loc { position: absolute; left: 14px; top: 14px; width: 24%; max-width: 170px; height: auto; background: var(--canvas);
+  border-radius: var(--radius-sm); padding: 6px; pointer-events: none; }
+.lg-loc-d { fill: var(--fill); stroke: var(--ink-faint); stroke-width: .5; }
+.lg-loc-me { fill: var(--ink); }
+.lg-loc-view { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+.lg-ov { display: grid; gap: 2px; }
+.lg-h-gap { margin-top: 22px !important; }
+.lg-gaps td.r, .lg-gaps th.r { text-align: right; padding-right: 0; padding-left: 10px; }
+.lg-gaps td:first-child { font-weight: 500; }
+.lg-gaps td.num { color: var(--ink); font-weight: 650; }

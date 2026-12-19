@@ -1,13 +1,13 @@
 ---
 tags: [knowledge, census, districts, facilities, drafting-room, multi-state]
-updated: 2026-11-18
+updated: 2026-12-19
 status: active
 ---
 
 # District profiles — who lives in a district, what is in it, who represents it
 
 Built 2026-11-18 for the pre-introduction drafting room ([[ideas/drafting_war_room]]). Code:
-`tools/districts/build_profiles.py` (any state: FIPS + postal code; PA and VA built). Output, cached under
+`tools/districts/build_profiles.py` (any state: FIPS + postal code; PA, VA and CA built). Output, cached under
 `tools/historical_cache/census/` with a `MANIFEST.json` (URL + sha256 for every file):
 `district_profiles.json` (every seat, both chambers), `district_shapes.json` (simplified outlines for maps),
 `zip_to_district.json` (ZIP area → districts with land share).
@@ -50,3 +50,30 @@ fishing workers; median household income.
 ## Standards
 #1/#5: nothing hardcoded per district; vintage read from the files. #4: unplaced facilities counted per reason.
 #6: state is an argument. Text: none — every join is a code (GEOID, FIPS, district number).
+
+## On the legislator page (2026-12-19)
+The District section of every state's legislator page reads these profiles. `tools/districts/export_web.py` writes
+one file per state and chamber, `web/districts/<st>/<lower|upper>.json` (50–75 KB gzipped). Each site's build copies
+**only its own state's folder** (`web/vite.config.ts`, plugin `state-districts`), so adding states never grows any one
+site. CI runs `export_web.py --check` (the committed files match the build) and the rules golden
+`web/src/data/__tests__/district.regression.mjs`, which reads the real files.
+
+- **The state column.** The ACS cache now keeps the state row (summary level 040) for each state, so every share has
+  the state's own beside it. Measured: PA 65+ is 2,535,503 of 13,018,639 (19.48%), the same figure as the summed House
+  districts. The v6 mockup's state column came from another total for at least one measure (farm jobs 0.86% there,
+  0.85% from the state row); the page shows the state row.
+- **CA added** through the same bulk route, re-run 2026-12-19: ACS tables streamed and filtered (the national files are
+  18–226 MB each; only the PA/VA/CA rows are kept), 2024 cartographic boundaries, relationship files, NCES, CMS, and the
+  Census batch geocoder for 378 CA hospital addresses (338 matched; of the 40 unmatched, 32 placed by a ZIP that lies in one district,
+  8 not placed and counted on the page). Members: Open States, 80/80 Assembly and 40/40 Senate. Schools agree with NCES's
+  own district coding for 10,405 of 10,407 (Assembly) and 10,406 of 10,407 (Senate). PA and VA profiles came out
+  byte-identical to the November build.
+- **Holes are kept** in the outlines (`svg_paths`). VA HD 54 (Charlottesville) sits inside HD 55; drawing only outer
+  rings painted HD 54 over on HD 55's map and lost their shared border. With holes, every district in all six maps
+  borders at least one other (golden-checked), and every district's number is drawn inside its own district.
+- **Matching.** A member's district is found by chamber and number, leading zeros dropped on both sides (the census
+  writes "072", the Legislators tab "72"). Never by name.
+- **The other chamber's overlap** is the House estimate from census tracts; the Senate side is the same table read the
+  other way (pairs of 50+ residents).
+- **Bordering districts** are found from the outlines (a point of one within 0.4% of the map's width of an edge of
+  the other; the outlines are simplified one by one, so a shared border is near, not identical).

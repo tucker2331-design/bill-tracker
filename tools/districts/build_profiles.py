@@ -37,7 +37,7 @@ from shapely.strtree import STRtree
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 C = os.path.join(ROOT, "tools", "historical_cache", "census")
-STATES = {"42": "PA", "51": "VA"}
+STATES = {"42": "PA", "51": "VA", "06": "CA"}
 CH = {"sldl": "lower", "sldu": "upper"}
 SUMLEV = {"620": "sldl", "610": "sldu"}
 
@@ -264,7 +264,10 @@ def svg_paths(shapes, tol):
     for rec, g in shapes:
         g2 = g.simplify(tol, preserve_topology=True)
         polys = [g2] if g2.geom_type == "Polygon" else list(g2.geoms)
-        out[district_of(rec)] = "".join(ring(p.exterior.coords) for p in polys if p.area > 0)
+        # holes too (an enclave: VA HD 54, Charlottesville, sits inside HD 55): drawn with fill-rule evenodd, and the
+        # shared border is then part of both outlines
+        out[district_of(rec)] = "".join(ring(p.exterior.coords) + "".join(ring(i.coords) for i in p.interiors)
+                                        for p in polys if p.area > 0)
     return out, {"w": W, "h": round(H, 1)}
 
 

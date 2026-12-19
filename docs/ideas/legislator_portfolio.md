@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-19
 status: active
-open_loop: Live page built 2026-12-19 (header, key numbers k of n that filter the bills, bills, committees, who they work with, directory) — still to build: the district map + facts (static census profiles per state), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change).
+open_loop: Live page built 2026-12-19 (header, key numbers, bills, committees, who they work with, district map + facts, directory) — still to build: the map's neighborhood shading and place pins (tract-level files per district), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change).
 ---
 
 # The legislator portfolio — a member as a whole
@@ -50,9 +50,10 @@ Committee_Roster tab (PA, CA).
 | Header: name, party, chamber + district, committee seats, offices, official page | yes | Legislators tab, roster |
 | Key numbers: carried · out of committee · passed the chamber they started in · became law or adopted (k of n) — each a button that filters the bill list | yes | bill tab (floor events, outcome, crossed over); origin chamber from the state's own prefix map |
 | Bills: carried, co-signed, each opening its own page (War Room bill page where the state has one) | yes | bill tab |
-| Committees | yes (PA, CA) | Committee_Roster |
+| Committees | yes (PA, CA, VA) | Committee_Roster |
 | Who they work with: cross-party share, repeat co-signers both ways (≥3 shared bills AND ≥1.5× their usual rate on same-party bills) | yes | bill tab ids + party from the Legislators tab |
-| District map + facts | no | static census profiles to ship per state |
+| District: map (the district, its bordering districts named and linked, where it is in the state), residents, median income, counties, school districts, places, the other chamber's overlap, biggest differences from the state | yes (PA, VA, CA) | census files per state and chamber: `tools/districts/export_web.py` → `web/districts/<st>/`, each site ships only its own ([[knowledge/district_profiles]]) |
+| District map shaded by neighborhood (census tracts), places pinned | no | tract-level files per district (the v6 mockup built one district) |
 | Elections | no | PA results source: owner call |
 | Our history with them | no | the contact log has no legislator field yet (D1 schema change) |
 
