@@ -844,3 +844,24 @@ the shapes the language allows, not only the shapes the file has today.**
 ### Gemini: a comment still said the meeting time is "accent-coloured to match the calendar" (medium)
 The color changed and the comment above it did not. **Rule: when a value changes, grep the comments beside it for the
 old value's name. Same lesson as PR #307's scale check.**
+
+## 2026-12-19 — PR #313 (shape watch + empty-roster guard). Codex 1 × P1, 2 × P2; Gemini 3 × medium; Semgrep 1. All valid, fixed.
+### Codex P1: a failing observation became the next run's baseline, so a break "recovered" without a repair
+The failing profile was saved, and the next run compared only with it. A session read backwards, or a column
+removed, failed once and then passed on an unchanged tab one guard run later. Guard_Status and the ledger would show
+recovery that never happened. **Rule: a detector's baseline is the last HEALTHY observation, never simply the last
+one. A failure must keep failing until the data changes back, or until a stated un-stick rule accepts it, and that
+acceptance must be visible.**
+### Codex P2: after accepting a lower count, the old high-water mark stayed, so normal growth re-failed
+Three publishes at 95 were accepted, then 96 failed as "down from 100". **Rule: an un-stick that accepts a new level
+must rebase the baseline it accepted against. Otherwise the acceptance holds for exactly one publish.**
+### Codex P2: the site-vocabulary check was skipped whenever the column's value list was too long to keep
+The enum rule read the novelty vocabulary, which is dropped above 25 values or 40 characters. One long invalid
+Outcome therefore passed. **Rule: an INVARIANT must never depend on a limit chosen for an INFO feature. Give it its own
+complete input, and fail when that input overflows instead of skipping.**
+### Gemini: an existing but empty `Shape_History` tab was refused as "not ours"; a 4-quote docstring; a named lambda
+The empty-tab case is now initialized with the header; the other two are style. **Rule: "not ours" means it holds
+someone else's data. An empty tab holds nobody's.**
+### Semgrep house rule: `except ValueError: continue` in the payload finder dropped a cell with no counter
+It was harmless there (a non-JSON header cell is simply not the payload), but the rule exists so that "harmless" is
+proven, not assumed. Rewritten as a helper that returns None.

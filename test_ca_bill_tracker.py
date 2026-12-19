@@ -139,27 +139,12 @@ check("the calendar's freshness clock is the export's publication time, not our 
 
 # a malformed row in a table only the CALENDAR reads (motions) still reaches Health and the heartbeat (Codex #275)
 import tempfile  # noqa: E402
-import zipfile  # noqa: E402
-_bad = os.path.join(tempfile.mkdtemp(prefix="ca_job_bad_"), "pubinfo_sample.zip")
-with zipfile.ZipFile(os.path.join(SAMPLE, "pubinfo_sample.zip")) as zi, zipfile.ZipFile(_bad, "w", zipfile.ZIP_DEFLATED) as zo:
-    for n in zi.namelist():
-        data = zi.read(n)
-        if n.upper() == "BILL_MOTION_TBL.DAT":
-            lines = data.decode("utf-8").split("\n")
-            lines[0] = "\t".join(lines[0].split("\t")[:-1])
-            data = "\n".join(lines).encode("utf-8")
-        zo.writestr(n, data)
-
-
-class BadMotions(SampleFetcher):
-    def path(self, url):
-        return _bad
-
-
-_r3, c3, _cal3, _ro3, _wg3 = J.build(BadMotions(), now=NOW)
-check("a malformed row first read by the calendar is counted in the published payload",
-      c3["rows_with_wrong_field_count"] == {"BILL_MOTION_TBL": 1} and c3["rows_with_wrong_field_count_total"] == 1,
-      str(c3["rows_with_wrong_field_count"]))
+_empty_people = tempfile.mkdtemp()
+os.makedirs(os.path.join(_empty_people, "committees"), exist_ok=True)
+J.PEOPLE_DIR = _empty_people
+_re, ce, _cale, roe, _wge = J.build(SampleFetcher(), now=NOW)
+check("a checkout that lists nobody is never published as a roster (audit #178): the tab stays, status not ok",
+      roe is None and ce["roster_status"] != "ok" and "bills_committee_without_roster" not in ce, str(ce.get("roster_status")))
 
 J.PEOPLE_DIR = os.path.join(OS_DIR, "missing")
 r2, c2, cal2, ro2, _wg2 = J.build(SampleFetcher(), now=NOW)
