@@ -69,5 +69,5 @@ an incident: drift is loud.
 ## Delivery to open tabs (2026-12-19)
 The same build stamp also closes the last step: an open tab compares its own stamp with the live index.html every 10
 minutes while visible and on return (`web/src/state/release.ts`), and when a different release is live the next in-app
-navigation is a full page load. Why: [[failures/assumptions_audit]] #182 (a tab opened before #315 kept showing the old
+navigation is a full page load. Why: [[failures/assumptions_audit]] #183 (a tab opened before #315 kept showing the old
 bill card for hours after the release).
