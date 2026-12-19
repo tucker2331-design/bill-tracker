@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Goldens for bill_events_fill (audit #181). Offline: real LIS rows measured 2026-12-19, fake fetcher, no network.
+
+HB1532 (prefiled 9/23/2026) had NO history rows because LIS's HISTORY.CSV froze on 2026-07-30; LIS's own bill page
+shows two dated rows. HB9 (carried over) had its 2026 history but not "Continued from last session" (7/21) or
+"Left in Committee Rules" (11/17), which BILLS.CSV dates 11/17/2026.
+"""
+import datetime
+import json
+import sys
+
+import bill_events_fill as F
+
+FAILURES = []
+
+
+def check(label, got, want):
+    ok = got == want
+    print(f"  {'✓' if ok else '✗'} {label}")
+    if not ok:
+        print(f"      got: {got!r}  want: {want!r}")
+        FAILURES.append(label)
+
+
+def _one(s, fmt):
+    try:
+        return datetime.datetime.strptime(s, fmt).date()
+    except ValueError:
+        return None   # this format does not fit; the caller tries the next, and None means "unparseable"
+
+
+def parse(s):
+    s = str(s).strip()
+    return next((d for d in (_one(s, f) for f in ("%m/%d/%Y", "%Y-%m-%d")) if d is not None), None)
+
+
+D = datetime.date
+HIST = {   # HISTORY.CSV rows as bill_tracker ingests them (HB9's real 2026 rows, trimmed)
+    "HB9": [{"action": "Prefiled and ordered printed; Offered 01-14-2026 26101668D", "date": "12/19/2025",
+             "refid": "26101668D", "code": "H"},
+            {"action": "Continued to next session in Rules (Voice Vote)", "date": "2/6/2026", "refid": "", "code": "H"}],
+    "HB100": [{"action": "Reported from Courts", "date": "2/6/2026", "refid": "H08", "code": "H"}],
+}
+SOURCE = {   # BILLS.CSV: latest action date + signature (Last_actid|date)
+    "HB1532": {"latest": D(2026, 9, 23), "sig": "H2201|2026-09-23"},
+    "HB9": {"latest": D(2026, 11, 17), "sig": "H2094|2026-11-17"},
+    "HB100": {"latest": D(2026, 2, 6), "sig": "H1|2026-02-06"},     # up to date: never fetched
+}
+IDS = {"HB1532": 102469, "HB9": 98631, "HB100": 5}
+EVENTS = {   # LIS GetPublicLegislationEventHistoryListAsync, as states/va_lis.fetch_bill_events returns them
+    102469: [{"action": "Prefiled and ordered printed; Offered 01-13-2027 27100087D", "date": "9/23/2026",
+              "refid": "", "code": "H"},
+             {"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "code": "H"}],
+    98631: [{"action": "Prefiled and ordered printed; Offered 01-14-2026 26101668D", "date": "12/19/2025",
+             "refid": "", "code": "H"},
+            {"action": "Continued to 2027 in Rules (Voice Vote)", "date": "2/6/2026", "refid": "", "code": "H"},
+            {"action": "Continued from last session", "date": "7/21/2026", "refid": "H20", "code": "H"},
+            {"action": "Left in Committee Rules", "date": "11/17/2026", "refid": "H20", "code": "H"}],
+}
+
+print("behind = BILLS.CSV newer than our newest history row")
+check("no history + a dated BILLS row is behind", F.is_behind(D(2026, 9, 23), [], parse), True)
+check("same date is not behind", F.is_behind(D(2026, 2, 6), HIST["HB100"], parse), False)
+check("no BILLS date is never behind", F.is_behind(None, [], parse), False)
+
+print("plan: only behind bills, no-history first, capped")
+hist = {k: [dict(r) for r in v] for k, v in HIST.items()}
+to_fetch, stats = F.plan(IDS, SOURCE, hist, {}, parse)
+check("fetch order", to_fetch, ["HB1532", "HB9"])
+check("plan stats", stats, {"events_due": 2, "events_backlog": 0, "events_no_id": 0})
+capped, cstats = F.plan(IDS, SOURCE, hist, {}, parse, cap=1)
+check("cap leaves a counted backlog", (capped, cstats["events_backlog"]), (["HB1532"], 1))
+nid, nstats = F.plan({"HB9": 98631}, SOURCE, hist, {}, parse)
+check("a bill with no LIS id is counted, not fetched", (nid, nstats["events_no_id"]), (["HB9"], 1))
+same, _ = F.plan(IDS, SOURCE, hist, {"HB1532": {"sig": "H2201|2026-09-23", "events": []}}, parse)
+check("matching cached signature is not fetched again", same, ["HB9"])
+
+print("fetch: failures counted, never fatal")
+cache = {}
+
+
+def fake(lid):
+    if lid == 98631:
+        raise TimeoutError("read timed out")
+    return EVENTS[lid]
+
+
+got = F.fetch(["HB1532", "HB9"], IDS, SOURCE, cache, fake)
+check("one fetched, one failed", (got["events_fetched"], got["events_fetch_failed"]), (1, 1))
+check("failure sampled", got["events_fetch_failed_sample"], ["HB9: TimeoutError: read timed out"])
+try:
+    F.fetch(["HB1532"], IDS, SOURCE, {}, lambda lid: {}["boom"])
+    check("a coding error inside the fetcher propagates", "swallowed", "raised")
+except KeyError:
+    check("a coding error inside the fetcher propagates", "raised", "raised")
+cache = {}
+F.fetch(["HB1532", "HB9"], IDS, SOURCE, cache, lambda lid: EVENTS[lid])
+
+print("merge: all events for no-history bills, only newer ones otherwise")
+m = F.merge(hist, cache, set(IDS), parse)
+check("HB1532 gets LIS's two dated rows",
+      [(r["date"], r["action"]) for r in hist["HB1532"]],
+      [("9/23/2026", "Prefiled and ordered printed; Offered 01-13-2027 27100087D"),
+       ("9/23/2026", "Committee Referral Pending")])
+check("HB9 keeps its history and gains only the two later actions",
+      [r["date"] for r in hist["HB9"]], ["12/19/2025", "2/6/2026", "7/21/2026", "11/17/2026"])
+check("refid carried for the structural position", hist["HB9"][-1]["refid"], "H20")
+check("merge stats", m, {"events_filled_bills": 2, "events_rows_added": 4})
+check("nothing behind after the fill", F.count_behind(SOURCE, hist, parse), (0, []))
+again = F.merge(hist, cache, set(IDS), parse)
+check("a second merge adds nothing (no duplicates)", again["events_rows_added"], 0)
+
+print("cache tab round-trip")
+grid, oversize = F.cache_rows(cache, "20271", set(IDS), "2026-12-19T20:00:00Z")
+check("header + 2 rows", (len(grid), grid[0], oversize), (3, F.EVENTS_HEADER, 0))
+loaded, bad = F.load_cache(grid, "20271")
+check("reloads the same events", (loaded["HB9"]["events"], loaded["HB9"]["sig"], bad), (EVENTS[98631], "H2094|2026-11-17", 0))
+check("fetch time kept for unchanged rows", F.cache_rows(loaded, "20271", set(IDS), "LATER")[0][1][3], "2026-12-19T20:00:00Z")
+check("other session ignored", F.load_cache(grid, "20281")[0], {})
+check("bad JSON counted", F.load_cache([F.EVENTS_HEADER, ["HB1", "20271", "", "", "{not json"]], "20271"), ({}, 1))
+big = {"HB9": {"sig": "x", "events": [{"action": "x" * F.CELL_LIMIT, "date": "1/1/2026"}], "fresh": True}}
+check("oversize bill not cached, counted", F.cache_rows(big, "20271", {"HB9"}, "t")[1], 1)
+check("bills that left the universe are dropped", len(F.cache_rows(cache, "20271", {"HB9"}, "t")[0]), 2)
+json.dumps(grid)   # the grid must be plain JSON-able cells for the Sheets write
+
+print("bill job wiring: BILLS.CSV down -> cache still merged, behind = unknown (Codex P2 #323)")
+import bill_tracker as BT   # noqa: E402  (heavy import: the real pipeline function, no network used below)
+
+calls = []
+
+
+class _Adapter:   # the state adapter, with a fetcher that must NOT be called when BILLS.CSV is down
+    @staticmethod
+    def fetch_bill_events(_http, lid, _sess):
+        calls.append(lid)
+        return EVENTS[lid]
+
+
+_real = BT._ADAPTER
+BT._ADAPTER = _Adapter
+try:
+    universe = [{"LegislationNumber": "HB 1532", "LegislationID": 102469},
+                {"LegislationNumber": "HB9", "LegislationID": 98631}]
+    hist = {k: [dict(r) for r in v] for k, v in HIST.items()}
+    ex = {"events_cache_grid": grid}          # the cache tab from the round-trip above
+    st = BT._fill_history_from_events(None, "20271", universe, {}, hist, ex)   # {} = BILLS.CSV unavailable
+    check("no LIS fetch without the change signal", calls, [])
+    check("cached events still merged", [r["date"] for r in hist["HB1532"]], ["9/23/2026", "9/23/2026"])
+    check("behind is UNKNOWN, not 0", (st["history_behind_lis"], st["history_behind_lis_of"]), (None, 0))
+    meta = {"HB1532": {"latest_action_date": D(2026, 9, 23), "latest_action_sig": "H2201|2026-09-23"},
+            "HB9": {"latest_action_date": D(2026, 11, 17), "latest_action_sig": "H2094|2026-11-17"}}
+    hist = {k: [dict(r) for r in v] for k, v in HIST.items()}
+    st = BT._fill_history_from_events(None, "20271", universe, meta, hist, {"events_cache_grid": []})
+    check("cold start fetches both behind bills", sorted(calls), [98631, 102469])
+    check("nothing behind after the fill", (st["history_behind_lis"], st["history_behind_lis_of"]), (0, 2))
+    st = BT._fill_history_from_events(None, "20271", universe, meta, {k: [dict(r) for r in v] for k, v in HIST.items()}, None)
+    check("no cache passed (tests/replay): nothing fetched, gap still counted", (st["events_fill_ran"], st["history_behind_lis"]), (False, 2))
+finally:
+    BT._ADAPTER = _real
+
+print("VA adapter: a null event is skipped and counted, never a crash (Gemini high #323)")
+import states.va_lis as VL   # noqa: E402
+
+
+class _R:
+    status_code = 200
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return {"LegislationEvents": [None, {"EventDate": "2026-09-23T09:46:00", "ChamberCode": None,
+                                             "Description": "Committee Referral Pending", "ReferenceNumber": None}]}
+
+
+class _S:
+    def get(self, *a, **k):
+        return _R()
+
+
+rows = VL.fetch_bill_events(_S(), 102469, "20271")
+check("null event skipped, real one kept", ([dict(r) for r in rows], rows.skipped_no_date),
+      ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "code": " "}], 1))
+
+if FAILURES:
+    print(f"\n{len(FAILURES)} FAILED: {FAILURES}")
+    sys.exit(1)
+print("\nall bill_events_fill checks passed")

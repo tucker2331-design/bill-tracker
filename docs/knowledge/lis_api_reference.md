@@ -235,7 +235,14 @@ War-Room "voted on bills in this category" column.
 
 ### HISTORY.CSV
 
-`https://lis.blob.core.windows.net/lisfiles/{sessionYear}/HISTORY.CSV` — **canonical, authoritative.** HTTP 200, ~4.7 MB, ISO-8859-1; CNAMEs to `blob.lvl04prdstr02c.store.core.windows.net`.
+> ⚠️ **FROZEN SINCE 2026-07-29/30 in every session (measured 2026-12-19, [[failures/assumptions_audit]] #181).**
+> `Last-Modified` 2026-07-30 01:00 UTC (20271, 20262), 2026-07-29 (20261), while `BILLS.CSV`, `Sponsors.csv`,
+> `Summaries.csv` and `VOTE.CSV` update nightly at 00:00 UTC. Bills prefiled after the freeze are absent; later actions
+> on older bills are absent. The bill job now fills from the per-bill event list (`bill_events_fill.py`), and Health
+> counts bills still behind `BILLS.CSV` (`history_behind_lis`). Check the header before trusting it again:
+> `curl -sI .../lisfiles/20271/HISTORY.CSV | grep -i last-modified`.
+
+`https://lis.blob.core.windows.net/lisfiles/{sessionYear}/HISTORY.CSV` — **was canonical (see the freeze above).** HTTP 200, ~4.7 MB, ISO-8859-1; CNAMEs to `blob.lvl04prdstr02c.store.core.windows.net`.
 
 - ⚠️ **Dead alias (do not use):** `https://blob.lis.virginia.gov/lisfiles/{sessionYear}/HISTORY.CSV` — verified NXDOMAIN universally as of 2026-05-05. The CNAME to the canonical Azure host has been removed by LIS. Worker fallback that tried this URL first wasted ~10s + emitted a misleading WARN every cycle from PR-C7's first run through 2026-05-06; dropped in PR-C7.0.3. See [[failures/assumptions_audit#52]].
 - Session 261 (year 2026): grew from 60,694 (project baseline) to 65,169 data rows + 1 header by 2026-05-05.
@@ -270,6 +277,8 @@ War-Room "voted on bills in this category" column.
 - Quirk: the `MinutesFiles` blob URLs currently 404 (publish/access gap, 2026-06-05), so the minutes CONTENT isn't fetchable via that path; and committee times in the minutes are recorded relatively anyway. Use the book LIST as a meeting-existence signal; derive the time via the standing-schedule path above.
 - `getcommitteeminutessummaryasync` requires auth (401); `getminutesbookinteractivecalendarasync` needs `referenceNumber`+`sessionCode`.
 - **HISTORY action date vs LegislationEvent date DRIFT 1-9 days** for governor / conference / reconvene actions (discovered 2026-06-03). The HISTORY.CSV date is NOT always the authoritative event date; the LegislationEvent date is. Any exact-date join between a HISTORY row and a LegEvent will miss these. Key off EventCode (via the EventType reference), not the date. See [[failures/assumptions_audit#69]].
+- **Per-bill events are the only open route to full dated history (2026-12-19).** `GetPublicLegislationEventHistoryListAsync?legislationID=&sessionCode=` (public SPA key) returns what LIS's bill page shows; the `LegislationID` is on every item of `getlegislationsessionlistasync`, so no `LegislationVersion` hop is needed. Session-wide forms do NOT work: `GetLegislationEventListAsync` and `GetLegislationEventHistoryListAsync` → 401 with the public key; the public one without `legislationID` → 400 `ResourceNotFound`. Do not re-probe.
+- **`BILLS.CSV` carries a per-bill change signal:** `Last_actid` plus `Last_house/senate/conference/governor_action_date`. It is the cheap, bulk way to know WHICH bills changed overnight (the bill job keys its event cache on `Last_actid|latest date`).
 - **`BILLS.CSV` is a fourth bulk blob** (`lisfiles/{session}/BILLS.CSV`, ~3,646 rows = every bill, one fetch — alongside HISTORY/DOCKET/VOTE). Columns: `Bill_id`, `Bill_description`, `Patron_id`/`Patron_name` (CHIEF patron only — no co-patrons), `Last_house_committee_id`/`Last_senate_committee_id` (structural codes), boolean outcome flags `Vetoed`/`Approved`/`Passed`/`Passed_house`/`Passed_senate`/`Failed`/`Carried_over`/`Emergency`, `Chapter_id` (Acts of Assembly chapter = ENACTED), `Full_text_doc1..6`, `Introduction_date`. The bulk source for patron + structural outcome (bill_tracker PR3). **No subject blob exists** (clean 404 on SUBINDEX/SUBJECT/etc.).
 - **`LegislationStatus` feed ≠ `GetLegislationStatusListAsync` reference (LIS internal inconsistency, 2026-06-22).** The bill-list feed (`getlegislationsessionlistasync`) emits a bill status of bare **"Continued"** (442 bills in 20261) that is ABSENT from LIS's OWN published status list (which carries "Continued To"/"Continued to House"/… — action forms, not the bill-status form). Consequence: do NOT validate bill statuses against a status-name allow-list (hardcoded or runtime-fetched) — it false-flags forever. Derive bill outcome STRUCTURALLY from BILLS.CSV flags + `Chapter_id`, and validate any text fallback against those flags (self-calibrating), not against a name list. Also: `Chapter_id` present ⇒ enacted even when `Approved=N` (joint resolutions chapter without a Governor's signature).
 
