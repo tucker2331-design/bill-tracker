@@ -47,6 +47,9 @@ body { background: var(--canvas); color: var(--ink); font-size: 14px; line-heigh
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* a member name that sits inside another link is a span with the link role (MemberName.tsx): same look as a link */
+span.lg-name { color: var(--accent); cursor: pointer; }
+span.lg-name:hover, span.lg-name:focus-visible { text-decoration: underline; }
 button { font: inherit; cursor: pointer; }
 h2, h3 { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
@@ -994,3 +997,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .lg-gaps td.r, .lg-gaps th.r { text-align: right; padding-right: 0; padding-left: 10px; }
 .lg-gaps td:first-child { font-weight: 500; }
 .lg-gaps td.num { color: var(--ink); font-weight: 650; }
+
+/* Search: members and districts above the bills (Search.tsx MemberMatches) */
+.search-browse { margin: -6px 0 10px; font-size: 13px; }
+.search-members { margin-bottom: 16px; }

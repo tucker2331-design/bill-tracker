@@ -20,6 +20,10 @@ export interface StateConfig {
   /** How each contract chamber is SHOWN (CA: the lower chamber is the Assembly). Display only; logic keeps
    *  "House"/"Senate". Omitted = the contract name. */
   chamberLabels?: Partial<Record<"House" | "Senate", string>>;
+  /** The bill source names the patron in full ("Joseph P. McNamara, Jr."), so a list box shows the surname. Absent =
+   *  the source already gives the short form it uses to tell members apart (PA "M. BROWN", CA "Weber Pierson"),
+   *  shown as given — cutting those to one word would merge two members (measured 2026-12-19). */
+  patronFullNames?: boolean;
   /** The source's own publishing floor in hours (CA pubinfo: daily = 24). The speed switch can never beat it. */
   sourceMinIntervalHours?: number;
   // Who publishes the committee member lists when it is not the bill source (California: Open States). Absent = the

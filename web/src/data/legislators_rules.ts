@@ -197,3 +197,56 @@ export function seatsOf(ids: Set<string>, committees: Iterable<{ chamber: string
 /** "k of n" as the page prints it. */
 export const kOfN = (k: number, n: number) => `${k.toLocaleString()} of ${n.toLocaleString()}`;
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+// ── Finding a member by what a person types (the directory box and the site search) ──
+// A name (every word must appear, any order) or a district ("72", "district 72", "HD 72", "House 72", "SD 5",
+// "Senate 5", "AD 17", "Assembly 17"). The chamber words come from the member's own chamber and the state's label for
+// it (`labels`, e.g. House → Assembly in California), never a per-state list here. Serving members only. This matches
+// what a PERSON typed; it never joins records by name (those joins go by member id).
+const DISTRICT_WORDS = new Set(["district", "dist", "dist.", "d", "#"]);
+const digits = (d: string) => (/^\d+$/.test(d.trim()) ? String(Number(d.trim())) : d.trim().toLowerCase());
+
+export function districtQuery(query: string): { chamber: string; district: string } | null {
+  const t = query.trim().toLowerCase().replace(/#/g, " # ").split(/\s+/).filter(Boolean);
+  if (!t.length) return null;
+  let i = t.length - 1;
+  let tail = t[i];
+  let head = "";
+  const glued = /^([a-z]+)(\d+)$/.exec(tail);            // "hd72"
+  if (glued) { head = glued[1]; tail = glued[2]; }
+  if (!/^\d+$/.test(tail)) return null;
+  const words = [...t.slice(0, i), ...(head ? [head] : [])].filter((w) => !DISTRICT_WORDS.has(w));
+  if (words.length > 1) return null;
+  return { chamber: words[0] ?? "", district: String(Number(tail)) };
+}
+
+function chamberMatches(word: string, chamber: string, labels: Record<string, string>): boolean {
+  if (!word) return true;
+  const names = [chamber, labels[chamber] ?? chamber].map((s) => s.toLowerCase()).filter(Boolean);
+  return names.some((n) => n === word || n.startsWith(word) || `${n[0]}d` === word);
+}
+
+export function findMembers(list: Legislator[], query: string, labels: Record<string, string> = {}): Legislator[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const serving = list.filter((l) => l.serving);
+  const dq = districtQuery(q);
+  if (dq) {
+    return serving
+      .filter((l) => digits(l.district) === dq.district && chamberMatches(dq.chamber, l.chamber, labels))
+      .sort((a, b) => a.chamber.localeCompare(b.chamber));
+  }
+  const words = q.split(/\s+/);
+  return serving
+    .filter((l) => { const n = l.name.toLowerCase(); return words.every((w) => n.includes(w)); })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// The patron's name as a list box shows it, beside the bill number. Display only: the link under it goes by Patron ID.
+const ID_SUFFIX = /\s*\([^)]*\)\s*$/;                       // "Stuart (S0078)"
+const GENERATION = /,?\s+(jr|sr|ii|iii|iv|v)\.?$/i;            // "Henson, Jr.", "Cifers, III"
+export function patronShort(patron: string, fullNames: boolean): string {
+  const p = patron.replace(ID_SUFFIX, "").trim();
+  if (!fullNames) return p;
+  return p.replace(GENERATION, "").trim().split(/\s+/).at(-1) || p;
+}

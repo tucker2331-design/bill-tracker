@@ -15,6 +15,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { parseRoute, routePath, type Route } from "./routes";
+import { newReleaseWaiting } from "./release";
 
 export * from "./routes";
 
@@ -22,6 +23,8 @@ export * from "./routes";
 export function navigate(to: Route | string, opts: { replace?: boolean } = {}): void {
   const path = typeof to === "string" ? to : routePath(to);
   if (path === window.location.pathname) return;   // no-op: never stack duplicate history entries
+  // a newer release is live (state/release.ts): this navigation loads it, so an open tab never runs old code for long
+  if (newReleaseWaiting()) { if (opts.replace) window.location.replace(path); else window.location.assign(path); return; }
   if (opts.replace) window.history.replaceState({}, "", path);
   else window.history.pushState({}, "", path);
   // pushState does NOT fire popstate, so subscribers would never hear about our own navigations.
