@@ -142,6 +142,23 @@ check("one OK heartbeat under the bill worker's origin, carrying the calendar an
       and json.loads(beat[0][3]).get("bills_committee_without_roster") == 0
       and json.loads(beat[0][3]).get("calendar_meetings") == payload["calendar_meetings"])
 
+check("the first publish has no baseline and says so", payload["publish_breaker"] == "no prior payload"
+      and payload["publish_held_runs"] == 0)
+# Publish breaker: a SMALLER list in the same session is held. The old rows and payload stay, nothing else built from the
+# run publishes (calendar, What's new places, roster; Codex #317), and the heartbeat carries the hold.
+held = Sheet()
+held.tabs["Bill_Tracker"].cells["AA1"] = [[json.dumps(dict(payload, records_written=9999))]]
+held.tabs["Bill_Tracker"].cells["A1"] = [["old rows"]]
+J.write(records, dict(comp), held, calendar, roster, where_grid)
+hp = json.loads(held.tabs["Bill_Tracker"].cells["AA1"][0][0])
+check("publish breaker: a shrink in the session keeps the old rows and their count",
+      held.tabs["Bill_Tracker"].cells["A1"] == [["old rows"]] and hp["records_written"] == 9999
+      and hp["publish_held"]["kind"] == "shrink" and hp["publish_held_runs"] == 1, json.dumps(hp.get("publish_held")))
+check("... nothing else built from the held run publishes",
+      not ({"Sheet1", "Committee_Roster", "Action_Where"} & set(held.tabs)), sorted(held.tabs))
+check("... and the heartbeat carries the hold",
+      json.loads(held.tabs["Metrics_History"].appended[0][3]).get("publish_held_runs") == 1)
+
 # The site reads these payload keys as Health checks (web/src/states/ca.ts intakeChecks): each must be in the JOB's payload.
 import re  # noqa: E402
 _keys = re.findall(r'\{ key: "([a-z_]+)"', open(os.path.join(HERE, "web", "src", "states", "ca.ts"), encoding="utf-8").read())

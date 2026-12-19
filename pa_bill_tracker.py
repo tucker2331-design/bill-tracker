@@ -134,8 +134,10 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
     import gspread
     rows = bill_tracker_rows(records, status_label=STATUS_HEADER, pipeline=True, links=True)
     # Publish breaker (publish_breaker.py): never a smaller bill list within the session, never an older session. On
-    # HOLD the rows stay, the prior payload is stamped (Health counts publish_held_runs), and the calendar and roster
-    # below still publish under their own guards.
+    # HOLD the rows stay, the prior payload is stamped (Health counts publish_held_runs), and NOTHING ELSE built from this
+    # run publishes either (calendar, What's new places, roster): a run whose bill list is anomalous is suspect as a
+    # whole, and Action_Where is keyed to the rows it guards (Codex #317). The Legislators directory comes from Open
+    # States, not this run, so it still publishes; the heartbeat always does.
     try:
         _bt = sheet.worksheet(TAB)
         prior = publish_breaker.read_prior(_bt, COMPLETENESS_CELL)
@@ -154,6 +156,8 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
         # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
         sheet_replace.replace_or_create(sheet, TAB, rows, width=23, cells={
             COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
+    if not ok:
+        calendar = where_grid = roster = None
     if calendar is not None:
         # AA1 = the calendar's freshness clock (the site's header reads it, as it does Virginia's Sheet1!AA1)
         # ONE request (audit #179): the calendar over A..Q, blanks below, and the AA1 clock.

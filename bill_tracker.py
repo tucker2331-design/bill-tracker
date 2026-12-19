@@ -1124,7 +1124,10 @@ def write_bill_tracker(records, completeness):
     """Write records + a completeness summary to the Bill_Tracker tab (create if missing).
     Resizes the grid first — gspread.update does NOT auto-expand and errors past the grid.
 
-    RETURNS `(prior_unverified, prior_universe, sheet)`:
+    RETURNS `(prior_unverified, prior_universe, sheet, published)`:
+      * `published` — False when the publish breaker HELD this run (publish_breaker.py): no row was written, and the
+        caller must not publish any other tab built from this run either (Codex #317: a held bill tab with a fresh
+        Bill_Summaries tab beside it would show another session's summary on a reused bill id).
       * `prior_unverified`, `prior_universe` — last cycle's counts (read from the completeness cell *before* the overwrite), or
         None when there is no usable prior payload. The caller uses it as the baseline for the
         unverified-population delta guard — a fixed threshold can't work there (the population is
@@ -1215,7 +1218,7 @@ def write_bill_tracker(records, completeness):
                f"Bill_Tracker NOT replaced — {_held_why}. The previous {prior_payload.get('records_written')} bills stay "
                f"on the site. A truncated or partial source read is the usual cause; the same count on "
                f"{publish_breaker.UNSTICK} runs in a row is accepted (a backwards session never is).")
-        return prior_unverified, prior_universe, sheet
+        return prior_unverified, prior_universe, sheet, False
     if _held_why.startswith("accepted"):
         _alert("WARN", "DATA_ANOMALY", f"Bill_Tracker published a lower bill count — {_held_why}.")
 
@@ -1230,7 +1233,7 @@ def write_bill_tracker(records, completeness):
         cadence.BILL_LAST_RUN_CELL: CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),   # the cycle's START (cadence.py)
     })
     _publish_bill_tick_after_success(sheet)
-    return prior_unverified, prior_universe, sheet
+    return prior_unverified, prior_universe, sheet, True
 
 
 def _flush_best_effort(sheet=None, completeness=None):
@@ -1302,7 +1305,14 @@ def run_bill_tracker():
         completeness.update({"action_where_unknown": _aw.get("action_where_unknown", 0),
                              "action_where_disagree": _aw.get("action_where_disagree", 0),
                              "action_where_no_chamber": _aw.get("action_where_no_chamber", 0)})
-        prior_unverified, prior_universe, _sheet = write_bill_tracker(records, completeness)
+        prior_unverified, prior_universe, _sheet, published = write_bill_tracker(records, completeness)
+        if not published:
+            # The breaker held this run (CRITICAL already raised). Every tab built from it holds too: Action_Where and
+            # Bill_Summaries are keyed to the bill rows, and summaries are looked up by bill id alone (Codex #317).
+            print(f"⏸️  [BILL_TRACKER] publish held ({completeness.get('publish_breaker')}); "
+                  f"{action_where.ACTION_WHERE_TAB} and {BILL_SUMMARIES_TAB} also left as last published.")
+            _flush_best_effort(_sheet, completeness)
+            return
         if _aw.get("action_where_unknown"):
             _alert("WARN", "DATA_ANOMALY", f"Action_Where: {_aw['action_where_unknown']} history rows carry no LIS chamber "
                                            f"code field at all (steady state 0) — LIS may have changed the HISTORY "

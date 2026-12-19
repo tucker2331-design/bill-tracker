@@ -49,8 +49,14 @@ which NY's payload stores as an int under `session_year`; `judge(..., session_ke
 - The payload cell is rewritten in one single-cell write as the PRIOR payload plus `publish_held` (kind, counts,
   run number, reason, time), `publish_held_runs` and `publish_breaker`. The payload therefore still describes the
   rows on screen, and the un-stick count survives to the next run.
+- **Nothing else built from that run publishes either** (Codex #317): VA skips `Action_Where` and `Bill_Summaries`
+  (`write_bill_tracker` returns `published=False` and `run_bill_tracker` stops after flushing its alerts); PA and CA
+  skip the calendar, `Action_Where` and the committee roster. A run whose bill list is anomalous is suspect as a whole,
+  and summaries are looked up by bill id alone, so a fresh summaries tab beside held rows would show another
+  session's text on a reused id. The Legislators directory (Open States, a separate source) and the heartbeat still
+  publish. NY writes only its bill tab.
 - An alert: VA `_alert("CRITICAL","DATA_ANOMALY")` (Bug_Logs) and its bill tick is skipped; PA/CA an `::error::`
-  line plus the heartbeat key (their calendar and roster tabs still publish); NY `_alert` CRITICAL (Slack).
+  line plus the heartbeat key; NY `_alert` CRITICAL (Slack).
 - Health: a counted row `publish_held_runs`, limit 0 — VA's "held" instrument, PA/CA intake row "Runs held back:
   the bill list shrank within its session". A hold turns Health red; it clears on the first published run.
 

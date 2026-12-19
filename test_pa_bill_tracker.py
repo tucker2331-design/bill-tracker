@@ -103,8 +103,12 @@ held_payload = json.loads(hb.cells["AA1"][0][0])
 check("publish breaker: a shrink within the session is NOT published; the old rows and their count stay",
       hb.cells["A1"] == [["old rows"]] and held_payload["records_written"] == 9999 and held_payload["publish_held_runs"] == 1
       and held_payload["publish_held"]["count"] == 5269, json.dumps(held_payload.get("publish_held")))
-check("... the calendar and roster still publish, and the heartbeat carries the hold",
-      "Committee_Roster" in held_sheet.tabs and json.loads(held_sheet.tabs["Metrics_History"].appended[0][3]).get("publish_held_runs") == 1)
+check("... nothing else built from the held run publishes (calendar, What's new places, roster) (Codex #317)",
+      not ({J.CALENDAR_TAB, J.ROSTER_TAB, J.action_where.ACTION_WHERE_TAB} & set(held_sheet.tabs)), sorted(held_sheet.tabs))
+check("... and the heartbeat still carries the hold",
+      json.loads(held_sheet.tabs["Metrics_History"].appended[0][3]).get("publish_held_runs") == 1)
+check("the same run, not held, does publish those tabs",
+      {J.CALENDAR_TAB, J.ROSTER_TAB, J.action_where.ACTION_WHERE_TAB} <= set(sheet.tabs), sorted(sheet.tabs))
 # Committee roster (the PA War Room's member list)
 rt = sheet.tabs.get("Committee_Roster")
 check("Committee_Roster tab created with its header", rt is not None and rt.cells["A1"][0] == J.pa_roster.ROSTER_HEADER)

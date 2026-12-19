@@ -59,7 +59,8 @@ def main():
          mock.patch.object(bt, "Credentials") as C, mock.patch.object(bt.gspread, "authorize") as A:
         A.return_value.open_by_key.return_value = sheet
         C.from_service_account_info.return_value = None
-        bt.write_bill_tracker([rec], comp)
+        out = bt.write_bill_tracker([rec], comp)
+    check("a published run tells the caller so (it then writes the companion tabs)", out[3] is True, str(out[3]))
     gate_rows = [u["values"][0] for b in gate.batches for u in b if u["range"] != "A1:D1"]
     check("a successful write moves the bill's Tick_Gate row forward (Codex #279)",
           len(gate_rows) == 1 and gate_rows[0][0] == "bill_tracker.yml" and gate_rows[0][3] == "full cycle succeeded",
@@ -114,7 +115,9 @@ def main():
          mock.patch.object(bt, "Credentials") as C2, mock.patch.object(bt.gspread, "authorize") as A2:
         A2.return_value.open_by_key.return_value = hsheet
         C2.from_service_account_info.return_value = None
-        bt.write_bill_tracker([rec], hcomp)
+        hout = bt.write_bill_tracker([rec], hcomp)
+    check("a held run tells the caller so: no companion tab may publish from it (Codex #317)", hout[3] is False,
+          str(hout[3]))
     stamped = json.loads(hws.updates[0][1][0][0]) if hws.updates else {}
     check("publish breaker: a shrink within the session writes NO rows, stamps the prior payload, and leaves the tick gate",
           not hws.batches and len(hws.updates) == 1 and hws.updates[0][0] == comp_cell

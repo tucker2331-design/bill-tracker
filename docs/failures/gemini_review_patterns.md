@@ -899,3 +899,12 @@ with another ratio needs the same exclusions on both sides. `null` means unknown
 replaced: `"aa1"` raised where `gspread.utils.a1_to_rowcol("aa1")` gives (1, 27). **Rule: a local stand-in for a
 library function must accept everything the original accepts; test it against the original on the shapes the
 original allows, not only on today's callers' inputs.**
+
+## 2026-12-19 — PR #317 (publish breaker). Codex 1 × P2, valid, fixed.
+### Codex P2: a held bill tab still let the companion tabs publish the rejected run
+On a hold, `write_bill_tracker` returned normally, and `run_bill_tracker` went on to replace `Action_Where` and
+`Bill_Summaries` from the same run, the very data the breaker had refused. Summaries are looked up by bill id
+alone, so after a backwards-session hold, HB1's card would have shown another session's summary next to this
+session's row. **Rule: a breaker guards a run's output, not one tab. When it holds, every tab built from that run
+(or keyed to the rows it guards) holds too. The hold has to travel back to the caller as an explicit value, not be
+inferred from a side effect.**
