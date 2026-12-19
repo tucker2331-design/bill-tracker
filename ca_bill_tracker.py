@@ -78,8 +78,15 @@ def build(fetcher: BulkFetcher, now=None):
     try:
         roster, rstats = ca_roster.build_roster(PEOPLE_DIR, extras["committees"], today)
         comp.update(rstats)
-        comp.update(ca_roster.coverage(records, roster))
-        comp["roster_status"] = "ok"
+        if not roster:
+            # A checkout that lists nobody is not a roster (PA's empty between-session feed wiped its tab on
+            # 2026-12-02, audit #178): the previous tab stays and the coverage number is left out.
+            roster = None
+            comp["roster_status"] = "feed_empty: the previous tab stays"
+            print("::error::CA committee roster listed no members; the previous tab stays")
+        else:
+            comp.update(ca_roster.coverage(records, roster))
+            comp["roster_status"] = "ok"
     except (OSError, KeyError, yaml.YAMLError) as e:  # missing checkout, a file without a field, unparseable YAML
         comp["roster_status"] = f"unavailable: {type(e).__name__}"
         print(f"::error::CA committee roster not refreshed ({type(e).__name__}: {e}); the previous tab stays")

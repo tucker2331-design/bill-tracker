@@ -142,8 +142,12 @@ OTHER_STATE_JOBS["state_checks.yml"] = "the outside checks of PA, CA and NY — 
 # Incident_Log in its own spreadsheet. A state watches its own jobs plus the shared machinery that serves it. Virginia
 # keeps the exact behaviour above (no `--state`): its list is every scheduled job minus OTHER_STATE_JOBS.
 STATE_SURFACES = {
-    "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml",), "bill_tab": "Bill_Tracker"},
-    "CA": {"sheet_env": "CA_SPREADSHEET_ID", "jobs": ("ca_bill_tracker.yml",), "bill_tab": "Bill_Tracker"},
+    # watch_tabs: other tabs the site reads, watched by shape_watch beside the bill tab (PA's roster went empty
+    # unnoticed for 17 days, 2026-12-02 → 12-19, audit #178).
+    "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml",), "bill_tab": "Bill_Tracker",
+           "watch_tabs": ("Committee_Roster",)},
+    "CA": {"sheet_env": "CA_SPREADSHEET_ID", "jobs": ("ca_bill_tracker.yml",), "bill_tab": "Bill_Tracker",
+           "watch_tabs": ("Committee_Roster",)},
     # New York has no site: nothing reads its sheet through gviz, and its sheet is already Restricted (gviz answered
     # the service account HTTP 401 on 2026-12-15). Its payload is read through the Sheets API instead. The sites keep
     # the gviz read ON PURPOSE: it is the path their pages use, so it fails exactly when they would.
@@ -626,12 +630,16 @@ def ledger(rows, sheet=None):
             _LEDGER_ERRORS.append(f"retire {det}: {e}")
 
 
-def check_shape(now, sheet, tab, write, has_site=True):
-    """The forward-looking check (shape_watch.py): does the published bill tab still look like itself? Needs the
-    service account (it reads the whole tab and keeps its history in the state's own sheet)."""
+def check_shape(now, sheet, tab, write, has_site=True, others=()):
+    """The forward-looking check (shape_watch.py): does each published tab the site reads still look like itself?
+    One row for the bill tab, one per other watched tab (a roster). Needs the service account (it reads each whole
+    tab and keeps its history in the state's own sheet)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import shape_watch
-    return shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site)
+    rows = [shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site)]
+    for other in others:
+        rows.append(shape_watch.run(_open_sheet, sheet, other, now, _sheet_io_errors(), write=write, bill_tab=False))
+    return rows
 
 
 def main(argv):
@@ -669,9 +677,10 @@ def main(argv):
             else:
                 rows += check_rows(results, now)
     if os.environ.get("GCP_CREDENTIALS"):
-        rows.append(check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
-                                write="--dry" not in argv,
-                                has_site=STATE_SURFACES[state].get("site", True) if state else True))
+        rows += check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
+                            write="--dry" not in argv,
+                            has_site=STATE_SURFACES[state].get("site", True) if state else True,
+                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else ())
     else:
         print("⚠️ [trust_surface] GCP_CREDENTIALS unset — shape watch not run (the write below refuses anyway)")
     bad = [r for r in rows if r["state"] not in STATES_OK]

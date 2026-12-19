@@ -119,7 +119,7 @@ ok(any("Last Committee is empty" in x for x in f2), f"still empty next publish -
 _, f, _ = verdict(tab(n=60, asof="2026-12-19T10:00:00Z"), h)
 ok(any("shrank" in x for x in f), f"in-session shrink: {f}")
 _, f, _ = verdict([HEADER + ["", json.dumps({"session_code": "20271", "universe_count": 0})]], h)
-ok(any("no rows" in x for x in f), f"an empty publish: {f}")
+ok(any("has no rows" in x for x in f), f"an empty publish: {f}")
 # ...un-sticks after the same lower count is PUBLISHED three times (a real upstream change)
 hs = list(h)
 for j, stamp in enumerate(["2026-12-19T10:00:00Z", "2026-12-19T11:00:00Z", "2026-12-19T12:00:00Z"]):
@@ -159,10 +159,10 @@ ok(any("have no Chamber" in x for x in verdict(nochamber, [])[1]), "...even with
 # invariants
 dup = tab(asof="2026-12-19T10:00:00Z")
 dup.append(dup[1][:])
-ok(any("more than once" in x for x in verdict(dup, h)[1]), "duplicate bill numbers")
+ok(any("Bill value(s) appear more than once" in x for x in verdict(dup, h)[1]), "duplicate bill numbers")
 blank = tab(asof="2026-12-19T10:00:00Z")
 blank[5][0] = ""
-ok(any("no bill number" in x for x in verdict(blank, h)[1]), "blank bill number")
+ok(any("row(s) have no Bill" in x for x in verdict(blank, h)[1]), "blank bill number")
 bad = tab(asof="2026-12-19T10:00:00Z")
 bad[3][13] = '[{"action": "Referred"'
 ok(any("not readable JSON" in x for x in verdict(bad, h)[1]), "unparseable JSON cell")
@@ -175,10 +175,12 @@ ok(any("Crossed Over" in x for x in verdict(flag, h)[1]), "a yes/no flag the sit
 # ── history rows round-trip; a foreign row is counted, not fatal ─────────────────────────────────────────────────
 NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
 p, f, n = verdict(tab(), h)
-row = S.history_row(NOW, p, f, n)
-back, badn = S.read_history([S.HISTORY_HEADER, row, ["x", "", "", "", "{not json", ""]])
+row = S.history_row(NOW, p, f, n, "Bill_Tracker")
+back, badn = S.read_history([S.HISTORY_HEADER, row, ["x", "", "", "", "{not json", "", "Bill_Tracker"],
+                                 S.history_row(NOW, p, f, n, "Committee_Roster")], "Bill_Tracker")
 ok(len(back) == 1 and badn == 1 and back[0]["rows"] == 100, f"history round trip ({len(back)}, {badn})")
-ok(S.read_history([["Something", "else"]])[1] == 1, "a tab that is not ours: counted unreadable")
+ok(S.read_history([["Something", "else"]], "Bill_Tracker")[1] == 1, "a tab that is not ours: counted unreadable")
+ok(len(S.read_history([S.HISTORY_HEADER, row], "Committee_Roster")[0]) == 0, "each tab reads only its own history")
 g = S.guard_row(["x"], ["y"], 2)
 ok(g["state"] == "failing" and g["check"] == "check:shape" and g["detail"].startswith("2 unreadable"), f"guard row {g}")
 ok(S.guard_row([], [])["state"] == "ok", "no findings -> ok")
@@ -247,5 +249,18 @@ def boom(_id):
 
 
 ok(S.run(boom, "id", "Bill_Tracker", NOW, (OSError,))["state"] == "unknown", "an unreadable sheet -> unknown")
+
+# a second watched tab (PA's roster): its own row, its own history, no site rules, its first column repeats
+ROSTER = [["Chamber", "CommitteeKey", "Committee", "MemberId", "Member", "Party", "District", "Role"]] + \
+    [["House", f"House C{i % 20}", f"C{i % 20}", str(i), f"M {i}", "D", str(i), ""] for i in range(200)]
+rs = FakeSheet({"Bill_Tracker": FakeWS(tab()), "Committee_Roster": FakeWS(ROSTER)})
+for k in range(4):
+    r = S.run(lambda _id: rs, "id", "Committee_Roster", NOW, (OSError,), bill_tab=False)
+ok(r["check"] == "check:shape:Committee_Roster" and r["state"] == "ok", f"roster watched on its own row: {r}")
+rs.tabs["Committee_Roster"] = FakeWS(ROSTER[:1])   # 2026-12-02: the feed answered with nobody
+r = S.run(lambda _id: rs, "id", "Committee_Roster", NOW, (OSError,), bill_tab=False)
+ok(r["state"] == "failing" and "no rows" in r["detail"], f"#178 the roster emptied -> failing: {r['detail']}")
+hist_tabs = {row[6] for row in rs.tabs[S.HISTORY_TAB].values[1:]}
+ok(hist_tabs == {"Committee_Roster"}, f"history rows carry their tab: {hist_tabs}")
 
 print(f"shape_watch: {_checks} checks passed")

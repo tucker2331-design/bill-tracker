@@ -61,8 +61,18 @@ def build(fetcher, now=None):
     try:
         roster, rstats = pa_roster.run_roster(fetcher, PA.urls)
         comp.update(rstats)
-        comp.update(pa_roster.coverage(records, roster))
-        comp["roster_status"] = "ok"
+        if not roster:
+            # The feeds answered and listed nobody. PA's assignment feeds switch to the NEXT session on Dec 1 and stay
+            # empty until it organises: on 2026-12-02 that empty answer replaced the roster, 5,207 of 5,290 bills lost
+            # their member list, and the status still said "ok" (audit #178). An empty answer is not a roster: the
+            # previous tab stays, and the coverage number is left out (the bill page reads the kept tab, which this
+            # run did not measure), so Health shows "no result" beside this status instead of a number.
+            roster = None
+            comp["roster_status"] = "feed_empty: the previous tab stays"
+            print("::error::PA committee roster feeds listed no members (between sessions?); the previous tab stays")
+        else:
+            comp.update(pa_roster.coverage(records, roster))
+            comp["roster_status"] = "ok"
     except (urllib.error.URLError, ET.ParseError, OSError) as e:
         comp["roster_status"] = f"unavailable: {type(e).__name__}"
         print(f"::error::PA committee roster not refreshed ({type(e).__name__}: {e}); the previous tab stays")

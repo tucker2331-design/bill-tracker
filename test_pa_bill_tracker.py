@@ -93,6 +93,23 @@ class RosterDown(S.SampleFetcher):
         return super().get(url)
 
 
+class RosterEmpty(S.SampleFetcher):
+    """The feed as it answered on 2026-12-02 and since: the NEXT session's channel, no members (audit #178)."""
+    def get(self, url):
+        if "assignments" in url:
+            return (b'<?xml version="1.0"?><rss version="2.0"><channel><title>PA House Committee Assignments 2027-2028'
+                    b'</title></channel></rss>')
+        return super().get(url)
+
+
+re_, ce, roe, _cale, _wge = J.build(RosterEmpty(), now=NOW)
+check("an empty roster feed is NOT a roster: status says so, no coverage number is invented",
+      len(re_) == 5269 and roe is None and ce["roster_status"] == "feed_empty: the previous tab stays"
+      and "bills_committee_without_roster" not in ce, ce.get("roster_status"))
+se = Sheet()
+J.write(re_, ce, se, roe)
+check("... and the previous roster tab is left alone (never replaced by an empty list)", "Committee_Roster" not in se.tabs)
+
 r2, c2, ro2, cal2, _wg2 = J.build(RosterDown(), now=NOW)
 check("a broken roster feed never holds back the bills (published as roster_status)",
       len(r2) == 5269 and ro2 is None and c2["roster_status"] == "unavailable: URLError")

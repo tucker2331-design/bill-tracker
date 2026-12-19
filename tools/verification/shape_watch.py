@@ -36,8 +36,8 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 HISTORY_TAB = "Shape_History"
-HISTORY_HEADER = ["CheckedUTC", "Session", "AsOf", "Rows", "Profile (JSON)", "Findings"]
-HISTORY_KEEP = 400            # ~100 days at the guard's 6-hour cadence; ~2,400 cells
+HISTORY_HEADER = ["CheckedUTC", "Session", "AsOf", "Rows", "Profile (JSON)", "Findings", "Tab"]
+HISTORY_KEEP = 800            # ~100 days for two watched tabs at the guard's 6-hour cadence; ~5,600 cells
 LEARN_MIN = 8                 # distinct publishes in this session before a learned rule may fail
 VOCAB_MAX = 25                # a column with more distinct values than this is not a short list
 VOCAB_LEN = 40                # nor is one whose values run longer than this (titles, status prose)
@@ -133,8 +133,9 @@ def _columns(header: List[str]) -> List[Tuple[int, str]]:
     return out
 
 
-def profile(values: List[List[str]]) -> dict:
-    """The tab (header + rows, as gspread get_all_values returns it) -> a small JSON-able profile. Pure."""
+def profile(values: List[List[str]], unique_key: bool = True) -> dict:
+    """The tab (header + rows, as gspread get_all_values returns it) -> a small JSON-able profile. Pure.
+    unique_key: the first column identifies a row (a bill tab); a roster's first column (Chamber) repeats by design."""
     header = values[0] if values else []
     pay = _payload(header)
     session = str(pay.get("session_code") or pay.get("session_year") or "")
@@ -142,7 +143,7 @@ def profile(values: List[List[str]]) -> dict:
     keys = [(r[0] if r else "").strip() for r in rows]
     seen, dups = set(), 0
     for k in keys:
-        if k and k in seen:
+        if unique_key and k and k in seen:
             dups += 1
         seen.add(k)
     asof = ""
@@ -179,7 +180,8 @@ def profile(values: List[List[str]]) -> dict:
         elif counts and len(counts) <= VOCAB_MAX and longest <= VOCAB_LEN:
             col["vocab"] = counts
         cols[name] = col
-    prof = {"rows": len(rows), "blank_keys": sum(1 for k in keys if not k), "dup_keys": dups,
+    prof = {"key": (header[0] if header else "").strip(), "rows": len(rows),
+            "blank_keys": sum(1 for k in keys if not k), "dup_keys": dups,
             "session": session, "asof": asof, "cols": cols}
     _fit(prof)
     return prof
@@ -228,12 +230,13 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     last = history[-1] if history else None
 
     # invariants
+    key = cur.get("key") or "first column"
     if cur["rows"] == 0:
-        fails.append("the bill tab has no rows")
+        fails.append("the tab has no rows")
     if cur["blank_keys"]:
-        fails.append(f"{cur['blank_keys']} row(s) have no bill number")
+        fails.append(f"{cur['blank_keys']} row(s) have no {key}")
     if cur["dup_keys"]:
-        fails.append(f"{cur['dup_keys']} bill number(s) appear more than once")
+        fails.append(f"{cur['dup_keys']} {key} value(s) appear more than once")
     for name, c in cur["cols"].items():
         if c.get("json_bad"):
             fails.append(f"{c['json_bad']} cell(s) in {name} are not readable JSON")
@@ -357,19 +360,21 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
 
 
 # ── history rows ───────────────────────────────────────────────────────────────────────────────────────────────────
-def history_row(now: _dt.datetime, prof: dict, fails: List[str], notes: List[str]) -> List[Any]:
+def history_row(now: _dt.datetime, prof: dict, fails: List[str], notes: List[str], tab: str) -> List[Any]:
     return [now.strftime("%Y-%m-%dT%H:%M:%SZ"), prof.get("session", ""), prof.get("asof", ""), prof["rows"],
-            json.dumps(prof, separators=(",", ":")), " | ".join(["FAIL: " + f for f in fails] + notes)[:4000]]
+            json.dumps(prof, separators=(",", ":")), " | ".join(["FAIL: " + f for f in fails] + notes)[:4000], tab]
 
 
-def read_history(values: List[List[str]]) -> Tuple[List[dict], int]:
-    """Shape_History values -> (profiles oldest first, unreadable row count). An unreadable row is counted and skipped
-    (it costs one observation, never the whole history); the caller reports the count."""
+def read_history(values: List[List[str]], tab: str) -> Tuple[List[dict], int]:
+    """Shape_History values -> (this tab's profiles oldest first, unreadable row count). An unreadable row is counted
+    and skipped (it costs one observation, never the whole history); the caller reports the count."""
     out: List[dict] = []
     bad = 0
     if not values or [c.strip() for c in values[0][:len(HISTORY_HEADER)]] != HISTORY_HEADER:
         return out, (len(values) if values else 0)
     for r in values[1:]:
+        if (r[6] if len(r) > 6 else "").strip() != tab:
+            continue
         try:
             p = json.loads(r[4])
             if not isinstance(p, dict) or "cols" not in p or "rows" not in p:
@@ -380,12 +385,15 @@ def read_history(values: List[List[str]]) -> Tuple[List[dict], int]:
     return out, bad
 
 
-def guard_row(fails: List[str], notes: List[str], history_bad: int = 0) -> dict:
-    """The Guard_Status row this check contributes. Pure."""
+def guard_row(fails: List[str], notes: List[str], history_bad: int = 0, tab: str = "", bill_tab: bool = True) -> dict:
+    """The Guard_Status row this check contributes: `check:shape` for the bill tab, `check:shape:<tab>` for any other
+    watched tab (its own row, so one tab's failure never hides behind another's pass). Pure."""
     detail = "; ".join(fails + notes)
     if history_bad:
         detail = f"{history_bad} unreadable Shape_History row(s) skipped; " + detail
-    return {"check": "check:shape", "label": LABEL, "every": "every guard run", "last_success": None, "fails": 0,
+    check, label = ("check:shape", LABEL) if bill_tab else (f"check:shape:{tab}", f"Shape watch — the {tab} tab still "
+                                                            f"looks like itself (columns, rows, how full)")
+    return {"check": check, "label": label, "every": "every guard run", "last_success": None, "fails": 0,
             "url": "", "last_run": None, "recent": "", "since": None,
             "state": "failing" if fails else "ok",
             "detail": (detail or "the published tab looks like itself: columns, keys, JSON, session, size, fill")[:300]}
@@ -394,40 +402,44 @@ def guard_row(fails: List[str], notes: List[str], history_bad: int = 0) -> dict:
 LABEL = "Shape watch — the published bills still look like themselves (columns, keys, session, size, how full)"
 
 
-def unknown_row(why: str) -> dict:
-    r = guard_row([], [])
+def unknown_row(why: str, tab: str = "", bill_tab: bool = True) -> dict:
+    r = guard_row([], [], 0, tab, bill_tab)
     return {**r, "state": "unknown", "detail": f"could not run: {why}"[:300]}
 
 
 # ── I/O (CI): one read of the bill tab, one of the history, one append ─────────────────────────────────────────────
 def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write: bool = True,
-        has_site: bool = True) -> dict:
-    """Read, judge, append (write=False: read and judge only — the guard's --dry). Returns the Guard_Status row. Only the reads and writes a Sheets call can EXPECT to fail
-    are caught (io_errors), and they make the row unknown — never a pass; a bug in the pure code fails loudly (#105)."""
+        has_site: bool = True, bill_tab: bool = True) -> dict:
+    """Read, judge, append (write=False: read and judge only — the guard's --dry). Returns the Guard_Status row. Only
+    the reads and writes a Sheets call can EXPECT to fail are caught (io_errors), and they make the row unknown — never
+    a pass; a bug in the pure code fails loudly (#105). bill_tab=False: another tab the site reads (a roster) — no
+    site-vocabulary rules, and its first column may repeat."""
     import gspread
     try:
         sh = open_sheet(sheet_id)
         values = sh.worksheet(tab).get_all_values()
     except gspread.exceptions.WorksheetNotFound:
-        return {**guard_row([f"the {tab} tab does not exist"], [])}
+        return guard_row([f"the {tab} tab does not exist"], [], 0, tab, bill_tab)
     except io_errors as e:
-        return unknown_row(f"the {tab} tab is unreadable ({type(e).__name__}: {e})")
+        return unknown_row(f"the {tab} tab is unreadable ({type(e).__name__}: {e})", tab, bill_tab)
     try:
         ws = sh.worksheet(HISTORY_TAB)
         hist_values = ws.get_all_values()
     except gspread.exceptions.WorksheetNotFound:
         ws, hist_values = None, []
     except io_errors as e:
-        return unknown_row(f"{HISTORY_TAB} is unreadable ({type(e).__name__}: {e})")
-    history, bad = read_history(hist_values)
-    try:
-        enums = load_site_enums()
-    except (OSError, ValueError) as e:
-        return unknown_row(f"the site's vocabulary is unreadable ({e})")
-    prof = profile(values)
+        return unknown_row(f"{HISTORY_TAB} is unreadable ({type(e).__name__}: {e})", tab, bill_tab)
+    history, bad = read_history(hist_values, tab)
+    enums = None
+    if bill_tab:   # the site's vocabulary governs the bill tab's columns only
+        try:
+            enums = load_site_enums()
+        except (OSError, ValueError) as e:
+            return unknown_row(f"the site's vocabulary is unreadable ({e})", tab, bill_tab)
+    prof = profile(values, unique_key=bill_tab)
     fails, notes = judge(prof, history, enums, has_site)
     if not write:
-        return guard_row(fails, notes + ["dry run: profile not saved"], bad)
+        return guard_row(fails, notes + ["dry run: profile not saved"], bad, tab, bill_tab)
     try:
         if ws is None:
             ws = sh.add_worksheet(title=HISTORY_TAB, rows=HISTORY_KEEP + 10, cols=len(HISTORY_HEADER))
@@ -435,8 +447,9 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
             print(f"🆕 [shape_watch] created the {HISTORY_TAB} tab")
         elif not hist_values or [c.strip() for c in hist_values[0][:len(HISTORY_HEADER)]] != HISTORY_HEADER:
             # A tab by that name that is not ours: never overwrite what we did not write. Say so, keep judging.
-            return guard_row(fails, notes + [f"{HISTORY_TAB} exists but is not this check's history; not written"], bad)
-        ws.append_row(history_row(now, prof, fails, notes), value_input_option="RAW")
+            return guard_row(fails, notes + [f"{HISTORY_TAB} exists but is not this check's history; not written"], bad,
+                             tab, bill_tab)
+        ws.append_row(history_row(now, prof, fails, notes, tab), value_input_option="RAW")
         n = len(hist_values) - 1 + 1           # rows of history now, excluding the header
         if n > HISTORY_KEEP:
             ws.delete_rows(2, 1 + n - HISTORY_KEEP)
@@ -444,4 +457,4 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
         # The verdict stands (it was computed from a good read); losing one history row is counted, not hidden.
         print(f"⚠️ [API_FAILURE] [shape_watch] could not append to {HISTORY_TAB}: {type(e).__name__}: {e}")
         notes = notes + [f"this run's profile was not saved ({type(e).__name__})"]
-    return guard_row(fails, notes, bad)
+    return guard_row(fails, notes, bad, tab, bill_tab)

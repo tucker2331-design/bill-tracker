@@ -75,7 +75,7 @@ from a list of column names.
   learning restarts by design.
 
 ## Back-test: past incidents replayed
-Each past incident that changed published bill data is replayed as a case in `test_shape_watch.py`. 50 checks pass.
+Each past incident that changed published bill data is replayed as a case in `test_shape_watch.py`. 54 checks pass.
 Each rule was also deliberately broken (5 mutations) and the tests caught every one.
 
 | Incident | Shape | Caught? |
@@ -88,10 +88,18 @@ Each rule was also deliberately broken (5 mutations) and the tests caught every 
 | #152 the docket was never read | the column never had values | ❌ a regression detector cannot see a feature that never worked; the outside checks compare with the source |
 | #162 a chapter number read as "signed" | a wrong but valid value | ❌ needs the source; the accuracy check covers it |
 | #164 a new session's export missing whole tables | empty at session start | ❌ learning restarts each session |
+| #178 PA's roster emptied by the next session's feed | a watched tab with no rows | ✅ (the roster tab is watched since the same day) |
 
-**So: 5 of 8 past classes caught, 3 not, each for a stated reason.** Those 3 belong to the outside checks, which
+**So: 6 of 9 past classes caught, 3 not, each for a stated reason.** Those 3 belong to the outside checks, which
 compare the sheet with the source. Shape watch catches regressions. The outside checks catch values that are wrong
 but plausible. The two layers cover different classes.
+
+## Other tabs the site reads
+The same check watches each state's `Committee_Roster` (PA, CA). Each tab gets its own Guard_Status row
+(`check:shape:<tab>`) and its own history rows (`Tab` column), with no site-vocabulary rules, and its first column may
+repeat. This was added the same day for a reason. Measuring for this page turned up a live break: PA's roster had
+been empty since 2026-12-02, and its status said "ok" ([[failures/assumptions_audit]] #178). The bill tab alone would
+never have shown it.
 
 ## What it does not do
 - It does not block a write. It detects within one guard run (≤6 h); it does not prevent. The publish breaker (stop a

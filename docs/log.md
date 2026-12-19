@@ -25,6 +25,9 @@ Measured first:
 - Back-test: 5 of 8 past data incidents caught; the other 3 belong to the outside checks, with reasons.
   [[architecture/shape_watch]].
 
+**Found while measuring:** PA's committee roster had been empty since 2026-12-02 (the next session's feed lists
+nobody), with status "ok" ([[failures/assumptions_audit]] #178). PA and CA now keep the previous roster when a
+feed answers empty, and shape watch also watches the roster tab.
 Backend only, no front-end code change. PR #312 (link blue only on clickable text) merged 2026-12-19, squash c0ca460;
 Gemini 2 × medium folded in.
 
