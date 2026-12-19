@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] fix | Link blue now only on things you can click
+Owner approved ("yes"). Six plain-text rules (meeting times, the today mark, the War Room hearing count and next date)
+moved from `--accent` to `--ink`; the "running" status moved to `--ink-soft`. New CI check in
+`web/src/__tests__/contrast.regression.mjs` fails on link-colored text outside a list of clickable selectors.
+[[failures/assumptions_audit]] #177. PR #311 (faint text contrast) merged 2026-12-19, squash 926b44f, one Gemini
+finding folded in.
+
 ## [2026-12-19] fix | Faint text now readable on cards; contrast checked in CI
 Owner approved the HIG finding. `--ink-faint` #727B80 → #889095. On cards it went from 3.89 to 5.17, and on
 `--surface-2` from 3.49 to 4.65. New guard `web/src/__tests__/contrast.regression.mjs` runs in the web-build job and

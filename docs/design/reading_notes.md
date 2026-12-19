@@ -515,7 +515,7 @@ Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, De
   - **Fixed 2026-12-19 (owner approved):** `--ink-faint` is now #889095 (6.00 / 5.17 / 4.65), and `web/src/__tests__/contrast.regression.mjs` fails CI if any text token drops under 4.5:1 on any of the three backgrounds. [[failures/assumptions_audit]] #176.
 - **Don't use one color to mean two things; keep the interactive color for interactive things** (Color, Branding). Butterick says the same.
   - *Measured:* `--accent` is our link color (`a { color: var(--accent) }`). Five rules also put it on text that cannot be clicked: `.feedrow .ftime` (meeting time on the landing feed), `.cal-mtg-t` (meeting time on the calendar), `.cal-wcol-tag.today`, `.mini-cell.today .mini-d`, and `.wl-card .kv dd.when` (the War Room "Next" date). Each was checked in the `.tsx` and is a plain `<span>` or `<dd>`.
-  - → A reader who learns "blue = tap" will tap a time and nothing happens. Candidate: give times their own token. Owner sign-off needed.
+  - → A reader who learns "blue = tap" will tap a time and nothing happens. **Fixed 2026-12-19** (owner approved): those rules now use `--ink`, and a CI check keeps the link color on clickable text only ([[failures/assumptions_audit]] #177).
 - **Respect the system's light/dark setting; don't add an app-only appearance switch** (Dark Mode, Settings).
   - *Measured:* `web/` is dark only: `color-scheme: dark` on `:root`, and no `prefers-color-scheme` rule anywhere. It does honor `prefers-reduced-motion` (two rules).
   - → A light theme is an owner decision with real cost (every token, every chart color). It is not proposed here. Worth knowing: Apple treats following the system setting as the default, and our product ignores it.
