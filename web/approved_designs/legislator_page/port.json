@@ -1,0 +1,47 @@
+{
+ "about": "How the site runs the approved v6 page (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build.",
+ "markup": {
+  "from": "<main class=\"main main-wide gut\">",
+  "until": "<script>"
+ },
+ "data": [
+  "DATA",
+  "BILLS",
+  "DETAIL",
+  "LINKS",
+  "PA_MEDIAN_INCOME"
+ ],
+ "lifts": [
+  {
+   "key": "foot",
+   "in": "markup",
+   "find": "Mockup of the PA site's wide view. Every number in the body is real public record: Census ACS 2020–24\n    (district, township, county and census-tract tables) and 2024 Census map files; CMS and NCES (public schools, IPEDS colleges) for places; PA bill history\n    exports and co-sponsor lists 2009–26; Open States roll calls; co-sponsorship memos 2025–26; the House roster.\n    Placeholders: the header clocks, the tracking count, the signed-in name, the election results (no PA election data loaded\n    yet) and the Our history rows (team-entered).",
+   "count": 1,
+   "why": "The demo's closing note describes the mockup itself ('Mockup of the PA site's wide view', the header clocks and signed-in name as placeholders). On the site it comes from the member's data file; the check feeds the demo's own words, so the approved page is rebuilt exactly."
+  },
+  {
+   "key": "route_senator",
+   "in": "script",
+   "find": "leg(x.name, (partyWord[x.party] || \"\") + \" · Senate District \" + Number(s), \"/legislator/pa/<member ID>\")",
+   "to": "leg(x.name, (partyWord[x.party] || \"\") + \" · Senate District \" + Number(s), __site.route(x))",
+   "count": 1,
+   "why": "The demo's member links all point at a placeholder route. On the site a name opens that member's page by their member id (never by name). The route sits in a data attribute and is never drawn, so pixels cannot change."
+  },
+  {
+   "key": "route_cosigner",
+   "in": "script",
+   "find": "leg(x.name, partyWord[x.party] || x.party, \"/legislator/pa/<member ID>\")",
+   "to": "leg(x.name, partyWord[x.party] || x.party, __site.route(x))",
+   "count": 1,
+   "why": "As route_senator, for the co-signer tables."
+  },
+  {
+   "key": "county",
+   "in": "script",
+   "find": "'<div class=\"cmp\"><span>Delaware County <b>'",
+   "to": "'<div class=\"cmp\"><span>' + esc(cty.name) + ' <b>'",
+   "count": 1,
+   "why": "The demo names its own county in text; the same county is in its data (DETAIL.county.name = \"Delaware County\"), so every member shows their own county from the same field."
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "design": "legislator_page",
+ "approved": "v6.html",
+ "sha256": "e07be488d827cc2c11732c8fb5be88c0258e81890b03525ab523c6634ab1607e",
+ "artifact": "https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4",
+ "artifact_version": "1797538482-c79d",
+ "artifact_note": "v6.html is the page as authored; the published artifact (249,142 bytes) is the same page inside the artifact service's own document wrapper (its first line and closing tags), nothing else.",
+ "approved_on": "2026-12-17",
+ "approval": "Owner reviewed v4 (2026-12-16), v5 and v6 (2026-12-17); 2026-12-19: 'fixing the legislator page to actually match the approved demo' (screenshots of this version as the reference).",
+ "compare": {
+  "region": "main",
+  "viewports": [
+   [
+    1440,
+    900
+   ],
+   [
+    1180,
+    900
+   ],
+   [
+    390,
+    844
+   ]
+  ],
+  "tolerance_pixels": 0,
+  "chrome": ".appheader",
+  "chrome_height": 100
+ },
+ "amendments": [
+  {
+   "css": ":root { --ink-faint: #889095; }",
+   "approved_on": "2026-12-19",
+   "why": "Owner-approved after v6: 'Fix faint text contrast' (PR #311, assumptions_audit #176). v6 used --ink-faint #727B80, which reads 3.89:1 on panels (under the 4.5:1 floor). Applied to the approved page and the site alike, so the check still compares like with like."
+  }
+ ]
+}

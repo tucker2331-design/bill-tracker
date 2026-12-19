@@ -1,6 +1,6 @@
 ---
 tags: [workflow, process, audit, metrics]
-updated: 2026-07-27
+updated: 2026-12-19
 status: active
 ---
 
@@ -38,6 +38,9 @@ process itself: if I can't measure it, I can't claim it works.
 | 07-28 | M2 shapes | drew ▲●▼ from memory; v4 had settled **★ support · ⊘ oppose · ◇ watching** | **MISSED — ran and ignored** | owner caught it. Check 0 asks "what governs this" — a drawn mockup existed and I recalled instead of opening it |
 | 07-28 | Health tab | `Incident_Log` absent; gviz served Sheet1, so ~3,645 meeting times rendered as open incidents | **MISSED — not covered** | owner saw it live. No gate runs on the deployed product |
 | 07-28 | `WarRoom.tsx` | markup referenced `.wr-*` classes that did not exist in the stylesheet | **CAUGHT** (browser verification) | found by rendering it, not by reading it |
+| 12-19 | Legislator page (#315, #320) | built from the War Room pattern, not the approved v6; sections omitted; rejected box grid back | **MISSED — ran and ignored** | owner caught it live. The demo was read 3× and not followed; no check compared page with design → [[workflow/approved_designs]] (design-match CI + merge hook) |
+| 12-19 | v6 port | demo's `body` font collapsed onto `:root` → text 9 px narrower | **CAUGHT** (design-match) | the new check, on its first real run |
+| 12-19 | v6 port | site `letter-spacing` leaking into the page; a 2023–24 bill opening today's bill of the same number | **CAUGHT** (design-match; behaviour run) | fixed before any push |
 | 07-28 | `worker/index.js` | **read routes unauthenticated** — org positions and contact history readable by anyone with the URL | **MISSED — no check** | CodeRabbit. "Auth" got filed under "writes" by a section comment and the read paths never came up |
 | 07-28 | `worker/test_auth.mjs` | 12 tests, all proving REJECTION — a verifier returning null always would have passed every one | **MISSED — no check** | CodeRabbit, labelled *Trivial*. The most useful note of the set |
 | 07-28 | `.claude/settings.json` | gate commands ended `2>/dev/null \|\| true` — a broken gate silently did not run | **MISSED — no check** | CodeRabbit. Silent fallback inside the tool built to catch silent fallbacks |

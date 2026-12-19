@@ -1,0 +1,10 @@
+{
+ "route": "/legislators/1977",
+ "signedInName": "[your name]",
+ "sheet": "1ubknsyuzd0Oxl1t9t5FebcNa26zZzCqBnW-N_-sfaAg",
+ "serve": {
+  "/legislator_pages/1977.json": "@fixture"
+ },
+ "about": "state = which state's site build is compared (VA: web/dist, else web/dist-<st>); route = the site page compared with the approved file; serve = data the site is fed during the check (@fixture = the approved file's own data, tools/design_match/approved_port.mjs)",
+ "state": "PA"
+}

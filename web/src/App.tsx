@@ -25,6 +25,8 @@ import { Health } from "./views/Health";
 import { WarRoom } from "./views/WarRoom";
 import { WarRoomBill } from "./views/WarRoomBill";
 import { Legislator, LegislatorList } from "./views/Legislator";
+import { LegislatorV6 } from "./views/LegislatorV6";
+import { V6_MEMBERS } from "./data/legislator_pages";
 import { Team } from "./views/Team";
 import { APP_NAME } from "./config";
 import { STATE } from "./states";
@@ -247,7 +249,8 @@ function AppMain() {
       </div>
 
       {/* Calendar needs the wider container (7 day columns + month picker); see `.main-wide` in index.css. */}
-      <main className={tab === "calendar" ? "main main-wide" : "main"}>
+      {/* The approved legislator page brings its own <main> layout (LegislatorV6), so the site's main adds none. */}
+      <main className={tab === "calendar" ? "main main-wide" : member && V6_MEMBERS.has(member) ? "main main-bare" : "main"}>
         {/* Team does not need the bill data: an admin can manage access even when the sheet read is failing. */}
         {tab === "team" && <ErrorBoundary resetKey="team"><Team /></ErrorBoundary>}
         {tab !== "team" && error && <p className="center-msg" style={{ color: "var(--stale)" }}>
@@ -263,7 +266,8 @@ function AppMain() {
             {tab === "search" && <Search bills={visible} onOpen={open} />}
             {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} starred={starred} sessionCode={data.sessionCode} />}
             {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
-            {member && <Legislator key={member} id={member} bills={data.bills} />}
+            {member && V6_MEMBERS.has(member) && <LegislatorV6 key={member} id={member} bills={data.bills} />}
+            {member && !V6_MEMBERS.has(member) && <Legislator key={member} id={member} bills={data.bills} />}
             {memberList && <LegislatorList bills={data.bills} />}
             {tab === "health" && <Health completeness={data.completeness} dataAsOf={data.dataAsOf} unrecognisedOutcomes={data.unrecognisedOutcomes} />}
           </ErrorBoundary>

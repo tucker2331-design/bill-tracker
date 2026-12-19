@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-19
 status: active
-open_loop: Live page built 2026-12-19 (header, key numbers, bills, committees, who they work with, district map + facts, directory) — still to build: the map's neighborhood shading and place pins (tract-level files per district), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change); the War Room member calls cannot link their names yet: the vote model names voters by LIS vote-record name with no member id, so the served calls need a member id (a change to the frozen model's output, re-pinned) before those names can link without a name match.
+open_loop: The live page is now the approved v6 file itself (design-match CI, [[workflow/approved_designs]]) — but only for members with a data file (web/legislator_pages/<st>/<id>.json; today PA 1977 from the demo's data). Next: a generator that writes every member's file in PA, then VA and CA (census tracts/townships/places per district, bills per session, co-signers with member ids, votes), refreshed on a schedule; until then other members get the older page. Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
 ---
 
 # The legislator portfolio — a member as a whole

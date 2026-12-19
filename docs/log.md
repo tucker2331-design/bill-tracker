@@ -8,6 +8,19 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] build | The legislator page now IS the approved v6 file; design-match CI + merge gate
+Owner STOP (live page ≠ approved v6) → audit ([[failures/assumptions_audit]] #183, [[workflow/gate_scoreboard]]) →
+owner go-ahead: "fixing the legislator page to actually match the approved demo and using this as a test of the new
+systems". **System** ([[workflow/approved_designs]]): v6 locked by sha256 in `web/approved_designs/legislator_page/`;
+the site runs that file (styles, markup, script at build time via `tools/design_match/approved_port.mjs`, in a shadow
+root); `design-match` CI compares approved vs site at 1440/1180/390 px with zero tolerance, after self-tests (identical
+passes; one letter changed on either side fails); `tools/hooks/merge_gate.py` refuses a merge without it green.
+Lifts: the closing note (mockup wording), member links (by member id), the county (from the data). Amendment: the
+12-19 `--ink-faint` contrast fix. **Result:** 0 differing pixels at all three widths; before: 2,825,912 at 1440.
+Live for members with a data file (`web/legislator_pages/<st>/<id>.json`): PA 1977 (Lisa Borowski) from the demo's
+own data; every other member keeps the older page until their file exists (open loop, [[ideas/legislator_portfolio]]).
+PR #322 stays unmerged: it makes every name a link, and most would still open the older page.
+
 ## [2026-12-19] build | Every member name links; search finds members and districts; open tabs pick up releases
 Owner: "none of the legislators names are clickable … you should also be able to search by district and legislator."
 **Names:** the patron in every list box (Search, Today, timeline), on every War Room card and in a member page's
