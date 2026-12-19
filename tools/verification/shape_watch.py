@@ -171,7 +171,7 @@ def profile(values: List[List[str]]) -> dict:
                     longest = max(longest, len(cell))
                     if len(counts) <= VOCAB_MAX:
                         counts[cell] = counts.get(cell, 0) + 1
-        col = {"filled": filled}
+        col: Dict[str, Any] = {"filled": filled}
         if is_json:
             col["json_bad"] = bad
             if future:
@@ -205,7 +205,8 @@ def _session_key(s: str) -> Optional[Tuple[int, ...]]:
 def _publishes(history: List[dict], session: str) -> List[dict]:
     """This session's profiles, one per distinct publish (as-of stamp), oldest first. A guard run that saw the same
     publish again adds nothing: three runs of one publish are one observation, not three."""
-    out, last = [], None
+    out: List[dict] = []
+    last: Optional[str] = None
     for p in history:
         if p.get("session") != session:
             continue
@@ -364,7 +365,8 @@ def history_row(now: _dt.datetime, prof: dict, fails: List[str], notes: List[str
 def read_history(values: List[List[str]]) -> Tuple[List[dict], int]:
     """Shape_History values -> (profiles oldest first, unreadable row count). An unreadable row is counted and skipped
     (it costs one observation, never the whole history); the caller reports the count."""
-    out, bad = [], 0
+    out: List[dict] = []
+    bad = 0
     if not values or [c.strip() for c in values[0][:len(HISTORY_HEADER)]] != HISTORY_HEADER:
         return out, (len(values) if values else 0)
     for r in values[1:]:
