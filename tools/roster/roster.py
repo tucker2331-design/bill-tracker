@@ -61,9 +61,12 @@ def _first_list(payload, *keys):
 class RosterFetcher:
     """HTTP is injected so every path is testable offline."""
 
-    def __init__(self, session_code, http_get, headers=None):
+    def __init__(self, session_code, http_get, headers=None, active_session=None):
         from lis_authorization import assert_lis_authorized
-        assert_lis_authorized(str(session_code))      # asserted BEFORE any request can be issued
+        # Asserted BEFORE any request can be issued. `active_session` is for a LIVE job that has already passed
+        # calendar_worker.session_follow_gate (the probe-verified active session, A-1); tools omit it and keep the
+        # frozen 2025/2026 set.
+        assert_lis_authorized(str(session_code), active_session)
         self.session_code = str(session_code)
         self._get = http_get
         self._headers = headers or {}

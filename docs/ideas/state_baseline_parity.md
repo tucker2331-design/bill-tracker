@@ -20,8 +20,16 @@ holds for the baseline). What Virginia's site has, and where PA and CA stand:
 | official bill summaries | ❌ PA's bulk feeds carry none; the sponsor's memo title is the nearest plain-language line (now shown) | ❌ pubinfo has none (the analyses in `BILL_ANALYSIS_TBL` are committee staff analyses, not summaries) | **your decision:** write summaries by reading bill text (an AI read; Virginia costed ~$4–8 per 11.6k summaries, [[testing/pa_replication]]), or stay with the memo title |
 | vote predictions (member calls) | ❌ model tested: 89.2% vs always-yes 87.5% (2025–26); 97.7% on the most confident two thirds; crossover AUC 0.822 | ❌ 88.2% vs 88.3% (no gain overall); crossover 0.676 ([[testing/ca_replication]]) | **your decision:** PA only gains on contested votes. Showing calls there needs a live member-vote feed (Open States CSVs, refreshed by hand today) |
 | **bill-fate stats** | ✅ **level 2026-11-19:** clean (filing-day seats) 0.791 / 0.820; with co-sponsors 0.809–0.843 vs Virginia 0.676–0.809 by year ([[testing/pa_replication]] round 3) | tested, weaker: 0.705 / 0.763 (the first committee is not CA's gate) | — |
-| full Health (guard jobs, incident log, days clean, breaker) | ✅ **2026-12-15 (#285, #286):** outside checks, its own guard every 6 h, incident ledger + monthly drill, Health page "full"; first live runs green ([[architecture/state_health]]) | ✅ same | the publish breaker is the one residual, and Virginia's bill job lacks it too (measure in session first) |
+| full Health (guard jobs, incident log, days clean, breaker) | ✅ **2026-12-15 (#285, #286):** outside checks, its own guard every 6 h, incident ledger + monthly drill, Health page "full"; first live runs green ([[architecture/state_health]]) | ✅ same | ✅ **2026-12-19 (#317):** the publish breaker guards every state's bill tab, Virginia's included ([[architecture/publish_breaker]]); read it back after Virginia's first in-session weeks |
 | bill detail link "Bill and history on LIS" | memo/text links instead | — | — |
+
+## The reverse gap: what PA and CA have and Virginia lacks (found 2026-12-19)
+
+The baseline runs both ways ("if you go beyond, update VA").
+
+| PA and CA have | Virginia | what it takes |
+|---|---|---|
+| **committee rosters** (`Committee_Roster` tab): committee seats on the legislator page, members in the War Room | 🟡 **2026-12-19:** the daily `va_legislators.py` writes `Committee_Roster` from the LIS committee API, with roles ([[architecture/roster_and_votes_ingestion]]). The site flag (`committeeRoster`) flips once the live tab is checked | the bulk `CommitteeMembers.csv` was passed over: it has no role column (audit #131) |
 
 ## Next, in order
 1. ~~**Full Health for PA and CA**~~ — done 2026-12-15 (#285, #286); New York has the same backend, no site yet.

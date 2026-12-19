@@ -1,10 +1,12 @@
-name: VA legislators (directory tab)
+name: VA legislators (directory + committee roster tabs)
 
 # Virginia's Legislators tab: one row per member (name, chamber, district, party, offices, official page), keyed by the
 # LIS member number the bill tab already uses (Patron ID, co-patron member_id). The legislator page's header reads it.
 # Source: Open States' people data for Virginia (public domain, CC0) — a plain git checkout of data/va, no API, no key.
 # Daily: the directory changes a few times a year; the bill job (every 15 min in session) never carries this.
 # PA and CA write their own Legislators tab inside their bill jobs (they also LINK sponsors there; VA needs no link).
+# Committee_Roster (2026-12-19): who sits on each standing committee and in what role, from the LIS Committee and
+# MembersByCommittee API (~26 calls a day, behind the bill job's session gate). PA and CA already had this tab.
 on:
   schedule:
     - cron: "17 9 * * *"
@@ -34,7 +36,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: pip install --quiet gspread google-auth pyyaml
+      # requests..pdfplumber: the committee roster reads LIS through states/va_lis (calendar_worker's guarded session,
+      # the same dependencies the bill job installs)
+      - run: pip install --quiet gspread google-auth pyyaml requests pandas pytz beautifulsoup4 pdfplumber
       - name: Check out Open States people data (Virginia)
         uses: actions/checkout@v4
         with:
@@ -43,7 +47,7 @@ jobs:
           sparse-checkout: data/va
           fetch-depth: 1
           persist-credentials: false
-      - name: Write the Legislators tab
+      - name: Write the Legislators and Committee_Roster tabs
         env:
           PYTHONUNBUFFERED: "1"
           VA_PEOPLE_DIR: .openstates_people/data/va

@@ -12,6 +12,10 @@ spirit: work tracks real change).
 COVERAGE CHECK (published, never silent). Every Patron ID and co-patron member_id on the bill tab must have a row
 here; ids without one are counted (`bill_ids_without_legislator`) and printed. Measured 2026-12-19: 138 of 138.
 
+COMMITTEE ROSTER (2026-12-19). The same daily run writes `Committee_Roster` (states/va_roster.py: LIS's committee
+member lists, with roles), the tab PA and CA already publish; the War Room and the legislator page read it. A roster
+failure never holds back the directory, and a partial roster is never written (fetch_roster).
+
 Usage:  python3 va_legislators.py            # read the bill tab, build, write (needs GCP_CREDENTIALS)
         python3 va_legislators.py --dry-run  # build from the checkout + the public bill tab, print, write nothing
 """
@@ -25,7 +29,7 @@ from states import members
 SHEET = os.environ.get("VA_SPREADSHEET_ID", "1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM")   # a sheet id: static config
 PEOPLE_DIR = os.environ.get("VA_PEOPLE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                           ".openstates_people", "data", "va"))
-BILL_TAB, TAB = "Bill_Tracker", "Legislators"
+BILL_TAB, TAB, ROSTER_TAB = "Bill_Tracker", "Legislators", "Committee_Roster"
 
 
 def bill_ids(values):
@@ -70,6 +74,44 @@ def build(values, people_dir, today, now_utc):
     return rows, stats
 
 
+def fetch_roster(legislator_rows, values):
+    """Committee_Roster rows from LIS (states/va_roster.py) -> (grid, stats). grid is None when the previous tab must
+    stay: no active session, an authorization halt, a committee LIS did not answer, or no seats at all. Never a
+    partial roster: a committee missing from the tab would read as "no members", which is false.
+
+    Session: the one LIS declares active, through the same gate the bill job uses (session_follow_gate, A-1), so the
+    roster and the bill tab follow the same session. ~1 + one call per standing committee (~25), once a day."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "roster"))
+    import roster as lis_roster
+    from states import va_lis, va_roster
+    http = va_lis.get_armored_session()
+    info, ok, _auth_failed = va_lis.get_active_session_info(http)
+    if not ok or not info or not info.get("code"):
+        return None, {"roster_status": "kept: could not derive the active session"}
+    code = str(info["code"])
+    proceed, why = va_lis.session_follow_gate(code, http)
+    if not proceed:
+        return None, {"roster_status": f"kept: LIS authorization halt for {code}: {why}", "roster_session": code}
+    fetcher = lis_roster.RosterFetcher(code, http.get, headers=va_lis.HEADERS, active_session=code)
+    committees = [c for c in fetcher.committees() if c.get("parent_id") is None]
+    rosters = {c["committee_id"]: fetcher.roster_for(c["committee_id"]) for c in committees}
+    rows, stats = va_roster.build_roster(committees, rosters, va_roster.directory_of(legislator_rows))
+    head = values[0]
+    lc = head.index("Last Committee")
+    stats.update(va_roster.coverage((r[lc].strip() for r in values[1:] if len(r) > lc), rows))
+    stats.update({"roster_session": code, "roster_requests": fetcher.requests_made,
+                  "roster_committee_miss": fetcher.stats["committee_miss"]})
+    if not committees or fetcher.stats["committee_miss"]:
+        stats["roster_status"] = (f"kept: LIS answered {len(committees)} standing committees with "
+                                  f"{fetcher.stats['committee_miss']} miss(es); a partial roster is never written")
+        return None, stats
+    if not rows:
+        stats["roster_status"] = f"kept: LIS lists no committee members for {code} yet"
+        return None, stats
+    stats["roster_status"] = "ok"
+    return va_roster.roster_rows(rows), stats
+
+
 def main(argv):
     now = datetime.datetime.now(datetime.timezone.utc)
     today = now.date()
@@ -98,11 +140,30 @@ def main(argv):
     if stats["bill_ids_without_legislator"]:
         print(f"::warning::{stats['bill_ids_without_legislator']} member id(s) on the bill tab have no Legislators "
               f"row: {stats['bill_ids_without_legislator_sample']} (Open States has not listed them yet)")
+    # The roster is its own step: a failure there never holds back the directory (written below either way).
+    try:
+        roster_grid, roster_stats = fetch_roster(rows, values)
+    except Exception as e:    # categorised, printed, and fails the run below (Slack): never a silent skip
+        roster_grid, roster_stats = None, {"roster_status": f"failed: {type(e).__name__}: {e}"}
+    print(json.dumps(roster_stats))
+    roster_failed = roster_stats["roster_status"].startswith("failed")
+    if roster_grid is None:
+        print(f"::warning::{ROSTER_TAB}: {roster_stats['roster_status']} (the previous tab stays)")
+    elif roster_stats.get("bills_committee_without_roster"):
+        print(f"::warning::{roster_stats['bills_committee_without_roster']} bill(s) sit in a committee with no roster: "
+              f"{roster_stats['committees_without_roster_sample']}")
     if dry or sheet is None:
-        return 0
+        return 1 if roster_failed else 0
     status = members.write_tab(sheet, rows, TAB)
     print(f"{TAB}: {status} ({stats['legislator_rows']} members)")
-    return 0 if status == "ok" else 1
+    roster_status = "kept"
+    if roster_grid is not None:
+        import sheet_replace
+        sheet_replace.replace_or_create(sheet, ROSTER_TAB, roster_grid, width=8)   # ONE request (audit #179)
+        roster_status = "ok"
+        print(f"{ROSTER_TAB}: {roster_status} ({roster_stats['roster_seats']} seats, "
+              f"{roster_stats['roster_committees']} committees)")
+    return 0 if status == "ok" and roster_status in ("ok", "kept") and not roster_failed else 1
 
 
 if __name__ == "__main__":

@@ -141,13 +141,19 @@ OTHER_STATE_JOBS["state_checks.yml"] = "the outside checks of PA, CA and NY — 
 # standards"). The same guard, run once per state with `--state XX`, writes THAT state's Guard_Status and its own
 # Incident_Log in its own spreadsheet. A state watches its own jobs plus the shared machinery that serves it. Virginia
 # keeps the exact behaviour above (no `--state`): its list is every scheduled job minus OTHER_STATE_JOBS.
+# Virginia's other watched tabs (it runs without --state, so it is not in STATE_SURFACES): the legislator directory,
+# written daily by va_legislators.yml. Virginia has no Committee_Roster tab yet.
+VA_WATCH_TABS = ("Legislators",)
+
 STATE_SURFACES = {
     # watch_tabs: other tabs the site reads, watched by shape_watch beside the bill tab (PA's roster went empty
-    # unnoticed for 17 days, 2026-12-02 → 12-19, audit #178).
+    # unnoticed for 17 days, 2026-12-02 → 12-19, audit #178). Legislators (2026-12-19): the legislator page's header
+    # and the directory read it. These tabs carry no session column, so shape watch's never-shrink rule does not apply
+    # (a directory legitimately loses departed members); columns, fill and the empty-tab check do.
     "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml",), "bill_tab": "Bill_Tracker",
-           "watch_tabs": ("Committee_Roster",)},
+           "watch_tabs": ("Committee_Roster", "Legislators")},
     "CA": {"sheet_env": "CA_SPREADSHEET_ID", "jobs": ("ca_bill_tracker.yml",), "bill_tab": "Bill_Tracker",
-           "watch_tabs": ("Committee_Roster",)},
+           "watch_tabs": ("Committee_Roster", "Legislators")},
     # New York has no site: nothing reads its sheet through gviz, and its sheet is already Restricted (gviz answered
     # the service account HTTP 401 on 2026-12-15). Its payload is read through the Sheets API instead. The sites keep
     # the gviz read ON PURPOSE: it is the path their pages use, so it fails exactly when they would.
@@ -682,7 +688,7 @@ def main(argv):
         rows += check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
                             write="--dry" not in argv,
                             has_site=STATE_SURFACES[state].get("site", True) if state else True,
-                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else ())
+                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else VA_WATCH_TABS)
     else:
         print("⚠️ [trust_surface] GCP_CREDENTIALS unset — shape watch not run (the write below refuses anyway)")
     bad = [r for r in rows if r["state"] not in STATES_OK]
