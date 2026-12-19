@@ -111,6 +111,14 @@ def fetch_roster(legislator_rows, values):
         stats["roster_status"] = f"kept: LIS lists no committee members for {code} yet"
         stats["roster_alarm"] = False        # between sessions this is routine (Standard #8): a warning, no alarm
         return None, stats
+    if stats["roster_committees_empty"]:
+        # One committee answered with nobody while the others have members (Codex, PR #318): a miss, not a real zero.
+        # Writing it would take that committee's seats off every member's page.
+        empty = [c.get("number") or c.get("name") for c in committees if not rosters.get(c["committee_id"])]
+        stats["roster_status"] = (f"kept: {len(empty)} standing committee(s) answered with no members while the rest "
+                                  f"have them: {empty[:10]}; a partial roster is never written")
+        stats["roster_alarm"] = True
+        return None, stats
     stats["roster_status"], stats["roster_alarm"] = "ok", False
     return va_roster.roster_rows(rows), stats
 
@@ -143,14 +151,21 @@ def main(argv):
     if stats["bill_ids_without_legislator"]:
         print(f"::warning::{stats['bill_ids_without_legislator']} member id(s) on the bill tab have no Legislators "
               f"row: {stats['bill_ids_without_legislator_sample']} (Open States has not listed them yet)")
-    # The roster is its own step: a failure there never holds back the directory (written below either way).
+    # The directory is written FIRST, so nothing in the roster step can hold it back (Gemini, PR #318: the roster step
+    # then needs no broad except — only the errors it can expect are caught, and a code bug fails loudly, #105).
+    status = "dry run"
+    if not dry and sheet is not None:
+        status = members.write_tab(sheet, rows, TAB)
+        print(f"{TAB}: {status} ({stats['legislator_rows']} members)")
     try:
         roster_grid, roster_stats = fetch_roster(rows, values)
-    except Exception as e:    # categorised, printed, and fails the run below (Slack): never a silent skip
-        roster_grid, roster_stats = None, {"roster_status": f"failed: {type(e).__name__}: {e}", "roster_alarm": True}
+    except (OSError, ValueError) as e:    # OSError covers requests' errors; categorised and fails the run (Slack)
+        roster_grid, roster_stats = None, {"roster_status": f"failed: API_FAILURE {type(e).__name__}: {e}",
+                                           "roster_alarm": True}
     print(json.dumps(roster_stats))
-    # An alarm (LIS failed us: no session, an authorization halt, a committee unanswered, an exception) fails the run so
-    # Slack is told; a kept tab is otherwise silent staleness. "No members yet" is routine between sessions: no alarm.
+    # An alarm (LIS failed us: no session, an authorization halt, a committee unanswered or answered empty, an I/O
+    # error) fails the run so Slack is told; a kept tab is otherwise silent staleness. "No members yet" across every
+    # committee is routine between sessions: a warning, no alarm.
     roster_failed = roster_stats["roster_alarm"]
     if roster_grid is None:
         print(f"::warning::{ROSTER_TAB}: {roster_stats['roster_status']} (the previous tab stays)")
@@ -159,17 +174,11 @@ def main(argv):
               f"{roster_stats['committees_without_roster_sample']}")
     if dry or sheet is None:
         return 1 if roster_failed else 0
-    status = members.write_tab(sheet, rows, TAB)
-    print(f"{TAB}: {status} ({stats['legislator_rows']} members)")
-    roster_status = "kept"
     if roster_grid is not None:
         import sheet_replace
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, roster_grid, width=8)   # ONE request (audit #179)
-        roster_status = "ok"
-        print(f"{ROSTER_TAB}: {roster_status} ({roster_stats['roster_seats']} seats, "
-              f"{roster_stats['roster_committees']} committees)")
-    return 0 if status == "ok" and roster_status in ("ok", "kept") and not roster_failed else 1
-
+        print(f"{ROSTER_TAB}: ok ({roster_stats['roster_seats']} seats, {roster_stats['roster_committees']} committees)")
+    return 0 if status == "ok" and not roster_failed else 1
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

@@ -49,7 +49,9 @@ def directory_of(legislator_rows: List[list]) -> Dict[str, Tuple[str, str, str]]
     i_id, i_name, i_party = head.index("Member ID"), head.index("Name"), head.index("Party")
     i_dist, i_other = head.index("District"), head.index("Other IDs (JSON)")
     out: Dict[str, Tuple[str, str, str]] = {}
+    width = len(head)
     for r in legislator_rows[1:]:
+        r = list(r) + [""] * (width - len(r))    # a short row reads blanks; never dropped (Gemini, PR #318)
         info = (r[i_name], r[i_party], r[i_dist])
         out.setdefault(r[i_id], info)
         try:

@@ -908,3 +908,19 @@ alone, so after a backwards-session hold, HB1's card would have shown another se
 session's row. **Rule: a breaker guards a run's output, not one tab. When it holds, every tab built from that run
 (or keyed to the rows it guards) holds too. The hold has to travel back to the caller as an explicit value, not be
 inferred from a side effect.**
+
+## 2026-12-19 — PR #318 (VA committee roster). Codex 1 × P2, valid, fixed. Gemini 2 × medium, partly valid, fixed our way.
+### Codex P2: one committee answered empty still published a partial roster
+The never-partial gate counted a committee as missing only on an HTTP error. A 200 with an empty member list for one
+standing committee, while the rest were full, passed: the tab was replaced and that committee's members lost their
+seats on the legislator page. **Rule: "never partial" means every unit that should have an answer has a non-empty
+one. An empty answer from one unit while its peers are full is a miss, not a valid zero. All units empty at once is a
+different case: the routine between-sessions state, a warning and not an alarm.**
+### Gemini: a short row in the directory would crash (IndexError); its suggested fix skipped the row
+The crash is real for a malformed row. Skipping the row with `continue` would hide a member silently (Standard #4).
+**Rule: pad a short row to the header's width and read blanks; never drop a row to dodge an index error.**
+### Gemini: a broad `except Exception` around the roster step can mask a programming error
+Valid in principle (#105). The roster step had a broad catch so a failure would not hold back the directory, because
+it ran first. **Rule: order the steps so the protected write happens before the risky one, then catch only the errors
+the risky step can expect (`OSError` covers `requests` errors, and `ValueError`). A code bug then fails the run
+loudly with its own traceback, and the protected write has already landed.**

@@ -177,6 +177,18 @@ ok(g is None and "no committee members" in st["roster_status"], "LIS answers but
 ok(st["roster_alarm"] is False, "...routine between sessions: a warning, not an alarm (Standard #8)")
 LIS_ROS.update(saved)
 
+# Codex, PR #318: one committee answered 200 with nobody while the others have members -> kept, alarm (never partial)
+_rules = LIS_ROS.pop(9)
+fake_lis(FakeSession())
+g, st = J.fetch_roster(LEG, BILLS)
+ok(g is None and st["roster_alarm"] and "H09" in st["roster_status"],
+   f"one committee empty among full ones -> the previous tab stays, alarm: {st['roster_status']}")
+LIS_ROS[9] = _rules
+
+# Gemini, PR #318: a short directory row reads blanks, never crashes and never drops the member
+short = [LEG[0], ["H0285", "Cliff Hayes", "House", "77"]]
+ok(V.directory_of(short) == {"H0285": ("Cliff Hayes", "", "77")}, "a short row is padded, not skipped")
+
 # ── main: an alarm fails the run (Slack); routine "no members yet" does not ────────────────────────────────────────
 import io  # noqa: E402
 import urllib.request  # noqa: E402
@@ -194,16 +206,61 @@ class _Body(io.BytesIO):
 
 
 urllib.request.urlopen = lambda *a, **k: _Body(b"Bill,Last Committee\nHB1,House Rules\n")
-J.build = lambda values, d, t, n: (LEG, {"bill_ids_without_legislator": 0})
+J.build = lambda values, d, t, n: (LEG, {"bill_ids_without_legislator": 0, "legislator_rows": 3})
 try:
     J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: x", "roster_alarm": True})
     ok(J.main(["--dry-run"]) == 1, "a roster alarm fails the run")
     J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: no members yet", "roster_alarm": False})
     ok(J.main(["--dry-run"]) == 0, "no members yet: the run passes (warning only)")
     def _boom(rows, values):
-        raise RuntimeError("LIS down")
+        raise OSError("LIS down")
     J.fetch_roster = _boom
-    ok(J.main(["--dry-run"]) == 1, "an exception in the roster step fails the run, never a silent skip")
+    ok(J.main(["--dry-run"]) == 1, "an I/O error in the roster step fails the run, never a silent skip")
+
+    def _bug(rows, values):
+        raise TypeError("a code bug")
+    J.fetch_roster = _bug
+    try:
+        J.main(["--dry-run"])
+        raised = False
+    except TypeError:
+        raised = True
+    ok(raised, "a code bug in the roster step is not caught: it fails loudly with its own traceback (#105)")
+
+    # write mode: the directory is written BEFORE the roster step, so a roster bug can never hold it back
+    written = []
+    _real_write = J.members.write_tab
+    J.members.write_tab = lambda sheet, rows, tab: written.append(tab) or "ok"
+
+    class _WS:
+        def get_all_values(self):
+            return [["Bill", "Last Committee"], ["HB1", "House Rules"]]
+
+    class _Sheet:
+        def worksheet(self, name):
+            return _WS()
+
+    class _GC:
+        def open_by_key(self, key):
+            return _Sheet()
+
+    import sheets_retry
+    _real_auth = sheets_retry.authorize
+    sheets_retry.authorize = lambda creds: _GC()
+    from google.oauth2 import service_account
+    _real_cred = service_account.Credentials.from_service_account_info
+    service_account.Credentials.from_service_account_info = staticmethod(lambda info, scopes: None)
+    os.environ["GCP_CREDENTIALS"] = "{}"
+    try:
+        J.main([])
+    except TypeError:
+        pass
+    finally:
+        os.environ.pop("GCP_CREDENTIALS", None)
+        sheets_retry.authorize = _real_auth
+        service_account.Credentials.from_service_account_info = _real_cred
+        J.members.write_tab = _real_write
+    ok(written == ["Legislators"], f"the directory was written before the roster step failed: {written}")
 finally:
     urllib.request.urlopen, J.fetch_roster, J.build = _real_open, _real_fetch, _real_build
 
