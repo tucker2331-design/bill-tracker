@@ -43,7 +43,7 @@ PEOPLE_DIR = os.environ.get("CA_PEOPLE_DIR", os.path.join(os.path.dirname(os.pat
                                                           ".openstates_people", "data", "ca"))
 CALENDAR_TAB = "Sheet1"              # the layout the Calendar screen reads (shared with Virginia and Pennsylvania)
 # every count that must be 0 on a healthy run (the same keys the site's Health screen checks, web/src/states/ca.ts)
-CHECKS_AT_ZERO = ("end_status_unclassified", "rows_with_wrong_field_count_total", "committee_house_prefix_disagrees",
+CHECKS_AT_ZERO = ("end_status_unclassified", "members_directory_missing", "rows_with_wrong_field_count_total", "committee_house_prefix_disagrees",
                   "calendar_floor_desc_unclassified", "calendar_slot_code_unknown", "calendar_agenda_bills_unmatched",
                   "calendar_hearings_without_agenda", "bills_committee_without_roster", "roster_files_unreadable",
                   "action_where_unknown")
@@ -160,7 +160,7 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
         "records_written", "end_status_unclassified", "actions_rescinded", "end_status_blank", "calendar_meetings",
         "calendar_floor_sessions", "calendar_bill_rows_with_vote", "roster_status", "roster_seats",
         "bills_committee_without_roster", "action_where_status", "action_where_unknown", "members_status",
-        "members_linked", "members_unlinked", "legislators_status") if k in comp})])
+        "members_linked", "members_unlinked", "members_directory_missing", "legislators_status") if k in comp})])
 
 
 def sheet_id() -> str:

@@ -127,10 +127,10 @@ with tempfile.TemporaryDirectory() as tmp:
         ok(True, "no checkout is not 'no members'")
     os.makedirs(os.path.join(tmp, "legislature"))
     os.makedirs(os.path.join(tmp, "retired"))
-    with open(os.path.join(tmp, "legislature", "a.yml"), "w") as f:
+    with open(os.path.join(tmp, "legislature", "a.yml"), "w", encoding="utf-8") as f:
         f.write("id: ocd-person/a\nname: Dane Watro\nfamily_name: Watro\nroles:\n- type: lower\n  district: '116'\n"
                 "  start_date: 2023-01-03\nlinks:\n- url: https://www.palegis.us/house/members/bio/1900/x\n")
-    with open(os.path.join(tmp, "retired", "b.yml"), "w") as f:
+    with open(os.path.join(tmp, "retired", "b.yml"), "w", encoding="utf-8") as f:
         f.write("id: [unclosed\n")
     ppl, bad = M.load_people(tmp, M.pa_keys)
     ok(len(ppl) == 1 and ppl[0].keys == {"1900"} and ppl[0].roles[0][2] == "2023-01-03" and bad == ["b.yml"],
@@ -141,17 +141,26 @@ import gspread  # noqa: E402
 
 
 class WS:
-    def __init__(self):
-        self.values, self.row_count, self.col_count = [["old"]], 10, 11
+    """A worksheet as a grid: `update` writes the rectangle it is given (or fails when told to); there is no
+    clear, so a writer that relies on one fails here."""
+    def __init__(self, values=None):
+        self.values = [list(r) for r in (values or [["old"]])]
+        self.row_count, self.col_count, self.fail, self.writes = 10, 11, False, 0
 
     def resize(self, rows, cols):
         self.row_count, self.col_count = rows, cols
 
-    def batch_clear(self, ranges):
-        self.values = []
-
     def update(self, values, range_name, value_input_option):
-        self.values = values
+        if self.fail:
+            raise gspread.exceptions.APIError(type("R", (), {"json": lambda s: {}, "text": "x", "status_code": 500})())
+        self.writes += 1
+        grid = self.values + [[] for _ in range(max(0, len(values) - len(self.values)))]
+        for i, r in enumerate(values):
+            grid[i] = list(r) + grid[i][len(r):]
+        self.values = grid
+
+    def live(self):
+        return [r for r in self.values if any(c != "" for c in r)]
 
 
 class Sheet:
@@ -164,15 +173,35 @@ class Sheet:
         return self.tabs[name]
 
     def add_worksheet(self, title, rows, cols):
-        self.tabs[title] = WS()
+        self.tabs[title] = WS([])
         return self.tabs[title]
 
 
 sh = Sheet(True)
 ok(M.write_tab(sh, [M.LEGISLATORS_HEADER], "Legislators").startswith("empty") and sh.tabs["Legislators"].values ==
    [["old"]], "header only -> not written, the previous tab stays")
-ok(M.write_tab(sh, rows, "Legislators") == "ok" and sh.tabs["Legislators"].values == rows, "a directory is written")
+ok(M.write_tab(sh, rows, "Legislators") == "ok" and sh.tabs["Legislators"].live() == rows, "a directory is written")
+ok(sh.tabs["Legislators"].writes == 1, "the replace is one write")
 sh2 = Sheet(False)
-ok(M.write_tab(sh2, rows, "Legislators") == "ok" and sh2.tabs["Legislators"].values == rows, "first run creates it")
+ok(M.write_tab(sh2, rows, "Legislators") == "ok" and sh2.tabs["Legislators"].live() == rows, "first run creates it")
+# Codex, PR #314: a failed write must leave the last directory whole, and a shorter list must not leave stale members.
+longer = rows + [["X%d" % i, "Stale %d" % i] + [""] * 9 for i in range(5)]
+sh3 = Sheet(True)
+M.write_tab(sh3, longer, "Legislators")
+sh3.tabs["Legislators"].fail = True
+try:
+    M.write_tab(sh3, rows, "Legislators")
+    ok(False, "a failed write must raise to the caller")
+except gspread.exceptions.APIError:
+    ok(sh3.tabs["Legislators"].live() == longer, "a failed write leaves the previous directory whole")
+sh3.tabs["Legislators"].fail = False
+ok(M.write_tab(sh3, rows, "Legislators") == "ok" and sh3.tabs["Legislators"].live() == rows,
+   "a shorter directory clears the stale members below it, in the same write")
+
+# ── a missing checkout is a counted, red signal, not a status string (Gemini, PR #314) ─────────────────────────────
+for pdir in (None, os.path.join(tempfile.gettempdir(), "no-such-openstates-checkout-314")):
+    st = M.link_state([], {}, pdir, M.pa_keys, datetime.date(2026, 12, 19), "2026-12-19T00:00:00Z", {}, label="T")
+    ok(st.get("members_directory_missing") == 1 and st["members_status"].startswith("failed"),
+       f"no checkout ({pdir}) -> members_directory_missing = 1: {st}")
 
 print(f"members: {_n} checks passed")

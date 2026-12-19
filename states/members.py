@@ -277,19 +277,25 @@ def _json(v) -> str:
 
 def write_tab(sheet, rows: List[list], tab: str = "Legislators") -> str:
     """Write the Legislators tab; returns a status for the heartbeat. A list with no members is NOT written — an empty
-    answer is not a directory (audit #178: an empty roster replaced a full one and said "ok"); the previous tab stays."""
+    answer is not a directory (audit #178: an empty roster replaced a full one and said "ok"); the previous tab stays.
+
+    The replace is ONE values write: the new rows, then blank rows down to the sheet's current last row, so stale
+    members below are cleared in the same call. It lands whole or not at all; a clear-then-write would publish an
+    empty tab whenever the second call failed (Codex, PR #314)."""
     import gspread
     if len(rows) <= 1:
         print(f"::error::{tab}: no members to write; the previous tab stays")
         return "empty: the previous tab stays"
+    width = len(LEGISLATORS_HEADER)
     try:
         ws = sheet.worksheet(tab)
-        if ws.row_count < len(rows) + 20 or ws.col_count < len(LEGISLATORS_HEADER):
-            ws.resize(rows=max(ws.row_count, len(rows) + 20), cols=max(ws.col_count, len(LEGISLATORS_HEADER)))
-        ws.batch_clear([f"A1:K{ws.row_count}"])
+        if ws.row_count < len(rows) + 20 or ws.col_count < width:
+            ws.resize(rows=max(ws.row_count, len(rows) + 20), cols=max(ws.col_count, width))   # grows only
     except gspread.exceptions.WorksheetNotFound:
-        ws = sheet.add_worksheet(title=tab, rows=len(rows) + 20, cols=len(LEGISLATORS_HEADER))
-    ws.update(values=rows, range_name="A1", value_input_option="RAW")
+        ws = sheet.add_worksheet(title=tab, rows=len(rows) + 20, cols=width)
+    padded = [list(r) + [""] * (width - len(r)) for r in rows]
+    padded += [[""] * width for _ in range(max(0, ws.row_count - len(rows)))]
+    ws.update(values=padded, range_name=f"A1:{chr(ord('A') + width - 1)}{len(padded)}", value_input_option="RAW")
     return "ok"
 
 
@@ -302,13 +308,16 @@ def link_state(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]]
 
     The window is the session's own span of recorded actions (data-derived, never a calendar constant): anyone who
     held a seat while this session's bills were acted on."""
+    # Fail open for the bills (the product), loud for the ids (an enrichment): the run goes on with blank ids, and
+    # `members_directory_missing = 1` turns a Health intake row red (Gemini, PR #314: a status string alone is silent).
     if not people_dir:
-        return {"members_status": "not configured: no Open States checkout path"}
+        print(f"::error::{label} members not linked: no Open States checkout path; sponsor ids stay blank")
+        return {"members_status": "failed: no Open States checkout path", "members_directory_missing": 1}
     try:
         people, bad = load_people(people_dir, key_fn)
     except FileNotFoundError as e:
         print(f"::error::{label} members not linked ({e}); sponsor ids stay blank")
-        return {"members_status": f"unavailable: {e}"}
+        return {"members_status": f"failed: {e}", "members_directory_missing": 1}
     start, end, undated = window((h["date"] for r in records for h in (r.get("history") or []) if h.get("date")),
                                  today)
     directory = Directory(people, start, end)
@@ -318,7 +327,7 @@ def link_state(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]]
     out["legislators"] = legislator_rows(directory, today, linked, now_utc)
     if bad:
         print(f"::warning::{len(bad)} Open States {label} file(s) unreadable: {bad[:5]}")
-    stats.update({"members_status": "ok", "members_window": [start, end], "members_window_dates_unreadable": undated,
+    stats.update({"members_status": "ok", "members_directory_missing": 0, "members_window": [start, end], "members_window_dates_unreadable": undated,
                   "members_people": len(people),
                   "members_files_unreadable": len(bad), "legislator_rows": len(out["legislators"]) - 1})
     return stats

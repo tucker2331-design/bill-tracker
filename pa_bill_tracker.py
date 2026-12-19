@@ -189,7 +189,7 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                                       "calendar_meetings_without_bills", "calendar_session_days", "action_where_unknown",
                                       "action_short_from_full_unexplained", "calendar_committee_not_in_roster",
                                       "calendar_no_bills_not_from_source", "members_status", "members_linked",
-                                      "members_unlinked", "legislators_status") if k in comp})
+                                      "members_unlinked", "members_directory_missing", "legislators_status") if k in comp})
     mh.append_rows([[comp["checked_at_utc"], "OK", ORIGIN, json.dumps(beat, ensure_ascii=False)]])
 
 

@@ -49,7 +49,13 @@ PA's 5 unlinked bills: 4 by T. Jones (Open States dropped his House 98 role when
 Of (UTC)`. One row per person who served during the session, is serving now, or is named by a bill. A person with
 more than one id (Virginia gives a delegate who becomes a senator a new LIS number, so H0237 becomes S0122) is listed
 once, under the id of the chamber they sit in now, with the others in `Other IDs`. An empty directory is never
-written: the previous tab stays (the #178 lesson).
+written: the previous tab stays (the #178 lesson). A replace is ONE values write (the new rows, then blanks down to
+the sheet's last row), so a failed write leaves the last directory whole (Codex, PR #314).
+
+**When the Open States checkout is missing,** the PA and CA bill jobs still publish their bills (the product) with
+blank member ids, print an `::error::` line, and set `members_directory_missing = 1`. That key is a Health intake row
+with limit 0, so the page goes red. CA's heartbeat also turns WARN. The VA directory job raises instead, because the
+directory is its only output (Gemini, PR #314).
 
 PA and CA write it inside their bill jobs, because they link sponsors there anyway. VA writes it from a daily job,
 because its bill job runs every 15 minutes and the directory changes a few times a year.

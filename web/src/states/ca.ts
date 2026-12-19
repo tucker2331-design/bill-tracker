@@ -68,5 +68,7 @@ export const CA: StateConfig = {
     { key: "roster_files_unreadable", label: "Member-list files we could not read", limit: 0, cat: "Completeness" },
     { key: "action_where_unknown", label: "Bill actions at a place we cannot name", limit: 0, cat: "Completeness" },
     { key: "titles_blank", label: "Bills with no subject line in the source (House and Senate resolutions)", limit: 300, cat: "Completeness" },
+    // The Open States member list the job matches sponsors against (states/members.py). Missing = every sponsor id blank.
+    { key: "members_directory_missing", label: "Member list unavailable (sponsor names not linked)", limit: 0, cat: "Completeness" },
   ],
 };

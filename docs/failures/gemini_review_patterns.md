@@ -865,3 +865,19 @@ someone else's data. An empty tab holds nobody's.**
 ### Semgrep house rule: `except ValueError: continue` in the payload finder dropped a cell with no counter
 It was harmless there (a non-JSON header cell is simply not the payload), but the rule exists so that "harmless" is
 proven, not assumed. Rewritten as a helper that returns None.
+
+## 2026-12-19 — PR #314 (member ids + Legislators tab). Codex 1 × P2; Gemini 2 × high. Codex valid; Gemini 1 valid in part, 1 valid.
+### Codex P2: "the previous tab stays" was false: the tab was cleared, then written, so a failed write left it empty
+`write_tab` cleared `A1:K` and then wrote the new rows in a second call. If that second call failed, the directory was
+gone until the next good run, while the job reported that the previous tab stayed. **Rule: a replace must be ONE write
+that carries the new rows and blanks for the old extent, so it either lands whole or changes nothing. Clear-then-write
+is two writes, and the gap between them is a published empty state. Same family as audit #178.**
+### Gemini (high): a missing Open States checkout returned "not configured" and the run carried on
+Half right. Raising would stop the bill job, and the bills are the product, while member ids are an enrichment: the
+doctrine is to fail open for the product and loud for the enrichment. But "not configured" did read as a choice, and
+nothing on Health would have gone red. Fixed by keeping the bills flowing while emitting `members_directory_missing = 1`
+(a Health intake row, limit 0) plus an `::error::` line. The dedicated VA directory job already raises, because the
+directory is its only output. **Rule: an enrichment may fail open only when its absence is a counted, red signal on the
+health surface. A status string in a heartbeat nobody alarms on is a silent fallback with extra words.**
+### Gemini (high): test files written without `with` + `encoding="utf-8"`
+Valid; the two fixture writes now name the encoding (the YAML holds accented names in real data).
