@@ -569,6 +569,30 @@ def _chamber_of(ident, kind):
     return fallback
 
 
+_LIS_CHAMBER_CODE = {"H": "H", "S": "S"}
+
+
+def _row_committee(r, stats=None):
+    """(committee name, chamber) that a history row's refid names -- or ("", "") when it names none, OR when it
+    contradicts the row's OWN chamber code. Audit #182: LIS's per-bill event list attached House committee H10
+    to two Senate rows it itself codes "S" (SB102 and SB139, "Left in Finance and Appropriations"); trusting the
+    refid drew both bills as crossed over into House Finance. A refid that contradicts its own row is not
+    evidence of anything, so it places nothing; the row's LIS code still says where it happened (_action_where).
+    HISTORY.CSV never did this (10,011 of 10,011 agree, measured 2026), so this changes no row from that file.
+    Each contradiction is counted once per row (`action_where_disagree`) and alerted by run_bill_tracker."""
+    refid = str(r.get("refid", "")).strip()
+    name, _source = resolve_committee_from_refid(refid)
+    if not name:
+        return "", ""
+    chamber = _chamber_of(refid, "refid")
+    lis = _LIS_CHAMBER_CODE.get(r.get("code", "?"), "")
+    if lis and action_where.CODE.get(chamber, "") != lis:
+        if stats is not None:
+            stats["action_where_disagree"] = stats.get("action_where_disagree", 0) + 1
+        return "", ""
+    return name, chamber
+
+
 def _derive_position(rows, bill):
     """STRUCTURAL position from refids only (rows oldest→newest). All CERTAIN facts — never a guess:
       - chamber: the chamber of the most recent committee action (origin until it crosses).
@@ -581,10 +605,11 @@ def _derive_position(rows, bill):
     referred = []
     for r in rows:
         refid = str(r.get("refid", "")).strip()
-        name, source = resolve_committee_from_refid(refid)
+        name, chamber = _row_committee(r)
         if not name:
-            continue   # non-committee action (floor/admin) — no position info; the row is still kept in `history`
-        chamber = _chamber_of(refid, "refid")
+            continue   # non-committee action (floor/admin), or a self-contradicting refid (audit #182) — no
+                       # position info; the row is still kept in `history`
+        source = resolve_committee_from_refid(refid)[1]
         current_chamber, last_committee = chamber, name
         if chamber != origin:
             crossed = True
@@ -672,16 +697,14 @@ def _latest_vote(rows):
 
 # LIS's HISTORY description column opens with a one-letter chamber code field: "H " (House), "S " (Senate), or a
 # blank (no chamber: Acts of Assembly, the Governor). Fixed position, closed vocabulary — read as a CODE, never as prose.
-_LIS_CHAMBER_CODE = {"H": "H", "S": "S"}
-
-
 def _action_where(rows, bill, stats=None):
     """WHERE each history row happened, one code per row (action_where.py).
 
     1. STRUCTURAL first: the chamber of the row's OWN committee refid.
     2. Otherwise LIS's own chamber code (the description's fixed first character, H/S) — owner 2026-11-01: "100%
        accuracy, consistency, and coverage". Validated every run: where a row has BOTH, they must agree; a
-       disagreement is counted (`action_where_disagree`) and alerted, and the structural answer is kept.
+       disagreement is counted (`action_where_disagree`) and alerted, and the row's OWN code is kept -- its refid
+       contradicts it, so the refid is not evidence (audit #182, _row_committee).
     3. LIS's code field is blank (Acts of Assembly, Governor's actions, conference reports: 4,166 rows in 2026) ->
        "0" = the source lists no chamber, shown as "(No chamber)" — true, never a guessed chamber.
     4. Anything else (the raw line had no code field) -> "-": counted as `action_where_unknown` and ALERTED, so a
@@ -692,14 +715,14 @@ def _action_where(rows, bill, stats=None):
     the LIS code (10,011/10,011). Carrying the committee position FORWARD was rejected: wrong on 12,454 of 61,248."""
     codes = []
     for r in rows:
-        refid = str(r.get("refid", "")).strip()
-        name, _source = resolve_committee_from_refid(refid)
-        structural = action_where.CODE.get(_chamber_of(refid, "refid"), "") if name else ""
+        before = (stats or {}).get("action_where_disagree", 0)
+        name, chamber = _row_committee(r, stats)      # a refid contradicting the row's own code is dropped (#182)
+        if stats is not None and stats.get("action_where_disagree", 0) > before:
+            stats.setdefault("action_where_disagree_sample", []).append(f"{bill}:{r.get('refid', '')}")
+        structural = action_where.CODE.get(chamber, "") if name else ""
         raw_code = r.get("code", "?")                 # captured at ingestion from the raw line (never prose)
         lis = _LIS_CHAMBER_CODE.get(raw_code, "")
         lis_blank = raw_code == " "                    # LIS's code field is blank: it lists no chamber
-        if structural and lis and structural != lis and stats is not None:
-            stats["action_where_disagree"] = stats.get("action_where_disagree", 0) + 1
         code = structural or lis or (action_where.NO_CHAMBER if lis_blank else action_where.UNKNOWN)
         if stats is not None:
             key = ("action_where_structural" if structural else "action_where_lis_code" if lis
@@ -1403,7 +1426,8 @@ def run_bill_tracker():
         if _aw.get("action_where_disagree"):
             _alert("WARN", "DATA_ANOMALY", f"Action_Where: {_aw['action_where_disagree']} history rows where LIS's chamber "
                                            f"code disagrees with the committee refid's chamber (steady state 0); the "
-                                           f"refid's answer is shown. Check LIS's HISTORY description format. {_aw}")
+                                           f"row's own code is shown and that refid places nothing (audit #182). "
+                                           f"LIS's data contradicts itself on these rows. {_aw}")
         try:
             # What's new "(In the House)" — a separate, additive tab (Bill_Tracker stays byte-identical).
             action_where.write(_sheet, action_where.rows_for(extras.get("action_where", {})))

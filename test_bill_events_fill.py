@@ -182,6 +182,25 @@ rows = VL.fetch_bill_events(_S(), 102469, "20271")
 check("null event skipped, real one kept", ([dict(r) for r in rows], rows.skipped_no_date),
       ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "code": " "}], 1))
 
+print("A refid that contradicts its own row's chamber places nothing (audit #182, real SB102 rows)")
+# LIS's event list, 2026-12-19: SB102 "Left in Finance and Appropriations", chamber code S, ReferenceNumber H10
+# (House Finance). Trusting the refid drew SB102 as crossed over into House Finance.
+sb102 = [{"action": "S Continued to next session in Finance and Appropriations (10-Y 5-N)", "date": "2/3/2026",
+          "refid": "S05", "code": "S"},
+         {"action": "Continued from last session", "date": "7/21/2026", "refid": "S05", "code": "S"},
+         {"action": "Left in Finance and Appropriations", "date": "11/17/2026", "refid": "H10", "code": "S"}]
+pos = BT._derive_position(sb102, "SB102")
+check("SB102 stays in the Senate, not crossed", (pos["current_chamber"], pos["crossed_over"], pos["last_committee"]),
+      ("Senate", False, "Senate Finance and Appropriations"))
+aw = {}
+check("the row's own code is shown", BT._action_where(sb102, "SB102", aw), "SSS")
+check("counted once, with the bill named", (aw.get("action_where_disagree"), aw.get("action_where_disagree_sample")),
+      (1, ["SB102:H10"]))
+# A real crossover is untouched: a House refid on a House-coded row of a Senate bill.
+pos = BT._derive_position(sb102[:1] + [{"action": "H Referred to Committee on Finance", "date": "2/20/2026",
+                                         "refid": "H10", "code": "H"}], "SB102")
+check("a genuine crossover still counts", (pos["current_chamber"], pos["crossed_over"]), ("House", True))
+
 if FAILURES:
     print(f"\n{len(FAILURES)} FAILED: {FAILURES}")
     sys.exit(1)
