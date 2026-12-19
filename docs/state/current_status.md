@@ -124,6 +124,9 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-19 — The live sites are probed the way a visitor sees them (#321).** Each guard run checks every site
+  loads, is built for its own state, keeps sign-in shut, and runs code that is on main; it found VA's PR builds going
+  live before review (owner fix in Cloudflare, [[architecture/site_probe]], case law #180).
 - **2026-12-19 — The legislator page shows the district, in every state (#320).** A map of the district with its
   bordering districts named and linked, residents, income, counties, school districts, places, the other chamber's
   overlap, and where it differs most from the state (PA, VA, CA census profiles; [[knowledge/district_profiles]]).
@@ -141,10 +144,6 @@ status: active
   idle / 90-day cap; header clocks tick each minute), then every copy on the page re-reads on its own (bill and
   calendar feeds, team positions and contacts, War Room calls, roster, Health), and the gate confirms a read before
   holding its stamp. Browser-checked: [[failures/assumptions_audit]] #169, #170.
-- **2026-12-15 — Full Health for every state (#285, #286).** PA, CA and NY each get Virginia's outside checks
-  (accuracy, completeness, stability), their own 6-hourly guard, an incident ledger with a monthly drill, and one
-  matrix job per state so one state's outage reddens no other. PA and CA Health pages are full; first live runs all
-  green ([[architecture/state_health]], [[testing/state_outside_checks]], case law #166).
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].

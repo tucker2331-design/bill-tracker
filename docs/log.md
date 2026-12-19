@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-19] pr | Site probe merged (#321, 0ed1df1)
+Bot fold-in before merge: Codex 2 × P2 (cadence_profiles.json is a deploy input, now tested against what
+`vite.config.ts` reads; a page needs a script, not just any asset), Gemini (HTTPException translated to OSError;
+test hygiene). The work block ended here: about 3 of the owner's 10 hours were worked (07:49-10:55Z) before a usage
+limit; resumed 18:11Z. CA idle-threshold measurement (434-497 d by VA's rule; 365 kept) is in scratch, not yet docs.
+
 ## [2026-12-19] build | Site probe: the live sites read the way a visitor reads them
 The owner's "ensure health into the future without knowing what will break", applied to the sites themselves. Each
 guard run probes every state's live site (VA in its guard, PA and CA in `state_guard.yml`, never NY): two Guard_Status
