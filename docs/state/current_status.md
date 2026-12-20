@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-12-19
+updated: 2026-12-20
 status: active
 ---
 
@@ -48,6 +48,15 @@ status: active
   **🟡 Earlier (2026-12-15 23:45 UTC): VA ROLLED OVER TO 2027 TODAY — four weeks before Jan 13, the date the plan assumed.** LIS now flags 20271 (with 20262, 20261), so both VA workers followed it, as #163 designs: the bill job (19:45) wrote **501 bills** (443 continued from 2026 with their history, 58 new prefiles; a WARN fired for the 58 prefiles' keyword-fallback outcomes), and the calendar (23:02) archived 2026 and now shows 0 meetings (2027 has none yet; its DOCKET.CSV is 404 until committees meet). **The 2026 archive is restored (2026-12-16):** the early rollover had saved a mid-refill copy (5,419 unconfirmed rows); a new gate stops a repeat and `Session_20261` is back to the Dec 11 copy (38,120 rows, 5 unconfirmed). Owner: delete the kept bad copy `Session_20261_20261216` when convenient — [[state/open_anti_patterns]] #19. CA (#164) and NY (restored, 25,557 bills) green; PA green, now maps vetoes (#293). Cloudflare tick: owner renewed the token 12-15; dispatches at 19:45, 23:00, 23:15 verified. Detail: [[log]] 2026-12-15, [[knowledge/session_rollover_2026_27]]. **Accuracy Sentinel red since Dec 15 = a false alarm** (0 history rows read as "0.0% router"); fix makes ratios three-state and the worker count every history row it leaves out ([[failures/assumptions_audit]] #172). The vote check's 2026 session pin is next debt ([[state/open_anti_patterns]] #20).
 
 ## NEXT (needs owner infra / a decision — then I execute)
+
+- **🔔 BRING BACK (owner 2026-12-20): the Search ↔ War Room visual-consistency conversation, and "what full bill page".**
+  Owner: "for the search and war room consistencey delay that convo for later where we can focus on it soley. bring it
+  back and remind me." Raise it at the start of the next session that has room for it alone; nothing is built until then.
+- **Team view across states (owner 2026-12-20):** "theres no way for me to send them accept people manage invites etc …
+  i also want be able to see whos in which states in which districts". The Team screen exists on every site but is
+  hidden until `OWNER_EMAILS` is set (owner step, per site). Recommended: start the master site as one read-only page
+  (everyone on every state's team, with home districts), not a per-state add-on: [[ideas/executive_site]]. Awaiting the
+  owner's yes/no.
 
 - **⏸️ GitHub repo going private — ON HOLD (owner 2026-12-16: "not going private rn").** Repo stays public, so Actions minutes stay free; prep is done and the secret scan keeps running. Revive from [[ideas/going_private]].
 - **Per-state admin role** — invite links, ask-to-join and state admins BUILT 2026-12-17 (Team tab). Still open: admins editing a member's districts, full Health by role, and F1 (clients): [[ideas/state_admin_role]].
@@ -105,6 +114,10 @@ status: active
 - Also open (owner-triggered): `/code-review ultra`. ~~co-patrons backfill~~ — superseded, see above.
 
 ## READY
+- [[architecture/state_source_register]] — **owner 2026-12-20: every outside source registered with what we assume
+  about it; a push that reads a new unregistered source fails (point 21).** Open: 15 of 17 feeds have no freshness check;
+  next is per-feed liveness contracts (each feed must agree with an independent source in session). Principle:
+  [[workflow/the_machine]].
 - [[ideas/carryover_session_display]] — **OWNER GO-AHEAD NEEDED (2026-12-17): 443 of 501 VA 2027 bills are 2026 carryovers that LIS itself marks Failed** (and 0 of 333 moved last cycle). Recommended option D: in the session a bill was carried into, LIS's Failed status wins — shown as "Failed · carried over from 2026", back to live automatically if LIS ever logs a 2027 action.
 - [[design/owner_design_voice]] — **legislator page v6 published (two owner reviews 2026-12-17 applied). QUEUED for idle time (owner 2026-12-17): the full-source design reading pass** ([[workflow/research_full_sources]]).
 - [[ideas/naming_standardization]] — **QUEUED (owner 2026-12-17): one name schema `<Where> · <What> · <Kind>` for every workflow, check, alert, sheet and site** (today: 42 workflows, 4 state-prefixed, 6 named after PRs; "Section 9" in 65 files). Next: the read-only audit table → owner signs off on the schema → rename in 3 phases → a CI naming check.
@@ -129,6 +142,9 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-20 — The approved legislator page runs on the site, checked pixel for pixel in CI (#322); every job,
+  alert and Health label renamed to `<Where> · <What> · <Kind>` with a CI check (#325).** No stored file per member:
+  the page asks for its data when it opens. Owner steps for the rest of the renaming: [[ideas/naming_standardization]].
 - **2026-12-19 — The live sites are probed the way a visitor sees them (#321).** Each guard run checks every site
   loads, is built for its own state, keeps sign-in shut, and runs code that is on main; it found VA's PR builds going
   live before review (owner fix in Cloudflare, [[architecture/site_probe]], case law #180).
@@ -145,10 +161,6 @@ status: active
   ids in PA (0% → 99.9%) and CA (0% → 100%), with a Legislators tab in all three states ([[architecture/members]]).
   The legislator page is live-built (#315, [[ideas/legislator_portfolio]] §0). No published tab is emptied before it
   is rewritten any more: one request per replace, and a CI rule against the old shape ([[failures/assumptions_audit]] #179).
-- **2026-12-16 — Live sites stay signed in and update themselves.** Login sessions (#298: an HttpOnly cookie, 30-day
-  idle / 90-day cap; header clocks tick each minute), then every copy on the page re-reads on its own (bill and
-  calendar feeds, team positions and contacts, War Room calls, roster, Health), and the gate confirms a read before
-  holding its stamp. Browser-checked: [[failures/assumptions_audit]] #169, #170.
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].

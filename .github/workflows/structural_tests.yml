@@ -156,6 +156,7 @@ jobs:
             test_secret_scan.py \
             test_workflow_permissions.py \
             test_workflow_names.py \
+            test_source_register.py \
             test_lis_session.py \
             test_room_record.py \
             test_evidence.py \

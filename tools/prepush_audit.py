@@ -311,6 +311,29 @@ def check_workflow_names(fails):
                      f"      {(r.stderr or r.stdout).strip()[-600:]}")
 
 
+def check_source_register(fails):
+    """Point 21 — every outside source the pipelines read is in states/source_register.json with what the shared code
+    assumes about it, and the check that would notice when that breaks (or a plain "nothing checks this yet").
+    Repo-wide on every push: LIS's HISTORY.CSV froze for 4.5 months because "the history file keeps up" was an
+    assumption no check owned (audit #181; docs/architecture/state_source_register.md)."""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "source_register.py")
+    if not os.path.isfile(tool):
+        fails.append("tools/source_register.py is missing — outside sources are unregistered.")
+        return
+    try:
+        r = subprocess.run([sys.executable, tool], capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        fails.append("source_register: tools/source_register.py did not finish within 60s.")
+        return
+    if r.returncode == 1:
+        hits = [line.strip() for line in r.stdout.splitlines() if line.strip().startswith("✗")]
+        fails.append("[21] an outside source is not registered with its assumptions (states/source_register.json):\n      "
+                     + ("\n      ".join(hits) if hits else (r.stdout + r.stderr).strip()[-600:]))
+    elif r.returncode != 0:
+        fails.append(f"source_register: tools/source_register.py failed to run (exit {r.returncode}).\n"
+                     f"      {(r.stderr or r.stdout).strip()[-600:]}")
+
+
 def check_caselaw_index(fails):
     """Point B-2 — an audit entry must actually reach the generated `## Index`.
 
@@ -411,6 +434,7 @@ def main():
     check_secrets(fails, ns.range or (None if ns.cached else f"{ns.base}..HEAD"))
     check_workflow_permissions(fails)
     check_workflow_names(fails)
+    check_source_register(fails)
     check_caselaw_index(fails)
     check_claude_md_cadence(fails)
     warn_lines = warns(files)

@@ -76,7 +76,7 @@ Nothing learned in a session may be lost. Route every artifact to the right page
 
 ---
 
-## Pre-Push Audit (19 points)
+## Pre-Push Audit (21 points)
 
 Before every commit. Full version in `docs/workflow/three_phase_protocol.md`. **The mechanical half is now
 enforced by a script (B-3): run `python3 tools/prepush_audit.py` before commit; CI runs it on every PR
@@ -121,6 +121,14 @@ Points 1-9 are the original audit. Points 10-15 were codified in PR-C7.0.5 after
     `.github/workflows/*.yml` declares a `permissions:` block (top level, or in every job) and none uses `write-all`.
     **Why:** 25 of 38 workflows inherited the repo default; when the owner sets the default to Read, a job leaning on the
     old default would break with nothing in the diff to explain it. Declared rights make the setting irrelevant.
+21. **Source Register (mechanical, 2026-12-20).** `tools/source_register.py` FAILS when pipeline code reads an outside
+    source (a URL on a non-infrastructure host, an LIS blob file, a bulk-file name) that `states/source_register.json`
+    does not list with what the shared code assumes about it, how that breaks, and the check that would notice (or a
+    plain `unwatched` reason). It also fails on a watcher file that no longer exists and on a stale entry. **Why:** LIS's
+    HISTORY.CSV froze for 4.5 months because "the history file keeps up" was an assumption no check owned, and our
+    outside checks compare our copy with the source, so a frozen source passes them. The owner's machine image: one
+    machine shipped to 50 states, each set up a little differently; the register is the record of what moves per state.
+    See `docs/architecture/state_source_register.md` and `docs/workflow/the_machine.md`.
 
 ---
 
