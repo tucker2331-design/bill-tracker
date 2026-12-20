@@ -38,10 +38,10 @@ export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
       el_races: "every House race since they took office",
       el_district_info: "Next election: PA House members serve two-year terms, elected in even years; the general is the first Tuesday after the first Monday in November.",
       el_years: "2026,2024,2022",
-      next_election: "Primary spring 2028 · general Nov 7, 2028",
+      next_election: "Primary spring 2028 · general Nov 7, 2028", next_general: "Nov 7, 2028", title: "Representative",
     },
     upper: {
-      ...paShared, chamber: "Senate", district_label: "Senate District", district_abbr: "SD",
+      ...paShared, chamber: "Senate", district_label: "Senate District", district_abbr: "SD", title: "Senator",
       seats_info: "From the Senate roster feed. Chairs are marked.",
       other_title: "Rep.", other_district: "House District", other_abbr: "HD", overlap_label: "House overlap",
       el_races: "every Senate race since they took office",
@@ -56,8 +56,8 @@ export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
   // as a number gets no words (types.pageWords), so the page shows the older one rather than a guessed cycle.
   byParity: {
     upper: {
-      odd: { el_years: "2024,2020,2016", next_election: "Primary spring 2028 · general Nov 7, 2028" },
-      even: { el_years: "2026,2022,2018", next_election: "Primary spring 2030 · general Nov 5, 2030" },
+      odd: { el_years: "2024,2020,2016", next_election: "Primary spring 2028 · general Nov 7, 2028", next_general: "Nov 7, 2028" },
+      even: { el_years: "2026,2022,2018", next_election: "Primary spring 2030 · general Nov 5, 2030", next_general: "Nov 5, 2030" },
     },
   },
 };

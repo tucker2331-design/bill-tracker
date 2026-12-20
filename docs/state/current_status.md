@@ -159,17 +159,23 @@ status: active
   #1 Search pop-up and War Room bill page draw their shared parts the same (demo: https://claude.ai/artifact/Uio9DB5eLTVdW5P7mS8a5D;
   each view keeps its own content) · #2 one start for list cards · #3 three heading levels (title 30 / section 21 sentence
   case / label 12 caps) · #4 fewer boxes · #5 one page width (the `.main` 1,180 frame, incl. the bill page `.wb`, the
-  legislator list, and v6 by a manifest amendment) · #6 back label "‹ <page you came from>" · #7 three date forms from one
+  legislator list, and the approved legislator page by a manifest amendment) · #6 back label "‹ <page you came from>" · #7 three date forms from one
   function · #8 one per-state bill-number function, "First Last D" in lists · #9 three empty-state cases · #11 shape =
   function (segmented for one-of, pills with counts for filters, one text pager) · #12 sources: desktop (i) + foot line,
   phones no (i) and one bottom drop-down. NOT to build: #10 (on hold), #13 placement (declined; the "Full GA" → "All"
   rename is already on branch `claude/youthful-gauss-9lr2zy`). Every finding's detail and demo: the audit page + https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn.
-  The legislator page (v6/v7) is being changed in parallel by this session — touch its files only through #5's amendment.
-- [[ideas/legislator_portfolio]] — **IN PROGRESS (owner 2026-12-20 screenshots of Mike Cherry):** one row per session (no
-  2026–27 merge; "13 bills this session" was 11 from 2026 + 2 prefiles), true status words (Dead / Dead · carried over /
-  Vetoed), "Delegate since <year>" (Legislators tab now carries Email + Chamber Since), capitol office with phone, room
-  and email ("no email published" where a state has none), district office dropped, co-signer lists into the empty top
-  right. Shown as v7 beside v6 for approval before shipping. Elections: no allowed VA source (owner question queued).
+  The legislator page (approved file now v7.html) is being changed in parallel by this session — touch its files only through #5's amendment.
+- [[ideas/legislator_portfolio]] — **v7 comparison shown 2026-12-20 (https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ). Owner:
+  "1-3 from the mock up approved" → SHIPPING (approved file `v7.html` = v6 + changes 1–3: "Delegate/Representative/
+  Senator since <year>" + next general election in the header; capitol office room · phone · email, "no email published"
+  when none, district office dropped; the key number names its session). Data side merged (#333).** Still the owner's
+  call, not built: change 4 (Dead / Vetoed / Carried over status words), 5 (co-signer tables beside the voting chart),
+  6 (one sentence when no co-signing pattern). **Change 7, owner rule:** "dont remove [Elections] unless you confirm there
+  is no source viable we could use in that state. until then keep it in and try to find a way to fill it" → Elections
+  stays on every state's page; **READY (this session): find a results source per state, VA then PA** — what it
+  publishes, licence/terms, bulk vs per-page, our allowed hosts; a state's section comes out only on a confirmed "none
+  viable". Known gap: PA's 2025–26 session ended Nov 30 (bills died), but the legislator pages keep it "so far" with
+  open bills until the Jan 5 rollover lists the 2027_0 export (`pa_job.codes` treats the newest listed export as open).
 - [[architecture/state_source_register]] — **owner 2026-12-20: every outside source registered with what we assume
   about it; a push that reads a new unregistered source fails (point 21).** **Liveness BUILT 2026-12-20
   (`feed_liveness.py`):** VA's five bill-job LIS files are judged against their siblings and the clock (Health row "LIS
