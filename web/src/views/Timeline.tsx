@@ -6,6 +6,8 @@ import { isCeremonial, splitByClass, ceremonialLabel } from "../data/billclass";
 import { STATE } from "../states";
 import { countPipeline } from "../data/pipeline_rules";
 import { ChamberSubway } from "../components/ChamberSubway";
+import { parseLisDate, dayKey } from "../data/dates";
+import { byCommitteeFor, groupDrill, type DrillGroup } from "../data/drill_rules";
 
 // The pipeline (vision §3b), drawn as the chamber subway: ONE map for every state, each state supplying settings
 // (owner 2026-11-02; Virginia moved onto it 2026-11-16 -- its own v9 drawing retired). Two lines, one per chamber a
@@ -59,16 +61,23 @@ export function Timeline({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) =
   // so walking it in order and breaking on a committee change yields exactly that hierarchy. Capped so a
   // huge stage (500+ bills) can't flood the DOM; the count in each header is the FULL group size.
   const DRILL_CAP = 300;
+  // Order (owner 2026-12-19, mockup v2): bills already on an agenda on top; committee stops then by committee, every
+  // other stop newest first by latest-action day (data/drill_rules.ts). Each header says what its date means.
   const drillGroups = useMemo(() => {
-    const groups: { committee: string; bills: Bill[] }[] = [];
-    for (const b of drillBills) {
-      const committee = b.lastCommittee || `${b.chamber} · not yet in committee`;
-      const last = groups[groups.length - 1];
-      if (last && last.committee === committee) last.bills.push(b);
-      else groups.push({ committee, bills: [b] });
-    }
-    return groups;
-  }, [drillBills]);
+    const today = dayKey(new Date());
+    const day = (s: string | undefined) => { const d = parseLisDate(s); return d ? dayKey(d) : null; };
+    const rows = drillBills.map((b) => ({
+      item: b, id: b.bill,
+      committee: b.lastCommittee || `${b.chamber} · not yet in committee`,
+      latest: day(b.lastAction),
+      meets: b.upcoming.map((m) => day(m.date)).filter((d): d is string => !!d && d >= today).sort()[0] ?? null,
+    }));
+    const fmt = (k: string) => { const d = parseLisDate(k); return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : k; };
+    const label = (g: DrillGroup<Bill>) => g.kind === "agenda" ? `On an agenda · meets ${fmt(g.day)}`
+      : g.kind === "date" ? (g.day ? `Latest action · ${fmt(g.day)}` : "Latest action · no date from the source")
+      : g.committee;
+    return groupDrill(rows, drill ? byCommitteeFor(drill) : true).map((g) => ({ committee: label(g), bills: g.items }));
+  }, [drillBills, drill]);
 
   if (bills.length === 0) {
     return <p className="center-msg">No bills in scope. Star some bills, or switch to <b>Full GA</b>.</p>;

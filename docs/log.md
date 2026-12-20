@@ -20,6 +20,15 @@ fetcher now retries a timeout once after 60 s, counted as `source_retries` (four
 stationary"; "just don't ever simplify anything"). Also merged today: #322 (with the design-check fix, audit #186) and
 #325.
 
+## [2026-12-20] build | Pipeline lists: agenda bills on top; committee stops by committee, other stops newest first
+Owner (2026-12-19, on HB1532): "broken up by date … maybe at the top … an upcoming which we know are already on
+agendas"; then (23:19) "the first stop the top of the list is good just for the house and senate floors and for the law
+waiting and veto but for the committee tabs i think we leave then sorted by committee and just put the ones that are on
+agendas at the top", and to make clear what the date is. Mockup v2 (https://claude.ai/artifact/RakeVCUNXC1JoJc8WmTUaf),
+then "do all the shit that's built on hold". Built as `web/src/data/drill_rules.ts` (shared station ids, so every
+state's list follows the same rules) + `drill.regression.mjs` (14 checks, in CI). Headers: "On an agenda · meets
+<date>", "Latest action · <date>", or the committee name. Prefiled/introduced use date order too (said in the mockup).
+
 ## [2026-12-20] rename | Phase 1: every job title, alert and Health label in plain words; a CI check keeps it that way
 Owner: "go ahead and que the renamings then i just saw that u never did them anyway." All 43 workflow titles now read
 `<Where> · <What> · <Kind>` (e.g. "🤖 Mastermind Ghost Worker 2" → "VA · Calendar · Update", "🛡️ Accuracy Sentinel
