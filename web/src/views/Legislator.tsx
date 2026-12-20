@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import {
-  billsOf, crossPartyBills, idsOf, kOfN, loadLegislators, MIN_SHARED, originOf, partyName, pct, RATIO,
+  billsOf, crossPartyBills, findMembers, idsOf, kOfN, loadLegislators, MIN_SHARED, originOf, partyName, pct, RATIO,
   repeatCosigners, seatsOf, sponsorsTheySign, type BillFilter, type Legislator as Member, type LegislatorsLoad, type Tie,
 } from "../data/legislators";
 import { loadRoster, type RosterLoad } from "../data/roster";
@@ -27,10 +27,12 @@ import { DistrictSection } from "./LegislatorDistrict";
 
 const PREVIEW = 25;
 const STAGE_ORDER = STATE.stages.filter((s) => !s.marker).map((s) => s.id);
+export const CHAMBER_LABELS: Record<string, string> = { House: chamberLabel("House"), Senate: chamberLabel("Senate") };
 const chamberName = (c: string) => (c === "House" || c === "Senate" ? chamberLabel(c) : c);
 const billHref = (b: Bill) => (STATE.features.warroom ? warRoomBillPath(b.bill) : detailPath("bills", b.bill));
 
-function useDirectory(): LegislatorsLoad | undefined {
+/** The member directory (Legislators tab), re-read when the feed ticks. Shared by the directory and the site search. */
+export function useDirectory(): LegislatorsLoad | undefined {
   const [dir, setDir] = useState<LegislatorsLoad | undefined>(undefined);
   const feed = useFeedOrAway();
   useEffect(() => { let alive = true; loadLegislators(feed).then((r) => { if (alive) setDir(r); }); return () => { alive = false; }; }, [feed]);
@@ -152,7 +154,7 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
                   <span className="lg-bid">{b.bill}</span>
                   <span className="lg-bname"><span className="lg-btitle">{b.title || "—"}</span>
                     <span className="lg-blast">{b.statusLis || b.lastAction}
-                      {filter === "cosigned" && b.patron ? ` · carried by ${b.patron}` : ""}</span></span>
+                      {filter === "cosigned" && b.patron ? <> · carried by <MemberName id={b.patronId} name={b.patron} inLink /></> : ""}</span></span>
                   <span className="lg-sc">{stageWord(b)}</span>
                 </a>
               ))}
@@ -258,13 +260,13 @@ export function LegislatorList({ bills }: { bills: Bill[] }) {
   }, [bills]);
   if (!dir) return <p className="center-msg">Loading…</p>;
   if (dir.status !== "ok") return <p className="center-msg">The member list is unavailable right now.</p>;
-  const needle = q.trim().toLowerCase();
-  const rows = dir.list.filter((l) => l.serving && (!needle || l.name.toLowerCase().includes(needle) || l.district === needle));
+  // a name (any word order) or a district in any form a person types: "72", "district 72", "HD 72", "Senate 5"
+  const rows = q.trim() ? findMembers(dir.list, q, CHAMBER_LABELS) : dir.list.filter((l) => l.serving);
   const count = (l: Member) => [l.id, ...l.otherIds].reduce((s, x) => s + (carried.get(x) ?? 0), 0);
   return (
     <div className="lg">
       <header className="wb-title"><h1>Legislators</h1><p>{rows.length} serving members · {dir.source}</p></header>
-      <input className="lg-search" type="search" placeholder="Name or district" value={q} onChange={(e) => setQ(e.target.value)}
+      <input className="lg-search" type="search" placeholder="Name or district (72, HD 72, Senate 5)" value={q} onChange={(e) => setQ(e.target.value)}
              aria-label="Find a member by name or district" />
       {(["House", "Senate"] as const).map((ch) => {
         const list = rows.filter((l) => l.chamber === ch);

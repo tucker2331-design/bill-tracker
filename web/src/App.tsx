@@ -4,6 +4,7 @@ import { loadBillData } from "./data/gviz";
 import { loadCalendarFreshness, invalidateCalendar } from "./data/calendar";
 import { fetchBillStamp, fetchCalendarStamp } from "./data/refresh";
 import { startLive, bumpLive } from "./state/live";
+import { startReleaseWatch } from "./state/release";
 import { afterFullRead, stampMoved } from "./data/refresh_rules";
 import { scopedBills } from "./data/derive";
 import { useScope, useStarred } from "./state/tracking";
@@ -23,7 +24,8 @@ import { Search } from "./views/Search";
 import { Health } from "./views/Health";
 import { WarRoom } from "./views/WarRoom";
 import { WarRoomBill } from "./views/WarRoomBill";
-import { Legislator, LegislatorList } from "./views/Legislator";
+import { LegislatorList } from "./views/Legislator";
+import { LegislatorV6 } from "./views/LegislatorV6";
 import { Team } from "./views/Team";
 import { APP_NAME } from "./config";
 import { STATE } from "./states";
@@ -60,6 +62,8 @@ export default function App() {
 function AppMain() {
   const [data, setData] = useState<BillData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // true while the approved legislator page is on screen (it brings its own layout; views/LegislatorV6.tsx)
+  const [bare, setBare] = useState(false);
   const [route] = useRoute();
   // The tab is derived from the route. A detail/list route keeps the surrounding chrome on its parent tab so
   // the nav never blanks out while a bill card is open; a War Room bill page lights the War Room tab.
@@ -125,6 +129,7 @@ function AppMain() {
   // Every other copy on the page (team positions, contact log, War Room calls, roster, Health) re-reads on the
   // signals in state/live.ts; the timers start once someone is signed in and this component is mounted.
   useEffect(() => startLive(), []);
+  useEffect(() => startReleaseWatch(), []);
 
   useEffect(() => {
     let alive = true;
@@ -245,7 +250,8 @@ function AppMain() {
       </div>
 
       {/* Calendar needs the wider container (7 day columns + month picker); see `.main-wide` in index.css. */}
-      <main className={tab === "calendar" ? "main main-wide" : "main"}>
+      {/* The approved legislator page brings its own <main> layout (LegislatorV6), so the site's main adds none. */}
+      <main className={tab === "calendar" ? "main main-wide" : member && bare ? "main main-bare" : "main"}>
         {/* Team does not need the bill data: an admin can manage access even when the sheet read is failing. */}
         {tab === "team" && <ErrorBoundary resetKey="team"><Team /></ErrorBoundary>}
         {tab !== "team" && error && <p className="center-msg" style={{ color: "var(--stale)" }}>
@@ -261,7 +267,7 @@ function AppMain() {
             {tab === "search" && <Search bills={visible} onOpen={open} />}
             {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} starred={starred} sessionCode={data.sessionCode} />}
             {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
-            {member && <Legislator key={member} id={member} bills={data.bills} />}
+            {member && <LegislatorV6 key={member} id={member} bills={data.bills} onBare={setBare} />}
             {memberList && <LegislatorList bills={data.bills} />}
             {tab === "health" && <Health completeness={data.completeness} dataAsOf={data.dataAsOf} unrecognisedOutcomes={data.unrecognisedOutcomes} />}
           </ErrorBoundary>

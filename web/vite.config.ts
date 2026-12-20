@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { loadApproved, moduleSource } from '../tools/design_match/approved_port.mjs'
 
 // The speed switch (repo-root cadence_profiles.json, read by the jobs every tick) is baked into the site at build
 // time, so Health's freshness limits follow the same word. Toggling the speed is a merge, and every merge rebuilds
@@ -65,12 +66,31 @@ function buildStamp(state: string): Plugin {
   }
 }
 
+// The approved legislator page (web/approved_designs/legislator_page/, owner-approved v6), run by the site AS IS: its
+// styles, markup and script come from the approved file at build time (tools/design_match/approved_port.mjs), so the
+// served page cannot drift from the approved one. A changed approved file or a lift that no longer matches FAILS the
+// build. No member's DATA is built in (owner 2026-12-19: no stored file per member); the page asks for it at view time
+// (src/data/legislator_pages.ts).
+function approvedLegislatorPage(): Plugin {
+  const design = fileURLToPath(new URL('./approved_designs/legislator_page/', import.meta.url))
+  const PAGE = 'virtual:approved-design/legislator_page'
+  return {
+    name: 'approved-legislator-page',
+    resolveId: (id) => (id === PAGE ? '\0' + id : null),
+    load(id) {
+      if (id !== '\0' + PAGE) return null
+      this.addWatchFile(design + 'v6.html'); this.addWatchFile(design + 'port.json'); this.addWatchFile(design + 'manifest.json')
+      return moduleSource(loadApproved(design))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // the same VITE_STATE the app reads (src/states/index.ts), from the environment or a .env file; unset = Virginia
   const state = String(process.env.VITE_STATE || loadEnv(mode, process.cwd(), 'VITE_').VITE_STATE || 'VA')
   return {
-    plugins: [react(), stateDistricts(state), buildStamp(state)],
+    plugins: [react(), stateDistricts(state), buildStamp(state), approvedLegislatorPage()],
     define: { __SPEED_PROFILES__: JSON.stringify(speedProfiles) },
   }
 })
