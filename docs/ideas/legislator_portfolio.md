@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
-updated: 2026-12-19
+updated: 2026-12-20
 status: active
-open_loop: The site runs the approved v6 file (design-match CI, [[workflow/approved_designs]]) but no member has it live — owner 2026-12-19/20: "legislators and reps come and go the info fills into automatically … we shouldnt have to store a bunch of individual files for each". Next: ONE shared builder that assembles any member's v6 data at view time from the shared tabs (Legislators, Bill_Tracker, committee roster, votes) and the per-state files (web/districts/<st>/, plus the tract/township/place layers it still lacks), every state the same; until then every member gets the older page. Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
+open_loop: The approved v6 page now renders a real VA member from real data (preview, 2026-12-20, Patrick Hope) — no member has it live yet. Next (Ship plan below): the scheduled "<ST> · Legislators · Update" job writing a Member_Stats tab, the view-time assembler in the SPA, PA history from the bulk feeds, then two owner calls (empty-section wording; VA "Laws they work on" has no structural source). Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
 ---
 
 # The legislator portfolio — a member as a whole
@@ -53,12 +53,44 @@ Committee_Roster tab (PA, CA).
 | Committees | yes (PA, CA, VA) | Committee_Roster |
 | Who they work with: cross-party share, repeat co-signers both ways (≥3 shared bills AND ≥1.5× their usual rate on same-party bills) | yes | bill tab ids + party from the Legislators tab |
 | District: map (the district, its bordering districts named and linked, where it is in the state), residents, median income, counties, school districts, places, the other chamber's overlap, biggest differences from the state | yes (PA, VA, CA) | census files per state and chamber: `tools/districts/export_web.py` → `web/districts/<st>/`, each site ships only its own ([[knowledge/district_profiles]]) |
-| District map shaded by neighborhood (census tracts), places pinned | no | tract-level files per district (the v6 mockup built one district) |
+| District map shaded by neighborhood (census tracts), places pinned | data built (VA 140, PA 253 district files); not live | `tools/districts/build_detail.py` → `web/districts/<st>/detail/<chamber>/<ddd>.json`, unpacked at view time by `web/src/data/legislator_detail.ts` |
 | Elections | no | PA results source: owner call |
 | Our history with them | no | the contact log has no legislator field yet (D1 schema change) |
 
 A member missing from the Legislators tab still gets a page, built from the bills that name them (name only), and the
 page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and phone widths before opening the PR.
+
+## 0.1 Ship plan (2026-12-20) — one builder, every member, nothing stored per member
+
+**Built (this branch):**
+- **Neighbourhood files per district**, not per member (a district's census picture does not change when its member
+  does): `tools/districts/build_detail.py` (PA = townships/boroughs, VA = counties and independent cities, CA = counties),
+  census blocks packed as arrays (VA 8.9 MB for 140 files, PA 19 MB for 253), shipped by the site build next to the
+  chamber files, unpacked by `web/src/data/legislator_detail.ts` (golden: 23 checks over all 393 files). PA HD 168 checked
+  against the approved demo's own DETAIL: view, tracts, 60 towns, neighbours, county, 21 places, zips, district rows.
+- **Member history, pure functions** (`legislators/portfolio.py`): carry table with "usual for bills like theirs"
+  (earlier-session rate by origin, committee, party standing), contested floor votes and rank in party (members with
+  40+ contested votes), first session, co-signing patterns (10+ shared bills, 1.5× usual). Virginia's sessions:
+  `legislators/va_history.py` — closed sessions from LIS's bulk files (2025, 2026; floor roll calls by id shape,
+  [[failures/assumptions_audit]] #188), the session under way from the Bill_Tracker tab (LIS's 20271 HISTORY.CSV stopped
+  updating 2026-07-30), and the two-year term as one row (a continued bill keeps its number).
+- **Three more per-state words** in the approved page (`data_start`, `el_years`, small words in committee names), each a
+  lift in `port.json`; design-match still 0 differing pixels at 1440/1180/390.
+- **Preview:** `tools/legislators/va_preview.py` assembles one delegate's full page offline. Patrick Hope (HD 1): 30 bills
+  in 2026–27, 24 out of committee against about 21 usual, 24 passed the House, 17 law; crossed his party on 8 of 675
+  contested votes in 2025 and 7 of 1,025 in 2026 (more bipartisan than 58% / 34% of House Democrats).
+
+**Next, in order:**
+1. A scheduled job per state, "<ST> · Legislators · Update", run after the bill job: reads LIS (member list with party
+   per session, `tools/roster/roster.py`; committee names from the committee API), the closed sessions' bulk files and
+   the Bill_Tracker tab; writes a `Member_Stats` tab (one row per member, JSON chunked under 50,000 characters a cell),
+   one write per run. New sources go in `states/source_register.json`.
+2. The view-time assembler in the SPA: Member_Stats + Legislators + Committee_Roster + the district file + the chamber
+   file → the page's data, so a new member's page appears on the next run with nothing stored for them.
+3. PA history from the bulk feeds (the demo's PA numbers came from the calibration frame; the job needs its own reader).
+4. Owner calls: what an empty section says (a member with no co-signing pattern shows an empty table today), and VA
+   "Laws they work on" — LIS names Code sections only in bill text, which is internal-only under Standard #3 (the PA
+   demo's law list is title-parsed, which has the same problem and needs the same answer).
 
 ## 1. Why a whole-member page, and what exists
 - The drafting room's hardest question — *who carries it?* — is a question about a person, not a bill. So is "who do we
