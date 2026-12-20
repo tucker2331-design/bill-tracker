@@ -22,6 +22,17 @@
             "statusMessage": "Code gate"
           }
         ]
+      },
+      {
+        "matcher": "Bash|mcp__github__merge_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/tools/hooks/merge_gate.py\"",
+            "timeout": 60,
+            "statusMessage": "Design-match merge gate"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

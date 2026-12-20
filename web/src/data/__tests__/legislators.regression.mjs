@@ -7,7 +7,7 @@
  */
 import {
   parseLegislatorsGrid, LEGISLATORS_HEADER, billsOf, originOf, outOfCommittee, passedChamber, becameLaw,
-  repeatCosigners, sponsorsTheySign, crossPartyBills, seatsOf, idsOf, kOfN, MIN_SHARED,
+  repeatCosigners, sponsorsTheySign, crossPartyBills, seatsOf, idsOf, kOfN, MIN_SHARED, findMembers, districtQuery, patronShort,
 } from "/tmp/legislators_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
@@ -121,6 +121,37 @@ const committees = [
 is("seats by id, officers first", seatsOf(idsOf(able), committees).map((s) => [s.committee, s.role]),
    [["Aging", "Chair"], ["Appropriations", "Vice Chair"], ["Education", ""]]);
 is("k of n prints with thousands", kOfN(1234, 5290), "1,234 of 5,290");
+
+// ── finding a member by what a person types (directory box + site search) ──
+const ids = (l) => l.map((m) => m.id);
+const CA = { House: "Assembly", Senate: "Senate" };
+const dirList = [
+  ...r.list,
+  { ...r.byId.get("1003"), id: "2001", name: "Gus Green", chamber: "Senate", district: "12" },
+  { ...r.byId.get("1003"), id: "2002", name: "Hal Hill Jr.", chamber: "House", district: "072" },
+];
+is("a bare number: every chamber's seat", ids(findMembers(dirList, "12")), ["1003", "2001"]);
+is("leading zeros don't matter", ids(findMembers(dirList, "72")), ["2002"]);
+is("district word", ids(findMembers(dirList, "district 12")), ["1003", "2001"]);
+is("chamber word narrows", ids(findMembers(dirList, "Senate 12")), ["2001"]);
+is("HD / SD", [ids(findMembers(dirList, "HD 12")), ids(findMembers(dirList, "sd12"))], [["1003"], ["2001"]]);
+is("the state's chamber label (Assembly)", [ids(findMembers(dirList, "Assembly 12", CA)), ids(findMembers(dirList, "AD 12", CA))],
+   [["1003"], ["1003"]]);
+is("Assembly means nothing where the state has no such label", ids(findMembers(dirList, "Assembly 12")), []);
+is("a name, any word order, any case", ids(findMembers(dirList, "able ann")), ["1001"]);
+is("a name fragment", ids(findMembers(dirList, "hill")), ["2002"]);
+is("only serving members", ids(findMembers(dirList, "ely")), []);
+is("blank finds nothing", findMembers(dirList, "  "), []);
+is("a bill number finds no member", ids(findMembers(dirList, "HB 72")), []);
+is("two words before the number is not a district", districtQuery("house rules 3"), null);
+
+// ── the patron beside a bill number ──
+is("full names: the surname, never the generation (VA HB28 showed 'Jr.')",
+   ["Joseph P. McNamara", "Rozia A. Henson, Jr.", "Luther Cifers, III", "Richard C. \"Rip\" Sullivan, Jr.", "Stuart (S0078)"]
+     .map((p) => patronShort(p, true)), ["McNamara", "Henson", "Cifers", "Sullivan", "Stuart"]);
+is("short names stay whole (PA initials, CA two-word names tell members apart)",
+   ["M. BROWN", "Weber Pierson", "Blanca Pacheco", "RABB"].map((p) => patronShort(p, false)),
+   ["M. BROWN", "Weber Pierson", "Blanca Pacheco", "RABB"]);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

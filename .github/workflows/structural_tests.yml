@@ -92,6 +92,8 @@ jobs:
           python3 tools/districts/export_web.py --check   # the committed web/districts files match the census build
           node web/tools/ts2mjs.mjs web/src/data/legislators_rules.ts /tmp/legislators_rules.mjs
           node web/src/data/__tests__/legislators.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/release_rules.ts /tmp/release_rules.mjs
+          node web/src/data/__tests__/release.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/pipeline_rules.ts /tmp/pipeline_rules.mjs
           node web/src/data/__tests__/pipeline.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/drill_rules.ts /tmp/drill_rules.mjs

@@ -4,6 +4,9 @@ updated: 2026-11-20
 status: active
 ---
 
+> **Once approved (2026-12-19):** the demo is locked and the site must match it pixel for pixel, checked by CI —
+> [[workflow/approved_designs]]. Approval is where this page ends and that one begins.
+
 # Design-proposal protocol — compete, self-audit, THEN present (the anti-looping rule)
 
 > **Owner, 2026-07-25:** *"I think you are looping. Instead of shooting at the wall, research, come up with
