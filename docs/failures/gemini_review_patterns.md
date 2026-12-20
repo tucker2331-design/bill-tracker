@@ -1057,3 +1057,12 @@ pins, even though no record changed (the fixture never sets carried AND failed t
 first push; Codex flagged the same thing. **Rule:** any new key in a payload a golden hashes is an output change:
 re-capture in the same PR, and prove the re-capture moved only what was intended (hash the new output without the new
 key and match the old golden), then write that proof into the golden's capture history.
+
+## 68. `k in obj` Treats Every Object as Declaring `toString` (Gemini medium, PR #329, 2026-12-20)
+The approved-page port checks that every `__page.words.<k>` a lift reads is declared in `port.json`'s `words`. It
+used `k in words`, which is true for inherited names (`toString`, `constructor`, `valueOf`): a lift reading
+`__page.words.constructor` would pass the build and then render a function's source text on a member's page. The
+check existed to make an undeclared word fail; `in` let the one class of undeclared word that renders garbage through.
+**Rule:** a "is this declared?" check on a plain object uses `Object.prototype.hasOwnProperty.call(obj, k)` (or a
+`Set`/`Map` of the declared keys), never `in`; the same applies to the site's own data checks (`typeof x[k] ===
+"string"` is safe; `k in x` is not). Fixed with `hasOwnProperty` and a regression case reading `__page.words.toString`.

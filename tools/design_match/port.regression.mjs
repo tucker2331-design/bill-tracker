@@ -26,6 +26,11 @@ t("a data line the port expects but the file lacks fails", () => throws(copy((d)
 t("a lift reading a word the port does not declare fails", () => throws(copy((d) => {
   const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8")); delete p.words.chamber; fs.writeFileSync(f, JSON.stringify(p));
 }), /__page\.words\.chamber/));
+t("a lift reading an inherited name (toString) is not a declared word", () => throws(copy((d) => {
+  const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8"));
+  const l = p.lifts.find((x) => x.in === "script" && /__page\.words\.chamber/.test(x.to));
+  l.to = l.to.replace("__page.words.chamber", "__page.words.toString"); fs.writeFileSync(f, JSON.stringify(p));
+}), /__page\.words\.toString/));
 t("a declared word no lift reads fails", () => throws(copy((d) => {
   const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8")); p.words.unused_word = "x"; fs.writeFileSync(f, JSON.stringify(p));
 }), /unused_word/));

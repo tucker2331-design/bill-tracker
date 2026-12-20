@@ -70,7 +70,8 @@ export function loadApproved(designDir) {
   // word must be read (an unused or undeclared word fails the build, like a lift that stops matching).
   const words = port.words || {};
   const read = new Set([...script.matchAll(/__page\.words\.([A-Za-z_]+)/g)].map((m) => m[1]));
-  for (const k of read) if (!(k in words)) fail(`a lift reads __page.words.${k}, which port.json "words" does not declare`);
+  const declared = (k) => Object.prototype.hasOwnProperty.call(words, k);   // not `in`: toString is "in" every object
+  for (const k of read) if (!declared(k)) fail(`a lift reads __page.words.${k}, which port.json "words" does not declare`);
   for (const k of Object.keys(words)) if (!read.has(k)) fail(`port.json word "${k}" is read by no lift`);
   // amendments: later owner-approved site-wide changes, appended last so they win (listed in manifest.json)
   const amend = (manifest.amendments || []).map((a) => a.css).join("\n");
