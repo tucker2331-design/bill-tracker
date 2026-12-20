@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | War Room validates served calls; PA chronological ablations executed
+
+- PR #336 pushed; rebased onto merged legislator-page PR #334 (`3d6a8a5`) without altering its implementation.
+- Reject malformed probabilities, inconsistent counts, duplicate members/bills and impossible evidence; 29 regressions pass. Audit #195.
+- Executed local PA earlier-day member/sponsor prior ablations with cutoffs selected on 2023 and held unchanged for 2025; separately tested explicit source-ID identity, no name matching. Research only; exclusions, uncertainty and limitations recorded in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] and JSON results. Frozen artifacts untouched.
+- Current-main 23 structural suites and nine Worker functional suites pass; NY plus text/source-policy suites: 77 passed in isolated declared-requirements environment.
+
 ## [2026-12-20] decision | Legislator page v7: changes 1–3 approved and shipping; Elections kept until a state has no viable source
 
 - Comparison (v6 beside v7, 7 numbered changes + Mike Cherry on real data): https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ.

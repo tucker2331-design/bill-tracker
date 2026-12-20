@@ -35,18 +35,29 @@ export const CALLS_HEADER = ["Bill", "Session", "Room", "VoteDate", "Ballots", "
   "CantCall", "ActualYes", "Members (JSON)"] as const;
 const SUMMARY_COL = 12;                       // M1, clear of the data columns (serve_calls.SUMMARY_CELL)
 
-const int = (s: string | undefined) => { const n = parseInt((s || "").trim(), 10); return Number.isFinite(n) ? n : 0; };
+const int = (s: string | undefined) => { const v = (s || "").trim(); const n = Number(v);
+  return /^\d+$/.test(v) && Number.isSafeInteger(n) ? n : -1; };
 const CALLS = new Set<Call>(["yes", "no", "cant_call"]);
 
 function members(raw: string | undefined): MemberCall[] | null {
   try {
     const v = JSON.parse(raw || "");
     if (!Array.isArray(v)) return null;
-    return v.filter((m) => m && typeof m.who === "string" && CALLS.has(m.call)).map((m) => ({
-      who: m.who, party: String(m.party || ""), p: Number(m.p), call: m.call as Call,
-      actual: m.actual === "yes" || m.actual === "no" ? m.actual : "",
-      ev: m.ev && typeof m.ev === "object" ? m.ev : {},
-    }));
+    const seen = new Set<string>();
+    const out: MemberCall[] = [];
+    for (const m of v) {
+      if (!m || typeof m.who !== "string" || !m.who.trim() || seen.has(m.who.trim())
+        || !CALLS.has(m.call) || typeof m.p !== "number" || !Number.isFinite(m.p) || m.p < 0 || m.p > 1
+        || !["yes", "no", ""].includes(m.actual ?? "")) return null;
+      const ev = m.ev ?? {};
+      if (typeof ev !== "object" || Array.isArray(ev) || ev === null
+        || !Object.values(ev).every(pair => Array.isArray(pair) && pair.length === 2
+          && pair.every(n => Number.isSafeInteger(n) && n >= 0) && pair[0] <= pair[1])) return null;
+      seen.add(m.who.trim());
+      out.push({ who: m.who.trim(), party: String(m.party || ""), p: m.p, call: m.call as Call,
+        actual: m.actual ?? "", ev });
+    }
+    return out;
   } catch {
     return null;                              // an unreadable row is counted by the caller, never shown as calls
   }
@@ -71,17 +82,29 @@ export function parseCallsGrid(rows: string[][]): CallsLoad {
   if (!CALLS_HEADER.every((h, i) => (head[i] || "").trim() === h)) return { status: "unavailable", reason: "bad_header" };
   const byBill = new Map<string, BillCalls>();
   let unreadable = 0;
+  const duplicateKeys = new Set<string>();
+  const seenKeys = new Set<string>();
   for (const r of rows.slice(1)) {
     const bill = (r[0] || "").trim();
     if (!bill) continue;                      // empty Sheets padding below the data, not a row
+    const key = `${(r[1] || "").trim()}|${bill}`;
+    if (seenKeys.has(key)) { duplicateKeys.add(key); unreadable++; continue; }
+    seenKeys.add(key);
     const m = members(r[10]);
     if (!m) { unreadable++; continue; }       // counted and reported below
-    byBill.set(`${(r[1] || "").trim()}|${bill}`, {
+    const counts = r.slice(4, 10).map(int);
+    const [ballots, yesNeeded, calledYes, calledNo, cantCall, actualYes] = counts;
+    if (!r[1]?.trim() || counts.length !== 6 || counts.some(n => n < 0) || ballots !== m.length
+      || yesNeeded < 1 || yesNeeded > ballots || calledYes !== m.filter(x => x.call === "yes").length
+      || calledNo !== m.filter(x => x.call === "no").length || cantCall !== m.filter(x => x.call === "cant_call").length
+      || actualYes !== m.filter(x => x.actual === "yes").length) { unreadable++; continue; }
+    byBill.set(key, {
       bill, session: (r[1] || "").trim(), room: (r[2] || "").trim(), voteDate: (r[3] || "").trim(),
       ballots: int(r[4]), yesNeeded: int(r[5]), calledYes: int(r[6]), calledNo: int(r[7]), cantCall: int(r[8]),
       actualYes: int(r[9]), members: m,
     });
   }
+  for (const key of duplicateKeys) byBill.delete(key);
   if (unreadable) console.warn(`War_Room_Calls: ${unreadable} row(s) unreadable — those bills show "can't call".`);
   return { status: "ok", byBill, summary: summary(head[SUMMARY_COL]) };
 }

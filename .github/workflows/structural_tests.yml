@@ -147,6 +147,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           set -u
+          python3 tools/coverage/test_pa_prospective_baseline.py
           fail=0
           for t in \
             test_origin_registry_sync.py \

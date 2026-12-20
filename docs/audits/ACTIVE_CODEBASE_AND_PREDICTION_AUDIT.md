@@ -6,7 +6,7 @@ status: active
 
 # ACTIVE — current codebase, modularity, and prediction audit
 
-**Current baseline:** remote main `9c557a6` (December 20, 2026), fetched into an isolated clone. Shared local checkout is an older research branch with pre-existing edits; it is untouched by this implementation. Active other-agent PR #334 owns the legislator design, approved files, `LegislatorV6.tsx`, Vite design integration, and related data tests; avoid those files.
+**Current baseline:** remote main `9c557a6` (December 20, 2026), fetched into an isolated clone. Shared local checkout is an older research branch with pre-existing edits; it is untouched by this implementation. Other-agent PR #334 subsequently merged as `3d6a8a5`; this branch was rebased over it, preserving its implementation and log entry.
 
 **Important correction:** the initial read-only review used stale local `origin/main` (`6dff405`, November 2). Current main has VA/PA/CA sites, NY engine, PA prediction research, Sheets quota retries (#271), shared subway (#272), census guards (#273), publish breakers and source registers. November-baseline changes were preserved in an isolated stash and are NOT applied as current fixes. Historical output JSONs remain diagnostics, not current production verdicts.
 
@@ -27,7 +27,7 @@ status: active
 | P2 | P1 | PA `t_first_vote` picks the first event by sorting day-level dates and `groupby.first`; equal-date events have no proven sequence. It defines first vote per bill AND chamber, unlike VA's first-vote unit. | Preserve state-specific target definition and exclude ambiguous ties unless the source supplies order. |
 | P3 | P2 | PA historical voter IDs are often absent. Research resolves names to sponsor rolls; production legislator stats instead uses a structural person-ID bridge and withholds incomplete sessions. | Audit collision and denominator differences before reusing either loader for member calls. Raw export missing-ID counts do NOT equal unresolved counts after the research resolver. |
 | P4 | P2 | `guaranteed_calls.py` exact-binomial bounds assume independent trials; ballots within one bill cluster. | Do not describe a ballot-level bound as a universal next-session guarantee. Use bill-cluster diagnostics and explicit drift limits; keep frozen specs unchanged. |
-| F1 | P2 | `warroom_rules.members` allows NaN/out-of-range probabilities and aggregate/member inconsistencies. | Current parser-hardening candidate; add fault tests before a new state's calls are served. |
+| F1 | Fixed in PR #336 | `warroom_rules.members` accepted invalid probabilities and aggregate/member inconsistencies. | Reader now rejects malformed whole rows and duplicate keys; 29 rule regressions pass. |
 | F2 | Checked | `warroom.ts` now caches per refresh epoch and keeps a last-good read after failure. | Earlier page-lifetime concern is already fixed on current main. Audit remaining last-good age/session behavior before PA activation. |
 
 ## Measured local diagnostics
@@ -51,3 +51,35 @@ See [[audits/STATE_BOUNDARIES_AND_ONBOARDING]] for code locations, state-specifi
 ## Current-main validation (December 20)
 
 VA, PA and CA production builds pass. Native-session regressions (8), bill-outcome/ledger fault-injection tests, state contract tests, PA intake and CA intake tests pass. Mechanical staged pre-push audit passes. Lint exposed two existing React Fast Refresh export errors in `web/src/views/Legislator.tsx` (lines 30/35); this branch does not edit that file or the other agent's legislator work. New session helper was corrected to satisfy its lint rule. Build tooling came from existing local dependencies, so CI's clean lockfile install remains the authoritative dependency verification.
+
+## Executed follow-up research and audits
+
+`tools/coverage/pa_prospective_baseline.py` runs locally against the owner's five regular-session Open States ZIPs. Fixed smoothing, strictly earlier-day history, no actual motion/venue/final co-sponsor features; exact normalized names remain research-only. 2023 chooses each confidence cutoff; 2025 applies it unchanged. Four fault tests prove same-day exclusion, future-label invariance, prior-day updates and PA legislative-day timezone handling. Full results: `docs/testing/pa_prospective_baseline_2026-12-20.json`.
+
+| PA variant | 2023-selected edge | 2025 calls / eligible ballots | Accuracy called |
+|---|---:|---:|---:|
+| Member prior | .22 | 15,066 / 20,792 (72.5%) | 95.30% |
+| Member/sponsor blend | .29 | 11,738 / 20,792 (56.5%) | 95.93% |
+| Member/sponsor/pair blend | .30 | 12,773 / 20,792 (61.4%) | 96.49% |
+| Sponsor prior | no qualifying cutoff | 0 | abstains |
+
+These are conditional research results, **not an improvement claim against the original model's different cohort**. 2025 has 1,498 first-bill/chamber units; 529 have ambiguous earliest-day events and are excluded. Surviving binary targets are overwhelmingly committee votes (20,590/20,792); floor coverage is inadequate for a general claim. 2017 has no organization table and contributes no known-chamber events. Whole-bill bootstrap intervals are in the JSON. The richer variants still use undated primary-sponsor exports; the member-only variant avoids that input. Actual event membership is a retrospective target, not a validated live roster. Production identity/roster/freshness contracts must precede serving.
+
+Current structural CI list: 23 suites pass locally. Worker functional audit: all nine `worker/test_*.mjs` suites pass, including state dispatch isolation, Sheets, session, contacts, team and auth behavior. NY/source-policy suites: 77 pass in an isolated environment with declared requirements. This tests functional correctness; no production endpoint is modified.
+
+Additional state-specific concern: scheduled NY workflow and engine defaults remain pinned to `2025` (`ny_bill_tracker.yml`, `ny_bill_tracker.py`). A January 2027 source-backed rollover must update/discover the native session without silently reading the completed term. This is separate from PA's owner-supplied future CSV URL requirement and from VA annual LIS discovery.
+
+Frontend date boundary finding: `WarRoom.tsx` calculates today/week using the viewer's local `Date`, while the backend's state clock is explicit (CA Los Angeles, VA/PA New York). A traveler can see a different legislative-day bucket near midnight. Fix should add a frontend timezone contract and shared legislative-day helper; date display locale and legislative timezone are separate concerns. Do not globally force all states to Eastern time.
+
+### PA explicit-source-ID experiment
+
+The same earlier-day replay was repeated with only explicit Open States `voter_id` and primary-sponsor `person_id` keys, never name matching. Result file: `docs/testing/pa_structural_id_baseline_2026-12-20.json`.
+
+| Variant | 2023-selected edge | 2025 calls / identified targets | Accuracy called |
+|---|---:|---:|---:|
+| Member prior | .30 | 12,222 / 20,791 (58.8%) | 97.40% |
+| Sponsor prior | .48 | 1,496 / 20,791 (7.2%) | 96.32% |
+| Member/sponsor blend | .32 | 8,955 / 20,791 (43.1%) | 96.20% |
+| Pair blend | .30 | 12,215 / 20,791 (58.8%) | 96.49% |
+
+The member-only candidate's whole-bill bootstrap accuracy interval is 96.86–97.88%. It avoids the undated sponsor input entirely. One eligible 2025 target lacks a voter ID (20,792 including that abstention); older sessions have much worse ID gaps and the report counts them. This is a promising **production-compatible identity direction**, not a completed live service: next prove the upcoming roster, first-event state, session/chamber key, source freshness and issuance time. The original 97.7%-on-two-thirds research figure and this 97.4%-on-58.8% use different cohorts and cannot be ranked as direct improvements. No frozen VA cutoff or served call changed.
