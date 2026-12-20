@@ -142,7 +142,7 @@ status: active
   | chair and leadership cues | YES — chairs 2019–25, chair as patron, Rules members as co-patrons, leadership bills first: all rejected | no |
   | amendments / substitutes before the vote | YES — not testable: under 0.5% of ballots carry one before the FIRST vote | no |
   | caucus positions | YES — party-position model rejected (`theta.py`); no public record of caucus lineups | no |
-  | the team's own contact log / War Room intel | NOT tested — **owner decided 2026-09-29 to keep it out of the model** ([[log]]) | only if the owner reverses |
+  | the team's own contact log / War Room intel | NOT tested — no data: the team keeps no contact log today (owner 2026-12-20), and on 2026-09-29 the owner kept it out of the model ([[log]]) | no |
   | AI bill-reading checklist | YES and it HELPS on the honest baseline: 84.91 → 86.03% (2026), ~940 more calls at the same number of wrong calls; frozen in `frozen/prereg_2027_venuefix.json`, NOT served | **yes, 1st:** score the frozen 2027 arms once 2027 first votes exist; if the gain holds, the owner decides on serving it (AI spend per bill) |
   | what this room did earlier the same day | YES — 86.4% / hard third 68.7%, but measured on the old leaky venue labels; usable only during a hearing | **yes, 2nd:** re-test on the fixed venue rows; if it holds, propose a live in-hearing update |
   Also queued from the call: score the frozen bill-fate and continuance 2027 forward tests once the session runs
