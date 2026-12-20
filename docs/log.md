@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] build | Pipeline lists: agenda bills on top; committee stops by committee, other stops newest first
+Owner (2026-12-19, on HB1532): "broken up by date … maybe at the top … an upcoming which we know are already on
+agendas"; then (23:19) "the first stop the top of the list is good just for the house and senate floors and for the law
+waiting and veto but for the committee tabs i think we leave then sorted by committee and just put the ones that are on
+agendas at the top", and to make clear what the date is. Mockup v2 (https://claude.ai/artifact/RakeVCUNXC1JoJc8WmTUaf),
+then "do all the shit that's built on hold". Built as `web/src/data/drill_rules.ts` (shared station ids, so every
+state's list follows the same rules) + `drill.regression.mjs` (14 checks, in CI). Headers: "On an agenda · meets
+<date>", "Latest action · <date>", or the committee name. Prefiled/introduced use date order too (said in the mockup).
+
 ## [2026-12-19] fix | Two Senate bills drawn as crossed over: LIS's events contradicted themselves
 The first full event-fill run (all 510 VA bills, 0 behind) raised `Action_Where: 2 disagree`. SB102 and SB139 carry
 LIS event rows coded Senate with a House committee number (H10), so the site read "crossed over · House Finance". Fix

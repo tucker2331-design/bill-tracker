@@ -94,6 +94,8 @@ jobs:
           node web/src/data/__tests__/legislators.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/pipeline_rules.ts /tmp/pipeline_rules.mjs
           node web/src/data/__tests__/pipeline.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/drill_rules.ts /tmp/drill_rules.mjs
+          node web/src/data/__tests__/drill.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/action_where_rules.ts /tmp/action_where_rules.mjs
           node web/src/data/__tests__/action_where.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/agenda.ts /tmp/agenda.mjs
