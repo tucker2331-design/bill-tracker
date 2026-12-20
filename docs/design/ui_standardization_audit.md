@@ -2,7 +2,7 @@
 tags: [design, audit, consistency, web]
 updated: 2026-12-20
 status: active
-open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5-#9 APPROVED 2026-12-20 (building); #1-#4 and #10-#12 awaiting yes/no (#1 and #2 rewritten after the owner's correction).
+open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5-#9 APPROVED 2026-12-20 (building); #10 ON HOLD (owner: that view may be redesigned); #1 shown as its own before/after demo, awaiting yes/no with #2-#4, #11, #12.
 ---
 
 # UI standardization audit (2026-12-20)
@@ -29,7 +29,7 @@ one place".
 | 7 | 13 date-format lines in 11 files; 7 follow viewer locale, 6 force en-US; history prints raw "11/17/2026" | Three forms from one function: "Nov 17, 2026"; "Sun, Dec 20"; "16 hr ago" | One form per kind | **Approved 2026-12-20** |
 | 8 | "HB1515" vs v6 "HB 1485"; patron as surname / legal name / name + party; party in a far column; "9 carried" beside amber "Carried over" | One per-state bill-number function (state config declares its form); "First Last D" in lists; "9 bills" | owner_design_voice §5 | **Approved 2026-12-20** |
 | 9 | Empty said 7 ways; failures boxed like content | Three cases: nothing (say what), not loaded yet (+ (i) source), couldn't load (+ Try again) | Honest absent ([[design/information_display]] §5e); answers the open empty-state question | **Approved 2026-12-20** |
-| 10 | War Room list repeats "can't call · no member calls…" and "contacts on the bill page" on every card on screen | Say it once above the list when it holds for every bill; drop the contacts line | Tufte redundancy | Next |
+| 10 | War Room list repeats "can't call · no member calls…" and "contacts on the bill page" on every card on screen | Say it once above the list when it holds for every bill; drop the contacts line | Tufte redundancy | **On hold 2026-12-20** ("ten is good … we may end up redesigning this whole view") |
 | 11 | Sort drawn as filter pills; two pager styles; filter pills have no counts | Segmented for one-of; pills with counts for filters (PL-2, unbuilt); one text pager | Shape = function; Hearst facets | Later |
 | 12 | Sources: v6 (i)+foot line; War Room foot only; Search/Today/Calendar none | v6 pattern everywhere | P20 / every number sourced | Later |
 
