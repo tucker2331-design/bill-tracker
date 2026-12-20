@@ -188,7 +188,9 @@ def flush_alerts_to_metrics_history(sheet, completeness=None):
               f"({len(_ALERT_BUFFER)} alert(s) + 1 heartbeat).")
     except Exception as _mh_err:   # fail-open: never break the cycle over the alert ledger
         print(f"⚠️ [BILL_TRACKER] Metrics_History append failed (non-fatal): {_mh_err}")
-    finally:
+    else:
+        # A failed append must leave the alerts available to the best-effort retry in this process.
+        # This is not a durable outbox: process termination still loses an unpersisted buffer.
         _ALERT_BUFFER.clear()
 
 

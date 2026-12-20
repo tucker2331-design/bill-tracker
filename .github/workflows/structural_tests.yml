@@ -83,6 +83,8 @@ jobs:
       # Front-end rule goldens: the REAL TypeScript, transpiled by the repo's own compiler (web/tools/ts2mjs.mjs).
       - name: Front-end goldens (War Room list rules, Health rules)
         run: |
+          node web/tools/ts2mjs.mjs web/src/data/session_rules.ts /tmp/session_rules.mjs
+          node web/src/data/__tests__/session.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs
           node web/src/data/__tests__/warroom.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/outcome_label.ts /tmp/outcome_label.mjs

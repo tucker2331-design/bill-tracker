@@ -1,3 +1,4 @@
+import { sourceSessionCode } from "./session_rules";
 import { STATE, originChamber } from "../states";
 import { sheetUrl, BILL_TRACKER_TAB } from "../config";
 import { apiFetch } from "../state/auth";
@@ -227,7 +228,7 @@ export async function loadBillData(): Promise<BillData> {
   }
 
   const stamped = (completeness?.session_code || "").trim();
-  const sessionCode = /^\d{5}$/.test(stamped) ? stamped : inferSessionCode(dataAsOf);
+  const sessionCode = sourceSessionCode(stamped, STATE.sessionYears === 1 ? inferSessionCode(dataAsOf) : null);
 
   const firstRowStamp = (rows[1]?.[COL.dataAsOf] ?? "").trim();
   return { bills, completeness, dataAsOf, sessionCode, unrecognisedOutcomes, firstRowStamp };

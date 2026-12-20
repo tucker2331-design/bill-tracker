@@ -225,6 +225,21 @@ check("an APIError on the read degrades to no baseline (today's write must still
 check("no baseline => the delta guard declines to alarm",
       bt.unverified_jump_is_alarming(None, 9999, None, None), False)
 
+print("\nalert ledger survives a failed append and clears after recovery")
+from unittest.mock import Mock, patch
+_ledger = Mock()
+_book = Mock()
+_book.worksheet.return_value = _ledger
+_ledger.append_rows.side_effect = [RuntimeError("exhausted quota retry"), None]
+bt._ALERT_BUFFER[:] = [("WARN", "[WARN:API_FAILURE] retained alert")]
+with patch.object(bt.sheets_retry, "retries", return_value=0):
+    bt.flush_alerts_to_metrics_history(_book)
+    check("append failure preserves alert", len(bt._ALERT_BUFFER), 1)
+    bt.flush_alerts_to_metrics_history(_book)
+check("recovered append contains the original alert",
+      _ledger.append_rows.call_args.args[0][1][3], "[WARN:API_FAILURE] retained alert")
+check("successful append clears buffer", bt._ALERT_BUFFER, [])
+
 print()
 if FAILURES:
     print(f"❌ {len(FAILURES)} failure(s):")

@@ -19,6 +19,14 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
   Queued for this session ([[state/current_status]] → [[ideas/legislator_portfolio]]). Changes 4–6: not yet approved.
 - The port self-test and two regressions hard-coded `v6.html`; they now read the approved file from the manifest.
 
+## [2026-12-20] audit | Current-main session isolation fix and state-boundary inventory
+
+- Isolated branch from remote main `9c557a6`; active legislator-page PR #334 files left alone.
+- Preserve native PA/CA session keys in the frontend; do not infer LIS IDs for biennial states. Regression includes regular/special native IDs and invalid/missing source values.
+- Alert ledger retains buffered alerts on failed append and clears only after success; fault injection verifies recovered payload. Process termination remains a durability limitation.
+- [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] records current confirmed concerns, PA model leakage prerequisites and local PA/VA diagnostics. [[audits/STATE_BOUNDARIES_AND_ONBOARDING]] maps state-specific code and release gates.
+- [[audits/product_recommendations_2026-12-20]] preserves four-perspective recommendations with an explicit stale-local-baseline correction. No models, frozen cutoffs, production data or deployments changed.
+
 ## [2026-12-20] decision | Design audit: #2, #3 approved; "Full GA" renamed "All"; switch stays by the site name; #12 on phones
 
 - Findings 2 and 3 approved. The scope switch now reads "Tracking / All" (owner: "change full GA to all"); the War
