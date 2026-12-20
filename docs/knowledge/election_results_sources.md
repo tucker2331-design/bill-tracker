@@ -2,7 +2,7 @@
 tags: [knowledge, elections, sources, legislator-page]
 updated: 2026-12-20
 status: active
-open_loop: VA's only current source (ELECT historical site) bars AI agents in robots.txt and allows others; owner decides whether a non-AI job may use it; PA's OpenElections files are structured but the repo states no licence and the totals are not yet checked against the PA Department of State.
+open_loop: VA — build the owner-approved plain (non-AI) scheduled download of ELECT's historical results; PA — fill the holes in OpenElections' files (Philadelphia districts labelled NA in 2024, some uncontested seats absent) and demo the filled Elections section for owner approval.
 ---
 
 # Election results — sources per state
@@ -26,10 +26,12 @@ inside the district's lines.
 | Wikipedia election pages (MediaWiki API, CC BY-SA) | winner, votes, margin per district, citing ELECT | used once for research (`tools/historical_cache/election_margins.py`), but it reads **page text** (wikitext templates), which is forbidden on the lobbyist-facing path (Standard #3). Not viable for the page. |
 
 **Where VA stands:** the only current, structured source is ELECT's historical site, whose robots file bars AI agents
-by name but allows other agents. Not "none viable" yet: the owner decides whether a non-AI scheduled job may download
-it. Until then VA's Elections section stays, as the owner asked.
+by name but allows other agents. **Owner, 2026-12-20: yes** to a plain scheduled job (not an AI agent, an honest
+user-agent naming the project) downloading it (*"theres no reason i would say no, i said use any tools necessary"*).
+An AI session still does not read the host: the job is written from the repository side, runs in GitHub Actions, and
+its first run's output is what gets checked. VA's Elections section stays meanwhile.
 
-## Pennsylvania — a structured source found; two checks left
+## Pennsylvania — a structured source, checked; holes to fill
 
 | source | what it has | status |
 |---|---|---|
@@ -40,3 +42,30 @@ it. Until then VA's Elections section stays, as the owner asked.
 
 Same order: the state's official bulk results, then OpenElections `openelections-data-<st>` (check freshness, licence
 and accuracy), never page-text scraping. Record "none viable" here before a state's Elections section is removed.
+
+## PA checks, run 2026-12-20
+
+**Licence.** The data repository has no LICENSE file. The project site's `LICENSE.txt` is the MIT licence for the
+site's own code, and its `faq.md`, `about.md` and `get_involved.md` state no terms for the data. The files are
+compiled from county and state election returns, which are public records, and vote counts are facts. Reading: usable,
+with credit — the page names OpenElections and the county source as where each number comes from.
+
+**Accuracy (winners).** 2024 general, summed over precincts, the top vote-getter per seat compared with PA's own
+member feed (`palegis.us /{house,senate}/rss/session/members`, 2 bulk requests): **172 of 200 seats match.** All 28
+mismatches have a reason that is not a data error: the member feed already lists the members elected in November 2026
+(PA terms begin Dec 1), so seats that changed hands in 2026 differ; HD 22, 42, 79, 193 and 196 changed in 2026 special
+elections (OpenElections has those files); HD 114 and 129 are the same person spelled differently (my last-name check,
+not the data). Vote totals are not yet checked against an official number: the PA Department of State's returns site
+challenges bots. Next reference to try: a county's own certified results file.
+
+**Completeness (holes).** 2024 general State House: 178 of 203 seats present.
+- **Philadelphia:** every State House and State Senate row has district `NA` (3,468 House rows, 2,347 Senate rows),
+  in the statewide file and in the county file; about 25 seats can't be placed. Filling it needs a structural join
+  (Philadelphia ward-division → House district, from the redistricting block files), never a candidate-name match.
+- **Uncontested seats sometimes absent:** HD 10 (Lawrence) and HD 100 (Lancaster) have no rows; Cameron's rows carry
+  an empty district.
+- 2022 general: HD 43, 47, 92–95, 100, 169, 196 absent; York County's rows have no district (408 rows).
+- 2024 Senate: the odd-numbered seats are the ones elected in presidential years, so even seats come from 2022.
+
+So the PA section can be filled for most members now, and must say "not in the source" for the holes until the
+Philadelphia join exists — never leave a hole looking like "no race".
