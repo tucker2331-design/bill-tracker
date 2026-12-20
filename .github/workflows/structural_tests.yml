@@ -85,6 +85,8 @@ jobs:
         run: |
           node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs
           node web/src/data/__tests__/warroom.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/outcome_label.ts /tmp/outcome_label.mjs
+          node web/src/data/__tests__/outcome_label.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/roster_rules.ts /tmp/roster_rules.mjs
           node web/src/data/__tests__/roster.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/district_rules.ts /tmp/district_rules.mjs

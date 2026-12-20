@@ -188,7 +188,11 @@ def flush_alerts_to_metrics_history(sheet, completeness=None):
 # published outcome. `unresolved` is reserved for a future tie (two equally-authoritative sources disagreeing
 # with no principle to discriminate) — measured at zero today across 37,832 calendar rows and 3,645 bills, and
 # it exists so that case degrades into a visible honest state instead of an invented winner.
-OUTCOME_ORIGINS = ("structural_flag", "keyword_fallback", "unresolved")
+OUTCOME_ORIGINS = ("structural_flag", "structural_flag_carried", "keyword_fallback", "unresolved")
+# `structural_flag_carried`: LIS's own flags say BOTH carried over AND failed, and failed won (owner option D,
+# 2026-12-19, docs/ideas/carryover_session_display.md). Still LIS's flags = the oracle, so it counts as verified
+# exactly like `structural_flag`; the separate value is what tells the site to say "carried over from the last
+# session" beside "Dead", with no new column and no text reading.
 
 # The closed set of outcomes meaning the bill's fate is SETTLED. Used to split the flagless population into
 # ABSENT (still in progress → LIS has no terminal flag because there is no terminal fact yet: correct
@@ -312,10 +316,24 @@ def _outcome_from_flags(meta):
         return None
     if meta.get("vetoed"):                            return "vetoed"
     if meta.get("approved") or meta.get("chaptered"): return "signed"   # gov-signed OR chaptered resolution
+    if _carried_then_failed(meta):                    return "dead"     # option D: LIS's Failed wins
     if meta.get("carried_over"):                      return "carried_over"
     if meta.get("failed"):                            return "dead"     # covers Failed + Incorporated
     if meta.get("passed"):                            return "awaiting_governor"
     return None
+
+
+def _carried_then_failed(meta):
+    """LIS's own flags say the bill was carried over AND has since failed (owner option D, 2026-12-19).
+
+    Measured 2026-12-20 on LIS's BILLS.CSV: all 443 bills carried out of 2026 flag Carried_over=Y AND Failed=Y in
+    both the 2026 and the 2027 file, after LIS logged "Left in Committee" on 11/17/2026 (event H2094). While they were
+    still alive between sessions they flagged Carried_over only. So the pair, not a date window, is the test: a carried
+    bill that is still alive keeps "carried_over"; one LIS has failed reads "dead". If LIS revives one (it clears
+    Failed), the next run reads it as carried again with no code change. Structural flags only, never the status text.
+    ASSUMES the source sets both flags on a carried bill that died (VA: verified above). A state whose source has no
+    carried-over flag never reaches this (PA, CA: their adapters write their own outcomes)."""
+    return bool(meta) and bool(meta.get("carried_over")) and bool(meta.get("failed"))
 
 
 def _derive_outcome(raw_status):
@@ -956,6 +974,7 @@ def build_bill_records(http_session, session_code, extras=None):
     records, universe_bills, skipped_universe = [], set(), 0
     docket_unparseable, docket_rows_total = 0, 0   # the metric + its denominator (Standard #7)
     outcome_structural, outcome_keyword, patron_present = 0, 0, 0   # trust counters (coverage of the bulk join)
+    carried_failed = 0   # option D: bills LIS flags carried over AND failed (published as dead; Health counts them)
     patron_fullname_universe = 0   # bills whose chief-patron FULL name came from the universe (vs BILLS.CSV surname)
     outcome_mismatches = []   # LIS-internal: its status STRING disagrees with its own FLAGS (we publish the flag)
     unverified_bills = []     # no structural flag exists → we published a text-derived value NO oracle confirms
@@ -1002,6 +1021,9 @@ def build_bill_records(http_session, session_code, extras=None):
         if structural_outcome:
             outcome, outcome_structural = structural_outcome, outcome_structural + 1
             outcome_origin = "structural_flag"   # published LIS's OWN flag = the oracle ⇒ NOT impeached
+            if _carried_then_failed(meta):
+                outcome_origin = "structural_flag_carried"   # still LIS's flags; tells the site "carried over"
+                carried_failed += 1
             # Self-calibrating runtime check (Standard #1): LIS's OWN flags are the oracle. A keyword
             # outcome that disagrees means the status STRING and the FLAGS disagree — an observation about
             # LIS's internal consistency, NOT about our accuracy (we published the flag). See the completeness
@@ -1128,6 +1150,7 @@ def build_bill_records(http_session, session_code, extras=None):
         "copatron_skipped_no_bill": copatron_stats["skipped_no_bill"],
         "copatron_unknown_roles": copatron_stats["unknown_roles"],
         "outcome_structural": outcome_structural,
+        "outcome_carried_failed": carried_failed,   # LIS flags carried over AND failed -> dead (option D)
         "outcome_keyword_fallback": outcome_keyword,
         "patron_present": patron_present,
         "patron_missing": len(records) - patron_present,

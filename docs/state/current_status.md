@@ -52,11 +52,10 @@ status: active
 - **🔔 BRING BACK (owner 2026-12-20): the Search ↔ War Room visual-consistency conversation, and "what full bill page".**
   Owner: "for the search and war room consistencey delay that convo for later where we can focus on it soley. bring it
   back and remind me." Raise it at the start of the next session that has room for it alone; nothing is built until then.
-- **Team view across states (owner 2026-12-20):** "theres no way for me to send them accept people manage invites etc …
-  i also want be able to see whos in which states in which districts". The Team screen exists on every site but is
-  hidden until `OWNER_EMAILS` is set (owner step, per site). Recommended: start the master site as one read-only page
-  (everyone on every state's team, with home districts), not a per-state add-on: [[ideas/executive_site]]. Awaiting the
-  owner's yes/no.
+- **Team view across states — ON HOLD (owner 2026-12-20):** "dont do master yet no point in it honestly if we dont
+  have demo design and know what we want on it where." Comes back with a master-site demo design first:
+  [[ideas/executive_site]]. **Also paused (owner 2026-12-20): CA and NY prediction stats** ("they wont be in use in the
+  near future"; PA is level with VA): [[testing/ca_replication]].
 
 - **⏸️ GitHub repo going private — ON HOLD (owner 2026-12-16: "not going private rn").** Repo stays public, so Actions minutes stay free; prep is done and the secret scan keeps running. Revive from [[ideas/going_private]].
 - **Per-state admin role** — invite links, ask-to-join and state admins BUILT 2026-12-17 (Team tab). Still open: admins editing a member's districts, full Health by role, and F1 (clients): [[ideas/state_admin_role]].
@@ -118,7 +117,7 @@ status: active
   about it; a push that reads a new unregistered source fails (point 21).** Open: 18 of 20 feeds have no freshness check;
   next is per-feed liveness contracts (each feed must agree with an independent source in session). Principle:
   [[workflow/the_machine]].
-- [[ideas/carryover_session_display]] — **OWNER GO-AHEAD NEEDED (2026-12-17): 443 of 501 VA 2027 bills are 2026 carryovers that LIS itself marks Failed** (and 0 of 333 moved last cycle). Recommended option D: in the session a bill was carried into, LIS's Failed status wins — shown as "Failed · carried over from 2026", back to live automatically if LIS ever logs a 2027 action.
+- [[ideas/carryover_session_display]] — **option D BUILT 2026-12-20 (PR open):** LIS flags all 443 carried bills carried over AND failed; when both are set, Failed wins and the chip reads "Dead · carried over from last session".
 - [[design/owner_design_voice]] — **legislator page v6 published (two owner reviews 2026-12-17 applied). QUEUED for idle time (owner 2026-12-17): the full-source design reading pass** ([[workflow/research_full_sources]]).
 - [[ideas/naming_standardization]] — **QUEUED (owner 2026-12-17): one name schema `<Where> · <What> · <Kind>` for every workflow, check, alert, sheet and site** (today: 42 workflows, 4 state-prefixed, 6 named after PRs; "Section 9" in 65 files). Next: the read-only audit table → owner signs off on the schema → rename in 3 phases → a CI naming check.
 - **📋 OWNER LIST 2026-11-16/18:** ✅ Sheets retry (#271) · ✅ VA on the chamber subway (#272) · ✅ census guards +

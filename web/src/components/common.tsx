@@ -1,42 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { Bill, Outcome } from "../data/types";
+import { OUTCOME_LABEL, progressLabel, type LabelledBill } from "../data/outcome_label";
 import { useScope, useStarred, toggleTracked, type Scope } from "../state/tracking";
 import { STALE_AFTER_HOURS, SOURCE } from "../config";
 import type { Completeness } from "../data/types";
 import { speedLimitHours, speedOf } from "../data/speed";
 import { SPEED_DETAIL, speedWords, staleAfterHours } from "../data/speed_rules";
 
-const OUTCOME_LABEL: Record<Outcome, string> = {
-  signed: "Signed", vetoed: "Vetoed", awaiting_governor: "To Governor",
-  dead: "Dead", carried_over: "Carried over", in_progress: "In progress", adopted: "Adopted",
-};
-
-/**
- * How far has a bill actually got? "In progress" covers everything from "filed yesterday" to "passed both
- * chambers and waiting on enrollment", which is the complaint: a volunteer reads it as "nothing has
- * happened" and misses that the bill is one step from law.
- *
- * STRUCTURAL, not text (Standard #3): `floorHouse`/`floorSenate` are validated enums the worker writes from
- * LIS's own floor columns — this is set logic on two fields, never a scan of the status prose. Only
- * `in_progress` is refined; a bill that is Signed or Dead has a terminal answer already, and appending
- * "passed the House" to it would be noise.
- */
-function progressLabel(bill: Pick<Bill, "outcome" | "floorHouse" | "floorSenate">): string {
-  if (bill.outcome !== "in_progress") return OUTCOME_LABEL[bill.outcome];
-  const h = bill.floorHouse === "passed";
-  const s = bill.floorSenate === "passed";
-  if (h && s) return "Passed both chambers";
-  if (h) return "Passed the House";
-  if (s) return "Passed the Senate";
-  return OUTCOME_LABEL.in_progress;
-}
-
 /**
  * `bill` refines the label with floor progress. Without it the chip falls back to the plain outcome word —
  * which is what the Landing legend wants, since there it labels the OUTCOME CATEGORY itself, not one bill.
  */
 export function OutcomeChip({ outcome, bill }: {
-  outcome: Outcome; bill?: Pick<Bill, "outcome" | "floorHouse" | "floorSenate">;
+  outcome: Outcome; bill?: LabelledBill;
 }) {
   return <span className={`chip ${outcome}`}>{bill ? progressLabel(bill) : OUTCOME_LABEL[outcome]}</span>;
 }
