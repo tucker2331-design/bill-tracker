@@ -2,7 +2,7 @@
  *  row, the Legislators and Committee_Roster tabs and the per-district census files. Real files: Virginia's House
  *  chamber file and HD 1's neighbourhood file; the approved demo's own data for the shape the page reads. */
 import fs from "node:fs";
-import { STATS_HEADER, parseMemberStats, assemblePage } from "/tmp/legislator_assemble.mjs";
+import { STATS_HEADER, parseMemberStats, assemblePage, jobWords } from "/tmp/legislator_assemble.mjs";
 import { unpackDetail } from "/tmp/legislator_detail.mjs";
 let pass = 0, fail = 0;
 const ok = (n, c, why = "") => { console.log(`  ${c ? "ok  " : "FAIL"} ${n}${c ? "" : " — " + why}`); c ? pass++ : fail++; };
@@ -58,5 +58,11 @@ ok("a measure missing from the chamber file fails loudly", throws(() => assemble
   chamber: { ...chamber, measures: chamber.measures.slice(1) }, prefix: { H: "House", S: "Senate" }, text: txt, words })));
 ok("a chamber with no bill prefix fails loudly", throws(() => assemblePage({ me: { ...me, chamber: "Assembly" }, stats: rec, members,
   committees, detail, chamber, prefix: { H: "House", S: "Senate" }, text: txt, words })));
+const derived = assemblePage({ me, stats: { ...rec, words: { chamber: "Senate", span: "2025–28", n: 3 } }, members, committees,
+  detail, chamber, prefix: { H: "House", S: "Senate" }, text: txt, words: { chamber: "House", span: "2023–26" } });
+ok("the job's derived words replace the state's (a new session rolls the span over with no edit)",
+  derived.words.span === "2025–28" && derived.words.chamber === "Senate");
+ok("a derived word the state does not declare, or one that is not a string, is ignored",
+  !("n" in derived.words) && jobWords({ a: "x" }, { a: 1, b: "y" }).a === "x" && !("b" in jobWords({ a: "x" }, { b: "y" })));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

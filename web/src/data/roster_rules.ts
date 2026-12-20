@@ -11,8 +11,10 @@ export interface RosterSeat { memberId: string; member: string; party: string; d
 export interface RosterCommittee { key: string; chamber: string; name: string; seats: RosterSeat[] }
 export type RosterLoad =
   | { status: "ok"; byKey: Map<string, RosterCommittee>; unplaced: number }
-  | { status: "unavailable"; reason: "no_tab" | "bad_header" | "empty" };
+  | { status: "unavailable"; reason: "no_tab" | "bad_header" | "empty" | "no_rows" };
 
+/** "no_rows": the tab has its header and no seat — written, but listing nobody (PA's tab since its feeds emptied at
+ *  sine die, audit #178), which is not the same as a missing or unreadable tab. */
 export function parseRosterGrid(grid: string[][]): RosterLoad {
   const rows = grid.filter((r) => r.some((c) => c.trim() !== ""));
   if (!rows.length) return { status: "unavailable", reason: "empty" };
@@ -27,7 +29,8 @@ export function parseRosterGrid(grid: string[][]): RosterLoad {
     if (!c) { c = { key, chamber, name, seats: [] }; byKey.set(key, c); }
     c.seats.push({ memberId, member, party, district, role });
   }
-  return byKey.size ? { status: "ok", byKey, unplaced } : { status: "unavailable", reason: "empty" };
+  if (!byKey.size) return { status: "unavailable", reason: rows.length === 1 ? "no_rows" : "empty" };
+  return { status: "ok", byKey, unplaced };
 }
 
 /** The roster for a bill's current committee, or null when the bill names none or the roster has no such room. */

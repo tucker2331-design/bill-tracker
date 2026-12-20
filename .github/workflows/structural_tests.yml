@@ -122,6 +122,7 @@ jobs:
           node web/tools/ts2mjs.mjs web/src/states/va.ts /tmp/va_state.mjs
           node web/src/states/__tests__/va.regression.mjs
           node web/tools/ts2mjs.mjs web/src/states/pa.ts /tmp/pa_state.mjs
+          node web/tools/ts2mjs.mjs web/src/states/types.ts /tmp/state_types.mjs
           node web/src/states/__tests__/pa.regression.mjs
           node web/tools/ts2mjs.mjs web/src/states/ca.ts /tmp/ca_state.mjs
           node web/src/states/__tests__/ca.regression.mjs

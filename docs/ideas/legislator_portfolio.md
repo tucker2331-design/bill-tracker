@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-20
 status: active
-open_loop: The approved v6 page now renders a real VA member from real data (preview, 2026-12-20, Patrick Hope) — no member has it live yet. The VA job (Member_Stats) and the view-time assembler are built (PR #330); next: first live run + checks, PA's job from its bulk feeds, then two owner calls (empty-section wording; VA "Laws they work on" has no structural source). Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
+open_loop: VA and PA are built (VA live since 2026-12-20; PA's job "PA · Legislators · Update" in the PR after #330, run once by hand after merge). Owner calls left: empty-section wording (incl. PA's committee column between sessions: today the reason is only in the (i) note); "Laws they work on" has no structural source in either state; PA 2023–24 votes withheld (Open States left 35 voter ids blank). CA when its stats resume.
 ---
 
 # The legislator portfolio — a member as a whole
@@ -99,7 +99,17 @@ page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and p
 **Next, in order:**
 1. Merge, then run the VA job once by hand (`workflow_dispatch`, write) and check the first Member_Stats tab and a few
    pages live (a delegate, a senator, a member who joined in 2026).
-2. PA: the same job from PA's bulk feeds (its closed sessions back to 2009) and PA words; then CA when its stats resume.
+2. **PA (built 2026-12-20):** `pa_legislators.py` → `legislators/pa_job.py` + `pa_history.py`, daily as "PA · Legislators ·
+   Update". Shows two sessions (2023–24, 2025–26), benchmarks "usual for bills like theirs" on the two before (2019–22;
+   further back the seat link degrades: 2017_0 has 3.2% unlinked sponsor rows, over the 2% stop). Bills, sponsors and
+   party from PA's export through the bill job's own parser and seat linker; floor votes from Open States, floor vs
+   committee read from PA's own roll-call link. 2023–24 votes are withheld: Open States left the person id blank for 35
+   members (40,226 of 336,040 floor votes); joining by name would be text matching. Years in the page words come from
+   the sessions read (`pa_job.page_words`), so January's new session needs no edit. Senators' election years follow
+   the district's parity (`types.pageWords`). PA's roster tab has listed nobody since sine die (#178): the page then
+   shows no seats and says why in the (i) note (`rosterEmpty`). Checked on Lisa Borowski (HD 168) against the
+   approved fixture: carry identical but two expected values by 0.1; votes rank 73 of 105 (the fixture's 75 of 128
+   mixed chambers). Then CA when its stats resume.
 3. Owner calls: what an empty section says (a member with no co-signing pattern shows an empty table today), and VA
    "Laws they work on" — LIS names Code sections only in bill text, which is internal-only under Standard #3 (the PA
    demo's law list is title-parsed, which has the same problem and needs the same answer).

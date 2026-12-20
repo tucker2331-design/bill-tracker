@@ -165,9 +165,10 @@ ok(row["H0009"]["carry"] == [] and row["H0009"]["bills"] == [], "a new member: e
 ok(bst["member_stats_empty"] == 2, "empty members counted (H0004: no bills this term, too few votes; H0009)")
 
 # a long record is split across cells, never cut
-J.CELL_CHARS, keep = 50, J.CELL_CHARS
+from legislators import member_stats as MS  # noqa: E402  (the cell size lives in the shared builder)
+MS.CELL_CHARS, keep = 50, MS.CELL_CHARS
 g2, _ = J.build(TAB, LEG, [c25, c26], "20271", "t", {"H": "House", "S": "Senate"})
-J.CELL_CHARS = keep
+MS.CELL_CHARS = keep
 ok(len(g2[0]) > 3 and json.loads("".join(g2[1][2:])) == a, "split across Stats 1..n and joined back whole")
 ok(len({len(r) for r in g2}) == 1, "every row padded to the header's width")
 

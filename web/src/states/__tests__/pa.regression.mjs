@@ -2,10 +2,12 @@
  * Pennsylvania's site config (owner 2026-11-01): the screens it offers and the facts it must NOT inherit from Virginia.
  *
  * Run:  node web/tools/ts2mjs.mjs web/src/states/pa.ts /tmp/pa_state.mjs && node web/tools/ts2mjs.mjs web/src/states/va.ts /tmp/va_state.mjs \
- *         && node web/src/states/__tests__/pa.regression.mjs
+ *         && node web/tools/ts2mjs.mjs web/src/states/types.ts /tmp/state_types.mjs && node web/src/states/__tests__/pa.regression.mjs
  */
 import { PA } from "/tmp/pa_state.mjs";
 import { VA } from "/tmp/va_state.mjs";
+import { pageWords } from "/tmp/state_types.mjs";
+import { readFileSync } from "node:fs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -45,6 +47,28 @@ is("VA's outside checks are unchanged: its three guard workflows",
    VA.outsideChecks.map((g) => [g.cat, g.check]),
    [["Completeness", "workflow:completeness_tripwire.yml"], ["Accuracy", "workflow:accuracy_sentinel.yml"],
     ["Stability", "workflow:sustainability_audit.yml"]]);
+
+// The approved legislator page refuses to draw when a word it reads is missing (views/LegislatorV6.tsx), so every
+// member's words — each state, each chamber, each district parity — must carry every word port.json declares.
+const WORDS = Object.keys(JSON.parse(readFileSync(new URL("../../../approved_designs/legislator_page/port.json", import.meta.url), "utf8")).words);
+const gaps = [];
+for (const [st, cfg] of [["PA", PA.legislatorPage], ["VA", VA.legislatorPage]]) {
+  for (const ch of ["lower", "upper"]) for (const d of ["1", "2", "007", "050"]) {
+    const w = pageWords(cfg, ch, d);
+    for (const k of WORDS) if (typeof w?.[k] !== "string") gaps.push(`${st} ${ch} district ${d}: ${k}`);
+  }
+}
+is("every state's legislator-page words cover every word the approved page reads (each chamber, each district parity)", gaps, []);
+is("PA Senate: odd-numbered districts on the presidential cycle, even-numbered between; House every even year",
+   [pageWords(PA.legislatorPage, "upper", "7").el_years, pageWords(PA.legislatorPage, "upper", "050").el_years,
+    pageWords(PA.legislatorPage, "lower", "168").el_years],
+   ["2024,2020,2016", "2026,2022,2018", "2026,2024,2022"]);
+is("a parity word with an unreadable district number gives no words (the older page), never a guessed cycle",
+   [pageWords(PA.legislatorPage, "upper", "x"), typeof pageWords(VA.legislatorPage, "upper", "x")], [undefined, "object"]);
+is("PA's page words say what the job reads: bills from 2023, votes 2025–26 only, PA's titles; Senate members see Reps",
+   [PA.legislatorPage.words.lower.data_start, PA.legislatorPage.words.lower.votes_source,
+    /titles PA publishes/.test(PA.legislatorPage.words.lower.newest_info), PA.legislatorPage.words.upper.other_title],
+   ["2023", "Open States roll calls (2025–26)", true, "Rep."]);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

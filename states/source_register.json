@@ -495,6 +495,34 @@
    ]
   },
   {
+   "id": "PA.openstates_votes",
+   "state": "PA",
+   "source": "Open States per-session bulk CSV (data.openstates.org, CC0): floor roll calls",
+   "assumes": [
+    "each session's file lists every floor roll call with PA's own roll-call link (vote_sources.url), which tells floor from committee",
+    "each voter carries an Open States person id that the people checkout links to a PA member id",
+    "the file name's id is fixed for a session (the list of files is behind a sign-in, so the names are static config: legislators/pa_job.OPENSTATES_FILES)"
+   ],
+   "breaks_when": "A changed link format reads committee votes as floor votes (or none at all); blank voter ids rank members against a partial cohort; a new session has no configured file.",
+   "watched_by": [
+    {
+     "by": "legislators/pa_history.py",
+     "what": "stops the run when there are no floor roll calls or more than 5% have under half the chamber voting; withholds a session's votes when over 1% of its voters have no member id"
+    },
+    {
+     "by": "pa_legislators.py",
+     "what": "warns every run a shown session's votes are not shown, with the reason (no file configured, or voters unidentified)"
+    }
+   ],
+   "unwatched": "Nothing fails when Open States stops updating the current session's file; the page would show stale vote counts.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "data.openstates.org/csv/latest/PA_2023-2024_csv_3JyWQ6VzjiKwGqHXux6EyY.zip",
+    "data.openstates.org/csv/latest/PA_2025-2026_csv_1NfvBd9nhhuuKYmA37pIc7.zip"
+   ]
+  },
+  {
    "id": "PA.rss_schedule",
    "state": "PA",
    "source": "palegis.us committee schedule RSS",

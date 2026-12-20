@@ -3,7 +3,7 @@
 // Owner, 2026-12-19: "legislators and reps come and go the info fills into automatically is how it should work we
 // shouldnt have to store a bunch of individual files for each and update them each time." So NO member's data is
 // stored in the repo or shipped in a build. The page is ASSEMBLED at view time (data/legislator_assemble.ts) from the
-// Member_Stats tab the state's daily job writes (legislators/va_job.py), the Legislators and Committee_Roster tabs,
+// Member_Stats tab the state's daily job writes (legislators/va_job.py, pa_job.py), the Legislators and Committee_Roster tabs,
 // and the state's per-district census files. A state with no Member_Stats job yet, or a member with no row, gets the
 // older legislator page ("none"); a source that answers wrongly is an error the page shows, never a half page.
 //
@@ -12,6 +12,7 @@
 import { sheetUrl } from "../config";
 import { apiFetch } from "../state/auth";
 import { STATE } from "../states";
+import { pageWords } from "../states/types";
 import { loadDistricts, chamberFile, findDistrict } from "./district_facts";
 import { parseCsv } from "./gviz";
 import { assemblePage, parseMemberStats, type PageDetail } from "./legislator_assemble";
@@ -43,7 +44,7 @@ async function assemble(id: string, epoch: number): Promise<V6Load> {
   const me = leg.byId.get(id);
   if (!me) return { status: "none" };
   const ch = chamberFile(me.chamber);
-  const words = ch ? cfg.words[ch] : undefined;
+  const words = ch ? pageWords(cfg, ch, me.district) : undefined;
   if (!ch || !words) return { status: "none" };
   const res = await apiFetch(sheetUrl("Member_Stats", { tq: `select * where A = '${me.id}'`, headers: "1" }), { cache: "no-store" });
   if (!res.ok) return { status: "none" };
@@ -59,11 +60,14 @@ async function assemble(id: string, epoch: number): Promise<V6Load> {
   const detail = unpackDetail(await dr.json()) as unknown as PageDetail;
   // an unreadable roster would draw "no committees", which is false: a visible error instead (loadRoster already
   // keeps the last good read through a blip)
-  if (roster.status !== "ok") return { status: "error", why: `the committee roster is unavailable (${roster.reason})` };
-  const committees = roster.byKey.values();
+  // A tab written with no seat is a state's between-sessions roster only where the state says so (cfg.rosterEmpty):
+  // the page then shows no seats and says why, in place of the roster's source line.
+  const between = roster.status === "unavailable" && roster.reason === "no_rows" && cfg.rosterEmpty;
+  if (roster.status !== "ok" && !between) return { status: "error", why: `the committee roster is unavailable (${roster.reason})` };
+  const committees = roster.status === "ok" ? roster.byKey.values() : [];
   const data = assemblePage({
     me, stats: st.stats, members: leg.list, committees, detail, chamber: cf.file, prefix: STATE.chambers,
-    text: cfg.text, words,
+    text: cfg.text, words: between ? { ...words, seats_info: cfg.rosterEmpty as string } : words,
   });
   return { status: "ok", data };
 }

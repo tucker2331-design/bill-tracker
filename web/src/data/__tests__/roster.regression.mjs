@@ -30,7 +30,7 @@ is("a row with no key is counted, not dropped silently",
    parseRosterGrid([ROSTER_HEADER, ["House", "", "x", "1", "y", "D", "1", ""], ...grid.slice(1, 2)]).unplaced, 1);
 is("wrong header -> unavailable (never a wrong column read)", parseRosterGrid([["Chamber", "Committee"], ["a", "b"]]),
    { status: "unavailable", reason: "bad_header" });
-is("header only -> unavailable", parseRosterGrid([ROSTER_HEADER]), { status: "unavailable", reason: "empty" });
+is("header only -> unavailable, no rows (a written tab that lists nobody, audit #178)", parseRosterGrid([ROSTER_HEADER]), { status: "unavailable", reason: "no_rows" });
 is("nothing -> unavailable", parseRosterGrid([]), { status: "unavailable", reason: "empty" });
 
 console.log(`\n${pass} passed, ${fail} failed`);

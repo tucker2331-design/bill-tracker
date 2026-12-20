@@ -1,6 +1,66 @@
 // Pennsylvania — its own site, built from the same code with VITE_STATE=PA (owner 2026-11-01). Mirrors the Python
 // states/pa.py: two-year session, NO crossover, concurrence, adopted resolutions. test_states.py checks the two agree.
-import type { StateConfig } from "./types";
+import type { LegislatorPageWords, StateConfig } from "./types";
+
+// Pennsylvania's words for the approved legislator page (views/LegislatorV6.tsx). The approved demo was drawn for a PA
+// House member, so these start from its own words (web/approved_designs/legislator_page/port.json `words`) and change
+// only what the Member_Stats job (legislators/pa_job.py) reads differently from the demo's calibration corpus:
+//   * bills from the two sessions shown, 2023–26 (the demo read 2009–26), so a first bill in 2023 reads "2023 or
+//     earlier"; the usual rate for bills like theirs is measured on every earlier session read, back to 2019;
+//   * bill names are the titles PA publishes (the demo used co-sponsorship memo titles, a file the job does not read);
+//   * floor votes from Open States for 2025–26 only: its 2023–24 file names 35 voters with no person id, so that
+//     session's votes are withheld (pa_history.MAX_VOTER_ID_MISSING) and no vote row is drawn for it.
+// The words that name years (data_start, span, votes_source, carry_info) are also written by the job from the
+// sessions it read (pa_job.page_words) and replace these on each page, so a new session needs no edit here.
+// Kept in this file, not its own module: the state goldens transpile ONE file with no runtime imports
+// (web/tools/ts2mjs.mjs). Election words stay placeholders until results are loaded (owner-approved, 2026-12-17).
+const paShared = {
+  state: "Pennsylvania", state_abbr: "PA",
+  town: "township", towns: "townships", Town: "Township", town_head: "By township",
+  data_start: "2023", span: "2023–26", votes_source: "Open States roll calls (2025–26)",
+  towns_info: "Census ACS 2020–24 for each township. Where a township is only partly in the district, its numbers are for the whole township, and the share of its land inside the district is shown under its name.",
+  carry_info: "Usual for bills like theirs: how many would have got out of committee if their bills did as well as earlier bills (from 2019 on) sent to the same committees by members of the same party standing. Bill names: the titles PA publishes.",
+  newest_info: "Their bills this session, newest bill number first. Names are the titles PA publishes.",
+  el_need: "needs PA results",
+  el_results_info: "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet.",
+};
+
+export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
+  text: {
+    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; PA bill history exports and sponsors; Open States floor roll calls. Elections and the team contact log are not loaded yet.",
+    where: "Where it is in Pennsylvania",
+  },
+  words: {
+    lower: {
+      ...paShared, chamber: "House", district_label: "House District", district_abbr: "HD",
+      seats_info: "From the House roster feed. Chairs are marked.",
+      other_title: "Sen.", other_district: "Senate District", other_abbr: "SD", overlap_label: "Senate overlap",
+      el_races: "every House race since they took office",
+      el_district_info: "Next election: PA House members serve two-year terms, elected in even years; the general is the first Tuesday after the first Monday in November.",
+      el_years: "2026,2024,2022",
+      next_election: "Primary spring 2028 · general Nov 7, 2028",
+    },
+    upper: {
+      ...paShared, chamber: "Senate", district_label: "Senate District", district_abbr: "SD",
+      seats_info: "From the Senate roster feed. Chairs are marked.",
+      other_title: "Rep.", other_district: "House District", other_abbr: "HD", overlap_label: "House overlap",
+      el_races: "every Senate race since they took office",
+      el_district_info: "Next election: PA senators serve four-year terms. Odd-numbered districts are elected in presidential years, even-numbered districts in the years between; the general is the first Tuesday after the first Monday in November.",
+    },
+  },
+  // PA's committee-assignment feeds list nobody from sine die (Nov 30) until the new session names its committees
+  // (measured 2026-12-01 → audit #178), so the roster tab can be written with no seat. The page then shows none and says so.
+  rosterEmpty: "No committee seats are listed: PA's committee lists end with the session (Nov 30) and the new session's are not named yet.",
+  // Senators serve four years and half the seats are elected each even year: the 25 odd-numbered districts with the
+  // presidential election (2024, 2028), the 25 even-numbered between (2022, 2026). A district number that does not read
+  // as a number gets no words (types.pageWords), so the page shows the older one rather than a guessed cycle.
+  byParity: {
+    upper: {
+      odd: { el_years: "2024,2020,2016", next_election: "Primary spring 2028 · general Nov 7, 2028" },
+      even: { el_years: "2026,2022,2018", next_election: "Primary spring 2030 · general Nov 5, 2030" },
+    },
+  },
+};
 
 export const PA: StateConfig = {
   code: "PA",
@@ -27,6 +87,7 @@ export const PA: StateConfig = {
   // robots.txt protects /legislation/bills/* and no page URL is verified, so no per-bill link is guessed.
   billUrl: () => "",
   features: { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false },
+  legislatorPage: PA_LEGISLATOR_PAGE,   // the approved legislator page's words (Member_Stats job, 2026-12-20)
   // Outside checks (2026-12-15): a job that is not the bill job re-reads the source and compares the published sheet.
   outsideChecks: [
     { cat: "Accuracy", check: "check:accuracy", label: "Accuracy check", proves: "every published title, sponsor and action is in the source" },

@@ -28,14 +28,12 @@ CELL_CHARS and joined by the site.
 from __future__ import annotations
 
 import datetime
-import json
 from typing import Callable, Dict, List, Optional, Tuple
 
-from . import portfolio as P
+from . import member_stats as MS
 from . import va_history as VH
 
-TAB = "Member_Stats"
-CELL_CHARS = 45000
+TAB, CELL_CHARS = MS.TAB, MS.CELL_CHARS
 FILES = ("BILLS.CSV", "Sponsors.csv", "HISTORY.CSV", "VOTE.CSV", "Members.csv")
 BLOB = "https://lis.blob.core.windows.net/lisfiles/{code}/{file}"
 # Share of a closed session's sponsors with no party before the run stops. A few are routine: members who prefiled and
@@ -88,20 +86,10 @@ def read_closed(code: str, get_text: Callable[[str], str], committees: List[dict
     return s
 
 
-def _grid_rows(legislators: List[list]) -> Tuple[Dict[str, dict], List[str]]:
-    head = legislators[0]
-    need = ["Member ID", "Name", "Chamber", "District", "Party"]
-    missing = [n for n in need if n not in head]
-    if missing:
-        raise RuntimeError(f"Legislators tab has no {missing} column")
-    rows = [dict(zip(head, r)) for r in legislators[1:] if r and r[0].strip()]
-    return {r["Member ID"].strip(): r for r in rows}, [r["Member ID"].strip() for r in rows]
-
-
 def build(bill_values: List[list], legislators: List[list], closed: List[dict], active: str, now_utc: str,
           chambers: Dict[str, str]) -> Tuple[List[list], dict]:
     """The tab: header + one row per member on the Legislators tab. Pure: every input is passed in."""
-    by_id, order = _grid_rows(legislators)
+    by_id, order = MS.legislator_rows(legislators)
     word = {v: k for k, v in chambers.items()}                       # "House" -> "H"
     party_now = {m: r["Party"].strip() for m, r in by_id.items() if r["Party"].strip()}
     chamber_now = {m: word[r["Chamber"].strip()] for m, r in by_id.items() if r["Chamber"].strip() in word}
@@ -113,29 +101,14 @@ def build(bill_values: List[list], legislators: List[list], closed: List[dict], 
     earlier = [s for s in closed if term_label(int(s["code"][:4])) != label]
     term = VH.biennium(label, first_year[-1], open_s) if first_year else {**open_s, "label": label}
     sessions = earlier + [term]                                       # carry / ties / first session
-    rates = P.expected_rates(sessions)
     names: Dict[str, str] = {}
     for s in closed:
         names.update(s.get("names", {}))
     names.update({m: r["Name"].strip() for m, r in by_id.items() if r["Name"].strip()})
-    rows, sizes, empty = [], [], 0
-    for m in order:
-        carry = P.carry(m, sessions, rates)
-        t = P.ties(m, sessions, names)
-        body = {"id": m, "first_session": P.first_session(m, sessions), "carry": carry,
-                "votes": P.votes(m, closed), "work": t["work"], "ties": t["legislator"],
-                "bills": P.bill_rows(m, sessions, [c["session"] for c in carry])}
-        if not carry and not body["votes"] and not body["bills"]:
-            empty += 1
-        text = json.dumps(body, ensure_ascii=False, separators=(",", ":"))
-        sizes.append(len(text))
-        rows.append([m, now_utc] + [text[i:i + CELL_CHARS] for i in range(0, len(text), CELL_CHARS)])
-    width = max([len(r) for r in rows] + [3])
-    head = ["Member ID", "Data As Of (UTC)"] + [f"Stats {i}" for i in range(1, width - 1)]
-    stats = {"member_stats_rows": len(rows), "member_stats_empty": empty, "member_stats_largest_chars": max(sizes or [0]),
-             "member_stats_term": label, "member_stats_sessions": [s["code"] for s in sessions],
-             "member_stats_open_bills": len(open_s["bills"])}
-    return [head] + [r + [""] * (width - len(r)) for r in rows], stats
+    grid, stats = MS.grid(order, sessions, closed, names, now_utc)
+    stats.update({"member_stats_term": label, "member_stats_sessions": [s["code"] for s in sessions],
+                  "member_stats_open_bills": len(open_s["bills"])})
+    return grid, stats
 
 
 def gather(http, active: str, authorized, headers: Optional[dict] = None, blob_get=None) -> Tuple[List[dict], dict]:
