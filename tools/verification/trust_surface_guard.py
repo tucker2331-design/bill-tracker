@@ -182,13 +182,17 @@ CHECK_LABELS = {
     "accuracy": "Accuracy check — every published title, sponsor and action is in the source",
     "completeness": "Completeness check — every source bill and action is published",
     "stability": "Stability check — header, no duplicate bills, payload readable, room under the cell limit",
+    # Only for states whose source stamps itself (state_checks.LIVENESS_STATES): our copy matching a frozen source
+    # passes the three checks above, so this one asks whether the source is still publishing (feed_liveness.py).
+    "liveness": "Liveness check — the source itself is still publishing (its own stamp is under 2 days old)",
 }
 CHECK_GRACE = timedelta(days=2)
 
 
-def check_rows(values, now):
-    """Check_Results values (header + rows) -> Guard_Status rows. Pure; unit-tested. A missing, malformed or stale
-    result is never a pass: absent -> never_run, unreadable -> unknown, older than the grace -> overdue."""
+def check_rows(values, now, checks=("accuracy", "completeness", "stability")):
+    """Check_Results values (header + rows) -> Guard_Status rows, one per name in `checks` (the state's own list,
+    state_checks.check_names). Pure; unit-tested. A missing, malformed or stale result is never a pass: absent ->
+    never_run, unreadable -> unknown, older than the grace -> overdue."""
     head = [c.strip() for c in (values[0] if values else [])]
     want = ["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]
     found = {}
@@ -198,7 +202,8 @@ def check_rows(values, now):
             if r[1] in CHECK_LABELS:
                 found[r[1]] = r
     out = []
-    for key, label in CHECK_LABELS.items():
+    for key in checks:
+        label = CHECK_LABELS[key]
         base = {"check": f"check:{key}", "label": label, "every": "daily", "last_success": None, "fails": 0,
                 "url": "", "last_run": None, "recent": ""}
         r = found.get(key)
@@ -670,7 +675,7 @@ def main(argv):
     else:
         cfg = STATE_SURFACES[state]
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from state_checks import sheet_id
+        from state_checks import check_names, sheet_id
         sheet = sheet_id(state)
         if not sheet:
             print(f"❌ [trust_surface] {state}: no spreadsheet id ({cfg['sheet_env']}) — cannot judge or write this state.")
@@ -689,9 +694,10 @@ def main(argv):
                 results = None
             if results is None:
                 rows += [{**r, "state": "unknown", "detail": "Check_Results unreadable"}
-                         for r in check_rows([["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]], now)]
+                         for r in check_rows([["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]], now,
+                                             check_names(state))]
             else:
-                rows += check_rows(results, now)
+                rows += check_rows(results, now, check_names(state))
     if state is None or STATE_SURFACES[state].get("site", True):
         rows += check_live_site(now, state or "VA", STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker")
     if os.environ.get("GCP_CREDENTIALS"):

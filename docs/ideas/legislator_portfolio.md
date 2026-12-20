@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-20
 status: active
-open_loop: VA and PA are built (VA live since 2026-12-20; PA's job "PA · Legislators · Update" in the PR after #330, run once by hand after merge). Owner calls left: empty-section wording (incl. PA's committee column between sessions: today the reason is only in the (i) note); "Laws they work on" has no structural source in either state; PA 2023–24 votes withheld (Open States left 35 voter ids blank). CA when its stats resume.
+open_loop: VA and PA are live (both 2026-12-20; PA via #331, first write 15:16 UTC, 288 members). Owner calls left: empty-section wording (incl. PA's committee column between sessions: today the reason is only in the (i) note); "Laws they work on" has no structural source in either state; PA 2023–24 votes withheld (Open States left 35 voter ids blank). CA when its stats resume.
 ---
 
 # The legislator portfolio — a member as a whole

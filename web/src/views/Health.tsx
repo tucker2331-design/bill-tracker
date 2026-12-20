@@ -102,7 +102,7 @@ const shortDay = (d: Date | null) => d ? d.toLocaleDateString(undefined, { day: 
 // Guard_Status is rewritten every 6 h; three missed runs (with GitHub's schedule slippage) means the watcher itself
 // has stopped — a problem in its own right, since nothing else would notice.
 const GUARD_STALE_H = 18;
-// Which independent check speaks for each category ("outside check"), from the state's config; Freshness has none.
+// Which independent check speaks for each category ("outside check"), from the state's config (PA and CA: Freshness is the liveness check; VA has none).
 const OUTSIDE: Partial<Record<Category, string>> = Object.fromEntries(STATE.outsideChecks.map((g) => [g.cat, g.check]));
 
 interface Problem { check: string; state: string; since: string; affects: string; wrong: Impeach; fix: { text: string; url: string } | null }
@@ -203,11 +203,23 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     { id: "behind", cat: "Accuracy", name: "Bills where LIS has a newer action than our history", value: num(cx?.history_behind_lis),
       of: num(cx?.history_behind_lis_of) ?? undefined, limit: 0, max: 50, impeaches: "yes",
       note: num(cx?.events_backlog) ? `${cx?.events_backlog} queued for the next runs` : undefined },
+    // LIS's class list (bill_tracker.fetch_bill_classes, audit #192): read page 1 only until 2026-12-20, so 2,645 of
+    // 3,645 bills of 2026 showed ungrouped. Carried-over bills are listed under the session they came from: counted in
+    // the note, not the value. Absent on older payloads.
+    { id: "class", cat: "Completeness", name: "Bills of this session LIS gave no class", value: num(cx?.class_missing),
+      of: c && written > 0 ? written : undefined, limit: 0, max: 50, impeaches: "no",
+      note: [num(cx?.class_missing_carried) ? `${cx?.class_missing_carried} carried over from last session (LIS lists their class there)` : "",
+             typeof cx?.class_note === "string" ? cx.class_note : ""].filter(Boolean).join("; ") || undefined },
     { id: "patron", cat: "Completeness", name: "Bills with no chief patron", value: c && written > 0 ? c.patron_missing ?? written - (c.patron_present ?? 0) : null, of: written || undefined, limit: 0, max: 20, impeaches: "no" },
     // the old 8% band, expressed as the count it allows out of this cycle's rows
     { id: "unclass", cat: "Completeness", name: "Rows with no class", value: h && total > 0 ? m.legevent_route_blank ?? 0 : null, of: total || undefined, limit: Math.floor(0.08 * total), max: Math.floor(0.25 * total) || 1, impeaches: "no" },
     { id: "billage", cat: "Freshness", name: "Bill data age" + speedNote, value: dataAsOf ? +hoursSince(dataAsOf).toFixed(1) : null, limit: billLimit, max: billLimit * 4, unit: "h", impeaches: "no" },
     { id: "calage", cat: "Freshness", name: "Calendar data age" + speedNote, value: h?.calendarFreshness ? +hoursSince(h.calendarFreshness).toFixed(1) : null, limit: calLimit, max: calLimit * 4, unit: "h", impeaches: "no" },
+    // Is each LIS file still moving? (feed_liveness.py) Our copy matching a frozen file passes every other check; this
+    // compares each file's own last-modified time with its siblings and the clock. Absent on older payloads.
+    { id: "feeds", cat: "Freshness", name: "LIS files that stopped updating", value: num(cx?.feeds_stale),
+      of: num(cx?.feeds_stale_of) ?? undefined, limit: 0, max: 5, impeaches: "unknown",
+      note: typeof cx?.feeds_why === "string" && cx.feeds_why ? cx.feeds_why : undefined },
     { id: "inv", cat: "Stability", name: "Rows failing a format rule at write", value: num(m.invariant_violations), limit: 0, max: 60, impeaches: "no", note: "breaker trips at 50" },
     unknownOutcome,
     // What's new "(In the House)": the No-chamber bucket must be exactly the rows LIS leaves blank (bill_tracker.py)

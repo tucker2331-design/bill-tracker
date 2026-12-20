@@ -30,8 +30,8 @@ status: active
   [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room** (paused by owner). **Legislator page = the approved v6 file itself (2026-12-19)**, checked pixel for pixel by
   `design-match` CI with a merge gate ([[workflow/approved_designs]]). **2026-12-20: LIVE for every VA member (#330
   merged; first Member_Stats write 11:07 UTC, 162 members)** — no file per member: the daily "VA · Legislators · Update"
-  job writes one tab and the site assembles each page when it opens. **PA built 2026-12-20** ("PA · Legislators ·
-  Update", PR after #330; first write by hand after merge) — owner calls left in
+  job writes one tab and the site assembles each page when it opens. **PA LIVE 2026-12-20** ("PA · Legislators ·
+  Update", #331 merged; first Member_Stats write 15:16 UTC, 288 members) — owner calls left in
   ([[ideas/legislator_portfolio]] §0.1, [[ideas/drafting_war_room]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
   **Full Health for every state — DONE (#285, #286); publish breaker built for all four bill jobs (2026-12-19), read-back
@@ -48,15 +48,16 @@ status: active
   missing dated actions (67 new bills had none).** Fix built (per-bill LIS events for behind bills, 150/run; Health
   instrument "Bills where LIS has a newer action than our history"), PR pending owner OK. Before Jan 13: decide how
   same-day actions reach the bill card in session — [[state/open_anti_patterns]] #22, [[failures/assumptions_audit]] #181. LIS events can name the wrong committee (#23, case law #182).
-  **🟡 Earlier (2026-12-15 23:45 UTC): VA ROLLED OVER TO 2027 TODAY — four weeks before Jan 13, the date the plan assumed.** LIS now flags 20271 (with 20262, 20261), so both VA workers followed it, as #163 designs: the bill job (19:45) wrote **501 bills** (443 continued from 2026 with their history, 58 new prefiles; a WARN fired for the 58 prefiles' keyword-fallback outcomes), and the calendar (23:02) archived 2026 and now shows 0 meetings (2027 has none yet; its DOCKET.CSV is 404 until committees meet). **The 2026 archive is restored (2026-12-16):** the early rollover had saved a mid-refill copy (5,419 unconfirmed rows); a new gate stops a repeat and `Session_20261` is back to the Dec 11 copy (38,120 rows, 5 unconfirmed). Owner: delete the kept bad copy `Session_20261_20261216` when convenient — [[state/open_anti_patterns]] #19. CA (#164) and NY (restored, 25,557 bills) green; PA green, now maps vetoes (#293). Cloudflare tick: owner renewed the token 12-15; dispatches at 19:45, 23:00, 23:15 verified. Detail: [[log]] 2026-12-15, [[knowledge/session_rollover_2026_27]]. **Accuracy Sentinel red since Dec 15 = a false alarm** (0 history rows read as "0.0% router"); fix makes ratios three-state and the worker count every history row it leaves out ([[failures/assumptions_audit]] #172). The vote check's 2026 session pin is next debt ([[state/open_anti_patterns]] #20).
+  **🟡 Earlier (2026-12-15 23:45 UTC): VA ROLLED OVER TO 2027 TODAY — four weeks before Jan 13, the date the plan assumed.** LIS now flags 20271 (with 20262, 20261), so both VA workers followed it, as #163 designs: the bill job (19:45) wrote **501 bills** (443 continued from 2026 with their history, 58 new prefiles; a WARN fired for the 58 prefiles' keyword-fallback outcomes), and the calendar (23:02) archived 2026 and now shows 0 meetings (2027 has none yet; its DOCKET.CSV is 404 until committees meet). **The 2026 archive is restored (2026-12-16):** the early rollover had saved a mid-refill copy (5,419 unconfirmed rows); a new gate stops a repeat and `Session_20261` is back to the Dec 11 copy (38,120 rows, 5 unconfirmed). Owner: delete the kept bad copy `Session_20261_20261216` when convenient — [[state/open_anti_patterns]] #19. CA (#164) and NY (restored, 25,557 bills) green; PA green, now maps vetoes (#293). Cloudflare tick: owner renewed the token 12-15; dispatches at 19:45, 23:00, 23:15 verified. Detail: [[log]] 2026-12-15, [[knowledge/session_rollover_2026_27]]. **Accuracy Sentinel red since Dec 15 = a false alarm** (0 history rows read as "0.0% router"); fix makes ratios three-state and the worker count every history row it leaves out ([[failures/assumptions_audit]] #172). The vote check now follows Sheet1's session (fixed 2026-12-20, [[state/open_anti_patterns]] #20).
 
 ## NEXT (needs owner infra / a decision — then I execute)
 
 - **🧭 STANDING ORDER (owner 2026-12-20):** "keep working indefinetely until youve finished everything in the que except
   predictions for states outside of pa and va." Then, in this order: (1) a **UI standardization audit** by design
-  principles (e.g. the War Room vs bill-card mismatch): list what to fix and **demo the fixes, do not implement**;
+  principles (e.g. the War Room vs bill-card mismatch): list what to fix and **demo the fixes, do not implement** — DEMOED
+  2026-12-20, 12 findings, awaiting owner yes/no: [[design/ui_standardization_audit]];
   (2) the **drafting room** redesigned through every legislator-page critique, **old and new side by side**
-  ([[ideas/drafting_war_room]]). First in the queue: the legislator pages ([[ideas/legislator_portfolio]]).
+  ([[ideas/drafting_war_room]]) — SHOWN 2026-12-20 (§9), awaiting owner review. First in the queue: the legislator pages ([[ideas/legislator_portfolio]]).
 
 - **🔔 BRING BACK (owner 2026-12-20): the Search ↔ War Room visual-consistency conversation, and "what full bill page".**
   Owner: "for the search and war room consistencey delay that convo for later where we can focus on it soley. bring it
@@ -123,9 +124,11 @@ status: active
 
 ## READY
 - [[architecture/state_source_register]] — **owner 2026-12-20: every outside source registered with what we assume
-  about it; a push that reads a new unregistered source fails (point 21).** Open: 18 of 20 feeds have no freshness check;
-  next is per-feed liveness contracts (each feed must agree with an independent source in session). Principle:
-  [[workflow/the_machine]].
+  about it; a push that reads a new unregistered source fails (point 21).** **Liveness BUILT 2026-12-20
+  (`feed_liveness.py`):** VA's five bill-job LIS files are judged against their siblings and the clock (Health row "LIS
+  files that stopped updating": reads 1 of 4 today, HISTORY.CSV 143 days behind); PA and CA get a 4th outside check
+  (liveness). 8 of 22 feeds now freshness-watched. Open: content referees in session (meetings held vs actions dated),
+  VOTE.CSV, NY. Principle: [[workflow/the_machine]].
 - [[ideas/carryover_session_display]] — **option D BUILT 2026-12-20 (PR open):** LIS flags all 443 carried bills carried over AND failed; when both are set, Failed wins and the chip reads "Dead · carried over from last session".
 - [[design/owner_design_voice]] — **legislator page v6 published (two owner reviews 2026-12-17 applied). QUEUED for idle time (owner 2026-12-17): the full-source design reading pass** ([[workflow/research_full_sources]]).
 - [[ideas/naming_standardization]] — **QUEUED (owner 2026-12-17): one name schema `<Where> · <What> · <Kind>` for every workflow, check, alert, sheet and site** (today: 42 workflows, 4 state-prefixed, 6 named after PRs; "Section 9" in 65 files). Next: the read-only audit table → owner signs off on the schema → rename in 3 phases → a CI naming check.

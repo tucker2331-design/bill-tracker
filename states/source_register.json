@@ -18,6 +18,10 @@
     {
      "by": "tools/verification/accuracy_sentinel.py",
      "what": "every meeting action has a time (Section 9)"
+    },
+    {
+     "by": "feed_liveness.py",
+     "what": "each run, its Last-Modified against its LIS siblings (fails more than 2 days behind them) and the clock (fails when every file is over 2 days old); Health row 'LIS files that stopped updating'"
     }
    ],
    "freshness_watched": true,
@@ -39,10 +43,15 @@
     "carried-over bills are the ones LIS itself marks Failed and continued (the basis of the carryover display, option D)",
     "a carried-over bill that has since died flags BOTH Carried_over=Y and Failed=Y (443 of 443, 2026-12-20); an alive carried bill flags Carried_over only — option D keys on the pair"
    ],
-   "breaks_when": "If it freezes, history_behind_lis reads 0 and the HISTORY check goes blind: it is the referee for HISTORY.CSV and nothing referees it.",
-   "watched_by": [],
-   "unwatched": "Nothing compares its newest date with an independent source (candidate: the newest past meeting on the Schedule API in session).",
-   "freshness_watched": false,
+   "breaks_when": "If it freezes, history_behind_lis reads 0 and the HISTORY check goes blind: it is the referee for HISTORY.CSV. Since 2026-12-20 its own stamp is refereed by its siblings and the clock.",
+   "watched_by": [
+    {
+     "by": "feed_liveness.py",
+     "what": "each run, its Last-Modified against its LIS siblings (fails more than 2 days behind them) and the clock (fails when every file is over 2 days old); Health row 'LIS files that stopped updating'"
+    }
+   ],
+   "unwatched": "Its CONTENT is not refereed: a file LIS rewrites nightly with frozen rows passes (candidate in session: meetings the Schedule API says were held vs actions dated that day).",
+   "freshness_watched": true,
    "kind": "feed",
    "files": [
     "BILLS.CSV"
@@ -60,9 +69,14 @@
     "Senate dockets confirmed complete; House coverage measured per session"
    ],
    "breaks_when": "A stale or partial docket hides a bill from an agenda; the calendar would show the meeting without it.",
-   "watched_by": [],
-   "unwatched": "No check compares its dockets with the Schedule API's meetings for freshness.",
-   "freshness_watched": false,
+   "watched_by": [
+    {
+     "by": "feed_liveness.py",
+     "what": "each run, its Last-Modified against its LIS siblings (fails more than 2 days behind them) and the clock (fails when every file is over 2 days old); Health row 'LIS files that stopped updating'"
+    }
+   ],
+   "unwatched": "Absent before a session's first docket (404 for 20271 on 2026-12-20): shown as absent, never fresh. Its CONTENT is not refereed: a file LIS rewrites nightly with frozen rows passes (candidate in session: meetings the Schedule API says were held vs actions dated that day).",
+   "freshness_watched": true,
    "kind": "feed",
    "files": [
     "DOCKET.CSV"
@@ -108,10 +122,14 @@
     {
      "by": "tools/verification/shape_watch.py",
      "what": "sponsor member ids must resolve in the Legislators tab (join collapse fails)"
+    },
+    {
+     "by": "feed_liveness.py",
+     "what": "each run, its Last-Modified against its LIS siblings (fails more than 2 days behind them) and the clock (fails when every file is over 2 days old); Health row 'LIS files that stopped updating'"
     }
    ],
-   "unwatched": "Freshness itself is not checked (a new bill with no sponsor rows is not flagged).",
-   "freshness_watched": false,
+   "unwatched": "Its CONTENT is not refereed: a file LIS rewrites nightly with frozen rows passes (candidate in session: meetings the Schedule API says were held vs actions dated that day).",
+   "freshness_watched": true,
    "kind": "feed",
    "files": [
     "Sponsors.csv"
@@ -128,9 +146,14 @@
     "each introduced bill gets a summary row, ranked by the source's own summary types"
    ],
    "breaks_when": "Bill cards keep an old summary or none.",
-   "watched_by": [],
-   "unwatched": "No freshness or coverage check.",
-   "freshness_watched": false,
+   "watched_by": [
+    {
+     "by": "feed_liveness.py",
+     "what": "each run, its Last-Modified against its LIS siblings (fails more than 2 days behind them) and the clock (fails when every file is over 2 days old); Health row 'LIS files that stopped updating'"
+    }
+   ],
+   "unwatched": "Its CONTENT is not refereed: a file LIS rewrites nightly with frozen rows passes (candidate in session: meetings the Schedule API says were held vs actions dated that day).",
+   "freshness_watched": true,
    "kind": "feed",
    "files": [
     "Summaries.csv"
@@ -450,7 +473,7 @@
    "state": "PA",
    "source": "palegis.us Bill History export (XML)",
    "assumes": [
-    "PA regenerates it hourly",
+    "PA regenerates it hourly (it says Monday through Friday; measured also stamped Sunday 2026-12-20 9:30 ET)",
     "it lists every bill and action of the session"
    ],
    "breaks_when": "A frozen export passes the outside checks (our copy matches it).",
@@ -462,10 +485,14 @@
     {
      "by": "tools/verification/shape_watch.py",
      "what": "the published tab keeps its shape"
+    },
+    {
+     "by": "tools/verification/state_checks.py",
+     "what": "liveness row: the export's own exportDate must be under 2 days old (feed_liveness.py)"
     }
    ],
-   "unwatched": "Nothing fails when the export stops changing during session.",
-   "freshness_watched": false,
+   "unwatched": "Its CONTENT is not refereed: an export restamped hourly with frozen rows passes (candidate: the RSS schedule's held meetings vs actions dated that day, once a populated schedule is captured, Jan 2027).",
+   "freshness_watched": true,
    "kind": "feed",
    "urls": [
     "www.palegis.us/data/file"
@@ -605,7 +632,7 @@
    "state": "CA",
    "source": "leginfo bulk downloads (pubinfo yearly and daily zips)",
    "assumes": [
-    "the daily zip is published each weekday",
+    "a daily zip is published every day of the week (pubinfo_daily_<Day>.zip, all seven present, measured 2026-12-20)",
     "the yearly zip is the session's full load"
    ],
    "breaks_when": "A stale daily zip passes the outside checks (our copy matches it).",
@@ -617,10 +644,14 @@
     {
      "by": "tools/verification/shape_watch.py",
      "what": "the published tab keeps its shape"
+    },
+    {
+     "by": "tools/verification/state_checks.py",
+     "what": "liveness row: the newest daily zip's Last-Modified must be under 2 days old (feed_liveness.py)"
     }
    ],
-   "unwatched": "Nothing fails when the newest daily file stops advancing.",
-   "freshness_watched": false,
+   "unwatched": "Its CONTENT is not refereed: a zip republished daily with frozen rows passes.",
+   "freshness_watched": true,
    "kind": "feed",
    "urls": [
     "downloads.leginfo.legislature.ca.gov/"

@@ -121,6 +121,9 @@ jobs:
             test_state_va_goldens.py \
             test_docket_ingest.py \
             test_bill_events_fill.py \
+            test_feed_liveness.py \
+            test_reconcile_votes.py \
+            test_bill_class_pages.py \
             test_pa_bill_tracker.py \
             test_ca_bill_tracker.py \
             test_ca_roster.py \

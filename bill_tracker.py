@@ -49,6 +49,7 @@ from google.oauth2.service_account import Credentials
 import states   # Standard #6: every Virginia assumption lives in states/va.py, not in this pipeline
 import action_where   # What's new "(In the House)" side tab (additive; Bill_Tracker unchanged)
 import bill_events_fill   # history the bulk file is missing, from LIS's per-bill events (audit #181)
+import feed_liveness   # is each LIS file still moving? (siblings + clock, zero extra requests)
 import cadence   # LIS-safety guardrail #5 — the SHARED cadence decision (same signal the calendar worker maintains)
 # When this cycle STARTED (process start, before jitter) -- the cadence marker in Z1 (cadence.IN_WINDOW_MIN_INTERVAL).
 CYCLE_START_UTC = datetime.datetime.now(pytz.utc)
@@ -108,6 +109,7 @@ HEADERS = _ADAPTER.HEADERS
 SPREADSHEET_ID = _ADAPTER.SPREADSHEET_ID
 normalize_session_code = _ADAPTER.normalize_session_code   # the state's session-code format (LIS: 5-digit "20261")
 committee_name_for_code = _ADAPTER.committee_name_for_code   # committee CODE -> name, read live (DOCKET's Com_no)
+blob_last_modified = _ADAPTER.blob_last_modified             # a fetched blob's Last-Modified (feed liveness)
 
 BILL_TRACKER_TAB = "Bill_Tracker"
 BILL_LIST_URL = STATE.urls["bill_list"]
@@ -115,6 +117,12 @@ BILL_LIST_URL = STATE.urls["bill_list"]
 
 def _blob_url(blob_code, name):
     return STATE.urls["blob"].format(session=blob_code, file=name)
+
+
+# Every blob file this job reads (test_feed_liveness.py checks the list against the _blob_url calls in this file, so a
+# new file cannot be fetched without being judged). Judged together after the fetches: a file more than two days behind
+# its siblings has stopped moving even when our copy matches it (feed_liveness.py; audit #181).
+LIS_FILES = ("BILLS.CSV", "Sponsors.csv", "Summaries.csv", "HISTORY.CSV", "DOCKET.CSV")
 _TALLY_RE = re.compile(r'(\d+-Y\s+\d+-N(?:\s+\d+-A\w*)?)', re.IGNORECASE)
 
 
@@ -792,6 +800,50 @@ def _fill_history_from_events(http_session, blob_code, universe, bills_meta, his
     return stats
 
 
+CLASS_PAGE = 1000   # bills per LegislationSearch page (LIS caps a page; measured 2026-12-14: 1,000 of 3,645 on page 1)
+
+
+def fetch_bill_classes(http_session, blob_code, n_universe):
+    """{bill number: LIS LegislationClass}, pages read, note. FAIL-OPEN: any failure returns what was read so far
+    with the reason in `note` (the UI then shows those bills ungrouped; a blank class is an honest absence).
+
+    PAGED (audit #192): LIS returns at most CLASS_PAGE bills per call. The job used to ask for page 1 only, and on
+    2026-12-14 (session 20261) classified 1,000 of 3,645 bills. Pages are read until one comes back short, bounded by
+    the universe (never more pages than the bill count needs). That LIS honours PageNumber is checked each run: a page
+    that repeats a bill already seen stops the loop and is reported, never read as new bills."""
+    bill_class, pages, note, seen = {}, 0, "", set()
+    try:
+        for page in range(1, n_universe // CLASS_PAGE + 2):
+            resp = http_session.post(
+                STATE.urls["legislation_search"],
+                headers={**HEADERS, "Content-Type": "application/json; charset=utf-8",
+                         "X-Pagination": json.dumps({"PageNumber": page, "PageSize": CLASS_PAGE})},
+                json={"SessionCode": blob_code}, timeout=30)
+            if not (resp.status_code == 200 and resp.content[:1] == b"{"):
+                note = f"page {page}: HTTP {resp.status_code}, not a JSON object"
+                break
+            items = resp.json().get("Legislations") or []
+            nums = [str(b.get("LegislationNumber") or "").strip() for b in items]
+            if seen & set(nums):
+                note = f"page {page} repeats bills from an earlier page: LIS ignored PageNumber"
+                break
+            seen.update(nums)
+            pages += 1
+            for n, b in zip(nums, items):
+                c = str(b.get("LegislationClass") or "").strip()
+                if n and c:
+                    bill_class[n] = c
+            if len(items) < CLASS_PAGE:
+                break
+        print(f"📑 LegislationClass: {len(bill_class)} of {n_universe} bills classified ({pages} page(s))"
+              + (f" — {note}" if note else ""))
+    except Exception as e:
+        # Surfaced, never swallowed (Standard #4). A blank class is an honest absence, not a wrong label.
+        note = f"fetch failed: {type(e).__name__}: {e}"[:300]
+        print(f"⚠️  LegislationClass fetch failed ({e}); bills will carry no class this cycle.")
+    return bill_class, pages, note
+
+
 def build_bill_records(http_session, session_code, extras=None):
     """Build one structural record per bill. Returns (records, completeness).
     `extras` (a dict, optional) receives side outputs that are NOT part of Bill_Tracker — today `action_where`
@@ -835,7 +887,7 @@ def build_bill_records(http_session, session_code, extras=None):
         print(f"⚠️ Session display-name lookup failed ({_sess_err}) — the header will show the raw code. "
               f"Bill data is unaffected.")
 
-    # 1b) LEGISLATION CLASS — one extra POST, all bills in a single page.
+    # 1b) LEGISLATION CLASS — one extra POST per 1,000 bills (LIS pages the list; see PAGED below).
     #
     # WHY A SECOND CALL: the universe endpoint above carries `LegislationTypeCode` (R/B/J) which separates
     # resolutions from bills but NOT a commending resolution from a substantive one — SR2001 ("2026 Special
@@ -848,23 +900,8 @@ def build_bill_records(http_session, session_code, extras=None):
     #
     # FAIL-OPEN: a failure here leaves every class blank and the UI shows one ungrouped list — the product
     # it is today. It must NEVER block the write, because a grouping nicety is not worth losing a cycle.
-    bill_class = {}
-    try:
-        _cls_resp = http_session.post(
-            STATE.urls["legislation_search"],
-            headers={**HEADERS, "Content-Type": "application/json; charset=utf-8",
-                     "X-Pagination": json.dumps({"PageNumber": 1, "PageSize": 1000})},
-            json={"SessionCode": blob_code}, timeout=30)
-        if _cls_resp.status_code == 200 and _cls_resp.content[:1] == b"{":
-            for _b in (_cls_resp.json().get("Legislations") or []):
-                _n = str(_b.get("LegislationNumber") or "").strip()
-                _c = str(_b.get("LegislationClass") or "").strip()
-                if _n and _c:
-                    bill_class[_n] = _c
-        print(f"📑 LegislationClass: {len(bill_class)} of {len(universe)} bills classified")
-    except Exception as _cls_err:
-        # Surfaced, never swallowed (Standard #4). A blank class is an honest absence, not a wrong label.
-        print(f"⚠️  LegislationClass fetch failed ({_cls_err}); bills will carry no class this cycle.")
+    # PAGED: see fetch_bill_classes (audit #192).
+    bill_class, class_pages, class_note = fetch_bill_classes(http_session, blob_code, len(universe))
 
     # 2) HISTORY (guarded) → per-bill rows WITH the refid (needed for the structural position).
     hist_df = safe_fetch_csv(_blob_url(blob_code, "HISTORY.CSV"))
@@ -1125,6 +1162,16 @@ def build_bill_records(http_session, session_code, extras=None):
         # than our newest history row, counted AFTER the event fill. 0 is the only healthy value. It does not care
         # WHY a bill is behind, so it also catches the next unknown way a source goes stale.
         **fill_stats,
+        # LIS's class coverage (open_anti_patterns #21, audit #192). class_missing counts bills LIS should have
+        # classified this session and did not: a bill carried over from the last session is listed under THAT session,
+        # so those are counted apart (class_missing_carried), shown, and not a failure of this session's list.
+        "class_classified": sum(1 for r in records if r["legislation_class"]),
+        "class_missing": sum(1 for r in records if not r["legislation_class"]
+                             and not (bills_meta.get(r["bill"]) or {}).get("carried_over")),
+        "class_missing_carried": sum(1 for r in records if not r["legislation_class"]
+                                     and (bills_meta.get(r["bill"]) or {}).get("carried_over")),
+        "class_pages": class_pages,
+        "class_note": class_note,
         "in_history_not_in_universe": sorted(history_bills - universe_bills),  # should be empty
         "skipped_malformed_universe": skipped_universe,
         # Unparseable DOCKET dates as a RATE with its explicit denominator (Standard #7), not a bare
@@ -1426,6 +1473,10 @@ def run_bill_tracker():
                              "summary_skipped_bad_bill": summary_stats["skipped_bad_bill"],
                              "summary_unknown_types": summary_stats["unknown_types"],
                              "summary_empty_text": summary_stats["empty_text"]})
+        # Is each LIS file still moving? Judged on the Last-Modified stamps the fetches above already carried.
+        completeness.update(feed_liveness.payload(feed_liveness.judge(
+            {name: feed_liveness.parse_http_date(blob_last_modified(_blob_url(completeness["session_code"], name)))
+             for name in LIS_FILES}, datetime.datetime.now(datetime.timezone.utc))))
         _aw = extras.get("action_where_stats", {})
         # CENSUS on Health (owner 2026-11-01, case law #155): the What's new "No chamber" bucket must hold only rows LIS
         # leaves blank. These two are 0 on a healthy cycle; the Health screen reads them from this payload.
@@ -1477,6 +1528,17 @@ def run_bill_tracker():
                    f"BILLS.CSV shows an action newer than our history (e.g. {completeness['history_behind_lis_sample'][:5]}); "
                    f"{completeness['events_backlog']} wait for the next run's event fetch, "
                    f"{completeness['events_fetch_failed']} fetches failed this run.")
+        if completeness["class_missing"]:
+            _alert("WARN", "DATA_ANOMALY", f"LegislationClass: {completeness['class_missing']} bill(s) of this session "
+                                           f"have no class from LIS ({completeness['class_pages']} page(s) read"
+                                           f"{'; ' + completeness['class_note'] if completeness['class_note'] else ''}); "
+                                           f"they show ungrouped.")
+        if completeness["feeds_stale"]:
+            _alert("WARN", "DATA_ANOMALY", f"LIS files that stopped updating: {completeness['feeds_why']}. Our copy "
+                                           f"still matches them, so the outside checks pass; the data is old.")
+        elif completeness["feeds_stale"] is None or completeness["feeds_together"] is False:
+            _alert("WARN", "DATA_ANOMALY", f"LIS file freshness could not be judged this run "
+                                           f"({completeness['feeds_why'] or 'no stamps'}).")
         if not summary_rows:
             _alert("WARN", "API_FAILURE",
                    f"Summaries.csv unavailable or unreadable ({summary_stats}); {BILL_SUMMARIES_TAB} left as last "

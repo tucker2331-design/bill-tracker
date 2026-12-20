@@ -21,6 +21,7 @@ errors. Per row:
 DRIFT = MISATTRIB / (committee meetings we could check). Exit non-zero if it
 exceeds --max-drift. Designed to run one-shot AND on a schedule (manual until
 proven). Usage: python3 tools/reconciliation/reconcile_votes.py [--max-drift 0.5] [--limit N]
+The session is Sheet1's own (Sheet1!V1); there is nothing to pin.
 """
 import sys, io, csv, re, json, time, argparse, urllib.request, os
 import http.client
@@ -35,6 +36,47 @@ from tools.verification.evidence import judge, PASS as EV_PASS, INSUFFICIENT as 
 HEALTHY_DRIFT_RATE = 0.0033
 
 SHEET = "1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM"
+# The session Sheet1 holds: the calendar worker writes its session code to Sheet1!V1 (calendar_worker.SHEET_SESSION_CELL,
+# kept equal by test_reconcile_votes.py) only after its own LIS probe gate passed for that session. The check reads the
+# same cell, so it always compares Sheet1's rows with THAT session's minutes (open_anti_patterns #20: it was pinned to
+# 20261 and would have read every 2027 report as mis-attributed).
+SESSION_CELL = "V1"
+MIN_EXPECTED_BOOKS = 50   # a real session publishes hundreds of minutes books
+
+
+def _col_index(cell):
+    """'V1' -> 21 (A=0). Letters only; the row is always 1 here."""
+    n = 0
+    for ch in re.match(r"[A-Z]+", cell).group(0):
+        n = n * 26 + (ord(ch) - 64)
+    return n - 1
+
+
+def sheet_session(header):
+    """Sheet1's session code from its header row, or None when the marker is absent or not a 5-digit LIS code (never
+    a guess: a wrong session would compare every row with another session's minutes)."""
+    i = _col_index(SESSION_CELL)
+    v = (header[i] if i < len(header) else "").strip()
+    return v if re.fullmatch(r"\d{5}", v) else None
+
+
+def choose_session(marker, requested):
+    """(session, why-not). The sheet's own session, or None with the reason the run cannot judge."""
+    if marker is None:
+        return None, f"Sheet1!{SESSION_CELL} holds no session code, so which session's minutes to compare is unknown"
+    if requested and requested != marker:
+        return None, f"--session {requested} was asked for, but Sheet1 holds {marker}: comparing them would misread every row"
+    return marker, ""
+
+
+def books_floor_broken(nbooks, meetings):
+    """True when the minutes index is too thin to be real. Zero books while we publish reports is always broken. Below
+    MIN_EXPECTED_BOOKS is broken only once our own rows name at least twice that many distinct committee meetings: early
+    in a session LIS has published few books and that is not a source change (thin House minutes still leave hundreds
+    by the end of a session)."""
+    if meetings and not nbooks:
+        return True
+    return nbooks < MIN_EXPECTED_BOOKS and meetings >= 2 * MIN_EXPECTED_BOOKS
 
 def _get(url, headers=None, timeout=60, retries=3):
     for a in range(retries):
@@ -111,9 +153,44 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-drift", type=float, default=1.0)
     ap.add_argument("--limit", type=int, default=0, help="0 = all committee-report rows")
-    ap.add_argument("--session", default="20261")
+    ap.add_argument("--session", default="", help="optional; must equal Sheet1's own session (the default)")
     args = ap.parse_args()
-    assert_lis_authorized(args.session)  # ban-safe: refuse to reconcile against an unauthorized session
+
+    # 0) our output FIRST (Sheet1, public gviz): which session it holds, and whether it has anything to check. No LIS
+    # request is made when there is nothing to check (off-season, or a new session before any committee votes).
+    rows = list(csv.reader(io.StringIO(_get(f"https://docs.google.com/spreadsheets/d/{SHEET}/gviz/tq?tqx=out:csv&sheet=Sheet1", timeout=120).decode())))
+    if not rows:
+        print("🚨 Sheet1 came back empty — cannot reconcile; NOT reporting PASS.")
+        return 2
+    marker = sheet_session(rows[0])
+    session, why_not = choose_session(marker, args.session.strip())
+    if marker is None:
+        print(f"🚨 {why_not}. NOT reporting PASS.")
+        return 2
+    if session is None:
+        print(f"  NOT JUDGED — {why_not}. Ledger left unchanged.")
+        return 0
+    args.session = session
+    print(f"Sheet1 holds session {session} (Sheet1!{SESSION_CELL}, written by the calendar worker after its LIS probe).")
+    ci = {c: i for i, c in enumerate(rows[0])}
+    g = lambda r, c: (r[ci[c]] if c in ci and ci[c] < len(r) else "")
+    targets = []
+    for r in rows[1:]:
+        cm = g(r, "Committee").lower(); o = g(r, "Outcome")
+        if (cm.startswith("senate ") or cm.startswith("house ")) and "reported from" in o.lower() and re.search(r'\(\d+-Y', o):
+            cc = "S" if cm.startswith("senate") else "H"
+            vote = re.search(r'\((\d+-Y[^)]*)\)', o).group(1)
+            targets.append((cc, committee_core(g(r, "Committee")), g(r, "Date"), g(r, "Bill"), vote))
+    if args.limit:
+        targets = targets[:args.limit]
+    print(f"  {len(targets)} Sheet1 committee-report rows with a recorded vote\n")
+    if not targets:
+        print("  NOT JUDGED — no committee report with a recorded vote to check; no LIS request made. Ledger left unchanged.")
+        return 0
+    meetings = len({(cc, core, date) for cc, core, date, _, _ in targets})
+
+    # The session is the one the live calendar worker follows (A-1: authorized for the active session it probed).
+    assert_lis_authorized(session, active_session=marker)  # ban-safe: refuse to reconcile against an unauthorized session
     H = {"WebAPIKey": API_KEY, "Accept": "application/json"}
     HP = {"WebAPIKey": PUB_KEY, "Accept": "*/*"}
 
@@ -131,7 +208,6 @@ def main():
     # independent source verifies nothing (0 drift would be a false PASS, the same
     # "homework-grading" trap). Raise a distinct EXTERNAL SOURCE CHANGE failure
     # (exit 2) so it is never confused with a real drift breach (exit 1).
-    MIN_EXPECTED_BOOKS = 50   # a real session publishes hundreds; <50 == source broke/empty
     print("Fetching official MinutesBook index (independent source)…")
     book_idx = {}
     nbooks = 0
@@ -146,9 +222,9 @@ def main():
         print(f"🚨 EXTERNAL SOURCE CHANGE — MinutesBook API fetch/parse failed ({type(e).__name__}: {e}). "
               f"Cannot reconcile against the independent source; NOT reporting PASS.")
         return 2
-    print(f"  {nbooks} official committee-meeting books")
-    if nbooks < MIN_EXPECTED_BOOKS:
-        print(f"🚨 EXTERNAL SOURCE CHANGE — only {nbooks} minutes books (< {MIN_EXPECTED_BOOKS}); the "
+    print(f"  {nbooks} official committee-meeting books; our rows name {meetings} committee meetings")
+    if books_floor_broken(nbooks, meetings):
+        print(f"🚨 EXTERNAL SOURCE CHANGE — only {nbooks} minutes books for {meetings} meetings we report; the "
               f"MinutesBook API likely changed shape or returned empty. An empty independent source "
               f"can't verify drift — NOT reporting PASS (this is NOT '0 drift').")
         return 2
@@ -166,21 +242,6 @@ def main():
             if bid:
                 out.append((abs(off), bid))
         return sorted(out)
-
-    # 2) our output: Sheet1 committee-report rows with a recorded vote
-    rows = list(csv.reader(io.StringIO(_get(f"https://docs.google.com/spreadsheets/d/{SHEET}/gviz/tq?tqx=out:csv&sheet=Sheet1", timeout=120).decode())))
-    ci = {c: i for i, c in enumerate(rows[0])}
-    g = lambda r, c: (r[ci[c]] if c in ci and ci[c] < len(r) else "")
-    targets = []
-    for r in rows[1:]:
-        cm = g(r, "Committee").lower(); o = g(r, "Outcome")
-        if (cm.startswith("senate ") or cm.startswith("house ")) and "reported from" in o.lower() and re.search(r'\(\d+-Y', o):
-            cc = "S" if cm.startswith("senate") else "H"
-            vote = re.search(r'\((\d+-Y[^)]*)\)', o).group(1)
-            targets.append((cc, committee_core(g(r, "Committee")), g(r, "Date"), g(r, "Bill"), vote))
-    if args.limit:
-        targets = targets[:args.limit]
-    print(f"  {len(targets)} Sheet1 committee-report rows with a recorded vote\n")
 
     # 3) reconcile (cache book content per bookId)
     cache = {}

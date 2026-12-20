@@ -93,6 +93,9 @@ export const PA: StateConfig = {
     { cat: "Accuracy", check: "check:accuracy", label: "Accuracy check", proves: "every published title, sponsor and action is in the source" },
     { cat: "Completeness", check: "check:completeness", label: "Completeness check", proves: "every source bill and action is published" },
     { cat: "Stability", check: "check:stability", label: "Stability check", proves: "header, no duplicate bills, payload readable, room under the cell limit" },
+    // feed_liveness.py: our copy matching a frozen source passes the three above, so this asks whether the source
+    // itself is still publishing (its own stamp under 2 days old). 2026-12-20.
+    { cat: "Freshness", check: "check:liveness", label: "Liveness check", proves: "the source itself is still publishing (its own stamp is under 2 days old)" },
   ],
   actionCodePrefix: null,
   jobDaysUTC: [1, 2, 3, 4, 5],

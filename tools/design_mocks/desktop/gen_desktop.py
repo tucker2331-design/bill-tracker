@@ -6,7 +6,7 @@ on the page"). The header, tabs, 1180px main and tokens come from chrome.css, co
 Rule: docs/workflow/design_proposal_protocol.md "Mockups use the real page".
 
 Usage: python3 gen_desktop.py <out_dir> [drafting_url] [legislator_url]
-Writes <out_dir>/drafting_room.html + drafting_room_data.json, and <out_dir>/legislator.html.
+Writes <out_dir>/drafting_room.html (v5), drafting_room_v6.html + drafting_room_data.json, and <out_dir>/legislator.html.
 """
 import json
 import os
@@ -113,9 +113,12 @@ def main():
         json.dump(drafting_data(), f, separators=(",", ":"))
     with open(os.path.join(OUT, "drafting_room.html"), "w", encoding="utf-8") as f:
         f.write(fill("drafting_room.html", {"/*LINKS*/": links}))
+    # v6 (2026-12-20): the same data re-laid by the legislator-page rules; shown beside v5 for the owner
+    with open(os.path.join(OUT, "drafting_room_v6.html"), "w", encoding="utf-8") as f:
+        f.write(fill("drafting_room_v6.html", {"/*LINKS*/": links}))
     with open(os.path.join(OUT, "legislator.html"), "w", encoding="utf-8") as f:
         f.write(fill("legislator.html", {"/*LINKS*/": links, "/*DATA*/": "const DATA = " + json.dumps(leg, separators=(",", ":")) + ";"}))
-    for n in ("drafting_room.html", "drafting_room_data.json", "legislator.html"):
+    for n in ("drafting_room.html", "drafting_room_v6.html", "drafting_room_data.json", "legislator.html"):
         print(n, os.path.getsize(os.path.join(OUT, n)))
 
 

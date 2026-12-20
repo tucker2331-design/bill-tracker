@@ -333,7 +333,9 @@ measures them with the same rule (`_sheet_quality`, two batch reads per sheet; a
 
 ## 20. The vote reconciliation is pinned to the 2026 session (found 2026-12-17)
 
-**Status:** open. **Severity:** `WARN` (a false alarm once 2027 votes exist; no wrong data reaches users).
+**Status:** resolved-in-PR#332 (2026-12-20): the session comes from Sheet1!V1; no LIS call when there is nothing to
+check; the book floor scales with our own rows. [[failures/assumptions_audit]] #191, [[log]] 2026-12-20.
+**Severity:** `WARN` (a false alarm once 2027 votes exist; no wrong data reaches users).
 
 `tools/reconciliation/reconcile_votes.py` defaults `--session 20261`, and `legevent_reconcile.yml` passes no
 session. It compares whatever Sheet1 holds against that session's MinutesBook. Since the 20271 rollover, Sheet1
@@ -348,7 +350,11 @@ the sheet's session and `--session` differ, and pass the derived code from the w
 
 ## 21. Bill class covers only new bills after a rollover, with no Health counter (found 2026-12-17)
 
-**Status:** open. **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
+**Status:** partly resolved-in-PR#332 (2026-12-20): the Health counter exists ("Bills of this session LIS gave no
+class", `class_missing`, carried bills counted apart in `class_missing_carried`), and scoping found a worse bug behind
+it: the class list was read one page deep (1,000 of 3,645 in 2026, [[failures/assumptions_audit]] #192, fixed). **Still
+open:** the 443 carried bills' class (LIS lists it under 20261; one paged call per run for a list that never changes
+needs a cache first). **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
 
 `bill_tracker.py` (~line 756) asks `LegislationSearch` for the session's classes. In 20271 it returns only the 58
 bills introduced in 2027, so the 443 bills carried over from 2026 have a blank Class. The count is printed to the

@@ -154,5 +154,14 @@ ok([x[1] for x in rows] == ["accuracy", "completeness", "stability"], "three che
 ok(rows[0][2] == "fail" and rows[0][3] == 1 and "title differs" in rows[0][5], "a failing row names the problem")
 ok(rows[1][2] == "pass" and rows[2][2] == "pass", "the others pass")
 ok(all(x[2] == "unknown" for x in S.unknown_rows("boom", T0)), "could not run -> unknown in every row, never pass")
+# ── liveness (feed_liveness): the source's own stamp against the clock; only where the source stamps itself ──
+ok(S.check_names("PA")[-1] == "liveness" and S.check_names("CA")[-1] == "liveness", "PA and CA judge liveness")
+ok("liveness" not in S.check_names("NY"), "NY has no self-stamp, so no liveness row (not a permanent unknown)")
+ok([x[1] for x in S.unknown_rows("boom", T0, "PA")][-1] == "liveness", "could not run -> liveness is unknown too")
+lv = S.liveness_row("the Bill History export", T0 - dt.timedelta(hours=1), T0)
+ok(lv[1] == "liveness" and lv[2] == "pass" and lv[3] == 0, "a source stamped an hour ago passes")
+lv = S.liveness_row("the newest daily zip", T0 - dt.timedelta(days=3), T0)
+ok(lv[2] == "fail" and lv[3] == 1 and "3.0 days old" in lv[5], "a source 3 days quiet fails, and says how old")
+ok(S.liveness_row("x", None, T0)[2] == "unknown", "no stamp -> unknown, never pass")
 
 print(f"test_state_checks: {_checks} checks passed")

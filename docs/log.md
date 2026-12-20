@@ -8,6 +8,40 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | LIS class list read every page (was 1,000 of 3,645 in 2026)
+Scoping anti-pattern #21 found the job's own log of 2026-12-14: "LegislationClass: 1000 of 3645 bills classified". The
+class call read page 1 of a 1,000-bill page size. `fetch_bill_classes` now pages (bounded, checks LIS honours the page
+number, fail-open), with counters and a Health row. Golden re-captured with the proof (records byte-identical). Audit
+#192; `test_bill_class_pages.py`. Carried bills' class (443, listed under 20261) still open.
+
+## [2026-12-20] fix | Vote check follows Sheet1's session (was pinned to 2026)
+Open anti-pattern #20. `reconcile_votes.py` now reads Sheet1 first: session from Sheet1!V1 (the calendar worker's
+marker, 20271 today), a mismatched `--session` is NOT JUDGED, no committee report to check means NOT JUDGED with no LIS
+request (true today), and the 50-book floor applies only once our rows name 100+ meetings. Audit #191; tests
+`test_reconcile_votes.py`.
+
+## [2026-12-20] build | Feed liveness: a source that stops moving now fails (VA siblings + clock, PA/CA liveness row)
+The source register's open loop. Measured LIS's blob stamps: every file of 20271 rewritten nightly at 00:00 UTC except
+HISTORY.CSV (2026-07-30, 143 days behind). New `feed_liveness.py` judges each file against its siblings and the clock
+(2 days; the rule checks its own "files regenerate together" assumption). VA bill job: zero new requests (the stamps
+its fetches already carry), payload `feeds_stale*`, Health row "LIS files that stopped updating", WARN alert. PA/CA:
+4th outside check `liveness` from the source's own stamp (live: both pass). NY: none (no stamp). Register: 8 of 22
+feeds freshness-watched. Live run caught a bug before commit: PA's Eastern-time stamp printed as UTC. Gemini on #332
+(mock controls before data) → lesson #71, fixed. Detail: [[architecture/state_source_register]].
+
+## [2026-12-20] design | Site audit (12 findings, demoed) + drafting room v6 beside v5
+Owner's order after the legislator pages: a UI standardization audit with demos (not built), then the drafting room run
+through the legislator-page critiques, old and new side by side. Audit: [[design/ui_standardization_audit]]
+(https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn). Drafting room: [[ideas/drafting_war_room]] §9
+(https://claude.ai/artifact/Uf4xFL4hBv9aJVk9ZDPALP). Nothing implemented; both wait on the owner.
+
+## [2026-12-20] pr | PR #331 merged — PA legislator pages (Member_Stats job from PA's bulk feeds)
+CI caught a naive `date.today()` fallback (Semgrep house rule; the argument is now required); two Gemini notes folded in
+(gemini_review_patterns #70). First write-mode run timed out on its first request to palegis.us from the runner
+(reachable from here in 0.5 s); the re-run wrote Member_Stats at 15:16 UTC, 288 members. Checked against the local dry
+run: 132 members identical; the rest differ only where PA's newer export added bills (e.g. member 1944, 26 → 27 bills
+in 2025–26). The PA site needs a sign-in, so the page itself was checked on the local build, not live.
+
 ## [2026-12-20] build | PA legislator pages: Member_Stats job from PA's bulk feeds
 `pa_legislators.py` ("PA · Legislators · Update", daily 10:41 UTC, the bill job's concurrency group and fetch cache)
 writes PA's Member_Stats from four Bill History exports (two shown, two benchmark; a closed session's asked for at
