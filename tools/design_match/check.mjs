@@ -82,12 +82,15 @@ try {
       // The header above the compared region is the SITE's chrome, not this design, and its height differs between the
       // demo and the site (the site's is 154.5px: a half pixel shifts every glyph's anti-aliasing below it). Both sides
       // get the same header height, so the region starts on the same pixel; nothing inside the region is touched.
-      // Its blur is evened out for the same reason: the demo's header blurs what's behind it (backdrop-filter) and the
-      // site's does not. A blurred sticky header is its own compositing layer, and which layers exist changes how
-      // Chrome rounds a later half-pixel line: on CI at 1180px the jump bar's 0.5px hairline landed on row 225 in the
-      // demo and row 226 on the site, with identical layout boxes (225.828px on both). Outside the region, so the
-      // design inside is untouched (docs/workflow/approved_designs.md).
-      await p.addStyleTag({ content: `${manifest.compare.chrome} { height: ${manifest.compare.chrome_height}px !important; overflow: hidden !important; box-sizing: border-box !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }` });
+      await p.addStyleTag({ content: `${manifest.compare.chrome} { height: ${manifest.compare.chrome_height}px !important; overflow: hidden !important; box-sizing: border-box !important; }` });
+      // DM_EXTRA_CSS (diagnostics only, never set in CI): extra CSS for both sides, to test what a difference comes from
+      // DM_SITE_CSS: the same, on the site's side only
+      const extra = (process.env.DM_EXTRA_CSS || "") + (url.includes("/__approved") ? "" : (process.env.DM_SITE_CSS || ""));
+      if (extra) {
+        await p.addStyleTag({ content: extra });
+        await p.evaluate((css) => { for (const n of document.querySelectorAll("*")) if (n.shadowRoot) {
+          const st = document.createElement("style"); st.textContent = css; n.shadowRoot.appendChild(st); } }, extra);
+      }
       await p.waitForTimeout(600);
       // the same room below the page's top on both sides: the site header and the demo's header differ in height,
       // and the page sizes its map to the screen left under the header, so the viewport is measured from the top of
@@ -103,6 +106,17 @@ try {
         await p.setViewportSize({ width: w, height: full }); await p.waitForTimeout(300); last = full;
       }
       if (await p.evaluate(() => window.scrollY) !== 0) throw new Error(`${url}: page scrolled; the screenshot would not be one frame`);
+      // the compared region laid out afresh on both sides at the same moment, just before the picture. Chrome rounds a
+      // half-pixel line inside a scroll container by when that container was last laid out: on CI at 1180px the jump
+      // bar's 0.5px hairline (225.828px on both sides, identical boxes, identical layers) drew on row 225 in the demo
+      // and row 226 on the site, and any fresh layout of the site's side moved it to 225. Taking the region out of the
+      // layout and putting it back changes no style and no design; both sides are then drawn the same way, as the
+      // approved page's script already is (docs/workflow/approved_designs.md).
+      const before = await p.evaluate(() => document.documentElement.scrollHeight);
+      await p.evaluate((sel) => { const e = document.querySelector(sel); const d = e.style.display;
+        e.style.display = "none"; void e.offsetHeight; e.style.display = d; void e.offsetHeight; }, manifest.compare.region);
+      await p.waitForTimeout(300);
+      if (await p.evaluate(() => document.documentElement.scrollHeight) !== before) throw new Error(`${url}: the page changed height when laid out afresh`);
       const el = await p.$(manifest.compare.region);
       const png = await el.screenshot({ animations: "disabled" });
       // the words: a page drawn inside a shadow root (the site runs the approved file in one) is read from there

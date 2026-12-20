@@ -49,11 +49,17 @@ Anything else that differs is a failure. Each lift and amendment is reported to 
   bar's .5 px rule at y = 325.83 px); drawn the same way, approved and site are identical — swept at 1000, 1100,
   1180, 1250, 1300, 1366, 1440 and 390 px, 0 differing pixels at each. Comparing at the same
   moment compares the design, not the timing.
-- **The site header above the region is evened out on both sides:** the same height, and no background blur. The
-  demo's header blurs what's behind it and the site's doesn't; a blurred sticky header is its own drawing layer, and
-  that changed how Chrome rounded the jump bar's half-pixel line below it (CI, 1180 px: row 225 in the demo, row 226 on
-  the site, with identical layout boxes). Found by the check's own row report (each differing row, its colour on each
-  side, and the elements on it to a fraction of a pixel). The design inside the region is untouched.
+- **The site header above the region is evened out on both sides** (the same height), so the region starts on the
+  same pixel. Nothing inside the region is touched.
+- **The compared region is laid out afresh on both sides, at the same moment, just before the picture** (it is taken
+  out of the layout and put back; no style or design changes). CI, 1180 px, 2026-12-20: the jump bar's half-pixel
+  line drew on row 225 in the demo and row 226 on the site, with identical layout boxes (225.828 px on both) and
+  identical browser layers. Chrome rounds a half-pixel line inside a scroll container by when that container was last
+  laid out; any fresh layout of the site's side moved it to 225. Same rule as the first-paint item above: compare the
+  design, not the moment it was drawn. Found with the check's row report plus its diagnostic switches `DM_EXTRA_CSS`
+  (both sides) and `DM_SITE_CSS` (site only), which reach into the shadow root and are never set in CI. Two guesses
+  were tested and were wrong: the demo header's background blur, and a site wrapper style (`display: flow-root`
+  passed only when injected late, which is itself a fresh layout; built into the site it still failed).
 - **The viewport is measured from the top of the compared region**, so the page's "fit the map to the screen" sizing
   sees the same room on both sides.
 
