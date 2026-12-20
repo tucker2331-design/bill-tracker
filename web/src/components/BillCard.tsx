@@ -7,7 +7,7 @@ import { useStarred } from "../state/tracking";
 import { linkProps, warRoomBillPath } from "../state/router";
 import { MemberName } from "./MemberName";
 import { loadCalendar, nextMeetingFor, minutesUntil, type Meeting as CalMeeting } from "../data/calendar";
-import { dayKey, parseLisDate } from "../data/dates";
+import { formatDate, parseLisDate, legislativeDay } from "../data/dates";
 import { loadSummary, typeLabel, type SummaryResult, type SummaryVersion } from "../data/summaries";
 
 // The bill card — every fact tied to its source location so they correlate (vision §6), with the
@@ -62,7 +62,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
           <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : "—"}</span></div>
           <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
           <div className="metarow"><span className="k">Latest vote</span>
-            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
+            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
           <NextMeeting bill={bill} />
 
           <h3 className="h" style={{ marginTop: 16 }}>History</h3>
@@ -76,7 +76,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
                 </tr>
               )}
               {rows.map((h, i) => (
-                <tr key={i}><td>{h.action}</td><td className="date">{h.date}</td></tr>
+                <tr key={i}><td>{h.action}</td><td className="date">{formatDate(h.date, "date", STATE.timezone) || h.date}</td></tr>
               ))}
               {rows.length === 0 && !showPin && (
                 <tr><td className="muted" colSpan={2}>No history yet (prefiled / not yet acted).</td></tr>
@@ -110,7 +110,7 @@ export function NextMeeting({ bill }: { bill: Bill }) {
     if (!STATE.features.calendar) return;
     let alive = true;
     loadCalendar()
-      .then((cal) => { if (alive) setNextMtg(nextMeetingFor(cal, bill.bill, dayKey(new Date()))); })
+      .then((cal) => { if (alive) setNextMtg(nextMeetingFor(cal, bill.bill, legislativeDay(new Date(), STATE.timezone))); })
       .catch(() => { if (alive) setNextMtg(null); }); // calendar unavailable → same as no join (fallback row)
     return () => { alive = false; };
   }, [bill.bill]);
@@ -127,7 +127,7 @@ export function NextMeeting({ bill }: { bill: Bill }) {
     `in ${Math.round(minsAway / (24 * 60))} days`;
   const mtgDate = (m: CalMeeting) => {
     const d = parseLisDate(m.dateKey);   // local-safe + rollover-rejecting (Gemini #219: reuse, don't re-split)
-    return d ? d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : m.dateKey;
+    return d ? formatDate(m.dateKey, "weekday", STATE.timezone) : m.dateKey;
   };
 
   return (
@@ -145,7 +145,7 @@ export function NextMeeting({ bill }: { bill: Bill }) {
                 </>
               ) : next ? (
                 // thin Bill_Tracker fallback (calendar still loading, or its rows had no agenda hit)
-                <>{next.committee || "Committee"} <span className="muted">— {next.date}</span></>
+                <>{next.committee || "Committee"} <span className="muted">— {formatDate(next.date, "date", STATE.timezone) || next.date}</span></>
               ) : (
                 <span className="muted">none scheduled</span>
               )}

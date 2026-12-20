@@ -1,3 +1,5 @@
+import { formatDate } from "../data/dates";
+import { STATE } from "../states";
 import { useEffect, useRef, useState } from "react";
 import type { Bill, Outcome } from "../data/types";
 import { OUTCOME_LABEL, progressLabel, type LabelledBill } from "../data/outcome_label";
@@ -98,9 +100,7 @@ function relativeTime(d: Date | null, staleAfter: number = STALE_AFTER_HOURS): {
   const ms = Date.now() - d.getTime();
   const hrs = ms / 3.6e6;
   const stale = hrs >= staleAfter;
-  if (hrs < 1) return { text: `${Math.max(1, Math.round(ms / 6e4))} min ago`, stale };
-  if (hrs < 48) return { text: `${Math.round(hrs)} hr ago`, stale };
-  return { text: `${Math.round(hrs / 24)} days ago`, stale };
+  return { text: formatDate(d, "relative", STATE.timezone), stale };
 }
 
 export function TrustHeader({ dataAsOf, calendarAsOf, completeness, tracked }: {

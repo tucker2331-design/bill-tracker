@@ -82,6 +82,7 @@ export const PA: StateConfig = {
     { id: "law", label: "Law" },
     { id: "adopted", label: "Adopted" },
   ],
+  timezone: "America/New_York",
   sessionYears: 2,
   crossoverBySession: {},
   // robots.txt protects /legislation/bills/* and no page URL is verified, so no per-bill link is guessed.

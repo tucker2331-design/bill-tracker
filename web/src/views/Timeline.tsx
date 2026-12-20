@@ -6,7 +6,7 @@ import { isCeremonial, splitByClass, ceremonialLabel } from "../data/billclass";
 import { STATE } from "../states";
 import { countPipeline } from "../data/pipeline_rules";
 import { ChamberSubway } from "../components/ChamberSubway";
-import { parseLisDate, dayKey } from "../data/dates";
+import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
 import { byCommitteeFor, groupDrill, type DrillGroup } from "../data/drill_rules";
 
 // The pipeline (vision §3b), drawn as the chamber subway: ONE map for every state, each state supplying settings
@@ -64,7 +64,7 @@ export function Timeline({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) =
   // Order (owner 2026-12-19, mockup v2): bills already on an agenda on top; committee stops then by committee, every
   // other stop newest first by latest-action day (data/drill_rules.ts). Each header says what its date means.
   const drillGroups = useMemo(() => {
-    const today = dayKey(new Date());
+    const today = legislativeDay(new Date(), STATE.timezone);
     const day = (s: string | undefined) => { const d = parseLisDate(s); return d ? dayKey(d) : null; };
     const rows = drillBills.map((b) => ({
       item: b, id: b.bill,
@@ -72,7 +72,7 @@ export function Timeline({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) =
       latest: day(b.lastAction),
       meets: b.upcoming.map((m) => day(m.date)).filter((d): d is string => !!d && d >= today).sort()[0] ?? null,
     }));
-    const fmt = (k: string) => { const d = parseLisDate(k); return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : k; };
+    const fmt = (k: string) => formatDate(k, "date", STATE.timezone) || k;
     const label = (g: DrillGroup<Bill>) => g.kind === "agenda" ? `On an agenda · meets ${fmt(g.day)}`
       : g.kind === "date" ? (g.day ? `Latest action · ${fmt(g.day)}` : "Latest action · no date from the source")
       : g.committee;

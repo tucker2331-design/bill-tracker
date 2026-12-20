@@ -69,7 +69,7 @@ Current structural CI list: 23 suites pass locally. Worker functional audit: all
 
 Additional state-specific concern: scheduled NY workflow and engine defaults remain pinned to `2025` (`ny_bill_tracker.yml`, `ny_bill_tracker.py`). A January 2027 source-backed rollover must update/discover the native session without silently reading the completed term. This is separate from PA's owner-supplied future CSV URL requirement and from VA annual LIS discovery.
 
-Frontend date boundary finding: `WarRoom.tsx` calculates today/week using the viewer's local `Date`, while the backend's state clock is explicit (CA Los Angeles, VA/PA New York). A traveler can see a different legislative-day bucket near midnight. Fix should add a frontend timezone contract and shared legislative-day helper; date display locale and legislative timezone are separate concerns. Do not globally force all states to Eastern time.
+Frontend date boundary finding (fixed on this branch): `WarRoom.tsx` calculates today/week using the viewer's local `Date`, while the backend's state clock is explicit (CA Los Angeles, VA/PA New York). A traveler can see a different legislative-day bucket near midnight. Fix adds a frontend timezone contract and shared legislative-day helper; date display locale and legislative timezone are separate concerns. Do not globally force all states to Eastern time.
 
 ### PA explicit-source-ID experiment
 
@@ -83,3 +83,15 @@ The same earlier-day replay was repeated with only explicit Open States `voter_i
 | Pair blend | .30 | 12,215 / 20,791 (58.8%) | 96.49% |
 
 The member-only candidate's whole-bill bootstrap accuracy interval is 96.86–97.88%. It avoids the undated sponsor input entirely. One eligible 2025 target lacks a voter ID (20,792 including that abstention); older sessions have much worse ID gaps and the report counts them. This is a promising **production-compatible identity direction**, not a completed live service: next prove the upcoming roster, first-event state, session/chamber key, source freshness and issuance time. The original 97.7%-on-two-thirds research figure and this 97.4%-on-58.8% use different cohorts and cannot be ranked as direct improvements. No frozen VA cutoff or served call changed.
+
+## Runtime sustainability audit
+
+26 workflow files pin Python 3.10; baseline main had two pinning Node 20 (`structural_tests.yml`, `design_match.yml`). At the December 20 audit date both are end-of-life: [Python's supported-version table](https://devguide.python.org/versions/) lists 3.10 EOL October 1, 2026; [Node's release table](https://nodejs.org/en/about/previous-releases) lists v20 EOL. Local system Python 3.9 also emits dependency EOL/LibreSSL warnings. This is support/security maintenance debt, distinct from a reproduced app defect.
+
+Move frontend CI to a supported LTS already exercised by these builds (Node 24). Plan Python migration per workload: pure structural/source checks and live ingestion first; numerical/frozen experiments require pinned dependencies and exact replay comparison before changing their runtime. A blanket upgrade could invalidate stored pickles or the frozen forward-test reproducibility contract. Preserve frozen artifacts and explicitly record any environment pin exception with its retirement date.
+
+## Live deployment and rendered-design audit
+
+December 20 read-only `site_probe.py`: all six checks pass (site + deployment for VA, PA, CA). VA serves main `3d6a8a5`; PA/CA serve main ancestor `f55b9ff` with no newer applicable site changes. Assets, security headers, unauthenticated 401, deep links and district JSON verified. No private data is exposed by this probe and no writes occur. Public endpoint health does not prove the authenticated data's semantic accuracy.
+
+After shared date changes, every frontend golden command passes. VA/PA/CA builds and changed-file lint pass. Approved legislator v7 is pixel-identical at 1440, 1180 and 390 widths (zero pixels different). UI standardization #7 is implemented in PR #336; other UI findings remain queued. Node 24 is now selected for the two frontend CI workflows; Python migration remains open.

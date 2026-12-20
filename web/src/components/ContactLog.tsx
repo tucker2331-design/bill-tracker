@@ -1,3 +1,5 @@
+import { formatDate } from "../data/dates";
+import { STATE } from "../states";
 // "Contacts" on the bill card: who from the team reached out, when, and a note. Quiet by default — a short list and
 // one "Log a contact" link; the three-field form only appears when asked for. Every row is the team's own entry,
 // labelled as such (P20a), never styled like LIS data.
@@ -7,10 +9,7 @@ import { useLive } from "../state/live";
 import { SOURCE } from "../config";
 import { addContact, loadContacts, todayLocal, type ContactsResult } from "../state/contacts";
 
-const shortDate = (iso: string) => {
-  const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-};
+const shortDate = (iso: string) => formatDate(iso, "date", STATE.timezone) || iso;
 
 export function ContactLog({ bill, sessionCode }: { bill: string; sessionCode: string }) {
   const identity = useIdentity();

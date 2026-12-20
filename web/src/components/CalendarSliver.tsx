@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Bill } from "../data/types";
-import { dayKey } from "../data/dates";
+import { formatDate, legislativeDay } from "../data/dates";
+import { STATE } from "../states";
 import { loadCalendar, type Meeting } from "../data/calendar";
 import { useScrollCue } from "./useScrollCue";
 
@@ -12,9 +13,8 @@ import { useScrollCue } from "./useScrollCue";
 // meetings" while the Calendar tab showed a full week (owner 2026-07-08).
 export function CalendarSliver({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOpen: (b: Bill) => void; calRefresh?: number }) {
   const today = new Date();
-  const dow = today.toLocaleDateString("en-US", { weekday: "long" });
-  const head = today.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const todayKey = dayKey(today);
+  const todayKey = legislativeDay(today, STATE.timezone);
+  const [dow, head] = formatDate(todayKey, "weekday", STATE.timezone).split(", ");
 
   const [meetings, setMeetings] = useState<Meeting[] | null>(null); // null = still loading
   const [err, setErr] = useState<string | null>(null);

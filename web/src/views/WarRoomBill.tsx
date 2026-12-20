@@ -1,3 +1,4 @@
+import { formatDate } from "../data/dates";
 // The War Room bill page — one tracked bill, drilled into from the War Room list (owner 2026-07-17: the War Room
 // is its OWN tab, "your bills -> drill in"; layout from the approved HB 1515 mockup, built 2026-10-31).
 //
@@ -62,7 +63,7 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
         <div className="wb-state">{bill.statusLis || "—"}</div>
         <div className="wb-where">
           {bill.lastCommittee || `${bill.chamber} (no current committee)`}
-          {last ? ` · ${last.date}` : ""}
+          {last ? ` · ${formatDate(last.date, "date", STATE.timezone) || last.date}` : ""}
         </div>
         <div className="wb-facts">
           <OutcomeChip outcome={bill.outcome} bill={bill} />
@@ -73,7 +74,7 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
           <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : "—"}</span></div>
           <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
           <div className="metarow"><span className="k">Latest vote</span>
-            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
+            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
           <NextMeeting bill={bill} />
         </div>
       </section>

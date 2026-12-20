@@ -56,6 +56,7 @@ export interface StateConfig {
   /** A real bill id in this state's numbering (the calendar's skeleton rows hold addresses, not bills). */
   billIdPattern: RegExp;
   stages: StageDef[];
+  timezone: string;           // legislative clock (IANA); independent of viewer locale
   sessionYears: number;       // 1 = annual (VA), 2 = two-year (PA)
   /** Session code -> crossover day (YYYY-MM-DD). Empty for a state with no crossover deadline. */
   crossoverBySession: Record<string, string>;

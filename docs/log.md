@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | Approved shared date vocabulary and explicit legislative clocks
+
+- UI standardization #7: one formatter for full dates, weekday dates and elapsed ages across bill views, Today, Calendar, timeline, Health and team entries. Source date-only values stay dates; timestamps use the state's clock.
+- Added frontend state timezone contract; all three match Python. Calendar/sliver, War Room, timeline and next-meeting lookup use legislative today, avoiding traveler/browser-zone drift.
+- 17 date regressions under Honolulu and Tokyo; all frontend goldens, changed-file lint and VA/PA/CA builds pass. Approved legislator v7 design: zero differing pixels at 1440/1180/390.
+- Frontend CI Node 20 → supported Node 24, the local validation runtime. Python 3.10 workflow migration remains a separate reproducibility task, recorded in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]].
+- Read-only live site probe: VA/PA/CA site and deployment checks all pass. No deployments or production data writes performed by this session.
+
 ## [2026-12-20] fix | War Room validates served calls; PA chronological ablations executed
 
 - PR #336 pushed; rebased onto merged legislator-page PR #334 (`3d6a8a5`) without altering its implementation.

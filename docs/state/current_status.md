@@ -130,7 +130,7 @@ status: active
   tested: 89.2% vs always-yes 87.5% (2025–26), 97.7% on the most confident two thirds, crossover AUC 0.822
   ([[ideas/state_baseline_parity]], [[testing/pa_replication]]). What it takes: a live member-vote feed (Open States
   CSVs are refreshed by hand today), a frozen cutoff, a served-calls tab like VA's `War_Room_Calls`, the War Room bar on
-  the PA site. CA/NY stay paused.
+  the PA site. CA/NY stay paused. **IN PROGRESS: Codex PR #336** — native-session isolation and calls-reader guards pushed; earlier-day/source-ID PA ablations executed. Live roster/first-event/freshness contract and serving still open. Current findings: [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]; state-specific map: [[audits/STATE_BOUNDARIES_AND_ONBOARDING]].
 - **QUEUED, RESEARCH — closing Virginia's "can't call" gap (owner 2026-12-20: "queue everything … make sure it hasn't
   been tested before").** Today: 14,092 of 22,163 member votes called (64%), 13,393 right (95.0%), 2026 replay
   (`War_Room_Calls`, frozen arm C, cutoff |p−.5| ≥ .31 — the cutoff stays; owner rejected lowering it). Each idea from

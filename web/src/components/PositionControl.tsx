@@ -1,3 +1,5 @@
+import { formatDate } from "../data/dates";
+import { STATE } from "../states";
 // "Our position" on a bill — the team's own entry, shared through the Worker (F2). Grey by default: the four
 // stances are small-caps TEXT, the current one in full ink, never a coloured chip (doctrine rule 5 / P20a —
 // an org-asserted value must not look like a sourced one). Saving is confirmed by the server before the
@@ -7,10 +9,7 @@ import { useIdentity } from "../state/auth";
 import { SOURCE } from "../config";
 import { STANCES, STANCE_LABEL, savePosition, usePositions, type Stance } from "../state/positions";
 
-const shortDate = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-};
+const shortDate = (iso: string) => formatDate(iso, "date", STATE.timezone);
 
 export function PositionControl({ bill, sessionCode }: { bill: string; sessionCode: string }) {
   const identity = useIdentity();

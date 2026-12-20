@@ -96,6 +96,10 @@ check("site and jobs agree on every speed's promised interval",
 check("every speed word in the switch is one the jobs know",
       all(_cad["ALIASES"].get(str(v).lower(), str(v).lower()) in _cad["KNOWN_PROFILES"]
           for k, v in json.load(open(os.path.join(HERE, "cadence_profiles.json"))).items() if not k.startswith("_")))
+for code in states.registered():
+    state = states.get_state(code)
+    with open(os.path.join(HERE, "web", "src", "states", code.lower() + ".ts"), encoding="utf-8") as f:
+        check(f"Python and SPA agree on {code} legislative timezone", f'timezone: "{state.timezone}"' in f.read())
 check("every registered state has a source adapter", all(states.get_state(c).adapter for c in states.registered()))
 
 sys.exit(1 if FAILS else 0)
