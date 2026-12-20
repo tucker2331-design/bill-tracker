@@ -2,7 +2,7 @@
 tags: [design, audit, consistency, web]
 updated: 2026-12-20
 status: active
-open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5 APPROVED 2026-12-20 (build it); #1 and #2 rewritten after the owner's correction, awaiting yes/no with the rest.
+open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5-#9 APPROVED 2026-12-20 (building); #1-#4 and #10-#12 awaiting yes/no (#1 and #2 rewritten after the owner's correction).
 ---
 
 # UI standardization audit (2026-12-20)
@@ -25,10 +25,10 @@ one place".
 | 3 | Grey capitals mean "section" on Today/Health and "label" on v6 | Three levels: page title 30, section 21 sentence case, label 12 caps | Type hierarchy ([[design/information_display]] §5) | First |
 | 4 | Boxes around everything; War Room page = 5 boxes, 3 with one line | Space + hairlines; one panel per page (its picture) | Data-ink; PL-3; v6 note | First |
 | 5 | Widths ≈700 (bill page), ≈760 (legislator list), 1,130 (Today/Search), full (v6) | **APPROVED 2026-12-20:** every page takes the Today/Search frame (`.main` max-width 1,180 px with side padding, ≈1,130 px of content): "Jump all the way to the full width … Do that the same for all of them … No questions there." Detail pages 7:5 columns | Grid | Approved |
-| 6 | Back = "‹ War Room" / "‹ Back" / "×" | "‹ <page you came from>" | Apple HIG back title | Next |
-| 7 | 13 date-format lines in 11 files; 7 follow viewer locale, 6 force en-US; history prints raw "11/17/2026" | Three forms from one function: "Nov 17, 2026"; "Sun, Dec 20"; "16 hr ago" | One form per kind | Next |
-| 8 | "HB1515" vs v6 "HB 1485"; patron as surname / legal name / name + party; party in a far column; "9 carried" beside amber "Carried over" | One per-state bill-number function (state config declares its form); "First Last D" in lists; "9 bills" | owner_design_voice §5 | Next |
-| 9 | Empty said 7 ways; failures boxed like content | Three cases: nothing (say what), not loaded yet (+ (i) source), couldn't load (+ Try again) | Honest absent ([[design/information_display]] §5e); answers the open empty-state question | First |
+| 6 | Back = "‹ War Room" / "‹ Back" / "×" | "‹ <page you came from>" | Apple HIG back title | **Approved 2026-12-20** |
+| 7 | 13 date-format lines in 11 files; 7 follow viewer locale, 6 force en-US; history prints raw "11/17/2026" | Three forms from one function: "Nov 17, 2026"; "Sun, Dec 20"; "16 hr ago" | One form per kind | **Approved 2026-12-20** |
+| 8 | "HB1515" vs v6 "HB 1485"; patron as surname / legal name / name + party; party in a far column; "9 carried" beside amber "Carried over" | One per-state bill-number function (state config declares its form); "First Last D" in lists; "9 bills" | owner_design_voice §5 | **Approved 2026-12-20** |
+| 9 | Empty said 7 ways; failures boxed like content | Three cases: nothing (say what), not loaded yet (+ (i) source), couldn't load (+ Try again) | Honest absent ([[design/information_display]] §5e); answers the open empty-state question | **Approved 2026-12-20** |
 | 10 | War Room list repeats "can't call · no member calls…" and "contacts on the bill page" on every card on screen | Say it once above the list when it holds for every bill; drop the contacts line | Tufte redundancy | Next |
 | 11 | Sort drawn as filter pills; two pager styles; filter pills have no counts | Segmented for one-of; pills with counts for filters (PL-2, unbuilt); one text pager | Shape = function; Hearst facets | Later |
 | 12 | Sources: v6 (i)+foot line; War Room foot only; Search/Today/Calendar none | v6 pattern everywhere | P20 / every number sourced | Later |
