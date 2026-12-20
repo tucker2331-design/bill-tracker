@@ -2,7 +2,7 @@
 // how we designed it, not close enough ... we need to ensure 1 to 1 everytime").
 //
 // This component does not draw the page. It runs the approved file itself: the styles, markup and script come from
-// web/approved_designs/legislator_page/v6.html at build time (vite.config.ts, tools/design_match/approved_port.mjs),
+// web/approved_designs/legislator_page/<manifest.json "approved": v7.html since 2026-12-20> at build time (vite.config.ts, tools/design_match/approved_port.mjs),
 // inside a shadow root so the site's stylesheet and the page's stylesheet cannot touch each other. The member's data
 // is the approved page's own data shape, asked for at view time (data/legislator_pages.ts); no member's data is stored
 // or shipped. A member with no data gets the older page (views/Legislator.tsx) until the shared builder exists.

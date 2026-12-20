@@ -8,6 +8,17 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] decision | Legislator page v7: changes 1–3 approved and shipping; Elections kept until a state has no viable source
+
+- Comparison (v6 beside v7, 7 numbered changes + Mike Cherry on real data): https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ.
+- Owner: "1-3 from the mock up approved". `web/approved_designs/legislator_page/v7.html` = v6 + exactly changes 1–3 and
+  replaces v6.html (rule 1 of [[workflow/approved_designs]]). Lifts: `w_title_next` added (chamber title + next general
+  from the state's words: VA Delegate/Senator Nov 2, 2027; PA Representative Nov 7, 2028, Senator by district parity);
+  `w_data_start` removed ("or earlier" is gone). design-match VA: pixel-identical at 1440/1180/390.
+- Owner on change 7: keep Elections in until it is confirmed that a state has no viable results source; try to fill it.
+  Queued for this session ([[state/current_status]] → [[ideas/legislator_portfolio]]). Changes 4–6: not yet approved.
+- The port self-test and two regressions hard-coded `v6.html`; they now read the approved file from the manifest.
+
 ## [2026-12-20] decision | Design audit: #2, #3 approved; "Full GA" renamed "All"; switch stays by the site name; #12 on phones
 
 - Findings 2 and 3 approved. The scope switch now reads "Tracking / All" (owner: "change full GA to all"); the War

@@ -1,12 +1,12 @@
 {
  "design": "legislator_page",
- "approved": "v6.html",
- "sha256": "e07be488d827cc2c11732c8fb5be88c0258e81890b03525ab523c6634ab1607e",
- "artifact": "https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4",
- "artifact_version": "1797538482-c79d",
- "artifact_note": "v6.html is the page as authored; the published artifact (249,142 bytes) is the same page inside the artifact service's own document wrapper (its first line and closing tags), nothing else.",
- "approved_on": "2026-12-17",
- "approval": "Owner reviewed v4 (2026-12-16), v5 and v6 (2026-12-17); 2026-12-19: 'fixing the legislator page to actually match the approved demo' (screenshots of this version as the reference).",
+ "approved": "v7.html",
+ "sha256": "dfd80cf6db6fa7cbfba4ede498e224f210859e7cf281e62cf91fbf83e5589f4d",
+ "artifact": "https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ",
+ "artifact_version": "1797799256-2dc3 (changes 1-3 of v7.html)",
+ "artifact_note": "v7.html is the page as authored for the owner's v7 comparison (the artifact above shows v6 beside v7, changes 1-7); this file applies changes 1-3 only, the ones approved.",
+ "approved_on": "2026-12-20",
+ "approval": "Owner 2026-12-20, on the v7 comparison (changes 1-7 shown beside v6): \"1-3 from the mock up approved\". This file is v6 with exactly changes 1-3: header 'Representative since <year>' + next general election (no 'or earlier'); capitol office with room, phone, email ('no email published' when none), district office dropped; the key number names its session ('<session> so far' / 'in <session>'). Changes 4-7 are not approved and not in this file. It replaces v6.html (approved 2026-12-17; in git history), per docs/workflow/approved_designs.md rule 1.",
  "compare": {
   "region": "main",
   "viewports": [

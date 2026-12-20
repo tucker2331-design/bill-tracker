@@ -20,7 +20,7 @@ const shared = {
   newest_info: "Their bills in their most recent session, newest bill number first. Names are LIS's short titles.",
   el_need: "needs VA results",
   el_results_info: "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs Virginia election results, which are not loaded yet.",
-  next_election: "Primary June 2027 · general Nov 2, 2027",
+  next_election: "Primary June 2027 · general Nov 2, 2027", next_general: "Nov 2, 2027",
 };
 
 export const VA_LEGISLATOR_PAGE: LegislatorPageWords = {
@@ -30,7 +30,7 @@ export const VA_LEGISLATOR_PAGE: LegislatorPageWords = {
   },
   words: {
     lower: {
-      ...shared, chamber: "House", district_label: "House District", district_abbr: "HD",
+      ...shared, chamber: "House", district_label: "House District", district_abbr: "HD", title: "Delegate",
       seats_info: "From the House roster (LIS). Chairs are marked.",
       other_title: "Sen.", other_district: "Senate District", other_abbr: "SD", overlap_label: "Senate overlap",
       el_races: "every House race since they took office",
@@ -38,7 +38,7 @@ export const VA_LEGISLATOR_PAGE: LegislatorPageWords = {
       el_years: "2025,2023,2021",
     },
     upper: {
-      ...shared, chamber: "Senate", district_label: "Senate District", district_abbr: "SD",
+      ...shared, chamber: "Senate", district_label: "Senate District", district_abbr: "SD", title: "Senator",
       seats_info: "From the Senate roster (LIS). Chairs are marked.",
       other_title: "Del.", other_district: "House District", other_abbr: "HD", overlap_label: "House overlap",
       el_races: "every Senate race since they took office",

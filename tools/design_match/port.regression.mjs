@@ -15,7 +15,8 @@ t("the approved design loads and its fixture holds the demo's data", () => {
   if (!moduleSource(a).includes("export function run(document, window, __page, __site)")) throw new Error("module shape");
 });
 t("one changed byte in the approved file fails (sha256)", () => throws(copy((d) => {
-  const f = path.join(d, "v6.html"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(">Shade by<", ">Shade bv<"));
+  const f = path.join(d, JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf8")).approved);   // whichever file is approved now
+  fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(">Shade by<", ">Shade bv<"));
 }), /changed: sha256/));
 t("a lift whose text is no longer in the approved file fails", () => throws(copy((d) => {
   const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8")); p.lifts[3].find = "§" + p.lifts[3].find; fs.writeFileSync(f, JSON.stringify(p));

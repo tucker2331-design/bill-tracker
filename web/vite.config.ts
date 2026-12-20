@@ -90,7 +90,7 @@ function approvedLegislatorPage(): Plugin {
     resolveId: (id) => (id === PAGE ? '\0' + id : null),
     load(id) {
       if (id !== '\0' + PAGE) return null
-      this.addWatchFile(design + 'v6.html'); this.addWatchFile(design + 'port.json'); this.addWatchFile(design + 'manifest.json')
+      this.addWatchFile(design + JSON.parse(readFileSync(design + 'manifest.json', 'utf8')).approved); this.addWatchFile(design + 'port.json'); this.addWatchFile(design + 'manifest.json')
       return moduleSource(loadApproved(design))
     },
   }

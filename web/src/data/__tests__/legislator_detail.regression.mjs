@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { unpack, unpackDetail, DETAIL_KEYS } from "/tmp/legislator_detail.mjs";
 let pass = 0, fail = 0;
 const ok = (n, c, why = "") => { console.log(`  ${c ? "ok  " : "FAIL"} ${n}${c ? "" : " — " + why}`); c ? pass++ : fail++; };
-const html = fs.readFileSync("web/approved_designs/legislator_page/v6.html", "utf8");
+const html = fs.readFileSync("web/approved_designs/legislator_page/v7.html", "utf8");
 const DETAIL = JSON.parse(html.match(/const DETAIL = (\{.*?\});\n/s)[1]);
 const keys = Object.keys(DETAIL.tracts[0].m).filter((k) => !["people", "median_income"].includes(k));
 // the builder's order (build_profiles.MEASURES), read from a real file, not restated here
