@@ -105,8 +105,21 @@ try {
         const host = [...e.querySelectorAll("*")].find((n) => n.shadowRoot);
         return ((host && host.shadowRoot.querySelector(sel)) || e).innerText;
       }, manifest.compare.region)).split("\n").map((s) => s.trim()).filter(Boolean);
+      // every element's box inside the region, to fractions of a pixel, so a failure can name the element that sits on
+      // a differing row (CI's images can't always be opened where the fix is made; the log always can)
+      const boxes = await el.evaluate((e) => {
+        const host = [...e.querySelectorAll("*")].find((n) => n.shadowRoot);
+        const scope = host ? host.shadowRoot : e;
+        const r0 = e.getBoundingClientRect();
+        return [...scope.querySelectorAll("*")].map((n) => {
+          const r = n.getBoundingClientRect();
+          const cls = typeof n.className === "string" ? n.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+          return { who: n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + (cls ? "." + cls : ""),
+                   top: +(r.top - r0.top).toFixed(3), bottom: +(r.bottom - r0.top).toFixed(3), left: +(r.left - r0.left).toFixed(1), w: +r.width.toFixed(1) };
+        }).filter((b) => b.w > 0);
+      });
       await ctx.close();
-      return { png, text, errs };
+      return { png, text, errs, boxes };
     };
     const A = await shot(`http://localhost:${PORT}/__approved`);
     const B = await shot(`http://localhost:${PORT}${SITE.route}`, async (p) => {
@@ -128,15 +141,21 @@ try {
       const da = px(ia), db = px(ib);
       const out = new OffscreenCanvas(W, H), ox = out.getContext("2d"); const d = ox.createImageData(W, H);
       let diff = 0, top = -1;
+      const rows = new Map();   // y -> [count, xmin, xmax, first differing pixel's colour on each side]
       for (let i = 0; i < da.length; i += 4) {
         const same = da[i] === db[i] && da[i + 1] === db[i + 1] && da[i + 2] === db[i + 2] && da[i + 3] === db[i + 3];
-        if (!same) { diff++; if (top < 0) top = Math.floor(i / 4 / W); }
+        if (!same) {
+          diff++; const y = Math.floor(i / 4 / W), x = (i / 4) % W; if (top < 0) top = y;
+          const row = rows.get(y);
+          if (row) { row[0]++; row[2] = x; } else rows.set(y, [1, x, x, `rgb(${da[i]},${da[i + 1]},${da[i + 2]})`, `rgb(${db[i]},${db[i + 1]},${db[i + 2]})`]);
+        }
         d.data[i] = same ? da[i] >> 2 : 255; d.data[i + 1] = same ? da[i + 1] >> 2 : 0; d.data[i + 2] = same ? da[i + 2] >> 2 : 64; d.data[i + 3] = 255;
       }
       ox.putImageData(d, 0, 0);
       const blob = await out.convertToBlob(); const buf = new Uint8Array(await blob.arrayBuffer());
       let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-      return { diff, top, sizeA: [ia.width, ia.height], sizeB: [ib.width, ib.height], png: btoa(s) };
+      return { diff, top, sizeA: [ia.width, ia.height], sizeB: [ib.width, ib.height], png: btoa(s),
+               rows: [...rows.entries()].slice(0, 12).map(([y, v]) => ({ y, n: v[0], x0: v[1], x1: v[2], approved: v[3], site: v[4] })) };
     }, [`data:image/png;base64,${A.png.toString("base64")}`, `data:image/png;base64,${B.png.toString("base64")}`]);
     await cmp.close();
     fs.writeFileSync(path.join(OUT, `${w}_diff.png`), Buffer.from(r.png, "base64"));
@@ -151,6 +170,15 @@ try {
       for (const l of onlyA.slice(0, 25)) console.log(`  - approved only: ${l.slice(0, 140)}`);
       for (const l of onlyB.slice(0, 25)) console.log(`  + site only:     ${l.slice(0, 140)}`);
       if (onlyA.length + onlyB.length > 50) console.log(`  … ${onlyA.length + onlyB.length - 50} more text lines differ`);
+      // where: each differing row (first 12), its colour on each side, and the elements whose top or bottom edge lies
+      // within 2px of it on each side, to the fraction of a pixel -- a half-pixel offset shows up here as e.g. 224.5 vs 225
+      for (const row of r.rows) {
+        console.log(`  row y=${row.y}: ${row.n} px differ (x ${row.x0}-${row.x1}); approved ${row.approved}, site ${row.site}`);
+        for (const [side, list] of [["approved", A.boxes], ["site", B.boxes]]) {
+          const near = list.filter((b) => Math.abs(b.top - row.y) <= 2 || Math.abs(b.bottom - row.y) <= 2).slice(0, 6);
+          for (const b of near) console.log(`      ${side.padEnd(8)} ${b.who.slice(0, 60)} top ${b.top} bottom ${b.bottom} left ${b.left} width ${b.w}`);
+        }
+      }
     }
   }
 } catch (e) {

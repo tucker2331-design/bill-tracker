@@ -28,8 +28,8 @@ status: active
   **War Room:** built on VA (2026-10-31) and PA (#258); the redesign (v8 demo, and the v4 change list in
   [[ideas/war_room_scoping]]) is NOT built — waits on the owner's go-ahead, the MVP cut (D4), the votes store (D1 vs blob,
   [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room** (paused by owner). **Legislator page = the approved v6 file itself (2026-12-19)**, checked pixel for pixel by
-  `design-match` CI with a merge gate ([[workflow/approved_designs]]); live only for members with a data file (PA 1977
-  so far) — the per-member data generator is next ([[ideas/legislator_portfolio]], [[ideas/drafting_war_room]]). **Gaps across sites:**
+  `design-match` CI with a merge gate ([[workflow/approved_designs]]); no member has it live yet: no member's data is stored
+  (owner: no file per member), so it waits on ONE shared builder that fills any member's page from shared sources ([[ideas/legislator_portfolio]], [[ideas/drafting_war_room]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
   **Full Health for every state — DONE (#285, #286); publish breaker built for all four bill jobs (2026-12-19), read-back
   after VA's first in-session weeks:** [[architecture/state_health]], [[architecture/publish_breaker]]. **Forward-looking health (2026-12-19):** every state's bill tab is profiled each guard

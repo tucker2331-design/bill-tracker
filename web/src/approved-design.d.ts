@@ -7,7 +7,3 @@ declare module "virtual:approved-design/legislator_page" {
   /** The approved page's own script: `document` = the page's shadow root (adapted), `window` = a tracked window. */
   export function run(document: unknown, window: unknown, page: unknown, site: unknown): void;
 }
-// Member ids that have a legislator page data file in this state's build.
-declare module "virtual:legislator-pages" {
-  export const MEMBERS: string[];
-}

@@ -24,9 +24,8 @@ import { Search } from "./views/Search";
 import { Health } from "./views/Health";
 import { WarRoom } from "./views/WarRoom";
 import { WarRoomBill } from "./views/WarRoomBill";
-import { Legislator, LegislatorList } from "./views/Legislator";
+import { LegislatorList } from "./views/Legislator";
 import { LegislatorV6 } from "./views/LegislatorV6";
-import { V6_MEMBERS } from "./data/legislator_pages";
 import { Team } from "./views/Team";
 import { APP_NAME } from "./config";
 import { STATE } from "./states";
@@ -63,6 +62,8 @@ export default function App() {
 function AppMain() {
   const [data, setData] = useState<BillData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // true while the approved legislator page is on screen (it brings its own layout; views/LegislatorV6.tsx)
+  const [bare, setBare] = useState(false);
   const [route] = useRoute();
   // The tab is derived from the route. A detail/list route keeps the surrounding chrome on its parent tab so
   // the nav never blanks out while a bill card is open; a War Room bill page lights the War Room tab.
@@ -250,7 +251,7 @@ function AppMain() {
 
       {/* Calendar needs the wider container (7 day columns + month picker); see `.main-wide` in index.css. */}
       {/* The approved legislator page brings its own <main> layout (LegislatorV6), so the site's main adds none. */}
-      <main className={tab === "calendar" ? "main main-wide" : member && V6_MEMBERS.has(member) ? "main main-bare" : "main"}>
+      <main className={tab === "calendar" ? "main main-wide" : member && bare ? "main main-bare" : "main"}>
         {/* Team does not need the bill data: an admin can manage access even when the sheet read is failing. */}
         {tab === "team" && <ErrorBoundary resetKey="team"><Team /></ErrorBoundary>}
         {tab !== "team" && error && <p className="center-msg" style={{ color: "var(--stale)" }}>
@@ -266,8 +267,7 @@ function AppMain() {
             {tab === "search" && <Search bills={visible} onOpen={open} />}
             {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} starred={starred} sessionCode={data.sessionCode} />}
             {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
-            {member && V6_MEMBERS.has(member) && <LegislatorV6 key={member} id={member} bills={data.bills} />}
-            {member && !V6_MEMBERS.has(member) && <Legislator key={member} id={member} bills={data.bills} />}
+            {member && <LegislatorV6 key={member} id={member} bills={data.bills} onBare={setBare} />}
             {memberList && <LegislatorList bills={data.bills} />}
             {tab === "health" && <Health completeness={data.completeness} dataAsOf={data.dataAsOf} unrecognisedOutcomes={data.unrecognisedOutcomes} />}
           </ErrorBoundary>

@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-19
 status: active
-open_loop: The live page is now the approved v6 file itself (design-match CI, [[workflow/approved_designs]]) — but only for members with a data file (web/legislator_pages/<st>/<id>.json; today PA 1977 from the demo's data). Next: a generator that writes every member's file in PA, then VA and CA (census tracts/townships/places per district, bills per session, co-signers with member ids, votes), refreshed on a schedule; until then other members get the older page. Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
+open_loop: The site runs the approved v6 file (design-match CI, [[workflow/approved_designs]]) but no member has it live — owner 2026-12-19/20: "legislators and reps come and go the info fills into automatically … we shouldnt have to store a bunch of individual files for each". Next: ONE shared builder that assembles any member's v6 data at view time from the shared tabs (Legislators, Bill_Tracker, committee roster, votes) and the per-state files (web/districts/<st>/, plus the tract/township/place layers it still lacks), every state the same; until then every member gets the older page. Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
 ---
 
 # The legislator portfolio — a member as a whole

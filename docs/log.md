@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | No stored file per member: the approved legislator page asks for its data at view time
+Owner (2026-12-19): "legislators and reps come and go the info fills into automatically is how it should work we
+shouldnt have to store a bunch of individual files for each and update them each time." PR #322 had shipped Borowski's
+page from a stored file (`web/legislator_pages/pa/1977.json`), with a build-time list of members who had one. Both are
+gone: `src/data/legislator_pages.ts` asks for a member's data when the page opens and, getting none, the site shows the
+older page. The design check feeds the approved file's own sample data, so v6 is still compared pixel for pixel
+(0 differing pixels at 1440/1180/390 locally). Next: one shared builder for every member ([[ideas/legislator_portfolio]]).
+Also folded in: Gemini's three release-watch findings ([[failures/gemini_review_patterns]] #63), and the pixel check
+now names the elements on each differing row, because CI's failure images can't be opened from the cloud session.
+
 ## [2026-12-19] fix | Two Senate bills drawn as crossed over: LIS's events contradicted themselves
 The first full event-fill run (all 510 VA bills, 0 behind) raised `Action_Where: 2 disagree`. SB102 and SB139 carry
 LIS event rows coded Senate with a House committee number (H10), so the site read "crossed over · House Finance". Fix

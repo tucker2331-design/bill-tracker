@@ -56,8 +56,10 @@ Anything else that differs is a failure. Each lift and amendment is reported to 
 
 - What a click reveals (dialogs, tooltips, expanded lists) is not pictured; the clicks themselves are exercised in
   a behaviour run when the page changes.
-- Members without a data file still get the older page until their file exists (open loop on
-  [[ideas/legislator_portfolio]]).
+- **No member has the approved page live yet.** No member's data is stored (owner 2026-12-20, no file per member);
+  the page asks for its data at view time and, finding none, shows the older page. The check feeds the approved file's
+  own sample data, so the design itself is still checked pixel for pixel on every change. A member gets the approved
+  page when the shared builder fills their data (open loop on [[ideas/legislator_portfolio]]).
 
 ## How the failure happened (so the rule is read with its reason)
 

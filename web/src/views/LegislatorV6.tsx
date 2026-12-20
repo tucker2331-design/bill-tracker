@@ -4,7 +4,8 @@
 // This component does not draw the page. It runs the approved file itself: the styles, markup and script come from
 // web/approved_designs/legislator_page/v6.html at build time (vite.config.ts, tools/design_match/approved_port.mjs),
 // inside a shadow root so the site's stylesheet and the page's stylesheet cannot touch each other. The member's data
-// is the approved page's own data shape, one file per member (web/legislator_pages/<st>/<id>.json).
+// is the approved page's own data shape, asked for at view time (data/legislator_pages.ts); no member's data is stored
+// or shipped. A member with no data gets the older page (views/Legislator.tsx) until the shared builder exists.
 // tools/design_match/check.mjs renders this page and the approved file with the same data and fails CI on ONE
 // differing pixel.
 //
@@ -17,13 +18,16 @@ import { CSS, LIFT_KEYS, MARKUP, run } from "virtual:approved-design/legislator_
 import type { Bill } from "../data/types";
 import { detailPath, navigate, tabPath, warRoomBillPath } from "../state/router";
 import { STATE } from "../states";
+import { loadLegislatorPage, type V6Load } from "../data/legislator_pages";
+import { Legislator } from "./Legislator";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const billHref = (id: string) => (STATE.features.warroom ? warRoomBillPath(id) : detailPath("bills", id));
 
-type Load = { status: "loading" } | { status: "ok"; data: Record<string, unknown> } | { status: "error"; why: string };
+type Load = V6Load;
 
-export function LegislatorV6({ id, bills }: { id: string; bills: Bill[] }) {
+/** `onBare(true)` while the approved page is shown: it brings its own layout, so the site's <main> adds none. */
+export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[]; onBare?: (bare: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const billSet = useMemo(() => new Set(bills.map((b) => b.bill)), [bills]);
@@ -32,15 +36,14 @@ export function LegislatorV6({ id, bills }: { id: string; bills: Bill[] }) {
 
   useEffect(() => {
     let alive = true;
-    fetch(`/legislator_pages/${encodeURIComponent(id)}.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((data: Record<string, unknown>) => {
-        // every text slot the approved markup has must be in the file: a missing one is a visible error, never a blank
-        const text = (data.text ?? {}) as Record<string, unknown>;
-        const missing = LIFT_KEYS.filter((k) => typeof text[k] !== "string");
-        if (alive) setLoad(missing.length ? { status: "error", why: `data file has no text for ${missing.join(", ")}` } : { status: "ok", data });
-      })
-      .catch((e: Error) => { if (alive) setLoad({ status: "error", why: e.message }); });
+    loadLegislatorPage(id).then((r) => {
+      if (!alive) return;
+      if (r.status !== "ok") { setLoad(r); return; }
+      // every text slot the approved markup has must be in the data: a missing one is a visible error, never a blank
+      const text = (r.data.text ?? {}) as Record<string, unknown>;
+      const missing = LIFT_KEYS.filter((k) => typeof text[k] !== "string");
+      setLoad(missing.length ? { status: "error", why: `data has no text for ${missing.join(", ")}` } : r);
+    });
     return () => { alive = false; };
   }, [id]);
 
@@ -108,8 +111,11 @@ export function LegislatorV6({ id, bills }: { id: string; bills: Bill[] }) {
     return () => { removers.forEach((r) => r()); root.innerHTML = ""; };
   }, [load]);
 
+  useEffect(() => { onBare?.(load.status === "ok"); return () => onBare?.(false); }, [load.status, onBare]);
   if (load.status === "error") {
     return <p className="center-msg">This member's page could not be shown ({load.why}).</p>;
   }
+  if (load.status === "none") return <Legislator id={id} bills={bills} />;
+  if (load.status === "loading") return null;
   return <div ref={host} className="lg-v6" />;
 }
