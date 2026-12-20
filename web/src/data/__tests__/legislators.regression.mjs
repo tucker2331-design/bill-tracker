@@ -41,6 +41,15 @@ is("wrong header -> unavailable", parseLegislatorsGrid([["Member", "Name"], ["1"
 is("header only -> unavailable (empty)", parseLegislatorsGrid([LEGISLATORS_HEADER]), { status: "unavailable", reason: "empty" });
 is("idsOf includes the old ids", [...idsOf(r.byId.get("1002"))], ["1002", "0999"]);
 
+// ── Email and Chamber Since: read by name after the fixed header; a missing column is null, never "" (audit pt 15) ──
+is("a tab written before the new columns: null, not empty", [r.byId.get("1001").email, r.byId.get("1001").chamberSince], [null, null]);
+const g2 = [[...LEGISLATORS_HEADER, "Email", "Chamber Since"],
+  [...row("1001", "Ann Able", "House", "10", "D"), " ann@example.org ", "2022-01-12"],
+  [...row("1002", "Bo Baker", "Senate", "3", "R"), "", ""]];
+const r2 = parseLegislatorsGrid(g2);
+is("email and service start read by header name, trimmed", [r2.byId.get("1001").email, r2.byId.get("1001").chamberSince], ["ann@example.org", "2022-01-12"]);
+is("an empty cell is '' (the state publishes none / not on record)", [r2.byId.get("1002").email, r2.byId.get("1002").chamberSince], ["", ""]);
+
 // ── bill stages ──
 const bill = (bill, patronId, extra = {}) => ({
   bill, title: bill, statusLis: "", outcome: "in_progress", patron: "", patronId, chamber: bill[0] === "S" ? "Senate" : "House",

@@ -27,7 +27,7 @@ import datetime
 import io
 import json
 import re
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 COMMITTEE_REFID = re.compile(r"^([HS])(\d{1,2})$")     # LIS committee refid (H14, S02); vote refids add a V suffix
 BILL_ID = re.compile(r"^(HB|SB)(\d+)$")
@@ -86,6 +86,31 @@ def patron_role(patron_type: str) -> str:
     return role.strip() or patron_type.strip()
 
 
+# How a bill ended, when it ended other than in law (portfolio.END_WORDS draws it). Structural only: LIS's own flags
+# (closed session) or the bill job's Outcome + Outcome Origin columns (open session), never the status words.
+#   "dead"          LIS: Failed  /  tab: Outcome dead
+#   "carried_dead"  LIS: Failed AND Carried_over (owner option D, 2026-12-20: Failed wins; the page says it was
+#                   carried over)  /  tab: Outcome dead with Outcome Origin structural_flag_carried
+#   "carried"       LIS: Carried_over only (continued, still alive next session)  /  tab: Outcome carried_over
+#   "vetoed"        LIS: Vetoed and not law (an override makes it law)  /  tab: Outcome vetoed
+#   ""              still moving, or became law
+def closed_end(r: dict, law: bool) -> str:
+    """A closed session's BILLS.CSV row -> end."""
+    if law:
+        return ""
+    if r.get("Vetoed") == "Y":
+        return "vetoed"
+    failed, carried = r.get("Failed") == "Y", r.get("Carried_over") == "Y"
+    return "carried_dead" if failed and carried else "dead" if failed else "carried" if carried else ""
+
+
+def open_end(outcome: str, origin: str) -> str:
+    """The open session's Outcome and Outcome Origin cells -> end."""
+    if outcome == "dead":
+        return "carried_dead" if origin == "structural_flag_carried" else "dead"
+    return {"vetoed": "vetoed", "carried_over": "carried"}.get(outcome, "")
+
+
 def closed_session(code: str, label: str, read: Callable[[str], str], committee_name: Dict[str, str],
                    party: Dict[str, str], stats: Optional[dict] = None) -> dict:
     """A finished session from LIS's bulk files. `read(name)` returns a file's text; `committee_name` maps a
@@ -137,6 +162,7 @@ def closed_session(code: str, label: str, read: Callable[[str], str], committee_
                 floor_vote = True                           # LIS's own chamber code (fixed first character)
         passed = r.get(f"Passed_{'house' if origin == 'H' else 'senate'}") == "Y"
         law = r.get("Approved") == "Y" or bool(r.get("Chapter_id"))
+        end = closed_end(r, law)
         steps = [(_iso(r.get("Last_house_action_date", "")), "H", r.get("Last_house_action", "")),
                  (_iso(r.get("Last_senate_action_date", "")), "S", r.get("Last_senate_action", "")),
                  (_iso(r.get("Last_conference_action_date", "")), "", r.get("Last_conference_action", "")),
@@ -145,7 +171,7 @@ def closed_session(code: str, label: str, read: Callable[[str], str], committee_
         last = max(steps, key=lambda s: s[0]) if steps else None
         bills.append({"id": _label(bid), "origin": origin, "sponsor": sponsor, "cosponsors": cos.get(bid, []),
                       "cmte": cmte, "out": int(passed or floor_vote), "passed": int(passed), "law": int(law),
-                      "last": [last[0], last[1], last[2], ""] if last else None,
+                      "end": end, "last": [last[0], last[1], last[2], ""] if last else None,
                       "title": r.get("Bill_description", ""), "name": None})
     rcs = []
     for rid, v in rollcalls.items():
@@ -176,7 +202,7 @@ def open_session(code: str, label: str, tab: List[List[str]], party: Dict[str, s
     head = [h.strip() for h in tab[0]]
     col = {h: i for i, h in enumerate(head)}
     need = ["Bill", "Title", "Patron ID", "Outcome", "Crossed Over", "Last Committee", "House Floor",
-            "Senate Floor", "Co-Patrons (JSON)", "History (JSON)"]
+            "Senate Floor", "Co-Patrons (JSON)", "History (JSON)", "Outcome Origin"]
     missing = [n for n in need if n not in col]
     if missing:
         raise RuntimeError(f"Bill_Tracker has no {missing} column — the bill job's header changed")
@@ -207,22 +233,26 @@ def open_session(code: str, label: str, tab: List[List[str]], party: Dict[str, s
                       "cmte": cmte if cmte.startswith(chambers[origin] + " ") else "",
                       "out": int(bool(own_floor or other_floor) or g("Crossed Over").lower() == "yes" or outcome in FLOOR_OR_LATER),
                       "passed": int(own_floor == "passed" or outcome in ("signed", "vetoed", "awaiting_governor")),
-                      "law": int(outcome == "signed"), "last": last, "title": g("Title"), "name": None})
+                      "law": int(outcome == "signed"), "end": open_end(outcome, g("Outcome Origin")), "last": last,
+                      "title": g("Title"), "name": None})
     return {"code": code, "label": label, "open": True, "bills": bills, "rollcalls": [],
             "party": dict(party), "chamber_of": dict(chamber_of)}
 
 
-def biennium(label: str, closed: dict, open_: dict) -> dict:
-    """Virginia's two-year term as one row, like Pennsylvania's two-year session: a bill continued from the first
-    year keeps its number in the second (2026 HB 1003 is 2027 HB 1003), so counting the years apart would count it
-    twice. A bill in the open year's tab takes the tab's status (it is newer); its committee stays the one LIS's
-    final first-year files name (the first committee), when they have it."""
-    first = {b["id"]: b for b in closed["bills"]}
-    bills = []
-    for b in open_["bills"]:
-        c = first.pop(b["id"], None)
-        bills.append({**b, "cmte": c["cmte"] if c and c["cmte"] else b["cmte"]})
-    bills.extend(first.values())                          # first-year bills that ended there (passed, failed, law)
-    party = {**closed["party"], **{k: v for k, v in open_["party"].items() if v}}
-    return {"code": open_["code"], "label": label, "open": True, "bills": bills, "rollcalls": [],
-            "party": party, "chamber_of": {**closed["chamber_of"], **open_["chamber_of"]}}
+def split_years(closed: dict, open_: dict) -> Tuple[dict, dict]:
+    """Virginia's first year and the session under way, as TWO rows (owner 2026-12-20: "it says he has 13 bills this
+    session, but at the top ... we are tracking the 27 session"). A bill continued from the first year keeps its number
+    in the second (2026 HB 1003 is 2027 HB 1003), so it is counted ONCE, in the year it was introduced, with the open
+    tab's status (newer: a carried bill that died in 2027 reads dead) and LIS's first-year committee when it has one.
+    Such a bill is marked `live`: the site still shows it, so the page may link it. The open row keeps only the bills
+    introduced in it."""
+    newer = {b["id"]: b for b in open_["bills"]}
+    first = []
+    for b in closed["bills"]:
+        n = newer.pop(b["id"], None)
+        if n is None:
+            first.append(b)
+            continue
+        first.append({**b, **{k: n[k] for k in ("out", "passed", "law", "end", "last")},
+                      "cmte": b["cmte"] or n["cmte"], "live": True})
+    return {**closed, "bills": first}, {**open_, "bills": list(newer.values())}

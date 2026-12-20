@@ -211,6 +211,10 @@ part is org-private. Prater called this shot: §1's "CTAs settle permissions ear
 (the objects the org can act on are the org's objects). **This also answers the owner's open question about
 whether the war room is its own tab: it isn't — the war room *is* the org-owned region of the bill page.**
 
+> **Superseded 2026-12-20 (owner):** Search and the War Room stay two views with different content: Search is the bill
+> on its own as LIS shows it, the War Room is the team's tool. Only the parts both show are drawn one way.
+> [[design/owner_design_voice]] 2026-12-20.
+
 ### 5a. RESOLVED by the mockup — the roster row (the divider rotates)
 
 The hard case was: a Member is LIS fact, our whip mark on that member is org intel, and they meet *in the same

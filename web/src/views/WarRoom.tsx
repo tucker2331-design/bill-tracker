@@ -9,8 +9,8 @@
 // red = dead / vetoed. State is small-caps text.
 // A state with no vote model (STATE.features.predictions false — PA) gets the same list with the member bar, its key
 // and the call-based order hidden: calls are never fetched, every group keeps bill-number order.
-// SCOPE (owner 2026-11-01: "follow the switch"): Tracking = your starred bills; Full GA = every bill, in the same
-// groups, 50 per group at a time. In Full GA a card shows the position (one bulk read) but not the contact count —
+// SCOPE (owner 2026-11-01: "follow the switch"): Tracking = your starred bills; All = every bill, in the same
+// groups, 50 per group at a time. In All a card shows the position (one bulk read) but not the contact count —
 // that would be one request per card; the count is on the bill page.
 import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
@@ -35,7 +35,7 @@ const shortDate = (key: string) => {
   return y ? new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : key;
 };
 
-const PAGE = 50;   // Full GA: cards per group before "Show more" (no group is ever cut silently)
+const PAGE = 50;   // All: cards per group before "Show more" (no group is ever cut silently)
 
 export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starred: Set<string>; sessionCode: string }) {
   const [calls, setCalls] = useState<CallsLoad | undefined>(undefined);
@@ -65,7 +65,7 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
 
   if (!all && bills.filter((b) => starred.has(b.bill)).length === 0) {
     return <p className="center-msg">No bills tracked yet. Star a bill in Search or Today and it appears here,
-      or switch to <b>Full GA</b> to see every bill.</p>;
+      or switch to <b>All</b> at the top to see every bill.</p>;
   }
 
   // the coming week, day by day: which of your bills are heard (the same next-hearing field the groups use)
@@ -114,7 +114,7 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
 
       {predictions ? (
       <div className="wl-why">
-        <b>Showing.</b> {all ? "Every bill in the session (Full GA), 50 per group at a time." : "Your tracked bills (Tracking)."}
+        <b>Showing.</b> {all ? "Every bill in the session (All), 50 per group at a time." : "Your tracked bills (Tracking)."}
         <br /><br /><b>Order inside each group.</b> Least likely to pass first: most called-yes votes still needed to reach a
         majority, then most called no, then most can't call. A bill that already has enough called yes goes to the
         bottom. Nothing scheduled and Decided keep bill-number order.
@@ -128,7 +128,7 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
       </div>
       ) : (
       <div className="wl-why">
-        <b>Showing.</b> {all ? "Every bill in the session (Full GA), 50 per group at a time." : "Your tracked bills (Tracking)."}
+        <b>Showing.</b> {all ? "Every bill in the session (All), 50 per group at a time." : "Your tracked bills (Tracking)."}
         <br /><br /><b>Order inside each group.</b> Bill-number order.
         <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
         Position and contacts: your team's own entries.
@@ -192,7 +192,7 @@ function TeamRow({ bill, sessionCode, contacts: withContacts }: { bill: string; 
   const [res, setRes] = useState<ContactsResult | undefined>(undefined);
   const live = useLive("team");
   useEffect(() => {
-    if (!withContacts) return;   // Full GA: no per-card request; the count is on the bill page
+    if (!withContacts) return;   // All: no per-card request; the count is on the bill page
     let alive = true;
     loadContacts(sessionCode, bill).then((r) => { if (alive) setRes((prev) => (r.status !== "ok" && prev?.status === "ok" ? prev : r)); });
     return () => { alive = false; };

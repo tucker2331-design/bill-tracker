@@ -74,6 +74,13 @@ recs, _ = A.build_records(A.read_export(export("2025_0")), [], datetime.date(202
 signed = {r["bill"] for r in recs if r.get("outcome") == "signed"}
 check("laws == the bills the adapter calls signed (200, the export's own Act No. count)",
       sum(b["law"] for b in b25) == len(signed) == 200)
+check("an open session ends nothing but vetoes (PA's live bills are still moving)",
+      {b["end"] for b in b25} <= {"", "vetoed"} and all(not b["end"] for b in b25 if b["law"]))
+check("a closed session: every bill not law and not vetoed is dead (PA carries nothing over)",
+      all(b["end"] in ("dead", "vetoed") for b in s23["bills"] if not b["law"])
+      and all(b["end"] == "" for b in s23["bills"] if b["law"]))
+check("end_of", PH.end_of("signed", False) == "" and PH.end_of("vetoed", True) == "vetoed"
+      and PH.end_of("in_progress", True) == "" and PH.end_of("in_progress", False) == "dead")
 check("out of committee and passed its own chamber, pinned (1,213 and 740 on the 2026-10-31 export)",
       (sum(b["out"] for b in b25), sum(b["passed"] for b in b25)) == (1213, 740))
 check("a bill out of committee was first referred in its own chamber (no out without a committee)",

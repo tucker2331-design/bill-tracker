@@ -88,7 +88,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
     times?.get(`${day}|${bill}|${normAction(action)}`) ?? null;
 
   if (bills.length === 0) {
-    return <p className="center-msg">No bills in scope. Star some bills, or switch to <b>Full GA</b>.</p>;
+    return <p className="center-msg">No bills in scope. Star some bills, or switch to <b>All</b>.</p>;
   }
 
   const [curDay, items] = days[Math.min(dayIdx, days.length - 1)] ?? ["", []];

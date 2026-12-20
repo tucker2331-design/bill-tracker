@@ -59,7 +59,7 @@ function fromBills(id: string, bills: Bill[]): Member | null {
   return null;
 }
 const blank = (id: string, name: string, chamber: string): Member =>
-  ({ id, name, chamber, district: "", party: "", serving: false, offices: [], page: "", otherIds: [] });
+  ({ id, name, chamber, district: "", party: "", serving: false, offices: [], page: "", otherIds: [], email: null, chamberSince: null });
 
 export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
   const dir = useDirectory();

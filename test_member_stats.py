@@ -138,27 +138,35 @@ Y26 = session(["HB10,Ten,H0001,N,N,N,,Continued to 2027 in Labor and Commerce,02
               [floor("2610011", no=("H0004",))], ['"Ann Able","H0001","HB10","1" - Chief Patron', '"Ann Able","H0001","HB11","1" - Chief Patron'])
 c26 = J.read_closed("20261", Y26, COMMITTEES, LIS_MEMBERS, jst)
 HEAD = ["Bill", "Title", "Patron ID", "Outcome", "Crossed Over", "Last Committee", "House Floor", "Senate Floor",
-        "Co-Patrons (JSON)", "History (JSON)"]
+        "Co-Patrons (JSON)", "History (JSON)", "Outcome Origin"]
 TAB = [HEAD,
        ["HB 10", "Ten", "H0001", "in_committee", "", "House Labor and Commerce", "passed", "", "[]",
-        json.dumps([{"date": "2027-01-20", "action": "H Passed House"}])],
+        json.dumps([{"date": "2027-01-20", "action": "H Passed House"}]), "structural_flag"],
        ["HB 20", "Twenty", "H0001", "in_committee", "", "House Courts of Justice", "", "", '[{"member_id":"H0002"}]',
-        "[]"]]
+        "[]", "structural_flag"]]
 LEG = [["Member ID", "Name", "Chamber", "District", "Party"], ["H0001", "Ann Able", "House", "1", "D"],
        ["H0004", "Di Dunn", "House", "4", "R"], ["H0009", "New Member", "House", "9", "D"]]
 grid, bst = J.build(TAB, LEG, [c25, c26], "20271", "2027-01-21T00:00:00Z", {"H": "House", "S": "Senate"})
 ok(grid[0][:3] == ["Member ID", "Data As Of (UTC)", "Stats 1"], f"header {grid[0]}")
 ok([r[0] for r in grid[1:]] == ["H0001", "H0004", "H0009"], "one row per Legislators row, in its order")
-ok(bst["member_stats_term"] == "2026–27" and bst["member_stats_sessions"] == ["20251", "20271"], f"term {bst}")
+ok(bst["member_stats_sessions"] == ["20251", "20261", "20271"], f"one row per session, no 2026–27 merge: {bst}")
+ok(bst["member_stats_open_bills"] == 2 and bst["member_stats_open_new_bills"] == 1, f"HB10 carried, HB20 new: {bst}")
 row = {r[0]: json.loads("".join(r[2:])) for r in grid[1:]}
 a = row["H0001"]
 ok(a["first_session"] == "20251", "first session in the data")
-ok(len(a["carry"]) == 1 and a["carry"][0]["session"] == "2026–27", f"one carry row, the term: {a['carry']}")
-c = a["carry"][0]
-ok(c["bills"] == 3, f"HB10 once (continued), HB11, HB20: {c}")
-ok(c["out"] == 2 and c["passed"] == 2, f"HB10 out (2027 floor), HB11 out (2026 roll call): {c}")
+ok([c["session"] for c in a["carry"]] == ["2026", "2027"], f"2026 and 2027 rows (2025 has no benchmark): {a['carry']}")
+c, c27 = a["carry"]
+ok(c["bills"] == 2 and not c["open"], f"2026: HB10 (introduced 2026, continued) + HB11, closed: {c}")
+ok(c["out"] == 2 and c["passed"] == 2, f"HB10 out with its 2027 status (newer), HB11 out (2026 roll call): {c}")
 # usual: 2025 majority-House rate per committee: Labor and Commerce 1 of 2 (HB1 out, HB2 not); Courts 1 of 1 (HB3)
-ok(c["expected"] == 2.5, f"0.5 (HB10, L&C) + 1.0 (HB11, Courts) + 1.0 (HB20, Courts) = 2.5: {c['expected']}")
+ok(c["expected"] == 1.5, f"0.5 (HB10, L&C) + 1.0 (HB11, Courts) = 1.5: {c['expected']}")
+ok(c27["bills"] == 1 and c27["open"] and c27["out"] == 0, f"2027 so far: HB20 only, never HB10 twice: {c27}")
+# 2027 usual: earlier sessions 2025 + 2026, Courts majority: HB3 (2025, out) and HB11 (2026, out) -> 1.0
+ok(c27["expected"] == 1.0, f"HB20 (Courts): 2 of 2 earlier Courts bills got out = 1.0: {c27['expected']}")
+hb10 = next(x for x in a["bills"] if x["id"] == "HB 10")
+ok(hb10["s"] == "2026" and hb10["live"] and hb10["cmte"] == "House Labor and Commerce",
+   f"a continued bill sits in its first year, is marked live (still on the site), keeps LIS's committee: {hb10}")
+ok(not next(x for x in a["bills"] if x["id"] == "HB 11").get("live"), "a bill that ended in 2026 is not live")
 ok(c["standing"] == "majority", "standing")
 ok([v["session"] for v in a["votes"]] == [], "too few contested votes to rank (40 needed): no row, never a guess")
 ok(row["H0009"]["carry"] == [] and row["H0009"]["bills"] == [], "a new member: empty, not an error")
@@ -175,6 +183,30 @@ ok(len({len(r) for r in g2}) == 1, "every row padded to the header's width")
 raises(lambda: J.build(TAB, [["Member ID", "Name"]], [c25, c26], "20271", "t", {"H": "House"}), "Legislators tab",
        "a changed Legislators header stops the run")
 ok(J.closed_codes("20271", {"20251", "20261", "20262"}) == ["20251", "20261"], "regular sessions before the active")
-ok(J.term_label(2027) == "2026–27" and J.term_label(2026) == "2026–27" and J.term_label(2025) == "2024–25", "terms")
+
+# ── a prefile with no committee yet: compared with its chamber and standing, never with other committee-less bills ──
+def _b(cmte, out, sp="A"):
+    return {"id": "x", "origin": "H", "sponsor": sp, "cosponsors": [], "cmte": cmte, "out": out, "passed": 0, "law": 0}
+_old = {"code": "1", "label": "1", "open": False, "party": {"A": "D", "Z": "D", "Y": "R"},
+        "chamber_of": {"A": "H", "Z": "H", "Y": "H"},
+        "bills": [_b("", 1), _b("", 1), _b("House Rules", 0), _b("House Rules", 0)]}
+_pref, _late = _b("", 0), _b("", 0)
+_open = {**_old, "code": "2", "label": "2", "open": True, "bills": [_pref]}
+_closed_later = {**_old, "code": "3", "label": "3", "open": False, "bills": [_late]}
+_r = P.expected_rates([_old, _open])
+ok(_r[id(_pref)] == 0.5, f"open + no committee: 2 of 4 earlier majority House bills got out = 0.5, not 2 of 2: {_r}")
+_r2 = P.expected_rates([_old, _closed_later])
+ok(_r2[id(_late)] == 1.0, "a CLOSED session's bill with no committee keeps the committee-less key (it never went to one)")
+
+# ── how a bill ended (structural: LIS flags / the tab's Outcome + Outcome Origin) ─────────────────────────────────
+ok(VH.closed_end({"Failed": "Y", "Carried_over": "Y"}, False) == "carried_dead", "both flags: dead, carried over (D)")
+ok(VH.closed_end({"Failed": "Y"}, False) == "dead" and VH.closed_end({"Carried_over": "Y"}, False) == "carried",
+   "failed alone / carried alone")
+ok(VH.closed_end({"Vetoed": "Y"}, False) == "vetoed" and VH.closed_end({"Vetoed": "Y"}, True) == "",
+   "a veto, unless overridden into law")
+ok(VH.open_end("dead", "structural_flag_carried") == "carried_dead" and VH.open_end("dead", "structural_flag") == "dead",
+   "the tab says carried-then-failed through Outcome Origin, never the status words")
+ok(VH.open_end("carried_over", "") == "carried" and VH.open_end("vetoed", "") == "vetoed"
+   and VH.open_end("in_committee", "") == "" and VH.open_end("signed", "") == "", "the other outcomes")
 
 print(f"test_member_stats: {_n} checks passed")

@@ -87,10 +87,11 @@ export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[];
       const bill = t.closest("[data-bill]") as HTMLElement | null;
       if (bill) {
         stop();
-        // "<number>|<session>": only THIS session's bills are on the site (an older HB 2557 is not today's HB 2557)
+        // "<number>|<session>": only bills the site still shows link (an older HB 2557 is not today's HB 2557)
         const [num, session] = (bill.dataset.bill ?? "").split("|");
         const bid = num.replace(/\s+/g, "");
-        if (session === current && billIds.current.has(bid)) navigate(billHref(bid));
+        // a bill continued into the session under way is listed in the year it was introduced and marked live
+        if ((session === current || live.has(`${num}|${session}`)) && billIds.current.has(bid)) navigate(billHref(bid));
         return;
       }
       const leg = t.closest("[data-leg]") as HTMLElement | null;
@@ -105,6 +106,7 @@ export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[];
     // the session still under way, as the page itself marks it (DATA.carry: one row per session, `open` = so far)
     const carry = ((load.data.DATA as { carry?: { session: string; open?: boolean }[] })?.carry ?? []);
     const current = carry.find((c) => c.open)?.session ?? "";
+    const live = new Set(((load.data.BILLS as { id: string; s: string; live?: boolean }[]) ?? []).filter((b) => b.live).map((b) => `${b.id}|${b.s}`));
     const hooks = { route: (x: { id?: string }) => (x && x.id ? detailPath("legislators", x.id) : "") };
     try {
       run(doc, win, load.data, hooks);

@@ -106,10 +106,11 @@ def main(lis_dir, tabs_dir, member, out_path):
     print("party not matched (left out of party comparisons):", dict(unmatched))
     tab = csv_grid(os.path.join(tabs_dir, "j_VA_Bill_Tracker.csv"))
     open27 = VH.open_session("20271", "2027", tab, party, {**sessions[-1]["chamber_of"], **chamber_now}, VA.chambers)
-    bi = VH.biennium("2026–27", sessions[-1], open27)
-    # carry: 2025 is the benchmark only (no earlier authorized session), the term under way is the row shown
-    rates = P.expected_rates([sessions[0], bi])
-    carry = P.carry(member, [sessions[0], bi], rates)
+    y26, y27 = VH.split_years(sessions[-1], open27)
+    # carry: 2025 is the benchmark only (no earlier authorized session); 2026 and 2027 are the rows shown
+    shown = sessions[:-1] + [y26, y27]
+    rates = P.expected_rates(shown)
+    carry = P.carry(member, shown, rates)
     for x in L:
         names[x["Member ID"]] = x["Name"]
     me = by_id[member]
@@ -135,7 +136,7 @@ def main(lis_dir, tabs_dir, member, out_path):
               for r in csv_grid(os.path.join(tabs_dir, "j_VA_Committee_Roster.csv"))[1:]]
     seats = sorted({r["CommitteeKey"] for r in roster if r["MemberId"] == member})
     chairs = sorted({r["CommitteeKey"] for r in roster if r["MemberId"] == member and r["Role"] == "Chair"})
-    t = P.ties(member, [sessions[0], bi], names)
+    t = P.ties(member, shown, names)
     other = "S" if ch == "H" else "H"
     senators = {x["District"].zfill(3): {"name": x["Name"], "party": x["Party"], "id": x["Member ID"]}
                 for x in L if chamber_now[x["Member ID"]] == other}
@@ -154,7 +155,7 @@ def main(lis_dir, tabs_dir, member, out_path):
         "votes": P.votes(member, sessions), "names": {d: same[d] for d in nb if d in same},
         "v5": {"legislator": t["legislator"], "first_session": {dnum: first_year}},
     }
-    bills = P.bill_rows(member, [bi], [c["session"] for c in carry])
+    bills = P.bill_rows(member, [y26, y27], [c["session"] for c in carry])
     words = {
         "chamber": "House", "district_label": "House District", "district_abbr": "HD", "state": "Virginia",
         "state_abbr": "VA", "town": "county or city", "towns": "counties and cities", "Town": "County or city",
@@ -167,6 +168,7 @@ def main(lis_dir, tabs_dir, member, out_path):
         "el_results_info": "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs Virginia election results, which are not loaded yet.",
         "el_district_info": "Next election: Virginia House members serve two-year terms, elected in odd years; the general is the first Tuesday after the first Monday in November.",
         "next_election": "Primary June 2027 · general Nov 2, 2027", "data_start": "2025", "el_years": "2025,2023,2021",
+        "other_title": "Sen.", "other_district": "Senate District", "other_abbr": "SD", "overlap_label": "Senate overlap",
     }
     port = json.load(open(os.path.join(ROOT, "web", "approved_designs", "legislator_page", "port.json")))
     missing = sorted(set(port["words"]) - set(words))

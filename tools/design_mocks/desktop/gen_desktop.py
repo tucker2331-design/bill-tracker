@@ -39,7 +39,7 @@ def chrome(active: str) -> str:
     return (
         '<div class="appheader">'
         '<header class="topbar gut"><div class="brand">PA Bill Tracker</div>'
-        '<div class="scope" role="group" aria-label="Scope"><button type="button" class="on">Tracking</button><button type="button">Full GA</button></div>'
+        '<div class="scope" role="group" aria-label="Scope"><button type="button" class="on">Tracking</button><button type="button">All</button></div>'
         '<div class="spacer"></div>'
         '<div class="trust">'
         '<span class="tr-item">Bills <b>3 hr ago</b></span><span class="tr-div"></span>'

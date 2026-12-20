@@ -1,6 +1,6 @@
 ---
 tags: [design, owner-feedback, principles]
-updated: 2026-12-18
+updated: 2026-12-20
 status: active
 open_loop: research pass — read the full-length sources in the reading list below (owner rule: full versions, never summaries) and fold what holds into [[design/information_display]]
 ---
@@ -101,6 +101,30 @@ Mockup: https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4 (v5 carries the fixes 
 > design books long interviews not summaries. NOT SUMMARIES."
 
 - Rule recorded as [[workflow/research_full_sources]]. The reading list is below; the open_loop above tracks it.
+
+## 2026-12-20 — consistency is the LANGUAGE, not the content (Search vs War Room)
+
+> "what I'm talking about is visual design language consistency. And it doesn't have to be the same in every place …
+> in search, you're looking just at the bill … regardless of the context, regardless of the team. Just searching for an
+> individual bill like you could on LIS … this website is half recreating LIS for our team so they don't have to swap
+> back and forth. And half being a tool for their own success. … the search bill view and the war room bill view, do
+> not have to look identical because they show different information … The war room shows predictions, it shows
+> members of the committee … The search is just showing the information about the bill. As it would on LIS. Your
+> proposal is to combine them into one, which is not something I asked for. I asked for visual design language
+> consistency. Not mushing everything into the same concept."
+
+- **Rule:** the site has two halves with two jobs. **The LIS half** (Search and the bill as found there) shows a bill on
+  its own, the way LIS does, so the team never has to switch to LIS. **The team half** (War Room, drafting room) is the
+  team's working tool: predictions, committee members, positions, contacts. Views from the two halves keep their own
+  content. What must match is the **language**: a part that appears in both (bill header, status, patron, dates, the
+  LIS link, section headings, empty states) is drawn one way, in one place, with the same words.
+- **Supersedes:** [[design/object_page_patterns]] §5's 2026-07-17 note "the war room *is* the org-owned region of the
+  bill page", which the 2026-12-20 audit's first draft of finding 1 used to propose merging the two views. Merging is
+  out; the audit's finding 1 now standardizes only the shared parts.
+- **Not found in the vault in these words before today:** the "half LIS, half tool" framing. The closest record was
+  object_page_patterns §5 (LIS region vs our region on one page). It is recorded here now.
+- **Claude's view:** agree, and it is a sharper test than "one detail view per object": it tells you which parts may
+  differ (content that belongs to one half) and which may not (anything both halves show).
 
 ## 2026-12-17 (round 2) — legislator page v5 review
 

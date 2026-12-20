@@ -10,10 +10,18 @@ import type { Bill } from "./types";
 export const LEGISLATORS_HEADER = ["Member ID", "Name", "Chamber", "District", "Party", "Serving", "Offices (JSON)",
   "Links (JSON)", "Other IDs (JSON)", "Source", "Data As Of (UTC)"];
 
+// Columns written AFTER the fixed header (states/members.py, 2026-12-20), read by name: a tab written before them still
+// reads (the fixed header check above is unchanged), and their absence is told apart from an empty cell (audit point 15).
+export const LEGISLATORS_EXTRA = ["Email", "Chamber Since"] as const;
+
 export interface Office { kind: string; address: string; phone: string }
 export interface Legislator {
   id: string; name: string; chamber: string; district: string; party: string; serving: boolean;
   offices: Office[]; page: string; otherIds: string[];
+  /** The email the state publishes; "" = the state publishes none for them; null = the tab has no Email column yet. */
+  email: string | null;
+  /** First day of their unbroken service in this chamber (ISO date); "" = not on record; null = no such column yet. */
+  chamberSince: string | null;
 }
 export type LegislatorsLoad =
   | { status: "ok"; byId: Map<string, Legislator>; list: Legislator[]; source: string; asOf: string; unreadable: number }
@@ -32,6 +40,9 @@ export function parseLegislatorsGrid(grid: string[][]): LegislatorsLoad {
   const byId = new Map<string, Legislator>();
   const list: Legislator[] = [];
   let unreadable = 0, source = "", asOf = "";
+  const fullHead = rows[0].map((c) => c.trim());
+  const [emailAt, sinceAt] = LEGISLATORS_EXTRA.map((h) => fullHead.indexOf(h));
+  const extra = (r: string[], at: number) => (at < 0 ? null : (r[at] ?? "").trim());
   for (const r of rows.slice(1)) {
     const c = LEGISLATORS_HEADER.map((_, i) => (r[i] ?? "").trim());
     if (!c[0]) { unreadable++; continue; }   // counted and shown; the backend never writes one (golden-checked)
@@ -44,6 +55,7 @@ export function parseLegislatorsGrid(grid: string[][]): LegislatorsLoad {
       offices: Array.isArray(offices) ? offices.filter((x) => x && (x.address || x.phone)) : [],
       page: typeof links?.page === "string" ? links.page : "",
       otherIds: Array.isArray(other) ? other.filter((x) => typeof x === "string") : [],
+      email: extra(r, emailAt), chamberSince: extra(r, sinceAt),
     };
     list.push(leg);
     byId.set(leg.id, leg);
@@ -209,7 +221,7 @@ const digits = (d: string) => (/^\d+$/.test(d.trim()) ? String(Number(d.trim()))
 export function districtQuery(query: string): { chamber: string; district: string } | null {
   const t = query.trim().toLowerCase().replace(/#/g, " # ").split(/\s+/).filter(Boolean);
   if (!t.length) return null;
-  let i = t.length - 1;
+  const i = t.length - 1;
   let tail = t[i];
   let head = "";
   const glued = /^([a-z]+)(\d+)$/.exec(tail);            // "hd72"

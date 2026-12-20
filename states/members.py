@@ -42,7 +42,11 @@ CHAMBER = {"lower": "House", "upper": "Senate"}     # the site's Chamber vocabul
 PARTY = {"Democratic": "D", "Republican": "R", "Independent": "I", "Nonpartisan": "NP"}
 _SUFFIX = {"JR", "SR", "II", "III", "IV", "V"}
 LEGISLATORS_HEADER = ["Member ID", "Name", "Chamber", "District", "Party", "Serving", "Offices (JSON)", "Links (JSON)",
-                      "Other IDs (JSON)", "Source", "Data As Of (UTC)"]
+                      "Other IDs (JSON)", "Source", "Data As Of (UTC)", "Email", "Chamber Since"]
+# The last two columns were added 2026-12-20 (owner: "senator since or delegate since and no or earlier"; "fill out the
+# capitol office info phone number email"). They go AFTER the eleven the site checks, so a site built before them still
+# reads the tab (web/src/data/legislators_rules.ts compares the first eleven only).
+CONTINUOUS_GAP_DAYS = 92
 SOURCE = "Open States people (CC0)"
 
 
@@ -119,6 +123,7 @@ class Person:
     roles: List[Tuple[str, str, str, str]]        # (chamber, district, start, end) — dates ISO, "" when open
     offices: List[dict] = field(default_factory=list)
     page: str = ""
+    email: str = ""
 
 
 def _party(d: dict) -> str:
@@ -141,8 +146,39 @@ def person(d: dict, key_fn: Callable[[dict], Set[str]]) -> Optional[Person]:
     offices = [{"kind": str(o.get("classification", "")), "address": str(o.get("address") or ""),
                 "phone": str(o.get("voice") or "")} for o in (d.get("offices") or []) if isinstance(o, dict)]
     links = [str(x.get("url", "")) for x in (d.get("links") or []) if isinstance(x, dict)]
+    email = d.get("email")
     return Person(ocd_id=d["id"], name=str(d["name"]), keys=key_fn(d), surnames={surname(n) for n in names} - {""},
-                  party=_party(d), roles=roles, offices=offices, page=links[0] if links else "")
+                  party=_party(d), roles=roles, offices=offices, page=links[0] if links else "",
+                  email=str(email).strip() if isinstance(email, str) else "")
+
+
+def chamber_since(roles: List[Tuple[str, str, str, str]], chamber: str, today: str) -> str:
+    """The first day of the member's UNBROKEN service in `chamber` up to `today` (ISO), or "" when it is not on record.
+
+    Seniority is continuous service in one chamber, so the walk goes back from the role held today through earlier roles
+    in the same chamber, joining two roles when the earlier one ended at most CONTINUOUS_GAP_DAYS before the later one
+    began (a new district after redistricting: VA ended 2024-01-08 and began 2024-01-10; PA 2022-11-30 -> 2022-12-01).
+    A longer gap is a break (PA's Ed Neilson left 2014-12-31 and returned 2015-08-25: since 2015).
+      * Assumes: Open States records each role's start and end date (measured 2026-12-20: VA 136 of 139 serving
+        members have every date the walk needs, PA 246 of 253).
+      * Breaks if: a role in the chain has no start date (VA's Mark Obenshain: his first Senate role has none). The
+        answer is then "" and the page says the start is not on record; it never guesses an earlier year.
+      * Runtime check: the job counts members with no answer (`members_since_unknown`), published in the payload."""
+    import datetime as _dt
+    mine = sorted((r for r in roles if r[0] == chamber), key=lambda r: (r[2] or "0000", r[3] or "9999"))
+    now = [r for r in mine if (r[2] or "0000") <= today and (not r[3] or r[3] >= today)]
+    if not now:
+        return ""
+    cur = now[-1]
+    while True:
+        if not cur[2]:
+            return ""
+        start = _dt.date.fromisoformat(cur[2][:10])
+        prev = [r for r in mine if r is not cur and r[3] and r[3][:10] <= cur[2][:10]
+                and (start - _dt.date.fromisoformat(r[3][:10])).days <= CONTINUOUS_GAP_DAYS]
+        if not prev:
+            return cur[2][:10]
+        cur = max(prev, key=lambda r: r[3])
 
 
 def load_people(state_dir: str, key_fn: Callable[[dict], Set[str]]) -> Tuple[List[Person], List[str]]:
@@ -265,9 +301,22 @@ def legislator_rows(directory: Directory, today: datetime.date, linked_ids: Iter
         key = primary_key(p, ch)
         out[key] = [key, p.name, ch, dist, p.party, "yes" if serving else "no",
                     _json([o for o in p.offices if o["address"] or o["phone"]]),
-                    _json({"page": p.page} if p.page else {}), _json(sorted(p.keys - {key})), SOURCE, now_utc]
+                    _json({"page": p.page} if p.page else {}), _json(sorted(p.keys - {key})), SOURCE, now_utc,
+                    p.email, chamber_since(p.roles, ch, iso) if serving else ""]
     rows = sorted(out.values(), key=lambda x: (x[2], int(x[3]) if x[3].isdigit() else 9999, x[1]))
     return [LEGISLATORS_HEADER] + rows
+
+
+def directory_gaps(rows: List[list]) -> dict:
+    """Counts of serving members whose page will say a fact is not on record (payload keys; Health can read them)."""
+    import json
+    col = {h: i for i, h in enumerate(rows[0])} if rows else {}
+    serving = [r for r in rows[1:] if r[col["Serving"]] == "yes"] if col else []
+    return {"members_serving": len(serving),
+            "members_since_unknown": sum(1 for r in serving if not r[col["Chamber Since"]]),
+            "members_email_missing": sum(1 for r in serving if not r[col["Email"]]),
+            "members_capitol_phone_missing": sum(1 for r in serving if not any(
+                o.get("kind") == "capitol" and o.get("phone") for o in json.loads(r[col["Offices (JSON)"]])))}
 
 
 def _json(v) -> str:
@@ -320,5 +369,6 @@ def link_state(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]]
         print(f"::warning::{len(bad)} Open States {label} file(s) unreadable: {bad[:5]}")
     stats.update({"members_status": "ok", "members_directory_missing": 0, "members_window": [start, end], "members_window_dates_unreadable": undated,
                   "members_people": len(people),
-                  "members_files_unreadable": len(bad), "legislator_rows": len(out["legislators"]) - 1})
+                  "members_files_unreadable": len(bad), "legislator_rows": len(out["legislators"]) - 1,
+                  **directory_gaps(out["legislators"])})
     return stats

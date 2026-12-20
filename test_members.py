@@ -118,6 +118,23 @@ rv = M.legislator_rows(M.Directory([va], "2026-01-01", "2026-03-01"), datetime.d
 ok(len(rv) == 2 and rv[1][0] == "S0122" and rv[1][8] == '["H0237"]',
    f"one row per person, under the id of the chamber they sit in now; the old id kept: {rv[1:]}")
 
+# ── Chamber Since: unbroken service in the chamber held today (owner 2026-12-20: "delegate since", no "or earlier") ──
+R = lambda ch, s, e="": (ch, "1", s, e)
+ok(M.chamber_since([R("House", "2022-01-12", "2024-01-08"), R("House", "2024-01-10")], "House", "2026-12-20")
+   == "2022-01-12", "a new district after redistricting is the same unbroken service (VA: Mike Cherry, since 2022)")
+ok(M.chamber_since([R("House", "2020-01-08", "2021-12-31"), R("House", "2024-01-10")], "House", "2026-12-20")
+   == "2024-01-10", "a two-year break starts the count again (VA: Josh Cole)")
+ok(M.chamber_since([R("House", "", "2024-01-08"), R("House", "2024-01-10")], "House", "2026-12-20") == "",
+   "a joined role with no start date: not on record, never a guessed year")
+ok(M.chamber_since([R("House", "2018-01-10", "2024-01-09"), R("Senate", "2024-01-10")], "Senate", "2026-12-20")
+   == "2024-01-10", "service in the other chamber does not count (Senator since 2024)")
+ok(M.chamber_since([R("House", "2018-01-10", "2020-01-01")], "House", "2026-12-20") == "", "not serving: blank")
+em = M.person(va_rec | {"email": " del@house.virginia.gov "}, M.va_keys)
+ok(em.email == "del@house.virginia.gov" and M.person(va_rec, M.va_keys).email == "", "email read and trimmed")
+g = M.directory_gaps(rv)
+ok(g["members_serving"] == 1 and g["members_since_unknown"] == 0 and rv[1][12] == "2024-01-10",
+   f"gaps counted over serving members: {g} {rv[1]}")
+
 # ── load_people: a missing checkout raises; a bad file is counted ──────────────────────────────────────────────────
 with tempfile.TemporaryDirectory() as tmp:
     try:
@@ -199,7 +216,7 @@ ok(sh.tabs["Legislators"].writes == 1, "the replace is one write")
 sh2 = Sheet(False)
 ok(M.write_tab(sh2, rows, "Legislators") == "ok" and sh2.tabs["Legislators"].live() == rows, "first run creates it")
 # Codex, PR #314: a failed write must leave the last directory whole, and a shorter list must not leave stale members.
-longer = rows + [["X%d" % i, "Stale %d" % i] + [""] * 9 for i in range(5)]
+longer = rows + [["X%d" % i, "Stale %d" % i] + [""] * (len(M.LEGISLATORS_HEADER) - 2) for i in range(5)]
 sh3 = Sheet(True)
 M.write_tab(sh3, longer, "Legislators")
 sh3.tabs["Legislators"].fail = True
