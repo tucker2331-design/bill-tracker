@@ -19,6 +19,9 @@ CAPTURE HISTORY: 2026-10-31 pre-split (proved the multi-state split moved nothin
 DOCKET Bill_no/Com_no fix (assumptions_audit #152) — the only intended change is `upcoming` (0 -> 1,162 bills) plus
 four new docket counters in the completeness payload; re-captured again the same day when each bill's meetings
 were sorted chronologically (157 of 1,162 had a later meeting first — Codex on #253).
+Re-captured 2026-12-20 (option D, #328): the only change is one new completeness counter, `outcome_carried_failed`
+(0 here: the synthesized flags never set carried AND failed together); proven by hashing the new output without
+that key, which matches the previous golden exactly.
 
 Re-capture ONLY when an output change is intended (and bump WORKER_OUTPUT_LOGIC_VERSION, audit #96):
     python3 test_state_va_goldens.py --write
