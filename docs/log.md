@@ -17,7 +17,9 @@ through the legislator-page critiques, old and new side by side. Audit: [[design
 ## [2026-12-20] pr | PR #331 merged — PA legislator pages (Member_Stats job from PA's bulk feeds)
 CI caught a naive `date.today()` fallback (Semgrep house rule; the argument is now required); two Gemini notes folded in
 (gemini_review_patterns #70). First write-mode run timed out on its first request to palegis.us from the runner
-(reachable from here in 0.5 s); re-run dispatched.
+(reachable from here in 0.5 s); the re-run wrote Member_Stats at 15:16 UTC, 288 members. Checked against the local dry
+run: 132 members identical; the rest differ only where PA's newer export added bills (e.g. member 1944, 26 → 27 bills
+in 2025–26). The PA site needs a sign-in, so the page itself was checked on the local build, not live.
 
 ## [2026-12-20] build | PA legislator pages: Member_Stats job from PA's bulk feeds
 `pa_legislators.py` ("PA · Legislators · Update", daily 10:41 UTC, the bill job's concurrency group and fetch cache)

@@ -30,8 +30,8 @@ status: active
   [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room** (paused by owner). **Legislator page = the approved v6 file itself (2026-12-19)**, checked pixel for pixel by
   `design-match` CI with a merge gate ([[workflow/approved_designs]]). **2026-12-20: LIVE for every VA member (#330
   merged; first Member_Stats write 11:07 UTC, 162 members)** — no file per member: the daily "VA · Legislators · Update"
-  job writes one tab and the site assembles each page when it opens. **PA built 2026-12-20** ("PA · Legislators ·
-  Update", PR after #330; first write by hand after merge) — owner calls left in
+  job writes one tab and the site assembles each page when it opens. **PA LIVE 2026-12-20** ("PA · Legislators ·
+  Update", #331 merged; first Member_Stats write 15:16 UTC, 288 members) — owner calls left in
   ([[ideas/legislator_portfolio]] §0.1, [[ideas/drafting_war_room]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
   **Full Health for every state — DONE (#285, #286); publish breaker built for all four bill jobs (2026-12-19), read-back
