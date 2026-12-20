@@ -123,12 +123,17 @@ status: active
 - Also open (owner-triggered): `/code-review ultra`. ~~co-patrons backfill~~ — superseded, see above.
 
 ## READY
-- [[design/ui_standardization_audit]] — **APPROVED, TO BUILD (owner 2026-12-20: "all of the stuff I approve … should be in
-  the queue"):** findings #2 (one start for list cards), #3 (three heading levels), #5 (one page width, 1,180 frame),
-  #6 (back label names the page you came from), #7 (three date forms, one function), #8 (one bill-number form, "First
-  Last D" in lists), #9 (three empty-state cases), #12 on phones (no (i) buttons; sources in one bottom drop-down).
-  Done: scope switch "Full GA" → "All" (stays by the site name; #13 placement declined). Awaiting owner: #1 (demo
-  ready), #4, #11, #12 desktop. #10 on hold. Batched with the legislator page fixes below into one PR.
+- [[design/ui_standardization_audit]] — **APPROVED, TO BUILD — SHARED QUEUE, FOR THE OTHER AGENT (owner 2026-12-20:
+  "Approve all of them and put them in the shared queue for the other agent to work on").** Build, in this order:
+  #1 Search pop-up and War Room bill page draw their shared parts the same (demo: https://claude.ai/artifact/Uio9DB5eLTVdW5P7mS8a5D;
+  each view keeps its own content) · #2 one start for list cards · #3 three heading levels (title 30 / section 21 sentence
+  case / label 12 caps) · #4 fewer boxes · #5 one page width (the `.main` 1,180 frame, incl. the bill page `.wb`, the
+  legislator list, and v6 by a manifest amendment) · #6 back label "‹ <page you came from>" · #7 three date forms from one
+  function · #8 one per-state bill-number function, "First Last D" in lists · #9 three empty-state cases · #11 shape =
+  function (segmented for one-of, pills with counts for filters, one text pager) · #12 sources: desktop (i) + foot line,
+  phones no (i) and one bottom drop-down. NOT to build: #10 (on hold), #13 placement (declined; the "Full GA" → "All"
+  rename is already on branch `claude/youthful-gauss-9lr2zy`). Every finding's detail and demo: the audit page + https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn.
+  The legislator page (v6/v7) is being changed in parallel by this session — touch its files only through #5's amendment.
 - [[ideas/legislator_portfolio]] — **IN PROGRESS (owner 2026-12-20 screenshots of Mike Cherry):** one row per session (no
   2026–27 merge; "13 bills this session" was 11 from 2026 + 2 prefiles), true status words (Dead / Dead · carried over /
   Vetoed), "Delegate since <year>" (Legislators tab now carries Email + Chamber Since), capitol office with phone, room
