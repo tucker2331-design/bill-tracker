@@ -82,7 +82,12 @@ try {
       // The header above the compared region is the SITE's chrome, not this design, and its height differs between the
       // demo and the site (the site's is 154.5px: a half pixel shifts every glyph's anti-aliasing below it). Both sides
       // get the same header height, so the region starts on the same pixel; nothing inside the region is touched.
-      await p.addStyleTag({ content: `${manifest.compare.chrome} { height: ${manifest.compare.chrome_height}px !important; overflow: hidden !important; box-sizing: border-box !important; }` });
+      // Its blur is evened out for the same reason: the demo's header blurs what's behind it (backdrop-filter) and the
+      // site's does not. A blurred sticky header is its own compositing layer, and which layers exist changes how
+      // Chrome rounds a later half-pixel line: on CI at 1180px the jump bar's 0.5px hairline landed on row 225 in the
+      // demo and row 226 on the site, with identical layout boxes (225.828px on both). Outside the region, so the
+      // design inside is untouched (docs/workflow/approved_designs.md).
+      await p.addStyleTag({ content: `${manifest.compare.chrome} { height: ${manifest.compare.chrome_height}px !important; overflow: hidden !important; box-sizing: border-box !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }` });
       await p.waitForTimeout(600);
       // the same room below the page's top on both sides: the site header and the demo's header differ in height,
       // and the page sizes its map to the screen left under the header, so the viewport is measured from the top of

@@ -1,4 +1,4 @@
-name: 🎯 Design match (site = approved design, pixel for pixel)
+name: "ALL · Code · Test — site matches the approved designs"
 
 # Owner, 2026-12-19: "i want exactly how we designed it, not close enough ... we need to ensure 1 to 1 everytime."
 # The live legislator page shipped (PR #315/#320) without matching the approved demo, because nothing compared the
