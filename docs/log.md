@@ -8,6 +8,18 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] build | Every outside source registered with what we assume about it; PA timeouts get one retry
+Owner: "the tuned state by state i also said to find the other stuff like it flag it do a full audit for that type of
+stuff and make sure a check exists in the future" and "on the buildfor flaws we dont know about yet how well has that
+been working?". New `states/source_register.json` (25 sources across VA/PA/CA/NY: assumptions, how each breaks, what
+notices) and pre-push point 21 (`tools/source_register.py`, `test_source_register.py`): code that reads an unregistered
+source fails the push. Audit result: no code branches on a state; 15 of 17 feeds have no freshness check, and BILLS.CSV
+(the referee for HISTORY.CSV) has none ([[architecture/state_source_register]], open loop: liveness contracts). PA's
+fetcher now retries a timeout once after 60 s, counted as `source_retries` (four timeout failures Dec 16-19; audit
+#187). Owner principles recorded: [[workflow/the_machine]] ("big machine … whats modular what moves around vs whats
+stationary"; "just don't ever simplify anything"). Also merged today: #322 (with the design-check fix, audit #186) and
+#325.
+
 ## [2026-12-20] build | Pipeline lists: agenda bills on top; committee stops by committee, other stops newest first
 Owner (2026-12-19, on HB1532): "broken up by date … maybe at the top … an upcoming which we know are already on
 agendas"; then (23:19) "the first stop the top of the list is good just for the house and senate floors and for the law

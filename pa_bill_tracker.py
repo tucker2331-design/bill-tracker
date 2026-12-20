@@ -127,6 +127,7 @@ def build(fetcher, now=None, people_dir=None, out=None):
     comp.update(link_members(records, extras, fetcher, today, now.strftime("%Y-%m-%dT%H:%M:%SZ"), people_dir,
                              out if out is not None else {}))
     comp["requests_made"] = getattr(fetcher, "requests_made", None)
+    comp["source_retries"] = getattr(fetcher, "retries_made", None)   # timeouts tried once more (states/pa_fetch.py)
     return records, comp, roster, calendar, action_where.rows_for(where, short)
 
 
@@ -192,7 +193,7 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                                       "action_short_from_full_unexplained", "calendar_committee_not_in_roster",
                                       "calendar_no_bills_not_from_source", "members_status", "members_linked",
                                       "members_unlinked", "members_directory_missing", "legislators_status",
-                                      "publish_breaker", "publish_held_runs") if k in comp})
+                                      "publish_breaker", "publish_held_runs", "source_retries") if k in comp})
     mh.append_rows([[comp["checked_at_utc"], "OK", ORIGIN, json.dumps(beat, ensure_ascii=False)]])
 
 

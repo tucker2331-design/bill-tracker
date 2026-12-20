@@ -1,0 +1,603 @@
+{
+ "about": "Every outside source a state's pipeline reads, what the shared code assumes about it, how that breaks, and what notices. Checked by tools/source_register.py (pre-push point 21). Human page: docs/architecture/state_source_register.md. kind: feed (changes as the legislature acts), reference (a list or index), link (a URL we build), parse (a format contract). For a feed, freshness_watched = something fails when the source stops changing while the legislature is active (a frozen source passes every copy-vs-source comparison).",
+ "sources": [
+  {
+   "id": "VA.history",
+   "state": "VA",
+   "source": "LIS HISTORY.CSV (every dated action)",
+   "assumes": [
+    "LIS regenerates it as actions are recorded (same day in session)",
+    "it holds every dated action for every bill in the session"
+   ],
+   "breaks_when": "It froze on 2026-07-30 and stayed frozen 4.5 months; 510 of 510 bills were missing actions and nothing failed (audit #181).",
+   "watched_by": [
+    {
+     "by": "bill_events_fill.py",
+     "what": "history_behind_lis: bills whose BILLS.CSV latest action is newer than their newest HISTORY row (0 is the only healthy value)"
+    },
+    {
+     "by": "tools/verification/accuracy_sentinel.py",
+     "what": "every meeting action has a time (Section 9)"
+    }
+   ],
+   "freshness_watched": true,
+   "kind": "feed",
+   "files": [
+    "HISTORY.CSV"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.bills",
+   "state": "VA",
+   "source": "LIS BILLS.CSV (one row per bill: status, latest action date)",
+   "assumes": [
+    "LIS rebuilds it nightly",
+    "each bill's latest action date is current",
+    "carried-over bills are the ones LIS itself marks Failed and continued (the basis of the carryover display, option D)"
+   ],
+   "breaks_when": "If it freezes, history_behind_lis reads 0 and the HISTORY check goes blind: it is the referee for HISTORY.CSV and nothing referees it.",
+   "watched_by": [],
+   "unwatched": "Nothing compares its newest date with an independent source (candidate: the newest past meeting on the Schedule API in session).",
+   "freshness_watched": false,
+   "kind": "feed",
+   "files": [
+    "BILLS.CSV"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.docket",
+   "state": "VA",
+   "source": "LIS DOCKET.CSV (bills on each committee docket)",
+   "assumes": [
+    "it lists the bills on each committee meeting's docket",
+    "Senate dockets confirmed complete; House coverage measured per session"
+   ],
+   "breaks_when": "A stale or partial docket hides a bill from an agenda; the calendar would show the meeting without it.",
+   "watched_by": [],
+   "unwatched": "No check compares its dockets with the Schedule API's meetings for freshness.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "files": [
+    "DOCKET.CSV"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.votes",
+   "state": "VA",
+   "source": "LIS VOTE.CSV (roll calls)",
+   "assumes": [
+    "each recorded vote appears here once the journal is posted"
+   ],
+   "breaks_when": "A frozen file leaves member votes and the vote model's inputs silently old.",
+   "watched_by": [],
+   "unwatched": "Nothing checks that votes keep arriving after HISTORY shows a vote action.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "files": [
+    "VOTE.CSV"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.sponsors",
+   "state": "VA",
+   "source": "LIS Sponsors.csv (patrons and co-patrons, PATRON_TYPE)",
+   "assumes": [
+    "it lists every patron of every bill with a structural PATRON_TYPE"
+   ],
+   "breaks_when": "New bills would show no co-patrons.",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "sponsor member ids must resolve in the Legislators tab (join collapse fails)"
+    }
+   ],
+   "unwatched": "Freshness itself is not checked (a new bill with no sponsor rows is not flagged).",
+   "freshness_watched": false,
+   "kind": "feed",
+   "files": [
+    "Sponsors.csv"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.summaries",
+   "state": "VA",
+   "source": "LIS Summaries.csv (summary text by stage)",
+   "assumes": [
+    "each introduced bill gets a summary row, ranked by the source's own summary types"
+   ],
+   "breaks_when": "Bill cards keep an old summary or none.",
+   "watched_by": [],
+   "unwatched": "No freshness or coverage check.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "files": [
+    "Summaries.csv"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.committee_members",
+   "state": "VA",
+   "source": "LIS CommitteeMembers.csv (committee seats and roles)",
+   "assumes": [
+    "it lists every seat on every committee for the session"
+   ],
+   "breaks_when": "Committee rosters go empty or stale (PA's roster sat empty from Dec 2 until shape watch caught it).",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "the Committee_Roster tab must not empty or collapse; bill-tab committee joins must resolve"
+    }
+   ],
+   "freshness_watched": false,
+   "unwatched": "Emptying is caught; a roster that stops changing after a reshuffle is not.",
+   "kind": "feed",
+   "files": [
+    "CommitteeMembers.csv"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
+   "id": "VA.blob_any",
+   "state": "VA",
+   "source": "LIS blob store, any session file (generic fetcher)",
+   "assumes": [
+    "files for a session live under lisfiles/<session code>/"
+   ],
+   "breaks_when": "A path change makes every file read fail; fetchers raise (not silent).",
+   "watched_by": [
+    {
+     "by": "bill_tracker.py",
+     "what": "a failed blob read fails the job loudly"
+    }
+   ],
+   "unwatched": "Covered per file above.",
+   "kind": "reference",
+   "urls": [
+    "lis.blob.core.windows.net/lisfiles/{session}/{file}"
+   ]
+  },
+  {
+   "id": "VA.schedule_api",
+   "state": "VA",
+   "source": "LIS Schedule API (meetings and times)",
+   "assumes": [
+    "it is the authority for meeting times",
+    "it lists every committee meeting LIS shows"
+   ],
+   "breaks_when": "A meeting missing or a time wrong reaches the calendar.",
+   "watched_by": [
+    {
+     "by": "tools/verification/completeness_tripwire.py",
+     "what": "every LIS meeting is in our data; too few meetings from the API fails as a source change (exit 2)"
+    },
+    {
+     "by": "tools/verification/accuracy_sentinel.py",
+     "what": "every meeting action has a time"
+    }
+   ],
+   "freshness_watched": true,
+   "kind": "feed",
+   "urls": [
+    "lis.virginia.gov/Schedule/api/getschedulelistasync"
+   ]
+  },
+  {
+   "id": "VA.session_api",
+   "state": "VA",
+   "source": "LIS session lists (which session is active)",
+   "assumes": [
+    "LIS flags the active session; the newest flagged session is the one to follow"
+   ],
+   "breaks_when": "VA rolled over to 2027 four weeks before the date the plan assumed (2026-12-15); following LIS's flag handled it.",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "the published session never goes backwards"
+    }
+   ],
+   "kind": "reference",
+   "urls": [
+    "lis.virginia.gov/Session/api/GetSessionListAsync",
+    "lis.virginia.gov/Legislation/api/getlegislationsessionlistasync"
+   ]
+  },
+  {
+   "id": "VA.committee_api",
+   "state": "VA",
+   "source": "LIS committee list (codes H##/S##)",
+   "assumes": [
+    "committee codes are stable keys for the session"
+   ],
+   "breaks_when": "Joins by code fail; meetings and actions lose their committee.",
+   "watched_by": [
+    {
+     "by": "tools/verification/completeness_tripwire.py",
+     "what": "both sides of the meeting join resolve through this list"
+    }
+   ],
+   "kind": "reference",
+   "urls": [
+    "lis.virginia.gov/Committee/api/getcommitteelistasync"
+   ]
+  },
+  {
+   "id": "VA.status_api",
+   "state": "VA",
+   "source": "LIS status vocabulary",
+   "assumes": [
+    "the status list is LIS's controlled vocabulary; an unknown status is news"
+   ],
+   "breaks_when": "A new status the site cannot show.",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "every value is one the site can show"
+    }
+   ],
+   "unwatched": "Vocabulary, not a feed: freshness does not apply.",
+   "kind": "reference",
+   "urls": [
+    "lis.virginia.gov/Legislation/api/GetLegislationStatusListAsync"
+   ]
+  },
+  {
+   "id": "VA.event_api",
+   "state": "VA",
+   "source": "LIS per-bill event history (and event type list)",
+   "assumes": [
+    "a bill's events are current when HISTORY.CSV is not",
+    "an event's committee is right (it is not always: audit #182)"
+   ],
+   "breaks_when": "Events naming the wrong committee drew two Senate bills as crossed over.",
+   "watched_by": [
+    {
+     "by": "bill_events_fill.py",
+     "what": "Action_Where disagreements are counted and raised"
+    }
+   ],
+   "freshness_watched": false,
+   "unwatched": "Read only for bills already behind; its own freshness is not checked.",
+   "kind": "feed",
+   "urls": [
+    "lis.virginia.gov/LegislationEvent/api/GetPublicLegislationEventHistoryListAsync",
+    "lis.virginia.gov/LegislationEvent/api/getlegislationeventtypereferencesasync"
+   ]
+  },
+  {
+   "id": "VA.version_api",
+   "state": "VA",
+   "source": "LIS bill versions (text links)",
+   "assumes": [
+    "each printed version is listed by bill number"
+   ],
+   "breaks_when": "Bill text links go missing for new versions.",
+   "watched_by": [],
+   "unwatched": "No coverage or freshness check.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "lis.virginia.gov/LegislationVersion/api/GetLegislationVersionbyBillNumberAsync"
+   ]
+  },
+  {
+   "id": "VA.search_api",
+   "state": "VA",
+   "source": "LIS advanced legislation search (bill list)",
+   "assumes": [
+    "it returns the session's bill list"
+   ],
+   "breaks_when": "A short list would drop bills.",
+   "watched_by": [
+    {
+     "by": "publish_breaker.py",
+     "what": "no bill job publishes a smaller list inside a session"
+    }
+   ],
+   "freshness_watched": false,
+   "unwatched": "Shrinking is caught; a list that stops growing is not.",
+   "kind": "feed",
+   "urls": [
+    "lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync"
+   ]
+  },
+  {
+   "id": "VA.bill_page",
+   "state": "VA",
+   "source": "LIS public bill page (a link we build, never fetched)",
+   "assumes": [
+    "the URL shape /bill-details/<session>/<bill> stays valid"
+   ],
+   "breaks_when": "Every bill link on the site breaks silently.",
+   "watched_by": [],
+   "unwatched": "No link check.",
+   "kind": "link",
+   "urls": [
+    "lis.virginia.gov/bill-details/{session}/{bill}"
+   ]
+  },
+  {
+   "id": "VA.members_api",
+   "state": "VA",
+   "source": "LIS member list and member detail (roster job)",
+   "urls": [
+    "lis.virginia.gov/Member/api/GetMemberListAsync",
+    "lis.virginia.gov/Member/api/GetMemberByIdAsync"
+   ],
+   "assumes": [
+    "it lists every sitting member with a stable member id",
+    "member ids are the join key for sponsors, seats and votes"
+   ],
+   "breaks_when": "A missing or renumbered member breaks sponsor links and the legislator page.",
+   "watched_by": [],
+   "freshness_watched": false,
+   "kind": "feed",
+   "unwatched": "Nothing checks the roster against the session's sitting members yet; a list that stops updating after a special election would go unnoticed."
+  },
+  {
+   "id": "VA.committee_seats_api",
+   "state": "VA",
+   "source": "LIS members by committee (seats and roles, roster job)",
+   "urls": [
+    "lis.virginia.gov/MembersByCommittee/api/GetCommitteeMembersListAsync"
+   ],
+   "assumes": [
+    "it returns every seat on each committee with its role for the session"
+   ],
+   "breaks_when": "Committee seats on the legislator page go empty or stale.",
+   "watched_by": [],
+   "freshness_watched": false,
+   "kind": "feed",
+   "unwatched": "Nothing compares seats with CommitteeMembers.csv or checks them after a reshuffle yet."
+  },
+  {
+   "id": "VA.minutes_api",
+   "state": "VA",
+   "source": "LIS published minutes books (vote reconciliation)",
+   "urls": [
+    "lis.virginia.gov/MinutesBook/api/getpublishedminutesbooklistasync",
+    "lis.virginia.gov/MinutesBook/api/getminutesbookasync"
+   ],
+   "assumes": [
+    "each chamber publishes a minutes book per floor day, independently of VOTE.CSV"
+   ],
+   "breaks_when": "Reconciliation would compare against nothing, which could read as agreement.",
+   "watched_by": [],
+   "freshness_watched": false,
+   "kind": "feed",
+   "unwatched": "The minutes books' own newest date is not checked against the session calendar yet."
+  },
+  {
+   "id": "VA.lis_host",
+   "state": "VA",
+   "source": "LIS API host and path prefix (endpoint probe, URL builders)",
+   "urls": [
+    "lis.virginia.gov",
+    "lis.virginia.gov/Legislation/api/"
+   ],
+   "assumes": [
+    "LIS serves its API under this host and prefix; each endpoint built from it is its own entry"
+   ],
+   "breaks_when": "A host or prefix move makes every built request fail loudly (the requests raise).",
+   "watched_by": [],
+   "kind": "reference",
+   "unwatched": "A move fails loudly on the next request, so no separate watcher is needed."
+  },
+  {
+   "id": "PA.bill_history",
+   "state": "PA",
+   "source": "palegis.us Bill History export (XML)",
+   "assumes": [
+    "PA regenerates it hourly",
+    "it lists every bill and action of the session"
+   ],
+   "breaks_when": "A frozen export passes the outside checks (our copy matches it).",
+   "watched_by": [
+    {
+     "by": "tools/verification/state_checks.py",
+     "what": "our published tab matches the export (accuracy, completeness)"
+    },
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "the published tab keeps its shape"
+    }
+   ],
+   "unwatched": "Nothing fails when the export stops changing during session.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "www.palegis.us/data/file"
+   ],
+   "files": [
+    "BillHistoryData"
+   ]
+  },
+  {
+   "id": "PA.data_index",
+   "state": "PA",
+   "source": "palegis.us data index",
+   "assumes": [
+    "it names the current session's export"
+   ],
+   "breaks_when": "The wrong session's export is read.",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "the published session never goes backwards"
+    }
+   ],
+   "unwatched": "Index, not a feed.",
+   "kind": "reference",
+   "urls": [
+    "www.palegis.us/data"
+   ]
+  },
+  {
+   "id": "PA.rss_schedule",
+   "state": "PA",
+   "source": "palegis.us committee schedule RSS",
+   "assumes": [
+    "it lists upcoming committee meetings with their bills (the bill join is unproven until a populated schedule is captured, Jan 2027)"
+   ],
+   "breaks_when": "Meetings or their bills go missing from the calendar.",
+   "watched_by": [],
+   "unwatched": "No freshness or coverage check.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "www.palegis.us/{chamber}/rss/committee/schedule"
+   ]
+  },
+  {
+   "id": "PA.rss_members",
+   "state": "PA",
+   "source": "palegis.us session members RSS",
+   "assumes": [
+    "it lists every sitting member with a stable id"
+   ],
+   "breaks_when": "Sponsor links stop resolving.",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "sponsor ids must resolve in the Legislators tab"
+    }
+   ],
+   "freshness_watched": false,
+   "unwatched": "Membership changes slowly; emptying is caught, staleness is not.",
+   "kind": "feed",
+   "urls": [
+    "www.palegis.us/{chamber}/rss/session/members"
+   ]
+  },
+  {
+   "id": "PA.rss_assignments",
+   "state": "PA",
+   "source": "palegis.us committee assignments RSS",
+   "assumes": [
+    "it lists every committee seat"
+   ],
+   "breaks_when": "The committee roster sat EMPTY from 2026-12-02 until shape watch caught it (audit #178).",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "the roster must not empty; committee joins must resolve"
+    }
+   ],
+   "freshness_watched": false,
+   "unwatched": "Emptying is caught; staleness is not.",
+   "kind": "feed",
+   "urls": [
+    "www.palegis.us/{chamber}/rss/committee/assignments"
+   ]
+  },
+  {
+   "id": "PA.rss_namespace",
+   "state": "PA",
+   "source": "PA RSS XML namespace (parsing, not fetched)",
+   "assumes": [
+    "PA's RSS keeps this XML namespace (it predates the palegis.us move)"
+   ],
+   "breaks_when": "A namespace change makes every element read as absent: empty roster, empty schedule.",
+   "watched_by": [
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "an emptied roster fails"
+    }
+   ],
+   "unwatched": "Parsing contract, not a feed.",
+   "kind": "parse",
+   "urls": [
+    "www.legis.state.pa.us/RSS"
+   ]
+  },
+  {
+   "id": "CA.pubinfo",
+   "state": "CA",
+   "source": "leginfo bulk downloads (pubinfo yearly and daily zips)",
+   "assumes": [
+    "the daily zip is published each weekday",
+    "the yearly zip is the session's full load"
+   ],
+   "breaks_when": "A stale daily zip passes the outside checks (our copy matches it).",
+   "watched_by": [
+    {
+     "by": "tools/verification/state_checks.py",
+     "what": "our published tab matches the bulk files"
+    },
+    {
+     "by": "tools/verification/shape_watch.py",
+     "what": "the published tab keeps its shape"
+    }
+   ],
+   "unwatched": "Nothing fails when the newest daily file stops advancing.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "downloads.leginfo.legislature.ca.gov/"
+   ],
+   "files": [
+    "pubinfo_load.zip",
+    "pubinfo_{day}.zip",
+    "pubinfo_{year}.zip"
+   ],
+   "hosts": [
+    "downloads.leginfo.legislature.ca.gov"
+   ]
+  },
+  {
+   "id": "NY.openleg",
+   "state": "NY",
+   "source": "NY Senate Open Legislation API v3",
+   "assumes": [
+    "it reflects the legislature's records within a day"
+   ],
+   "breaks_when": "A stale API passes the outside checks (our copy matches it).",
+   "watched_by": [
+    {
+     "by": "tools/verification/state_checks.py",
+     "what": "our published tab matches the API"
+    }
+   ],
+   "unwatched": "Nothing fails when it stops changing during session.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "legislation.nysenate.gov/api/3"
+   ]
+  },
+  {
+   "id": "NY.bill_page",
+   "state": "NY",
+   "source": "nysenate.gov public bill page (a link we build)",
+   "assumes": [
+    "the URL shape stays valid"
+   ],
+   "breaks_when": "Bill links break silently.",
+   "watched_by": [],
+   "unwatched": "No link check.",
+   "kind": "link",
+   "urls": [
+    "www.nysenate.gov/legislation/bills/{session}/{bill}"
+   ]
+  }
+ ]
+}
