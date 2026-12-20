@@ -7,6 +7,9 @@ name: "VA · Legislators · Update"
 # PA and CA write their own Legislators tab inside their bill jobs (they also LINK sponsors there; VA needs no link).
 # Committee_Roster (2026-12-19): who sits on each standing committee and in what role, from the LIS Committee and
 # MembersByCommittee API (~26 calls a day, behind the bill job's session gate). PA and CA already had this tab.
+# Member_Stats (2026-12-20): every member's legislator-page numbers (legislators/va_job.py) from LIS's closed sessions
+# (five bulk files + the member and committee lists per session: ~14 requests a day for 2025 and 2026) and the bill tab.
+# The site assembles each page from it at view time; nothing is stored per member.
 on:
   schedule:
     - cron: "17 9 * * *"
@@ -28,7 +31,7 @@ concurrency:
 jobs:
   directory:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25    # + Member_Stats: ~25 MB of closed-session files and ~1 min of counting
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,7 +50,7 @@ jobs:
           sparse-checkout: data/va
           fetch-depth: 1
           persist-credentials: false
-      - name: Write the Legislators and Committee_Roster tabs
+      - name: Write the Legislators, Committee_Roster and Member_Stats tabs
         env:
           PYTHONUNBUFFERED: "1"
           VA_PEOPLE_DIR: .openstates_people/data/va
