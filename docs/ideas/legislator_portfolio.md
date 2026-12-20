@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-20
 status: active
-open_loop: The approved v6 page now renders a real VA member from real data (preview, 2026-12-20, Patrick Hope) — no member has it live yet. Next (Ship plan below): the scheduled "<ST> · Legislators · Update" job writing a Member_Stats tab, the view-time assembler in the SPA, PA history from the bulk feeds, then two owner calls (empty-section wording; VA "Laws they work on" has no structural source). Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
+open_loop: The approved v6 page now renders a real VA member from real data (preview, 2026-12-20, Patrick Hope) — no member has it live yet. The VA job (Member_Stats) and the view-time assembler are built (PR #330); next: first live run + checks, PA's job from its bulk feeds, then two owner calls (empty-section wording; VA "Laws they work on" has no structural source). Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
 ---
 
 # The legislator portfolio — a member as a whole
@@ -80,15 +80,27 @@ page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and p
   in 2026–27, 24 out of committee against about 21 usual, 24 passed the House, 17 law; crossed his party on 8 of 675
   contested votes in 2025 and 7 of 1,025 in 2026 (more bipartisan than 58% / 34% of House Democrats).
 
+**Built second (same day):**
+- **The job:** `legislators/va_job.py` inside "VA · Legislators · Update" (daily) writes `Member_Stats`: one row per
+  member, JSON split across "Stats 1..n" cells under 45,000 characters. Closed sessions are read whole from LIS each
+  run (five bulk files + that session's member list for party + committee list): LIS still re-issues "closed" files
+  (20261 Sponsors.csv gained a co-patron after September). Stops, keeping the tab, on: a file that is not 200 or arrives
+  short; an empty member or committee list; no party for more than 10% of a session's sponsors (4 of 142 in 2025 were
+  members who left before the session, e.g. two who went to Congress); floor-id shapes that stop meaning "the whole
+  chamber". Golden: `test_member_stats.py` (41 checks; the #188 rule's mutations are caught).
+- **The page:** `web/src/data/legislator_assemble.ts` + `legislator_pages.ts` assemble each page at view time from
+  Member_Stats (one row, asked for by member id), Legislators, Committee_Roster, the district file and the chamber
+  file; words per state and chamber in `web/src/states/va_legislator_page.ts`. On real data the TypeScript output is
+  identical to the Python preview (DATA, BILLS, DETAIL). An unreadable roster or file is a visible error, never an
+  empty section. Golden: `legislator_assemble.regression.mjs` (18 checks). Design check: 0 px.
+- **Senators:** the district files now carry a Senate district's House overlap (the chamber files' inverted pairing),
+  and four more lifted words make the row read "House overlap · Del. … HD 37" for a senator.
+
 **Next, in order:**
-1. A scheduled job per state, "<ST> · Legislators · Update", run after the bill job: reads LIS (member list with party
-   per session, `tools/roster/roster.py`; committee names from the committee API), the closed sessions' bulk files and
-   the Bill_Tracker tab; writes a `Member_Stats` tab (one row per member, JSON chunked under 50,000 characters a cell),
-   one write per run. New sources go in `states/source_register.json`.
-2. The view-time assembler in the SPA: Member_Stats + Legislators + Committee_Roster + the district file + the chamber
-   file → the page's data, so a new member's page appears on the next run with nothing stored for them.
-3. PA history from the bulk feeds (the demo's PA numbers came from the calibration frame; the job needs its own reader).
-4. Owner calls: what an empty section says (a member with no co-signing pattern shows an empty table today), and VA
+1. Merge, then run the VA job once by hand (`workflow_dispatch`, write) and check the first Member_Stats tab and a few
+   pages live (a delegate, a senator, a member who joined in 2026).
+2. PA: the same job from PA's bulk feeds (its closed sessions back to 2009) and PA words; then CA when its stats resume.
+3. Owner calls: what an empty section says (a member with no co-signing pattern shows an empty table today), and VA
    "Laws they work on" — LIS names Code sections only in bill text, which is internal-only under Standard #3 (the PA
    demo's law list is title-parsed, which has the same problem and needs the same answer).
 

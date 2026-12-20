@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] build | legislator pages fill themselves: Member_Stats job + view-time assembler
+"VA · Legislators · Update" now writes Member_Stats (legislators/va_job.py, LIS closed sessions read whole each run +
+the bill tab); the site assembles every member's approved page from it, the Legislators and Committee_Roster tabs and
+the district files (identical to the offline preview on real data). Senators get a House-overlap row (4 lifted words,
+design-match 0 px). Goldens: test_member_stats.py (41), legislator_assemble.regression.mjs (18). PR #330.
+
 ## [2026-12-20] build | legislator pages: district files, member history, first real VA member in the approved page
 Neighbourhood files per district (VA 140, PA 253) with a view-time unpacker; `legislators/` (pure member-history
 functions + Virginia's sessions); three per-state words lifted in the approved page (design-match 0 px). Found and fixed:

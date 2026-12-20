@@ -2,21 +2,68 @@
 //
 // Owner, 2026-12-19: "legislators and reps come and go the info fills into automatically is how it should work we
 // shouldnt have to store a bunch of individual files for each and update them each time." So NO member's data is
-// stored in the repo or shipped in a build. The page asks for it at view time; until the shared builder exists (one
-// builder that assembles every member's page from the shared tabs and per-state files -- [[ideas/legislator_portfolio]]),
-// the answer is "none" for every member and the site shows the older legislator page. The design check
-// (tools/design_match) feeds the approved page's own sample data here, so the approved page is still checked pixel
-// for pixel on every change.
+// stored in the repo or shipped in a build. The page is ASSEMBLED at view time (data/legislator_assemble.ts) from the
+// Member_Stats tab the state's daily job writes (legislators/va_job.py), the Legislators and Committee_Roster tabs,
+// and the state's per-district census files. A state with no Member_Stats job yet, or a member with no row, gets the
+// older legislator page ("none"); a source that answers wrongly is an error the page shows, never a half page.
+//
+// The design check (tools/design_match) serves the approved page's own sample data as /legislator_pages/<id>.json;
+// that path is asked first and exists nowhere else (a real visit gets the site's HTML fallback, read as "absent").
+import { sheetUrl } from "../config";
+import { apiFetch } from "../state/auth";
+import { STATE } from "../states";
+import { loadDistricts, chamberFile, findDistrict } from "./district_facts";
+import { parseCsv } from "./gviz";
+import { assemblePage, parseMemberStats, type PageDetail } from "./legislator_assemble";
+import { unpackDetail } from "./legislator_detail";
+import { loadLegislators } from "./legislators";
+import { loadRoster } from "./roster";
+
 export type V6Load = { status: "loading" } | { status: "none" } | { status: "ok"; data: Record<string, unknown> } | { status: "error"; why: string };
 
-/** One member's approved-page data, or "none" when nothing provides it yet. A missing answer is "none", never an error:
- *  the site's fallback answers an unknown path with its own page (HTML), so the TYPE is checked, not only the status. */
-export async function loadLegislatorPage(id: string): Promise<V6Load> {
+const isJson = (r: Response) => r.ok && (r.headers.get("content-type") ?? "").includes("json");
+
+/** One member's approved-page data, "none" (the older page) or an error the page shows. */
+export async function loadLegislatorPage(id: string, epoch = 0): Promise<V6Load> {
   try {
     const r = await fetch(`/legislator_pages/${encodeURIComponent(id)}.json`);
-    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return { status: "none" };
-    return { status: "ok", data: (await r.json()) as Record<string, unknown> };
+    if (isJson(r)) return { status: "ok", data: (await r.json()) as Record<string, unknown> };
+    return await assemble(id, epoch);
   } catch (e) {
     return { status: "error", why: (e as Error).message };
   }
+}
+
+async function assemble(id: string, epoch: number): Promise<V6Load> {
+  const cfg = STATE.legislatorPage;
+  if (!cfg) return { status: "none" };                                // this state has no Member_Stats job yet
+  if (!/^[A-Za-z0-9]+$/.test(id)) return { status: "none" };          // ids are LIS member numbers; never into a query
+  const leg = await loadLegislators(epoch);
+  if (leg.status !== "ok") return { status: "none" };
+  const me = leg.byId.get(id);
+  if (!me) return { status: "none" };
+  const ch = chamberFile(me.chamber);
+  const words = ch ? cfg.words[ch] : undefined;
+  if (!ch || !words) return { status: "none" };
+  const res = await apiFetch(sheetUrl("Member_Stats", { tq: `select * where A = '${me.id}'`, headers: "1" }), { cache: "no-store" });
+  if (!res.ok) return { status: "none" };
+  const st = parseMemberStats(parseCsv(await res.text()), me.id);
+  if (st.status === "none") { console.warn(`Legislator page: ${st.why}; showing the older page`); return { status: "none" }; }
+  if (st.status === "error") return { status: "error", why: st.why };
+  const [cf, roster] = await Promise.all([loadDistricts(ch), loadRoster(epoch)]);
+  if (cf.status !== "ok") return { status: "error", why: `the ${ch} census file is ${cf.reason}` };
+  const hit = findDistrict(cf.file, me.district);
+  if (!hit) return { status: "error", why: `the census file has no district ${me.district}` };
+  const dr = await fetch(`/districts/detail/${ch}/${encodeURIComponent(hit[0])}.json`);
+  if (!isJson(dr)) return { status: "error", why: `no neighbourhood file for district ${hit[0]}` };
+  const detail = unpackDetail(await dr.json()) as unknown as PageDetail;
+  // an unreadable roster would draw "no committees", which is false: a visible error instead (loadRoster already
+  // keeps the last good read through a blip)
+  if (roster.status !== "ok") return { status: "error", why: `the committee roster is unavailable (${roster.reason})` };
+  const committees = roster.byKey.values();
+  const data = assemblePage({
+    me, stats: st.stats, members: leg.list, committees, detail, chamber: cf.file, prefix: STATE.chambers,
+    text: cfg.text, words,
+  });
+  return { status: "ok", data };
 }

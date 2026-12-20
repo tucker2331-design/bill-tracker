@@ -1,6 +1,7 @@
 // Virginia. Every value here was a literal somewhere in web/src before the multi-state split (2026-10-31);
 // states/__tests__/va.regression.mjs pins each one to the exact pre-split output.
 import type { StateConfig } from "./types";
+import { VA_LEGISLATOR_PAGE } from "./va_legislator_page";
 
 export const VA: StateConfig = {
   code: "VA",
@@ -61,4 +62,5 @@ export const VA: StateConfig = {
   },
   actionCodePrefix: /^[HS] /,
   intakeChecks: [],
+  legislatorPage: VA_LEGISLATOR_PAGE,   // the approved legislator page's words (Member_Stats job, 2026-12-20)
 };

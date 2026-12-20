@@ -305,6 +305,22 @@
    "to": ".replace(/(?!^)\\b(And|Of|For|On|In|The|To)\\b/g, (w) => w.toLowerCase());",
    "count": 1,
    "why": "The demo title-cases committee names and lowers only \"And\" (Pennsylvania's names have no other small word). Virginia's do: LIS \"Courts of Justice\" showed as \"Courts Of Justice\". Every small word after the first stays lower case; Pennsylvania's names come out the same."
+  },
+  {
+   "key": "w_other_overlap",
+   "in": "script",
+   "find": "return \"Sen. \" + (x.name ? leg(x.name, (partyWord[x.party] || \"\") + \" · Senate District \" + Number(s), __site.route(x)) : \"?\") + \" (\" + esc(x.party || \"?\") + \"), SD \" + Number(s)",
+   "to": "return __page.words.other_title + \" \" + (x.name ? leg(x.name, (partyWord[x.party] || \"\") + \" · \" + __page.words.other_district + \" \" + Number(s), __site.route(x)) : \"?\") + \" (\" + esc(x.party || \"?\") + \"), \" + __page.words.other_abbr + \" \" + Number(s)",
+   "count": 1,
+   "why": "The other chamber's overlap row names the demo's chamber pairing (a House member's Senate districts). A senator's row lists the House districts instead (Virginia 2026-12-20: a senator's page read \"Senate overlap —\"), so the title, district word and abbreviation come from the member's words. The demo's Pennsylvania-House wording, written into the script; the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly."
+  },
+  {
+   "key": "w_overlap_label",
+   "in": "script",
+   "find": "[\"Senate overlap\", sen.join(\"<br>\") || \"—\"]",
+   "to": "[__page.words.overlap_label, sen.join(\"<br>\") || \"—\"]",
+   "count": 1,
+   "why": "As w_other_overlap: the row's label (\"Senate overlap\" for a House member, \"House overlap\" for a senator)."
   }
  ],
  "words": {
@@ -329,6 +345,10 @@
   "el_district_info": "Registration: PA Department of State voter registration statistics. President: the 2024 presidential vote inside this district's lines. Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.",
   "next_election": "Primary spring 2028 · general Nov 7, 2028",
   "data_start": "2009",
-  "el_years": "2026,2024,2022"
+  "el_years": "2026,2024,2022",
+  "other_title": "Sen.",
+  "other_district": "Senate District",
+  "other_abbr": "SD",
+  "overlap_label": "Senate overlap"
  }
 }

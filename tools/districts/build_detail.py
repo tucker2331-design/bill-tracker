@@ -144,6 +144,12 @@ def build_state(postal, only_chamber=None):
         unplaced["colleges_no_location"] = col_bad
     zips_all = json.load(open(os.path.join(bp.C, "zip_to_district.json"), encoding="utf-8"))[postal]
     prof = json.load(open(os.path.join(bp.C, "district_profiles.json"), encoding="utf-8"))["states"][postal]["chambers"]
+    # The page's "other chamber overlap" row (data key senate_overlap, the approved page's name for it): a House
+    # district lists the Senate districts it shares residents with (the profile build); a Senate district lists the
+    # House districts, the same tract estimate read the other way, as the chamber files do (export_web._inverse).
+    from export_web import _inverse
+    other_overlap = {"lower": {d: r.get("senate_overlap", []) for d, r in prof["lower"]["districts"].items()},
+                     "upper": _inverse(prof["lower"]["districts"])}
     county_block = {}
     report = {}
     for ch, chamber in CHAMBERS.items():
@@ -245,7 +251,7 @@ def build_state(postal, only_chamber=None):
             # from the profile build. Not "member": who holds the seat comes from the Legislators tab at view time.
             dp = prof[chamber]["districts"][d]
             o["district"] = {"m": pack(dp), "places": dp["places"], "local": dp["local"],
-                             "senate_overlap": dp.get("senate_overlap", [])}
+                             "senate_overlap": other_overlap[chamber].get(d, [])}
             for t in o["tracts"] + o["towns"]:
                 t.pop("_g")
             not_drawn += len(o["tracts_not_drawn"])
