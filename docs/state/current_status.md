@@ -172,7 +172,7 @@ status: active
   call, not built: change 4 (Dead / Vetoed / Carried over status words), 5 (co-signer tables beside the voting chart),
   6 (one sentence when no co-signing pattern). **Change 7, owner rule:** "dont remove [Elections] unless you confirm there
   is no source viable we could use in that state. until then keep it in and try to find a way to fill it" → Elections
-  stays on every state's page; **READY (this session): find a results source per state, VA then PA** — what it
+  stays on every state's page; **READY (this session): find a results source per state, VA then PA** ([[knowledge/election_results_sources]]: PA: structured OpenElections CSVs found, licence + accuracy checks left (PA's official returns site is bot-challenged). VA: ELECT's historical site bars AI agents in robots.txt and allows others; main site Access Denied. **Owner question: may a plain scheduled job (not an AI agent) download VA results from ELECT's historical site?**) — what it
   publishes, licence/terms, bulk vs per-page, our allowed hosts; a state's section comes out only on a confirmed "none
   viable". Known gap: PA's 2025–26 session ended Nov 30 (bills died), but the legislator pages keep it "so far" with
   open bills until the Jan 5 rollover lists the 2027_0 export (`pa_job.codes` treats the newest listed export as open).
