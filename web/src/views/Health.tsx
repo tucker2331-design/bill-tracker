@@ -203,6 +203,13 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     { id: "behind", cat: "Accuracy", name: "Bills where LIS has a newer action than our history", value: num(cx?.history_behind_lis),
       of: num(cx?.history_behind_lis_of) ?? undefined, limit: 0, max: 50, impeaches: "yes",
       note: num(cx?.events_backlog) ? `${cx?.events_backlog} queued for the next runs` : undefined },
+    // LIS's class list (bill_tracker.fetch_bill_classes, audit #192): read page 1 only until 2026-12-20, so 2,645 of
+    // 3,645 bills of 2026 showed ungrouped. Carried-over bills are listed under the session they came from: counted in
+    // the note, not the value. Absent on older payloads.
+    { id: "class", cat: "Completeness", name: "Bills of this session LIS gave no class", value: num(cx?.class_missing),
+      of: c && written > 0 ? written : undefined, limit: 0, max: 50, impeaches: "no",
+      note: [num(cx?.class_missing_carried) ? `${cx?.class_missing_carried} carried over from last session (LIS lists their class there)` : "",
+             typeof cx?.class_note === "string" ? cx.class_note : ""].filter(Boolean).join("; ") || undefined },
     { id: "patron", cat: "Completeness", name: "Bills with no chief patron", value: c && written > 0 ? c.patron_missing ?? written - (c.patron_present ?? 0) : null, of: written || undefined, limit: 0, max: 20, impeaches: "no" },
     // the old 8% band, expressed as the count it allows out of this cycle's rows
     { id: "unclass", cat: "Completeness", name: "Rows with no class", value: h && total > 0 ? m.legevent_route_blank ?? 0 : null, of: total || undefined, limit: Math.floor(0.08 * total), max: Math.floor(0.25 * total) || 1, impeaches: "no" },

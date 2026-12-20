@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | LIS class list read every page (was 1,000 of 3,645 in 2026)
+Scoping anti-pattern #21 found the job's own log of 2026-12-14: "LegislationClass: 1000 of 3645 bills classified". The
+class call read page 1 of a 1,000-bill page size. `fetch_bill_classes` now pages (bounded, checks LIS honours the page
+number, fail-open), with counters and a Health row. Golden re-captured with the proof (records byte-identical). Audit
+#192; `test_bill_class_pages.py`. Carried bills' class (443, listed under 20261) still open.
+
 ## [2026-12-20] fix | Vote check follows Sheet1's session (was pinned to 2026)
 Open anti-pattern #20. `reconcile_votes.py` now reads Sheet1 first: session from Sheet1!V1 (the calendar worker's
 marker, 20271 today), a mismatched `--session` is NOT JUDGED, no committee report to check means NOT JUDGED with no LIS

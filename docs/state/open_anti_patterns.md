@@ -350,7 +350,11 @@ the sheet's session and `--session` differ, and pass the derived code from the w
 
 ## 21. Bill class covers only new bills after a rollover, with no Health counter (found 2026-12-17)
 
-**Status:** open. **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
+**Status:** partly resolved-in-PR#332 (2026-12-20): the Health counter exists ("Bills of this session LIS gave no
+class", `class_missing`, carried bills counted apart in `class_missing_carried`), and scoping found a worse bug behind
+it: the class list was read one page deep (1,000 of 3,645 in 2026, [[failures/assumptions_audit]] #192, fixed). **Still
+open:** the 443 carried bills' class (LIS lists it under 20261; one paged call per run for a list that never changes
+needs a cache first). **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
 
 `bill_tracker.py` (~line 756) asks `LegislationSearch` for the session's classes. In 20271 it returns only the 58
 bills introduced in 2027, so the 443 bills carried over from 2026 have a blank Class. The count is printed to the

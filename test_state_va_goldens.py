@@ -22,6 +22,10 @@ were sorted chronologically (157 of 1,162 had a later meeting first — Codex on
 Re-captured 2026-12-20 (option D, #328): the only change is one new completeness counter, `outcome_carried_failed`
 (0 here: the synthesized flags never set carried AND failed together); proven by hashing the new output without
 that key, which matches the previous golden exactly.
+Re-captured 2026-12-20 (LegislationClass paging, audit #192): the fixture now pages like LIS (PageSize per call), so the
+job asks for page 2 (one more POST, its X-Pagination recorded) and five new counters (class_classified, class_missing,
+class_missing_carried, class_pages, class_note) join the payload. Records are byte-identical; proven by hashing the new
+output without those keys and without the page-2 call, which matches the previous golden exactly.
 
 Re-capture ONLY when an output change is intended (and bump WORKER_OUTPUT_LOGIC_VERSION, audit #96):
     python3 test_state_va_goldens.py --write
@@ -107,9 +111,12 @@ class _Http:
         return _Resp({"Legislations": self.universe})
 
     def post(self, url, **kw):
-        self.calls.append(["POST", url, kw.get("json")])
-        return _Resp({"Legislations": [{"LegislationNumber": u["LegislationNumber"], "LegislationClass": "Bill"}
-                                       for u in self.universe[::2]]})
+        # Pages like LIS (audit #192): PageSize bills per call, PageNumber from the X-Pagination header.
+        self.calls.append(["POST", url, kw.get("json"), (kw.get("headers") or {}).get("X-Pagination")])
+        pg = json.loads((kw.get("headers") or {}).get("X-Pagination") or '{"PageNumber": 1, "PageSize": 1000}')
+        rows = [{"LegislationNumber": u["LegislationNumber"], "LegislationClass": "Bill"} for u in self.universe[::2]]
+        lo = (pg["PageNumber"] - 1) * pg["PageSize"]
+        return _Resp({"Legislations": rows[lo:lo + pg["PageSize"]]})
 
 
 class _FrozenDT(_dt.datetime):

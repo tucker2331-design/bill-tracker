@@ -17,7 +17,16 @@
    "https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync",
    {
     "SessionCode": "20261"
-   }
+   },
+   "{\"PageNumber\": 1, \"PageSize\": 1000}"
+  ],
+  [
+   "POST",
+   "https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync",
+   {
+    "SessionCode": "20261"
+   },
+   "{\"PageNumber\": 2, \"PageSize\": 1000}"
   ],
   [
    "BLOB",
@@ -599,6 +608,6 @@
    "upcoming": []
   }
  ],
- "sha256": "759a1f9ab0c8912cbbad98600a045efc9a4878bf59eebf66fcd1a7a19982af67",
+ "sha256": "96fb42b8e58e154d8973dfa1f68b646ee5bb235fb2fe2ea9a054a8f481630e54",
  "upcoming_bills": 1162
 }
