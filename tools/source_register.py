@@ -53,13 +53,29 @@ def _all_py():
             if "node_modules" not in p and "__pycache__" not in p]
 
 
+UNPARSED: list = []   # scheduled files the scan could not parse; each is a problem, never a silent skip
+
+
+def _parse(p):
+    """The file's syntax tree, or None after recording it in UNPARSED (never a silent skip)."""
+    import ast
+    import warnings
+    try:
+        with open(p, encoding="utf-8", errors="replace") as f, warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)   # another file's stray regex escape is not ours to print
+            return ast.parse(f.read())
+    except SyntaxError as e:
+        UNPARSED.append(f"{os.path.relpath(p, ROOT)} does not parse ({e.msg}, line {e.lineno}): its imports "
+                        f"were not followed, so sources it reaches are unchecked")
+        return None
+
+
 def scheduled_files(workflow_dir=None):
     """Every non-test .py a SCHEDULED job runs (a workflow with `schedule:` or `workflow_run:`), plus every local module
     it imports, transitively. Derived from the workflows, so a new job is covered without editing a list (Codex P2 on
     #327: the hand list missed tools/roster/roster.py, which va_legislators.py imports)."""
     import ast
     import glob
-    import warnings
     workflow_dir = workflow_dir or os.path.join(ROOT, ".github", "workflows")
     by_base = {}
     for p in _all_py():
@@ -91,12 +107,9 @@ def scheduled_files(workflow_dir=None):
         if p in seen or not os.path.isfile(p) or _is_test(p):
             continue
         seen.add(p)
-        try:
-            with open(p, encoding="utf-8", errors="replace") as f, warnings.catch_warnings():
-                warnings.simplefilter("ignore", SyntaxWarning)   # another file's stray regex escape is not ours to print
-                tree = ast.parse(f.read())
-        except SyntaxError:
-            continue    # a file that does not parse cannot run either; CI's own checks report it
+        tree = _parse(p)
+        if tree is None:
+            continue        # recorded in UNPARSED by _parse, reported as a problem by main()
         for n in ast.walk(tree):
             names = []
             if isinstance(n, ast.Import):
@@ -198,7 +211,7 @@ def code_tokens():
 
 def main(argv):
     entries = load()
-    probs = problems(entries, code_tokens())
+    probs = problems(entries, code_tokens()) + UNPARSED
     feeds = [e for e in entries if e.get("kind") == "feed"]
     if "--list" in argv:
         for e in entries:

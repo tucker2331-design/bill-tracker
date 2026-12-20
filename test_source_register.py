@@ -46,6 +46,15 @@ check("an entry with neither urls nor files fails", any("urls" in p for p in R.p
 reached = {os.path.relpath(p, ROOT) for p in R.scheduled_files()}
 check("the scan follows scheduled jobs into the roster tool (Codex P2)", os.path.join("tools", "roster", "roster.py") in reached)
 check("the scan never reaches a test file", not any(R._is_test(p) for p in reached))
+import tempfile  # noqa: E402
+with tempfile.NamedTemporaryFile("w", suffix=".py", dir=ROOT, delete=False) as bad:
+    bad.write("def broken(:\n")
+try:
+    before = len(R.UNPARSED)
+    check("a file that does not parse is recorded, not skipped", R._parse(bad.name) is None and len(R.UNPARSED) == before + 1)
+finally:
+    os.unlink(bad.name)
+    del R.UNPARSED[before:]
 check("every scanned pattern resolves to a file", all(glob.glob(os.path.join(ROOT, p)) for p in R.SCANNED))
 check("the repo's own register is clean", R.problems(R.load(), R.code_tokens()) == [])
 print(f"\n{'ALL PASS' if not fails else f'{fails} FAILED'}")
