@@ -2,7 +2,7 @@
 tags: [design, audit, consistency, web]
 updated: 2026-12-20
 status: active
-open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn), none implemented; waiting on the owner's yes/no per finding, then one PR per accepted group (bill page + card first).
+open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5 APPROVED 2026-12-20 (build it); #1 and #2 rewritten after the owner's correction, awaiting yes/no with the rest.
 ---
 
 # UI standardization audit (2026-12-20)
@@ -20,11 +20,11 @@ one place".
 
 | # | Finding (measured on the local VA build, live sheet data) | Fix | Principle / prior art | Priority |
 |---|---|---|---|---|
-| 1 | A bill has two detail views: Search pop-up (`BillCard.tsx`, has history) and War Room page (`WarRoomBill.tsx`, has position/contacts/member calls) | Search opens the War Room page; the page gains the history table | ORCA: one detail per object ([[design/object_page_patterns]] §1b); owner 2026-07-17: the War Room page is that view | First |
-| 2 | Three list cards: Search (`BillBox`), War Room list, legislator "Newest bills" — different name form, order, truncation | One card: number · patron + party, state right; title; one grey "where · when" line. Pages may add one item (War Room: position), never reorder | Compact layout ([[design/object_page_patterns]] §2.1) | First |
+| 1 | The two bill views (Search pop-up `BillCard.tsx`; War Room page `WarRoomBill.tsx`) draw their SHARED parts differently: status as a label row vs a heading, patron third vs first, carried-over tag above vs below, star left vs right, summary top vs bottom, "View on LIS" vs "Bill and history on LIS", raw 11/17/2026 dates | Both keep their own content (Search = the bill as on LIS, with history; War Room = members, position, contacts). Both open with the same header (star, number, title, status line) and the same facts block (patron, co-patrons, latest vote, next meeting, summary, LIS link) | Owner 2026-12-20: "visual design language consistency … not mushing everything into the same concept" ([[design/owner_design_voice]]). First draft proposed merging the views; withdrawn | First |
+| 2 | Three list cards: Search (`BillBox`), War Room list, legislator "Newest bills" — the shared start (number, name form, order, truncation) differs | The same three-line start everywhere: number · patron + party, state right; title; one grey "where · when" line. Each page keeps its own rows below (War Room: member calls, position) | Compact layout ([[design/object_page_patterns]] §2.1); owner 2026-12-20 (language, not content) | First |
 | 3 | Grey capitals mean "section" on Today/Health and "label" on v6 | Three levels: page title 30, section 21 sentence case, label 12 caps | Type hierarchy ([[design/information_display]] §5) | First |
 | 4 | Boxes around everything; War Room page = 5 boxes, 3 with one line | Space + hairlines; one panel per page (its picture) | Data-ink; PL-3; v6 note | First |
-| 5 | Widths ≈700 (bill page), ≈760 (legislator list), 1,130 (Today/Search), full (v6) | One 1,180 frame; detail pages 7:5 columns | Grid | Next |
+| 5 | Widths ≈700 (bill page), ≈760 (legislator list), 1,130 (Today/Search), full (v6) | **APPROVED 2026-12-20:** every page takes the Today/Search frame (`.main` max-width 1,180 px with side padding, ≈1,130 px of content): "Jump all the way to the full width … Do that the same for all of them … No questions there." Detail pages 7:5 columns | Grid | Approved |
 | 6 | Back = "‹ War Room" / "‹ Back" / "×" | "‹ <page you came from>" | Apple HIG back title | Next |
 | 7 | 13 date-format lines in 11 files; 7 follow viewer locale, 6 force en-US; history prints raw "11/17/2026" | Three forms from one function: "Nov 17, 2026"; "Sun, Dec 20"; "16 hr ago" | One form per kind | Next |
 | 8 | "HB1515" vs v6 "HB 1485"; patron as surname / legal name / name + party; party in a far column; "9 carried" beside amber "Carried over" | One per-state bill-number function (state config declares its form); "First Last D" in lists; "9 bills" | owner_design_voice §5 | Next |

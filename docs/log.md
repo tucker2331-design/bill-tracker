@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] decision | Design audit: #5 approved (one page width); #1 rewritten (language, not content)
+Owner approved finding 5: every page takes the Today/Search frame ("Jump all the way to the full width … Do that the
+same for all of them … No questions there."). On the legislator page this is an amendment to the approved v6 (its
+`manifest.json` amendments, applied to both sides of the design check). Owner corrected finding 1: Search (the bill as
+on LIS) and the War Room (the team's tool) stay two views with their own content; only the parts both show are drawn
+one way ("visual design language consistency … not mushing everything into the same concept"). Recorded in
+[[design/owner_design_voice]] 2026-12-20; supersedes [[design/object_page_patterns]] §5's July note. Findings 1 and 2
+rewritten in the demo; [[design/ui_standardization_audit]].
+
 ## [2026-12-20] fix | LIS class list read every page (was 1,000 of 3,645 in 2026)
 Scoping anti-pattern #21 found the job's own log of 2026-12-14: "LegislationClass: 1000 of 3645 bills classified". The
 class call read page 1 of a 1,000-bill page size. `fetch_bill_classes` now pages (bounded, checks LIS honours the page
