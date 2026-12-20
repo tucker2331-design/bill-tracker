@@ -123,6 +123,17 @@ status: active
 - Also open (owner-triggered): `/code-review ultra`. ~~co-patrons backfill~~ — superseded, see above.
 
 ## READY
+- [[design/ui_standardization_audit]] — **APPROVED, TO BUILD (owner 2026-12-20: "all of the stuff I approve … should be in
+  the queue"):** findings #2 (one start for list cards), #3 (three heading levels), #5 (one page width, 1,180 frame),
+  #6 (back label names the page you came from), #7 (three date forms, one function), #8 (one bill-number form, "First
+  Last D" in lists), #9 (three empty-state cases), #12 on phones (no (i) buttons; sources in one bottom drop-down).
+  Done: scope switch "Full GA" → "All" (stays by the site name; #13 placement declined). Awaiting owner: #1 (demo
+  ready), #4, #11, #12 desktop. #10 on hold. Batched with the legislator page fixes below into one PR.
+- [[ideas/legislator_portfolio]] — **IN PROGRESS (owner 2026-12-20 screenshots of Mike Cherry):** one row per session (no
+  2026–27 merge; "13 bills this session" was 11 from 2026 + 2 prefiles), true status words (Dead / Dead · carried over /
+  Vetoed), "Delegate since <year>" (Legislators tab now carries Email + Chamber Since), capitol office with phone, room
+  and email ("no email published" where a state has none), district office dropped, co-signer lists into the empty top
+  right. Shown as v7 beside v6 for approval before shipping. Elections: no allowed VA source (owner question queued).
 - [[architecture/state_source_register]] — **owner 2026-12-20: every outside source registered with what we assume
   about it; a push that reads a new unregistered source fails (point 21).** **Liveness BUILT 2026-12-20
   (`feed_liveness.py`):** VA's five bill-job LIS files are judged against their siblings and the clock (Health row "LIS
