@@ -153,6 +153,7 @@ function door(n, what) { return '<a href="#" title="Opens the ' + esc(what) + '"
 function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 
 function render() {
+  if (!D) return;   // controls can fire before drafting_room_data.json arrives (Gemini #332)
   const m = st.measure, isPlace = !!PLACES[m];
   const label = isPlace ? PLACES[m] : D.ml[m];
   const key = (r) => (isPlace ? val(r, m)[0] : val(r, m)[1]);
@@ -322,6 +323,7 @@ document.addEventListener("mouseover", (e) => { const t = e.target.closest && e.
 $("partSel").addEventListener("change", (e) => { st.part = Number(e.target.value); render(); });
 $("measureSel").addEventListener("change", (e) => { st.measure = e.target.value; render(); });
 $("lawInput").addEventListener("change", (e) => {
+  if (!D) return;   // reads D before render()
   const v = e.target.value.trim(), i = D.steer.findIndex((s) => s.law === v);
   if (i >= 0) { st.law = i; st.part = 0; st.lawNote = ""; }
   else {
