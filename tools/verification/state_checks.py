@@ -46,6 +46,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+import feed_liveness  # noqa: E402  (repo root, inserted above)
 
 RESULTS_TAB = "Check_Results"
 RESULTS_HEADER = ["CheckedUTC", "Check", "State", "Value", "Limit", "Detail"]
@@ -59,6 +60,12 @@ SHARED_HEADER = ["Bill", "Title", None, "Outcome", "Patron", "Patron ID", "Chamb
                  "Last Committee", "Referrals", "Last Action", "Latest Vote (JSON)", "Upcoming (JSON)",
                  "History (JSON)", "Data As Of (UTC)", "Source"]
 COL = {"bill": 0, "title": 1, "status": 2, "patron": 4, "last_action": 10, "history": 13}
+
+# LIVENESS (feed_liveness.py): is the source itself still moving? Our copy matching a frozen source passes accuracy and
+# completeness, so a fourth row judges the source's OWN publication stamp against the clock. Only where the source
+# stamps itself: PA's export carries exportDate, CA's daily zip its Last-Modified. New York's listing carries no
+# publication time (its as-of is when we read it), so NY writes no liveness row until it has a referee.
+LIVENESS_STATES = ("PA", "CA")
 
 STATES: Dict[str, Dict[str, Any]] = {
     # status_is_action: the published "Status" is the words of the bill's latest action (PA, CA). New York publishes
@@ -399,6 +406,15 @@ def _examples(probs: List[Tuple[str, str]]) -> str:
     return "; ".join(f"{n} {k} (e.g. {', '.join(first[k][:EXAMPLES])})" for k, n in kinds.most_common())
 
 
+def liveness_row(src_name: str, src_as_of: Optional[_dt.datetime], now: _dt.datetime) -> List[Any]:
+    """The liveness Check_Results row: the source's own stamp judged by feed_liveness. Pure."""
+    j = feed_liveness.judge({src_name: src_as_of}, now)
+    state = {"pass": "pass", "fail": "fail"}.get(j["verdict"], "unknown")
+    detail = (j["why"] if j["why"] else f"the source last published {j['newest_utc']}") + \
+        f" · stale after {feed_liveness.STALE_AFTER.days} days"
+    return [iso(now), "liveness", state, len(j["stale"]) if j["files"] else "", 0, detail]
+
+
 def result_rows(r: Dict[str, Any], stab: List[str], now: _dt.datetime, src_meta: dict) -> List[List[Any]]:
     """The three Check_Results rows. Pure."""
     t = iso(now)
@@ -416,9 +432,13 @@ def result_rows(r: Dict[str, Any], stab: List[str], now: _dt.datetime, src_meta:
     ]
 
 
-def unknown_rows(why: str, now: _dt.datetime) -> List[List[Any]]:
+def check_names(state: str) -> Tuple[str, ...]:
+    return ("accuracy", "completeness", "stability") + (("liveness",) if state in LIVENESS_STATES else ())
+
+
+def unknown_rows(why: str, now: _dt.datetime, state: str = "") -> List[List[Any]]:
     """The checks could not run: every row says so (never a silent pass)."""
-    return [[iso(now), c, "unknown", "", 0, why[:400]] for c in ("accuracy", "completeness", "stability")]
+    return [[iso(now), c, "unknown", "", 0, why[:400]] for c in check_names(state)]
 
 
 # ── I/O (CI) ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -470,12 +490,15 @@ def run(state: str, dry: bool) -> int:
         print(f"[state_checks] {state}: source read in {time.time() - t0:.0f}s, meta {meta}")
         r = compare(src, src_as_of, pub, published_as_of(payload), cfg["status_is_action"])
         rows = result_rows(r, stability(header, dups, payload, cells), now, meta)
+        if state in LIVENESS_STATES:
+            rows.append(liveness_row({"PA": "the Bill History export", "CA": "the newest daily zip"}[state],
+                                     src_as_of, now))
     # Broad on purpose, and loud: ANY failure — the network, the sheet, or a bug in this file — makes every row
     # `unknown` and the run exit 1 (red), which the guard turns into an incident. A narrower catch would let an
     # unexpected error crash the run before the rows say unknown, leaving the last PASS standing on the page.
     except Exception as e:   # the checks could not run: say so in every row (unknown), never a silent pass
         print(f"❌ [API_FAILURE] [state_checks] {state}: {type(e).__name__}: {e}")
-        rows = unknown_rows(f"could not run: {type(e).__name__}: {e}", now)
+        rows = unknown_rows(f"could not run: {type(e).__name__}: {e}", now, state)
     for row in rows:
         flag = "::error::" if row[2] != "pass" else ""
         print(f"{flag}{state} {row[1]}: {row[2]} ({row[3]}) — {row[5]}")

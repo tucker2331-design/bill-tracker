@@ -2,7 +2,7 @@
 tags: [architecture, multi-state, sources, health, guard]
 updated: 2026-12-20
 status: active
-open_loop: "18 of 20 feeds have no freshness check (a frozen source passes every copy-vs-source comparison). Build per-feed liveness contracts: each feed names an independent source it must agree with in session (e.g. VA BILLS.CSV newest date vs the Schedule API's newest past meeting), and the guard fails when they drift apart."
+open_loop: "Stamp liveness is built (feed_liveness.py, 2026-12-20: 8 of 22 feeds). Still open: CONTENT referees in session (a file restamped nightly with frozen rows passes; candidates: VA Schedule API meetings held vs actions dated that day, PA RSS schedule from Jan 2027), VA VOTE.CSV (fetched only by the calendar worker), and NY (OpenLeg carries no publication stamp)."
 ---
 
 # Per-state source register: what the shared machine assumes about each state's data
@@ -63,13 +63,39 @@ ask for data at view time). The others are not per-member records anyone keeps u
 Structural debt of the same family: VA (`bill_tracker.py`, 1,659 lines) and NY (`ny_bill_tracker.py`, 1,205 lines)
 still carry their source logic inline instead of the `states/` adapter pattern PA (269 lines) and CA (207) use.
 
+## Liveness (built 2026-12-20, `feed_liveness.py`)
+
+**Measured first** (2026-12-20 15:20 UTC). LIS's `lisfiles/20271/`: BILLS.CSV, Sponsors.csv, Summaries.csv, VOTE.CSV,
+Members.csv and CommitteeMembers.csv were all last modified within 1 second of 00:00 UTC that night (VOTE.CSV is a
+14-byte bare header and was still rewritten), so LIS regenerates every file of the followed session nightly whether or
+not it changed. HISTORY.CSV read 2026-07-30 01:00: **143 days behind its siblings.** DOCKET.CSV is 404 (no docket yet).
+PA's export: stamped Sunday 9:30 ET although PA says "hourly, Monday through Friday". CA: all seven
+`pubinfo_daily_<Day>.zip` present, newest Sunday's.
+
+**Two referees, both published by the source itself (no table a person keeps up, Standard #8):**
+1. *Siblings.* A file more than 2 days behind the newest file of its publisher has missed its runs. This is the check
+   that would have caught HISTORY.CSV in August.
+2. *The clock.* The newest file must itself be under 2 days old. Every measured cadence is at most a day, so 2 days is
+   at least one whole missed cycle.
+The rule's own assumption is checked: if the newest file has no sibling within an hour of it, the files no longer
+regenerate together and the verdict is unknown ("the siblings rule needs review"), never pass. A file we could not read
+is `absent`, never fresh.
+
+**Where it runs (zero new requests):** VA's bill job judges the Last-Modified stamps its own fetches already carry
+(`LIS_FILES`; a test keeps the list equal to the files the job fetches) and publishes `feeds_stale` in the completeness
+payload: VA Health row "LIS files that stopped updating" + a WARN alert. PA and CA: `state_checks.py` writes a 4th
+Check_Results row, `liveness`, from the source's own stamp (PA `exportDate`, CA the daily zip's Last-Modified); the
+guard judges it as `check:liveness` and the Health page shows it as the Freshness outside check. New York writes none:
+its listing carries no publication time.
+
+**Today's reading:** VA 1 of 4 stale (HISTORY.CSV, already covered by the per-bill event fill, audit #181); PA pass;
+CA pass.
+
 ## Next (the open loop)
 
-Per-feed **liveness contracts**: each feed names an independent source it must agree with while the legislature is in
-session (VA BILLS.CSV newest date vs the Schedule API's newest past meeting; PA export newest action vs the RSS
-schedule; CA newest daily zip vs today's weekday; NY API newest action vs the session calendar). The guard fails when
-they drift apart. A frozen source then fails even when our copy matches it. Built per state by data, not by a table a
-person keeps up (Standard #8).
+**Content referees** for the time the legislature sits: a file LIS rewrites nightly with frozen rows passes the stamp
+check. Candidates: VA meetings the Schedule API says were held vs actions dated that day; PA's RSS schedule once a
+populated one is captured (Jan 2027). Also VOTE.CSV (only the calendar worker fetches it) and New York.
 
 Related: [[architecture/shape_watch]] (published tabs), [[architecture/site_probe]] (live sites),
 [[architecture/state_health]], [[architecture/multi_state_config]].

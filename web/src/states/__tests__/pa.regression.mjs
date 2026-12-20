@@ -42,7 +42,8 @@ is("PA intake checks are its own keys", PA.intakeChecks.map((c) => c.key),
 is("VA has no intake checks (its Health is the full one)", VA.intakeChecks, []);
 is("outside checks: PA reads its own Check_Results rows, one per category",
    PA.outsideChecks.map((g) => [g.cat, g.check]),
-   [["Accuracy", "check:accuracy"], ["Completeness", "check:completeness"], ["Stability", "check:stability"]]);
+   [["Accuracy", "check:accuracy"], ["Completeness", "check:completeness"], ["Stability", "check:stability"],
+    ["Freshness", "check:liveness"]]);
 is("VA's outside checks are unchanged: its three guard workflows",
    VA.outsideChecks.map((g) => [g.cat, g.check]),
    [["Completeness", "workflow:completeness_tripwire.yml"], ["Accuracy", "workflow:accuracy_sentinel.yml"],

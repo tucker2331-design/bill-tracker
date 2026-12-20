@@ -78,7 +78,7 @@ export interface StateConfig {
   };
   /** Health's outside checks: the Guard_Status row that independently checks each category, and what it proves.
    *  Virginia: its guard workflows; PA/CA: tools/verification/state_checks.py ("check:accuracy" …). */
-  outsideChecks: { cat: "Accuracy" | "Completeness" | "Stability"; check: string; label: string; proves: string }[];
+  outsideChecks: { cat: "Accuracy" | "Completeness" | "Stability" | "Freshness"; check: string; label: string; proves: string }[];
   /** A fixed-position code field at the start of the source's action text, removed for display only (VA: LIS's
    *  "H "/"S " chamber column). null = none. Where an action happened is never read from it. */
   actionCodePrefix: RegExp | null;

@@ -49,6 +49,7 @@ from google.oauth2.service_account import Credentials
 import states   # Standard #6: every Virginia assumption lives in states/va.py, not in this pipeline
 import action_where   # What's new "(In the House)" side tab (additive; Bill_Tracker unchanged)
 import bill_events_fill   # history the bulk file is missing, from LIS's per-bill events (audit #181)
+import feed_liveness   # is each LIS file still moving? (siblings + clock, zero extra requests)
 import cadence   # LIS-safety guardrail #5 — the SHARED cadence decision (same signal the calendar worker maintains)
 # When this cycle STARTED (process start, before jitter) -- the cadence marker in Z1 (cadence.IN_WINDOW_MIN_INTERVAL).
 CYCLE_START_UTC = datetime.datetime.now(pytz.utc)
@@ -108,6 +109,7 @@ HEADERS = _ADAPTER.HEADERS
 SPREADSHEET_ID = _ADAPTER.SPREADSHEET_ID
 normalize_session_code = _ADAPTER.normalize_session_code   # the state's session-code format (LIS: 5-digit "20261")
 committee_name_for_code = _ADAPTER.committee_name_for_code   # committee CODE -> name, read live (DOCKET's Com_no)
+blob_last_modified = _ADAPTER.blob_last_modified             # a fetched blob's Last-Modified (feed liveness)
 
 BILL_TRACKER_TAB = "Bill_Tracker"
 BILL_LIST_URL = STATE.urls["bill_list"]
@@ -115,6 +117,12 @@ BILL_LIST_URL = STATE.urls["bill_list"]
 
 def _blob_url(blob_code, name):
     return STATE.urls["blob"].format(session=blob_code, file=name)
+
+
+# Every blob file this job reads (test_feed_liveness.py checks the list against the _blob_url calls in this file, so a
+# new file cannot be fetched without being judged). Judged together after the fetches: a file more than two days behind
+# its siblings has stopped moving even when our copy matches it (feed_liveness.py; audit #181).
+LIS_FILES = ("BILLS.CSV", "Sponsors.csv", "Summaries.csv", "HISTORY.CSV", "DOCKET.CSV")
 _TALLY_RE = re.compile(r'(\d+-Y\s+\d+-N(?:\s+\d+-A\w*)?)', re.IGNORECASE)
 
 
@@ -1426,6 +1434,10 @@ def run_bill_tracker():
                              "summary_skipped_bad_bill": summary_stats["skipped_bad_bill"],
                              "summary_unknown_types": summary_stats["unknown_types"],
                              "summary_empty_text": summary_stats["empty_text"]})
+        # Is each LIS file still moving? Judged on the Last-Modified stamps the fetches above already carried.
+        completeness.update(feed_liveness.payload(feed_liveness.judge(
+            {name: feed_liveness.parse_http_date(blob_last_modified(_blob_url(completeness["session_code"], name)))
+             for name in LIS_FILES}, datetime.datetime.now(datetime.timezone.utc))))
         _aw = extras.get("action_where_stats", {})
         # CENSUS on Health (owner 2026-11-01, case law #155): the What's new "No chamber" bucket must hold only rows LIS
         # leaves blank. These two are 0 on a healthy cycle; the Health screen reads them from this payload.
@@ -1477,6 +1489,12 @@ def run_bill_tracker():
                    f"BILLS.CSV shows an action newer than our history (e.g. {completeness['history_behind_lis_sample'][:5]}); "
                    f"{completeness['events_backlog']} wait for the next run's event fetch, "
                    f"{completeness['events_fetch_failed']} fetches failed this run.")
+        if completeness["feeds_stale"]:
+            _alert("WARN", "DATA_ANOMALY", f"LIS files that stopped updating: {completeness['feeds_why']}. Our copy "
+                                           f"still matches them, so the outside checks pass; the data is old.")
+        elif completeness["feeds_stale"] is None or completeness["feeds_together"] is False:
+            _alert("WARN", "DATA_ANOMALY", f"LIS file freshness could not be judged this run "
+                                           f"({completeness['feeds_why'] or 'no stamps'}).")
         if not summary_rows:
             _alert("WARN", "API_FAILURE",
                    f"Summaries.csv unavailable or unreadable ({summary_stats}); {BILL_SUMMARIES_TAB} left as last "

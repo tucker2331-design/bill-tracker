@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] build | Feed liveness: a source that stops moving now fails (VA siblings + clock, PA/CA liveness row)
+The source register's open loop. Measured LIS's blob stamps: every file of 20271 rewritten nightly at 00:00 UTC except
+HISTORY.CSV (2026-07-30, 143 days behind). New `feed_liveness.py` judges each file against its siblings and the clock
+(2 days; the rule checks its own "files regenerate together" assumption). VA bill job: zero new requests (the stamps
+its fetches already carry), payload `feeds_stale*`, Health row "LIS files that stopped updating", WARN alert. PA/CA:
+4th outside check `liveness` from the source's own stamp (live: both pass). NY: none (no stamp). Register: 8 of 22
+feeds freshness-watched. Live run caught a bug before commit: PA's Eastern-time stamp printed as UTC. Gemini on #332
+(mock controls before data) → lesson #71, fixed. Detail: [[architecture/state_source_register]].
+
 ## [2026-12-20] design | Site audit (12 findings, demoed) + drafting room v6 beside v5
 Owner's order after the legislator pages: a UI standardization audit with demos (not built), then the drafting room run
 through the legislator-page critiques, old and new side by side. Audit: [[design/ui_standardization_audit]]

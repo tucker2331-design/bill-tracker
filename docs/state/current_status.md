@@ -124,9 +124,11 @@ status: active
 
 ## READY
 - [[architecture/state_source_register]] — **owner 2026-12-20: every outside source registered with what we assume
-  about it; a push that reads a new unregistered source fails (point 21).** Open: 18 of 20 feeds have no freshness check;
-  next is per-feed liveness contracts (each feed must agree with an independent source in session). Principle:
-  [[workflow/the_machine]].
+  about it; a push that reads a new unregistered source fails (point 21).** **Liveness BUILT 2026-12-20
+  (`feed_liveness.py`):** VA's five bill-job LIS files are judged against their siblings and the clock (Health row "LIS
+  files that stopped updating": reads 1 of 4 today, HISTORY.CSV 143 days behind); PA and CA get a 4th outside check
+  (liveness). 8 of 22 feeds now freshness-watched. Open: content referees in session (meetings held vs actions dated),
+  VOTE.CSV, NY. Principle: [[workflow/the_machine]].
 - [[ideas/carryover_session_display]] — **option D BUILT 2026-12-20 (PR open):** LIS flags all 443 carried bills carried over AND failed; when both are set, Failed wins and the chip reads "Dead · carried over from last session".
 - [[design/owner_design_voice]] — **legislator page v6 published (two owner reviews 2026-12-17 applied). QUEUED for idle time (owner 2026-12-17): the full-source design reading pass** ([[workflow/research_full_sources]]).
 - [[ideas/naming_standardization]] — **QUEUED (owner 2026-12-17): one name schema `<Where> · <What> · <Kind>` for every workflow, check, alert, sheet and site** (today: 42 workflows, 4 state-prefixed, 6 named after PRs; "Section 9" in 65 files). Next: the read-only audit table → owner signs off on the schema → rename in 3 phases → a CI naming check.

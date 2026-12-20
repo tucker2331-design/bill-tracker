@@ -102,7 +102,7 @@ const shortDay = (d: Date | null) => d ? d.toLocaleDateString(undefined, { day: 
 // Guard_Status is rewritten every 6 h; three missed runs (with GitHub's schedule slippage) means the watcher itself
 // has stopped — a problem in its own right, since nothing else would notice.
 const GUARD_STALE_H = 18;
-// Which independent check speaks for each category ("outside check"), from the state's config; Freshness has none.
+// Which independent check speaks for each category ("outside check"), from the state's config (PA and CA: Freshness is the liveness check; VA has none).
 const OUTSIDE: Partial<Record<Category, string>> = Object.fromEntries(STATE.outsideChecks.map((g) => [g.cat, g.check]));
 
 interface Problem { check: string; state: string; since: string; affects: string; wrong: Impeach; fix: { text: string; url: string } | null }
@@ -208,6 +208,11 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     { id: "unclass", cat: "Completeness", name: "Rows with no class", value: h && total > 0 ? m.legevent_route_blank ?? 0 : null, of: total || undefined, limit: Math.floor(0.08 * total), max: Math.floor(0.25 * total) || 1, impeaches: "no" },
     { id: "billage", cat: "Freshness", name: "Bill data age" + speedNote, value: dataAsOf ? +hoursSince(dataAsOf).toFixed(1) : null, limit: billLimit, max: billLimit * 4, unit: "h", impeaches: "no" },
     { id: "calage", cat: "Freshness", name: "Calendar data age" + speedNote, value: h?.calendarFreshness ? +hoursSince(h.calendarFreshness).toFixed(1) : null, limit: calLimit, max: calLimit * 4, unit: "h", impeaches: "no" },
+    // Is each LIS file still moving? (feed_liveness.py) Our copy matching a frozen file passes every other check; this
+    // compares each file's own last-modified time with its siblings and the clock. Absent on older payloads.
+    { id: "feeds", cat: "Freshness", name: "LIS files that stopped updating", value: num(cx?.feeds_stale),
+      of: num(cx?.feeds_stale_of) ?? undefined, limit: 0, max: 5, impeaches: "unknown",
+      note: typeof cx?.feeds_why === "string" && cx.feeds_why ? cx.feeds_why : undefined },
     { id: "inv", cat: "Stability", name: "Rows failing a format rule at write", value: num(m.invariant_violations), limit: 0, max: 60, impeaches: "no", note: "breaker trips at 50" },
     unknownOutcome,
     // What's new "(In the House)": the No-chamber bucket must be exactly the rows LIS leaves blank (bill_tracker.py)
