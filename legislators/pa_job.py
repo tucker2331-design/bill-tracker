@@ -122,7 +122,3 @@ def page_words(shown: List[dict], bench: List[dict], voted: List[dict]) -> Dict[
                        f"well as earlier bills (from {since} on) sent to the same committees by members of the same "
                        "party standing. Bill names: the titles PA publishes."),
     }
-
-
-def now_utc() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

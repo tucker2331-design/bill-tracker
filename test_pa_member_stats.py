@@ -28,6 +28,7 @@ from legislators import pa_job as PJ
 from states import openstates_csv as OS
 from states import pa_adapter as A
 from states import pa_fetch as F
+from states.pa import PA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAILS = []
@@ -48,7 +49,12 @@ def raises(fn, exc=Exception, text=""):
 
 
 def export(code):
-    return open(glob.glob(os.path.join(HERE, "tools", "historical_cache", "pa", code, "*.zip"))[0], "rb").read()
+    """The one saved PA export for a session (the cache folder is the state's lower-case code)."""
+    found = glob.glob(os.path.join(HERE, "tools", "historical_cache", PA.code.lower(), code, "*.zip"))
+    if len(found) != 1:
+        raise SystemExit(f"FAIL: expected one saved {PA.code} export for {code}, found {len(found)}")
+    with open(found[0], "rb") as f:
+        return f.read()
 
 
 # ── the session's terms ────────────────────────────────────────────────────────────────────────────────────────────
