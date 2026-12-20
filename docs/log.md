@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] decision | Design audit: #2, #3 approved; "Full GA" renamed "All"; switch stays by the site name; #12 on phones
+
+- Findings 2 and 3 approved. The scope switch now reads "Tracking / All" (owner: "change full GA to all"); the War
+  Room position filter keeps its own "All" (owner: "all is fine").
+- Finding 13 placement declined: the switch stays beside the site name ("It does not make sense in line with the
+  other five"). Demo: https://claude.ai/artifact/29YHo3BmtDm5Lnt6V2CPt8
+- Finding 12 on phones: no (i) buttons; all source detail in one drop-down at the bottom. Desktop part still open.
+
 ## [2026-12-20] decision | Design audit: #5 approved (one page width); #1 rewritten (language, not content)
 Owner approved finding 5: every page takes the Today/Search frame ("Jump all the way to the full width … Do that the
 same for all of them … No questions there."). On the legislator page this is an amendment to the approved v6 (its
