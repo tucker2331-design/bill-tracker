@@ -177,7 +177,7 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
         {results.length > PAGE_SIZE && <> · showing {firstIdx.toLocaleString()}–{lastIdx.toLocaleString()}</>}
       </div>
       <ClassGrouped bills={pageRows} onOpen={onOpen} />
-      {results.length === 0 && <p className="center-msg">No bills match. Try the Full GA scope or clear filters.</p>}
+      {results.length === 0 && <p className="center-msg">No bills match. Try All at the top, or clear filters.</p>}
       {totalPages > 1 && (
         <div className="pager">
           <button disabled={pageNow <= 1} onClick={() => setPage(pageNow - 1)}>← Prev</button>

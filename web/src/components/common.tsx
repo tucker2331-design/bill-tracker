@@ -72,7 +72,7 @@ export function ScopeSwitch() {
   return (
     <div className="scope" role="group" aria-label="Scope">
       {opt("tracking", "Tracking")}
-      {opt("full", "Full GA")}
+      {opt("full", "All")}
     </div>
   );
 }

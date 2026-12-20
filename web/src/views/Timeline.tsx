@@ -80,7 +80,7 @@ export function Timeline({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) =
   }, [drillBills, drill]);
 
   if (bills.length === 0) {
-    return <p className="center-msg">No bills in scope. Star some bills, or switch to <b>Full GA</b>.</p>;
+    return <p className="center-msg">No bills in scope. Star some bills, or switch to <b>All</b>.</p>;
   }
 
   const openDrill = (k: string, n: number) => n > 0 && setDrill(k);

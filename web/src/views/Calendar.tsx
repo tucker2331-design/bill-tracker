@@ -154,7 +154,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   }, [bills]);
 
   // Scope filter: in Tracking, keep only meetings with ≥1 starred bill (the global switch governs every
-  // lens — vision §2). Full GA shows every meeting.
+  // lens — vision §2). All shows every meeting.
   const byDay = useMemo(() => {
     if (!cal) return new Map<string, Meeting[]>();
     if (scope === "full") return cal.byDay;
