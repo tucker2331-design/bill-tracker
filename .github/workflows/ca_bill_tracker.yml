@@ -1,4 +1,4 @@
-name: CA bill tracker (California site)
+name: "CA · Bills · Update"
 
 # California's own job: the CA intake (states/ca_*) written to CA's OWN spreadsheet (CA_SPREADSHEET_ID).
 # Fetch rules: Legislative Counsel's pubinfo bulk files only (the interactive leginfo site is never fetched), streamed
@@ -76,6 +76,6 @@ jobs:
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
           python3 -c 'import json, os, urllib.request
-          body = json.dumps({"text": "CRITICAL [CA_BILL_TRACKER/API_FAILURE] the CA bill tracker job failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
+          body = json.dumps({"text": "CRITICAL [CA_BILL_TRACKER/API_FAILURE] CA · Bills · Update failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
           req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
           urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"

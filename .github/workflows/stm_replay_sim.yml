@@ -1,4 +1,4 @@
-name: 🎬 STM Replay Sim (day-by-day 2026 validation)
+name: "VA · Calendar · Report — 2026 day-by-day replay"
 
 # The strongest pre-2027 validation of the incremental STM: runs ONE normal worker
 # cycle, then replays the 2026 session at session-day checkpoints entirely in memory

@@ -1,4 +1,4 @@
-name: ✅ Structural Tests (golden + drift guards)
+name: "ALL · Code · Test — structure and drift"
 
 # The repo's structural golden tests had no CI runner — they only caught regressions if a
 # human remembered to run them locally. This gate runs them automatically on every PR (and on
@@ -157,6 +157,7 @@ jobs:
             test_ca_intake.py \
             test_secret_scan.py \
             test_workflow_permissions.py \
+            test_workflow_names.py \
             test_lis_session.py \
             test_room_record.py \
             test_evidence.py \

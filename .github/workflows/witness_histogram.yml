@@ -1,4 +1,4 @@
-name: 📊 Docket-drop Histogram (on demand)
+name: "VA · Calendar · Report — dropped docket entries"
 
 # Prints the ET hour-of-day distribution of Schedule_Witness deltas — "when does LIS post/alter committee
 # dockets?" — replacing the illustrative "10 PM" claim with real data (build-wave TASK 4a). On-demand only:

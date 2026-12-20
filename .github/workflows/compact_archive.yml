@@ -1,4 +1,4 @@
-name: 🗜️ Compact Session Archive
+name: "VA · Archive · Cleanup — compact old sessions"
 
 # Automated storage management for the session archive: trims each archive tab to its
 # real data width, reclaiming the empty column padding copy_to carries over (~halves

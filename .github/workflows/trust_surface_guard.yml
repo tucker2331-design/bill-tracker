@@ -1,4 +1,4 @@
-name: 🔭 Trust-surface guard (watches the watchers)
+name: "VA · Health · Watch — every job ran on time"
 
 # The watcher of the watchers (docs/architecture/incident_counter.md, "one truth pipeline"). Every 6 hours:
 #   * every SCHEDULED workflow in this repo (found from its own cron, so new jobs are covered automatically):

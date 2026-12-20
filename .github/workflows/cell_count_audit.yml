@@ -1,4 +1,4 @@
-name: 🔍 Cell Count Audit (Mastermind DB)
+name: "VA · Storage · Check — sheet under Google's size limit"
 
 # One-shot read-only audit of the Mastermind DB workbook's cell consumption,
 # in support of the post-PR-C6 storage-cap diagnosis. See

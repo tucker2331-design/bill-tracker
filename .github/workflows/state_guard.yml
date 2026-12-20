@@ -1,4 +1,4 @@
-name: 🔭 State trust-surface guard (PA, CA, NY)
+name: "ALL · Health · Watch — every job ran on time, per state"
 
 # Every other state's trust surface (owner 2026-12-15: "full health checks for all states … at least up to VA
 # standards"). The same guard as Virginia's (tools/verification/trust_surface_guard.py), once per state with

@@ -1,4 +1,4 @@
-name: 📈 Metrics_History Retention Prune
+name: "VA · Health · Cleanup — trim alert history"
 
 # Deletes Metrics_History rows older than 45 days so the Health-tab trend store stays
 # bounded with ZERO human action (closes the second append-only-tab growth path the

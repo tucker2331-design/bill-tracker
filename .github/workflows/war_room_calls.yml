@@ -1,4 +1,4 @@
-name: 🎯 War Room calls (frozen arm C, venue-fixed rows)
+name: "VA · War Room · Report — vote-call test"
 
 # Serves the War Room's member calls to the PRIVATE sheet tab `War_Room_Calls`, which the app reads only through
 # the signed-in Worker (/api/sheet). Off-season this is the 2026 REPLAY (train 2019-2025, predict every 2026 first

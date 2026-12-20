@@ -1,4 +1,4 @@
-name: ⏩ LegEvent Backfill Burst (one-shot, hands-off)
+name: "VA · Calendar · Update — one-time catch-up"
 
 # One dispatch runs the worker N times back-to-back in a SINGLE job, so a
 # cold-start / structural-field backfill that would otherwise need ~7-8
@@ -136,7 +136,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow enable calendar_worker.yml || echo "⚠️ could not re-enable cron — RE-ENABLE MANUALLY: Actions → 🤖 Mastermind Ghost Worker 2 → ⋯ → Enable"
+          gh workflow enable calendar_worker.yml || echo "⚠️ could not re-enable cron — RE-ENABLE MANUALLY: Actions → VA · Calendar · Update → ⋯ → Enable"
 
       - name: Note prior-disabled cron was left in place
         if: always() && steps.pause.outputs.prior_state != 'active'

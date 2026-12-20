@@ -287,6 +287,30 @@ def check_workflow_permissions(fails):
                      f"      {(r.stderr or r.stdout).strip()[-600:]}")
 
 
+def check_workflow_names(fails):
+    """Point 20 — every GitHub workflow title follows `<Where> · <What> · <Kind>` (tools/workflow_names.py), and every
+    `workflow_run` trigger names a title that exists. Repo-wide on every push: a rename that missed a title-keyed
+    trigger silently stops the job it starts, and a new state's jobs must get standard names by default
+    (docs/ideas/naming_standardization.md)."""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflow_names.py")
+    if not os.path.isfile(tool):
+        fails.append("tools/workflow_names.py is missing — workflow names are unchecked.")
+        return
+    try:
+        r = subprocess.run([sys.executable, tool], capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        fails.append("workflow_names: tools/workflow_names.py did not finish within 30s.")
+        return
+    if r.returncode == 1:
+        hits = [line.strip() for line in r.stdout.splitlines() if line.strip().startswith("✗")]
+        # never an empty reason: no marked line means the whole output is the reason (gemini_review_patterns #64)
+        fails.append("[20] a workflow name breaks the naming schema (docs/ideas/naming_standardization.md):\n      "
+                     + ("\n      ".join(hits) if hits else (r.stdout + r.stderr).strip()[-600:]))
+    elif r.returncode != 0:
+        fails.append(f"workflow_names: tools/workflow_names.py failed to run (exit {r.returncode}).\n"
+                     f"      {(r.stderr or r.stdout).strip()[-600:]}")
+
+
 def check_caselaw_index(fails):
     """Point B-2 — an audit entry must actually reach the generated `## Index`.
 
@@ -386,6 +410,7 @@ def main():
     # The commits this audit covers: the same range the diff uses (none for --cached, which is not yet a commit).
     check_secrets(fails, ns.range or (None if ns.cached else f"{ns.base}..HEAD"))
     check_workflow_permissions(fails)
+    check_workflow_names(fails)
     check_caselaw_index(fails)
     check_claude_md_cadence(fails)
     warn_lines = warns(files)

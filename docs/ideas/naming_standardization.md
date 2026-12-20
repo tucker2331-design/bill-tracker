@@ -1,8 +1,8 @@
 ---
 tags: [ideas, organization, naming, multi-state, plan]
-updated: 2026-12-17
+updated: 2026-12-20
 status: active
-open_loop: Naming standardization — run the audit (full current→standard table for every workflow, Worker, sheet, check, alert and page), get the owner's sign-off on the schema, then rename in the three phases below.
+open_loop: Phase 1 DONE 2026-12-20 (every workflow title, the title-keyed trigger, alert wording, Health labels; check = pre-push point 20). Next: Phase 2 (workflow FILE renames + their 17 consumers, one PR), then Phase 3, which has owner-only steps (see "Status and owner steps").
 ---
 
 # Naming standardization — audit and plan (queued)
@@ -87,6 +87,23 @@ Sample rows, to show the shape. The full table is the audit's first output.
 | 🧯 Incident ledger (fire drill + status) | VA · Health · Incident record |
 | X-Ray (Streamlit page) | VA · Calendar · Report |
 | Mastermind DB | VA · Live (Sheet), already named this way in Google Drive |
+
+## Status and owner steps (2026-12-20)
+
+**Owner, 2026-12-17:** the list "all look good"; **2026-12-20:** "go ahead and que the renamings then i just saw that u
+never did them anyway." I had asked a second time ("Should I start Phase 1?") instead of starting, and it stalled.
+
+| Phase | What | Who | Status |
+|---|---|---|---|
+| 1 | All 43 workflow titles (emoji dropped), the one title-keyed trigger (`accuracy_sentinel.yml` → "VA · Calendar · Update"), Slack/alert wording, Health labels (Bad-data stop switch, Job watch, Incident record, Days since the last failure, "Every meeting action has a time", "Storage limits"); a CI check (pre-push point 20, `tools/workflow_names.py`) | Claude | **Done** (PR on `claude/rename-phase1`) |
+| 2 | Workflow FILE names (`va_calendar_update.yml` …) and the 17 files that name them, incl. the Cloudflare tick dispatcher; an alias table for GitHub's run history; a test that every named file exists | Claude | Queued, next |
+| 3 | Rename the VA Worker `bill-tracker` → `bill-tracker-va` in Cloudflare and add its new address as a Google sign-in origin ([[workflow/va_worker_rename]]) | **Owner** (Cloudflare + Google Cloud consoles) | Waiting on owner |
+| 3 | Delete the paused old bills job (`update_database.yml`, paused since 2026-06-22, replaced by VA · Bills · Update) | **Owner decision**, then Claude | Waiting on owner |
+| 3 | Sheet tab renames (Sheet1 → Calendar, Bug_Logs → Alerts, …), each with its code change | Claude, after Phase 2 | Queued |
+
+Decided by default (say if not): emoji dropped from titles (they don't sort or search); vault page names stay as they
+are, only what the product, jobs and alerts show follows the schema. "Section 9" inside code and vault notes changes
+with Phase 2/3, not here: Phase 1 is what a person reads on GitHub, in email, in Slack and on Health.
 
 ## The plan
 

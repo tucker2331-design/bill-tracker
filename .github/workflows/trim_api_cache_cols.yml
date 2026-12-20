@@ -1,4 +1,4 @@
-name: ✂️ Trim API_Cache Columns (Mastermind DB)
+name: "VA · Storage · Cleanup — cache columns"
 
 # One-shot maintenance: trims API_Cache from 26 cols to 6 to reclaim
 # the workbook's 10M cell quota. See tools/cell_count_audit/trim_api_cache_cols.py

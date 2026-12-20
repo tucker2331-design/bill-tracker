@@ -1,4 +1,4 @@
-name: New York Bill Tracker
+name: "NY · Bills · Update"
 
 # Daily production run after full dry-run, first write, owner spot check, and
 # automated read-back validation passed on 2026-06-24. Manual dispatch remains
@@ -125,6 +125,6 @@ jobs:
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
           python3 -c 'import json, os, urllib.request
-          body = json.dumps({"text": "CRITICAL [NY_BILL_TRACKER/API_FAILURE] the NY bill tracker job failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
+          body = json.dumps({"text": "CRITICAL [NY_BILL_TRACKER/API_FAILURE] NY · Bills · Update failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
           req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
           urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"
