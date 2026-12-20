@@ -195,6 +195,8 @@ import urllib.request  # noqa: E402
 
 os.environ.pop("GCP_CREDENTIALS", None)
 _real_open, _real_fetch, _real_build = urllib.request.urlopen, J.fetch_roster, J.build
+_real_stats = J.fetch_member_stats    # its own goldens live in test_member_stats.py; here only main's wiring is tested
+_STATS_OK = lambda rows, values: (None, {"member_stats_status": "kept: test", "member_stats_alarm": False})
 
 
 class _Body(io.BytesIO):
@@ -207,11 +209,19 @@ class _Body(io.BytesIO):
 
 urllib.request.urlopen = lambda *a, **k: _Body(b"Bill,Last Committee\nHB1,House Rules\n")
 J.build = lambda values, d, t, n: (LEG, {"bill_ids_without_legislator": 0, "legislator_rows": 3})
+J.fetch_member_stats = _STATS_OK
 try:
     J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: x", "roster_alarm": True})
     ok(J.main(["--dry-run"]) == 1, "a roster alarm fails the run")
     J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: no members yet", "roster_alarm": False})
     ok(J.main(["--dry-run"]) == 0, "no members yet: the run passes (warning only)")
+    J.fetch_member_stats = lambda rows, values: (None, {"member_stats_status": "failed: x", "member_stats_alarm": True})
+    ok(J.main(["--dry-run"]) == 1, "a Member_Stats alarm fails the run")
+    def _stats_down(rows, values):
+        raise OSError("blob down")
+    J.fetch_member_stats = _stats_down
+    ok(J.main(["--dry-run"]) == 1, "an I/O error in the Member_Stats step fails the run, never a silent skip")
+    J.fetch_member_stats = _STATS_OK
     def _boom(rows, values):
         raise OSError("LIS down")
     J.fetch_roster = _boom
@@ -263,6 +273,7 @@ try:
     ok(written == ["Legislators"], f"the directory was written before the roster step failed: {written}")
 finally:
     urllib.request.urlopen, J.fetch_roster, J.build = _real_open, _real_fetch, _real_build
+    J.fetch_member_stats = _real_stats
 
 print(f"PASS  test_va_roster.py ({_n} checks)")
 print(json.dumps({"checks": _n}))

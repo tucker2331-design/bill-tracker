@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
-updated: 2026-12-19
+updated: 2026-12-20
 status: active
-open_loop: The site runs the approved v6 file (design-match CI, [[workflow/approved_designs]]) but no member has it live — owner 2026-12-19/20: "legislators and reps come and go the info fills into automatically … we shouldnt have to store a bunch of individual files for each". Next: ONE shared builder that assembles any member's v6 data at view time from the shared tabs (Legislators, Bill_Tracker, committee roster, votes) and the per-state files (web/districts/<st>/, plus the tract/township/place layers it still lacks), every state the same; until then every member gets the older page. Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
+open_loop: The approved v6 page now renders a real VA member from real data (preview, 2026-12-20, Patrick Hope) — no member has it live yet. The VA job (Member_Stats) and the view-time assembler are built (PR #330); next: first live run + checks, PA's job from its bulk feeds, then two owner calls (empty-section wording; VA "Laws they work on" has no structural source). Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
 ---
 
 # The legislator portfolio — a member as a whole
@@ -53,12 +53,56 @@ Committee_Roster tab (PA, CA).
 | Committees | yes (PA, CA, VA) | Committee_Roster |
 | Who they work with: cross-party share, repeat co-signers both ways (≥3 shared bills AND ≥1.5× their usual rate on same-party bills) | yes | bill tab ids + party from the Legislators tab |
 | District: map (the district, its bordering districts named and linked, where it is in the state), residents, median income, counties, school districts, places, the other chamber's overlap, biggest differences from the state | yes (PA, VA, CA) | census files per state and chamber: `tools/districts/export_web.py` → `web/districts/<st>/`, each site ships only its own ([[knowledge/district_profiles]]) |
-| District map shaded by neighborhood (census tracts), places pinned | no | tract-level files per district (the v6 mockup built one district) |
+| District map shaded by neighborhood (census tracts), places pinned | data built (VA 140, PA 253 district files); not live | `tools/districts/build_detail.py` → `web/districts/<st>/detail/<chamber>/<ddd>.json`, unpacked at view time by `web/src/data/legislator_detail.ts` |
 | Elections | no | PA results source: owner call |
 | Our history with them | no | the contact log has no legislator field yet (D1 schema change) |
 
 A member missing from the Legislators tab still gets a page, built from the bills that name them (name only), and the
 page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and phone widths before opening the PR.
+
+## 0.1 Ship plan (2026-12-20) — one builder, every member, nothing stored per member
+
+**Built (this branch):**
+- **Neighbourhood files per district**, not per member (a district's census picture does not change when its member
+  does): `tools/districts/build_detail.py` (PA = townships/boroughs, VA = counties and independent cities, CA = counties),
+  census blocks packed as arrays (VA 8.9 MB for 140 files, PA 19 MB for 253), shipped by the site build next to the
+  chamber files, unpacked by `web/src/data/legislator_detail.ts` (golden: 23 checks over all 393 files). PA HD 168 checked
+  against the approved demo's own DETAIL: view, tracts, 60 towns, neighbours, county, 21 places, zips, district rows.
+- **Member history, pure functions** (`legislators/portfolio.py`): carry table with "usual for bills like theirs"
+  (earlier-session rate by origin, committee, party standing), contested floor votes and rank in party (members with
+  40+ contested votes), first session, co-signing patterns (10+ shared bills, 1.5× usual). Virginia's sessions:
+  `legislators/va_history.py` — closed sessions from LIS's bulk files (2025, 2026; floor roll calls by id shape,
+  [[failures/assumptions_audit]] #188), the session under way from the Bill_Tracker tab (LIS's 20271 HISTORY.CSV stopped
+  updating 2026-07-30), and the two-year term as one row (a continued bill keeps its number).
+- **Three more per-state words** in the approved page (`data_start`, `el_years`, small words in committee names), each a
+  lift in `port.json`; design-match still 0 differing pixels at 1440/1180/390.
+- **Preview:** `tools/legislators/va_preview.py` assembles one delegate's full page offline. Patrick Hope (HD 1): 30 bills
+  in 2026–27, 24 out of committee against about 21 usual, 24 passed the House, 17 law; crossed his party on 8 of 675
+  contested votes in 2025 and 7 of 1,025 in 2026 (more bipartisan than 58% / 34% of House Democrats).
+
+**Built second (same day):**
+- **The job:** `legislators/va_job.py` inside "VA · Legislators · Update" (daily) writes `Member_Stats`: one row per
+  member, JSON split across "Stats 1..n" cells under 45,000 characters. Closed sessions are read whole from LIS each
+  run (five bulk files + that session's member list for party + committee list): LIS still re-issues "closed" files
+  (20261 Sponsors.csv gained a co-patron after September). Stops, keeping the tab, on: a file that is not 200 or arrives
+  short; an empty member or committee list; no party for more than 10% of a session's sponsors (4 of 142 in 2025 were
+  members who left before the session, e.g. two who went to Congress); floor-id shapes that stop meaning "the whole
+  chamber". Golden: `test_member_stats.py` (41 checks; the #188 rule's mutations are caught).
+- **The page:** `web/src/data/legislator_assemble.ts` + `legislator_pages.ts` assemble each page at view time from
+  Member_Stats (one row, asked for by member id), Legislators, Committee_Roster, the district file and the chamber
+  file; words per state and chamber in `web/src/states/va.ts` (`VA_LEGISLATOR_PAGE`). On real data the TypeScript output is
+  identical to the Python preview (DATA, BILLS, DETAIL). An unreadable roster or file is a visible error, never an
+  empty section. Golden: `legislator_assemble.regression.mjs` (18 checks). Design check: 0 px.
+- **Senators:** the district files now carry a Senate district's House overlap (the chamber files' inverted pairing),
+  and four more lifted words make the row read "House overlap · Del. … HD 37" for a senator.
+
+**Next, in order:**
+1. Merge, then run the VA job once by hand (`workflow_dispatch`, write) and check the first Member_Stats tab and a few
+   pages live (a delegate, a senator, a member who joined in 2026).
+2. PA: the same job from PA's bulk feeds (its closed sessions back to 2009) and PA words; then CA when its stats resume.
+3. Owner calls: what an empty section says (a member with no co-signing pattern shows an empty table today), and VA
+   "Laws they work on" — LIS names Code sections only in bill text, which is internal-only under Standard #3 (the PA
+   demo's law list is title-parsed, which has the same problem and needs the same answer).
 
 ## 1. Why a whole-member page, and what exists
 - The drafting room's hardest question — *who carries it?* — is a question about a person, not a bill. So is "who do we

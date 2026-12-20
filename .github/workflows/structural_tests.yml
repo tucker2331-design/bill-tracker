@@ -92,6 +92,10 @@ jobs:
           node web/tools/ts2mjs.mjs web/src/data/district_rules.ts /tmp/district_rules.mjs
           node web/src/data/__tests__/district.regression.mjs
           python3 tools/districts/export_web.py --check   # the committed web/districts files match the census build
+          node web/tools/ts2mjs.mjs web/src/data/legislator_detail.ts /tmp/legislator_detail.mjs
+          node web/src/data/__tests__/legislator_detail.regression.mjs   # neighbourhood files unpack to the approved shape
+          node web/tools/ts2mjs.mjs web/src/data/legislator_assemble.ts /tmp/legislator_assemble.mjs
+          node web/src/data/__tests__/legislator_assemble.regression.mjs   # a member's page assembled at view time
           node web/tools/ts2mjs.mjs web/src/data/legislators_rules.ts /tmp/legislators_rules.mjs
           node web/src/data/__tests__/legislators.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/release_rules.ts /tmp/release_rules.mjs

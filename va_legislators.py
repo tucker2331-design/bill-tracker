@@ -12,6 +12,11 @@ spirit: work tracks real change).
 COVERAGE CHECK (published, never silent). Every Patron ID and co-patron member_id on the bill tab must have a row
 here; ids without one are counted (`bill_ids_without_legislator`) and printed. Measured 2026-12-19: 138 of 138.
 
+MEMBER STATS (2026-12-20). Then `Member_Stats` (legislators/va_job.py): each member's bills against the usual for
+bills like theirs, contested floor votes, co-signing patterns, from LIS's closed sessions and the bill tab. The site
+builds every legislator page from it at view time; nothing is stored per member. Never partial, never holds back the
+other two tabs.
+
 COMMITTEE ROSTER (2026-12-19). The same daily run writes `Committee_Roster` (states/va_roster.py: LIS's committee
 member lists, with roles), the tab PA and CA already publish; the War Room and the legislator page read it. A roster
 failure never holds back the directory, and a partial roster is never written (fetch_roster).
@@ -30,6 +35,7 @@ SHEET = os.environ.get("VA_SPREADSHEET_ID", "1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jF
 PEOPLE_DIR = os.environ.get("VA_PEOPLE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                           ".openstates_people", "data", "va"))
 BILL_TAB, TAB, ROSTER_TAB = "Bill_Tracker", "Legislators", "Committee_Roster"
+STATS_TAB = "Member_Stats"      # legislators/va_job.py: every member's legislator-page numbers
 
 
 def bill_ids(values):
@@ -123,6 +129,28 @@ def fetch_roster(legislator_rows, values):
     return va_roster.roster_rows(rows), stats
 
 
+def fetch_member_stats(legislator_rows, values):
+    """Member_Stats grid from LIS's closed sessions + the bill tab (legislators/va_job.py) -> (grid, stats). grid is
+    None when the previous tab must stay (no active session, an authorization halt); anything LIS fails to give whole
+    raises, and main() turns that into a failed run."""
+    from legislators import va_job
+    from lis_authorization import LIS_HISTORICAL_AUTHORIZED
+    from states import va_lis
+    from states.va import VA
+    http = va_lis.get_armored_session()
+    info, ok, _auth_failed = va_lis.get_active_session_info(http)
+    if not ok or not info or not info.get("code"):
+        return None, {"member_stats_status": "kept: could not derive the active session", "member_stats_alarm": True}
+    code = str(info["code"])
+    proceed, why = va_lis.session_follow_gate(code, http)
+    if not proceed:
+        return None, {"member_stats_status": f"kept: LIS authorization halt for {code}: {why}", "member_stats_alarm": True}
+    closed, lis_stats = va_job.gather(http, code, LIS_HISTORICAL_AUTHORIZED, headers=va_lis.HEADERS)
+    grid, stats = va_job.build(values, legislator_rows, closed, code, va_job.now_utc(), VA.chambers)
+    stats.update({"member_stats_lis": lis_stats, "member_stats_status": "ok", "member_stats_alarm": False})
+    return grid, stats
+
+
 def main(argv):
     now = datetime.datetime.now(datetime.timezone.utc)
     today = now.date()
@@ -172,13 +200,24 @@ def main(argv):
     elif roster_stats.get("bills_committee_without_roster"):
         print(f"::warning::{roster_stats['bills_committee_without_roster']} bill(s) sit in a committee with no roster: "
               f"{roster_stats['committees_without_roster_sample']}")
+    try:
+        stats_grid, ms_stats = fetch_member_stats(rows, values)
+    except (OSError, ValueError, RuntimeError) as e:    # LIS short or anomalous (categorised in the message): fail
+        stats_grid, ms_stats = None, {"member_stats_status": f"failed: {type(e).__name__}: {e}", "member_stats_alarm": True}
+    print(json.dumps(ms_stats, ensure_ascii=False))
+    stats_failed = ms_stats["member_stats_alarm"]
+    if stats_grid is None:
+        print(f"::warning::{STATS_TAB}: {ms_stats['member_stats_status']} (the previous tab stays)")
     if dry or sheet is None:
-        return 1 if roster_failed else 0
+        return 1 if roster_failed or stats_failed else 0
+    import sheet_replace
     if roster_grid is not None:
-        import sheet_replace
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, roster_grid, width=8)   # ONE request (audit #179)
         print(f"{ROSTER_TAB}: ok ({roster_stats['roster_seats']} seats, {roster_stats['roster_committees']} committees)")
-    return 0 if status == "ok" and not roster_failed else 1
+    if stats_grid is not None:
+        sheet_replace.replace_or_create(sheet, STATS_TAB, stats_grid)   # ONE request; every column (no stale "Stats 2")
+        print(f"{STATS_TAB}: ok ({ms_stats['member_stats_rows']} members, term {ms_stats['member_stats_term']})")
+    return 0 if status == "ok" and not roster_failed and not stats_failed else 1
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

@@ -9,7 +9,15 @@ export interface StageDef {
   marker?: boolean;
 }
 
+/** The approved legislator page's state words (web/approved_designs/legislator_page/port.json `words` + markup `text`),
+ *  per chamber file name. A state without it (or without the chamber) shows the older legislator page. */
+export interface LegislatorPageWords {
+  text: Record<string, string>;
+  words: Record<"lower" | "upper", Record<string, string> | undefined>;
+}
+
 export interface StateConfig {
+  legislatorPage?: LegislatorPageWords;   // optional: states whose Member_Stats job exists (VA, 2026-12-20)
   code: string;               // USPS code — also the `state` dimension on every team write (migrations/0001)
   name: string;               // "Virginia"
   appName: string;            // product name in the title, header brand and sign-in gate

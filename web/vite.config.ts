@@ -22,9 +22,20 @@ const speedProfiles = readSpeedProfiles()
 // however many states are built (Standard #6). A state with no folder ships none, and the page says so.
 function stateDistricts(state: string): Plugin {
   const dir = fileURLToPath(new URL(`./districts/${state.toLowerCase()}/`, import.meta.url))
+  // <chamber>.json at the top, plus detail/<chamber>/<ddd>.json (tools/districts/build_detail.py: one district's
+  // neighbourhood map each, fetched only when that member's page opens)
   const files = (): string[] => {
     try {
-      return readdirSync(dir).filter((f) => f.endsWith('.json'))
+      const top = readdirSync(dir).filter((f) => f.endsWith('.json'))
+      const detail: string[] = []
+      for (const ch of ['lower', 'upper']) {
+        try {
+          for (const f of readdirSync(`${dir}detail/${ch}/`)) if (f.endsWith('.json')) detail.push(`detail/${ch}/${f}`)
+        } catch {
+          // no detail folder for this chamber: its members' pages fall back to the older page (legislator_pages.ts)
+        }
+      }
+      return [...top, ...detail]
     } catch {
       return []    // no folder for this state: nothing to copy (the page shows "not available for this state yet")
     }

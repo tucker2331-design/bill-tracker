@@ -76,11 +76,17 @@
    "state": "VA",
    "source": "LIS VOTE.CSV (roll calls)",
    "assumes": [
-    "each recorded vote appears here once the journal is posted"
+    "each recorded vote appears here once the journal is posted",
+    "it is NOT floor-only: committee and subcommittee votes (H<n>V<n>, S<n>V<n>), conference (C<n>V<n>) and voice records share the file; floor roll calls are all digits (House) or SV+digits (Senate) (case law #188)"
    ],
    "breaks_when": "A frozen file leaves member votes and the vote model's inputs silently old.",
-   "watched_by": [],
-   "unwatched": "Nothing checks that votes keep arriving after HISTORY shows a vote action.",
+   "watched_by": [
+    {
+     "by": "legislators/va_history.py",
+     "what": "closed_session stops (DATA_ANOMALY) when more than 5% of the ids it reads as floor roll calls have under half their chamber voting: the id shapes changed"
+    }
+   ],
+   "unwatched": "Freshness: nothing checks that votes keep arriving after HISTORY shows a vote action. Shape: watched (above).",
    "freshness_watched": false,
    "kind": "feed",
    "files": [
@@ -158,6 +164,31 @@
    ]
   },
   {
+   "id": "VA.members_file",
+   "state": "VA",
+   "source": "LIS Members.csv (every member of a session, with chamber)",
+   "assumes": [
+    "it lists every member who served in the session, keyed by the same member id as VOTE.CSV and Sponsors.csv",
+    "MBR_HOU is the member's chamber in that session"
+   ],
+   "breaks_when": "A member missing from it has no chamber: their floor votes cannot be placed and roll calls read as mixed-chamber.",
+   "watched_by": [
+    {
+     "by": "legislators/va_history.py",
+     "what": "roll calls whose voters span no single known chamber are counted (rollcall_mixed_or_unknown_chamber) and published in the job's stats"
+    }
+   ],
+   "unwatched": "Counted and published, not a stop: nothing fails the run on a rise yet.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "files": [
+    "Members.csv"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net"
+   ]
+  },
+  {
    "id": "VA.blob_any",
    "state": "VA",
    "source": "LIS blob store, any session file (generic fetcher)",
@@ -169,12 +200,17 @@
     {
      "by": "bill_tracker.py",
      "what": "a failed blob read fails the job loudly"
+    },
+    {
+     "by": "legislators/va_job.py",
+     "what": "a closed session's file that does not answer 200, or arrives short of its Content-Length, stops the Member_Stats build (the previous tab stays, the run fails)"
     }
    ],
    "unwatched": "Covered per file above.",
    "kind": "reference",
    "urls": [
-    "lis.blob.core.windows.net/lisfiles/{session}/{file}"
+    "lis.blob.core.windows.net/lisfiles/{session}/{file}",
+    "lis.blob.core.windows.net/lisfiles/{code}/{file}"
    ]
   },
   {
@@ -346,10 +382,16 @@
    ],
    "assumes": [
     "it lists every sitting member with a stable member id",
-    "member ids are the join key for sponsors, seats and votes"
+    "member ids are the join key for sponsors, seats and votes",
+    "for a closed session it gives each member's party in THAT session (PartyCode); the legislator page's majority/minority and party comparisons rest on it"
    ],
    "breaks_when": "A missing or renumbered member breaks sponsor links and the legislator page.",
-   "watched_by": [],
+   "watched_by": [
+    {
+     "by": "legislators/va_job.py",
+     "what": "an empty member list, or no party for more than 10% of a closed session's sponsors, stops the Member_Stats build"
+    }
+   ],
    "freshness_watched": false,
    "kind": "feed",
    "unwatched": "Nothing checks the roster against the session's sitting members yet; a list that stops updating after a special election would go unnoticed."
