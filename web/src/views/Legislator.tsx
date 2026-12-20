@@ -241,7 +241,7 @@ function stageWord(b: Bill): string {
   if (b.outcome === "adopted") return "adopted";
   if (b.outcome === "vetoed") return "vetoed";
   if (b.outcome === "awaiting_governor") return "to governor";
-  if (b.outcome === "dead") return "dead";
+  if (b.outcome === "dead") return b.carriedFailed ? "dead · carried over" : "dead";
   if (b.outcome === "carried_over") return "carried over";
   const f = originOf(b, STATE.chambers) === "Senate" ? b.floorSenate : b.floorHouse;
   if (f === "passed") return b.crossedOver ? "second chamber" : "passed";

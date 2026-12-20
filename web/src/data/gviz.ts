@@ -68,7 +68,7 @@ function jsonOr<T>(raw: string | undefined, fallback: T): T {
 const COL = {
   bill: 0, title: 1, status: 2, outcome: 3, patron: 4, patronId: 5, chamber: 6, crossed: 7,
   lastCommittee: 8, referrals: 9, lastAction: 10, latestVote: 11, upcoming: 12, history: 13,
-  dataAsOf: 14, source: 15, floorHouse: 16, floorSenate: 17, legislationClass: 19, copatrons: 20, pipeline: 21, links: 22,
+  dataAsOf: 14, source: 15, floorHouse: 16, floorSenate: 17, outcomeOrigin: 18, legislationClass: 19, copatrons: 20, pipeline: 21, links: 22,
 } as const;
 
 /**
@@ -155,6 +155,8 @@ function toBill(r: string[]): Bill | null {
     copatrons: copatrons(r[COL.copatrons]),
     pipeline: pipelineCell(r[COL.pipeline]),
     links: linksCell(r[COL.links]),
+    // Only meaningful with outcome "dead": a carried bill LIS has not failed stays "carried_over" (bill_tracker.py).
+    carriedFailed: (r[COL.outcomeOrigin] || "").trim() === "structural_flag_carried" && outcomeRaw === "dead",
     source: (r[COL.source] || STATE.sourceName).trim(),
   };
 }

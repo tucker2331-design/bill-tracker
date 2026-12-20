@@ -36,7 +36,8 @@
    "assumes": [
     "LIS rebuilds it nightly",
     "each bill's latest action date is current",
-    "carried-over bills are the ones LIS itself marks Failed and continued (the basis of the carryover display, option D)"
+    "carried-over bills are the ones LIS itself marks Failed and continued (the basis of the carryover display, option D)",
+    "a carried-over bill that has since died flags BOTH Carried_over=Y and Failed=Y (443 of 443, 2026-12-20); an alive carried bill flags Carried_over only — option D keys on the pair"
    ],
    "breaks_when": "If it freezes, history_behind_lis reads 0 and the HISTORY check goes blind: it is the referee for HISTORY.CSV and nothing referees it.",
    "watched_by": [],

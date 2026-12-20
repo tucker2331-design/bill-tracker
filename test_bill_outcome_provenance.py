@@ -65,7 +65,21 @@ check("universe figures absent -> falls back to the raw delta (unchanged behavio
 
 # ── 2. the origin vocabulary is a CLOSED set ────────────────────────────────────────────────────────────
 print("\noutcome-origin vocabulary")
-check("closed set, exact", tuple(bt.OUTCOME_ORIGINS), ("structural_flag", "keyword_fallback", "unresolved"))
+check("closed set, exact", tuple(bt.OUTCOME_ORIGINS),
+      ("structural_flag", "structural_flag_carried", "keyword_fallback", "unresolved"))
+
+# ── 2b. option D: carried over AND failed -> dead (owner 2026-12-19) ────────────────────────────────────
+print("\ncarried-over bills (option D) — LIS's Failed wins when both flags are set")
+F = bt._outcome_from_flags
+base = {"vetoed": False, "approved": False, "chaptered": False, "carried_over": False, "failed": False, "passed": False}
+check("carried AND failed (the 443 VA bills after 'Left in Committee', 2026-11-17) -> dead",
+      F(dict(base, carried_over=True, failed=True)), "dead")
+check("carried, not failed (still alive between sessions) -> carried_over", F(dict(base, carried_over=True)), "carried_over")
+check("failed only -> dead", F(dict(base, failed=True)), "dead")
+check("carried but signed (3 such 2026 bills) -> signed: enactment still wins",
+      F(dict(base, carried_over=True, passed=True, approved=True, chaptered=True)), "signed")
+check("the pair is the test, not either flag", (bt._carried_then_failed(dict(base, carried_over=True)),
+      bt._carried_then_failed(dict(base, failed=True)), bt._carried_then_failed(None)), (False, False, False))
 check("'unresolved' exists for the future tie case (measured 0 today, must not be an invented winner)",
       "unresolved" in bt.OUTCOME_ORIGINS, True)
 

@@ -55,6 +55,9 @@ export interface Bill {
   /** The bill's own documents as the state's export names them (PA: column W — current text, the sponsor's memo,
    *  fiscal notes). [] = none published or a state that writes no Links column. Links only: never fetched. */
   links: BillLink[];
+  /** LIS's own flags say carried over AND failed (owner option D, 2026-12-19): outcome is "dead", and the site says
+   *  the bill was carried over from the last session. From the Outcome Origin column (S), never the status text. */
+  carriedFailed: boolean;
   source: string;          // "LIS"
 }
 

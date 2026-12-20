@@ -1,8 +1,7 @@
 ---
 tags: [ideas, va, session-rollover, display]
-updated: 2026-12-19
+updated: 2026-12-20
 status: active
-open_loop: build option D (owner YES 2026-12-19), and first check each carryover state's source the same way VA was checked, in the per-state source register the owner asked for
 ---
 
 # Carried-over bills in a new session
@@ -90,3 +89,17 @@ first row: "the history feed is live" was assumed for every state and checked fo
 works in any state with carryover and is a no-op elsewhere. One shared rule, no per-state copy.
 
 Linked from [[state/current_status#READY]].
+
+## Built (2026-12-20)
+Measured first on LIS's `BILLS.CSV`: all 443 carried bills flag **Carried_over=Y and Failed=Y** in both the 2026 and the
+2027 file; no carried bill is flagged one way in one file and the other way in the other. So the rule needs no session test
+and no date window: **when LIS sets both flags, Failed wins** (`bill_tracker._carried_then_failed`). A carried bill
+still alive between sessions flags Carried_over only and keeps "Carried over".
+- Outcome `dead`; Outcome Origin `structural_flag_carried` (still LIS's flags, counted as verified). The site reads
+  that column and the chip says **"Dead · carried over from last session"** (member pages: "dead · carried over").
+  "From last session" rather than a year: the bill's introduction date (e.g. HB9: 12/19/2025) is not its session,
+  and naming the year would add an assumption.
+- Health: `outcome_carried_failed` in the bill tab's payload. The status-vs-flags mismatch rate should drop from
+  1.0 toward 0 on the next run, because LIS's status string already says Failed.
+- Other states: PA and CA write their own outcomes and have no carried-over flag (`parkedOutcomes` is empty), so
+  nothing changes there. The assumption is recorded on `VA.bills` in [[architecture/state_source_register]].

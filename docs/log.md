@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] decision | master site on hold; CA/NY stats paused; option D built
+Owner: "no dont do master yet no point in it honestly if we dont have demo design and know what we want on it where"
+and "if pa is leveled we can delay ny and ca for now since they wont be in use in the near future." Option D for
+carried-over bills built (owner YES 2026-12-19): measured on LIS BILLS.CSV, all 443 carried bills flag Carried_over
+AND Failed in both the 2026 and 2027 files; when both are set Failed wins (`structural_flag_carried` origin), chip
+"Dead · carried over from last session". [[ideas/carryover_session_display]]. Next: the legislator pages (owner: "the
+legislator pages still havent been shipped either").
+
 ## [2026-12-20] build | Every outside source registered with what we assume about it; PA timeouts get one retry
 Owner: "the tuned state by state i also said to find the other stuff like it flag it do a full audit for that type of
 stuff and make sure a check exists in the future" and "on the buildfor flaws we dont know about yet how well has that
