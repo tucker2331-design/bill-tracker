@@ -131,6 +131,23 @@ status: active
   ([[ideas/state_baseline_parity]], [[testing/pa_replication]]). What it takes: a live member-vote feed (Open States
   CSVs are refreshed by hand today), a frozen cutoff, a served-calls tab like VA's `War_Room_Calls`, the War Room bar on
   the PA site. CA/NY stay paused.
+- **QUEUED, RESEARCH — closing Virginia's "can't call" gap (owner 2026-12-20: "queue everything … make sure it hasn't
+  been tested before").** Today: 14,092 of 22,163 member votes called (64%), 13,393 right (95.0%), 2026 replay
+  (`War_Room_Calls`, frozen arm C, cutoff |p−.5| ≥ .31 — the cutoff stays; owner rejected lowering it). Each idea from
+  the 20:27 call, checked against [[testing/first_vote]] first:
+  | idea | already tested? | queue? |
+  |---|---|---|
+  | how members voted on similar bills / same subject | YES — in the model (room's record on similar bills and subject, Round 3; own-sponsored similar bills rejected z −0.8 / −4.1) | no |
+  | co-patron networks | YES — relationship networks (Round 6) and co-patron ties: no gain | no |
+  | chair and leadership cues | YES — chairs 2019–25, chair as patron, Rules members as co-patrons, leadership bills first: all rejected | no |
+  | amendments / substitutes before the vote | YES — not testable: under 0.5% of ballots carry one before the FIRST vote | no |
+  | caucus positions | YES — party-position model rejected (`theta.py`); no public record of caucus lineups | no |
+  | the team's own contact log / War Room intel | NOT tested — **owner decided 2026-09-29 to keep it out of the model** ([[log]]) | only if the owner reverses |
+  | AI bill-reading checklist | YES and it HELPS on the honest baseline: 84.91 → 86.03% (2026), ~940 more calls at the same number of wrong calls; frozen in `frozen/prereg_2027_venuefix.json`, NOT served | **yes, 1st:** score the frozen 2027 arms once 2027 first votes exist; if the gain holds, the owner decides on serving it (AI spend per bill) |
+  | what this room did earlier the same day | YES — 86.4% / hard third 68.7%, but measured on the old leaky venue labels; usable only during a hearing | **yes, 2nd:** re-test on the fixed venue rows; if it holds, propose a live in-hearing update |
+  Also queued from the call: score the frozen bill-fate and continuance 2027 forward tests once the session runs
+  ([[testing/bill_fate]], [[testing/continuance]]). Already done, not re-queued: Virginia and PA back-tests on past
+  sessions ([[testing/first_vote]], [[testing/pa_replication]]).
 - **QUEUED FOR THE OTHER AGENT (owner 2026-12-20: "queue all of them"), after the two above, in order:** content referees
   for feed liveness in session (meetings held vs actions dated) + VOTE.CSV liveness ([[architecture/state_source_register]]);
   the class for carried bills ([[state/open_anti_patterns]] #21); naming Phase 2 file renames ([[ideas/naming_standardization]]);
