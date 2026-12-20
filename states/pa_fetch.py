@@ -13,12 +13,13 @@
   * A TIMEOUT OR DROPPED CONNECTION IS TRIED ONCE MORE, after `retry_wait` seconds (default 60), and only once. The
     host never answered, so this is not a refusal. Measured: the PA intake failed on a bare urlopen timeout on
     2026-12-16 and 12-18, and the PA outside checks on 12-18 and 12-19 (~23:xx UTC), each time with the next scheduled
-    run fine. A second failure still raises. Every retry is counted (`retries_made`) so a run can report it. An HTTP
+    run fine (a body cut off mid-transfer counts too). A second failure still raises. Every retry is counted (`retries_made`) so a run can report it. An HTTP
     answer of any code is never retried here.
 """
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -52,8 +53,10 @@ def _is_transient(e: BaseException) -> bool:
         return False
     if isinstance(e, urllib.error.URLError):
         return isinstance(e.reason, BaseException) and _is_transient(e.reason)
+    # IncompleteRead: the body was cut off mid-transfer (an http.client.HTTPException, NOT an OSError, so it needs
+    # naming here — Gemini, #327). RemoteDisconnected is already a ConnectionResetError.
     return isinstance(e, (socket.timeout, TimeoutError, ConnectionResetError, ConnectionAbortedError,
-                          ConnectionRefusedError))
+                          ConnectionRefusedError, http.client.IncompleteRead))
 
 
 class NotABulkFeed(ValueError):
@@ -110,7 +113,8 @@ class PoliteFetcher:
                         raise FeedRefused(f"{url} answered HTTP {e.code}; intake stopped — no retry, no header change "
                                           f"(owner rule). A human decides what to do next.") from None
                     raise
-                except OSError as e:     # URLError and socket timeouts are OSErrors
+                except (OSError, http.client.HTTPException) as e:   # URLError/timeouts are OSErrors; a cut-off
+                    # body (IncompleteRead) is an HTTPException. Any other HTTPException (a garbled answer) raises.
                     if attempt == 2 or not _is_transient(e):
                         raise
                     self.retries_made += 1

@@ -26,6 +26,7 @@ Run: python3 test_pa_intake.py
 import collections
 import datetime
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -198,22 +199,54 @@ def fetch_rules():
             raise urllib.error.HTTPError(req.full_url, 500, "Server Error", {}, None)
         calls.clear()
         f6 = F.PoliteFetcher(tmp + "/f", opener=five_hundred, clock=lambda: t[0], sleep=lambda s: None)
+        got = []
         try:
             f6.get("https://www.palegis.us/data")
-        except urllib.error.HTTPError:
-            pass
-        check("HTTP 500: one request, not retried", len(calls) == 1 and f6.retries_made == 0)
+        except urllib.error.HTTPError as e:
+            got.append(e.code)
+        check("HTTP 500: raised, one request, not retried", got == [500] and len(calls) == 1 and f6.retries_made == 0)
 
         def refused_dns(req, timeout):
             calls.append(1)
             raise urllib.error.URLError("Name or service not known")
         calls.clear()
         f7 = F.PoliteFetcher(tmp + "/g", opener=refused_dns, clock=lambda: t[0], sleep=lambda s: None)
+        got = []
         try:
             f7.get("https://www.palegis.us/data")
-        except urllib.error.URLError:
-            pass
-        check("a non-timeout network error is not retried", len(calls) == 1 and f7.retries_made == 0)
+        except urllib.error.URLError as e:
+            got.append(str(e.reason))
+        check("a non-timeout network error raises and is not retried",
+              got == ["Name or service not known"] and len(calls) == 1 and f7.retries_made == 0)
+
+        class _Cut:
+            def __init__(self, n): self.n = n
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self):
+                if self.n == 1:
+                    raise http.client.IncompleteRead(b"partial", 100)
+                return b"whole"
+        cut = []
+        def cut_once(req, timeout):
+            cut.append(1)
+            return _Cut(len(cut))
+        f8 = F.PoliteFetcher(tmp + "/h", opener=cut_once, clock=lambda: t[0], sleep=lambda s: None)
+        body = f8.get("https://www.palegis.us/data")
+        check("a body cut off mid-transfer is retried once and served (Gemini, #327)",
+              body == b"whole" and len(cut) == 2 and f8.retries_made == 1)
+
+        def garbled(req, timeout):
+            calls.append(1)
+            raise http.client.BadStatusLine("garbage")
+        calls.clear()
+        f9 = F.PoliteFetcher(tmp + "/i", opener=garbled, clock=lambda: t[0], sleep=lambda s: None)
+        got = []
+        try:
+            f9.get("https://www.palegis.us/data")
+        except http.client.HTTPException as e:
+            got.append(type(e).__name__)
+        check("a garbled answer raises and is not retried", got == ["BadStatusLine"] and len(calls) == 1)
     finally:
         shutil.rmtree(tmp)
 

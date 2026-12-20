@@ -42,16 +42,80 @@ _URL = re.compile(r"https?://([A-Za-z0-9.{}-]+)(/[A-Za-z0-9_./{}?=&-]*)?")
 _FILE = re.compile(r"\b([A-Za-z]+\.(?:CSV|csv)|pubinfo_[A-Za-z{}_]*\.zip|BillHistoryData)\b")
 
 
-def _files():
+def _is_test(p):
+    b = os.path.basename(p)
+    return b.startswith("test_") or b.endswith("_test.py")
+
+
+def _all_py():
     import glob
-    out = []
+    return [p for p in glob.glob(os.path.join(ROOT, "**", "*.py"), recursive=True)
+            if "node_modules" not in p and "__pycache__" not in p]
+
+
+def scheduled_files(workflow_dir=None):
+    """Every non-test .py a SCHEDULED job runs (a workflow with `schedule:` or `workflow_run:`), plus every local module
+    it imports, transitively. Derived from the workflows, so a new job is covered without editing a list (Codex P2 on
+    #327: the hand list missed tools/roster/roster.py, which va_legislators.py imports)."""
+    import ast
+    import glob
+    import warnings
+    workflow_dir = workflow_dir or os.path.join(ROOT, ".github", "workflows")
+    by_base = {}
+    for p in _all_py():
+        if not _is_test(p):
+            by_base.setdefault(os.path.splitext(os.path.basename(p))[0], []).append(p)
+    todo = []
+    for wf in glob.glob(os.path.join(workflow_dir, "*.yml")):
+        with open(wf, encoding="utf-8") as f:
+            t = f.read()
+        if not re.search(r"^\s*(schedule|workflow_run)\s*:", t, re.M):
+            continue
+        for m in re.finditer(r"python3?\s+(?:-[A-Za-z]+\s+)*([\w./-]+\.py)", t):
+            todo.append(os.path.join(ROOT, m.group(1)))
+        for m in re.finditer(r"python3?\s+(?:-[A-Za-z]+\s+)*-m\s+([\w.]+)", t):
+            todo.append(os.path.join(ROOT, *m.group(1).split(".")) + ".py")
+
+    def resolve(name, frm):
+        parts = name.split(".")
+        for base in (ROOT, os.path.dirname(frm)):
+            for c in (os.path.join(base, *parts) + ".py", os.path.join(base, *parts, "__init__.py")):
+                if os.path.isfile(c):
+                    return [c]
+        cands = by_base.get(parts[-1], [])
+        return cands if len(cands) == 1 else []
+
+    seen = set()
+    while todo:
+        p = todo.pop()
+        if p in seen or not os.path.isfile(p) or _is_test(p):
+            continue
+        seen.add(p)
+        try:
+            with open(p, encoding="utf-8", errors="replace") as f, warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)   # another file's stray regex escape is not ours to print
+                tree = ast.parse(f.read())
+        except SyntaxError:
+            continue    # a file that does not parse cannot run either; CI's own checks report it
+        for n in ast.walk(tree):
+            names = []
+            if isinstance(n, ast.Import):
+                names = [a.name for a in n.names]
+            elif isinstance(n, ast.ImportFrom) and n.module and n.level == 0:
+                names = [n.module] + [n.module + "." + a.name for a in n.names]
+            for nm in names:
+                todo.extend(resolve(nm, p))
+    return seen
+
+
+def _files():
+    """What the scheduled jobs run, plus the SCANNED globs (states loaded by name from config, e.g. states/va.py,
+    are not reached by following imports)."""
+    import glob
+    out = set(scheduled_files())
     for pat in SCANNED:
-        for p in sorted(glob.glob(os.path.join(ROOT, pat))):
-            base = os.path.basename(p)
-            if base.startswith("test_") or base.endswith("_test.py"):
-                continue
-            out.append(p)
-    return out
+        out.update(p for p in glob.glob(os.path.join(ROOT, pat)) if not _is_test(p))
+    return sorted(out)
 
 
 def tokens(text):
@@ -61,7 +125,10 @@ def tokens(text):
         host = m.group(1).lower()
         if host in INFRA_HOSTS or "{" in host or "." not in host:
             continue
-        found.add(host + (m.group(2) or ""))
+        tok = host + (m.group(2) or "")
+        while tok.endswith("}") and tok.count("}") > tok.count("{"):
+            tok = tok[:-1]
+        found.add(tok)
     for m in _FILE.finditer(text):
         found.add(m.group(1))
     return found
@@ -72,20 +139,39 @@ def load(path=REGISTER):
         return json.load(f)["sources"]
 
 
+def matches(entry, tok):
+    """Does this register entry name this source token? (Codex P2 on #327: plain substring matching let a new feed
+    under a registered path, or a reused file name on another host, pass as registered.)
+      * a URL token matches one of the entry's `urls` exactly, or with a query string after it (`<url>?…`);
+      * a bare file token matches one of its `files` exactly;
+      * a URL token ending in `/<file>` matches when the file is one of its `files` AND the host is one of its `hosts`."""
+    for u in entry.get("urls", []):
+        if tok == u or tok.startswith(u + "?"):
+            return True
+    files = entry.get("files", [])
+    if "/" not in tok:          # file tokens never contain a slash; URL tokens always do
+        return tok in files
+    host, _, rest = tok.partition("/")
+    last = rest.rsplit("/", 1)[-1]
+    return last in files and host in entry.get("hosts", [])
+
+
 def problems(entries, code_tokens, exists=os.path.exists):
     """code_tokens: {token: [file, ...]}. Returns a list of problem strings."""
     out = []
     used = set()
     for tok, files in sorted(code_tokens.items()):
-        hits = [e["id"] for e in entries if any(m in tok for m in e["match"])]
+        hits = [e["id"] for e in entries if matches(e, tok)]
         if not hits:
             out.append(f"unregistered source {tok!r} (in {', '.join(sorted(set(files)))}): add it to "
                        f"states/source_register.json with what the code assumes about it")
         used.update(hits)
     for e in entries:
-        for k in ("id", "state", "source", "match", "assumes", "breaks_when", "kind"):
+        for k in ("id", "state", "source", "assumes", "breaks_when", "kind"):
             if not e.get(k):
                 out.append(f"{e.get('id', '?')}: missing {k}")
+        if not (e.get("urls") or e.get("files")):
+            out.append(f"{e.get('id', '?')}: names no `urls` or `files`")
         if e.get("kind") not in ("feed", "reference", "link", "parse"):
             out.append(f"{e.get('id', '?')}: kind must be feed, reference, link or parse")
         if e.get("kind") == "feed" and "freshness_watched" not in e:

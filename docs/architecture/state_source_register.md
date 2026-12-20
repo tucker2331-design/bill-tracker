@@ -2,7 +2,7 @@
 tags: [architecture, multi-state, sources, health, guard]
 updated: 2026-12-20
 status: active
-open_loop: "15 of 17 feeds have no freshness check (a frozen source passes every copy-vs-source comparison). Build per-feed liveness contracts: each feed names an independent source it must agree with in session (e.g. VA BILLS.CSV newest date vs the Schedule API's newest past meeting), and the guard fails when they drift apart."
+open_loop: "18 of 20 feeds have no freshness check (a frozen source passes every copy-vs-source comparison). Build per-feed liveness contracts: each feed names an independent source it must agree with in session (e.g. VA BILLS.CSV newest date vs the Schedule API's newest past meeting), and the guard fails when they drift apart."
 ---
 
 # Per-state source register: what the shared machine assumes about each state's data
@@ -25,7 +25,7 @@ and what is stationary ([[workflow/the_machine]]).
 **Mechanical check (pre-push point 21, `tools/source_register.py`, CI `test_source_register.py`):** pipeline code that
 names a source the register doesn't list fails the push. So does a watcher that no longer exists, an entry with no
 watcher and no reason, and an entry that matches nothing in the code. The scan covers every state adapter and fetcher,
-every bill, calendar and roster job, and the outside checks.
+every bill, calendar and roster job, and the outside checks: it starts from what the scheduled workflows run and follows their imports, plus globs for state files loaded by name. **Matching is exact** (Codex, #327): an entry's `urls` match an endpoint exactly (a query string may follow), its `files` match a file name exactly, and a file inside a URL matches only on one of the entry's `hosts`. Registering a path prefix covers nothing under it, so a new endpoint always needs its own entry.
 
 ## The audit (2026-12-20)
 
@@ -34,7 +34,7 @@ every bill, calendar and roster job, and the outside checks.
 (`state_checks.py`, `trust_surface_guard.py`), which is their job. The per-state config contracts hold
 (`states/base.py`, `web/src/states/types.ts`).
 
-**The real gap is one layer down: what the code assumes about each source's behaviour.** 25 sources across VA, PA, CA
+**The real gap is one layer down: what the code assumes about each source's behaviour.** 29 sources across VA, PA, CA
 and NY; 17 are feeds; **15 of those 17 have no freshness check.** Only VA's HISTORY.CSV (checked against BILLS.CSV
 since #323) and VA's Schedule API (the completeness tripwire fails on too few meetings) would fail if they froze.
 

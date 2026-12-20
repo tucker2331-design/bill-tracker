@@ -115,7 +115,7 @@ status: active
 
 ## READY
 - [[architecture/state_source_register]] — **owner 2026-12-20: every outside source registered with what we assume
-  about it; a push that reads a new unregistered source fails (point 21).** Open: 15 of 17 feeds have no freshness check;
+  about it; a push that reads a new unregistered source fails (point 21).** Open: 18 of 20 feeds have no freshness check;
   next is per-feed liveness contracts (each feed must agree with an independent source in session). Principle:
   [[workflow/the_machine]].
 - [[ideas/carryover_session_display]] — **OWNER GO-AHEAD NEEDED (2026-12-17): 443 of 501 VA 2027 bills are 2026 carryovers that LIS itself marks Failed** (and 0 of 333 moved last cycle). Recommended option D: in the session a bill was carried into, LIS's Failed status wins — shown as "Failed · carried over from 2026", back to live automatically if LIS ever logs a 2027 action.
