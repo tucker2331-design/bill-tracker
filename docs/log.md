@@ -8,6 +8,17 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] design | Site audit (12 findings, demoed) + drafting room v6 beside v5
+Owner's order after the legislator pages: a UI standardization audit with demos (not built), then the drafting room run
+through the legislator-page critiques, old and new side by side. Audit: [[design/ui_standardization_audit]]
+(https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn). Drafting room: [[ideas/drafting_war_room]] §9
+(https://claude.ai/artifact/Uf4xFL4hBv9aJVk9ZDPALP). Nothing implemented; both wait on the owner.
+
+## [2026-12-20] pr | PR #331 merged — PA legislator pages (Member_Stats job from PA's bulk feeds)
+CI caught a naive `date.today()` fallback (Semgrep house rule; the argument is now required); two Gemini notes folded in
+(gemini_review_patterns #70). First write-mode run timed out on its first request to palegis.us from the runner
+(reachable from here in 0.5 s); re-run dispatched.
+
 ## [2026-12-20] build | PA legislator pages: Member_Stats job from PA's bulk feeds
 `pa_legislators.py` ("PA · Legislators · Update", daily 10:41 UTC, the bill job's concurrency group and fetch cache)
 writes PA's Member_Stats from four Bill History exports (two shown, two benchmark; a closed session's asked for at

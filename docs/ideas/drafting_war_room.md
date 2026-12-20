@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
-updated: 2026-12-15
+updated: 2026-12-20
 status: active
-open_loop: v5 desktop mock (2026-11-20, §8, https://claude.ai/artifact/YSsrrSEFrFUtuGK4brkFf9) awaiting owner review; product build not started.
+open_loop: v6 redo (2026-12-20, §9) shown beside v5 at https://claude.ai/artifact/Uf4xFL4hBv9aJVk9ZDPALP, awaiting owner review; product build not started.
 ---
 
 # The drafting room — a War Room for a bill before it has a number
@@ -211,3 +211,24 @@ Mock: https://claude.ai/artifact/YSsrrSEFrFUtuGK4brkFf9 (generator `tools/design
   election results; "first bill in our data" (tenure floor, from 2009) is real now.
 - Names follow the new rule in [[workflow/design_proposal_protocol]] (technical name + plain meaning in brackets).
 
+
+## 9. v6 — the legislator-page rules applied, old and new side by side (2026-12-20)
+Owner (2026-12-20): "take the current drafting room design run it through all the critiques and adjustments we made for
+the legislsator page and put the old and new side by side for me to see."
+
+Side by side: https://claude.ai/artifact/Uf4xFL4hBv9aJVk9ZDPALP (both pages open live from it). Template
+`tools/design_mocks/desktop/drafting_room_v6.html`, built by `gen_desktop.py` next to v5 from the same data file, so
+every number is v5's number. What changed, each with its rule ([[design/owner_design_voice]],
+[[design/ui_standardization_audit]]):
+- the title is one sentence built from the four choices; key numbers under it, each jumping to its section;
+- one reading order: five sections (who it affects, where it would go, who could carry it, tried before, versions)
+  with a rule between them and a sticky jump bar; the map is the only panel (was 11 boxes);
+- darker = more, on the legislator page's blue scale, in quarters;
+- party straight after every name; majority said once in the (i);
+- every count and name is a door; big numbers get one label, the number, one comparison (the committee steps; the
+  earlier-bills funnel as one row of counts);
+- (i) beside each label instead of a paragraph under every box; one sources line at the foot;
+- the empty "Last margin" columns and the disabled "Seat safety" switch become one "not loaded yet" line;
+- one-pager facts sit beside the map that changes them; "Filing time" became "When to file" under the committee path;
+- the co-sponsor table no longer runs past its edge.
+Not applied (nothing to apply them to): map symbols, the state locator, the elections layout, bipartisanship.
