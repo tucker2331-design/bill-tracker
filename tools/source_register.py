@@ -30,7 +30,8 @@ REGISTER = os.path.join(ROOT, "states", "source_register.json")
 # and the outside checks. A new job file must be added here (test_source_register.py checks the list resolves).
 SCANNED = [
     "states/*.py", "*_bill_tracker.py", "bill_tracker.py", "calendar_worker.py", "bill_events_fill.py",
-    "va_legislators.py", "lis_session.py", "lis_authorization.py", "tools/verification/*.py",
+    "va_legislators.py", "pa_legislators.py", "legislators/*.py", "lis_session.py", "lis_authorization.py",
+    "tools/verification/*.py",
 ]
 # Hosts that are our own infrastructure or placeholders, not legislative sources.
 INFRA_HOSTS = {"www.googleapis.com", "oauth2.googleapis.com", "sheets.googleapis.com", "docs.google.com",

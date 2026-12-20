@@ -150,6 +150,18 @@ def current_regular_session(html: str) -> str:
     return regular[-1]
 
 
+def sponsor_district(s: ET.Element, extras: Optional[dict] = None) -> str:
+    """A sponsor's district number. PA's exports before 2025-26 spell the attribute `distictNumber` (measured
+    2026-12-20: the 2023_0 export served that day, 65,091 sponsor rows, no `districtNumber`); the 2025_0 export spells
+    it `districtNumber`. Both are read; each misspelt read is counted in extras (never folded silently)."""
+    d = s.get("districtNumber")
+    if d is None and s.get("distictNumber") is not None:
+        d = s.get("distictNumber")
+        if extras is not None:
+            extras["district_attr_misspelt"] = extras.get("district_attr_misspelt", 0) + 1
+    return d or ""
+
+
 def read_export(blob: bytes) -> ET.Element:
     """The export arrives as a ZIP (content-type says XML) holding one XML file."""
     if blob[:2] == b"PK":
@@ -340,8 +352,11 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
             # Each sponsor's SEAT as the export gives it (body + districtNumber), chief first, then co-sponsors in the
             # record's order: states/members.py links them to PA member ids (the bill tab's Patron ID, as Virginia).
             extras.setdefault("sponsor_seats", {})[bill] = [
-                ({"H": "House", "S": "Senate"}.get(s.get("body", ""), ""), s.get("districtNumber", ""),
+                ({"H": "House", "S": "Senate"}.get(s.get("body", ""), ""), sponsor_district(s, extras),
                  (s.text or "").strip()) for s in sponsors]
+            # each sponsor's party as the export prints it for THIS session, same order (the member pages' majority and
+            # party comparisons; the bill tab does not publish it)
+            extras.setdefault("sponsor_party", {})[bill] = [s.get("party", "") for s in sponsors]
         links, rej, dup = bill_links(b)
         links_rejected += rej
         links_duplicates += dup
@@ -374,7 +389,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
             "source": PA.source_name,
             "legislation_class": legislation_class,
             "copatrons": [{"name": (s.text or "").strip(), "member_id": "", "role": "Cosponsor",
-                           "party": s.get("party", ""), "district": s.get("districtNumber", "")}
+                           "party": s.get("party", ""), "district": sponsor_district(s)}
                           for s in sponsors[1:]],
             "links": links,
         })

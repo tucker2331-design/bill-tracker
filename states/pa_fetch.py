@@ -83,16 +83,21 @@ class PoliteFetcher:
         key = hashlib.sha256(url.encode()).hexdigest()[:24]
         return os.path.join(self.cache_dir, key + ".body"), os.path.join(self.cache_dir, key + ".meta.json")
 
-    def get(self, url: str) -> bytes:
+    def get(self, url: str, min_interval: Optional[float] = None) -> bytes:
+        """`min_interval` may only LENGTHEN the cap for one URL (a closed session's export, which no longer changes:
+        pa_legislators.py); a shorter one is refused, so no caller can ask more often than the feed rule allows."""
         if not any(p.match(url) for p in _ALLOWED):
             raise NotABulkFeed(f"refusing to request {url!r}: only PA's bulk feeds are fetched")
+        if min_interval is not None and min_interval < self.min_interval:
+            raise ValueError(f"min_interval {min_interval} is shorter than the fetcher's {self.min_interval}")
+        interval = self.min_interval if min_interval is None else min_interval
         body_p, meta_p = self._paths(url)
         with _LOCK:
             meta = None
             if os.path.exists(meta_p) and os.path.exists(body_p):
                 with open(meta_p, encoding="utf-8") as f:
                     meta = json.load(f)
-                if self.clock() - meta["fetched_at"] < self.min_interval:
+                if self.clock() - meta["fetched_at"] < interval:
                     with open(body_p, "rb") as f:
                         return f.read()       # fresh enough: no request
             if self._last_request_at is not None:   # space consecutive requests

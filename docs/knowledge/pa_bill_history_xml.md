@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, pennsylvania, multistate, source-contract, xml, rss]
-updated: 2026-12-15
+updated: 2026-12-20
 status: active
 open_loop: January 2027 — (1) capture an in-session committee-schedule sample (the populated Bills join is unproven on real data: all 7 meetings on the 2026-10-31 sample list no bills) and add it to the PA goldens; (2) re-run tools/verification/pa_action_dates.py on the closed 2025_0 export to test whether PA rewrites <date> to the event date at session close (2023_0 shows 0 disagreements, live 2025_0 1,299).
 ---
@@ -118,6 +118,13 @@ lastUpdate>` (2,757 HB · 1,427 SB · 673 HR · 412 SR). Per bill: `body` (H/S),
 - **Sponsor `sequenceNumber` runs past 99** (5 values 100-104, HR561 has 104 sponsors) — sort numerically.
 - **Concurrence rounds are real and common:** after both floors pass, an amended bill is referred back to the
   origin chamber's RULES committee (HB257, HB559, HB1042, HB1667, …) — a referral that is NOT a new first committee.
+
+## The sponsor district attribute is misspelt before 2025-26 (measured 2026-12-20)
+Every export before 2025_0 spells it `distictNumber` (2023_0 served 2026-12-20: all 65,091 sponsor rows; 2021_0 and
+2019_0 the same); 2025_0 spells it `districtNumber`. Reading only the correct spelling linked **0%** of 2023-24's
+sponsors to a member. `pa_adapter.sponsor_district` reads both (correct first) and counts every misspelt read
+(`extras["district_attr_misspelt"]`, published by the Member_Stats job). Each sponsor also carries `@party` for that
+session, which the legislator page uses for party standing (`extras["sponsor_party"]`). Test: `test_pa_member_stats.py`.
 
 ## Modelled honestly (no VA shapes forced)
 Two-year session; **no crossover stage**; stages `introduced → committee1 → floor1 → committee2 → floor2 →

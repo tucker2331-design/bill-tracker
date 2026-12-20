@@ -14,10 +14,26 @@ export interface StageDef {
 export interface LegislatorPageWords {
   text: Record<string, string>;
   words: Record<"lower" | "upper", Record<string, string> | undefined>;
+  /** Words that differ by the district number's parity within one chamber, laid over `words` (PA's Senate: odd-numbered
+   *  districts are elected in presidential years, even-numbered in gubernatorial years). Absent = one set per chamber. */
+  byParity?: Partial<Record<"lower" | "upper", { odd: Record<string, string>; even: Record<string, string> }>>;
+  /** The seats note (replacing `seats_info`) when the roster tab is written but lists nobody — PA's feeds list no
+   *  members between sine die and the new session's committees (audit #178). Absent = that case is an error. */
+  rosterEmpty?: string;
+}
+
+/** One member's words: the chamber's, with any district-parity words laid over them. undefined = no words. */
+export function pageWords(cfg: LegislatorPageWords, ch: "lower" | "upper", district: string): Record<string, string> | undefined {
+  const base = cfg.words[ch];
+  const par = cfg.byParity?.[ch];
+  if (!base || !par) return base;
+  const n = parseInt(district, 10);
+  if (!Number.isFinite(n)) return undefined;          // a parity word with no readable district: no words, never a guess
+  return { ...base, ...(n % 2 ? par.odd : par.even) };
 }
 
 export interface StateConfig {
-  legislatorPage?: LegislatorPageWords;   // optional: states whose Member_Stats job exists (VA, 2026-12-20)
+  legislatorPage?: LegislatorPageWords;   // optional: states whose Member_Stats job exists (VA, PA: 2026-12-20)
   code: string;               // USPS code — also the `state` dimension on every team write (migrations/0001)
   name: string;               // "Virginia"
   appName: string;            // product name in the title, header brand and sign-in gate

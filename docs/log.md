@@ -1,12 +1,30 @@
 ---
 tags: [log, meta]
-updated: 2026-12-19
+updated: 2026-12-20
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-20] build | PA legislator pages: Member_Stats job from PA's bulk feeds
+`pa_legislators.py` ("PA · Legislators · Update", daily 10:41 UTC, the bill job's concurrency group and fetch cache)
+writes PA's Member_Stats from four Bill History exports (two shown, two benchmark; a closed session's asked for at
+most weekly) and Open States' vote files (new polite cached reader `states/openstates_csv.py`, registered as
+`PA.openstates_votes`). Shared pieces: `legislators/member_stats.py` (VA and PA write the same tab), words per state
+with district-parity words (PA Senate cycles) and job-derived year words, and a roster tab with a header but no seat
+handled as "between sessions" where the state says so. Found on the way: PA's pre-2025 exports misspell the sponsor
+district (`distictNumber`; 0% linked before the fix). 2023–24 votes withheld (Open States blank voter ids). Tests:
+`test_pa_member_stats.py` (30 checks), the PA state golden (+4), roster and assemble goldens. Design check 0 px.
+
+## [2026-12-20] pr | PR #330 merged — legislator pages fill themselves; VA Member_Stats live
+Fixed before merge: the evidence lint's three raw ratios (nothing to compare is None, a town with no area stops the
+build), the state golden's one-file rule (VA's page words now live in va.ts), and Codex's find: every bill listed its own
+sponsor as a co-signer (`PATRON_TYPE` is "1 - Chief Patron", case law #190, review pattern #69; 27 of 162 members'
+co-signer tables change, repeat co-signers 115 -> 119). First write by hand 11:07 UTC: Member_Stats 162 members, term
+2026–27, 2 with no record yet; Committee_Roster 466 seats. The live row parses the same as the offline build. Checked:
+every co-signer link resolves (an old id such as H0334 opens the member's current page). Next: PA's job.
 
 ## [2026-12-20] build | legislator pages fill themselves: Member_Stats job + view-time assembler
 "VA · Legislators · Update" now writes Member_Stats (legislators/va_job.py, LIS closed sessions read whole each run +

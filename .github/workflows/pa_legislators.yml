@@ -1,0 +1,84 @@
+name: "PA · Legislators · Update"
+
+# Pennsylvania's Member_Stats tab: every member's legislator-page numbers (legislators/pa_job.py), from PA's Bill
+# History exports (the current session and the three before it), Open States' per-session vote files (CC0) and the
+# Legislators tab the PA bill job writes. The site assembles each member's page from it at view time.
+# Fetch rules (owner 2026-10-31): bulk feeds only, one request at a time, honest UA, stop on 403. It shares the bill
+# job's concurrency group (one request at a time to www.palegis.us) and its fetch cache (the hourly cap holds across
+# both jobs). A closed session's export is asked for at most weekly; Open States' files daily (current) or weekly.
+# Daily at 10:41 UTC, away from the bill job's :23 so the shared group rarely queues.
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "write = production write; dry-run = build only"
+        default: dry-run
+        type: choice
+        options: [dry-run, write]
+
+permissions:
+  contents: read      # least-privilege: the token only checks out the code; sheet writes use GCP_CREDENTIALS
+
+concurrency:
+  group: pa-bill-tracker      # the bill job's group: one request at a time to www.palegis.us
+  cancel-in-progress: false
+
+jobs:
+  member-stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30    # ~180 MB of vote files on a cold cache, ~1 min of counting
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install --quiet gspread google-auth pytz pyyaml
+      - name: Check out Open States people data (Pennsylvania)
+        uses: actions/checkout@v4
+        with:
+          repository: openstates/people
+          path: .openstates_people
+          sparse-checkout: data/pa
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Restore the PA fetch cache (shared with the bill job; keeps the hourly cap across both)
+        uses: actions/cache@v4
+        with:
+          path: .pa_cache
+          key: pa-fetch-legislators-${{ github.run_id }}
+          restore-keys: pa-fetch-
+      - name: Restore the Open States file cache
+        uses: actions/cache@v4
+        with:
+          path: .openstates_csv
+          key: pa-openstates-${{ github.run_id }}
+          restore-keys: pa-openstates-
+      - name: Write the Member_Stats tab
+        env:
+          PYTHONUNBUFFERED: "1"
+          PA_CACHE_DIR: .pa_cache
+          OPENSTATES_CACHE_DIR: .openstates_csv
+          PA_PEOPLE_DIR: .openstates_people/data/pa
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "write" ]; then
+            python3 pa_legislators.py
+          else
+            python3 pa_legislators.py --dry-run
+          fi
+      - name: Tell Slack the job failed
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
+          python3 -c 'import json, os, urllib.request
+          body = json.dumps({"text": "WARN [PA_LEGISLATORS/API_FAILURE] PA · Legislators · Update failed; the previous Member_Stats tab stays. " + os.environ["RUN_URL"]}).encode()
+          req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
+          urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"

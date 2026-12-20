@@ -1,7 +1,7 @@
 // One member's approved legislator page, assembled at view time from shared sources (owner 2026-12-19: "legislators
 // and reps come and go the info fills into automatically ... we shouldnt have to store a bunch of individual files").
 //
-//   Member_Stats tab (legislators/va_job.py)  -> carry, votes, co-signing, first session, bills
+//   Member_Stats tab (legislators/<st>_job.py) -> carry, votes, co-signing, first session, bills
 //   Legislators tab                           -> name, party, district; the other chamber's members; neighbours' names
 //   Committee_Roster tab                      -> committee seats and chairs
 //   district file (detail/<chamber>/<ddd>)    -> neighbourhood map, places, towns, ZIPs, the district's census rows
@@ -16,6 +16,9 @@ export const STATS_HEADER = ["Member ID", "Data As Of (UTC)", "Stats 1"];
 export interface MemberStats {
   id: string; first_session: string | null; carry: unknown[]; votes: unknown[]; work: Record<string, unknown>;
   ties: Record<string, unknown>; bills: unknown[];
+  /** Words the job derives from what it read (PA: span, data_start, votes_source), laid over the state's words so a
+   *  new session rolls them over with no edit. Only words the state already declares are replaced. */
+  words?: Record<string, unknown>;
 }
 export type StatsLoad = { status: "ok"; stats: MemberStats; asOf: string } | { status: "none"; why: string } | { status: "error"; why: string };
 
@@ -102,5 +105,15 @@ export function assemblePage(x: {
     v5: { legislator: stats.ties, first_session: { [dnum]: first ? first.slice(0, 4) : null } },
   };
   return { DATA: data, BILLS: stats.bills, DETAIL: detail, LINKS: {}, PA_MEDIAN_INCOME: chamber.statewide.median_income,
-           text: x.text, words: x.words };
+           text: x.text, words: jobWords(x.words, stats.words) };
+}
+
+/** The state's words with the job's derived words laid over them: only a key the state declares, only a string. */
+export function jobWords(words: Record<string, string>, over: Record<string, unknown> | undefined): Record<string, string> {
+  if (!over || typeof over !== "object") return words;
+  const out = { ...words };
+  for (const [k, v] of Object.entries(over)) {
+    if (typeof v === "string" && Object.prototype.hasOwnProperty.call(words, k)) out[k] = v;
+  }
+  return out;
 }
