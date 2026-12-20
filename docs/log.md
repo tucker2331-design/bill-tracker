@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] research | VA same-day corrected-venue readiness; explicit continuation ledger
+
+- Unique source join for 20,668/22,163 2026 first-vote ballots; 6,810 current abstentions have a proxy-earlier room event. These are opportunities, not recovered calls: within-day chronology remains unproven.
+- Corrected diagnostic to preserve five-digit modern room prefixes. No random ballot split, minimum-ID tie-breaking, fitting or frozen-file edit performed.
+- Full counters and next validation requirements saved in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] and JSON result. Execution ledger distinguishes tested/pushed changes from live PA serving and other unfinished queue items.
+
 ## [2026-12-20] fix | VA vote-feed publication liveness survives empty history
 
 - Queued VOTE.CSV stamp check implemented: existing conditional read supplies Last-Modified; source age/unknown sentinel published; stale/missing/future stamps reported through Health alerts.

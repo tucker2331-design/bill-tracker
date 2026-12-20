@@ -1,0 +1,41 @@
+{
+  "status": "readiness_only_not_a_model",
+  "chronology_proven": false,
+  "reason": "V<n> suffix order has not been independently verified as within-day chronology. No gain or live availability claimed.",
+  "years": {
+    "2025": {
+      "source_vote_rows": 6773,
+      "no_room_sequence_shape": 2334,
+      "not_unambiguous_small_room_by_ballot_count": 160,
+      "missing_or_ambiguous_history_join": 39,
+      "duplicate_source_vote_ids_excluded": 0,
+      "target_ballots": 17553,
+      "target_abstentions": 7258,
+      "joined_ballots": 14140,
+      "ballots_with_proxy_earlier_room_event": 12790,
+      "abstentions_with_proxy_earlier_room_event": 5494,
+      "excluded_nonunique_first_event_join_ballots": 3413,
+      "source_joinable_small_room_events": 4240
+    },
+    "2026": {
+      "source_vote_rows": 11175,
+      "no_room_sequence_shape": 4783,
+      "not_unambiguous_small_room_by_ballot_count": 668,
+      "missing_or_ambiguous_history_join": 144,
+      "duplicate_source_vote_ids_excluded": 0,
+      "target_ballots": 22163,
+      "target_abstentions": 8067,
+      "joined_ballots": 20668,
+      "ballots_with_proxy_earlier_room_event": 19075,
+      "abstentions_with_proxy_earlier_room_event": 6810,
+      "excluded_nonunique_first_event_join_ballots": 1495,
+      "source_joinable_small_room_events": 5580
+    }
+  },
+  "next_required": [
+    "Prove event order from source timestamps/ordered record; ID shape alone is insufficient.",
+    "Require a unique bill/date/venue/roster join; do not pick minimum ID among competing votes.",
+    "Fit only earlier-session labels, evaluate next session and preserve whole-bill grouping.",
+    "Keep .31 policy unchanged; any richer arm needs independent next-session evidence before serving."
+  ]
+}

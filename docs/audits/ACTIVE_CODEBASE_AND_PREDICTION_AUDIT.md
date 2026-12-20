@@ -10,6 +10,23 @@ status: active
 
 **Important correction:** the initial read-only review used stale local `origin/main` (`6dff405`, November 2). Current main has VA/PA/CA sites, NY engine, PA prediction research, Sheets quota retries (#271), shared subway (#272), census guards (#273), publish breakers and source registers. November-baseline changes were preserved in an isolated stash and are NOT applied as current fixes. Historical output JSONs remain diagnostics, not current production verdicts.
 
+
+## Execution ledger — what is actually delivered
+
+| Work | Status |
+|---|---|
+| Four-perspective recommendation memo + state-specific implementation map | Saved in brain and pushed in PR #336 |
+| Native session keys; failed-alert retention; malformed served-call validation | Implemented, tested, pushed |
+| PA truncated bulk archive protection | Implemented, tested, pushed |
+| Approved UI #7 date vocabulary + legislative timezone boundary | Implemented, all three builds and pixel check pass, pushed |
+| VA VOTE.CSV publication-stamp liveness | Implemented independently of HISTORY, tested, pushed; content freshness still open |
+| PA chronological/source-ID coverage experiments | Executed and result JSONs pushed; not served live |
+| Live PA calls | Still open: validate actual upcoming roster, first-event state, source age and native session/chamber keys before serving |
+| VA 2027 frozen arms | Wait for 2027 first votes; do not manufacture future labels or change frozen code/cutoff |
+| Same-day VA richer signal | Join/readiness audit executed; chronology must be proven before model fitting/serving |
+| Remaining content referees, UI findings, naming, rollover, NY | Still queued; no completion claim |
+| Production release | PR only; Cloudflare CA branch-build failure unresolved, dashboard login unavailable. Do not treat local tests as deployment proof. |
+
 ## Execution queue actually assigned to this agent
 
 1. PA member calls: live permitted source, a cutoff frozen on an earlier session, a served-calls tab, and the PA War Room integration.
@@ -103,3 +120,22 @@ After shared date changes, every frontend golden command passes. VA/PA/CA builds
 ### VA vote-feed publication check — queued item implemented
 
 The calendar worker's conditional VOTE.CSV read was gated by nonempty HISTORY. It now runs independently and publishes `vote_blob_age_min`; stale, missing or future source stamps create an explicit Health alert. `feed_liveness.vote_stamp` tests fresh empty-session headers, stale/missing/future stamps, and the exact two-day boundary. A scope regression ensures the fetch stays outside the nonempty-HISTORY branch. Worker output logic version bumped so incremental caches do not hide the new behavior. Source register updated; content progression remains open.
+
+## VA same-day signal — corrected-venue readiness census
+
+Executed `tools/coverage/va_sameday_readiness.py` against trusted corrected-venue caches and committed authorized 2025/2026 CSVs; no network, no fitting and no calls issued. Full counters: `docs/testing/va_sameday_readiness_2026-12-20.json`.
+
+| Year | First-vote ballots | Unique bill/day/count join | Current abstentions | Abstentions with a proxy-earlier room event |
+|---|---:|---:|---:|---:|
+| 2025 | 17,553 | 14,140 | 7,258 | 5,494 |
+| 2026 | 22,163 | 20,668 | 8,067 | 6,810 |
+
+**These are possible evidence opportunities, not recovered calls or validated accuracy.** Full modern room prefixes include five digits (`H01001V…`); an initial diagnostic capped the root at four digits and understated opportunity (3,899 in 2026), corrected before publication. Do not bake legacy room-ID width into a state-neutral key. Nonunique history/target joins and anomalous room ballot counts are excluded; duplicate source IDs are checked (none in these inputs).
+
+The old `first_vote_sameday.py` randomly split ballots from the same bill across folds and matched multiple same-day votes by choosing minimum sequence. It cannot validate a live same-day arm. Next: independently prove within-day source order, then evaluate a richer signal using earlier-session fitting and whole-bill grouping on corrected venues. An ID suffix is only an order proxy; even its retrospective usefulness does not establish that it was available live before the target vote. VA .31 cutoff stays unchanged; frozen 2027 code/spec files remain untouched.
+
+## Release and continuation notes
+
+All changes are on PR #336, not merged. GitHub CI passed at both `c24243a` and feed-guard head `d9224a4`, including clean build, golden/structural/NY/source-policy tests, types/security scans and design-match. Later documentation/research commit checks must still be read at their own head. Cloudflare CA's branch build failed, exposing only a build link through GitHub. Dashboard access reaches a sign-in screen; no credentials or terms were entered/accepted. Resolve that diagnostic before release. Local live-site probe passed for all three current main deployments; it does not verify deployment of this PR.
+
+Next execution priority remains live PA calls: reuse the existing daily permitted Open States bulk fetch, validate source-ID bridge to upcoming committee members and first-vote/session/chamber scope, freeze a prospective model contract, then serve with explicit age/abstention gates. The member-prior source-ID experiment is a candidate, not authorization to relabel the old richer research model's result as prospective. Other approved UI tasks remain in READY; #7 is implemented. Content referees, PA future export URL, NY rollover/site, and naming phase 2 remain open.
