@@ -8,6 +8,7 @@ import hashlib
 import requests
 import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
+import feed_liveness   # source-owned publication clocks; no additional requests
 import sheet_replace   # a tab is replaced in ONE request (assumptions_audit #179)
 import pandas as pd
 import re
@@ -87,7 +88,7 @@ def notify_slack(text):
 # copies. Sheet1 values do NOT change; bumped because the pre-push audit (#96) cannot tell a read-only use of an
 # output anchor from an output change, and a recompute costs one cycle with no extra LIS calls. Conservative, not
 # a claim that output moved.
-WORKER_OUTPUT_LOGIC_VERSION = "2026-12-16.1"   # archive quality gate (no Sheet1 value change); prior: 2026-10-31.1 DOCKET Bill_no/Com_no ingest
+WORKER_OUTPUT_LOGIC_VERSION = "2026-12-20.1"   # VOTE.CSV liveness metric/alerts, independent of empty HISTORY; prior 2026-12-16.1
 
 
 def _sha(*parts):
@@ -5047,6 +5048,7 @@ def run_calendar_update():
         # stale together when the SOURCE blob stalls, which the cycle clock can't see. -1 = unknown
         # (no Last-Modified this cycle) — sentinel-safe (an age is never negative), never false-fresh.
         "history_blob_age_min":       -1,
+        "vote_blob_age_min":          -1,  # unknown until this run reads the source stamp
     }
 
     def push_system_alert(message, status="ALERT", category=None, severity=None, dedup_key=None):
@@ -6774,7 +6776,7 @@ def run_calendar_update():
 
     # Always-defined BEFORE the empty-HISTORY branch so the Stage-2 input signature
     # never NameErrors on an empty cycle (Gemini #146). Populated from VOTE.CSV below
-    # when HISTORY is present; an empty cycle hashes it as the empty set.
+    # independently of HISTORY availability below.
     _vote_id_set = set()
     if df_past.empty:
         push_system_alert(
@@ -6883,6 +6885,44 @@ def run_calendar_update():
     # UnboundLocalErrors there — caught, but it silently suppresses the monitor + would fire a spurious
     # WARN every empty cycle. Bound to None so the monitor's `if refid_col` guard cleanly skips. (audit #49)
     refid_col = None
+    # Vote publication is independent of HISTORY availability. A frozen/empty history must not disable
+    # the vote-feed referee that could expose the upstream outage (source-register READY, audit #198).
+    _vote_last_modified = None
+    try:
+        _vote_url = f"https://lis.blob.core.windows.net/lisfiles/{blob_code}/VOTE.CSV"
+        # LIS-safety guardrail #1: conditional fetch (don't re-download unchanged VOTE.CSV).
+        # Reuses the blob-cache helpers; a 304 = Azure byte-identity guarantee → reuse cached
+        # bytes; the length-guarded cache + fail-safe full GET keep this accuracy-neutral.
+        _v_etag, _v_cached = _read_blob_cache(_vote_url)
+        _vr = http_session.get(_vote_url, timeout=60,
+                               headers={**HEADERS, **({"If-None-Match": _v_etag} if _v_etag else {})})
+        if _vr.status_code == 304 and _v_cached is not None:
+            _v_bytes = _v_cached
+            blob_cache_stats["reuse_304"] += 1
+            print(f"♻️  blob cache HIT — 304, reused {len(_v_bytes)//1024} KB (no re-download): {_vote_url}")
+        else:
+            # 304 with NO usable cache (race/eviction) hands back an EMPTY body that
+            # raise_for_status() does NOT reject (304 is 3xx) — re-GET UNCONDITIONALLY first
+            # so we never overwrite the cache with empty bytes (Gemini #154 critical).
+            if _vr.status_code == 304:
+                _vr = http_session.get(_vote_url, headers=HEADERS, timeout=60)
+            _vr.raise_for_status()   # non-200 (404/500) -> except below, a DISTINCT "fetch failed" alert
+            _v_bytes = _vr.content
+            blob_cache_stats["download_200"] += 1
+            _write_blob_cache(_vote_url, _vr.headers.get("ETag"), _v_bytes)
+        _vote_last_modified = _vr.headers.get("Last-Modified")
+        for _vrow in csv.reader(io.StringIO(_v_bytes.decode("utf-8", "replace"))):
+            if _vrow and _vrow[0].strip().isdigit():
+                _vote_id_set.add(_vrow[0].strip())
+    except Exception as _ve:
+        push_system_alert(f"VOTE.CSV fetch failed ({_ve}); refid vote-join unavailable (shadow telemetry).",
+                          status="WARN", category="API_FAILURE", severity="WARN", dedup_key="vote_csv_fail")
+    _vote_liveness = feed_liveness.vote_stamp(_vote_last_modified, datetime.now(timezone.utc))
+    source_miss_counts["vote_blob_age_min"] = _vote_liveness["age_min"]
+    if _vote_liveness["verdict"] != "pass":
+        push_system_alert(_vote_liveness["why"] + "; vote-source publication freshness is "
+                          + ("stale." if _vote_liveness["verdict"] == "fail" else "unknown."),
+                          status="WARN", category="API_FAILURE", severity="WARN", dedup_key="vote_csv_liveness")
     if not df_past.empty:
         bill_col = next((c for c in df_past.columns if 'bill' in c.lower()), 'BillNumber')
         date_col = next((c for c in df_past.columns if 'date' in c.lower()), 'HistoryDate')
@@ -6904,34 +6944,6 @@ def run_calendar_update():
         # pandas/safe_fetch_csv silently mangles to 0 usable ids — fetch raw and read with
         # csv.reader. Vote id = the first column (a digit string like "26110000").
         # (_vote_id_set already initialised right after the HISTORY fetch — Gemini #146.)
-        try:
-            _vote_url = f"https://lis.blob.core.windows.net/lisfiles/{blob_code}/VOTE.CSV"
-            # LIS-safety guardrail #1: conditional fetch (don't re-download unchanged VOTE.CSV).
-            # Reuses the blob-cache helpers; a 304 = Azure byte-identity guarantee → reuse cached
-            # bytes; the length-guarded cache + fail-safe full GET keep this accuracy-neutral.
-            _v_etag, _v_cached = _read_blob_cache(_vote_url)
-            _vr = http_session.get(_vote_url, timeout=60,
-                                   headers={**HEADERS, **({"If-None-Match": _v_etag} if _v_etag else {})})
-            if _vr.status_code == 304 and _v_cached is not None:
-                _v_bytes = _v_cached
-                blob_cache_stats["reuse_304"] += 1
-                print(f"♻️  blob cache HIT — 304, reused {len(_v_bytes)//1024} KB (no re-download): {_vote_url}")
-            else:
-                # 304 with NO usable cache (race/eviction) hands back an EMPTY body that
-                # raise_for_status() does NOT reject (304 is 3xx) — re-GET UNCONDITIONALLY first
-                # so we never overwrite the cache with empty bytes (Gemini #154 critical).
-                if _vr.status_code == 304:
-                    _vr = http_session.get(_vote_url, headers=HEADERS, timeout=60)
-                _vr.raise_for_status()   # non-200 (404/500) -> except below, a DISTINCT "fetch failed" alert
-                _v_bytes = _vr.content
-                blob_cache_stats["download_200"] += 1
-                _write_blob_cache(_vote_url, _vr.headers.get("ETag"), _v_bytes)
-            for _vrow in csv.reader(io.StringIO(_v_bytes.decode("utf-8", "replace"))):
-                if _vrow and _vrow[0].strip().isdigit():
-                    _vote_id_set.add(_vrow[0].strip())
-        except Exception as _ve:
-            push_system_alert(f"VOTE.CSV fetch failed ({_ve}); refid vote-join unavailable (shadow telemetry).",
-                              status="WARN", category="API_FAILURE", severity="WARN", dedup_key="vote_csv_fail")
         # THIN-VOTE GUARD — RECALIBRATED 2026-07-29 (owner-reported chronic alert; pre-push audit #14).
         #
         # This was `len(_vote_id_set) < 50`, an ABSOLUTE floor. The 20261→20262 rollover made it fire every

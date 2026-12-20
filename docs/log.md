@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | VA vote-feed publication liveness survives empty history
+
+- Queued VOTE.CSV stamp check implemented: existing conditional read supplies Last-Modified; source age/unknown sentinel published; stale/missing/future stamps reported through Health alerts.
+- Read moved outside nonempty-HISTORY gate. Fresh empty new-session header is accepted. Ordinary request count unchanged; an empty-HISTORY cycle now still reads the authorized vote source.
+- Worker output version `2026-12-20.1`; source register now watches vote publication, while vote content progression and meeting/action referees remain open. Audit #198.
+
 ## [2026-12-20] fix | PA bulk vote cache refuses truncated ZIP responses
 
 - `openstates_csv.get` validates the ZIP directory before replacing a cached archive; a PK prefix alone is insufficient. Process lock serializes concurrent cache/download operations, matching the fetcher's source-access policy.

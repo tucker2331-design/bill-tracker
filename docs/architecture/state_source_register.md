@@ -2,7 +2,7 @@
 tags: [architecture, multi-state, sources, health, guard]
 updated: 2026-12-20
 status: active
-open_loop: "Stamp liveness is built (feed_liveness.py, 2026-12-20: 8 of 22 feeds). Still open: CONTENT referees in session (a file restamped nightly with frozen rows passes; candidates: VA Schedule API meetings held vs actions dated that day, PA RSS schedule from Jan 2027), VA VOTE.CSV (fetched only by the calendar worker), and NY (OpenLeg carries no publication stamp)."
+open_loop: "Stamp liveness is built (feed_liveness.py, 2026-12-20: 9 of 22 feeds). Still open: CONTENT referees in session (a file restamped nightly with frozen rows passes; candidates: VA Schedule API meetings held vs actions dated that day, PA RSS schedule from Jan 2027), vote CONTENT progression, and NY (OpenLeg carries no publication stamp)."
 ---
 
 # Per-state source register: what the shared machine assumes about each state's data
@@ -99,3 +99,10 @@ populated one is captured (Jan 2027). Also VOTE.CSV (only the calendar worker fe
 
 Related: [[architecture/shape_watch]] (published tabs), [[architecture/site_probe]] (live sites),
 [[architecture/state_health]], [[architecture/multi_state_config]].
+
+
+### VOTE.CSV publication clock — implemented in PR #336
+
+`calendar_worker.py` now judges the Last-Modified it receives with its existing conditional VOTE.CSV request. The fetch/check is independent of nonempty HISTORY, so a broken history feed cannot silence the vote-source referee. Age is published as `vote_blob_age_min` (-1 = unknown); a stamp older than two days raises a deduplicated Health alert. Missing/unreadable/future stamps are unknown and reported. A fresh empty new-session header is legitimate; there is no absolute minimum vote count. No extra request is made on the ordinary nonempty-HISTORY path; an empty-HISTORY cycle now still performs the authorized conditional vote read.
+
+This closes the publication-stamp part only. Restamped frozen rows still need a content referee. Within-day ordering is not established by this stamp, and it must never be a model feature pretending to order votes.

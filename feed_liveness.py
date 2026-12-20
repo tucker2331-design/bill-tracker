@@ -95,3 +95,21 @@ def payload(j: dict) -> dict:
     return {"feeds_stale": None if j["verdict"] == "unknown" and not j["files"] else len(j["stale"]),
             "feeds_stale_of": j["files"], "feeds_stale_days": j["stale"], "feeds_absent": j["absent"],
             "feeds_newest_utc": j["newest_utc"], "feeds_together": j["together"], "feeds_why": j["why"]}
+
+
+def vote_stamp(last_modified: Optional[str], now: _dt.datetime) -> dict:
+    """VA's nightly-rewritten VOTE.CSV stamp only; a fresh stamp does not prove fresh vote content.
+
+    Even an empty new-session header is restamped nightly (measured 2026-12-20), so no minimum vote count.
+    Missing or future stamps are unknown, never false-fresh. Uses no extra request.
+    """
+    stamp = parse_http_date(last_modified)
+    if stamp is None:
+        return {"verdict": "unknown", "age_min": -1, "why": "no readable VOTE.CSV Last-Modified this run"}
+    age = now - stamp
+    if age.total_seconds() < 0:
+        return {"verdict": "unknown", "age_min": -1, "why": "VOTE.CSV Last-Modified is in the future"}
+    minutes = round(age.total_seconds() / 60, 1)
+    stale = age > STALE_AFTER
+    return {"verdict": "fail" if stale else "pass", "age_min": minutes,
+            "why": f"VOTE.CSV was last modified {minutes:.0f} min ago"}

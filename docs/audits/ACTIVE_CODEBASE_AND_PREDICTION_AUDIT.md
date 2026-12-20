@@ -99,3 +99,7 @@ After shared date changes, every frontend golden command passes. VA/PA/CA builds
 ### PA feed integrity fix
 
 `states/openstates_csv.py` now rejects PK-prefixed truncated ZIPs before cache replacement and serializes same-process downloads. PA member-stat regressions verify the last valid cached archive survives. No additional external feed was introduced. Existing daily current-session download in `pa_legislators.py` is a reuse path for PA calls: a separate manual-refresh downloader is unnecessary, but vote-content progression still needs its own liveness check.
+
+### VA vote-feed publication check — queued item implemented
+
+The calendar worker's conditional VOTE.CSV read was gated by nonempty HISTORY. It now runs independently and publishes `vote_blob_age_min`; stale, missing or future source stamps create an explicit Health alert. `feed_liveness.vote_stamp` tests fresh empty-session headers, stale/missing/future stamps, and the exact two-day boundary. A scope regression ensures the fetch stays outside the nonempty-HISTORY branch. Worker output logic version bumped so incremental caches do not hide the new behavior. Source register updated; content progression remains open.

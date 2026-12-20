@@ -97,6 +97,21 @@ for n in ast.walk(ast.parse(src)):
 check("the job fetches at least the measured five", len(fetched) >= 5, True)
 check("LIS_FILES == the files fetched by name", listed, fetched)
 
+print("VOTE.CSV nightly stamp — independent of vote count and HISTORY availability")
+check("fresh empty-session header is not stale", L.vote_stamp("Sun, 20 Dec 2026 00:00:00 GMT", NOW)["verdict"], "pass")
+check("frozen vote file fails", L.vote_stamp("Wed, 16 Dec 2026 00:00:00 GMT", NOW)["verdict"], "fail")
+check("missing stamp is unknown", L.vote_stamp(None, NOW),
+      {"verdict": "unknown", "age_min": -1, "why": "no readable VOTE.CSV Last-Modified this run"})
+check("future stamp is unknown", L.vote_stamp("Mon, 21 Dec 2026 00:00:00 GMT", NOW)["age_min"], -1)
+check("exactly two days tolerated", L.vote_stamp("Fri, 18 Dec 2026 15:20:00 GMT", NOW)["verdict"], "pass")
+worker = ast.parse(open(os.path.join(os.path.dirname(__file__), "calendar_worker.py")).read())
+run = next(n for n in worker.body if isinstance(n, ast.FunctionDef) and n.name == "run_calendar_update")
+# This request must be in a top-level try of the cycle, outside the nonempty-HISTORY branch.
+tries = [n for n in run.body if isinstance(n, ast.Try)]
+check("VOTE fetch is not gated by nonempty HISTORY",
+      any(any(isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "_vote_url" for t in n.targets)
+              for n in ast.walk(t)) for t in tries), True)
+
 if FAILURES:
     print(f"\nFAILED {len(FAILURES)}: {FAILURES}")
     sys.exit(1)
