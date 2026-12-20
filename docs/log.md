@@ -16,6 +16,16 @@ a title moved with it; Slack/alert wording and Health labels follow. New pre-pus
 `test_workflow_names.py`) fails CI on a non-standard title, a duplicate, or a `workflow_run` naming a title that no
 longer exists. Owner steps listed in [[ideas/naming_standardization]] ("Status and owner steps").
 
+## [2026-12-20] fix | No stored file per member: the approved legislator page asks for its data at view time
+Owner (2026-12-19): "legislators and reps come and go the info fills into automatically is how it should work we
+shouldnt have to store a bunch of individual files for each and update them each time." PR #322 had shipped Borowski's
+page from a stored file (`web/legislator_pages/pa/1977.json`), with a build-time list of members who had one. Both are
+gone: `src/data/legislator_pages.ts` asks for a member's data when the page opens and, getting none, the site shows the
+older page. The design check feeds the approved file's own sample data, so v6 is still compared pixel for pixel
+(0 differing pixels at 1440/1180/390 locally). Next: one shared builder for every member ([[ideas/legislator_portfolio]]).
+Also folded in: Gemini's three release-watch findings ([[failures/gemini_review_patterns]] #63), and the pixel check
+now names the elements on each differing row, because CI's failure images can't be opened from the cloud session.
+
 ## [2026-12-19] fix | Two Senate bills drawn as crossed over: LIS's events contradicted themselves
 The first full event-fill run (all 510 VA bills, 0 behind) raised `Action_Where: 2 disagree`. SB102 and SB139 carry
 LIS event rows coded Senate with a House committee number (H10), so the site read "crossed over · House Finance". Fix
@@ -30,6 +40,40 @@ fetches LIS's per-bill events only for bills `BILLS.CSV` shows as newer (150/run
 Health gains "Bills where LIS has a newer action than our history" (limit 0). Case law [[failures/assumptions_audit]]
 #181; open item [[state/open_anti_patterns]] #22 (same-day actions in session). Network: this environment now allows
 `lis.virginia.gov` and `lis.blob.core.windows.net` (owner-approved), so LIS facts can be checked from here.
+
+## [2026-12-19] build | The legislator page now IS the approved v6 file; design-match CI + merge gate
+Owner STOP (live page ≠ approved v6) → audit ([[failures/assumptions_audit]] #185, [[workflow/gate_scoreboard]]) →
+owner go-ahead: "fixing the legislator page to actually match the approved demo and using this as a test of the new
+systems". **System** ([[workflow/approved_designs]]): v6 locked by sha256 in `web/approved_designs/legislator_page/`;
+the site runs that file (styles, markup, script at build time via `tools/design_match/approved_port.mjs`, in a shadow
+root); `design-match` CI compares approved vs site at 1440/1180/390 px with zero tolerance, after self-tests (identical
+passes; one letter changed on either side fails); `tools/hooks/merge_gate.py` refuses a merge without it green.
+Lifts: the closing note (mockup wording), member links (by member id), the county (from the data). Amendment: the
+12-19 `--ink-faint` contrast fix. **Result:** 0 differing pixels at all three widths; before: 2,825,912 at 1440.
+Live for members with a data file (`web/legislator_pages/<st>/<id>.json`): PA 1977 (Lisa Borowski) from the demo's
+own data; every other member keeps the older page until their file exists (open loop, [[ideas/legislator_portfolio]]).
+PR #322 stays unmerged: it makes every name a link, and most would still open the older page.
+
+## [2026-12-19] build | Every member name links; search finds members and districts; open tabs pick up releases
+Owner: "none of the legislators names are clickable … you should also be able to search by district and legislator."
+**Names:** the patron in every list box (Search, Today, timeline), on every War Room card and in a member page's
+"carried by" lines now opens the member's page, by Patron ID. Inside another link the name is a span with the link
+role (no `<a>` in `<a>`; Enter, click and cmd/middle-click all work); a click on the name never opens the bill behind it.
+Not linkable yet: War Room member calls (no member id in the vote model's output; open loop on
+[[ideas/legislator_portfolio]]). **Search:** a Legislators group above the bills for a name (any word order) or a
+district in the forms people type ("72", "district 72", "HD 72", "Senate 5", CA "Assembly 17"/"AD 17", using the
+state's own chamber label); the matched members' bills join the results by Patron ID. The directory box uses the same
+matcher; a "browse all legislators" link sits under the search bar. Rendered on the real builds: VA "HD 72" → Lee
+Ware + 2 bills, "mcnamara" → 5 bills; CA "Assembly 17" → Matt Haney; PA "senate 5" → Joe Picozzi + 20 bills.
+**Fixed on the way:** the list box showed "Jr." for VA HB28 and merged PA's "M. BROWN"/CA's "Weber Pierson" to one
+word ([[failures/assumptions_audit]] #184); an open tab ran stale code indefinitely — now the next navigation loads
+a new release (#183).
+
+## [2026-12-19] pr | Site probe merged (#321, 0ed1df1)
+Bot fold-in before merge: Codex 2 × P2 (cadence_profiles.json is a deploy input, now tested against what
+`vite.config.ts` reads; a page needs a script, not just any asset), Gemini (HTTPException translated to OSError;
+test hygiene). The work block ended here: about 3 of the owner's 10 hours were worked (07:49-10:55Z) before a usage
+limit; resumed 18:11Z. CA idle-threshold measurement (434-497 d by VA's rule; 365 kept) is in scratch, not yet docs.
 
 ## [2026-12-19] build | Site probe: the live sites read the way a visitor reads them
 The owner's "ensure health into the future without knowing what will break", applied to the sites themselves. Each

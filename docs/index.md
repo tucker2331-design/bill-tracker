@@ -46,6 +46,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[workflow/reasoning_doctrine]] — **session-start read: the 8 process moves that produce bank-grade work here (measure-first · verify-the-row · fail-open · confirm-before-advance · no silent fallback · structural-not-text · notify-only · write-back)**
 - [[workflow/three_phase_protocol]] — context routing → pre-push audit → write-back mandate
 - [[workflow/proposal_audit]] — the 7-point gate BEFORE any mockup/proposal is shown (the pre-push audit only gates commits)
+- [[workflow/approved_designs]] — **approved demos ship 1:1, by machine (owner 2026-12-19): the site runs the locked approved file; `design-match` CI fails on ONE differing pixel; a hook refuses merges without it green. The only allowed differences (lifts, amendments, click behaviour) are written down.**
 - [[workflow/gate_scoreboard]] — is the self-check working? caught vs missed, including the misses
 - [[state/va_todo_2026-07-30]] — the current VA to-do, ordered by what unblocks what
 - [[state/va_build_queue]] — ordered VA backlog from the War Room design block (mockups → probes → foundations)

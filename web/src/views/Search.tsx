@@ -3,10 +3,14 @@ import { chamberLabel, originChamber, STATE } from "../states";
 import type { Bill, Outcome, Chamber } from "../data/types";
 import { BillBox } from "../components/BillBox";
 import { splitByClass, ceremonialLabel } from "../data/billclass";
+import { findMembers, type Legislator } from "../data/legislators";
+import { detailPath, linkProps, listPath } from "../state/router";
+import { CHAMBER_LABELS, useDirectory } from "./Legislator";
 
 type Sort = "bill" | "recent";
 type Ch = "" | Chamber;
 const PAGE_SIZE = 50;
+const MEMBERS_SHOWN = 8;   // the rest are one click away in the directory, which runs the same match
 const OUTCOME_FILTERS: { key: Outcome; label: string }[] = [
   { key: "in_progress", label: "In progress" }, { key: "awaiting_governor", label: "To Governor" },
   { key: "signed", label: "Signed" }, { key: "vetoed", label: "Vetoed" },
@@ -61,6 +65,35 @@ function ClassGrouped({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => v
   );
 }
 
+/**
+ * Members whose name or district matches what was typed, above the bills (owner 2026-12-19: "you should also be able
+ * to search by district and legislator"). Shown only when something matches; the directory has the full list.
+ */
+function MemberMatches({ q, found }: { q: string; found: Legislator[] }) {
+  const [all, setAll] = useState(false);
+  const [prevQ, setPrevQ] = useState(q);
+  if (prevQ !== q) { setPrevQ(q); setAll(false); }
+  if (!found.length) return null;
+  const shown = all ? found : found.slice(0, MEMBERS_SHOWN);
+  return (
+    <div className="search-members">
+      <div className="grouphdr"><span className="gt">Legislators</span>
+        <span className="gc">{found.length.toLocaleString()}</span><span className="grule" />
+        {found.length > MEMBERS_SHOWN && (
+          <button className="gtoggle" onClick={() => setAll(!all)}>{all ? "fewer" : "show all"}</button>)}
+      </div>
+      <div className="lg-dir">
+        {shown.map((l) => (
+          <a key={l.id} className="lg-dirrow" {...linkProps(detailPath("legislators", l.id))}>
+            <span className="lg-bid">{l.district}</span><span>{l.name}</span>
+            <span className="muted">{l.party}</span><span className="muted">{CHAMBER_LABELS[l.chamber] ?? l.chamber}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => void }) {
   const [q, setQ] = useState("");
   const [originCh, setOriginCh] = useState<Ch>("");   // where the bill STARTED (id prefix)
@@ -73,6 +106,13 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
   const toggleOutcome = (o: Outcome) =>
     setOutcomes((prev) => { const n = new Set(prev); if (n.has(o)) n.delete(o); else n.add(o); return n; });
 
+  // Members the query names (by name or district). Their bills join the results BY PATRON ID, so "HD 72" or a
+  // member's name lists what that member carries, never a name match against the bill text.
+  const dir = useDirectory();
+  const members: Legislator[] = useMemo(
+    () => (dir?.status === "ok" && q.trim() ? findMembers(dir.list, q, CHAMBER_LABELS) : []), [dir, q]);
+  const carriedBy = useMemo(() => new Set(members.flatMap((m) => [m.id, ...m.otherIds])), [members]);
+
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const r = bills.filter((b) => {
@@ -82,14 +122,14 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
       if (crossedOnly && !b.crossedOver) return false;
       if (needle) {
         const hay = `${b.bill} ${b.title} ${b.patron} ${b.lastCommittee}`.toLowerCase();
-        if (!hay.includes(needle)) return false;
+        if (!hay.includes(needle) && !(b.patronId && carriedBy.has(b.patronId))) return false;
       }
       return true;
     });
     return [...r].sort(sort === "bill"
       ? (a, b) => a.bill.localeCompare(b.bill, undefined, { numeric: true })
       : (a, b) => (Date.parse(b.lastAction) || 0) - (Date.parse(a.lastAction) || 0));
-  }, [bills, q, originCh, nowCh, outcomes, crossedOnly, sort]);
+  }, [bills, q, carriedBy, originCh, nowCh, outcomes, crossedOnly, sort]);
 
   // Reset to page 1 whenever the query/filters/sort change, so you're never stranded past the end. Done during
   // render (the idiomatic "adjust state when a prop changes" pattern) rather than in an effect — no extra pass.
@@ -114,8 +154,10 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
     <div>
       <div className="searchbar">
         <input value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Search bill number, title keyword, or patron…" autoFocus />
+          placeholder="Search bills, legislators, or a district…" autoFocus />
       </div>
+      <p className="muted search-browse">Or browse <a {...linkProps(listPath("legislators"))}>all legislators</a>.</p>
+      <MemberMatches q={q} found={members} />
       <div className="filters">
         {chipBtn("o-h", originCh === "House", `${chamberLabel("House")} (origin)`, () => setOrigin("House"), "Bills that STARTED in the House — HB/HJ/HR")}
         {chipBtn("o-s", originCh === "Senate", "Senate (origin)", () => setOrigin("Senate"), "Bills that STARTED in the Senate — SB/SJ/SR")}

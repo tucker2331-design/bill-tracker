@@ -2,7 +2,7 @@
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
 updated: 2026-12-19
 status: active
-open_loop: Live page built 2026-12-19 (header, key numbers, bills, committees, who they work with, district map + facts, directory) — still to build: the map's neighborhood shading and place pins (tract-level files per district), elections (PA results source is an owner call), our history (contacts need a legislator field: D1 schema change).
+open_loop: The site runs the approved v6 file (design-match CI, [[workflow/approved_designs]]) but no member has it live — owner 2026-12-19/20: "legislators and reps come and go the info fills into automatically … we shouldnt have to store a bunch of individual files for each". Next: ONE shared builder that assembles any member's v6 data at view time from the shared tabs (Legislators, Bill_Tracker, committee roster, votes) and the per-state files (web/districts/<st>/, plus the tract/township/place layers it still lacks), every state the same; until then every member gets the older page. Elections and our history stay placeholders as approved. War Room member calls still cannot link names (no member id in the vote model's output).
 ---
 
 # The legislator portfolio — a member as a whole

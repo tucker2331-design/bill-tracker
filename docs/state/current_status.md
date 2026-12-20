@@ -27,15 +27,16 @@ status: active
   page with positions and contact log, Health); NY is a data engine only (25,557 bills in a sheet, no site).
   **War Room:** built on VA (2026-10-31) and PA (#258); the redesign (v8 demo, and the v4 change list in
   [[ideas/war_room_scoping]]) is NOT built — waits on the owner's go-ahead, the MVP cut (D4), the votes store (D1 vs blob,
-  [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room** (paused by owner). **Legislator page: LIVE BUILD 2026-12-19** (header, key numbers, bills,
-  committees, who they work with, directory, district #320); elections and our history still to build
-  ([[ideas/drafting_war_room]], [[ideas/legislator_portfolio]]). **Gaps across sites:**
+  [[architecture/roster_and_votes_ingestion]]) and the Tier-3 prediction call ([[ideas/predictive_lane]]). **Drafting room** (paused by owner). **Legislator page = the approved v6 file itself (2026-12-19)**, checked pixel for pixel by
+  `design-match` CI with a merge gate ([[workflow/approved_designs]]); no member has it live yet: no member's data is stored
+  (owner: no file per member), so it waits on ONE shared builder that fills any member's page from shared sources ([[ideas/legislator_portfolio]], [[ideas/drafting_war_room]]). **Gaps across sites:**
   [[ideas/state_baseline_parity]] (PA/CA basic Health, no summaries, no vote calls; CA no bill link; NY no site).
   **Full Health for every state — DONE (#285, #286); publish breaker built for all four bill jobs (2026-12-19), read-back
   after VA's first in-session weeks:** [[architecture/state_health]], [[architecture/publish_breaker]]. **Forward-looking health (2026-12-19):** every state's bill tab is profiled each guard
   run and fails when it stops looking like itself; calibration read-back after VA's first in-session weeks —
-  [[architecture/shape_watch]]. The live sites themselves are probed too (works for a visitor, runs main's code); **owner: turn off VA's
-  non-production branch builds in Cloudflare, they deploy PRs to the live site** — [[architecture/site_probe]].
+  [[architecture/shape_watch]]. The live sites themselves are probed too (works for a visitor, runs main's code); **VA's non-production
+  branch builds turned off by the owner 2026-12-19 (confirm on the next PR); CA's setting is on a different page, its
+  PR builds fail before deploying** — [[architecture/site_probe]].
   Cross-state text-corpus residual (Open States bulk needs a login): [[architecture/text_similarity]].
   **HB 1515 draft v11 (2026-12-15):** every number windowed, similar bills as % across all 50 states —
   [[ideas/war_room_scoping]] (two owner calls listed there).
@@ -128,6 +129,9 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-19 — The live sites are probed the way a visitor sees them (#321).** Each guard run checks every site
+  loads, is built for its own state, keeps sign-in shut, and runs code that is on main; it found VA's PR builds going
+  live before review (owner fix in Cloudflare, [[architecture/site_probe]], case law #180).
 - **2026-12-19 — The legislator page shows the district, in every state (#320).** A map of the district with its
   bordering districts named and linked, residents, income, counties, school districts, places, the other chamber's
   overlap, and where it differs most from the state (PA, VA, CA census profiles; [[knowledge/district_profiles]]).
@@ -145,10 +149,6 @@ status: active
   idle / 90-day cap; header clocks tick each minute), then every copy on the page re-reads on its own (bill and
   calendar feeds, team positions and contacts, War Room calls, roster, Health), and the gate confirms a read before
   holding its stamp. Browser-checked: [[failures/assumptions_audit]] #169, #170.
-- **2026-12-15 — Full Health for every state (#285, #286).** PA, CA and NY each get Virginia's outside checks
-  (accuracy, completeness, stability), their own 6-hourly guard, an incident ledger with a monthly drill, and one
-  matrix job per state so one state's outage reddens no other. PA and CA Health pages are full; first live runs all
-  green ([[architecture/state_health]], [[testing/state_outside_checks]], case law #166).
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].

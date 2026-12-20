@@ -1,0 +1,52 @@
+name: "ALL · Code · Test — site matches the approved designs"
+
+# Owner, 2026-12-19: "i want exactly how we designed it, not close enough ... we need to ensure 1 to 1 everytime."
+# The live legislator page shipped (PR #315/#320) without matching the approved demo, because nothing compared the
+# two. This job does, on every change: each approved design in web/approved_designs/ is rendered next to the built
+# site's page, fed the same data, in the same browser, and ONE differing pixel fails. Before that, the check proves
+# itself: identical pages must pass, and one changed letter (on either side) must fail.
+# A merge is blocked while this is red (.claude/settings.json PreToolUse -> tools/design_match/merge_gate.py).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read      # checkout only; results go to the job log and an artifact
+
+jobs:
+  design-match:
+    name: design-match
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the site (clean, lockfile-exact)
+        run: npm ci --prefix web
+      - name: Build every state's site
+        run: |
+          npm run build --prefix web
+          VITE_STATE=PA npm run build --prefix web -- --outDir dist-pa
+          VITE_STATE=CA npm run build --prefix web -- --outDir dist-ca
+      - name: Install the browser the check renders with
+        run: |
+          npm install --prefix tools/design_match --no-save --no-package-lock playwright@1.63.0
+          npx --prefix tools/design_match playwright install --with-deps chromium
+      - name: Self-tests, then every approved design against the site
+        run: node tools/design_match/ci.mjs "$RUNNER_TEMP/design_match"
+      - name: Keep the pictures (approved, site, difference) when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-match-images
+          path: ${{ runner.temp }}/design_match
+          retention-days: 14
