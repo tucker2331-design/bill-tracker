@@ -76,7 +76,7 @@ def build(values, people_dir, today, now_utc):
              "bill_ids_without_legislator_sample": missing[:10], "legislator_rows": len(rows) - 1,
              "members_people": len(people), "members_files_unreadable": len(unreadable),
              "bill_json_cells_unreadable": bad, "members_window": [start, end],
-             "members_window_dates_unreadable": undated}
+             "members_window_dates_unreadable": undated, **members.directory_gaps(rows)}
     return rows, stats
 
 
