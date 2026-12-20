@@ -170,11 +170,12 @@ def ties(member: str, sessions: List[dict], name_of: Dict[str, str]) -> dict:
         if chamber_now(k) != chamber:          # a co-signer from the other chamber: compared within a chamber only
             continue
         shared = [b for b in mine if k in b["cosponsors"]]
-        usual = signed_pool[k] / len(same) if same else 0.0
+        # no same-party bills to compare with: there is no usual rate (None), never a rate of 0
+        usual = signed_pool[k] / len(same) if same else None
         share = n / len(mine)
         tc, tn = _top_cmte(shared)
         signers.append({"key": k, "id": k, "name": name_of.get(k, k), "n": n, "of": len(mine), "share": round(share, 3),
-                        "usual": round(usual, 3), "times": round(share / usual, 1) if usual else None,
+                        "usual": None if usual is None else round(usual, 3), "times": round(share / usual, 1) if usual else None,
                         "top_cmte": tc, "top_cmte_n": tn})
     # whose bills they sign: per sponsor, the share of that sponsor's bills they signed vs their usual rate on that
     # party's other bills
@@ -190,11 +191,11 @@ def ties(member: str, sessions: List[dict], name_of: Dict[str, str]) -> dict:
             continue
         p = party_of(bs[-1][0], sp)
         others = [b for s, b in pool if b["sponsor"] not in (sp, member) and party_of(s, b["sponsor"]) == p]
-        usual = sum(1 for b in others if member in b["cosponsors"]) / len(others) if others else 0.0
+        usual = sum(1 for b in others if member in b["cosponsors"]) / len(others) if others else None
         share = len(got) / len(theirs)
         tc, tn = _top_cmte(got)
         i_sign.append({"key": sp, "id": sp, "name": name_of.get(sp, sp), "party": p, "n": len(got), "of": len(theirs),
-                       "share": round(share, 3), "usual": round(usual, 3), "times": round(share / usual, 1) if usual else None,
+                       "share": round(share, 3), "usual": None if usual is None else round(usual, 3), "times": round(share / usual, 1) if usual else None,
                        "top_cmte": tc, "top_cmte_n": tn})
     last_party = lambda m: next((s["party"][m] for s in reversed(sessions) if s["party"].get(m)), None)
     for x in signers:

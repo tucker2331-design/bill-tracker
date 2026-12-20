@@ -90,7 +90,7 @@ page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and p
   chamber". Golden: `test_member_stats.py` (41 checks; the #188 rule's mutations are caught).
 - **The page:** `web/src/data/legislator_assemble.ts` + `legislator_pages.ts` assemble each page at view time from
   Member_Stats (one row, asked for by member id), Legislators, Committee_Roster, the district file and the chamber
-  file; words per state and chamber in `web/src/states/va_legislator_page.ts`. On real data the TypeScript output is
+  file; words per state and chamber in `web/src/states/va.ts` (`VA_LEGISLATOR_PAGE`). On real data the TypeScript output is
   identical to the Python preview (DATA, BILLS, DETAIL). An unreadable roster or file is a visible error, never an
   empty section. Golden: `legislator_assemble.regression.mjs` (18 checks). Design check: 0 px.
 - **Senators:** the district files now carry a Senate district's House overlap (the chamber files' inverted pairing),

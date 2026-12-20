@@ -193,7 +193,9 @@ def build_state(postal, only_chamber=None):
             # towns in view: drawn, labelled when more than 2% of their land is in the district
             for i in town_tree.query(v.box, predicate="intersects"):
                 r, g = towns[int(i)]
-                inside = g.intersection(me).area / g.area if g.area else 0.0
+                if not g.area:              # measured 2026-12-20: 0 of PA's 2,572 and VA's 133 shapes have no area
+                    raise SystemExit(f"DATA_ANOMALY: {postal} town {r['GEOID']} has no area — the shape file is damaged")
+                inside = g.intersection(me).area / g.area
                 vis = g.intersection(v.box)
                 host = g.intersection(me) if inside > 0.02 else vis
                 vals = acs.get(town_lev + "US" + r["GEOID"])
