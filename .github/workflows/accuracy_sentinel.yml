@@ -1,4 +1,4 @@
-name: 🛡️ Accuracy Sentinel (Section 9 + unclassified guard)
+name: "VA · Calendar · Check — every meeting action has a time"
 
 # Standard #2/#8: the CONTINUOUS, SESSION-AGNOSTIC guardian of calendar accuracy.
 # A one-time audit can't protect next session's NEW data — this runs the same
@@ -13,7 +13,7 @@ on:
   # data that just landed — not up to a day later (the "cleaning crew in line after the
   # worker"). The daily cron stays as a backstop in case the worker doesn't run.
   workflow_run:
-    workflows: ["🤖 Mastermind Ghost Worker 2"]
+    workflows: ["VA · Calendar · Update"]
     types: [completed]
   schedule:
     - cron: "0 12 * * *"   # daily 12:00 UTC (backstop)

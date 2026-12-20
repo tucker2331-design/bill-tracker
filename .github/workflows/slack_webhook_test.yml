@@ -1,4 +1,4 @@
-name: 🔔 Slack Webhook Test
+name: "ALL · Alerts · Test — Slack delivery"
 
 # Manual smoke test for the ops/bug-alert channel. Posts ONE harmless test
 # message to whatever SLACK_WEBHOOK_URL points at, and fails the run (red X) if
@@ -28,7 +28,7 @@ jobs:
           fi
           code=$(curl -sS -o /tmp/slack_resp -w '%{http_code}' -X POST \
             -H 'Content-type: application/json' \
-            --data '{"text":":wave: *Mastermind Ghost Worker 2 (calendar)* — Slack alerts are wired up. This is a one-off test ping; real messages fire only on CRITICAL worker alerts or an accuracy-sentinel failure."}' \
+            --data '{"text":":wave: *VA · Calendar · Update* — Slack alerts are wired up. This is a one-off test ping; real messages fire only on CRITICAL worker alerts or an accuracy-sentinel failure."}' \
             "$SLACK_WEBHOOK_URL")
           echo "Slack responded HTTP $code: $(cat /tmp/slack_resp)"
           if [ "$code" != "200" ]; then

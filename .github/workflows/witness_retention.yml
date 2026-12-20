@@ -1,4 +1,4 @@
-name: 🧹 Witness Retention Prune (L3b)
+name: "VA · Calendar · Cleanup — trim schedule change record"
 
 # The "L3b nightly audit" calendar_worker.py expects: deletes Schedule_Witness
 # change-feed rows older than 90 days so the tab stays bounded with ZERO human

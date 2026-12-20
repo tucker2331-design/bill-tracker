@@ -1,4 +1,4 @@
-name: New York Calendar Probe
+name: "NY · Calendar · Probe"
 
 # Manual read-only source probe for NY calendar candidates. This workflow does
 # not receive Google Sheets credentials and must never write product output.

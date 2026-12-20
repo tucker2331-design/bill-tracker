@@ -1,4 +1,4 @@
-name: 🔠 EventCode Namespace Dump (PR-C7.1b prereq)
+name: "VA · Calendar · Report — LIS action code list"
 
 # Read-only. Dumps the complete EventCode namespace from the production
 # LegEvent_Events cache + verifies the PR-C7.0.6 persist landed

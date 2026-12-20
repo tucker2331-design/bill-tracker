@@ -1,4 +1,4 @@
-name: 🛰️ LIS Endpoint Parity Audit
+name: "VA · Source · Check — LIS feeds return what we expect"
 
 # Weekly read-only sweep of the LIS SPA's API surface: extracts every /<Area>/api/<Method> route the state
 # site references and diffs it against tools/parity/consumed_endpoints.json. A route on LIS that we neither

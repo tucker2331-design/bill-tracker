@@ -1,4 +1,4 @@
-name: 🗂️ Bill Tracker
+name: "VA · Bills · Update"
 
 # The new lobbyist-product backend (bill_tracker.py). Writes the Bill_Tracker tab the React/Vite
 # front end reads via gviz. See product_roadmap §B0.

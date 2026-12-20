@@ -1,4 +1,4 @@
-name: 🗄️ Session Archive — restore from version history
+name: "VA · Archive · Restore"
 
 # Puts a Session_<code> archive tab back from the archive workbook's own Google version history
 # (open_anti_patterns #19: the 2026-12-15 rollover replaced the good Session_20261 with a mid-refill copy).

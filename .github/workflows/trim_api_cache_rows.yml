@@ -1,4 +1,4 @@
-name: 🔧 Trim API_Cache rows (one-shot)
+name: "VA · Storage · Cleanup — cache rows"
 
 # One-shot: shrink the API_Cache ALLOCATED row grid to fit its actual data, reclaiming
 # ~2.1M workbook cells (the row analogue of trim_api_cache_cols). See

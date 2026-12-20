@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] rename | Phase 1: every job title, alert and Health label in plain words; a CI check keeps it that way
+Owner: "go ahead and que the renamings then i just saw that u never did them anyway." All 43 workflow titles now read
+`<Where> · <What> · <Kind>` (e.g. "🤖 Mastermind Ghost Worker 2" → "VA · Calendar · Update", "🛡️ Accuracy Sentinel
+(Section 9 + unclassified guard)" → "VA · Calendar · Check — every meeting action has a time"); the one trigger keyed on
+a title moved with it; Slack/alert wording and Health labels follow. New pre-push point 20 (`tools/workflow_names.py`,
+`test_workflow_names.py`) fails CI on a non-standard title, a duplicate, or a `workflow_run` naming a title that no
+longer exists. Owner steps listed in [[ideas/naming_standardization]] ("Status and owner steps").
+
 ## [2026-12-20] fix | No stored file per member: the approved legislator page asks for its data at view time
 Owner (2026-12-19): "legislators and reps come and go the info fills into automatically is how it should work we
 shouldnt have to store a bunch of individual files for each and update them each time." PR #322 had shipped Borowski's

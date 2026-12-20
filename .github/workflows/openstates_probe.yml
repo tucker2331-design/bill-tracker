@@ -1,4 +1,4 @@
-name: 🔎 Open States Probe (read-only, budgeted)
+name: "ALL · Source · Probe — Open States"
 
 # Manual dispatch ONLY — never scheduled. This spends a handful of the account's 500/day allowance to
 # verify the key authenticates and to MEASURE the payload shape (versions/text links) that the corpus

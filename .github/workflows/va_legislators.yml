@@ -1,4 +1,4 @@
-name: VA legislators (directory + committee roster tabs)
+name: "VA · Legislators · Update"
 
 # Virginia's Legislators tab: one row per member (name, chamber, district, party, offices, official page), keyed by the
 # LIS member number the bill tab already uses (Patron ID, co-patron member_id). The legislator page's header reads it.
@@ -66,6 +66,6 @@ jobs:
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
           python3 -c 'import json, os, urllib.request
-          body = json.dumps({"text": "WARN [VA_LEGISLATORS/API_FAILURE] the VA Legislators job failed; the previous tab stays. " + os.environ["RUN_URL"]}).encode()
+          body = json.dumps({"text": "WARN [VA_LEGISLATORS/API_FAILURE] VA · Legislators · Update failed; the previous tab stays. " + os.environ["RUN_URL"]}).encode()
           req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
           urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"

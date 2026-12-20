@@ -1,4 +1,4 @@
-name: 🗓️ Completeness Tripwire (no hidden meeting)
+name: "VA · Calendar · Check — no meeting missing"
 
 # Standard #2: the verifiable NO-HIDDEN-MEETING guarantee. Joins the LIS Schedule
 # API's committee meetings (the independent calendar) against our Sheet1 coverage by

@@ -244,11 +244,11 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const extras: RingExtra[] = intake ? [
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
     { cat: "Stability", name: "Heartbeat readable", ok: !!hist?.available && !hist.stale },
-    ...(trust ? [{ cat: "Stability" as Category, name: "Incident ledger readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
+    ...(trust ? [{ cat: "Stability" as Category, name: "Incident record readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ] : [
-    { cat: "Stability", name: "Circuit breaker armed", ok: !!h && !h.breakerTrip },
+    { cat: "Stability", name: "Bad-data stop switch armed", ok: !!h && !h.breakerTrip },
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
-    { cat: "Stability", name: "Incident ledger readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 },
+    ...(trust ? [{ cat: "Stability" as Category, name: "Incident record readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ];
   const ring = rings(insts, extras);
 
@@ -257,7 +257,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   const guardRows = gs?.status === "ok" ? gs.rows : [];
   const checkedAt = guardRows.reduce<Date | null>((a, r) => (r.checked && (!a || r.checked > a) ? r.checked : a), null);
   if (trust && gs && gs.status !== "ok") problems.push({ check: "Watched jobs (Guard_Status)", state: "unreadable", since: "this read", affects: "every scheduled job", wrong: "unknown", fix: null });
-  else if (trust && gs && hoursSince(checkedAt) > GUARD_STALE_H) problems.push({ check: "Trust-surface guard", state: "stale", since: shortDay(checkedAt), affects: "every scheduled job", wrong: "unknown", fix: null });
+  else if (trust && gs && hoursSince(checkedAt) > GUARD_STALE_H) problems.push({ check: "Job watch", state: "stale", since: shortDay(checkedAt), affects: "every scheduled job", wrong: "unknown", fix: null });
   for (const r of guardRows) {
     if (GUARD_OK.has(r.state)) continue;
     const [name, proves] = r.label.split(" — ");
@@ -265,13 +265,13 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
       wrong: "unknown", fix: r.url ? { text: "latest run", url: r.url } : null });
   }
   if (!trust) { /* no incident ledger for this state: not read, not a problem */ }
-  else if (!ledgerOk) problems.push({ check: "Incident ledger", state: counter?.wrongSheet ? "wrong sheet" : counter?.stale ? "last read failed" : counter?.available ? "unreadable rows" : "unreadable", since: "this read", affects: "days clean", wrong: "unknown", fix: null });
+  else if (!ledgerOk) problems.push({ check: "Incident record", state: counter?.wrongSheet ? "wrong sheet" : counter?.stale ? "last read failed" : counter?.available ? "unreadable rows" : "unreadable", since: "this read", affects: "days clean", wrong: "unknown", fix: null });
   // Every ring input that is not clean is ALSO a problem row (Codex #250): the verdict must never read clean beside
   // a red ring. Same fields, one row per input.
   else if (counter!.openNow.length > 0) problems.push({ check: "Open incident", state: "open", since: "—", affects: counter!.openNow.join(", "), wrong: "unknown", fix: null });
   if (!cal) { /* no calendar-worker circuit breaker for this state */ }
-  else if (!h) problems.push({ check: "Circuit breaker", state: "no result", since: "this read", affects: "every write", wrong: "unknown", fix: null });
-  else if (h.breakerTrip) problems.push({ check: "Circuit breaker", state: "tripped", since: "this read", affects: "every write", wrong: "unknown", fix: null });
+  else if (!h) problems.push({ check: "Bad-data stop switch", state: "no result", since: "this read", affects: "every write", wrong: "unknown", fix: null });
+  else if (h.breakerTrip) problems.push({ check: "Bad-data stop switch", state: "tripped", since: "this read", affects: "every write", wrong: "unknown", fix: null });
   if (hist === null || !hist.available || hist.stale) problems.push({ check: "Alert history", state: hist?.stale ? "last read failed" : "unreadable", since: "this read", affects: "alerts", wrong: "unknown", fix: null });
   else if (hist.malformedRows > 0) problems.push({ check: "Alert history", state: "incomplete", since: "this read",
     affects: `${n(hist.malformedRows)} undateable rows — a live alert could read as cleared`, wrong: "unknown", fix: null });
@@ -395,8 +395,8 @@ function DaysClean({ counter }: { counter: CounterState | null }) {
   return (
     <div className="g days">
       <div className="big">{unread ? "?" : counter!.daysClean ?? "?"}</div>
-      <div className="gn">Days clean</div>
-      {unread ? <div className="gc red">{counter?.wrongSheet ? "wrong sheet read" : "ledger unreadable"}</div> : <>
+      <div className="gn">Days since the last failure</div>
+      {unread ? <div className="gc red">{counter?.wrongSheet ? "wrong sheet read" : "incident record unreadable"}</div> : <>
         <div className="gc">monitoring for {counter!.monitoringDays ?? "?"} days</div>
         {counter!.openNow.length > 0 && <div className="gc red">{counter!.openNow.length} open now</div>}
         {counter!.stale && <div className="gc red">last read failed · showing the one before</div>}
@@ -458,7 +458,7 @@ function Watchers({ h, c }: { h: HealthData | null; c: Completeness | null }) {
     const val = m[k];
     return val == null || val < 0 ? { label, mark: "?", red: true } : val === 0 ? { label, mark: "✓", red: false } : { label: `${label} · ${val} new`, mark: "✕", red: true };
   });
-  rows.push(!h ? { label: "Circuit breaker", mark: "?", red: true } : h.breakerTrip ? { label: "Circuit breaker tripped", mark: "✕", red: true } : { label: "Circuit breaker armed", mark: "✓", red: false });
+  rows.push(!h ? { label: "Bad-data stop switch", mark: "?", red: true } : h.breakerTrip ? { label: "Bad-data stop switch tripped", mark: "✕", red: true } : { label: "Bad-data stop switch armed", mark: "✓", red: false });
   // LIS disagreeing with ITSELF (status text vs its own flags). We publish the flag, so this never impeaches a
   // published value — it is an upstream observation, shown as its count.
   const mm = c?.outcome_keyword_mismatches, of = (c?.outcome_structural ?? 0) + (c?.outcome_keyword_fallback ?? 0);
