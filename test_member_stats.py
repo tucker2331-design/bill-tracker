@@ -76,8 +76,11 @@ Y25 = session(
      "HB4,01/12/2025,H Referred to Committee on Courts of Justice,H08"],
     [floor("2510001"), "H14001V2510077,H0001,Y,H0004,N", floor("2510003", no=("H0001", "H0002", "H0004")),
      "SV1,S0001,Y,S0002,Y"],
-    ['"Ann Able",H0001,HB1,1', '"Bo Best",H0002,HB1,2', '"Di Dunn",H0004,HB1,2', '"Ann Able",H0001,HB2,1',
-     '"Bo Best",H0002,HB2,2', '"Ann Able",H0001,HB3,1', '"Di Dunn",H0004,HB4,1'])
+    # rows as LIS writes them (20261 Sponsors.csv): PATRON_TYPE is "<position> - <role>", never a bare number
+    ['"Ann Able","H0001","HB1","1" - Chief Patron', '"Bo Best","H0002","HB1","2" - Co-Patron',
+     '"Di Dunn","H0004","HB1","3" - Chief Co-Patron', '"Ann Able","H0001","HB2","1" - Chief Patron',
+     '"Bo Best","H0002","HB2","2" - Co-Patron', '"Ann Able","H0001","HB3","1" - Chief Patron',
+     '"Di Dunn","H0004","HB4","1" - Chief Patron'])
 st = {}
 s25 = VH.closed_session("20251", "2025", Y25, NAMES, PARTY, st)
 b = {x["id"]: x for x in s25["bills"]}
@@ -87,6 +90,21 @@ ok(b["HB 2"]["out"] == 0, "a committee vote id never marks a bill out of committ
 ok(b["HB 3"]["out"] == 1 and b["HB 3"]["passed"] == 0, "a floor roll call it lost: out, not passed")
 ok(b["HB 1"]["cmte"] == "House Labor and Commerce" and b["HB 4"]["cmte"] == "House Courts of Justice", "committee")
 ok(b["HB 1"]["cosponsors"] == ["H0002", "H0004"], f"co-patrons, chief patron left out: {b['HB 1']['cosponsors']}")
+ok(all(x["sponsor"] not in x["cosponsors"] for x in b.values()),
+   "no bill lists its own sponsor as a co-signer (Codex #330: the role is '1 - Chief Patron', not '1')")
+ok(st.get("chief_patron_rows") == 4 and not st.get("unknown_patron_roles"), f"chief rows counted: {st}")
+import ast as _ast  # noqa: E402
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bill_tracker.py"), encoding="utf-8") as _f:
+    _bt = _ast.parse(_f.read())
+_known = next(_ast.literal_eval(n.value.args[0]) for n in _bt.body if isinstance(n, _ast.Assign)
+              and getattr(n.targets[0], "id", "") == "KNOWN_PATRON_ROLES")
+ok(set(_known) == set(VH.KNOWN_PATRON_ROLES), "the member history reads the same role vocabulary as the bill job")
+_bad = session(["HB1,One,H0001,Y,Y,Y,CHAP1,Passed,01/20/2025"], [], [], ['"Ann Able","H0001","HB1","1"'])
+try:
+    VH.closed_session("20251", "2025", _bad, NAMES, PARTY, {})
+    ok(False, "a Sponsors.csv with no Chief Patron must stop the build")
+except ValueError as e:
+    ok("DATA_ANOMALY" in str(e), f"no Chief Patron in the file stops the build: {e}")
 ok({r["id"] for r in s25["rollcalls"]} == {"2510001", "2510003", "SV1"}, "floor roll calls only (House + Senate)")
 ok(st["votes_not_floor"] == 1, "the committee vote is counted, not used")
 ok(P.standing(s25, "H", "D") == "majority" and P.standing(s25, "H", "R") == "minority", "standing from seats")
@@ -117,7 +135,7 @@ Y26 = session(["HB10,Ten,H0001,N,N,N,,Continued to 2027 in Labor and Commerce,02
               ["HB10,01/12/2026,H Referred to Committee on Labor and Commerce,H14",
                "HB11,01/12/2026,H Referred to Committee on Courts of Justice,H08",
                "HB11,02/01/2026,H Read third time and passed House,2610011"],
-              [floor("2610011", no=("H0004",))], ['"Ann Able",H0001,HB10,1', '"Ann Able",H0001,HB11,1'])
+              [floor("2610011", no=("H0004",))], ['"Ann Able","H0001","HB10","1" - Chief Patron', '"Ann Able","H0001","HB11","1" - Chief Patron'])
 c26 = J.read_closed("20261", Y26, COMMITTEES, LIS_MEMBERS, jst)
 HEAD = ["Bill", "Title", "Patron ID", "Outcome", "Crossed Over", "Last Committee", "House Floor", "Senate Floor",
         "Co-Patrons (JSON)", "History (JSON)"]

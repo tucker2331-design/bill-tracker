@@ -74,6 +74,18 @@ def votes_by_rollcall(text: str) -> Dict[str, Dict[str, str]]:
     return out
 
 
+# LIS's PATRON_TYPE is "<position> - <role>" ("1 - Chief Patron", "2 - Co-Patron"). The vocabulary is the bill job's
+# measured one (bill_tracker.KNOWN_PATRON_ROLES); test_member_stats.py checks the two stay equal (Codex, PR #330).
+KNOWN_PATRON_ROLES = frozenset({"Chief Patron", "Chief Co-Patron", "Co-Patron", "Offered",
+                                "Incorporated Chief Co-Patron"})
+
+
+def patron_role(patron_type: str) -> str:
+    """The role half of PATRON_TYPE, read the way bill_tracker._build_copatrons reads it."""
+    _order, _sep, role = patron_type.strip().partition(" - ")
+    return role.strip() or patron_type.strip()
+
+
 def closed_session(code: str, label: str, read: Callable[[str], str], committee_name: Dict[str, str],
                    party: Dict[str, str], stats: Optional[dict] = None) -> dict:
     """A finished session from LIS's bulk files. `read(name)` returns a file's text; `committee_name` maps a
@@ -83,10 +95,23 @@ def closed_session(code: str, label: str, read: Callable[[str], str], committee_
     chamber_of = {r["MBR_MBRNO"]: r["MBR_HOU"] for r in _rows(read("Members.csv")) if r.get("MBR_MBRNO")}
     rollcalls = votes_by_rollcall(read("VOTE.CSV"))
     cos: Dict[str, List[str]] = {}
+    sponsor_rows = chief_rows = 0
     for r in _rows(read("Sponsors.csv")):
         b = r.get("BILL_NUMBER", "").replace(" ", "")
-        if r.get("PATRON_TYPE") != "1" and r.get("MEMBER_ID"):
+        role = patron_role(r.get("PATRON_TYPE", ""))
+        sponsor_rows += 1
+        if role not in KNOWN_PATRON_ROLES:
+            stats["unknown_patron_roles"] = stats.get("unknown_patron_roles", 0) + 1
+        if role == "Chief Patron":
+            chief_rows += 1
+            continue
+        if r.get("MEMBER_ID"):
             cos.setdefault(b, []).append(r["MEMBER_ID"])
+    if sponsor_rows and not chief_rows:
+        # the filter above never fired: LIS changed how it writes the role, and every sponsor would count as their
+        # own co-signer (Codex, PR #330). Stop rather than publish an inflated baseline.
+        raise ValueError(f"DATA_ANOMALY {code}: {sponsor_rows} Sponsors.csv rows and no Chief Patron among them")
+    stats["chief_patron_rows"] = chief_rows
     hist: Dict[str, List[dict]] = {}
     for r in _rows(read("HISTORY.CSV")):
         hist.setdefault(r.get("Bill_id", "").replace(" ", ""), []).append(r)
