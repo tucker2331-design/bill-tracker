@@ -40,8 +40,10 @@ export function groupDrill<T>(rows: DrillRow<T>[], byCommittee: boolean): DrillG
   const out: DrillGroup<T>[] = [];
   const agenda = new Map<string, DrillRow<T>[]>();
   const rest: DrillRow<T>[] = [];
+  // add to a group in place: copying the group per row is quadratic (gemini_review_patterns #65)
+  const add = (m: Map<string, DrillRow<T>[]>, k: string, r: DrillRow<T>) => { const g = m.get(k); if (g) g.push(r); else m.set(k, [r]); };
   for (const r of rows) {
-    if (r.meets) agenda.set(r.meets, [...(agenda.get(r.meets) ?? []), r]);
+    if (r.meets) add(agenda, r.meets, r);
     else rest.push(r);
   }
   for (const day of [...agenda.keys()].sort()) out.push({ kind: "agenda", day, items: agenda.get(day)!.sort(byId).map((r) => r.item) });
@@ -54,8 +56,9 @@ export function groupDrill<T>(rows: DrillRow<T>[], byCommittee: boolean): DrillG
     return out;
   }
   const days = new Map<string, DrillRow<T>[]>();
-  for (const r of rest) { const k = r.latest ?? ""; days.set(k, [...(days.get(k) ?? []), r]); }
-  const order = [...days.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : b.localeCompare(a)));   // newest first, no date last
+  for (const r of rest) add(days, r.latest ?? "", r);
+  // newest first, no date last; equal keys compare 0 so the comparator is consistent
+  const order = [...days.keys()].sort((a, b) => (a === b ? 0 : a === "" ? 1 : b === "" ? -1 : b.localeCompare(a)));
   for (const k of order) out.push({ kind: "date", day: k || null, items: days.get(k)!.sort(byId).map((r) => r.item) });
   return out;
 }
