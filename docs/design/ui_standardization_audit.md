@@ -2,7 +2,7 @@
 tags: [design, audit, consistency, web]
 updated: 2026-12-20
 status: active
-open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5-#9 APPROVED 2026-12-20 (building); #10 ON HOLD (owner: that view may be redesigned); #1 shown as its own before/after demo, awaiting yes/no with #2-#4, #11, #12.
+open_loop: 12 findings demoed (https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn); #5-#9 APPROVED 2026-12-20 (building); #10 ON HOLD (owner: that view may be redesigned); #1 shown as its own before/after demo, awaiting yes/no with #2-#4, #11, #12; #13 (scope switch placement, owner-raised) proposed, awaiting owner.
 ---
 
 # UI standardization audit (2026-12-20)
@@ -32,6 +32,7 @@ one place".
 | 10 | War Room list repeats "can't call · no member calls…" and "contacts on the bill page" on every card on screen | Say it once above the list when it holds for every bill; drop the contacts line | Tufte redundancy | **On hold 2026-12-20** ("ten is good … we may end up redesigning this whole view") |
 | 11 | Sort drawn as filter pills; two pager styles; filter pills have no counts | Segmented for one-of; pills with counts for filters (PL-2, unbuilt); one text pager | Shape = function; Hearst facets | Later |
 | 12 | Sources: v6 (i)+foot line; War Room foot only; Search/Today/Calendar none | v6 pattern everywhere | P20 / every number sourced | Later |
+| 13 | (Owner-raised 2026-12-20, from #11.) The site-wide **Tracking / Full GA** switch already governs Today, Calendar, Search and War Room (`App.tsx` `ScopeSwitch`, `useScope`), but it sits beside the site name, far from the tabs; the owner did not know it existed and took the War Room's five-option bar (All / Involved / Supporting / Watching / Opposing — the team-position filter) for it. It also shows on Health, Team and legislator pages, where it changes nothing, and its "Full GA" label is a Virginia word hard-coded for every state (12 places in `web/src`) | Keep ONE switch (no per-page copies); move it to the right end of the tab row, drawn as a segmented control so it does not read as a tab; show it only on the four tabs it changes; word it "Tracking / All bills". The position filter stays a War Room page control | Jobs: a feature nobody finds does not exist; HIG: always show the current scope, controls and content stay distinct, options on the screen they affect; shape = function (#11); Standard #6 | **Proposed 2026-12-20, awaiting owner** (demo not yet built) |
 
 **Checked and NOT a finding:** the red "Calendar unknown" in the header follows P25a (unverified is red) — and in the
 local build it came from the missing calendar mock. Calendar tab not reviewed (its local mock failed). Health gauges
