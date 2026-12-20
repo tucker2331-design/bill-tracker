@@ -95,3 +95,7 @@ Move frontend CI to a supported LTS already exercised by these builds (Node 24).
 December 20 read-only `site_probe.py`: all six checks pass (site + deployment for VA, PA, CA). VA serves main `3d6a8a5`; PA/CA serve main ancestor `f55b9ff` with no newer applicable site changes. Assets, security headers, unauthenticated 401, deep links and district JSON verified. No private data is exposed by this probe and no writes occur. Public endpoint health does not prove the authenticated data's semantic accuracy.
 
 After shared date changes, every frontend golden command passes. VA/PA/CA builds and changed-file lint pass. Approved legislator v7 is pixel-identical at 1440, 1180 and 390 widths (zero pixels different). UI standardization #7 is implemented in PR #336; other UI findings remain queued. Node 24 is now selected for the two frontend CI workflows; Python migration remains open.
+
+### PA feed integrity fix
+
+`states/openstates_csv.py` now rejects PK-prefixed truncated ZIPs before cache replacement and serializes same-process downloads. PA member-stat regressions verify the last valid cached archive survives. No additional external feed was introduced. Existing daily current-session download in `pa_legislators.py` is a reuse path for PA calls: a separate manual-refresh downloader is unnecessary, but vote-content progression still needs its own liveness check.

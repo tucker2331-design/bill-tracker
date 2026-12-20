@@ -194,6 +194,13 @@ with tempfile.TemporaryDirectory() as d:
           raises(lambda: OS.get(other, osd, 1, opener=lambda r, t: Resp(b"<html>")), ValueError, "did not answer with a zip")
           and not glob.glob(os.path.join(osd, "*.part")) and len(glob.glob(os.path.join(osd, "*.zip"))) == 1)
 
+    check("a truncated PK body is rejected without replacing the valid cached archive",
+          raises(lambda: OS.get(good, osd, 1, opener=lambda r, t: Resp(b"PK\x03\x04truncated"),
+                                clock=lambda: clock[0]), ValueError, "did not answer with a zip")
+          and len(glob.glob(os.path.join(osd, "*.zip"))) == 1)
+    OS.get(good, osd, 86400, opener=lambda req, to: n.append(1) or Resp(zbytes), clock=lambda: clock[0])
+    check("the last valid archive still reads without a request", len(n) == 1)
+
     def refuse(req, to):
         raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
     check("a 403 stops, no retry", raises(lambda: OS.get(other, osd, 1, opener=refuse), OS.Refused))

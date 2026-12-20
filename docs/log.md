@@ -8,6 +8,11 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | PA bulk vote cache refuses truncated ZIP responses
+
+- `openstates_csv.get` validates the ZIP directory before replacing a cached archive; a PK prefix alone is insufficient. Process lock serializes concurrent cache/download operations, matching the fetcher's source-access policy.
+- `test_pa_member_stats.py` passes, including truncated-download rejection, last-good cache retention and HTTP 403 halt without retry. Audit #197. Source URLs, request cadence and frozen model artifacts unchanged.
+
 ## [2026-12-20] fix | Approved shared date vocabulary and explicit legislative clocks
 
 - UI standardization #7: one formatter for full dates, weekday dates and elapsed ages across bill views, Today, Calendar, timeline, Health and team entries. Source date-only values stay dates; timestamps use the state's clock.
