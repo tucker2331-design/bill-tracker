@@ -1,4 +1,4 @@
-name: 🛡️ Code Scan (Semgrep + mypy — the DETERMINISTIC reviewers)
+name: "ALL · Code · Test — security and type scan"
 
 # WHY THIS EXISTS (docs/workflow/reviewer_strategy.md)
 # Our LLM reviewers are correlated with each other: similar architectures, overlapping training, similar

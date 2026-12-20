@@ -526,7 +526,7 @@ def main():
         # Mirror to Slack (dormant until SLACK_WEBHOOK_URL is set). The non-zero
         # exit below already escalates to a GitHub Actions failure email; this adds
         # a faster, specific channel naming the breached invariant(s).
-        _notify_slack(f"🚨 *Accuracy Sentinel FAILED* (calendar) — {len(failed)} invariant(s): {', '.join(failed)}")
+        _notify_slack(f"🚨 *VA · Calendar · Check FAILED* (every meeting action has a time) — {len(failed)} invariant(s): {', '.join(failed)}")
         _ledger("accuracy", f"{len(failed)} accuracy invariant(s) breached: {', '.join(failed)}")
         return 1
     print("\n✅ SENTINEL PASS — all accuracy invariants hold.")

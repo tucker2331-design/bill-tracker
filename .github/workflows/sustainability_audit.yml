@@ -1,4 +1,4 @@
-name: 🧭 Sustainability Audit (time-bomb sweep)
+name: "VA · Storage · Check — capacity, schema, retention"
 
 # Standard #1/#2/#8: the recurring, EXPANSION-AWARE guard against LATENT failures
 # — code correct on today's data but wired to a trigger that hasn't fired yet.

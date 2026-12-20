@@ -1,4 +1,4 @@
-name: 🗺️ Cross-State Bill Scan (read-only, budgeted)
+name: "ALL · Bills · Report — similar bills elsewhere"
 
 # Manual dispatch ONLY — never scheduled. For ONE bill, searches every Open States jurisdiction classified
 # `state` (50 states + DC + Puerto Rico) for bills on the same subject, fetches each candidate's newest text

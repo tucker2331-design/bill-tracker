@@ -1,4 +1,4 @@
-name: 🗄️ Session Archive (preserve + roll over)
+name: "VA · Archive · Update — save the finished session"
 
 # Preserve each session's output (and the one-time C7_1a audit corpus) in the
 # SEPARATE archive workbook, so the live workbook stays under the 10M-cell cap and

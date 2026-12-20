@@ -1,4 +1,4 @@
-name: 🧯 State incident ledger (PA, CA, NY fire drill + status)
+name: "ALL · Health · Incident record — monthly test and status, per state"
 
 # Every other state's days-clean ledger, in its own spreadsheet (owner 2026-12-15). The same fire drill as Virginia's
 # incident_ledger.yml (a `_drill` row written to the REAL ledger and read back, excluded from the clock), once per

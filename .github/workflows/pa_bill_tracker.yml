@@ -1,4 +1,4 @@
-name: PA bill tracker (Pennsylvania site)
+name: "PA · Bills · Update"
 
 # Pennsylvania's own scheduled job: the PA intake (states/pa_*) written to PA's OWN spreadsheet (PA_SPREADSHEET_ID).
 # Fetch rules (owner 2026-10-31): bulk feeds only, at most one request per URL per hour, one at a time, honest UA,
@@ -76,6 +76,6 @@ jobs:
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
           python3 -c 'import json, os, urllib.request
-          body = json.dumps({"text": "CRITICAL [PA_BILL_TRACKER/API_FAILURE] the PA bill tracker job failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
+          body = json.dumps({"text": "CRITICAL [PA_BILL_TRACKER/API_FAILURE] PA · Bills · Update failed; the site keeps its last published data. " + os.environ["RUN_URL"]}).encode()
           req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
           urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"

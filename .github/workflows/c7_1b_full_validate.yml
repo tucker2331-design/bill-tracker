@@ -1,4 +1,4 @@
-name: ✅ Structural Router Full Validation (PR-C7.1b)
+name: "VA · Calendar · Report — action sorting, full re-check"
 
 # Full-scale validation of structural_router.py against ALL X-Ray
 # Section-9 flagged rows. Measures the false-positive collapse (rows →

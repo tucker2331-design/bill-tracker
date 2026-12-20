@@ -1,4 +1,4 @@
-name: 🔬 Structural Audit of Section 9 Flagged Rows (PR-C7.1d)
+name: "VA · Calendar · Report — actions missing a meeting time"
 
 # Read-only audit. Categorizes every X-Ray Section 9 "meeting action
 # without time" flagged row against LIS LegislationEvent structural

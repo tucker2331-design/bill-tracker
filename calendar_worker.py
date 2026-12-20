@@ -5086,7 +5086,7 @@ def run_calendar_update():
         # I1–I3 data anomalies). We are past the dedup gate above, so a repeated
         # CRITICAL with the same dedup_key won't double-post within a cycle.
         if (severity or "").upper() == "CRITICAL":
-            notify_slack(f"🚨 *Mastermind Ghost Worker 2 (calendar)* [{(category or 'UNKNOWN').upper()}]\n{message}")
+            notify_slack(f"🚨 *VA · Calendar · Update* [{(category or 'UNKNOWN').upper()}]\n{message}")
 
     # PR-C1: single chokepoint for every master_events.append in this run.
     # All 5 append sites route through here so write-time invariants fire in
@@ -8690,7 +8690,7 @@ def run_calendar_update():
                     # secret, so this stays safe pre-wiring. (The trip CRITICAL above
                     # already posted once; the STUCK escalation adds the "frozen N
                     # cycles" context that warrants a second, louder ping.)
-                    notify_slack(f"🛑🛑 *Mastermind Ghost Worker 2 (calendar)* — CIRCUIT BREAKER STUCK\n{_stuck}")
+                    notify_slack(f"🛑🛑 *VA · Calendar · Update* — CIRCUIT BREAKER STUCK\n{_stuck}")
                     print("🛑🛑 Failing the run (exit 1) so the stuck breaker ESCALATES to a GitHub "
                           "Actions failure email — past the in-sheet-only alert.")
                     sys.exit(1)

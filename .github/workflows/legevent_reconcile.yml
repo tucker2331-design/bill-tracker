@@ -1,4 +1,4 @@
-name: 🔎 Reconciliation Tripwire (Sheet1 vs official minutes)
+name: "VA · Votes · Check — committee votes match the minutes"
 
 # Standard #2: periodically diff our output against an INDEPENDENT LIS source
 # (the official committee MinutesBook — NOT used by the worker pipeline). Catches

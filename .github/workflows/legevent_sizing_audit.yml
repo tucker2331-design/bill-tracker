@@ -1,4 +1,4 @@
-name: 📐 LegEvent Sizing Audit (PR-C6.4)
+name: "VA · Calendar · Report — data size"
 
 # Read-only sizing audit for PR-C7's structural pivot. See
 # tools/legevent_sizing/sizing_audit.py for full context (PR-C3 hang

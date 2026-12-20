@@ -1,4 +1,4 @@
-name: 🧪 Golden Tests (worker logic)
+name: "ALL · Code · Test — worker results unchanged"
 
 # S-2 (sweep_findings): the STDLIB-only structural_tests.yml is the always-on fast lane, but the full worker
 # golden suites + the pure-logic unit tests import calendar_worker / pandas / pytz, so they never ran in CI —

@@ -1,4 +1,4 @@
-name: 🔬 STM Order-Invariance Oracle
+name: "VA · Calendar · Check — same result in any data order"
 
 # Proves the incremental-STM safety invariant on REAL data: runs the worker with
 # STM_ORDER_INVARIANCE_CHECK=1, which re-runs the STM in bill-grouped order and

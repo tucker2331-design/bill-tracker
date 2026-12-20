@@ -112,6 +112,11 @@ Points 1-9 are the original audit. Points 10-15 were codified in PR-C7.0.5 after
 18. **Secret Scan (mechanical, going private).** `tools/secret_scan.py` FAILS on a live credential shape in any tracked
     file or in any commit the push adds (a key added then removed stays in history). Repo-wide, every push: GitHub's free
     secret scanning stops covering the repo once it is private. See `docs/ideas/going_private.md` A7.
+20. **Workflow Names (mechanical, 2026-12-20).** `tools/workflow_names.py` FAILS unless every workflow title reads
+    `<Where> · <What> · <Kind>` (fixed lists; Where = one of 56 jurisdiction codes, US, ALL or MASTER), titles are
+    unique, and every `workflow_run` trigger names an existing title. **Why:** the owner couldn't tell what "Section 9"
+    or "Mastermind Ghost Worker 2" meant; and a `workflow_run` trigger keys on the TITLE, so a rename that missed one
+    would silently stop the job it starts. Plan: `docs/ideas/naming_standardization.md`.
 19. **Workflow Token Rights (mechanical, 2026-11-22).** `tools/workflow_permissions.py` FAILS unless every
     `.github/workflows/*.yml` declares a `permissions:` block (top level, or in every job) and none uses `write-all`.
     **Why:** 25 of 38 workflows inherited the repo default; when the owner sets the default to Read, a job leaning on the
@@ -166,8 +171,8 @@ Points 1-9 are the original audit. Points 10-15 were codified in PR-C7.0.5 after
 
 Full version: `docs/architecture/calendar_pipeline.md`.
 
-1. **bill_tracker.py (backend) + `web/` (React+Vite+TS SPA → Cloudflare Workers static-assets, `wrangler.toml` `[assets]`)** — the lobbyist PRODUCT. `bill_tracker.py` writes the `Bill_Tracker` tab; the SPA reads it via gviz. The old `pages/v2_shadow_test.py` + `backend_worker.py` ("Mastermind Ghost Worker") path is **PAUSED/legacy**, not the product.
-2. **calendar_worker.py + test_auto_calender.py** — calendar subsystem ("Mastermind Ghost Worker 2"); merges into the product at the calendar↔product merge once at 100% accuracy.
+1. **bill_tracker.py (backend) + `web/` (React+Vite+TS SPA → Cloudflare Workers static-assets, `wrangler.toml` `[assets]`)** — the lobbyist PRODUCT. `bill_tracker.py` writes the `Bill_Tracker` tab; the SPA reads it via gviz. The old `pages/v2_shadow_test.py` + `backend_worker.py` ("Mastermind Ghost Worker") path is **PAUSED/legacy**, not the product (its job is titled "VA · Bills · Update — old version (paused)").
+2. **calendar_worker.py + test_auto_calender.py** — calendar subsystem (job title "VA · Calendar · Update", formerly "Mastermind Ghost Worker 2"); merges into the product at the calendar↔product merge once at 100% accuracy.
 3. **pages/ray2.py** (+ `calendar_xray.py` backup) — X-Ray diagnostic. Streamlit serves `pages/ray2.py`. Root `calendar_xray.py` is diff-identical backup. `xray.py` is deprecated.
 
 **Cadence:** do NOT hardcode a worker interval here — it drifts. Both scheduled workers fire on a fast cron and SELF-THROTTLE to real legislative activity (LIS-safety guardrail #5). Authoritative per-job cadence ledger: `docs/knowledge/lis_api_safety.md`.
