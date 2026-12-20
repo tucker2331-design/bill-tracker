@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] fix | Vote check follows Sheet1's session (was pinned to 2026)
+Open anti-pattern #20. `reconcile_votes.py` now reads Sheet1 first: session from Sheet1!V1 (the calendar worker's
+marker, 20271 today), a mismatched `--session` is NOT JUDGED, no committee report to check means NOT JUDGED with no LIS
+request (true today), and the 50-book floor applies only once our rows name 100+ meetings. Audit #191; tests
+`test_reconcile_votes.py`.
+
 ## [2026-12-20] build | Feed liveness: a source that stops moving now fails (VA siblings + clock, PA/CA liveness row)
 The source register's open loop. Measured LIS's blob stamps: every file of 20271 rewritten nightly at 00:00 UTC except
 HISTORY.CSV (2026-07-30, 143 days behind). New `feed_liveness.py` judges each file against its siblings and the clock

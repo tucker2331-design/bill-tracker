@@ -333,7 +333,9 @@ measures them with the same rule (`_sheet_quality`, two batch reads per sheet; a
 
 ## 20. The vote reconciliation is pinned to the 2026 session (found 2026-12-17)
 
-**Status:** open. **Severity:** `WARN` (a false alarm once 2027 votes exist; no wrong data reaches users).
+**Status:** resolved-in-PR#332 (2026-12-20): the session comes from Sheet1!V1; no LIS call when there is nothing to
+check; the book floor scales with our own rows. [[failures/assumptions_audit]] #191, [[log]] 2026-12-20.
+**Severity:** `WARN` (a false alarm once 2027 votes exist; no wrong data reaches users).
 
 `tools/reconciliation/reconcile_votes.py` defaults `--session 20261`, and `legevent_reconcile.yml` passes no
 session. It compares whatever Sheet1 holds against that session's MinutesBook. Since the 20271 rollover, Sheet1
