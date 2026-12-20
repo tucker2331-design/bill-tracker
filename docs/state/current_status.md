@@ -123,6 +123,20 @@ status: active
 - Also open (owner-triggered): `/code-review ultra`. ~~co-patrons backfill~~ — superseded, see above.
 
 ## READY
+- **⭐ TOP OF THE SHARED QUEUE, FOR THE OTHER AGENT (owner 2026-12-20: "do queue the individual legislator predictions.
+  Put that probably at the top of the queue, for the other agent"): Pennsylvania member vote calls**, the same feature
+  Virginia has (the War Room member bar: one call per member, shown only when the model is confident; the confidence
+  cutoff is fixed on one year and carried unchanged into the next — [[testing/first_vote]]). PA's model is already
+  tested: 89.2% vs always-yes 87.5% (2025–26), 97.7% on the most confident two thirds, crossover AUC 0.822
+  ([[ideas/state_baseline_parity]], [[testing/pa_replication]]). What it takes: a live member-vote feed (Open States
+  CSVs are refreshed by hand today), a frozen cutoff, a served-calls tab like VA's `War_Room_Calls`, the War Room bar on
+  the PA site. CA/NY stay paused.
+- **QUEUED FOR THE OTHER AGENT (owner 2026-12-20: "queue all of them"), after the two above, in order:** content referees
+  for feed liveness in session (meetings held vs actions dated) + VOTE.CSV liveness ([[architecture/state_source_register]]);
+  the class for carried bills ([[state/open_anti_patterns]] #21); naming Phase 2 file renames ([[ideas/naming_standardization]]);
+  PA's January session rollover (needs the new Open States session URL — owner); NY site. Owner decisions still open (not
+  to build until answered): PA bill summaries (AI read vs memo title), a Virginia election-results source, "Laws they
+  work on" source, PA 2023–24 votes, same-day VA actions before Jan 13.
 - [[design/ui_standardization_audit]] — **APPROVED, TO BUILD — SHARED QUEUE, FOR THE OTHER AGENT (owner 2026-12-20:
   "Approve all of them and put them in the shared queue for the other agent to work on").** Build, in this order:
   #1 Search pop-up and War Room bill page draw their shared parts the same (demo: https://claude.ai/artifact/Uio9DB5eLTVdW5P7mS8a5D;

@@ -42,7 +42,11 @@ export function parseMemberStats(grid: string[][], id: string): StatsLoad {
   }
 }
 
-export interface PageMember { id: string; otherIds: string[]; name: string; chamber: string; district: string; party: string; serving: boolean }
+export interface PageMember {
+  id: string; otherIds: string[]; name: string; chamber: string; district: string; party: string; serving: boolean;
+  /** legislators_rules.Legislator: null = the tab does not carry it yet; "" = the state publishes none / not on record */
+  email?: string | null; chamberSince?: string | null; offices?: { kind: string; address: string; phone: string }[];
+}
 export interface PageSeatCommittee { key: string; seats: { memberId: string; role: string }[] }
 interface Block { count: number; moe: number; of: number }
 export interface PageDetail {
@@ -96,7 +100,7 @@ export function assemblePage(x: {
   const names = Object.fromEntries(detail.neighbors.map((n) => n.d).filter((d) => same.has(d)).map((d) => [d, same.get(d)]));
   const first = stats.first_session;
   const data = {
-    member: { name: me.name, party: me.party }, body, district: dnum, first_session_in_data: first,
+    member: { name: me.name, party: me.party, ...contact(me) }, body, district: dnum, first_session_in_data: first,
     seats: [...seats].sort(), chairs: [...chairs].sort(), facts,
     places: detail.district.places, local: detail.district.local, senate_overlap: detail.district.senate_overlap,
     senators: other, people: detail.district.people, median_income: detail.district.median_income,
@@ -106,6 +110,20 @@ export function assemblePage(x: {
   };
   return { DATA: data, BILLS: stats.bills, DETAIL: detail, LINKS: {}, PA_MEDIAN_INCOME: chamber.statewide.median_income,
            text: x.text, words: jobWords(x.words, stats.words) };
+}
+
+/** The member's capitol office and contact lines (owner 2026-12-20: "drop the district office info but make sure to
+ *  really fill out the capital office info phone number email and actual office number ... if you cant find a email
+ *  ... just say that"). Read as published (the address carries the room; never split out of the text). `email` and
+ *  `since` keep null apart from "" (not published / not on record) so the page never says "none" for a column that
+ *  was simply not written yet. */
+export function contact(me: PageMember): { since: string | null; email: string | null; capitol: { address: string; phone: string } | null } {
+  const cap = (me.offices ?? []).find((o) => o.kind === "capitol");
+  return {
+    since: me.chamberSince === undefined ? null : me.chamberSince,
+    email: me.email === undefined ? null : me.email,
+    capitol: cap ? { address: cap.address, phone: cap.phone } : null,
+  };
 }
 
 /** The state's words with the job's derived words laid over them: only a key the state declares, only a string. */

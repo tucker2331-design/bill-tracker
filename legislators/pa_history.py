@@ -184,7 +184,8 @@ def session(code: str, export_root, people: List[M.Person], open_: bool, stats: 
                       "cosponsors": [x for x in ids[1:] if x],
                       "cmte": f"{own} {parts[first]['committee']}" if first is not None else "",
                       "out": int(out), "passed": int(passed), "law": int(r.get("outcome") == "signed"),
-                      "last": last, "title": r.get("title", ""), "name": None})
+                      "end": end_of(r.get("outcome", ""), open_), "last": last, "title": r.get("title", ""),
+                      "name": None})
     names = {k: p.name for k, p in directory.by_key.items()}
     stats.update({"bills": len(bills), "documents": len(recs), "window": [start, end],
                   "sponsor_links": {k: link[k] for k in ("members_sponsor_seats", "members_linked",
@@ -193,6 +194,19 @@ def session(code: str, export_root, people: List[M.Person], open_: bool, stats: 
                   "district_attr_misspelt": extras.get("district_attr_misspelt", 0)})
     return {"code": code, "label": label(code), "open": open_, "bills": bills, "rollcalls": [],
             "party": party, "chamber_of": chamber_of, "names": names}
+
+
+def end_of(outcome: str, open_: bool) -> str:
+    """How a bill ended (portfolio's `end`), from the adapter's outcome. PENNSYLVANIA RULE (isolated here, Standard #6):
+    a bill not enacted by the end of the two-year session dies with it; nothing carries into the next session (a
+    returning idea is a new bill with a new number). So in a CLOSED session every bill that is not law and not vetoed
+    reads "dead". Breaks if PA ever carries bills over. Nothing watches for that today: it would show as a closed
+    session's bill with an action dated after the session ended, which no check reads yet."""
+    if outcome == "signed":
+        return ""
+    if outcome == "vetoed":
+        return "vetoed"
+    return "" if open_ else "dead"
 
 
 def member_of(people: Iterable[M.Person]) -> Dict[str, str]:

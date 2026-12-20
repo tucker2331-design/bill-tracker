@@ -16,8 +16,8 @@ const shared = {
   // be their first bill, so the page says "2025 or earlier"
   data_start: "2025", span: "2025–27", votes_source: "LIS roll calls (VOTE.CSV)",
   towns_info: "Census ACS 2020–24 for each county and independent city. Where one is only partly in the district, its numbers are for the whole county or city, and the share of its land inside the district is shown under its name.",
-  carry_info: "Usual for bills like theirs: how many would have got out of committee if their bills did as well as 2025 bills sent to the same committees by members of the same party standing. 2026–27 counts a bill continued from 2026 once. Bill names: LIS's short title.",
-  newest_info: "Their bills in 2026–27, newest bill number first. Names are LIS's short titles.",
+  carry_info: "Usual for bills like theirs: how many would have got out of committee if their bills did as well as bills from earlier sessions sent to the same committees by members of the same party standing. A bill continued into the next session counts once, in the session it was introduced, with its newest status. Bill names: LIS's short title.",
+  newest_info: "Their bills in their most recent session, newest bill number first. Names are LIS's short titles.",
   el_need: "needs VA results",
   el_results_info: "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs Virginia election results, which are not loaded yet.",
   next_election: "Primary June 2027 · general Nov 2, 2027",

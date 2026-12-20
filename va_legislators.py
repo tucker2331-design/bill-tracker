@@ -216,7 +216,7 @@ def main(argv):
         print(f"{ROSTER_TAB}: ok ({roster_stats['roster_seats']} seats, {roster_stats['roster_committees']} committees)")
     if stats_grid is not None:
         sheet_replace.replace_or_create(sheet, STATS_TAB, stats_grid)   # ONE request; every column (no stale "Stats 2")
-        print(f"{STATS_TAB}: ok ({ms_stats['member_stats_rows']} members, term {ms_stats['member_stats_term']})")
+        print(f"{STATS_TAB}: ok ({ms_stats['member_stats_rows']} members, sessions {ms_stats['member_stats_sessions']})")
     return 0 if status == "ok" and not roster_failed and not stats_failed else 1
 
 if __name__ == "__main__":

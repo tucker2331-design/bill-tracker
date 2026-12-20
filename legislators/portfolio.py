@@ -11,6 +11,8 @@ Session: {"code": "20261", "label": "2026", "open": bool, "bills": [Bill], "roll
           "party": {member_id: "D"|"R"|...}, "chamber_of": {member_id: "H"|"S"}}
 Bill:    {"id": "HB 9", "origin": "H"|"S", "sponsor": member_id, "cosponsors": [member_id], "cmte": committee name
           or "" (the first committee it was referred to in its own chamber), "out": 0|1, "passed": 0|1, "law": 0|1,
+          "end": "" | "dead" | "carried_dead" | "carried" | "vetoed" (how it ended other than in law; optional),
+          "live": true when a later session still carries it (the site shows it; optional),
           "last": [iso date, "H"|"S"|"", action words, committee or ""] or None, "title": str, "name": str|None}
 RollCall: {"chamber": "H"|"S", "votes": {member_id: "Y"|"N"|other}}
 
@@ -18,7 +20,8 @@ Definitions (the demo's, written once here)
 -------------------------------------------
 * Usual for bills like theirs (`expected`): for each bill, the out-of-committee rate of bills in EARLIER sessions
   with the same chamber, committee and sponsor standing (majority/minority); a key never seen before takes the
-  earlier sessions' overall rate. Earlier sessions only: a session is never its own benchmark.
+  earlier sessions' overall rate. Earlier sessions only: a session is never its own benchmark. A bill in the open
+  session not yet referred to a committee takes its chamber and standing's rate across every committee.
 * Contested roll call: 10% or more of those voting yes or no voted no. Crossing: voting against the majority of
   one's own party on that roll call (a party tie is no majority: nobody crosses). Rank: 1 + members of the same
   party and chamber who crossed LESS often, out of every such member with MIN_CONTESTED or more contested votes.
@@ -54,19 +57,26 @@ def expected_rates(sessions: List[dict]) -> Dict[int, float]:
     """id(bill) -> the usual out-of-committee rate for bills like it, from earlier sessions only. A bill whose session
     has no earlier session is absent (no benchmark exists)."""
     acc = collections.defaultdict(lambda: [0, 0])
+    wide = collections.defaultdict(lambda: [0, 0])        # (chamber, standing), every committee
     tot = [0, 0]
     out: Dict[int, float] = {}
     for s in sessions:
         keyed = []
         for b in s["bills"]:
-            k = (b["origin"], b["cmte"], standing(s, b["origin"], s["party"].get(b["sponsor"], "")))
-            keyed.append((b, k))
+            std = standing(s, b["origin"], s["party"].get(b["sponsor"], ""))
+            k = (b["origin"], b["cmte"], std)
+            keyed.append((b, k, (b["origin"], std)))
             if tot[1]:
-                n, d = acc[k]
+                # a bill in the session under way that is not referred yet (a prefile) has no committee to compare
+                # with: it takes the rate for its chamber and standing across every committee, never the rate of
+                # earlier bills that ALSO show no committee (those never went to one; measured 2026-12-20: H0335's two
+                # 2027 prefiles read "usual 1.6 of 2" that way)
+                n, d = wide[k[0], std] if s.get("open") and not b["cmte"] else acc[k]
                 out[id(b)] = n / d if d else tot[0] / tot[1]
-        for b, k in keyed:
-            acc[k][0] += b["out"]
-            acc[k][1] += 1
+        for b, k, w in keyed:
+            for a in (acc[k], wide[w]):
+                a[0] += b["out"]
+                a[1] += 1
             tot[0] += b["out"]
             tot[1] += 1
     return out
@@ -91,7 +101,8 @@ def bill_rows(member: str, sessions: List[dict], shown: Iterable[str]) -> List[d
     """The page's bill list (BILLS): every bill they sponsored in the sessions the carry table shows."""
     keep = set(shown)
     return [{"s": s["label"], "id": b["id"], "name": b.get("name"), "title": b["title"], "cmte": b["cmte"],
-             "out": b["out"], "passed": b["passed"], "law": b["law"], "last": b["last"]}
+             "out": b["out"], "passed": b["passed"], "law": b["law"], "end": b.get("end", ""),
+             "live": bool(b.get("live")), "last": b["last"]}
             for s in sessions if s["label"] in keep for b in s["bills"] if b["sponsor"] == member]
 
 

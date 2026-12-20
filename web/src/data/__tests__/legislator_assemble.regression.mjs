@@ -2,7 +2,7 @@
  *  row, the Legislators and Committee_Roster tabs and the per-district census files. Real files: Virginia's House
  *  chamber file and HD 1's neighbourhood file; the approved demo's own data for the shape the page reads. */
 import fs from "node:fs";
-import { STATS_HEADER, parseMemberStats, assemblePage, jobWords } from "/tmp/legislator_assemble.mjs";
+import { STATS_HEADER, parseMemberStats, assemblePage, jobWords, contact } from "/tmp/legislator_assemble.mjs";
 import { unpackDetail } from "/tmp/legislator_detail.mjs";
 let pass = 0, fail = 0;
 const ok = (n, c, why = "") => { console.log(`  ${c ? "ok  " : "FAIL"} ${n}${c ? "" : " — " + why}`); c ? pass++ : fail++; };
@@ -64,5 +64,15 @@ ok("the job's derived words replace the state's (a new session rolls the span ov
   derived.words.span === "2025–28" && derived.words.chamber === "Senate");
 ok("a derived word the state does not declare, or one that is not a string, is ignored",
   !("n" in derived.words) && jobWords({ a: "x" }, { a: 1, b: "y" }).a === "x" && !("b" in jobWords({ a: "x" }, { b: "y" })));
+// ── contact: capitol office as published, email and service start with "not written yet" kept apart from "none" ──
+const offices = [{ kind: "district-mail", address: "P.O. Box 1", phone: "1" }, { kind: "capitol", address: "Room 706, GAB", phone: "804-698-1074" }];
+const c1 = contact({ ...me, offices, email: "a@b.org", chamberSince: "2022-01-12" });
+ok("capitol office only (the district office is dropped), address as published", c1.capitol?.address === "Room 706, GAB"
+  && c1.capitol?.phone === "804-698-1074" && c1.email === "a@b.org" && c1.since === "2022-01-12", JSON.stringify(c1));
+const c2 = contact({ ...me, offices: [offices[0]], email: "", chamberSince: "" });
+ok("no capitol office -> null; a state that publishes no email -> ''", c2.capitol === null && c2.email === "" && c2.since === "", JSON.stringify(c2));
+const c3 = contact(me);
+ok("a tab without the columns -> null (never read as 'none published')", c3.email === null && c3.since === null, JSON.stringify(c3));
+ok("the page's member carries them", "capitol" in D.member && "email" in D.member && "since" in D.member, JSON.stringify(D.member));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

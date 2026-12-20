@@ -15,9 +15,9 @@ co-patron added to HB 26, measured 2026-12-20):
   * the session under way: the Bill_Tracker tab (LIS's bulk HISTORY.CSV for 20271 stopped updating 2026-07-30),
     party and chamber from today's Legislators tab.
 
-VIRGINIA RULE (isolated here, Standard #6): a House term is two years starting in an even year (elected the November
-before), so an odd-year session joins the even-year session before it as one row ("2026–27"); a bill continued from
-the first year keeps its number (va_history.biennium).
+VIRGINIA RULE (isolated here, Standard #6): one row per session year (owner 2026-12-20: the page said "13 bills this
+session" under a header tracking 2027, when 11 were 2026 bills). A bill continued from 2026 keeps its number in 2027, so
+it is counted once, in 2026, with its newest status (va_history.split_years).
 
 FAILS LOUD, NEVER PARTIAL. Any closed session that cannot be read whole raises, the tab is kept, and the run fails
 (Slack): a member's page built from part of the record would undercount without saying so.
@@ -41,12 +41,6 @@ BLOB = "https://lis.blob.core.windows.net/lisfiles/{code}/{file}"
 # e.g. John McGuire and Suhas Subramanyam, who left for Congress in January 2025). Their bills count in the "party
 # unknown" group, published as sponsors_without_party. A broken party source shows up as most sponsors, not a few.
 MAX_PARTY_MISSING = 0.10
-
-
-def term_label(year: int) -> str:
-    """Virginia House term of a session year: 2026 and 2027 -> "2026–27"."""
-    start = year if year % 2 == 0 else year - 1
-    return f"{start}–{str(start + 1)[2:]}"
 
 
 def closed_codes(active: str, authorized) -> List[str]:
@@ -94,20 +88,21 @@ def build(bill_values: List[list], legislators: List[list], closed: List[dict], 
     party_now = {m: r["Party"].strip() for m, r in by_id.items() if r["Party"].strip()}
     chamber_now = {m: word[r["Chamber"].strip()] for m, r in by_id.items() if r["Chamber"].strip() in word}
     year = int(active[:4])
-    label = term_label(year)
     chamber_of = {**(closed[-1]["chamber_of"] if closed else {}), **chamber_now}
     open_s = VH.open_session(active, str(year), bill_values, party_now, chamber_of, chambers)
-    first_year = [s for s in closed if term_label(int(s["code"][:4])) == label]
-    earlier = [s for s in closed if term_label(int(s["code"][:4])) != label]
-    term = VH.biennium(label, first_year[-1], open_s) if first_year else {**open_s, "label": label}
-    sessions = earlier + [term]                                       # carry / ties / first session
+    if closed:
+        last, open_row = VH.split_years(closed[-1], open_s)
+        sessions = closed[:-1] + [last, open_row]                     # carry / ties / first session
+    else:
+        sessions = [open_s]
     names: Dict[str, str] = {}
     for s in closed:
         names.update(s.get("names", {}))
     names.update({m: r["Name"].strip() for m, r in by_id.items() if r["Name"].strip()})
     grid, stats = MS.grid(order, sessions, closed, names, now_utc)
-    stats.update({"member_stats_term": label, "member_stats_sessions": [s["code"] for s in sessions],
-                  "member_stats_open_bills": len(open_s["bills"])})
+    stats.update({"member_stats_sessions": [s["code"] for s in sessions],
+                  "member_stats_open_bills": len(open_s["bills"]),
+                  "member_stats_open_new_bills": len(sessions[-1]["bills"])})
     return grid, stats
 
 
