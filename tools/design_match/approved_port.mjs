@@ -65,9 +65,16 @@ export function loadApproved(designDir) {
     else if (l.in === "script") script = liftOnce(script, l, `script lift ${l.key}`);
     else fail(`lift ${l.key}: "in" must be markup or script`);
   }
+  // words: the demo's own state/chamber words. Script lifts read them as __page.words.<key>; the fixture carries the
+  // demo's values, so the check rebuilds the demo exactly. Every word a lift reads must be declared, and every declared
+  // word must be read (an unused or undeclared word fails the build, like a lift that stops matching).
+  const words = port.words || {};
+  const read = new Set([...script.matchAll(/__page\.words\.([A-Za-z_]+)/g)].map((m) => m[1]));
+  for (const k of read) if (!(k in words)) fail(`a lift reads __page.words.${k}, which port.json "words" does not declare`);
+  for (const k of Object.keys(words)) if (!read.has(k)) fail(`port.json word "${k}" is read by no lift`);
   // amendments: later owner-approved site-wide changes, appended last so they win (listed in manifest.json)
   const amend = (manifest.amendments || []).map((a) => a.css).join("\n");
-  return { manifest, port, css, markup, script, fixture: { ...fixture, text }, amendCss: amend };
+  return { manifest, port, css, markup, script, fixture: { ...fixture, text, words: { ...words } }, amendCss: amend };
 }
 
 /**
@@ -91,6 +98,7 @@ export function moduleSource(a) {
     `export const CSS = ${JSON.stringify(shadowCss(a))};`,
     `export const MARKUP = ${JSON.stringify(`<div class="${BODY_CLASS}">` + a.markup + "</div>")};`,
     `export const LIFT_KEYS = ${JSON.stringify(a.port.lifts.filter((l) => l.in === "markup").map((l) => l.key))};`,
+    `export const WORD_KEYS = ${JSON.stringify(Object.keys(a.port.words || {}))};`,
     // the demo's script, verbatim apart from the lifts, run against the page's shadow root (`document`) and a
     // window whose listeners are removed when the page closes (`window`); __page = the member data file, __site = site hooks
     `export function run(document, window, __page, __site) {`,

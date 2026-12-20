@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] decision | standing queue order; PR email noise
+Owner: work the queue indefinitely except non-PA/VA predictions; then a UI standardization audit with demoed fixes (no
+implementation); then the drafting room redone through the legislator-page critiques, old vs new side by side. Also:
+"is there anyway you can set it up so i dont get emails on all the prs comments". CodeRabbit turned off in
+`.coderabbit.yaml` (it never reviewed this repo, which is under its 10-star threshold, but posted and edited a notice on
+every PR). The rest is the owner's GitHub email setting; Qodo (trial ended, posts a billing notice per PR) and the CA
+Worker's PR-build comment are app settings only the owner can change. PRs now batch more work each.
+
 ## [2026-12-20] decision | master site on hold; CA/NY stats paused; option D built
 Owner: "no dont do master yet no point in it honestly if we dont have demo design and know what we want on it where"
 and "if pa is leveled we can delay ny and ca for now since they wont be in use in the near future." Option D for

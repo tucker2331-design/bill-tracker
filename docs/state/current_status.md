@@ -49,6 +49,12 @@ status: active
 
 ## NEXT (needs owner infra / a decision — then I execute)
 
+- **🧭 STANDING ORDER (owner 2026-12-20):** "keep working indefinetely until youve finished everything in the que except
+  predictions for states outside of pa and va." Then, in this order: (1) a **UI standardization audit** by design
+  principles (e.g. the War Room vs bill-card mismatch): list what to fix and **demo the fixes, do not implement**;
+  (2) the **drafting room** redesigned through every legislator-page critique, **old and new side by side**
+  ([[ideas/drafting_war_room]]). First in the queue: the legislator pages ([[ideas/legislator_portfolio]]).
+
 - **🔔 BRING BACK (owner 2026-12-20): the Search ↔ War Room visual-consistency conversation, and "what full bill page".**
   Owner: "for the search and war room consistencey delay that convo for later where we can focus on it soley. bring it
   back and remind me." Raise it at the start of the next session that has room for it alone; nothing is built until then.

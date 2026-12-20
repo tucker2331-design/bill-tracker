@@ -1,5 +1,5 @@
 {
- "about": "How the site runs the approved v6 page (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build.",
+ "about": "How the site runs the approved v6 page (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build. words = the demo's own state and chamber words; script lifts read them from the member's data file (__page.words), so a Virginia or Senate member gets their own words while the check, fed these, rebuilds the demo exactly.",
  "markup": {
   "from": "<main class=\"main main-wide gut\">",
   "until": "<script>"
@@ -42,6 +42,267 @@
    "to": "'<div class=\"cmp\"><span>' + esc(cty.name) + ' <b>'",
    "count": 1,
    "why": "The demo names its own county in text; the same county is in its data (DETAIL.county.name = \"Delaware County\"), so every member shows their own county from the same field."
+  },
+  {
+   "key": "w_headline_district",
+   "in": "script",
+   "find": "representing <b>House District \" + dn",
+   "to": "representing <b>\" + esc(__page.words.district_label) + \" \" + dn",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_keys_chamber",
+   "in": "script",
+   "find": "\"of House \" + (partyPlural[L.member.party]",
+   "to": "\"of \" + __page.words.chamber + \" \" + (partyPlural[L.member.party]",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_neighbor_abbr",
+   "in": "script",
+   "find": "\"HD \" + Number(n.d)",
+   "to": "__page.words.district_abbr + \" \" + Number(n.d)",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_map_title",
+   "in": "script",
+   "find": "'<title id=\"mapTitle\">House District ' + dn",
+   "to": "'<title id=\"mapTitle\">' + esc(__page.words.district_label) + ' ' + dn",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_mapnote_town",
+   "in": "script",
+   "find": "White lines: township borders. Dashed",
+   "to": "White lines: \" + __page.words.town + \" borders. Dashed",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_cmp_state",
+   "in": "script",
+   "find": "\"</b></span><span>Pennsylvania <b>\"",
+   "to": "\"</b></span><span>\" + esc(__page.words.state) + \" <b>\"",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_towns_head",
+   "in": "script",
+   "find": "head(\"By township\", \"\", plural(ts.length, \"township\", \"townships\"),",
+   "to": "head(__page.words.town_head, \"\", plural(ts.length, __page.words.town, __page.words.towns),",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_towns_info",
+   "in": "script",
+   "find": "\"Census ACS 2020–24 for each township. Where a township is only partly in the district, its numbers are for the whole township, and the share of its land inside the district is shown under its name.\"",
+   "to": "__page.words.towns_info",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_towns_th",
+   "in": "script",
+   "find": "<thead><tr><th>Township</th>",
+   "to": "<thead><tr><th>' + esc(__page.words.Town) + '</th>",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_towns_part",
+   "in": "script",
+   "find": "\"% of its land is in the district; numbers are for the whole township</div>\"",
+   "to": "\"% of its land is in the district; numbers are for the whole \" + esc(__page.words.town) + \"</div>\"",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_facts_state",
+   "in": "script",
+   "find": "head(\"Biggest differences from Pennsylvania\",",
+   "to": "head(\"Biggest differences from \" + __page.words.state,",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_facts_abbr",
+   "in": "script",
+   "find": "<th class=\"r\">PA</th></tr></thead><tbody>'",
+   "to": "<th class=\"r\">' + esc(__page.words.state_abbr) + '</th></tr></thead><tbody>'",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_stage_passed",
+   "in": "script",
+   "find": "b.passed ? \"Passed House\"",
+   "to": "b.passed ? \"Passed \" + __page.words.chamber",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_cols_passed",
+   "in": "script",
+   "find": "passed: [\"Passed House\",",
+   "to": "passed: [\"Passed \" + __page.words.chamber,",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_carry_info",
+   "in": "script",
+   "find": "\"Usual for bills like theirs: how many would have got out of committee if their bills did as well as earlier bills sent to the same committees by members of the same party standing. The number after each law: their bills naming that law, 2023–26. Bill names: the sponsor's co-sponsorship memo title where PA publishes one (2025–26), otherwise the bill's legal title.\"",
+   "to": "__page.words.carry_info",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_carry_th",
+   "in": "script",
+   "find": "<th class=\"r\">Passed House</th>",
+   "to": "<th class=\"r\">Passed ' + esc(__page.words.chamber) + '</th>",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_newest_info",
+   "in": "script",
+   "find": "\"Their bills this session, newest bill number first. Names are the sponsor's co-sponsorship memo titles.\"",
+   "to": "__page.words.newest_info",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_seats_info",
+   "in": "script",
+   "find": "\"From the House roster feed. Chairs are marked.\"",
+   "to": "__page.words.seats_info",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_vo_chamber",
+   "in": "script",
+   "find": "<span class=\"soft\">of House ' + esc(pp0)",
+   "to": "<span class=\"soft\">of ' + esc(__page.words.chamber) + ' ' + esc(pp0)",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_cross_span",
+   "in": "script",
+   "find": "signatures on their bills, 2023–26</span>'",
+   "to": "signatures on their bills, ' + esc(__page.words.span) + '</span>'",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_bip_chamber",
+   "in": "script",
+   "find": "The percentage is the share of the other House \" + pp0",
+   "to": "The percentage is the share of the other \" + __page.words.chamber + \" \" + pp0",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_bip_source",
+   "in": "script",
+   "find": "Source: Open States roll calls.\";",
+   "to": "Source: \" + __page.words.votes_source + \".\";",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_signers_span",
+   "in": "script",
+   "find": "\"' bills. 2023–26, their \" + W.her_bills",
+   "to": "\"' bills. \" + __page.words.span + \", their \" + W.her_bills",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_signers_chamber",
+   "in": "script",
+   "find": "how often that member signs other House \" + pp",
+   "to": "how often that member signs other \" + __page.words.chamber + \" \" + pp",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_isign_span",
+   "in": "script",
+   "find": "that party's others. 2023–26: they co-signed \"",
+   "to": "that party's others. \" + __page.words.span + \": they co-signed \"",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_isign_chamber",
+   "in": "script",
+   "find": "\" House bills. Compared with: how often they sign",
+   "to": "\" \" + __page.words.chamber + \" bills. Compared with: how often they sign",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_el_results",
+   "in": "script",
+   "find": "head(\"Results\", \"every House race since they took office\", \"needs PA results\", \"Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet (candidate sources: the PA Department of State's official returns, or a compiled state-legislative returns file). Virginia already has margins.\")",
+   "to": "head(\"Results\", __page.words.el_races, __page.words.el_need, __page.words.el_results_info)",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_el_district",
+   "in": "script",
+   "find": "head(\"How the district votes\", \"\", \"needs PA results\", \"Registration: PA Department of State voter registration statistics. President: the 2024 presidential vote inside this district's lines. Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.\")",
+   "to": "head(\"How the district votes\", \"\", __page.words.el_need, __page.words.el_district_info)",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "w_next_election",
+   "in": "script",
+   "find": "Next election</span>Primary spring 2028 · general Nov 7, 2028</div>'",
+   "to": "Next election</span>' + esc(__page.words.next_election) + '</div>'",
+   "count": 1,
+   "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "where",
+   "in": "markup",
+   "find": "Where it is in Pennsylvania",
+   "count": 1,
+   "why": "The map caption names the demo's state; on the site it names the member's state (from their data file's text)."
   }
- ]
+ ],
+ "words": {
+  "chamber": "House",
+  "district_label": "House District",
+  "district_abbr": "HD",
+  "state": "Pennsylvania",
+  "state_abbr": "PA",
+  "town": "township",
+  "towns": "townships",
+  "Town": "Township",
+  "town_head": "By township",
+  "span": "2023–26",
+  "votes_source": "Open States roll calls",
+  "towns_info": "Census ACS 2020–24 for each township. Where a township is only partly in the district, its numbers are for the whole township, and the share of its land inside the district is shown under its name.",
+  "carry_info": "Usual for bills like theirs: how many would have got out of committee if their bills did as well as earlier bills sent to the same committees by members of the same party standing. The number after each law: their bills naming that law, 2023–26. Bill names: the sponsor's co-sponsorship memo title where PA publishes one (2025–26), otherwise the bill's legal title.",
+  "newest_info": "Their bills this session, newest bill number first. Names are the sponsor's co-sponsorship memo titles.",
+  "seats_info": "From the House roster feed. Chairs are marked.",
+  "el_races": "every House race since they took office",
+  "el_need": "needs PA results",
+  "el_results_info": "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet (candidate sources: the PA Department of State's official returns, or a compiled state-legislative returns file). Virginia already has margins.",
+  "el_district_info": "Registration: PA Department of State voter registration statistics. President: the 2024 presidential vote inside this district's lines. Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.",
+  "next_election": "Primary spring 2028 · general Nov 7, 2028"
+ }
 }

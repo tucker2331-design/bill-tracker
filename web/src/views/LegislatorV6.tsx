@@ -14,7 +14,7 @@
 //   - a member name opens that member's page by member id (the demo showed a "this opens their page" note)
 //   - "‹ Back" goes back (the demo linked to the drafting artifact); the section bar scrolls inside the page
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CSS, LIFT_KEYS, MARKUP, run } from "virtual:approved-design/legislator_page";
+import { CSS, LIFT_KEYS, MARKUP, WORD_KEYS, run } from "virtual:approved-design/legislator_page";
 import type { Bill } from "../data/types";
 import { detailPath, navigate, tabPath, warRoomBillPath } from "../state/router";
 import { STATE } from "../states";
@@ -41,8 +41,12 @@ export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[];
       if (r.status !== "ok") { setLoad(r); return; }
       // every text slot the approved markup has must be in the data: a missing one is a visible error, never a blank
       const text = (r.data.text ?? {}) as Record<string, unknown>;
-      const missing = LIFT_KEYS.filter((k) => typeof text[k] !== "string");
-      setLoad(missing.length ? { status: "error", why: `data has no text for ${missing.join(", ")}` } : r);
+      const words = (r.data.words ?? {}) as Record<string, unknown>;
+      const missing = [
+        ...LIFT_KEYS.filter((k) => typeof text[k] !== "string").map((k) => `text ${k}`),
+        ...WORD_KEYS.filter((k) => typeof words[k] !== "string").map((k) => `word ${k}`),
+      ];
+      setLoad(missing.length ? { status: "error", why: `data has no ${missing.join(", ")}` } : r);
     });
     return () => { alive = false; };
   }, [id]);

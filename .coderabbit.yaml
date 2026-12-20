@@ -8,11 +8,12 @@ reviews:
   profile: assertive               # thorough — matches the project's bank-grade-reliability bar
   request_changes_workflow: false
   high_level_summary: false        # speed: skip the summary/walkthrough generation, go to comments
-  review_status: true
+  review_status: false             # 2026-12-20: CodeRabbit never reviewed this repo (it skips repos under 10 stars) yet
+                                   # posted and edited a "review skipped" notice on every PR, emailing the owner each time
   poem: false
   collapse_walkthrough: true
   auto_review:
-    enabled: true
+    enabled: false                 # see review_status: it never ran here. Gemini + Codex review every PR.
     drafts: false
   # The docs/ Obsidian vault is prose (the project "brain"), not code — don't review it as code.
   path_filters:

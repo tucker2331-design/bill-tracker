@@ -23,4 +23,15 @@ t("a lift whose text is no longer in the approved file fails", () => throws(copy
 t("a data line the port expects but the file lacks fails", () => throws(copy((d) => {
   const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8")); p.data.push("NOT_THERE"); fs.writeFileSync(f, JSON.stringify(p));
 }), /NOT_THERE/));
+t("a lift reading a word the port does not declare fails", () => throws(copy((d) => {
+  const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8")); delete p.words.chamber; fs.writeFileSync(f, JSON.stringify(p));
+}), /__page\.words\.chamber/));
+t("a declared word no lift reads fails", () => throws(copy((d) => {
+  const f = path.join(d, "port.json"); const p = JSON.parse(fs.readFileSync(f, "utf8")); p.words.unused_word = "x"; fs.writeFileSync(f, JSON.stringify(p));
+}), /unused_word/));
+t("the fixture carries the demo's words, and the module names them", () => {
+  const a = loadApproved(SRC);
+  if (a.fixture.words.state !== "Pennsylvania") throw new Error("fixture words.state " + a.fixture.words.state);
+  if (!moduleSource(a).includes("export const WORD_KEYS")) throw new Error("no WORD_KEYS export");
+});
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
