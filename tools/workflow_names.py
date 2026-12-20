@@ -35,12 +35,16 @@ _TITLE = re.compile(r"^(?P<where>[A-Z]+) · (?P<what>%s) · (?P<kind>%s)(?: — 
 def title_of(text):
     """The workflow's top-level `name:` value, unquoted; None when it has none."""
     for line in text.splitlines():
-        m = re.match(r"^name\s*:\s*(.*?)\s*(#.*)?$", line)
-        if m:
-            v = m.group(1)
-            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
-                v = v[1:-1]
-            return v
+        m = re.match(r"^name\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        v = m.group(1).strip()
+        # in steps, not one regex (gemini_review_patterns #64): a quoted value ends at its closing quote, so a `#`
+        # inside the quotes is part of the title; an unquoted value ends at a ` #` comment
+        if v[:1] in ("'", '"'):
+            end = v.find(v[0], 1)
+            return v[1:end] if end != -1 else v
+        return re.split(r"\s+#", v, 1)[0].strip()
     return None
 
 

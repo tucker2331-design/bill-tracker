@@ -248,7 +248,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   ] : [
     { cat: "Stability", name: "Bad-data stop switch armed", ok: !!h && !h.breakerTrip },
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
-    { cat: "Stability", name: "Incident record readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 },
+    ...(trust ? [{ cat: "Stability" as Category, name: "Incident record readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ];
   const ring = rings(insts, extras);
 

@@ -303,8 +303,9 @@ def check_workflow_names(fails):
         return
     if r.returncode == 1:
         hits = [line.strip() for line in r.stdout.splitlines() if line.strip().startswith("✗")]
+        # never an empty reason: no marked line means the whole output is the reason (gemini_review_patterns #64)
         fails.append("[20] a workflow name breaks the naming schema (docs/ideas/naming_standardization.md):\n      "
-                     + "\n      ".join(hits))
+                     + ("\n      ".join(hits) if hits else (r.stdout + r.stderr).strip()[-600:]))
     elif r.returncode != 0:
         fails.append(f"workflow_names: tools/workflow_names.py failed to run (exit {r.returncode}).\n"
                      f"      {(r.stderr or r.stdout).strip()[-600:]}")
