@@ -134,10 +134,10 @@ def votes_complete(stats: dict) -> bool:
 
 
 def session(code: str, export_root, people: List[M.Person], open_: bool, stats: dict,
-            today: Optional[datetime.date] = None) -> dict:
+            today: datetime.date) -> dict:
     """One session's bills, sponsors and party from PA's export (the bill job's parser and linker). No roll calls:
-    the caller adds them from Open States."""
-    today = today or datetime.date.today()
+    the caller adds them from Open States. `today` is required and is PA's local date (the caller converts from UTC):
+    a naive date.today() on a UTC runner is a day ahead in the evening (gemini_review_patterns #38/#47)."""
     extras: dict = {}
     recs, comp = A.build_records(export_root, [], today, "", extras)
     if comp["records_written"] != comp["universe_declared"]:
