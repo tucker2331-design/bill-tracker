@@ -40,7 +40,7 @@ FILE_NAME = re.compile(r"^(\d{4})(\d{2})(\d{2})__([a-z]{2})__(general|primary|sp
                        r"(?:__(state_house|state_senate)__(\d+))?(?:__(precinct|county))?\.csv$")
 # Labels OpenElections uses for tallies that are not a person running. Compared case-insensitively, whole value.
 NON_CANDIDATES = {"over votes", "under votes", "overvotes", "undervotes", "blank", "total", "total votes",
-                  "ballots cast", "registered voters"}
+                  "total votes cast", "times cast", "ballots cast", "registered voters"}
 # Votes cast for the office but for no listed person. They count toward the race's total (the share's denominator,
 # as on the official returns) and are not a candidate. Over/under votes are not votes for the office: excluded.
 WRITE_INS = {"write-ins", "write-in", "write ins", "scattered", "scatter", "not assigned", "unresolved write-in"}
@@ -81,10 +81,14 @@ def name_key(name: str) -> str:
 
 
 def read(text: str, stats: collections.Counter,
-         seen: Optional[Dict[Tuple[str, str], set]] = None) -> Dict[Tuple[str, str], Dict[Tuple[str, str], int]]:
+         seen: Optional[Dict[Tuple[str, str], set]] = None,
+         present: Optional[Dict[Tuple[str, str], Dict[Tuple[str, str], set]]] = None,
+         ) -> Dict[Tuple[str, str], Dict[Tuple[str, str], int]]:
     """CSV text -> {(chamber, district): {(candidate, party): votes}}. Counts every row it does not use (`stats`).
     `seen`, when given, collects {(chamber, district): {COUNTY}} for counties whose rows carried votes for the race
-    (a county file listing every race at 0 votes, as PA's 2026 Philadelphia file does, is not a county reporting)."""
+    (a county file listing every race at 0 votes, as PA's 2026 Philadelphia file does, is not a county reporting).
+    `present`, when given, collects {(chamber, district): {(candidate, party): {COUNTY}}}: every county with a row for
+    that candidate, votes or not (see `race_rows`, BALLOT PRESENCE)."""
     rd = csv.DictReader(io.StringIO(text))
     cols = [c.strip().lower() for c in (rd.fieldnames or [])]
     missing = [c for c in REQUIRED if c not in cols]
@@ -120,20 +124,31 @@ def read(text: str, stats: collections.Counter,
             continue
         races[(chamber, str(int(dist)))][(cand, party)] += votes
         stats["rows_used"] += 1
+        if present is not None:
+            present.setdefault((chamber, str(int(dist))), {}).setdefault((cand, party), set()).add(
+                (r.get("county") or "").strip().upper())
         if seen is not None and votes > 0:
             seen.setdefault((chamber, str(int(dist))), set()).add((r.get("county") or "").strip().upper())
     return races
 
 
 def race_rows(races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]], info: dict, source: str,
-              one_nominee_per_party: bool = False, counts: Optional[collections.Counter] = None) -> List[dict]:
+              one_nominee_per_party: bool = False, counts: Optional[collections.Counter] = None,
+              seen: Optional[Dict[Tuple[str, str], set]] = None,
+              present: Optional[Dict[Tuple[str, str], Dict[Tuple[str, str], set]]] = None) -> List[dict]:
     """One dict per candidate, with the race's share and margin. A primary is one race per party (each party's
     primary is its own contest); a general or special is one race per seat.
 
     `one_nominee_per_party`: the state's ballot rule that a general lists one candidate per party line for a
     single-seat office (PA: Election Code, one nominee per party). Then every line of one party in a general is
     that party's one nominee, whatever each county called them ("Cathy Spahr" / "Catherine E. Spahr"). Off for a
-    state without that rule. Pure."""
+    state without that rule.
+
+    BALLOT PRESENCE (`seen` + `present`, from `read`): a candidate is on the ballot in every county of the district,
+    so every county that reported the race must have a row for every candidate. A candidate missing from a reporting
+    county means one person split under two spellings ("Kathy L Rapp" in one county, "Kathy Rapp" in another: the
+    2022 and 2026 HD 65 primaries would show her beating herself) or a county that left someone off. Either way
+    the race cannot be split into people by structure, so it is marked not reconciled (counted, listed). Pure."""
     out = []
     for (chamber, dist), cands in races.items():
         groups: Dict[str, List[Tuple[str, str, int]]] = collections.defaultdict(list)
@@ -144,16 +159,21 @@ def race_rows(races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]], info: di
         # and the party shown is every non-blank line, "DEM/REP" for a cross-filer.
         spellings: Dict[object, collections.Counter] = collections.defaultdict(collections.Counter)
         parties: Dict[object, set] = collections.defaultdict(set)
+        where: Dict[object, set] = collections.defaultdict(set)
+        race_present = (present or {}).get((chamber, dist), {})
         for (cand, party), v in cands.items():
             if (cand, party) != WRITE_IN:
                 key = (name_key(cand), party) if primary else name_key(cand)
                 spellings[key][cand] += v
                 parties[key].add(party)
+                where[key] |= race_present.get((cand, party), set())
         people: Dict[object, collections.Counter] = collections.defaultdict(collections.Counter)
+        people_where: Dict[object, set] = collections.defaultdict(set)
         for key, sp in spellings.items():
             party = key[1] if primary else "/".join(sorted(p for p in parties[key] if p))
             merge = (party,) if (not primary and one_nominee_per_party and party) else (key, party)
             people[merge].update(sp)
+            people_where[merge] |= where[key]
         for merge, sp in people.items():
             shown = max(sp.items(), key=lambda kv: (kv[1], kv[0]))[0]
             party = merge[-1]
@@ -162,7 +182,20 @@ def race_rows(races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]], info: di
                     counts["zero_vote_lines"] += 1
                 continue
             groups[party if primary else ""].append((shown, party, sum(sp.values())))
-        reconciled = True
+        bad: set = set()                               # contests (a primary's party, or "" for a general) not reconciled
+        reporting = (seen or {}).get((chamber, dist), set())
+        race_votes = sum(sum(sp.values()) for sp in people.values()) + write_in
+        if present is not None and reporting and race_votes:
+            for merge, sp in people.items():
+                # Named write-ins (a few votes, itemised by some counties only) are not on the ballot: only a line
+                # with NO_PARTY_RECONCILE or more of the race is held to every reporting county.
+                contest = merge[-1] if primary else ""
+                if (contest not in bad and sum(sp.values()) / race_votes >= NO_PARTY_RECONCILE
+                        and not reporting <= people_where[merge]):
+                    bad.add(contest)
+                    if counts is not None:
+                        counts[f"races_not_reconciled|{info['date']} {chamber} {dist}{' ' + contest if contest else ''}"
+                               f" (a candidate absent from {', '.join(sorted(reporting - people_where[merge]))})"] += 1
         if not primary and one_nominee_per_party and "" in groups:
             lines = groups[""]
             seat_total = sum(v for _, _, v in lines) + write_in
@@ -172,15 +205,15 @@ def race_rows(races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]], info: di
                     if party:
                         keep.append((cand, party, v))
                     elif seat_total and v / seat_total >= NO_PARTY_RECONCILE:
-                        reconciled = False
+                        bad.add("")
                         keep.append((cand, party, v))
                     else:
                         write_in += v
                         if counts is not None:
                             counts["minor_no_party_lines"] += 1
                 groups[""] = keep
-            if not reconciled and counts is not None:
-                counts[f"races_not_reconciled|{info['date']} {chamber} {dist}"] += 1
+            if "" in bad and counts is not None:
+                counts[f"races_not_reconciled|{info['date']} {chamber} {dist} (a no-party line beside the nominees)"] += 1
         for contest, lst in groups.items():
             # A primary file's write-ins carry no party, so they join a primary's total only when one party ran.
             total = sum(v for _, _, v in lst) + (write_in if info["stage"] != "primary" or len(groups) == 1 else 0)
@@ -193,7 +226,7 @@ def race_rows(races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]], info: di
                 out.append({"chamber": chamber, "district": dist, "date": info["date"], "stage": info["stage"],
                             "special": info["special"], "contest_party": contest, "candidate": cand, "party": party,
                             "votes": v, "share": round(v / total, 4) if total else 0.0, "rank": rank,
-                            "candidates": len(lst), "margin": round(margin, 4), "reconciled": reconciled,
+                            "candidates": len(lst), "margin": round(margin, 4), "reconciled": contest not in bad,
                             "source": source})
     return out
 

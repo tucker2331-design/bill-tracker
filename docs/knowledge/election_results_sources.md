@@ -81,8 +81,8 @@ as of OpenElections commit 2026-12-15:
 |---|---|
 | 2026 general coverage | 203 of 203 House seats, 25 of 25 Senate seats up (built from 63 county files; Warren, Wyoming not yet posted) |
 | 2026 winners vs PA's member feed | **227 of 228 match**; the other (HD 114) is one person under two surnames |
-| races marked incomplete (a county of the district has no rows for it) | 81 of 1,624 contests across 2022–26 (2026 general: 11) |
-| races not reconciled (a no-party line of 1% or more beside the nominees) | 4: 2022 SD 22, SD 34; 2026 HD 143, HD 145 |
+| races marked incomplete (a county of the district has no rows for it) | 81 of 1,617 contests across 2022–26 (2026 general: 11) |
+| races not reconciled | 26: a no-party line of 1% or more beside the nominees (2022 SD 22, SD 34; 2026 HD 143, 145, 98), or a candidate with 1% or more missing from a county that reported the race — one person spelled two ways by two counties (2022 and 2026 HD 65 primaries: "Kathy L Rapp" / "Kathy Rapp") or a county that left someone off |
 | a candidate's exact total repeated in another election (copy error in one file) | 1: HD 168 primary, 6,090 + 63 write-ins in both 2024 and 2026 with different precinct numbers; both marked not reconciled |
 | 2024 presidential vote by House district | 178 districts (Philadelphia's precincts carry no district in 2024: 1,706 unmapped) |
 | party registration by district | **not in OpenElections**: the line stays "not available" until a registration source is found |

@@ -82,10 +82,11 @@ def build(tree: list, commit: str, member_feeds: dict, cache_dir: str):
         info = dict(files[0]["info"])
         races: dict = collections.defaultdict(collections.Counter)
         seen: dict = {}
+        present: dict = {}
         pres_text = []
         for f in files:
             text = fetch_file(commit, f, cache_dir, stats)
-            for race, cands in OE.read(text, stats, seen).items():
+            for race, cands in OE.read(text, stats, seen, present).items():
                 races[race].update(cands)
             if info["date"] == PRESIDENT_YEAR and info["stage"] == "general" and not info["special"]:
                 pres_text.append(text)
@@ -95,7 +96,8 @@ def build(tree: list, commit: str, member_feeds: dict, cache_dir: str):
             stats["special_other_races"] += sum(1 for r in races if r != want)
             races = {r: c for r, c in races.items() if r == want}
         rows += OE.race_rows(races, info, files[0]["path"] if len(files) == 1 else
-                             f"{len(files)} county files of {info['date']}", one_nominee_per_party=True, counts=stats)
+                             f"{len(files)} county files of {info['date']}", one_nominee_per_party=True, counts=stats,
+                             seen=seen, present=present)
         for (ch, d), cs in seen.items():
             seen_all[(info["date"], ch, d)] = seen_all.get((info["date"], ch, d), set()) | cs
             result_counties |= cs

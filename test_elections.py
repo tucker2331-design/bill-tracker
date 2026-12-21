@@ -75,7 +75,7 @@ class Races(unittest.TestCase):
         rows, st = self.rows("A,1,State Senate,22,Tom Bassett,REP,226\nB,1,State Senate,22,Thomas Bassett,,128\n"
                              "A,1,State Senate,22,Marty Flynn,DEM,541\n")
         self.assertTrue(all(not r["reconciled"] for r in rows))
-        self.assertIn("2024-11-05 Senate 22", OE.summarize(st)["races_not_reconciled"])
+        self.assertIn("2024-11-05 Senate 22 (a no-party line beside the nominees)", OE.summarize(st)["races_not_reconciled"])
 
     def test_small_no_party_line_is_a_write_in(self):
         rows, st = self.rows("A,1,State House,110,Tina Pickett,REP,970\nA,1,State House,110,SCATTER,,1\n"
@@ -83,6 +83,18 @@ class Races(unittest.TestCase):
         self.assertEqual([(r["candidate"], r["share"]) for r in rows], [("Tina Pickett", 0.9959)])
         self.assertTrue(rows[0]["reconciled"])
         self.assertEqual(st["minor_no_party_lines"], 1)
+
+    def test_a_person_split_across_county_spellings_is_not_reconciled(self):
+        text = ("A,1,State House,65,Kathy L Rapp,REP,70\nA,1,State House,65,Destiny Howard,DEM,9\n"
+                "B,1,State House,65,Kathy Rapp,REP,29\nB,1,State House,65,Destiny Howard,DEM,4\n"
+                "B,1,State House,65,Total Votes Cast,REP,33\n")
+        seen, present, st = {}, {}, collections.Counter()
+        r = OE.read(HEAD + text, st, seen, present)
+        rows = OE.race_rows(r, {"date": "2026-05-19", "stage": "primary", "special": False}, "f", True, st,
+                            seen, present)
+        self.assertEqual({x["reconciled"] for x in rows if x["contest_party"] == "REP"}, {False})
+        self.assertEqual({x["reconciled"] for x in rows if x["contest_party"] == "DEM"}, {True})
+        self.assertNotIn("Total Votes Cast", {x["candidate"] for x in rows})
 
     def test_primary_is_one_contest_per_party(self):
         r, st = races("A,1,State House,7,X,DEM,5\nA,1,State House,7,Y,DEM,3\nA,1,State House,7,Z,REP,4\n")
