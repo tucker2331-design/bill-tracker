@@ -50,8 +50,9 @@ export function membership(email, env) {
 }
 
 /** Routes that are scoped to the caller's own row and so need identity only, not membership. The three /team
- *  routes are how a NON-member gets in (see their status, ask to join, accept an invite) -- worker/teamdb.js. */
-export const SELF_SCOPED = new Set(["/me", "/team/status", "/team/request", "/team/join"]);
+ *  routes are how a NON-member gets in (see their status, ask to join, accept an invite) -- worker/teamdb.js.
+ *  /districts is the sign-up form's address lookup (worker/districts.js): it reads no org data. */
+export const SELF_SCOPED = new Set(["/me", "/districts", "/team/status", "/team/request", "/team/join"]);
 
 /**
  * The gate the Worker applies, given the caller's resolved membership (worker/teamdb.js `resolveMember`):

@@ -262,3 +262,22 @@ export function patronShort(patron: string, fullNames: boolean): string {
   if (!fullNames) return p;
   return p.replace(GENERATION, "").trim().split(/\s+/).at(-1) || p;
 }
+
+/** The sign-up form's district picker (owner 2026-12-21: "drop down with the delegate name and the district number").
+ *  One option per district, in district order: "57 — Katrina Callsen (D)". A district with two serving members
+ *  (multi-member seats) is ONE option naming both: a <select> matches by value, so two options with the same
+ *  district would make the second unselectable (Gemini PR 343). */
+export interface SeatOption { district: string; label: string }
+export function seatOptions(list: Legislator[], chamber: "House" | "Senate"): SeatOption[] {
+  const num = (d: string) => { const n = parseInt(d, 10); return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER; };
+  const by = new Map<string, Legislator[]>();
+  for (const l of list) {
+    const d = l.district.trim();
+    if (!l.serving || l.chamber !== chamber || !d) continue;
+    by.set(d, [...(by.get(d) ?? []), l]);
+  }
+  return [...by.entries()]
+    .sort(([a], [b]) => num(a) - num(b) || a.localeCompare(b))
+    .map(([d, ms]) => ({ district: d, label: `${d} — ${ms.sort((a, b) => a.name.localeCompare(b.name))
+      .map((l) => `${l.name}${l.party ? ` (${l.party})` : ""}`).join(", ")}` }));
+}
