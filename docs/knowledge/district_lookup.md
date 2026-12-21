@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, api, districts, accounts, privacy, redistricting]
-updated: 2026-11-18
+updated: 2026-12-21
 status: active
 ---
 
@@ -45,9 +45,12 @@ districts, and they **enter/confirm them**. The address is a transient function 
 - Census is a federal statistical agency, not an ad network — a materially different disclosure than handing
   an address to a commercial enrichment vendor.
 
-**Open (small):** confirm the endpoint sends permissive CORS headers for a browser-side call. If it does not,
-the call must proxy through our Worker — in which case the address transits our infrastructure and must be
-**used and dropped in the same request**, never written to a log line or a D1 row.
+**Closed 2026-12-21: it does NOT send CORS headers.** No `Access-Control-Allow-Origin` came back to a request with an
+Origin header, so the browser-side call never worked (live "Failed to fetch"; [[failures/assumptions_audit]] #201).
+The call now goes through our Worker (`POST /api/districts`, `worker/districts.js`): the address comes in the POST body
+(never a URL, so never a request-log line), is **used and dropped in the same request**, never written to a log line or
+a D1 row, and never echoed back. Only the district numbers and the map vintage return. The sign-up form also lists the
+serving members of each chamber ("57 — Katrina Callsen (D)"), so most people never need the lookup.
 
 ## The redistricting signal — the same API, no shapefile needed
 

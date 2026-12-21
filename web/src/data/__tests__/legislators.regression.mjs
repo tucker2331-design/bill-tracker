@@ -7,7 +7,7 @@
  */
 import {
   parseLegislatorsGrid, LEGISLATORS_HEADER, billsOf, originOf, outOfCommittee, passedChamber, becameLaw,
-  repeatCosigners, sponsorsTheySign, crossPartyBills, seatsOf, idsOf, kOfN, MIN_SHARED, findMembers, districtQuery, patronShort,
+  repeatCosigners, sponsorsTheySign, crossPartyBills, seatsOf, idsOf, kOfN, MIN_SHARED, findMembers, districtQuery, patronShort, seatOptions,
 } from "/tmp/legislators_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
@@ -161,6 +161,18 @@ is("full names: the surname, never the generation (VA HB28 showed 'Jr.')",
 is("short names stay whole (PA initials, CA two-word names tell members apart)",
    ["M. BROWN", "Weber Pierson", "Blanca Pacheco", "RABB"].map((p) => patronShort(p, false)),
    ["M. BROWN", "Weber Pierson", "Blanca Pacheco", "RABB"]);
+
+// ── the sign-up form's district picker ──
+{
+  const L = parseLegislatorsGrid([LEGISLATORS_HEADER,
+    row("a", "Zed Zane", "House", "100", "R"), row("b", "Amy Ash", "House", "9", "D"),
+    row("c", "Gone Guy", "House", "5", "D", "no"), row("d", "Sam Sen", "Senate", "2", "I"),
+    row("e", "No Party", "House", "12", "")]).list;
+  is("house seats: serving only, numeric district order, name + party",
+     seatOptions(L, "House"), [{ district: "9", label: "9 — Amy Ash (D)" }, { district: "12", label: "12 — No Party" },
+                               { district: "100", label: "100 — Zed Zane (R)" }]);
+  is("senate seats", seatOptions(L, "Senate").map((o) => o.label), ["2 — Sam Sen (I)"]);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -21,6 +21,7 @@
  * product disclosure is the worse of the two -- a leaked whip count is a leaked strategy.
  */
 
+import { lookupDistricts } from "./districts.js";
 import { withSecurityHeaders } from "./headers.js";
 import { verifyGoogleIdToken } from "./auth.js";
 import { membership, ownerSet, teamGateFor } from "./team.js";
@@ -176,6 +177,13 @@ async function handleApi(request, env, url) {
 
   // ---- team access: status / ask to join / accept an invite (any signed-in person), and the admin screen ----
   if (path === "/team" || path.startsWith("/team/")) return handleTeam(request, env, url, path, email, me);
+
+  // Address -> districts for the sign-up form (worker/districts.js). Open to any signed-in person, like /me: the
+  // address is used for one Census call and dropped -- never logged, stored or echoed back.
+  if (path === "/districts" && request.method === "POST") {
+    const r = await lookupDistricts(await request.json().catch(() => null));
+    return json(r.body, r.status);
+  }
 
   // Every read of the Google Sheet (bills, calendar, health) — the data itself is behind the team gate now.
   if (request.method === "GET" && path === "/sheet") return handleSheet(url, env);

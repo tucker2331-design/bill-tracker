@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] build | Owner bug batch 2: district lookup, member pickers, card first line, empty filter pills
+Address lookup never worked in a browser (the Census sends no CORS header). It now goes through POST /api/districts on the
+Worker: used and dropped, never logged or stored (assumptions_audit #201). The sign-up form lists each chamber's serving members
+by district and name. Card first line: "Dead" plus "Carried over from last session" moved to the status line. Zero-count
+filter pills keep their outline (#202). Approval trace for the owner's question: #2 "Number 2 is approved" (2026-12-20 20:06),
+#1/#4/#11/#12 "Approve all of them and put them in the shared queue" (20:20).
+
 ## [2026-12-21] build | Design audit #2 (list cards), #3/#4 on Today, Search and Health, #11 (controls), #12 (sources)
 One shared list-card start; three heading levels and no boxes on Today/Search/Health; segmented sort, filter counts,
 one text pager; sources as (i) + a foot line on desktop and one drop-down on phones. Every approved finding is built. [[design/ui_standardization_audit]]

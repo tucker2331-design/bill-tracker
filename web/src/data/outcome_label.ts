@@ -31,3 +31,13 @@ export function progressLabel(bill: LabelledBill): string {
   return OUTCOME_LABEL.in_progress;
 }
 
+
+/**
+ * A list card's first line has room for a short state only (owner 2026-12-21: "Dead · carried over from last session"
+ * squeezed "HB 9 ·" and the patron onto separate lines). The card shows the outcome word on the right and moves the
+ * reason to the front of its grey status line, so no words are lost. Decided on the two fields, not on the label text.
+ */
+export function cardState(bill: LabelledBill): { chip: string; note: string } {
+  if (bill.outcome === "dead" && bill.carriedFailed) return { chip: OUTCOME_LABEL.dead, note: "Carried over from last session" };
+  return { chip: progressLabel(bill), note: "" };
+}
