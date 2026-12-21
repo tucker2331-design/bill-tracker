@@ -19,7 +19,7 @@ import { PositionTag } from "../components/PositionControl";
 import { loadContacts, type ContactsResult } from "../state/contacts";
 import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
-import { STANCES, STANCE_LABEL, type Stance } from "../state/positions";
+import { STANCES, STANCE_LABEL, type Stance, type PositionsStatus } from "../state/positions";
 import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
 import { loadCalendar, type Meeting } from "../data/calendar";
 import { BillCardStart } from "../components/BillView";
@@ -34,6 +34,15 @@ import {
 const shortDate = (key: string) => formatDate(key, "date", STATE.timezone);
 
 const PAGE = 50;   // All: cards per group before "Show more" (no group is ever cut silently)
+// why the position choices are off (the same words as the bill page's position control)
+const POS_WHY: Record<PositionsStatus, string> = {
+  ready: "",
+  signed_out: "Sign in to filter by your team's position.",
+  not_member: "Your account isn't on this team's list.",
+  not_configured: "Team positions aren't set up yet.",
+  loading: "Loading your team's positions…",
+  error: "Your team's positions couldn't be read; try again shortly.",
+};
 
 export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: string }) {
   const [calls, setCalls] = useState<CallsLoad | undefined>(undefined);
@@ -94,13 +103,20 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
     <div className="wl">
       <div className="wl-head">
         <span className="seg" role="group" aria-label="Filter by your position">
-          {(["all", ...STANCES] as const).map((k) => (
-            <button key={k} type="button" className={stance === k ? "on" : ""} aria-pressed={stance === k}
-              onClick={() => setStance(k)}>{k === "all" ? "All" : STANCE_LABEL[k]}</button>
-          ))}
+          {(["all", ...STANCES] as const).map((k) => {
+            // a position choice needs the team's positions; until they are read it can't filter, so it can't look chosen
+            const off = k !== "all" && filter.positions !== "ready";
+            const on = !off && filter.stance === k;
+            return (
+              <button key={k} type="button" className={on ? "on" : ""} aria-pressed={on} disabled={off}
+                onClick={() => setStance(k)}>{k === "all" ? "All" : STANCE_LABEL[k]}</button>
+            );
+          })}
         </span>
+        {filter.positions !== "ready" && <span className="muted wl-pos-why">{POS_WHY[filter.positions]}</span>}
       </div>
 
+      {STATE.features.calendar && <>
       <div className="wl-grp"><span>This week · {filterWords(filter)}</span>
         <span className="n">{shownDays ? (() => { const t = dayCount(week.flatMap((k) => shownDays.get(k) ?? []));
           return `${t.bills.length.toLocaleString()} bill${t.bills.length === 1 ? "" : "s"} in ${t.meetings} meeting${t.meetings === 1 ? "" : "s"}`; })() : ""}</span></div>
@@ -126,6 +142,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         })}
       </div>
       )}
+      </>}
       <div className="lanes">
         {(["House", "Senate"] as const).map((ch) => (
           <section key={ch} className="lane">

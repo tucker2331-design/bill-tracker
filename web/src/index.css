@@ -746,6 +746,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .seg, .wl .seg { display: inline-flex; flex-wrap: wrap; background: var(--fill); border-radius: 9px; padding: 2px; }
 .seg button, .wl .seg button { border: 0; background: none; color: var(--ink); padding: 5px 11px; border-radius: 7px; font-size: 13px; }
 .seg button.on, .wl .seg button.on { background: var(--fill-on); font-weight: 600; }
+.seg button:disabled { color: var(--ink-soft); cursor: default; }
+.wl-pos-why { font-size: 13px; align-self: center; }
 .wl-grp { margin-top: 24px; font-size: 13px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em;
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .wl-grp .n { text-transform: none; letter-spacing: 0; color: var(--ink-faint); }
