@@ -16,7 +16,7 @@ until then. Linked from [[state/current_status]] and [[ideas/legislator_portfoli
 party, votes, so share and margin; plus, for "How the district votes", registration and the 2024 presidential vote
 inside the district's lines.
 
-## Virginia — no usable source yet
+## Virginia — no usable source yet (checked 2026-12-21)
 
 | source | what it has | status |
 |---|---|---|
@@ -25,11 +25,27 @@ inside the district's lines.
 | OpenElections `openelections-results-va` (GitHub) | structured results | **stale:** last commit 2021-04-10 ("added 2019 and 2020 generals"); no 2021–2025 House, no 2023 Senate. `openelections-data-va` holds only a README. |
 | Wikipedia election pages (MediaWiki API, CC BY-SA) | winner, votes, margin per district, citing ELECT | used once for research (`tools/historical_cache/election_margins.py`), but it reads **page text** (wikitext templates), which is forbidden on the lobbyist-facing path (Standard #3). Not viable for the page. |
 
-**Where VA stands:** the only current, structured source is ELECT's historical site, whose robots file bars AI agents
-by name but allows other agents. **Owner, 2026-12-20: yes** to a plain scheduled job (not an AI agent, an honest
-user-agent naming the project) downloading it (*"theres no reason i would say no, i said use any tools necessary"*).
-An AI session still does not read the host: the job is written from the repository side, runs in GitHub Actions, and
-its first run's output is what gets checked. VA's Elections section stays meanwhile.
+**Where VA stands (2026-12-21): still no usable source; the section stays.** The owner said yes (2026-12-20) to a plain
+scheduled job (*"theres no reason i would say no, i said use any tools necessary"*), so a GitHub Actions probe
+(`va_elect_probe.yml`, honest user-agent, robots checked first, ≤5 requests) ran four times. What it found:
+
+| finding | evidence (Actions log of the probe) |
+|---|---|
+| `historical.elections.virginia.gov` robots.txt allows the job's user-agent | run 1–3: `robots.txt: HTTP 200; allowed` |
+| the site is now a Next.js app; the search and download addresses in the public code (openelections-core, harris-ippp) return **404** | run 1–2: both `/elections/search/...` forms `HTTP 404` |
+| its data comes from a separate host, `va2.electionstats.com` (the page frames `va2.electionstats.com/eng/template_part/header`) | run 3: home page text |
+| **`va2.electionstats.com/robots.txt` does not allow the job's user-agent to fetch its search or download pages** | run 4: `NOT allowed for this user-agent` → job stopped |
+
+A robots refusal is a refusal: not worked around, the probe was removed. Other sources checked the same day:
+
+| source | result |
+|---|---|
+| OpenElections `openelections-data-va` incl. all 17 open pull requests | only PR 16 has recent files: 2021/2024/2025 **statewide** offices by county; no House or Senate |
+| MEDSL `MEDSL/<year>-elections-official` (GitHub) | repositories exist for 2022 and 2024 only (even years); VA's legislative generals are odd years (2023, 2025) |
+
+**Still to try (each needs the owner, because the host is outside this session's network list or has unread terms):**
+VPAP (`vpap.org`, a private non-profit that republishes ELECT results), and ELECT's election-night results host.
+Record each result here before VA's Elections section is removed.
 
 ## Pennsylvania — a structured source, checked; holes to fill
 
