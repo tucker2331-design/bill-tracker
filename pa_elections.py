@@ -105,6 +105,11 @@ def build(tree: list, commit: str, member_feeds: dict, cache_dir: str):
     if unknown:
         raise RuntimeError(f"DATA_ANOMALY: member-feed county name(s) never seen in the results: {unknown}")
     EP.mark_complete(rows, seen_all, counties, stats)
+    repeats = OE.repeated_totals(rows)
+    for r in rows:
+        if (r["date"], r["chamber"], r["district"], r["stage"]) in repeats:
+            r["reconciled"] = False
+    stats_repeats = [" ".join(k) for k in repeats]
     twice = OE.same_party_twice(rows)
     if twice:
         raise RuntimeError(f"DATA_ANOMALY: a general lists two candidates of one party after the fold: {twice[:10]}")
@@ -130,6 +135,7 @@ def build(tree: list, commit: str, member_feeds: dict, cache_dir: str):
                       "Y" if d in pres_seen and not missing else "N", ", ".join(missing), "OpenElections"])
     summary = OE.summarize(stats)
     summary.update({"files_unrecognised": unrecognised, "coverage": coverage, "commit": commit,
+                    "races_repeated_total": stats_repeats,
                     "races": len({(r["date"], r["chamber"], r["district"], r["stage"], r["contest_party"]) for r in rows}),
                     "races_incomplete": len({(r["date"], r["chamber"], r["district"]) for r in rows if not r["complete"]}),
                     "district_vote_rows": len(dgrid) - 1})

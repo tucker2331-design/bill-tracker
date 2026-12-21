@@ -280,3 +280,23 @@ def district_president(text: str, chamber_office: str, stats: collections.Counte
             stats["president_precinct_two_districts"] += 1
     stats["president_precincts_mapped"] += sum(1 for k in pres if len(where.get(k, ())) == 1)
     return {d: dict(v) for d, v in out.items()}
+
+
+REPEAT_FLOOR = 50
+
+
+def repeated_totals(rows: List[dict]) -> List[Tuple[str, str, str, str]]:
+    """Races where a candidate's total in one election EXACTLY equals their total in another election for the same
+    seat and stage (at least REPEAT_FLOOR votes). Measured 2026-12-21: 1 of 199 candidates in both PA primaries
+    (HD 168, 6,090 and its 63 write-ins, with different precinct numbers beneath) — a copied total in one of the two
+    files, and which one cannot be told. Returns (date, chamber, district, stage) for every race involved; the caller
+    marks them not reconciled (the page says so) rather than choosing a side."""
+    seen: Dict[Tuple[str, str, str, str, int], set] = collections.defaultdict(set)
+    for r in rows:
+        if r["votes"] >= REPEAT_FLOOR:
+            seen[(r["chamber"], r["district"], r["stage"], name_key(r["candidate"]), r["votes"])].add(r["date"])
+    out = set()
+    for (ch, d, stage, _, _), dates in seen.items():
+        if len(dates) > 1:
+            out |= {(date, ch, d, stage) for date in dates}
+    return sorted(out)

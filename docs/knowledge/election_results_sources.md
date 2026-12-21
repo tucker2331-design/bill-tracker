@@ -83,6 +83,7 @@ as of OpenElections commit 2026-12-15:
 | 2026 winners vs PA's member feed | **227 of 228 match**; the other (HD 114) is one person under two surnames |
 | races marked incomplete (a county of the district has no rows for it) | 81 of 1,624 contests across 2022–26 (2026 general: 11) |
 | races not reconciled (a no-party line of 1% or more beside the nominees) | 4: 2022 SD 22, SD 34; 2026 HD 143, HD 145 |
+| a candidate's exact total repeated in another election (copy error in one file) | 1: HD 168 primary, 6,090 + 63 write-ins in both 2024 and 2026 with different precinct numbers; both marked not reconciled |
 | 2024 presidential vote by House district | 178 districts (Philadelphia's precincts carry no district in 2024: 1,706 unmapped) |
 | party registration by district | **not in OpenElections**: the line stays "not available" until a registration source is found |
 

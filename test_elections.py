@@ -91,6 +91,15 @@ class Races(unittest.TestCase):
                          {("DEM", "X", 1), ("DEM", "Y", 2), ("REP", "Z", 1)})
 
 
+class Repeats(unittest.TestCase):
+    def test_exact_repeat_across_elections_flags_both(self):
+        base = {"chamber": "House", "district": "168", "stage": "primary", "candidate": "Lisa A. Borowski"}
+        rows = [dict(base, date="2024-04-23", votes=6090), dict(base, date="2026-05-19", votes=6090),
+                dict(base, date="2022-05-17", votes=7169), dict(base, date="2026-05-19", votes=6090, district="9")]
+        self.assertEqual(OE.repeated_totals(rows), [("2024-04-23", "House", "168", "primary"),
+                                                    ("2026-05-19", "House", "168", "primary")])
+
+
 class President(unittest.TestCase):
     def test_precinct_join_and_split_precinct_left_out(self):
         text = HEAD + ("A,P1,State House,5,X,DEM,9\nA,P1,President,,H,DEM,6\nA,P1,President,,T,REP,4\n"
