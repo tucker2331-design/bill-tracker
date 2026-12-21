@@ -206,6 +206,9 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-21 — Each state keeps its own session ID and its own clock; War Room refuses inconsistent calls (#336);
+  feed liveness live on PA/CA (#332); legislator page v7 live (#334).** PR #336 came from the other agent; PA member
+  calls are research only so far (READY item stays open).
 - **2026-12-20 — The approved legislator page runs on the site, checked pixel for pixel in CI (#322); every job,
   alert and Health label renamed to `<Where> · <What> · <Kind>` with a CI check (#325).** No stored file per member:
   the page asks for its data when it opens. Owner steps for the rest of the renaming: [[ideas/naming_standardization]].
@@ -219,12 +222,6 @@ status: active
   `Committee_Roster` PA and CA had (LIS committee API, with roles: 25 committees, 466 seats), so its legislator page
   shows seats ([[architecture/roster_and_votes_ingestion]]). No bill job replaces its list with a smaller one inside a
   session (#317, [[architecture/publish_breaker]]).
-- **2026-12-19 — Health that looks ahead, and member ids for PA and CA.** Shape watch (#313) judges each state's
-  published tab against its own history (no rows, a column gone or emptied, a shrink, a value the site cannot show)
-  and found PA's committee roster empty since Dec 2 ([[architecture/shape_watch]], #178). Sponsors now carry member
-  ids in PA (0% → 99.9%) and CA (0% → 100%), with a Legislators tab in all three states ([[architecture/members]]).
-  The legislator page is live-built (#315, [[ideas/legislator_portfolio]] §0). No published tab is emptied before it
-  is rewritten any more: one request per replace, and a CI rule against the old shape ([[failures/assumptions_audit]] #179).
 - **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
   picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
   look at on each day: [[knowledge/session_rollover_2026_27]].
