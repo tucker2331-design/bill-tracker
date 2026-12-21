@@ -1,4 +1,31 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+#name .pl { color: var(--ink-faint); font-weight: 500; }
+#sec-wo .t td .cm, #sec-is .t td .cm { color: var(--ink-soft); font-size: 12.5px; margin-top: 2px; }
+/* Breathing room (owner 2026-12-21: "small gaps so we can distinguish sections"): a hairline and a modest gap between
+   blocks, a wider gutter between the columns, a little more air under each block label. No large empty bands. */
+.blk + .blk, .mapwrap + .blk { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+.cols { column-gap: 64px; }
+.blk > .gh { margin-bottom: 14px; }
+
+/* v9 (owner 2026-12-21: separation should mean a change of subject). Sections: a full-width line and a large gap.
+   Blocks inside a section: space only, no line. */
+.blk + .blk, .mapwrap + .blk, .cols + .blk, .blk + .cols { margin-top: 44px; padding-top: 0; border-top: 0; }
+.sec + .sec { margin-top: 64px; padding-top: 40px; }
+.cols { column-gap: 64px; }
+.blk > .gh { margin-bottom: 14px; }
+#sec-vo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-items: start; }
+#sec-vo > .sentence { grid-column: 1; grid-row: 1; margin-top: 0; }
+#sec-vo > .strip { grid-column: 1; grid-row: 2; }
+#sec-vo > p.soft { grid-column: 1; grid-row: 3; }
+#sec-vo > .tw { grid-column: 2; grid-row: 1 / span 3; }
+.mirror { align-items: start; }
+.mirror > .blk + .blk { margin-top: 0; }   /* the pair starts on one line */
+@media (max-width: 900px) { .mirror > .blk + .blk { margin-top: 44px; } }
+@media (min-width: 901px) { .mirror table.t { table-layout: fixed; width: 100%; }
+  .mirror table.t th:nth-child(1) { width: 58%; } .mirror table.t th:nth-child(2) { width: 22%; } }
+#xparty { margin-top: 28px; }
+@media (max-width: 900px) { #sec-vo { grid-template-columns: minmax(0, 1fr); } #sec-vo > * { grid-column: 1 !important; grid-row: auto !important; } }
+</style></head><body>
 <title>Legislator Page v7</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -220,6 +247,15 @@ button.bill:hover { background: var(--surface); }
 .el-line + .el-line { margin-top: 6px; }
 .el-line .k { color: var(--ink-faint); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
 .el-bar { position: relative; height: 12px; border-radius: 3px; border: 1px dashed var(--line-strong); }
+.el-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--ink-soft); }
+.el-bar.solid { border-style: solid; border-color: var(--line-strong); }
+.el-line .v { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .el-row { grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; }
+  .el-line { grid-template-columns: 78px minmax(0, 1fr); gap: 2px 10px; }
+  .el-line > .v, .el-line > .ph { grid-column: 2; }
+  .el-line + .el-line { margin-top: 10px; }
+}
 .el-bar .half { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink-faint); }
 .el-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin-top: 4px; }
 .el-facts .k { color: var(--ink-faint); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; display: block; }
@@ -227,7 +263,7 @@ button.bill:hover { background: var(--surface); }
 
 <div class="appheader"><header class="topbar gut"><div class="brand">PA Bill Tracker</div><div class="scope" role="group" aria-label="Scope"><button type="button" class="on">Tracking</button><button type="button">Full GA</button></div><div class="spacer"></div><div class="trust"><span class="tr-item">Bills <b>3 hr ago</b></span><span class="tr-div"></span><span class="tr-item">Calendar <b>3 hr ago</b></span><span class="tr-div"></span><span class="tr-item">PA General Assembly bills <b>5,269 / 5,269</b></span><span class="tr-div"></span><span class="tr-item">Tracking <b>12</b></span><span class="tr-div"></span><span class="tr-item">Session 2025_0</span></div><span class="signin"><span class="signin-who">[your name]</span><button type="button" class="signin-out">Sign out</button></span></header><nav class="nav gut" aria-label="Tabs"><a href="#" class="">Today</a><a href="#" class="">Calendar</a><a href="#" class="">Search</a><a href="#" class="active">War Room</a><a href="#" class="">Health</a></nav></div>
 <main class="main main-wide gut">
-  <nav class="wb-nav"><a class="wb-back" id="back" href="#">‹ Back</a><span class="sc">Legislator</span></nav>
+  <nav class="wb-nav"><a class="wb-back" id="back" href="#">‹ Legislators</a><span class="sc">Legislator</span></nav>
   <div class="hero">
     <header class="wb-title">
       <h1 id="name"></h1>
@@ -265,17 +301,17 @@ button.bill:hover { background: var(--surface); }
 
   <section class="sec" id="bills" aria-labelledby="h-bills">
     <h2 id="h-bills">Bills and committees</h2>
-    <div class="cols">
-      <div><div class="blk" id="sec-ca"></div><div class="blk" id="sec-me"></div></div>
-      <div><div class="blk" id="sec-co"></div></div>
-    </div>
+    <div class="cols"><div><div class="blk" id="sec-ca"></div></div><div><div class="blk" id="sec-co"></div></div></div>
+    <div class="blk" id="sec-me"></div>
   </section>
-
   <section class="sec" id="works" aria-labelledby="h-works">
     <h2 id="h-works">Who they work with</h2>
-    <div id="sec-vo"></div>
-    <div class="cols even" style="margin-top:26px"><div id="sec-wo"></div><div id="sec-is"></div></div>
+    <div class="blk"><div class="gh"><div class="titles"><h3 class="h">On contested floor votes</h3></div></div><div id="sec-vo"></div></div>
+    <div class="cols even mirror"><div class="blk" id="sec-wo"></div><div class="blk" id="sec-is"></div></div>
+    <div id="xparty"></div>
   </section>
+
+  
 
   <section class="sec" id="elections" aria-labelledby="h-el">
     <h2 id="h-el">Elections</h2>
@@ -357,9 +393,9 @@ const town = (n) => n.replace(/ township$| borough$| city$/, "");
 
 // ---------- header + key numbers ----------
 if (LINKS.drafting) { $("back").href = LINKS.drafting; $("back").target = "_blank"; $("back").rel = "noopener"; }
-$("name").textContent = L.member.name;
-// Party comes right after the name, everywhere on the site: the word in a sentence (here), the letter in a list row.
-$("headline").innerHTML = esc(partyWord[L.member.party] || L.member.party) + " representing <b>House District " + dn + "</b> in "
+$("name").innerHTML = esc(L.member.name) + ' <span class="pl">' + esc(L.member.party) + "</span>";
+// Party is the letter right after the name, everywhere on the site (owner 2026-12-21); the headline is the district.
+$("headline").innerHTML = "<b>House District " + dn + "</b> · "
   + esc((L.local.counties || []).map((c) => c[0]).join(", "));
 const TITLE = "Representative", NEXT_GENERAL = "Nov 7, 2028";
 $("seatsLine").textContent = (cur.standing ? cur.standing[0].toUpperCase() + cur.standing.slice(1) + " party" : "—")
@@ -574,42 +610,57 @@ $("sec-vo").innerHTML = '<p class="sentence">More bipartisan than <b>' + bip(vNo
   + (vPrev ? '<div class="dot prev" style="left:' + bip(vPrev) + '%" title="' + esc(vPrev.session) + '"></div>' : "") + '<div class="dot" style="left:' + bip(vNow) + '%" title="' + esc(vNow.session) + '"></div>'
   + '<div class="ends"><span>Votes with their party most</span><span>Crosses party most</span></div></div>'
   + '<p class="soft" style="font-size:12.5px;margin:2px 0 14px">Filled dot ' + esc(vNow.session) + (vPrev ? ", hollow dot " + esc(vPrev.session) : "") + ".</p>"
-  + '<div class="tw" style="max-width:560px"><table class="t"><thead><tr><th>Session</th><th class="r">Voted against their party</th><th class="r">More bipartisan than</th></tr></thead><tbody>'
+  + '<div class="tw"><table class="t"><thead><tr><th>Session</th><th class="r">Voted against their party</th><th class="r">More bipartisan than</th></tr></thead><tbody>'
   + L.votes.map((v) => "<tr><td>" + esc(v.session) + '</td><td class="r"><span class="num">' + v.crossed + '</span> <span class="soft">of ' + F(v.contested_votes) + ' contested votes</span></td><td class="r">' + bip(v) + '% <span class="soft">of ' + esc(pp0) + "</span></td></tr>").join("")
   + "</tbody></table></div>"
   + pairs([["Co-signers from the other party", '<span class="num">' + esc(L.work.cross_party_on_hers) + '</span> <span class="soft">signatures on their bills, 2023–26</span>']]);
 INFO["Bipartisanship"] = "Contested floor roll calls only (10% or more of members voted no). Crossing = voting against most of their own party on that roll call. The percentage is the share of the other House " + pp0 + " who crossed less often, so 0% = votes with the party most of anyone and 100% = crosses most. Compared within the party, because each party is measured against its own line. Source: Open States roll calls.";
 const W = V.legislator;
-const sigRows = (xs) => xs.map((x) => "<tr><td>" + leg(x.name, partyWord[x.party] || x.party, "/legislator/pa/<member ID>") + ' <span class="muted">' + esc(x.party) + '</span></td><td class="r"><span class="num">' + x.n + '</span> <span class="soft">of ' + x.of + '</span></td><td class="r"><span class="num">' + x.times + '×</span> <span class="soft">as often</span></td><td class="soft wrap">' + esc(pretty(x.top_cmte)) + ' <span class="muted">' + x.top_cmte_n + " of " + x.n + "</span></td></tr>").join("");
+const sigRows = (xs) => xs.map((x) => "<tr><td>" + leg(x.name, partyWord[x.party] || x.party, "/legislator/pa/<member ID>") + ' <span class="muted">' + esc(x.party) + '</span><div class="cm">' + esc(pretty(x.top_cmte)) + ' <span class="muted">' + x.top_cmte_n + " of " + x.n + '</span></div></td><td class="r"><span class="num">' + x.n + '</span> <span class="soft">of ' + x.of + '</span></td><td class="r"><span class="num">' + x.times + '×</span> <span class="soft">as often</span></td></tr>').join("");
 function renderW() {
   const pp = partyPlural[L.member.party] || "party members";
   $("sec-wo").innerHTML = head("Who signs their bills", "", W.signers_pattern_count + " of " + W.signers_total + " co-signers",
-      "Members who sign their bills more than other " + pp + "' bills. 2023–26, their " + W.her_bills + " bills. Compared with: how often that member signs other House " + pp + "' bills. Shown: 10 or more of their bills, at 1.5 times or more that member's usual rate; the strongest " + W.signers_pattern.length + " are listed. Left out because they sign most " + pp + "' bills anyway: " + W.signers_habitual.join(", ") + ".")
-    + '<div class="tw"><table class="t"><thead><tr><th>Member</th><th class="r">Signed their bills</th><th class="r">Compared with other ' + esc(pp) + "' bills</th><th>Committee most of those went to</th></tr></thead><tbody>"
+      "Members who sign their bills more than other " + pp + "' bills. vs. usual: how many times that member's usual rate. 2023–26, their " + W.her_bills + " bills. Compared with: how often that member signs other House " + pp + "' bills. Shown: 10 or more of their bills, at 1.5 times or more that member's usual rate; the strongest " + W.signers_pattern.length + " are listed. Left out because they sign most " + pp + "' bills anyway: " + W.signers_habitual.join(", ") + ".")
+    + '<div class="tw"><table class="t"><thead><tr><th>Member · where most of those bills went</th><th class="r">Bills signed</th><th class="r">vs. usual</th>' + "</tr></thead><tbody>"
     + sigRows(st.allW ? W.signers_pattern : W.signers_pattern.slice(0, N_SHOWN)) + "</tbody></table></div>" + moreBtn("wToggle", st.allW, W.signers_pattern.length);
 }
 function renderI() {
   $("sec-is").innerHTML = head("Whose bills they sign", "", W.i_sign_pattern_count + " of " + W.i_sign_sponsors + " sponsors",
-      "Sponsors whose bills they sign more than that party's others. 2023–26: they co-signed " + F(W.i_sign_bills) + " House bills. Compared with: how often they sign other bills from that sponsor's party. Shown: 10 or more bills, at 1.5 times or more; the strongest " + W.i_sign_pattern.length + " are listed.")
-    + '<div class="tw"><table class="t"><thead><tr><th>Sponsor</th><th class="r">They signed</th><th class="r">Compared with that party\'s other bills</th><th>Committee most of those went to</th></tr></thead><tbody>'
+      "Sponsors whose bills they sign more than that party's others. vs. usual: how many times their usual rate for that party's bills. 2023–26: they co-signed " + F(W.i_sign_bills) + " House bills. Compared with: how often they sign other bills from that sponsor's party. Shown: 10 or more bills, at 1.5 times or more; the strongest " + W.i_sign_pattern.length + " are listed.")
+    + '<div class="tw"><table class="t"><thead><tr><th>Sponsor · where most of those bills went</th><th class="r">Bills signed</th><th class="r">vs. usual</th></tr></thead><tbody>'
     + sigRows(st.allI ? W.i_sign_pattern : W.i_sign_pattern.slice(0, N_SHOWN)) + "</tbody></table></div>" + moreBtn("iToggle", st.allI, W.i_sign_pattern.length);
 }
 
 // ---------- elections, history ----------
 // Elections, laid out by year so a primary sits with its own general (owner 2026-12-17). Every bar is the same scale:
 // 0-100% of the vote, the tick at 50%. Empty until a PA results source is chosen; no numbers are invented here.
-const elYear = (y) => '<div class="el-row"><div class="yr">' + y + '</div><div>'
-  + ["General", "Primary"].map((k) => '<div class="el-line"><span class="k">' + k + '</span><div class="el-bar"><span class="half"></span></div><span class="ph">' + (k === "General" ? "[winner %] · won by [pts]" : "[unopposed / won by pts]") + "</span></div>").join("")
-  + "</div></div>";
+// ---------- elections (filled from Election_Results / District_Vote, PA: OpenElections) ----------
+const EL = {"races": {"2022": {"general": {"share": 0.5605, "margin": 0.1211, "unopposed": false}, "primary": {"share": 1.0, "margin": 1.0, "unopposed": true}}, "2024": {"general": {"share": 0.581, "margin": 0.1619, "unopposed": false}, "primary": {"hole": "not verified: same total as another year"}}, "2026": {"general": {"share": 0.6635, "margin": 0.3282, "unopposed": false}, "primary": {"hole": "not verified: same total as another year"}}}, "seat": "safe \u2014 won by 33 and 16 pts", "president": {"d": 0.5961281876998212, "r": 0.3944566120383657, "complete": true, "missing": ""}, "missing": {}};
+const pts = (m) => Math.round(m * 100);
+const pct = (s) => Math.round(s * 100) + "%";
+function elLine(k, r) {
+  if (!r) return '<div class="el-line"><span class="k">' + k + '</span><div class="el-bar"><span class="half"></span></div><span class="ph">' + (EL.missing && EL.missing[k] ? esc(EL.missing[k]) : 'no race in the source') + '</span></div>';
+  if (r.hole) return '<div class="el-line"><span class="k">' + k + '</span><div class="el-bar"><span class="half"></span></div><span class="ph">' + esc(r.hole) + "</span></div>";
+  const txt = r.unopposed ? "unopposed" : (k === "General" ? pct(r.share) + " · won by " + pts(r.margin) + " pts" : "won by " + pts(r.margin) + " pts");
+  return '<div class="el-line"><span class="k">' + k + '</span><div class="el-bar solid"><span class="fill" style="width:' + (r.share * 100).toFixed(1) + '%"></span><span class="half"></span></div><span class="v">' + txt + (r.partial ? ' <span class="ph">· ' + esc(r.partial) + "</span>" : "") + "</span></div>";
+}
+const ELP = EL.president;
+const presTxt = ELP ? "D " + pct(ELP.d) + " · R " + pct(ELP.r) : "";
+const presPart = ELP && !ELP.complete ? (ELP.missing ? ELP.missing + " County missing" : "a county missing") : "";
+function presLine() {
+  if (!ELP) return '<div class="el-line"><span class="k">President</span><div class="el-bar"><span class="half"></span></div><span class="ph">not in the source</span></div>';
+  return '<div class="el-line"><span class="k">President</span><div class="el-bar solid"><span class="fill" style="width:' + (Math.max(ELP.d, ELP.r) * 100).toFixed(1) + '%"></span><span class="half"></span></div><span class="v">' + presTxt + (presPart ? ' <span class="ph">· ' + esc(presPart) + "</span>" : "") + "</span></div>";
+}
+const elYear = (y) => '<div class="el-row"><div class="yr">' + y + '</div><div>' + elLine("General", EL.races[y].general) + elLine("Primary", EL.races[y].primary) + (y === "2024" ? presLine() : "") + "</div></div>";
 $("sec-el").innerHTML = '<div class="cols"><div>'
-  + head("Results", "every House race since they took office", "needs PA results", "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet (candidate sources: the PA Department of State's official returns, or a compiled state-legislative returns file). Virginia already has margins.")
-  + [2026, 2024, 2022].map(elYear).join("")
+  + head("Results", "every House race since they took office", "", "Each bar is the winner's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year; 2024 adds the presidential vote inside this district's lines, its bar the leading candidate's share on the same scale. Source: OpenElections' Pennsylvania files, compiled from each county's returns. A race counts only when every county of the district reported it; a race short a county says which, and one the source cannot split into people (the same person spelled two ways by two counties) says so instead of showing a number. Shown from 2022, when the current district map took effect.")
+  + Object.keys(EL.races).sort().reverse().map(elYear).join("")
   + '</div><div>'
-  + head("How the district votes", "", "needs PA results", "Registration: PA Department of State voter registration statistics. President: the 2024 presidential vote inside this district's lines. Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.")
+  + head("How the district votes", "", "", "Seat: from the last two general margins — close under 5 points, leans 5 to 10, safe over 10. President: the 2024 presidential vote inside this district's lines, each precinct counted in the district its own House race names (OpenElections, county returns). Registered voters by party: not in the source yet (the PA Department of State's registration statistics are behind a bot challenge). Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.")
   + '<div class="el-facts" style="grid-template-columns:minmax(0,1fr)">'
-  + '<div><span class="k">Seat</span><span class="ph">[safe / leans / close] — from the last two general margins</span></div>'
-  + '<div><span class="k">Registered voters</span><span class="ph">[D %] · [R %] · [other %]</span></div>'
-  + '<div><span class="k">President 2024, in this district</span><span class="ph">[D %] · [R %]</span></div>'
+  + '<div><span class="k">Seat</span>' + EL.seat + '</div>'
+  + '<div><span class="k">Registered voters</span><span class="ph">not in the source yet</span></div>'
+  + '<div><span class="k">President 2024, in this district</span>' + (ELP ? presTxt + (presPart ? ' <span class="ph">· ' + esc(presPart) + "</span>" : "") : '<span class="ph">not in the source</span>') + '</div>'
   + '<div><span class="k">Next election</span>Primary spring 2028 · general Nov 7, 2028</div>'
   + "</div></div></div>";
 $("sec-hi").innerHTML = head("Team contact log", "team only", "")
@@ -683,3 +734,5 @@ function spy() {
 }
 window.addEventListener("scroll", spy, { passive: true }); spy();
 </script>
+
+<script>{ const r = document.querySelector("#sec-vo > .metarow:last-child"); if (r) document.getElementById("xparty").appendChild(r); }</script>

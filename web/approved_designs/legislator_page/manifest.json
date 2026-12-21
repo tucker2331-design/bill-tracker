@@ -1,12 +1,12 @@
 {
  "design": "legislator_page",
- "approved": "v7.html",
- "sha256": "dfd80cf6db6fa7cbfba4ede498e224f210859e7cf281e62cf91fbf83e5589f4d",
- "artifact": "https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ",
- "artifact_version": "1797799256-2dc3 (changes 1-3 of v7.html)",
- "artifact_note": "v7.html is the page as authored for the owner's v7 comparison (the artifact above shows v6 beside v7, changes 1-7); this file applies changes 1-3 only, the ones approved.",
- "approved_on": "2026-12-20",
- "approval": "Owner 2026-12-20, on the v7 comparison (changes 1-7 shown beside v6): \"1-3 from the mock up approved\". This file is v6 with exactly changes 1-3: header 'Representative since <year>' + next general election (no 'or earlier'); capitol office with room, phone, email ('no email published' when none), district office dropped; the key number names its session ('<session> so far' / 'in <session>'). Changes 4-7 are not approved and not in this file. It replaces v6.html (approved 2026-12-17; in git history), per docs/workflow/approved_designs.md rule 1.",
+ "approved": "v9.html",
+ "sha256": "037a1445b9938933e950c0e7bccf155901500c3411bf15b1c4bb63c83a8849e4",
+ "artifact": "https://claude.ai/artifact/35EHZ4eUP2otixA4FxcnXa",
+ "artifact_version": "1797884438-feb6 (v9 at the top, beside v8 and v7)",
+ "artifact_note": "v9.html is the page exactly as shown at the top of the comparison artifact: v7 plus the party letter after the name, the district as the headline, the who-they-work-with section (contested floor votes; who signs their bills beside whose bills they sign, mirrored), the bills beside the memos, and the elections filled from OpenElections for the demo's member.",
+ "approved_on": "2026-12-21",
+ "approval": "Owner 2026-12-21, on the v9 comparison (v9 beside v8 and v7): \"v9 legislator page approved push it out\". It replaces v7.html (approved 2026-12-20; in git history), per docs/workflow/approved_designs.md rule 1.",
  "compare": {
   "region": "main",
   "viewports": [

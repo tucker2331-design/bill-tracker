@@ -1,5 +1,5 @@
 {
- "about": "How the site runs the approved v6 page (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build. words = the demo's own state and chamber words; script lifts read them from the member's data file (__page.words), so a Virginia or Senate member gets their own words while the check, fed these, rebuilds the demo exactly.",
+ "about": "How the site runs the approved page (v9.html, manifest.json) (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build. words = the demo's own state and chamber words; script lifts read them from the member's data file (__page.words), so a Virginia or Senate member gets their own words while the check, fed these, rebuilds the demo exactly. EL (v9) = the member's elections, assembled from the Election_Results and District_Vote tabs (data/legislator_elections.ts); the check feeds the demo's own EL.",
  "markup": {
   "from": "<main class=\"main main-wide gut\">",
   "until": "<script>"
@@ -9,7 +9,8 @@
   "BILLS",
   "DETAIL",
   "LINKS",
-  "PA_MEDIAN_INCOME"
+  "PA_MEDIAN_INCOME",
+  "EL"
  ],
  "lifts": [
   {
@@ -46,8 +47,8 @@
   {
    "key": "w_headline_district",
    "in": "script",
-   "find": "representing <b>House District \" + dn",
-   "to": "representing <b>\" + esc(__page.words.district_label) + \" \" + dn",
+   "find": "\"<b>House District \" + dn",
+   "to": "\"<b>\" + esc(__page.words.district_label) + \" \" + dn",
    "count": 1,
    "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
   },
@@ -222,8 +223,8 @@
   {
    "key": "w_signers_span",
    "in": "script",
-   "find": "\"' bills. 2023–26, their \" + W.her_bills",
-   "to": "\"' bills. \" + __page.words.span + \", their \" + W.her_bills",
+   "find": "usual rate. 2023–26, their \" + W.her_bills",
+   "to": "usual rate. \" + __page.words.span + \", their \" + W.her_bills",
    "count": 1,
    "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
   },
@@ -238,8 +239,8 @@
   {
    "key": "w_isign_span",
    "in": "script",
-   "find": "that party's others. 2023–26: they co-signed \"",
-   "to": "that party's others. \" + __page.words.span + \": they co-signed \"",
+   "find": "for that party's bills. 2023–26: they co-signed \"",
+   "to": "for that party's bills. \" + __page.words.span + \": they co-signed \"",
    "count": 1,
    "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
   },
@@ -254,7 +255,7 @@
   {
    "key": "w_el_results",
    "in": "script",
-   "find": "head(\"Results\", \"every House race since they took office\", \"needs PA results\", \"Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet (candidate sources: the PA Department of State's official returns, or a compiled state-legislative returns file). Virginia already has margins.\")",
+   "find": "head(\"Results\", \"every House race since they took office\", \"\", \"Each bar is the winner's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year; 2024 adds the presidential vote inside this district's lines, its bar the leading candidate's share on the same scale. Source: OpenElections' Pennsylvania files, compiled from each county's returns. A race counts only when every county of the district reported it; a race short a county says which, and one the source cannot split into people (the same person spelled two ways by two counties) says so instead of showing a number. Shown from 2022, when the current district map took effect.\")",
    "to": "head(\"Results\", __page.words.el_races, __page.words.el_need, __page.words.el_results_info)",
    "count": 1,
    "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
@@ -262,7 +263,7 @@
   {
    "key": "w_el_district",
    "in": "script",
-   "find": "head(\"How the district votes\", \"\", \"needs PA results\", \"Registration: PA Department of State voter registration statistics. President: the 2024 presidential vote inside this district's lines. Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.\")",
+   "find": "head(\"How the district votes\", \"\", \"\", \"Seat: from the last two general margins — close under 5 points, leans 5 to 10, safe over 10. President: the 2024 presidential vote inside this district's lines, each precinct counted in the district its own House race names (OpenElections, county returns). Registered voters by party: not in the source yet (the PA Department of State's registration statistics are behind a bot challenge). Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.\")",
    "to": "head(\"How the district votes\", \"\", __page.words.el_need, __page.words.el_district_info)",
    "count": 1,
    "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
@@ -281,14 +282,6 @@
    "find": "Where it is in Pennsylvania",
    "count": 1,
    "why": "The map caption names the demo's state; on the site it names the member's state (from their data file's text)."
-  },
-  {
-   "key": "w_el_years",
-   "in": "script",
-   "find": "[2026, 2024, 2022].map(elYear)",
-   "to": "__page.words.el_years.split(\",\").map(Number).map(elYear)",
-   "count": 1,
-   "why": "The election years of the member's chamber, written as Pennsylvania House years (even years). Virginia's House elects in odd years and its Senate every four. A word is a string, so the years are listed with commas. The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
   },
   {
    "key": "w_pretty_small_words",
@@ -340,11 +333,10 @@
   "newest_info": "Their bills this session, newest bill number first. Names are the sponsor's co-sponsorship memo titles.",
   "seats_info": "From the House roster feed. Chairs are marked.",
   "el_races": "every House race since they took office",
-  "el_need": "needs PA results",
-  "el_results_info": "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet (candidate sources: the PA Department of State's official returns, or a compiled state-legislative returns file). Virginia already has margins.",
-  "el_district_info": "Registration: PA Department of State voter registration statistics. President: the 2024 presidential vote inside this district's lines. Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.",
+  "el_need": "",
+  "el_results_info": "Each bar is the winner's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year; 2024 adds the presidential vote inside this district's lines, its bar the leading candidate's share on the same scale. Source: OpenElections' Pennsylvania files, compiled from each county's returns. A race counts only when every county of the district reported it; a race short a county says which, and one the source cannot split into people (the same person spelled two ways by two counties) says so instead of showing a number. Shown from 2022, when the current district map took effect.",
+  "el_district_info": "Seat: from the last two general margins — close under 5 points, leans 5 to 10, safe over 10. President: the 2024 presidential vote inside this district's lines, each precinct counted in the district its own House race names (OpenElections, county returns). Registered voters by party: not in the source yet (the PA Department of State's registration statistics are behind a bot challenge). Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.",
   "next_election": "Primary spring 2028 · general Nov 7, 2028",
-  "el_years": "2026,2024,2022",
   "other_title": "Sen.",
   "other_district": "Senate District",
   "other_abbr": "SD",

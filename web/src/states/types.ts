@@ -20,6 +20,11 @@ export interface LegislatorPageWords {
   /** The seats note (replacing `seats_info`) when the roster tab is written but lists nobody — PA's feeds list no
    *  members between sine die and the new session's committees (audit #178). Absent = that case is an error. */
   rosterEmpty?: string;
+  /** The state's election results source (data/legislator_elections.ts): `since` = the first election year it covers
+   *  (the current district map). Absent = no source yet; every election year of the chamber shows `noneYet`. */
+  elections?: { since: number };
+  /** The hole every election year shows when the state has no results source (`elections` absent). */
+  electionsNone?: string;
 }
 
 /** One member's words: the chamber's, with any district-parity words laid over them. undefined = no words. */

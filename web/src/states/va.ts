@@ -28,6 +28,8 @@ export const VA_LEGISLATOR_PAGE: LegislatorPageWords = {
     foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; LIS bills, co-patrons and floor roll calls (2025–27). Elections and the team contact log are not loaded yet.",
     where: "Where it is in Virginia",
   },
+  // no Virginia results source yet (owner 2026-12-20: keep the section and find one); every election year says so
+  electionsNone: "VA results not loaded yet",
   words: {
     lower: {
       ...shared, chamber: "House", district_label: "House District", district_abbr: "HD", title: "Delegate",

@@ -15,6 +15,7 @@ import { STATE } from "../states";
 import { pageWords } from "../states/types";
 import { loadDistricts, chamberFile, findDistrict } from "./district_facts";
 import { parseCsv } from "./gviz";
+import { buildElections, noElections, rowsOf, DISTRICT_HEADER, RESULTS_HEADER, type Elections } from "./legislator_elections";
 import { assemblePage, parseMemberStats, type PageDetail } from "./legislator_assemble";
 import { unpackDetail } from "./legislator_detail";
 import { loadLegislators } from "./legislators";
@@ -51,7 +52,7 @@ async function assemble(id: string, epoch: number): Promise<V6Load> {
   const st = parseMemberStats(parseCsv(await res.text()), me.id);
   if (st.status === "none") { console.warn(`Legislator page: ${st.why}; showing the older page`); return { status: "none" }; }
   if (st.status === "error") return { status: "error", why: st.why };
-  const [cf, roster] = await Promise.all([loadDistricts(ch), loadRoster(epoch)]);
+  const [cf, roster, el] = await Promise.all([loadDistricts(ch), loadRoster(epoch), loadElections(me.chamber, me.district, words)]);
   if (cf.status !== "ok") return { status: "error", why: `the ${ch} census file is ${cf.reason}` };
   const hit = findDistrict(cf.file, me.district);
   if (!hit) return { status: "error", why: `the census file has no district ${me.district}` };
@@ -69,5 +70,27 @@ async function assemble(id: string, epoch: number): Promise<V6Load> {
     me, stats: st.stats, members: leg.list, committees, detail, chamber: cf.file, prefix: STATE.chambers,
     text: cfg.text, words: between ? { ...words, seats_info: cfg.rosterEmpty as string } : words,
   });
-  return { status: "ok", data };
+  return { status: "ok", data: { ...data, EL: el } };
+}
+
+/** The member's elections (approved v9). A state with no source shows every year as not loaded; a source that does
+ *  not answer, or answers with another tab, shows every year as unavailable (visible on the page, never a blank). */
+async function loadElections(chamber: string, seat: string, words: Record<string, string>): Promise<Elections> {
+  const cfg = STATE.legislatorPage;
+  const years = (words.el_years ?? "").split(",").map((y) => y.trim()).filter(Boolean);
+  if (!cfg?.elections) return noElections(years, cfg?.electionsNone ?? "results not loaded yet");
+  const q = { tq: `select * where A = '${chamber.replace(/'/g, "")}'`, headers: "1" };
+  try {
+    const [a, b] = await Promise.all([
+      apiFetch(sheetUrl("Election_Results", q), { cache: "no-store" }),
+      apiFetch(sheetUrl("District_Vote", q), { cache: "no-store" }),
+    ]);
+    if (!a.ok || !b.ok) throw new Error(`HTTP ${a.status}/${b.status}`);
+    const results = rowsOf(parseCsv(await a.text()), RESULTS_HEADER), district = rowsOf(parseCsv(await b.text()), DISTRICT_HEADER);
+    if (!results || !district) throw new Error("the Election_Results or District_Vote tab is missing");
+    return buildElections({ results, district, chamber, seat, years, since: cfg.elections.since });
+  } catch (e) {
+    console.warn(`Legislator page: elections unavailable (${(e as Error).message})`);   // API_FAILURE, shown as holes
+    return noElections(years.filter((y) => Number(y) >= cfg.elections!.since), "results unavailable right now");
+  }
 }

@@ -198,10 +198,13 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-21 — Legislator page v9 approved and shipping; address lookup works; co-patrons show their party
+  (#343, #344).** v9: party letter after the name, the district as the headline, one "who they work with" section,
+  and real PA election results per member (OpenElections tabs; Virginia shows "not loaded yet" until a source exists).
 - **2026-12-21 — Every approved finding of the UI standardization audit is built (#336, #341, #342):** one bill view
   top, list-card start, heading levels, no boxes, back links, bill numbers, empty states, controls and sources.
   #10 on hold. Same day: a team position counts as tracked; "set by" shows the name; sign-up requires name and
-  districts; invite links survive sign-in. Legislator page v8 demo awaits the owner. [[design/ui_standardization_audit]]
+  districts; invite links survive sign-in. [[design/ui_standardization_audit]]
 - **2026-12-21 — Each state keeps its own session ID and its own clock; War Room refuses inconsistent calls (#336);
   feed liveness live on PA/CA (#332); legislator page v7 live (#334).** PR #336 came from the other agent; PA member
   calls are research only so far (READY item stays open).
@@ -211,9 +214,6 @@ status: active
 - **2026-12-19 — The live sites are probed the way a visitor sees them (#321).** Each guard run checks every site
   loads, is built for its own state, keeps sign-in shut, and runs code that is on main; it found VA's PR builds going
   live before review (owner fix in Cloudflare, [[architecture/site_probe]], case law #180).
-- **2026-12-19 — The legislator page shows the district, in every state (#320).** A map of the district with its
-  bordering districts named and linked, residents, income, counties, school districts, places, the other chamber's
-  overlap, and where it differs most from the state (PA, VA, CA census profiles; [[knowledge/district_profiles]]).
 
 ## What changes this page
 Anything that changes "what is Tucker working on right now?" — opening/closing/merging a PR, shifting the goal, pausing/resuming a thread. Updated every session per the MOVE-only rule above; historical narrative goes to [[log]], never here.
