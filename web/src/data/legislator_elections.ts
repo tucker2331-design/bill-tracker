@@ -17,7 +17,10 @@ export const RESULTS_HEADER = ["Chamber", "District", "Date", "Stage", "Special"
   "Votes", "Share", "Rank", "Candidates", "Margin", "Reconciled", "Complete", "Missing Counties", "Source"];
 export const DISTRICT_HEADER = ["Chamber", "District", "Year", "Office", "D", "R", "Other", "Complete", "Missing Counties", "Source"];
 
-export type Race = { share: number; margin: number; unopposed: boolean; partial?: string } | { hole: string } | null;
+export type Won = { share: number; margin: number; unopposed: boolean; partial?: string };
+export type Race = Won | { hole: string } | null;
+// a counted race (not a hole, not absent): an own-property check, so nothing inherited can read as a result
+const isWon = (g: Race): g is Won => !!g && Object.prototype.hasOwnProperty.call(g, "share");
 export interface Elections {
   races: Record<string, { general: Race; primary: Race }>;
   seat: string;
@@ -67,7 +70,7 @@ export function buildElections(x: {
     races[y] = { general: g.race, primary: p.race };
   }
   const done = Object.keys(races).sort().reverse().map((y) => races[y].general)
-    .filter((g): g is { share: number; margin: number; unopposed: boolean; partial?: string } => !!g && Object.prototype.hasOwnProperty.call(g, "share") && !g.partial)
+    .filter(isWon).filter((g) => !g.partial)
     .slice(0, 2);
   let seat = '<span class="ph">not enough complete generals</span>';
   if (done.length === 2) {
