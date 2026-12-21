@@ -7,7 +7,8 @@ import { STATE } from "../states";
 import { useState } from "react";
 import { useIdentity } from "../state/auth";
 import { SOURCE } from "../config";
-import { STANCES, STANCE_LABEL, savePosition, usePositions, type Stance } from "../state/positions";
+import { STANCES, STANCE_LABEL, retryPositions, savePosition, usePositions, type Stance } from "../state/positions";
+import { LoadFailed } from "./common";
 
 const shortDate = (iso: string) => formatDate(iso, "date", STATE.timezone);
 
@@ -20,7 +21,7 @@ export function PositionControl({ bill, sessionCode }: { bill: string; sessionCo
   if (status === "signed_out") return <span className="muted">Sign in to see and set your team's position.</span>;
   if (status === "not_member") return <span className="muted">Your account isn't on this team's list.</span>;
   if (status === "not_configured") return <span className="muted">Team positions aren't set up yet.</span>;
-  if (status === "error") return <span className="muted">Couldn't load your team's positions.</span>;
+  if (status === "error") return <LoadFailed onRetry={() => retryPositions(sessionCode)} />;
   if (status === "loading") return <span className="muted">Loading…</span>;
 
   const cur = byBill.get(bill);

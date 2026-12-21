@@ -179,3 +179,9 @@ export function BackLink({ parent }: { parent: Route }) {
     }}>‹ {STATE.billIdPattern.test(t.label) ? billLabel(t.label) : t.label}</a>
   );
 }
+
+/** A load that failed, said one way everywhere (design audit #9): grey, in the slot the content would fill, with a
+ *  retry. "Nothing there" and "not loaded yet" are said in their own words by the caller, never with this. */
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  return <span className="muted">Couldn't load. <button type="button" className="linkish" onClick={onRetry}>Try again</button></span>;
+}

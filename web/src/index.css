@@ -1004,3 +1004,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 /* Search: members and districts above the bills (Search.tsx MemberMatches) */
 .search-browse { margin: -6px 0 10px; font-size: 13px; }
 .search-members { margin-bottom: 16px; }
+
+/* design audit #9: "Try again" reads as a link (accent = clickable), sits in the text it belongs to */
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: none; }
+.linkish:hover { text-decoration: underline; }

@@ -6,7 +6,7 @@ status: active
 
 # Project Log
 
-Append-only, reverse-chronological (newest at top). Each entry opens with `## [2026-12-21] build | Design audit #6 (back links) and #8 (bill numbers, list names)
+Append-only, reverse-chronological (newest at top). Each entry opens with `## [2026-12-21] build | Design audit #6 (back links), #8 (bill numbers, list names), #9 (empty and failed)
 "‹ <page you came from>" everywhere through one BackLink; bill numbers in one per-state form ("HB 9"); list cards name
 the patron "First Last D" from the member directory. [[design/ui_standardization_audit]]
 

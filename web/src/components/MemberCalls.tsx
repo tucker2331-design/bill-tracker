@@ -20,7 +20,7 @@ export function MemberCalls({ bill, sessionCode }: { bill: string; sessionCode: 
   if (!c) {
     return (
       <div className="metarow"><span className="k">Members</span>
-        <span className="muted">can't call · no member calls for this bill</span></div>
+        <span className="muted">No member calls for this bill</span></div>
     );
   }
   const called = c.members.filter((m) => m.call !== "cant_call"), cant = c.members.filter((m) => m.call === "cant_call");

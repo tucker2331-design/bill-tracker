@@ -61,4 +61,8 @@ The shared `data/dates.ts` now supplies the three approved forms (`Nov 17, 2026`
   (`billNumberForm`: VA and PA "HB 1485", the approved legislator page's form; CA as stored until its pages are
   designed). Search matches both forms. List cards (Search, War Room) name the patron "First Last D" from the member
   directory (`components/PatronName.tsx`), falling back to the bill's own patron field until it loads.
-- Still to build: #1, #2, #3, #4, #5, #9, #11, #12; #10 on hold.
+- **#9:** nothing there says what, in the same slot ("No co-patrons", "No recorded vote", "None scheduled", "No member
+  calls for this bill", "No patron listed", "No status on LIS yet"); a failed load is one `LoadFailed` ("Couldn't load.
+  Try again", a working retry: positions re-read, contacts re-read). The War Room list's "can't call" line is #10 (on
+  hold) and stays.
+- Still to build: #1, #2, #3, #4, #5, #11, #12; #10 on hold.

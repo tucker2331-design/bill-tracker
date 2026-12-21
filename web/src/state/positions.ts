@@ -80,6 +80,11 @@ async function load(key: string, session: string, quiet = false) {
   }
 }
 
+/** "Try again" after a failed load (design audit #9): re-reads for the person and session that failed. */
+export function retryPositions(session: string): void {
+  if (snap.key && snap.status === "error") void load(snap.key, session);
+}
+
 /** The team's positions for this session, reloaded when the signed-in person changes, and re-read in the
  *  background while the page is open (state/live.ts "team") so a teammate's change shows without a reload. */
 let lastTick = -1;

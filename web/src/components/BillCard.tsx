@@ -56,13 +56,13 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
 
           {STATE.features.summaries && <Summary key={`summary-${bill.bill}`} bill={bill.bill} lisUrl={sourceBillUrl(sessionCode, bill.bill)} />}
 
-          <div className="metarow"><span className="k">Status ({SOURCE})</span><span>{bill.statusLis || "—"}</span></div>
+          <div className="metarow"><span className="k">Status ({SOURCE})</span><span>{bill.statusLis || <span className="muted">No status on {SOURCE} yet</span>}</span></div>
           <div className="metarow"><span className="k">Where it is</span>
             <span>{bill.lastCommittee ? `${bill.lastCommittee}` : `${bill.chamber} (no current committee)`}</span></div>
-          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : "—"}</span></div>
+          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : <span className="muted">No patron listed</span>}</span></div>
           <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
           <div className="metarow"><span className="k">Latest vote</span>
-            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
+            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">No recorded vote</span>}</span></div>
           <NextMeeting bill={bill} />
 
           <h3 className="h" style={{ marginTop: 16 }}>History</h3>
@@ -147,7 +147,7 @@ export function NextMeeting({ bill }: { bill: Bill }) {
                 // thin Bill_Tracker fallback (calendar still loading, or its rows had no agenda hit)
                 <>{next.committee || "Committee"} <span className="muted">— {formatDate(next.date, "date", STATE.timezone) || next.date}</span></>
               ) : (
-                <span className="muted">none scheduled</span>
+                <span className="muted">None scheduled</span>
               )}
             </span></div>
   );
@@ -160,7 +160,7 @@ const COPATRON_PREVIEW = 6;
 export function Copatrons({ list }: { list: Bill["copatrons"] }) {
   const [open, setOpen] = useState(false);
   if (list === null) return <span className="muted">not available right now</span>;
-  if (list.length === 0) return <span className="muted">none</span>;
+  if (list.length === 0) return <span className="muted">No co-patrons</span>;
   const groups: { role: string; names: { name: string; id: string }[] }[] = [];
   for (const c of list) {
     const g = groups.find((x) => x.role === c.role);

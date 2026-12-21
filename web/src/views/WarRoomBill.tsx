@@ -60,7 +60,7 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
 
       <section className="wb-status" aria-label="Status">
         <div className="wb-kicker">Status <span className="muted">· {SOURCE}</span></div>
-        <div className="wb-state">{bill.statusLis || "—"}</div>
+        <div className="wb-state">{bill.statusLis || <span className="muted">No status on {SOURCE} yet</span>}</div>
         <div className="wb-where">
           {bill.lastCommittee || `${bill.chamber} (no current committee)`}
           {last ? ` · ${formatDate(last.date, "date", STATE.timezone) || last.date}` : ""}
@@ -71,10 +71,10 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
           {bill.referrals > 1 && <span className="chip referral">{bill.referrals} referrals</span>}
         </div>
         <div className="wb-rows">
-          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : "—"}</span></div>
+          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : <span className="muted">No patron listed</span>}</span></div>
           <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
           <div className="metarow"><span className="k">Latest vote</span>
-            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">no recorded vote</span>}</span></div>
+            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">No recorded vote</span>}</span></div>
           <NextMeeting bill={bill} />
         </div>
       </section>

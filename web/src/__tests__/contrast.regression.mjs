@@ -57,7 +57,7 @@ check(["ink"], ["fill", "fill-on"]);
 // checked. (2026-12-19, assumptions_audit #177.)
 const CLICKABLE = new Set(["a", ".sum > summary", ".daycol .evbill", ".cal-bchip.on", ".cal-more", ".cal-link",
   ".fr-link", ".gtoggle", ".ttl-more", ".wb-back", ".lg-bill .lg-bid", ".lg-dirrow .lg-bid",
-  "span.lg-name"]);   // a member name inside another link: role=link + click/keyboard handlers (MemberName.tsx)
+  "span.lg-name", ".linkish"]);   // .linkish: the "Try again" button (design audit #9). span.lg-name: a member name inside another link: role=link + click/keyboard handlers (MemberName.tsx)
 // @-block headers (@media, @supports, @container) are dropped so their inner rules read as plain rules, and
 // pseudo-classes are stripped before the lookup (a:hover is the link a). (Gemini, PR #312.)
 const accentText = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@[^{};]+\{/g, "")
