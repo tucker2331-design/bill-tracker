@@ -167,3 +167,40 @@ export function sortGroup(items: WrItem[], group: WrGroup): WrItem[] {
       || b.calls.cantCall - a.calls.cantCall || byNumber(a, b);
   });
 }
+
+// ── the lanes (owner-approved 2026-12-21: House and Senate lanes, "Hearing set" then "No hearing yet") ─────────────
+export type Lane = "House" | "Senate";
+export interface LaneBill { bill: string; chamber: string; outcome: string; next: string; calls: BillCalls | null }
+export interface Lanes { House: { set: WrItem[]; none: WrItem[] }; Senate: { set: WrItem[]; none: WrItem[] }; decided: WrItem[]; other: WrItem[] }
+
+/** Each live bill in the lane of the chamber it is in NOW (where its next hearing is). Hearing set = a next hearing on
+ *  or after today, earliest first; the same day keeps the room order (least likely to pass first, sortGroup). No
+ *  hearing yet and Decided keep bill-number order. A bill whose chamber is neither is listed under `other`, never
+ *  dropped (the view shows it). */
+export function laneBills(bills: LaneBill[], today: string): Lanes {
+  const out: Lanes = { House: { set: [], none: [] }, Senate: { set: [], none: [] }, decided: [], other: [] };
+  const dayOf = new Map<string, string>();
+  for (const b of bills) {
+    const it: WrItem = { bill: b.bill, calls: b.calls };
+    if (DECIDED.has(b.outcome)) { out.decided.push(it); continue; }
+    const lane = b.chamber === "House" || b.chamber === "Senate" ? out[b.chamber] : null;
+    if (!lane) { out.other.push(it); continue; }
+    const k = dateKeyOf(b.next);
+    if (k && k >= today) { lane.set.push(it); dayOf.set(b.bill, k); } else lane.none.push(it);
+  }
+  for (const l of [out.House, out.Senate]) {
+    const days = [...new Set(l.set.map((x) => dayOf.get(x.bill)!))].sort();
+    l.set = days.flatMap((d) => sortGroup(l.set.filter((x) => dayOf.get(x.bill) === d), "next7"));
+    l.none.sort(byNumber);
+  }
+  out.decided.sort(byNumber); out.other.sort(byNumber);
+  return out;
+}
+
+/** One day of the week strip from the (already filtered) meetings: bills heard (each once), meetings that list a bill. */
+export function dayCount(meetings: { bills: { bill: string }[] }[]): { bills: string[]; meetings: number } {
+  const seen = new Set<string>();
+  let n = 0;
+  for (const m of meetings) { if (m.bills.length) n++; for (const b of m.bills) seen.add(b.bill); }
+  return { bills: [...seen], meetings: n };
+}

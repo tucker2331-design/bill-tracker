@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import { formatDate, legislativeDay } from "../data/dates";
 import { STATE } from "../states";
 import { loadCalendar, type Meeting } from "../data/calendar";
 import { useScrollCue } from "./useScrollCue";
+import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
 
 // Today's calendar as a paper-planner day column (owner request): the day-of-week + numerical date at the
 // head, the day's meetings down it. It reads the SAME source as the Calendar tab — the full LIS schedule via
@@ -11,17 +12,20 @@ import { useScrollCue } from "./useScrollCue";
 // list, which is empty off-season and never held the non-bill meetings (caucuses, commissions, interim
 // committee meetings) that the LIS + Calendar-page views show. That mismatch is why this used to read "no
 // meetings" while the Calendar tab showed a full week (owner 2026-07-08).
-export function CalendarSliver({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOpen: (b: Bill) => void; calRefresh?: number }) {
+export function CalendarSliver({ bills, onOpen, calRefresh = 0, sessionCode }: { bills: Bill[]; onOpen: (b: Bill) => void; calRefresh?: number; sessionCode: string }) {
+  // the site-wide filter applies here too (it was the one Today part that ignored the switch, 2026-12-21)
+  const filter = useBillFilter(sessionCode);
   const today = new Date();
   const todayKey = legislativeDay(today, STATE.timezone);
   const [dow, head] = formatDate(todayKey, "weekday", STATE.timezone).split(", ");
 
-  const [meetings, setMeetings] = useState<Meeting[] | null>(null); // null = still loading
+  const [allToday, setAll] = useState<Meeting[] | null>(null); // null = still loading
+  const meetings = useMemo(() => allToday && (filterMeetings(new Map([[todayKey, allToday]]), filter).get(todayKey) ?? []), [allToday, filter, todayKey]);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     loadCalendar()
-      .then((cal) => { if (alive) setMeetings(cal.byDay.get(todayKey) ?? []); })
+      .then((cal) => { if (alive) setAll(cal.byDay.get(todayKey) ?? []); })
       .catch((e) => { if (alive) setErr(String(e?.message || e)); });
     return () => { alive = false; };
   }, [todayKey, calRefresh]); // calRefresh bumps when the freshness-gate invalidated the shared calendar cache
@@ -41,7 +45,7 @@ export function CalendarSliver({ bills, onOpen, calRefresh = 0 }: { bills: Bill[
         ) : meetings === null ? (
           <div className="dcempty muted">Loading today's meetings…</div>
         ) : meetings.length === 0 ? (
-          <div className="dcempty">No meetings scheduled today.<br /><span className="muted">The full week is on the Calendar tab.</span></div>
+          <div className="dcempty">{allToday && allToday.length && filter.active ? `No meetings today for ${filterWords(filter)}.` : "No meetings scheduled today."}<br /><span className="muted">The full week is on the Calendar tab.</span></div>
         ) : meetings.map((m, i) => (
           <div className="ev" key={i} style={{ cursor: "default" }}>
             <div className="t">{m.time}</div>

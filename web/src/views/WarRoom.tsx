@@ -16,128 +16,176 @@ import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import { warRoomBillPath, linkProps } from "../state/router";
 import { PositionTag } from "../components/PositionControl";
-import { usePositions, STANCES, STANCE_LABEL, type Stance } from "../state/positions";
 import { loadContacts, type ContactsResult } from "../state/contacts";
 import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
-import { useScope } from "../state/tracking";
+import { STANCES, STANCE_LABEL, type Stance, type PositionsStatus } from "../state/positions";
+import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
+import { loadCalendar, type Meeting } from "../data/calendar";
 import { BillCardStart } from "../components/BillView";
 import { SourcesFoot } from "../components/Sources";
 import { SOURCES } from "../data/sources";
 import { SOURCE } from "../config";
-import { STATE } from "../states";
+import { STATE, chamberLabel, billLabel } from "../states";
 import {
-  loadCalls, callsFor, groupOf, sortGroup, dateKeyOf, WR_GROUPS, type BillCalls, type CallsLoad, type WrGroup,
+  loadCalls, callsFor, laneBills, dayCount, dateKeyOf, type BillCalls, type CallsLoad,
 } from "../data/warroom";
 
 const shortDate = (key: string) => formatDate(key, "date", STATE.timezone);
 
 const PAGE = 50;   // All: cards per group before "Show more" (no group is ever cut silently)
+// why the position choices are off (the same words as the bill page's position control)
+const POS_WHY: Record<PositionsStatus, string> = {
+  ready: "",
+  signed_out: "Sign in to filter by your team's position.",
+  not_member: "Your account isn't on this team's list.",
+  not_configured: "Team positions aren't set up yet.",
+  loading: "Loading your team's positions…",
+  error: "Your team's positions couldn't be read; try again shortly.",
+};
 
-export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starred: Set<string>; sessionCode: string }) {
+export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: string }) {
   const [calls, setCalls] = useState<CallsLoad | undefined>(undefined);
-  const [scope] = useScope();
-  const all = scope === "full";
+  const [stance, setStance] = useState<Stance | "all">("all");
+  const filter = useBillFilter(sessionCode, stance);
+  const all = filter.scope === "full";
   const [shown, setShown] = useState<Record<string, number>>({});
-  const [filter, setFilter] = useState<Stance | "all">("all");
-  const positions = usePositions(sessionCode);
+  const [showDecided, setShowDecided] = useState(false);
   const predictions = STATE.features.predictions;
   const feed = useFeedOrAway();   // a new worker cycle, or back after being away: ask again (state/live.ts)
   useEffect(() => {
     if (!predictions) return;   // no model for this state: nothing to read, the bar is not drawn
     let alive = true; loadCalls(feed).then((r) => { if (alive) setCalls(r); }); return () => { alive = false; };
   }, [predictions, feed]);
+  // the week strip and a day's meetings: the same schedule the Calendar reads, through the same filter
+  const [cal, setCal] = useState<{ byDay: Map<string, Meeting[]> } | { error: string } | null>(null);
+  useEffect(() => {
+    if (!STATE.features.calendar) return;
+    let alive = true;
+    loadCalendar().then((d) => { if (alive) setCal({ byDay: d.byDay }); }).catch((e) => { if (alive) setCal({ error: String(e?.message || e) }); });
+    return () => { alive = false; };
+  }, [feed]);
 
   const today = legislativeDay(new Date(), STATE.timezone);
-  const ours = useMemo(() => bills.filter((b) => (all || starred.has(b.bill))
-    && (filter === "all" || positions.byBill.get(b.bill)?.stance === filter)), [bills, starred, all, filter, positions.byBill]);
+  const ours = useMemo(() => (filter.active ? bills.filter((b) => filter.keep(b.bill)) : bills), [bills, filter]);
   const byBill = calls?.status === "ok" ? calls.byBill : null;
-
-  const groups = useMemo(() => {
-    const g: Record<WrGroup, { bill: string; calls: BillCalls | null }[]> = { next7: [], later: [], none: [], decided: [] };
-    for (const b of ours) g[groupOf(b.outcome, b.upcoming[0]?.date ?? "", today)].push({ bill: b.bill, calls: byBill ? callsFor(byBill, b.bill, sessionCode) : null });
-    return (Object.keys(g) as WrGroup[]).reduce((acc, k) => ({ ...acc, [k]: sortGroup(g[k], k) }), g);
-  }, [ours, byBill, sessionCode, today]);
+  const lanes = useMemo(() => laneBills(ours.map((b) => ({ bill: b.bill, chamber: b.chamber, outcome: b.outcome, next: b.upcoming[0]?.date ?? "",
+    calls: byBill ? callsFor(byBill, b.bill, sessionCode) : null })), today), [ours, byBill, sessionCode, today]);
   const billOf = useMemo(() => new Map(bills.map((b) => [b.bill, b])), [bills]);
+  const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
+  const shownDays = useMemo(() => (cal && "byDay" in cal ? filterMeetings(cal.byDay, filter) : null), [cal, filter]);
 
-  if (!all && bills.filter((b) => starred.has(b.bill)).length === 0) {
+  if (filter.scope === "tracking" && !bills.some((b) => filter.starred.has(b.bill))) {
     return <p className="center-msg">No bills tracked yet. Star a bill in Search or Today and it appears here,
       or switch to <b>All</b> at the top to see every bill.</p>;
   }
 
-  // the coming week, day by day: which of your bills are heard (the same next-hearing field the groups use)
-  const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
-  const heardOn = (k: string) => ours.filter((b) => dateKeyOf(b.upcoming[0]?.date) === k).map((b) => b.bill);
-  const s = calls?.status === "ok" ? calls.summary : null;
-  // the bar key is said once, above the first group whose cards carry a member bar
-  const firstBarGroup = !predictions ? undefined : WR_GROUPS.find(({ id }) => id !== "decided" ? groups[id].length > 0 : groups.decided.some((x) => !["signed", "vetoed"].includes(billOf.get(x.bill)!.outcome)))?.id;
+  const cards = (key: string, items: { bill: string; calls: BillCalls | null }[]) => {
+    const n = all ? (shown[key] ?? PAGE) : items.length;
+    return (
+      <>
+        <div className="wl-cards two">
+          {items.slice(0, n).map(({ bill, calls: c }) =>
+            <Card key={bill} b={billOf.get(bill)!} calls={c} sessionCode={sessionCode} predictions={predictions} contacts={!all} />)}
+        </div>
+        {items.length > n && (
+          <button type="button" className="wl-more" onClick={() => setShown((s) => ({ ...s, [key]: n + PAGE }))}>
+            Show {Math.min(PAGE, items.length - n)} more of {(items.length - n).toLocaleString()}
+          </button>
+        )}
+      </>
+    );
+  };
+  const live = lanes.House.set.length + lanes.House.none.length + lanes.Senate.set.length + lanes.Senate.none.length + lanes.other.length;
+  const sum = calls?.status === "ok" ? calls.summary : null;
 
   return (
     <div className="wl">
       <div className="wl-head">
         <span className="seg" role="group" aria-label="Filter by your position">
-          {(["all", ...STANCES] as const).map((k) => (
-            <button key={k} type="button" className={filter === k ? "on" : ""} aria-pressed={filter === k}
-              onClick={() => setFilter(k)}>{k === "all" ? "All" : STANCE_LABEL[k]}</button>
-          ))}
+          {(["all", ...STANCES] as const).map((k) => {
+            // a position choice needs the team's positions; until they are read it can't filter, so it can't look chosen
+            const off = k !== "all" && filter.positions !== "ready";
+            const on = !off && filter.stance === k;
+            return (
+              <button key={k} type="button" className={on ? "on" : ""} aria-pressed={on} disabled={off}
+                onClick={() => setStance(k)}>{k === "all" ? "All" : STANCE_LABEL[k]}</button>
+            );
+          })}
         </span>
+        {filter.positions !== "ready" && <span className="muted wl-pos-why">{POS_WHY[filter.positions]}</span>}
       </div>
 
-      <div className="wl-grp"><span>This week · {all ? "all bills" : "your bills"}</span>
-        <span className="n">{(() => { const h = week.reduce((t, k) => t + heardOn(k).length, 0); return `${h} hearing${h === 1 ? "" : "s"}`; })()}</span></div>
+      {STATE.features.calendar && <>
+      <div className="wl-grp"><span>This week · {filterWords(filter)}</span>
+        <span className="n">{shownDays ? (() => { const t = dayCount(week.flatMap((k) => shownDays.get(k) ?? []));
+          return `${t.bills.length.toLocaleString()} bill${t.bills.length === 1 ? "" : "s"} in ${t.meetings} meeting${t.meetings === 1 ? "" : "s"}`; })() : ""}</span></div>
+      {cal && "error" in cal ? <p className="wl-cal-err">The schedule could not be read ({cal.error}); the Calendar tab says more.</p> : (
       <div className="wl-week">
         {week.map((k) => {
-          const day = formatDate(k, "weekday", STATE.timezone);
-          return <div key={k} className="wl-wd"><b>{day}</b>{heardOn(k).map((n) => <span key={n} className="hit">{n}</span>)}</div>;
+          const ms = shownDays?.get(k) ?? [];
+          const c = dayCount(ms);
+          // All with Any: count the day and name only your tracked bills; with the filter narrowing, name what it keeps
+          const named = filter.active ? c.bills : c.bills.filter((b) => filter.starred.has(b));
+          const label = formatDate(k, "weekday", STATE.timezone);
+          return (
+            <div key={k} className="wl-wd">
+              <b>{label}</b>
+              {!shownDays ? <span className="cnt none">…</span> : c.meetings
+                ? <span className="cnt">{c.bills.length} bill{c.bills.length === 1 ? "" : "s"} · {c.meetings} meeting{c.meetings === 1 ? "" : "s"}</span>
+                : <span className="cnt none">no hearings</span>}
+              {named.length > 0 && !filter.active && <span className="star">your bills</span>}
+              {named.slice(0, 4).map((n) => <span key={n} className="hit">{billLabel(n)}</span>)}
+              {named.length > 4 && <span className="star">+{named.length - 4} more</span>}
+            </div>
+          );
         })}
       </div>
+      )}
+      </>}
+      <div className="lanes">
+        {(["House", "Senate"] as const).map((ch) => (
+          <section key={ch} className="lane">
+            <div className="lane-h"><span>{chamberLabel(ch)}</span><span className="n">{(() => { const n = lanes[ch].set.length + lanes[ch].none.length; return `${n.toLocaleString()} bill${n === 1 ? "" : "s"}`; })()}</span></div>
+            {lanes[ch].set.length > 0 && <><div className="lane-sub"><span>Hearing set</span><span className="n">{lanes[ch].set.length}</span></div>{cards(`${ch}-set`, lanes[ch].set)}</>}
+            {lanes[ch].none.length > 0 && <><div className="lane-sub"><span>No hearing yet</span><span className="n">{lanes[ch].none.length}</span></div>{cards(`${ch}-none`, lanes[ch].none)}</>}
+            {!lanes[ch].set.length && !lanes[ch].none.length && <p className="muted lane-empty">No live {chamberLabel(ch)} bills {filter.active ? `in ${filterWords(filter)}` : ""}.</p>}
+          </section>
+        ))}
+      </div>
+      {lanes.other.length > 0 && <section><div className="lane-sub"><span>Chamber not given</span><span className="n">{lanes.other.length}</span></div>{cards("other", lanes.other)}</section>}
+      {!live && !lanes.decided.length && <p className="center-msg">No bills match the filter at the top.</p>}
 
-      {WR_GROUPS.map(({ id, label }) => groups[id].length > 0 && (
-        <section key={id}>
-          <div className="wl-grp"><span>{label}</span><span className="n">{groups[id].length}</span></div>
-          {id === firstBarGroup && <BarKey />}
-          <div className="wl-cards">
-            {groups[id].slice(0, all ? (shown[id] ?? PAGE) : undefined).map(({ bill, calls: c }) =>
-              <Card key={bill} b={billOf.get(bill)!} calls={c} sessionCode={sessionCode} predictions={predictions} contacts={!all} />)}
-          </div>
-          {all && groups[id].length > (shown[id] ?? PAGE) && (
-            <button type="button" className="wl-more" onClick={() => setShown((s) => ({ ...s, [id]: (s[id] ?? PAGE) + PAGE }))}>
-              Show {Math.min(PAGE, groups[id].length - (shown[id] ?? PAGE))} more of {(groups[id].length - (shown[id] ?? PAGE)).toLocaleString()}
-            </button>
-          )}
+      {lanes.decided.length > 0 && (
+        <section>
+          <button type="button" className="wl-more dead-line" aria-expanded={showDecided} onClick={() => setShowDecided(!showDecided)}>
+            Decided (signed, vetoed, dead or carried over) · {lanes.decided.length.toLocaleString()} · {showDecided ? "hide" : "show"}
+          </button>
+          {showDecided && cards("decided", lanes.decided)}
         </section>
-      ))}
+      )}
 
       {predictions ? (
       <div className="wl-why">
-        <b>Showing.</b> {all ? "Every bill in the session (All), 50 per group at a time." : "Your tracked bills (Tracking)."}
-        <br /><br /><b>Order inside each group.</b> Least likely to pass first: most called-yes votes still needed to reach a
-        majority, then most called no, then most can't call. A bill that already has enough called yes goes to the
-        bottom. Nothing scheduled and Decided keep bill-number order.
+        <b>Showing.</b> {filterWords(filter)[0].toUpperCase() + filterWords(filter).slice(1)} (the switch and position filter at the top), {all ? "50 per list at a time" : "every one"}. Each bill sits in the lane of the chamber it is in now.
+        <br /><br /><b>Order.</b> Hearing set: by hearing date, earliest first; bills heard the same day, least likely to pass
+        first (most called-yes votes still needed, then most called no, then most can't call). No hearing yet and Decided:
+        bill-number order.
         <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
-        Members: the vote model's calls for the room's first vote — yes or no only when the chance is at least
-        81 in 100 either way, otherwise can't call.
-        {s ? <> In the {s.testYear} replay, calls were right {s.calledRight.toLocaleString()} of {s.called.toLocaleString()};
-          {" "}{s.cantCall.toLocaleString()} of {s.ballots.toLocaleString()} votes were can't call.</>
+        The week: the meeting schedule, each meeting with the bills it lists. Members: the vote model's calls for the
+        room's first vote — yes or no only when the chance is at least 81 in 100 either way, otherwise can't call.
+        {sum ? <> In the {sum.testYear} replay, calls were right {sum.calledRight.toLocaleString()} of {sum.called.toLocaleString()};
+          {" "}{sum.cantCall.toLocaleString()} of {sum.ballots.toLocaleString()} votes were can't call.</>
           : <> No calls are served right now, so every member reads can't call.</>}
         {" "}Position and contacts: your team's own entries.
       </div>
       ) : (
       <div className="wl-why">
-        <b>Showing.</b> {all ? "Every bill in the session (All), 50 per group at a time." : "Your tracked bills (Tracking)."}
-        <br /><br /><b>Order inside each group.</b> Bill-number order.
+        <b>Showing.</b> {filterWords(filter)[0].toUpperCase() + filterWords(filter).slice(1)} (the switch and position filter at the top). Each bill sits in the lane of the chamber it is in now.
+        <br /><br /><b>Order.</b> Hearing set: by hearing date, earliest first, then bill number. No hearing yet and Decided: bill-number order.
       </div>
       )}
       <SourcesFoot items={[SOURCES.bills, SOURCES.members, ...(STATE.features.calendar ? [SOURCES.meetings] : []), SOURCES.team]} />
-    </div>
-  );
-}
-
-function BarKey() {
-  return (
-    <div className="wl-key">
-      <span><span className="sw yes" />called yes</span><span><span className="sw no" />called no</span>
-      <span><span className="sw cant" />can't call</span><span><span className="sw tick" />yes votes needed</span>
     </div>
   );
 }
@@ -149,28 +197,33 @@ function Card({ b, calls, sessionCode, predictions, contacts }: { b: Bill; calls
       <div className="lc"><BillCardStart bill={b} inLink /></div>
       <dl className="kv">
         {next && <><dt>Next</dt><dd className="when">{shortDate(dateKeyOf(next.date)) || next.date}{next.committee ? ` · ${next.committee}` : ""}</dd></>}
-        {predictions && b.outcome !== "signed" && b.outcome !== "vetoed" && <><dt>Members</dt><dd><MemberBar c={calls} /></dd></>}
+        {predictions && b.outcome !== "signed" && b.outcome !== "vetoed" && <MemberBar c={calls} />}
       </dl>
       <TeamRow bill={b.bill} sessionCode={sessionCode} contacts={contacts} />
     </a>
   );
 }
 
+// The member bar, labelled in the card itself (owner 2026-12-21: the colour key at the top was "very unobvious"):
+// the Members line says how many yes votes the room needs; under it the bar, and under the bar each colour's own count.
 function MemberBar({ c }: { c: BillCalls | null }) {
-  if (!c) return <span className="ml"><span>can't call · no member calls for this bill</span></span>;
+  if (!c) return <><dt>Members</dt><dd>can't call · no member calls for this bill</dd></>;
   const tick = c.ballots ? (100 * c.yesNeeded) / c.ballots : 0;
   return (
     <>
-      <span className="ml">
-        <span>{c.calledYes} yes · {c.calledNo} no · {c.cantCall} can't call</span>
-        <span>needs {c.yesNeeded} of {c.ballots}</span>
-      </span>
-      <span className="bar" aria-hidden="true">
-        {c.calledYes > 0 && <i className="yes" style={{ flex: c.calledYes }} />}
-        {c.calledNo > 0 && <i className="no" style={{ flex: c.calledNo }} />}
-        {c.cantCall > 0 && <i className="cant" style={{ flex: c.cantCall }} />}
-        <span className="need" style={{ left: `${tick}%` }} />
-      </span>
+      <dt>Members</dt><dd>needs {c.yesNeeded} yes of {c.ballots}</dd>
+      <dd className="full">
+        <span className="bar" aria-hidden="true">
+          {c.calledYes > 0 && <i className="yes" style={{ flex: c.calledYes }} />}
+          {c.calledNo > 0 && <i className="no" style={{ flex: c.calledNo }} />}
+          {c.cantCall > 0 && <i className="cant" style={{ flex: c.cantCall }} />}
+          <span className="need" style={{ left: `${tick}%` }} />
+        </span>
+        <span className="ml">
+          <span className="lg"><i className="sw yes" />{c.calledYes} yes</span><span className="lg"><i className="sw no" />{c.calledNo} no</span>
+          <span className="lg"><i className="sw cant" />{c.cantCall} can't call</span><span className="lg"><i className="sw tick" />needed</span>
+        </span>
+      </dd>
     </>
   );
 }
