@@ -20,8 +20,9 @@ import { MemberCalls } from "../components/MemberCalls";
 import { CommitteeMembers } from "../components/CommitteeMembers";
 import { PositionControl } from "../components/PositionControl";
 import { ContactLog } from "../components/ContactLog";
-import { SOURCE } from "../config";
 import { STATE } from "../states";
+import { SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 
 import { useStarred } from "../state/tracking";
 
@@ -58,18 +59,19 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
           {showRoster && (
             <section className="bv-blk" aria-label="Committee"><CommitteeMembers lastCommittee={bill.lastCommittee} chamber={bill.chamber} /></section>
           )}
-          <BillBlock title="Your position" note="your team's entry">
+          <BillBlock title="Your position" note="your team's entry" src={SOURCES.team}>
             <PositionControl bill={bill.bill} sessionCode={sessionCode} />
           </BillBlock>
           <ContactLog key={`contacts-${bill.bill}`} bill={bill.bill} sessionCode={sessionCode} />
         </div>
       </div>
 
-      <p className="muted wb-foot">Status, votes, committees{STATE.features.summaries ? " and the summary" : ""}
-        {showRoster && !STATE.rosterSourceName ? ", committee members" : ""}: {STATE.sourceLongName}.
-        {showRoster && STATE.rosterSourceName ? ` Committee members: ${STATE.rosterSourceName}.` : ""}
-        {STATE.features.predictions ? " Member calls: the vote model's served calls." : ""} Position and contacts: your
-        team's own entries, not from {SOURCE}.</p>
+      <SourcesFoot items={[
+        SOURCES.bills,
+        ...(showRoster ? [{ label: "Committee members", text: `From ${STATE.rosterSourceName ?? STATE.sourceLongName}.` }] : []),
+        ...(STATE.features.predictions ? [{ label: "Member calls", text: "The vote model's served calls for this bill." }] : []),
+        SOURCES.team,
+      ]} />
     </div>
   );
 }

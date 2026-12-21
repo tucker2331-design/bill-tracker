@@ -131,6 +131,8 @@ status: active
   ([[ideas/state_baseline_parity]], [[testing/pa_replication]]). What it takes: a live member-vote feed (Open States
   CSVs are refreshed by hand today), a frozen cutoff, a served-calls tab like VA's `War_Room_Calls`, the War Room bar on
   the PA site. CA/NY stay paused. **IN PROGRESS: Codex PR #336** — native-session isolation and calls-reader guards pushed; earlier-day/source-ID PA ablations executed. Live roster/first-event/freshness contract and serving still open. Current findings: [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]; state-specific map: [[audits/STATE_BOUNDARIES_AND_ONBOARDING]].
+- [[workflow/reviewer_strategy]] — connect Gemini as the backup reviewer and run the mutation-testing baseline (a real catch-rate number).
+- [[architecture/change_ledger]] — live wiring and the Changes tab wait for the 2027 session (the differ is built and proven; the integration is specced on the page).
 - **QUEUED, RESEARCH — closing Virginia's "can't call" gap (owner 2026-12-20: "queue everything … make sure it hasn't
   been tested before").** Today: 14,092 of 22,163 member votes called (64%), 13,393 right (95.0%), 2026 replay
   (`War_Room_Calls`, frozen arm C, cutoff |p−.5| ≥ .31 — the cutoff stays; owner rejected lowering it). Each idea from
@@ -154,17 +156,6 @@ status: active
   PA's January session rollover (needs the new Open States session URL — owner); NY site. Owner decisions still open (not
   to build until answered): PA bill summaries (AI read vs memo title), a Virginia election-results source, "Laws they
   work on" source, PA 2023–24 votes, same-day VA actions before Jan 13.
-- [[design/ui_standardization_audit]] — **APPROVED, TO BUILD — SHARED QUEUE, FOR THE OTHER AGENT (owner 2026-12-20:
-  "Approve all of them and put them in the shared queue for the other agent to work on").** Build, in this order:
-  #1 Search pop-up and War Room bill page draw their shared parts the same (demo: https://claude.ai/artifact/Uio9DB5eLTVdW5P7mS8a5D;
-  each view keeps its own content) · #2 one start for list cards · #3 three heading levels (title 30 / section 21 sentence
-  case / label 12 caps) · #4 fewer boxes · #5 one page width (the `.main` 1,180 frame, incl. the bill page `.wb`, the
-  legislator list, and the approved legislator page by a manifest amendment) · #6 back label "‹ <page you came from>" · #7 three date forms from one
-  function · #8 one per-state bill-number function, "First Last D" in lists · #9 three empty-state cases · #11 shape =
-  function (segmented for one-of, pills with counts for filters, one text pager) · #12 sources: desktop (i) + foot line,
-  phones no (i) and one bottom drop-down. NOT to build: #10 (on hold), #13 placement (declined; the "Full GA" → "All"
-  rename is already on branch `claude/youthful-gauss-9lr2zy`). Every finding's detail and demo: the audit page + https://claude.ai/artifact/H93hQrJMZ36BTL1HhJACvn.
-  The legislator page (approved file now v7.html) is being changed in parallel by this session — touch its files only through #5's amendment.
 - [[ideas/legislator_portfolio]] — **v7 comparison shown 2026-12-20 (https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ). Owner:
   "1-3 from the mock up approved" → SHIPPING (approved file `v7.html` = v6 + changes 1–3: "Delegate/Representative/
   Senator since <year>" + next general election in the header; capitol office room · phone · email, "no email published"
@@ -206,6 +197,10 @@ status: active
 - [[knowledge/campaign_finance_ingest]] — the ELECT committee->legislator join resolves only 54 of 158 sitting patrons; needs a join on committee identity, not the free-text office field.
 
 ## RECENTLY LANDED (newest first; full detail in [[log]])
+- **2026-12-21 — Every approved finding of the UI standardization audit is built (#336, #341, #342):** one bill view
+  top, list-card start, heading levels, no boxes, back links, bill numbers, empty states, controls and sources.
+  #10 on hold. Same day: a team position counts as tracked; "set by" shows the name; sign-up requires name and
+  districts; invite links survive sign-in. Legislator page v8 demo awaits the owner. [[design/ui_standardization_audit]]
 - **2026-12-21 — Each state keeps its own session ID and its own clock; War Room refuses inconsistent calls (#336);
   feed liveness live on PA/CA (#332); legislator page v7 live (#334).** PR #336 came from the other agent; PA member
   calls are research only so far (READY item stays open).
@@ -218,39 +213,6 @@ status: active
 - **2026-12-19 — The legislator page shows the district, in every state (#320).** A map of the district with its
   bordering districts named and linked, residents, income, counties, school districts, places, the other chamber's
   overlap, and where it differs most from the state (PA, VA, CA census profiles; [[knowledge/district_profiles]]).
-- **2026-12-19 — Virginia gets committee seats; every bill tab gets a publish breaker.** VA now writes the
-  `Committee_Roster` PA and CA had (LIS committee API, with roles: 25 committees, 466 seats), so its legislator page
-  shows seats ([[architecture/roster_and_votes_ingestion]]). No bill job replaces its list with a smaller one inside a
-  session (#317, [[architecture/publish_breaker]]).
-- **🔁 Session rollovers: CA Dec 1–7 (convenes Dec 7), PA Jan 5, NY Jan 6, VA Jan 13.** Checked 2026-11-20: CA now
-  picks the newest session and stops plainly on an empty export; PA and VA find the new session themselves. What to
-  look at on each day: [[knowledge/session_rollover_2026_27]].
-- **⏰ 2027 SESSION OPEN → activate the gated build-wave features.** When the worker detects the 2027 regular
-  session (session rollover), the Change-Ledger live feed + Changes tab become validatable and the docket-drop
-  histogram becomes measurable. To do at session open: (1) dry-run `tools/change_ledger/` per
-  [[architecture/change_ledger]]'s validation plan, verify rows vs LIS, then ship the Changes tab; (2) re-run
-  `witness_histogram.yml` for the real docket-drop hour → update [[ideas/lobbyist_jtbd_ideation]] §2/A2. This
-  is the standing reminder the "2027-gated" work points back to.
-- **⚠️ REVIEWER BENCH IS DOWN TO ONE — audited 2026-07-27.** Evidence from PR #232's own comments:
-  **Gemini** — *"the consumer version of Gemini Code Assist on GitHub has been sunset"* → **dead**.
-  **Codex** — *"You have reached your Codex usage limits for code reviews"* → **out of quota** (it said this
-  again after an explicit `@codex review`). **Qodo** — *"reviews are paused because your trial has…"* →
-  **the permanent free tier is gone**; it is a 14-day trial now. **CodeRabbit** — *"Review limit reached…
-  next review available in 3 minutes"* → **alive but rate-limited** (free tier ≈ 4 PR reviews/hour, 200
-  files/hour), and it is the ONLY one left.
-  **Consequence I caused: PR #232 merged with ZERO review coverage** — I opened three PRs in quick succession
-  and outran the one remaining reviewer. Re-requested after the fact.
-  **Rule going forward: space PRs to CodeRabbit's cadence, and never merge on green CI alone when the review
-  slot was skipped** — CI proves the tests pass, not that the design is right.
-  **Full strategy + the measurement plan: [[workflow/reviewer_strategy]]** — key finding: LLM reviewers are
-  CORRELATED, so stacking them has diminishing returns; catch rate rises with DIVERSITY OF METHOD. Our own
-  56-lesson record shows the real gaps are **security (≈0 findings), performance (1), concurrency (3)**, so
-  the ranked free adds are **Semgrep (security) + mypy (types) ABOVE another LLM bot**, plus **mutation
-  testing** as the only honest way to answer "what IS our catch rate?". All three await an owner decision.
-  **Free options for a PRIVATE repo (researched 2026-07-27):** *PR-Agent* (open-source, self-hosted, no
-  licensing cost) and *Semgrep* (security-focused, free ≤10 contributors) are the only genuinely free adds;
-  *Sourcery* is free for OPEN-SOURCE repos only and *Greptile* has no free tier, so neither helps us.
-- ~~**Gemini Code Assist bot sunsets 2026-07-17**~~ (consumer install blocked since 06-18; still reviewing PRs until then). Replacement bench (CodeRabbit + Qodo + Codex) already live. No action unless a gap appears after 07-17.
 
 ## What changes this page
 Anything that changes "what is Tucker working on right now?" — opening/closing/merging a PR, shifting the goal, pausing/resuming a thread. Updated every session per the MOVE-only rule above; historical narrative goes to [[log]], never here.

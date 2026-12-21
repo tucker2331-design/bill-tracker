@@ -9,6 +9,8 @@ import { CalendarSliver } from "../components/CalendarSliver";
 import { loadCalendar } from "../data/calendar";
 import { loadActionWhere, feedLines, whereLabels, type BillWhere } from "../data/action_where";
 import { Timeline } from "./Timeline";
+import { Info, SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 import { useScrollCue } from "../components/useScrollCue";
 
 // A bill ACTION carries no time of its own — LIS history rows are date-only. The TIME of an action is the time
@@ -114,25 +116,28 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
 
   return (
     <div>
+      {/* Three heading levels on every page (design audit #3, approved 2026-12-20): page title, section, label. */}
+      <header className="pg"><h1>Today</h1><p className="pg-sub">{formatDate(new Date(nowMs).toISOString(), "weekday", STATE.timezone)}</p></header>
       {/* Capped to ~2/3 of the viewport so the pipeline below always PEEKS into the bottom third — a
           first-time visitor can see there's more to scroll to (owner 2026-07-09). Panels scroll internally. */}
       <div className="cols landing-top">
         <div className="scrollhost">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <h2 className="h">What's new</h2>
-            <div className="filters" style={{ margin: 0 }}>
-              <button disabled={dayIdx >= days.length - 1} onClick={() => setDayIdx((i) => i + 1)}>← Older</button>
-              <button disabled={dayIdx <= 0} onClick={() => setDayIdx((i) => Math.max(0, i - 1))}>Newer →</button>
-            </div>
-          </div>
-          <div className="panel" ref={feedRef}>
-            {/* Off-season honesty (owner 2026-07-03/08): the feed opens on the newest day WITH bill actions;
-                when that isn't recent, the header says so plainly (no box) — the date is the latest in data. */}
-            <p className="feedday">
+          <h2 className="sh">What's new</h2>
+          {/* Off-season honesty (owner 2026-07-03/08): the feed opens on the newest day WITH bill actions; when that
+              isn't recent the label says so plainly -- the date is the latest in the data. One text pager (#11). */}
+          <div className="gh">
+            <h3 className="h">
               {isStale
-                ? <>No bill action since <strong>{dayLabel}</strong></>
-                : <>{dayLabel} <span className="muted">· {lines.length} bill{lines.length === 1 ? "" : "s"}</span></>}
-            </p>
+                ? <>No bill action since {dayLabel}</>
+                : <>{dayLabel} · {lines.length} bill{lines.length === 1 ? "" : "s"}</>}
+              <Info src={SOURCES.feed} />
+            </h3>
+            <span className="pager">
+              <button type="button" className="linkish" disabled={dayIdx >= days.length - 1} onClick={() => setDayIdx((i) => i + 1)}>‹ Older</button>
+              <button type="button" className="linkish" disabled={dayIdx <= 0} onClick={() => setDayIdx((i) => Math.max(0, i - 1))}>Newer ›</button>
+            </span>
+          </div>
+          <div className="feed" ref={feedRef}>
             {items.length === 0 && <p className="muted" style={{ padding: "8px 4px" }}>No actions on this day.</p>}
             {ordered.map(({ it, t }, i) => {
               const b = byBill.get(it.bill);
@@ -152,18 +157,16 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
         </div>
 
         {STATE.features.calendar && <div>
-          <h2 className="h">Today</h2>
+          <h2 className="sh">Meetings today<Info src={SOURCES.meetings} /></h2>
           <CalendarSliver bills={bills} onOpen={onOpen} calRefresh={calRefresh} />
         </div>}
       </div>
 
-      <div style={{ marginTop: "var(--s6)" }}>
-        {STATE.features.timeline && <>
-          <h2 className="h">The pipeline</h2>
-          <Timeline bills={bills} onOpen={onOpen} />
-        </>}
-        <h2 className="h" style={STATE.features.timeline ? { marginTop: "var(--s6)" } : undefined}>Where the bills stand</h2>
-        <div className="panel summaryrow">
+      <section className="sec2">
+        <h2 className="sh">The pipeline</h2>
+        {STATE.features.timeline && <Timeline bills={bills} onOpen={onOpen} />}
+        <div className="gh" style={STATE.features.timeline ? { marginTop: "var(--s5)" } : undefined}><h3 className="h">Where the bills stand<Info src={SOURCES.pipeline} /></h3></div>
+        <div className="summaryrow">
           <Summary n={tally.in_progress} o="in_progress" />
           <Summary n={tally.awaiting_governor} o="awaiting_governor" />
           <Summary n={tally.signed} o="signed" />
@@ -172,7 +175,8 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
           <Summary n={tally.carried_over} o="carried_over" />
           {tally.adopted > 0 && <Summary n={tally.adopted} o="adopted" />}   {/* resolutions (PA); 0 in VA → not shown */}
         </div>
-      </div>
+      </section>
+      <SourcesFoot items={STATE.features.calendar ? [SOURCES.feed, SOURCES.meetings, SOURCES.pipeline] : [SOURCES.feed, SOURCES.pipeline]} />
     </div>
   );
 }

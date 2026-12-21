@@ -1,8 +1,8 @@
 ---
 tags: [design, audit, consistency, web]
-updated: 2026-12-20
+updated: 2026-12-21
 status: active
-open_loop: ALL findings approved 2026-12-20 except #10 (on hold, the War Room list may be redesigned) and #13 placement (declined; rename built). Build is in the shared queue (docs/state/current_status.md READY), handed to the other agent.
+open_loop: All approved findings built (PRs 336, 341, 342); #10 on hold (the War Room list may be redesigned).
 ---
 
 # UI standardization audit (2026-12-20)
@@ -70,4 +70,20 @@ The shared `data/dates.ts` now supplies the three approved forms (`Nov 17, 2026`
   then "Full summary" and "Bill on LIS"). The Search pop-up continues with the history; the War Room page takes the
   full site frame (#5) in 7:5 columns, its own sections (members, position, contacts) on the right, with no boxes (#4)
   and 12px grey capital labels (#3).
-- Still to build: #2, #3 and #4 on Today/Search/Health, #11, #12; #10 on hold.
+- **#2 (list cards):** `BillCardStart` (`components/BillView.tsx`) is the start of every list card, as the mock:
+  number · "First Last D" with the state as small capitals on the right; the title in two lines ending "…" (the full
+  title is on the bill page, so the list toggle is gone); one grey line "<LIS status> in <committee> · <date>". Search
+  keeps its star; the War Room keeps its own rows (next meeting, members, your position, contacts).
+- **#3 and #4 on Today, Search and Health:** page title (30px) on Today and Health; sections are 21px sentence case
+  with a hairline above ("What's new", "Meetings today", "The pipeline"; Health's "Open problems" etc.); labels stay
+  12px grey capitals. The feed and the Health tables lose their boxes; the pipeline chart and the Health gauge panel
+  are each page's one panel. Today's calendar sliver keeps its day box (it is the Calendar tab's day column).
+- **#11:** Search's sort is a segmented control ("By number / Most recent"); every filter pill shows the count it would
+  leave and a pill that would empty the page is greyed out; one text pager ("‹ Previous · 1–50 of 509 · Next ›";
+  Today: "‹ Older · Newer ›").
+- **#12 (sources):** `components/Sources.tsx` and one wording file `data/sources.ts` (written from each state's config,
+  so no page or state has its own copy). Desktop: an (i) beside the section labels (Today's feed, meetings and
+  pipeline; Search; the Calendar week; the bill history; your position) and one "Sources." line at each page's foot.
+  Phones (≤640px): no (i); every source in one "Sources" drop-down at the bottom. The War Room page's foot paragraph and
+  the Calendar's state note now come through the same foot.
+- All approved findings are built. #10 stays on hold.

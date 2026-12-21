@@ -21,11 +21,11 @@ import { loadContacts, type ContactsResult } from "../state/contacts";
 import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
 import { useScope } from "../state/tracking";
-import { OutcomeChip } from "../components/common";
-import { PatronName } from "../components/PatronName";
-import { ClampedTitle } from "../components/ClampedTitle";
+import { BillCardStart } from "../components/BillView";
+import { SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 import { SOURCE } from "../config";
-import { STATE, billLabel } from "../states";
+import { STATE } from "../states";
 import {
   loadCalls, callsFor, groupOf, sortGroup, dateKeyOf, WR_GROUPS, type BillCalls, type CallsLoad, type WrGroup,
 } from "../data/warroom";
@@ -126,10 +126,9 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
       <div className="wl-why">
         <b>Showing.</b> {all ? "Every bill in the session (All), 50 per group at a time." : "Your tracked bills (Tracking)."}
         <br /><br /><b>Order inside each group.</b> Bill-number order.
-        <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
-        Position and contacts: your team's own entries.
       </div>
       )}
+      <SourcesFoot items={[SOURCES.bills, SOURCES.members, ...(STATE.features.calendar ? [SOURCES.meetings] : []), SOURCES.team]} />
     </div>
   );
 }
@@ -145,18 +144,11 @@ function BarKey() {
 
 function Card({ b, calls, sessionCode, predictions, contacts }: { b: Bill; calls: BillCalls | null; sessionCode: string; predictions: boolean; contacts: boolean }) {
   const next = b.upcoming[0];
-  const last = b.history.length ? b.history[b.history.length - 1] : null;
   return (
     <a className="wl-card" {...linkProps(warRoomBillPath(b.bill))}>
-      <div className="l1">
-        <span><span className="num">{billLabel(b.bill)}</span> <span className="pat">· <PatronName id={b.patronId} patron={b.patron} inLink /></span></span>
-        <OutcomeChip outcome={b.outcome} bill={b} />
-      </div>
-      <ClampedTitle className="ttl" text={b.title} />
+      <div className="lc"><BillCardStart bill={b} inLink /></div>
       <dl className="kv">
-        <dt>Where</dt><dd>{b.lastCommittee || "—"}</dd>
         {next && <><dt>Next</dt><dd className="when">{shortDate(dateKeyOf(next.date)) || next.date}{next.committee ? ` · ${next.committee}` : ""}</dd></>}
-        <dt>Last</dt><dd>{last ? `${shortDate(dateKeyOf(last.date)) || last.date} · ${last.action}` : "—"}</dd>
         {predictions && b.outcome !== "signed" && b.outcome !== "vetoed" && <><dt>Members</dt><dd><MemberBar c={calls} /></dd></>}
       </dl>
       <TeamRow bill={b.bill} sessionCode={sessionCode} contacts={contacts} />

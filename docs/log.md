@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] build | Design audit #2 (list cards), #3/#4 on Today, Search and Health, #11 (controls), #12 (sources)
+One shared list-card start; three heading levels and no boxes on Today/Search/Health; segmented sort, filter counts,
+one text pager; sources as (i) + a foot line on desktop and one drop-down on phones. Every approved finding is built. [[design/ui_standardization_audit]]
+
+## [2026-12-21] pr | Merged PR 341: design audit #1/#6/#8/#9, tracking + sign-up + invite fixes
+
 ## [2026-12-21] build | Owner bug batch: tracking, "set by" name, required sign-up, invite links
 A bill with a team position now shows under Tracking (assumptions_audit #199); "set by" shows "Tucker W", never an
 email; sign-up requires first and last name plus House and Senate districts, and an older incomplete profile sees the

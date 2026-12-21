@@ -5,6 +5,8 @@ import type { Bill } from "../data/types";
 import { loadCalendar, CROSSOVER_BY_SESSION, type CalendarData, type Meeting } from "../data/calendar";
 import { useScope, useStarred } from "../state/tracking";
 import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
+import { Info, SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 
 // The full Calendar — the "by time" lens, relaid out (owner 2026-06-30): a large 7-DAY WEEK VIEW is the
 // primary module (events listed out per day), with a COMPACT month grid ALONGSIDE it as a dual-cue
@@ -245,7 +247,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
       <div className="cal-top">
         <div className="cal-nav">
           <button className="cal-step" onClick={() => shiftWeek(-1)} disabled={!canPrev} aria-label="Previous week">‹</button>
-          <h2 className="cal-title">{weekLabel}</h2>
+          <h2 className="cal-title">{weekLabel}<Info src={SOURCES.meetings} /></h2>
           <button className="cal-step" onClick={() => shiftWeek(1)} disabled={!canNext} aria-label="Next week">›</button>
           <span className="muted cal-count">{weekMeetingCount.toLocaleString()} meeting{weekMeetingCount === 1 ? "" : "s"} this week{scope === "tracking" ? " · tracked" : ""}</span>
         </div>
@@ -345,7 +347,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
         (<b>{cal.totalMeetings.toLocaleString()}</b> across {cal.minKey} → {cal.maxKey}). Administrative
         actions live in the bill history, not here.
       </p>
-      {STATE.calendarNote && <p className="muted cal-legend">{STATE.calendarNote}</p>}
+      <SourcesFoot items={[SOURCES.meetings]} />   {/* the state's calendar note, once, as every page draws sources (#12) */}
     </div>
   );
 }

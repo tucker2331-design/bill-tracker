@@ -7,6 +7,8 @@ import { findMembers, type Legislator } from "../data/legislators";
 import { detailPath, linkProps, listPath } from "../state/router";
 import { CHAMBER_LABELS } from "./Legislator";
 import { useLegislators } from "../data/legislators";
+import { Info, SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 
 type Sort = "bill" | "recent";
 type Ch = "" | Chamber;
@@ -114,22 +116,41 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
     () => (dir?.status === "ok" && q.trim() ? findMembers(dir.list, q, CHAMBER_LABELS) : []), [dir, q]);
   const carriedBy = useMemo(() => new Set(members.flatMap((m) => [m.id, ...m.otherIds])), [members]);
 
+  // One predicate, so each filter pill can show how many bills it would leave (design audit #11: Hearst facet counts;
+  // a pill that would empty the page shows 0 and is greyed out).
+  type F = { originCh: Ch; nowCh: Ch; outcomes: Set<Outcome>; crossedOnly: boolean };
+  const cur: F = { originCh, nowCh, outcomes, crossedOnly };
+  const needle = q.trim().toLowerCase();
+  // Each bill's search text, built once per data load (Gemini #342: never per keystroke).
+  const hays = useMemo(() => new Map(bills.map((b) =>
+    [b.bill, `${b.bill} ${billLabel(b.bill)} ${b.title ?? ""} ${b.patron ?? ""} ${b.lastCommittee ?? ""}`.toLowerCase()])), [bills]);
+  const matches = (b: Bill, f: F) => {
+    if (f.originCh && billOrigin(b) !== f.originCh) return false;
+    if (f.nowCh && b.chamber !== f.nowCh) return false;
+    if (f.outcomes.size && !f.outcomes.has(b.outcome)) return false;
+    if (f.crossedOnly && !b.crossedOver) return false;
+    if (needle) {
+      const hay = hays.get(b.bill) ?? "";
+      if (!hay.includes(needle) && !(b.patronId && carriedBy.has(b.patronId))) return false;
+    }
+    return true;
+  };
+  const countWith = (f: Partial<F>) => bills.reduce((n, b) => n + (matches(b, { ...cur, ...f }) ? 1 : 0), 0);
+  // Every pill's count in one memo, recomputed only when the query, a filter or the data changes (Gemini #342).
+  const counts = useMemo(() => ({
+    oH: countWith({ originCh: "House" }), oS: countWith({ originCh: "Senate" }),
+    nH: countWith({ nowCh: "House" }), nS: countWith({ nowCh: "Senate" }),
+    crossed: countWith({ crossedOnly: true }), now: countWith({}),
+    out: Object.fromEntries(OUTCOME_FILTERS.map((f) => [f.key, countWith({ outcomes: new Set([...outcomes, f.key]) })])) as Record<string, number>,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- countWith/matches are rebuilt from exactly these inputs
+  }), [bills, hays, q, carriedBy, originCh, nowCh, outcomes, crossedOnly]);
+
   const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const r = bills.filter((b) => {
-      if (originCh && billOrigin(b) !== originCh) return false;
-      if (nowCh && b.chamber !== nowCh) return false;
-      if (outcomes.size && !outcomes.has(b.outcome)) return false;
-      if (crossedOnly && !b.crossedOver) return false;
-      if (needle) {
-        const hay = `${b.bill} ${billLabel(b.bill)} ${b.title ?? ""} ${b.patron ?? ""} ${b.lastCommittee ?? ""}`.toLowerCase();
-        if (!hay.includes(needle) && !(b.patronId && carriedBy.has(b.patronId))) return false;
-      }
-      return true;
-    });
+    const r = bills.filter((b) => matches(b, cur));
     return [...r].sort(sort === "bill"
       ? (a, b) => a.bill.localeCompare(b.bill, undefined, { numeric: true })
       : (a, b) => (Date.parse(b.lastAction) || 0) - (Date.parse(a.lastAction) || 0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `matches`/`cur` are rebuilt from exactly these inputs
   }, [bills, q, carriedBy, originCh, nowCh, outcomes, crossedOnly, sort]);
 
   // Reset to page 1 whenever the query/filters/sort change, so you're never stranded past the end. Done during
@@ -145,8 +166,20 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
   const firstIdx = results.length ? (pageNow - 1) * PAGE_SIZE + 1 : 0;
   const lastIdx = Math.min(pageNow * PAGE_SIZE, results.length);
 
-  const chipBtn = (key: string, on: boolean, label: string, onClick: () => void, title?: string) => (
-    <button key={key} className={on ? "on" : ""} onClick={onClick} title={title}>{label}</button>
+  // A filter pill with its count: what the page would hold with this pill turned on (or, when on, what it holds now).
+  const chipBtn = (key: string, on: boolean, label: string, onClick: () => void, title: string | undefined, n: number) => (
+    <button key={key} className={on ? "on" : n === 0 ? "off" : ""} onClick={onClick} title={title} disabled={!on && n === 0}>
+      {label}<i>{n.toLocaleString()}</i>
+    </button>
+  );
+  const pagerEl = (
+    <span className="pager">
+      {totalPages > 1 && <button type="button" className="linkish" disabled={pageNow <= 1} onClick={() => setPage(pageNow - 1)}>‹ Previous</button>}
+      <span className="muted">{results.length > PAGE_SIZE
+        ? `${firstIdx.toLocaleString()}–${lastIdx.toLocaleString()} of ${results.length.toLocaleString()}`
+        : `${results.length.toLocaleString()} bill${results.length === 1 ? "" : "s"}`}</span>
+      {totalPages > 1 && <button type="button" className="linkish" disabled={pageNow >= totalPages} onClick={() => setPage(pageNow + 1)}>Next ›</button>}
+    </span>
   );
   const setOrigin = (c: Chamber) => setOriginCh(originCh === c ? "" : c);
   const setNow = (c: Chamber) => setNowCh(nowCh === c ? "" : c);
@@ -160,32 +193,29 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
       <p className="muted search-browse">Or browse <a {...linkProps(listPath("legislators"))}>all legislators</a>.</p>
       <MemberMatches q={q} found={members} />
       <div className="filters">
-        {chipBtn("o-h", originCh === "House", `${chamberLabel("House")} (origin)`, () => setOrigin("House"), "Bills that STARTED in the House — HB/HJ/HR")}
-        {chipBtn("o-s", originCh === "Senate", "Senate (origin)", () => setOrigin("Senate"), "Bills that STARTED in the Senate — SB/SJ/SR")}
+        {chipBtn("o-h", originCh === "House", `${chamberLabel("House")} (origin)`, () => setOrigin("House"), "Bills that STARTED in the House — HB/HJ/HR", counts.oH)}
+        {chipBtn("o-s", originCh === "Senate", "Senate (origin)", () => setOrigin("Senate"), "Bills that STARTED in the Senate — SB/SJ/SR", counts.oS)}
         <span style={{ width: 8 }} />
-        {chipBtn("n-h", nowCh === "House", `${chamberLabel("House")} (now)`, () => setNow("House"), "Bills CURRENTLY in the House (after any crossover)")}
-        {chipBtn("n-s", nowCh === "Senate", "Senate (now)", () => setNow("Senate"), "Bills CURRENTLY in the Senate (after any crossover)")}
+        {chipBtn("n-h", nowCh === "House", `${chamberLabel("House")} (now)`, () => setNow("House"), "Bills CURRENTLY in the House (after any crossover)", counts.nH)}
+        {chipBtn("n-s", nowCh === "Senate", "Senate (now)", () => setNow("Senate"), "Bills CURRENTLY in the Senate (after any crossover)", counts.nS)}
         <span style={{ width: 8 }} />
-        {chipBtn("crossed", crossedOnly, "Crossed over", () => setCrossedOnly(!crossedOnly), "Bills that reached the opposite chamber")}
+        {chipBtn("crossed", crossedOnly, "Crossed over", () => setCrossedOnly(!crossedOnly), "Bills that reached the opposite chamber", counts.crossed)}
         <span style={{ width: 8 }} />
-        {OUTCOME_FILTERS.map((f) => chipBtn(f.key, outcomes.has(f.key), f.label, () => toggleOutcome(f.key)))}
-        <span className="spacer" style={{ flex: 1 }} />
-        {chipBtn("sort-bill", sort === "bill", "Sort: #", () => setSort("bill"))}
-        {chipBtn("sort-recent", sort === "recent", "Sort: recent", () => setSort("recent"))}
+        {OUTCOME_FILTERS.map((f) => chipBtn(f.key, outcomes.has(f.key), f.label, () => toggleOutcome(f.key), undefined,
+          outcomes.has(f.key) ? counts.now : counts.out[f.key]))}
       </div>
-      <div className="muted" style={{ marginBottom: 8 }}>
-        {results.length.toLocaleString()} bill(s)
-        {results.length > PAGE_SIZE && <> · showing {firstIdx.toLocaleString()}–{lastIdx.toLocaleString()}</>}
+      {/* Sort is one-of: a segmented control. Paging is one text pager, the same on Today (design audit #11). */}
+      <div className="gh">
+        <span className="gh-l"><span className="seg" role="group" aria-label="Sort">
+          <button type="button" className={sort === "bill" ? "on" : ""} onClick={() => setSort("bill")}>By number</button>
+          <button type="button" className={sort === "recent" ? "on" : ""} onClick={() => setSort("recent")}>Most recent</button>
+        </span><Info src={SOURCES.bills} /></span>
+        {pagerEl}
       </div>
       <ClassGrouped bills={pageRows} onOpen={onOpen} />
       {results.length === 0 && <p className="center-msg">No bills match. Try All at the top, or clear filters.</p>}
-      {totalPages > 1 && (
-        <div className="pager">
-          <button disabled={pageNow <= 1} onClick={() => setPage(pageNow - 1)}>← Prev</button>
-          <span className="muted">Page {pageNow.toLocaleString()} of {totalPages.toLocaleString()}</span>
-          <button disabled={pageNow >= totalPages} onClick={() => setPage(pageNow + 1)}>Next →</button>
-        </div>
-      )}
+      {totalPages > 1 && <div className="gh gh-foot">{pagerEl}</div>}
+      <SourcesFoot items={[SOURCES.bills, SOURCES.members]} />
     </div>
   );
 }
