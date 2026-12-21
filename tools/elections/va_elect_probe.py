@@ -21,8 +21,9 @@ from html.parser import HTMLParser
 
 HOST = "https://historical.elections.virginia.gov"
 UA = "bill-tracker-elections/0.1 (+https://github.com/tucker2331-design/bill-tracker)"
-SEARCH = HOST + "/elections/search/year_from:2023/year_to:2023/stage:General"
-DOWNLOAD = HOST + "/elections/download/{}/precincts_include:0/"
+DATA = "https://va2.electionstats.com"  # the home page loads its header from here (probe run 2): the data platform
+SEARCH = DATA + "/elections/search/year_from:2023/year_to:2023/stage:General"
+DOWNLOAD = DATA + "/elections/download/{}/precincts_include:0/"
 _last = [0.0]
 
 
@@ -72,39 +73,30 @@ class Page(HTMLParser):
             self._opt = None
 
 
-def main():
-    status, _, body = get(HOST + "/robots.txt")
+def allowed(host, urls):
+    status, _, body = get(host + "/robots.txt")
     rp = urllib.robotparser.RobotFileParser()
     rp.parse(body.decode("utf-8", "replace").splitlines())
-    for u in (SEARCH, DOWNLOAD.format(1)):
-        if not rp.can_fetch(UA, u):
-            print(f"::error::robots.txt does not allow {UA} to fetch {u}; stopping")
-            return 1
-    print(f"robots.txt: HTTP {status}; allowed for this user-agent")
-    status, ctype, body = get(HOST + "/")
-    home = Page()
-    home.feed(body.decode("utf-8", "replace"))
-    print(f"home: HTTP {status} {ctype}; forms {home.forms}")
-    text = body.decode("utf-8", "replace")
-    print(f"home: {len(body)} bytes; links and scripts: {sorted(home.links)[:60]}")
-    for word in ("api/", "fetch(", "graphql", "/search", "download", "electionstats", "__NEXT_DATA__", "ng-app"):
-        k = text.find(word)
-        if k >= 0:
-            print(f"home mentions {word!r}: ...{text[max(0, k - 80):k + 120]!r}")
-    for name, opts in home.options.items():
+    ok = all(rp.can_fetch(UA, u) for u in urls)
+    print(f"{host}/robots.txt: HTTP {status}; {'allowed' if ok else 'NOT allowed'} for this user-agent")
+    return ok
+
+
+def main():
+    if not allowed(DATA, (SEARCH, DOWNLOAD.format(1))):
+        print("::error::the data host's robots.txt does not allow this job; stopping")
+        return 1
+    status, ctype, body = get(SEARCH)
+    p = Page()
+    p.feed(body.decode("utf-8", "replace"))
+    print(f"search: HTTP {status} {ctype}; {len(p.rows)} election rows; first ids {p.rows[:5]}")
+    print(f"row cell classes: {sorted(p.td_classes)}")
+    for name, opts in p.options.items():
         hits = {k: v for k, v in opts.items() if any(w in v.lower() for w in ("delegate", "senate", "senator"))}
-        print(f"home select {name!r}: {len(opts)} options; legislative: {hits}")
-    p = None
-    for url in (SEARCH, SEARCH.replace("/stage:General", "/office_id:1/stage:General")):
-        status, ctype, body = get(url)
-        p = Page()
-        p.feed(body.decode("utf-8", "replace"))
-        print(f"search {url}: HTTP {status} {ctype}; {len(p.rows)} election rows; first ids {p.rows[:5]}")
-        print(f"row cell classes: {sorted(p.td_classes)}")
-        if p.rows:
-            break
+        print(f"select {name!r}: {len(opts)} options; legislative: {hits}")
     if not p.rows:
-        print("::error::no election rows on either search page; the page shape differs from the public code")
+        print(f"search body starts: {body[:400]!r}")
+        print("::error::no election rows on the data host's search page")
         return 1
     eid = p.rows[0].rsplit("-", 1)[-1]
     status, ctype, body = get(DOWNLOAD.format(eid))
