@@ -209,12 +209,12 @@ h2, h3 { margin: 0; }
    backstop. On narrow screens the columns stack, so everything reverts to natural flow. */
 .landing-top { height: calc(66vh - 130px); min-height: 300px; align-items: stretch; overflow: hidden; }
 .landing-top > div { display: flex; flex-direction: column; min-height: 0; }
-.landing-top > div > .panel { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+.landing-top > div > .feed { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 .landing-top .daycol { flex: 1 1 0; min-height: 0; max-height: none; }
 @media (max-width: 900px) {
   .landing-top { height: auto; min-height: 0; overflow: visible; }
   .landing-top > div { display: block; }
-  .landing-top > div > .panel { overflow: visible; }
+  .landing-top > div > .feed { overflow: visible; }
   .landing-top .daycol { max-height: 360px; }
 }
 
@@ -401,10 +401,10 @@ h2, h3 { margin: 0; }
 .muted { color: var(--ink-faint); }
 .center-msg { text-align: center; color: var(--ink-soft); padding: var(--s8) var(--s5); }
 /* Search pager — page-turner (never a silent cut). */
-.pager { display: flex; align-items: center; justify-content: center; gap: var(--s4); margin: var(--s5) 0 var(--s3); }
-.pager button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--radius-sm); padding: 7px 14px; font-weight: 600; color: var(--ink-soft); font-size: 13px; box-shadow: var(--shadow-sm); }
-.pager button:hover:not(:disabled) { color: var(--ink); }
-.pager button:disabled { opacity: .4; cursor: default; box-shadow: none; }
+/* One text pager everywhere (design audit #11): Today's days and Search's pages. */
+.pager { display: inline-flex; align-items: baseline; gap: 14px; font-size: 13.5px; }
+.pager button { border: 0; background: none; box-shadow: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
+.pager button:disabled { color: var(--ink-faint); cursor: default; }
 .statgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
 .stat { background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px; box-shadow: var(--shadow-sm); }
 .stat .n { font-size: 22px; font-weight: 800; }
@@ -740,9 +740,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
    times / links; amber = carried over; red = dead / vetoed. The member bar: called yes (light), called no (mid),
    can't call (dark), and a tick at the yes votes needed. ── */
 .wl-head { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.wl .seg { display: inline-flex; flex-wrap: wrap; background: var(--fill); border-radius: 9px; padding: 2px; }
-.wl .seg button { border: 0; background: none; color: var(--ink); padding: 5px 11px; border-radius: 7px; font-size: 13px; }
-.wl .seg button.on { background: var(--fill-on); font-weight: 600; }
+.seg, .wl .seg { display: inline-flex; flex-wrap: wrap; background: var(--fill); border-radius: 9px; padding: 2px; }
+.seg button, .wl .seg button { border: 0; background: none; color: var(--ink); padding: 5px 11px; border-radius: 7px; font-size: 13px; }
+.seg button.on, .wl .seg button.on { background: var(--fill-on); font-weight: 600; }
 .wl-grp { margin-top: 24px; font-size: 13px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em;
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .wl-grp .n { text-transform: none; letter-spacing: 0; color: var(--ink-faint); }
@@ -1045,3 +1045,33 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .card.bv-pop { padding: 18px 20px 20px; }
 .card.bv-pop header.bv-head { display: block; padding: 0; border: 0; }   /* not the older pop-up header row */
 .wb.bv .wb-untracked { font-size: 13px; color: var(--ink-faint); margin: 6px 0 0; }
+
+/* ---- List-card start (design audit #2, approved 2026-12-20): number · patron, state right; title; grey where · when ---- */
+.billbox { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.lc-1 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.lc-id { font-weight: 700; font-size: 15px; min-width: 0; }
+.lc-id .lg-name { font-weight: 500; white-space: nowrap; }
+.lc .chip { background: none; padding: 0; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.lc-t { margin-top: 2px; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.lc-l { margin-top: 3px; color: var(--ink-faint); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.wl-card .kv { margin-top: 8px; }
+
+/* ---- Three heading levels (design audit #3) and no boxes (#4), approved 2026-12-20: page title 30, section 21 in
+   sentence case with a hairline above, label 12 grey capitals. Space and hairlines, one panel per page. ---- */
+.pg { margin: 0 0 18px; }
+.pg h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+.pg-sub { color: var(--ink-soft); margin: 4px 0 0; }
+.sh { font-size: 21px; font-weight: 700; color: var(--ink); margin: 0 0 8px; letter-spacing: -.01em; text-transform: none; }
+.sec2 { border-top: 1px solid var(--line); padding-top: 26px; margin-top: 30px; }
+.gh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 14px; flex-wrap: wrap; margin: 0 0 8px; }
+.gh > .h { margin: 0; }
+.gh-foot { justify-content: center; margin-top: 18px; }
+.feed { border-top: 1px solid var(--line); }
+.filters button i { font-style: normal; color: var(--ink-faint); margin-left: 6px; font-weight: 600; }
+.filters button.off { color: var(--ink-faint); background: transparent; border-color: var(--line-strong); box-shadow: none; cursor: default; }
+/* Health: the same three levels and no boxes (audit #3/#4). The gauge panel at the top stays the page's one panel. */
+.hx-sec { font-size: 21px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: -.01em;
+  border-top: 1px solid var(--line); padding-top: 26px; margin-top: 30px; }
+.hx-sec .n { font-size: 13px; font-weight: 400; }
+.hx-tile { background: none; border-radius: 0; padding: 0; }
+.hx-row > .hx-tile { border-top: 1px solid var(--line); padding-top: 12px; }

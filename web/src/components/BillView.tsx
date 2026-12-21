@@ -73,3 +73,25 @@ export function BillBlock({ title, note, children }: { title: string; note?: Rea
     </section>
   );
 }
+
+/** The start every bill card in a list shares (design audit #2, approved 2026-12-20): number · patron with party and
+ *  the state on the right; the title on two lines; one grey "where · when" line. Each page adds its own rows below
+ *  (the War Room: next meeting, member calls, your position). */
+export function BillCardStart({ bill, inLink = false }: { bill: Bill; inLink?: boolean }) {
+  const last = bill.history.length ? bill.history[bill.history.length - 1] : null;
+  const when = last ? formatDate(last.date, "date", STATE.timezone) || last.date : "";
+  const status = bill.statusLis || `No status on ${SOURCE} yet`;
+  const where = [status + (bill.lastCommittee ? ` in ${bill.lastCommittee}` : ""), when,
+                 bill.referrals > 1 ? `${bill.referrals} referrals` : ""].filter(Boolean).join(" · ");
+  return (
+    <>
+      <div className="lc-1">
+        <span className="lc-id">{billLabel(bill.bill)}{bill.patron && <> · <PatronName id={bill.patronId} patron={bill.patron} inLink={inLink} /></>}</span>
+        <OutcomeChip outcome={bill.outcome} bill={bill} />
+      </div>
+      {/* Two lines ending in "…"; the full title is on the bill page (audit #2 mock: one rule for every list). */}
+      <div className="lc-t ttl-clamp" title={bill.title}>{bill.title}</div>
+      <div className="lc-l">{where}</div>
+    </>
+  );
+}

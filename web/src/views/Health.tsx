@@ -295,6 +295,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
 
   return (
     <div className="hx">
+      <header className="pg"><h1>Health</h1></header>
       <div className="hx-verdict">
         <span className={`st${v.clean ? "" : " red"}`}>{v.clean ? "verified clean" : "not verified clean"}</span>
         <span><b>{v.problems}</b> open problems</span>
