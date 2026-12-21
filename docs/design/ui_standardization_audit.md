@@ -42,3 +42,10 @@ follow their own approved design (PL-8).
 "HB 1977"; other states write no space). Every other fix is state-neutral.
 
 See also [[design/information_display]], [[design/owner_design_voice]], [[log]].
+
+
+## Execution status — date vocabulary (#7), PR #336
+
+The shared `data/dates.ts` now supplies the three approved forms (`Nov 17, 2026`, `Sun, Dec 20`, `16 hr ago`) to bill history/votes, Search popup, War Room, calendar labels, Today, timeline drill headings, Health, team/position/contact dates and the trust header. Calendar's week range combines the same weekday form. Source calendar days are preserved; explicit-offset timestamps use the legislature's configured timezone. VA/PA use New York; CA uses Los Angeles. Today/week lookup keys in Calendar, its sliver, War Room, bill next-meeting lookup and timeline are state-clock based. User-entered contact dates remain calendar dates.
+
+17 regression cases run under Honolulu and Tokyo viewer timezones; Python/SPA timezone parity is checked for every registered state. Approved legislator markup/script remain untouched inside their shadow root. Other findings remain queued; this entry does not mark the entire standardization program complete. The hosted demo was inaccessible to this tool, so implementation uses the explicit owner-approved forms recorded in the table above.

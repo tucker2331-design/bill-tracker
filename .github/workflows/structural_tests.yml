@@ -60,7 +60,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install (clean, lockfile-exact)
@@ -83,6 +83,11 @@ jobs:
       # Front-end rule goldens: the REAL TypeScript, transpiled by the repo's own compiler (web/tools/ts2mjs.mjs).
       - name: Front-end goldens (War Room list rules, Health rules)
         run: |
+          node web/tools/ts2mjs.mjs web/src/data/dates.ts /tmp/dates.mjs
+          TZ=Pacific/Honolulu node web/src/data/__tests__/dates.regression.mjs
+          TZ=Asia/Tokyo node web/src/data/__tests__/dates.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/session_rules.ts /tmp/session_rules.mjs
+          node web/src/data/__tests__/session.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs
           node web/src/data/__tests__/warroom.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/outcome_label.ts /tmp/outcome_label.mjs
@@ -145,6 +150,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           set -u
+          python3 tools/coverage/test_pa_prospective_baseline.py
           fail=0
           for t in \
             test_origin_registry_sync.py \

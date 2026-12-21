@@ -28,6 +28,7 @@ export const CA: StateConfig = {
     { id: "law", label: "Chaptered" },
     { id: "adopted", label: "Adopted" },
   ],
+  timezone: "America/Los_Angeles",
   sessionYears: 2,
   crossoverBySession: {},
   // leginfo bill pages sit behind a bot challenge and are never fetched; no per-bill link is guessed.

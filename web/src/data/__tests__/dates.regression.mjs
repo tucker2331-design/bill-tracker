@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { formatDate, legislativeDay } from '/tmp/dates.mjs';
+const east = 'America/New_York', west = 'America/Los_Angeles';
+const instant = new Date('2027-01-01T05:30:00Z');
+assert.equal(legislativeDay(instant, east), '2027-01-01');
+assert.equal(legislativeDay(instant, west), '2026-12-31');
+assert.equal(formatDate('11/17/2026', 'date', west), 'Nov 17, 2026');
+assert.equal(formatDate('2026-12-20', 'weekday', east), 'Sun, Dec 20');
+assert.equal(formatDate('2026-12-20', 'date', 'Asia/Tokyo'), 'Dec 20, 2026');
+assert.equal(formatDate(instant, 'date', west), 'Dec 31, 2026');
+assert.equal(formatDate('2027-01-01T05:30:00Z', 'date', west), 'Dec 31, 2026');
+assert.equal(formatDate('2026-02-31', 'date', east), '');
+assert.equal(formatDate('2026-02-31T12:00:00Z', 'date', east), '');
+assert.equal(formatDate(new Date('invalid'), 'date', east), '');
+assert.equal(formatDate(null, 'relative', east), '');
+assert.equal(formatDate(new Date(0), 'relative', east, 16 * 3600000), '16 hr ago');
+assert.equal(formatDate(new Date(0), 'relative', east, 30 * 60000), '30 min ago');
+assert.equal(formatDate(new Date(0), 'relative', east, 2 * 86400000), '2 days ago');
+assert.equal(formatDate(new Date(120000), 'relative', east, 0), 'in 2 min');
+assert.equal(formatDate(new Date(0), 'relative', east, 1000), 'just now');
+// DST changes the offset, never the legislative calendar's date-only interpretation.
+assert.equal(legislativeDay(new Date('2026-03-08T07:01:00Z'), east), '2026-03-08');
+console.log('17 date/legislative-clock regressions passed');

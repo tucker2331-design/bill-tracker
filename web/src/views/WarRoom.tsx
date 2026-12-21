@@ -19,7 +19,7 @@ import { PositionTag } from "../components/PositionControl";
 import { usePositions, STANCES, STANCE_LABEL, type Stance } from "../state/positions";
 import { loadContacts, type ContactsResult } from "../state/contacts";
 import { useLive, useFeedOrAway } from "../state/live";
-import { dayKey } from "../data/dates";
+import { formatDate, legislativeDay } from "../data/dates";
 import { useScope } from "../state/tracking";
 import { OutcomeChip } from "../components/common";
 import { MemberName } from "../components/MemberName";
@@ -30,10 +30,7 @@ import {
   loadCalls, callsFor, groupOf, sortGroup, dateKeyOf, WR_GROUPS, type BillCalls, type CallsLoad, type WrGroup,
 } from "../data/warroom";
 
-const shortDate = (key: string) => {
-  const [y, m, d] = key.split("-").map(Number);
-  return y ? new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : key;
-};
+const shortDate = (key: string) => formatDate(key, "date", STATE.timezone);
 
 const PAGE = 50;   // All: cards per group before "Show more" (no group is ever cut silently)
 
@@ -51,7 +48,7 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
     let alive = true; loadCalls(feed).then((r) => { if (alive) setCalls(r); }); return () => { alive = false; };
   }, [predictions, feed]);
 
-  const today = dayKey(new Date());
+  const today = legislativeDay(new Date(), STATE.timezone);
   const ours = useMemo(() => bills.filter((b) => (all || starred.has(b.bill))
     && (filter === "all" || positions.byBill.get(b.bill)?.stance === filter)), [bills, starred, all, filter, positions.byBill]);
   const byBill = calls?.status === "ok" ? calls.byBill : null;
@@ -69,7 +66,7 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
   }
 
   // the coming week, day by day: which of your bills are heard (the same next-hearing field the groups use)
-  const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return dayKey(d); });
+  const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
   const heardOn = (k: string) => ours.filter((b) => dateKeyOf(b.upcoming[0]?.date) === k).map((b) => b.bill);
   const s = calls?.status === "ok" ? calls.summary : null;
   // the bar key is said once, above the first group whose cards carry a member bar
@@ -90,8 +87,7 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
         <span className="n">{(() => { const h = week.reduce((t, k) => t + heardOn(k).length, 0); return `${h} hearing${h === 1 ? "" : "s"}`; })()}</span></div>
       <div className="wl-week">
         {week.map((k) => {
-          const [y, m, d] = k.split("-").map(Number);
-          const day = new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
+          const day = formatDate(k, "weekday", STATE.timezone);
           return <div key={k} className="wl-wd"><b>{day}</b>{heardOn(k).map((n) => <span key={n} className="hit">{n}</span>)}</div>;
         })}
       </div>

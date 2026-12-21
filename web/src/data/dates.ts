@@ -28,3 +28,39 @@ export function dateSort(raw: string): number {
   const d = parseLisDate(raw);
   return d ? d.getTime() : 0;
 }
+
+/** Calendar keys for an instant use the legislature's clock, never the viewer's timezone. */
+export function legislativeDay(instant: Date, timezone: string): string {
+  if (!Number.isFinite(instant.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(instant);
+  const part = (type: string) => parts.find(p => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** Owner-approved date vocabulary (#7): full date, weekday date, elapsed age.
+ * Source date-only values stay calendar dates; explicit-offset timestamps are instants. */
+export function formatDate(value: string | Date | null | undefined, form: "date" | "weekday" | "relative",
+  timezone: string, now = Date.now()): string {
+  if (value === null || value === undefined || value === "") return "";
+  let date: Date | null;
+  const instant = value instanceof Date || /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
+  if (value instanceof Date) date = value;
+  else if (instant) date = parseLisDate(value) ? new Date(value) : null;
+  else {
+    const calendar = parseLisDate(value);
+    date = calendar ? new Date(Date.UTC(calendar.getFullYear(), calendar.getMonth(), calendar.getDate())) : null;
+  }
+  if (!date || !Number.isFinite(date.getTime())) return "";
+  if (form === "relative") {
+    const ms = now - date.getTime(), age = Math.abs(ms);
+    if (age < 60_000) return "just now";
+    const [n, unit] = age < 3_600_000 ? [Math.max(1, Math.round(age / 60_000)), "min"]
+      : age < 172_800_000 ? [Math.round(age / 3_600_000), "hr"] : [Math.round(age / 86_400_000), "days"];
+    return ms < 0 ? `in ${n} ${unit}` : `${n} ${unit} ago`;
+  }
+  const options: Intl.DateTimeFormatOptions = { timeZone: instant ? timezone : "UTC", month: "short", day: "numeric" };
+  if (form === "date") options.year = "numeric";
+  else options.weekday = "short";
+  return new Intl.DateTimeFormat("en-US", options).format(date);
+}

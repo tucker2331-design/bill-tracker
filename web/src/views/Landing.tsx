@@ -1,3 +1,4 @@
+import { formatDate } from "../data/dates";
 import { useEffect, useMemo, useState } from "react";
 import { STATE, chamberLabel } from "../states";
 import type { Bill } from "../data/types";
@@ -93,7 +94,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
 
   const [curDay, items] = days[Math.min(dayIdx, days.length - 1)] ?? ["", []];
   const curDate = parseLisDate(curDay);
-  const dayLabel = curDate ? curDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : curDay || "—";
+  const dayLabel = curDate ? formatDate(curDay, "weekday", STATE.timezone) : curDay || "—";
   // Off-season: the newest ACTION day (bills) is stale because the GA has adjourned — nothing is being voted
   // on. Say so plainly so the date doesn't read as "stuck", and point to the Today panel for current meetings
   // (owner 2026-07-08: "it shows Jun 29, not today"). Meetings ARE current — they're in the sliver, not here.

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import { loadCalendar, CROSSOVER_BY_SESSION, type CalendarData, type Meeting } from "../data/calendar";
 import { useScope, useStarred } from "../state/tracking";
-import { parseLisDate, dayKey } from "../data/dates";
+import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
 
 // The full Calendar — the "by time" lens, relaid out (owner 2026-06-30): a large 7-DAY WEEK VIEW is the
 // primary module (events listed out per day), with a COMPACT month grid ALONGSIDE it as a dual-cue
@@ -47,7 +47,7 @@ function MeetingRow({ m, billMap, onOpen }: {
   const hasBills = m.bills.length > 0;
   // A meeting is FUTURE if its day is today or later — an agenda that isn't there yet is "not posted yet"
   // (it drops shortly before the meeting), vs a PAST meeting where a missing agenda simply isn't linked.
-  const isFuture = m.dateKey >= dayKey(new Date());
+  const isFuture = m.dateKey >= legislativeDay(new Date(), STATE.timezone);
   const hasLinks = !!(m.agendaUrl || m.meetingUrl);
   // A FLOOR session marker (chamber convening / recessing / adjourning) is session context, not a committee
   // meeting the lobbyist tracks — render it quiet + centered + uppercase, distinct by FORM, not a colored bar
@@ -169,7 +169,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   }, [cal, scope, starred]);
 
   const crossoverKey = CROSSOVER_BY_SESSION[sessionCode] ?? null;
-  const todayKey = dayKey(new Date());
+  const todayKey = legislativeDay(new Date(), STATE.timezone);
 
   const [focusedDay, setFocusedDay] = useState<string | null>(null);
   const [miniMonth, setMiniMonth] = useState<YM | null>(null);
@@ -206,7 +206,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   );
   if (!cal || !focusedDay || !miniMonth) return <p className="center-msg">Loading the session calendar…</p>;
 
-  const focusedDate = parseLisDate(focusedDay) ?? new Date();
+  const focusedDate = parseLisDate(focusedDay) ?? parseLisDate(todayKey)!;
   const weekStart = weekStartOf(focusedDate);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekKeys = new Set(weekDays.map(dayKey));
@@ -237,7 +237,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   const monthGridStart = new Date(miniMonth.y, miniMonth.m, 1 - monthFirst.getDay());
   const monthCells = Array.from({ length: 42 }, (_, i) => addDays(monthGridStart, i));
 
-  const weekLabel = `${weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${addDays(weekStart, 6).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+  const weekLabel = `${formatDate(dayKey(weekStart), "weekday", STATE.timezone)} – ${formatDate(dayKey(addDays(weekStart, 6)), "weekday", STATE.timezone)}`;
   const weekMeetingCount = weekDays.reduce((n, d) => n + (byDay.get(dayKey(d))?.length ?? 0), 0);
 
   return (

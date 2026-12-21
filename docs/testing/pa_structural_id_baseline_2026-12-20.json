@@ -1,0 +1,425 @@
+{
+  "status": "exploratory_not_servable",
+  "script_sha256": "f3417a8e157d220ee1ba15a005f3db2d10dd96f4fd79b60c9c623292384c3128",
+  "census": {
+    "2017": {
+      "events": 3981,
+      "excluded_no_chamber_or_not_bill": 3981,
+      "conflicting_event_name_keys": 0
+    },
+    "2019": {
+      "events": 3772,
+      "excluded_no_chamber_or_not_bill": 741,
+      "target_ballot_rows": 307988,
+      "excluded_missing_identity_binary": 301992,
+      "excluded_nonbinary": 5996,
+      "conflicting_event_name_keys": 0,
+      "first_bill_chamber_units": 1331,
+      "first_target_missing_identity_binary": 121628,
+      "first_target_known_identity_binary": 0,
+      "excluded_ambiguous_first_units": 97
+    },
+    "2021": {
+      "events": 3311,
+      "excluded_no_chamber_or_not_bill": 135,
+      "target_ballot_rows": 279199,
+      "excluded_nonbinary": 2017,
+      "excluded_missing_identity_binary": 10183,
+      "duplicate_event_name_rows": 88,
+      "conflicting_event_name_keys": 32,
+      "first_bill_chamber_units": 1354,
+      "first_target_missing_identity_binary": 4139,
+      "first_target_known_identity_binary": 110271,
+      "excluded_ambiguous_first_units": 230
+    },
+    "2023": {
+      "events": 5954,
+      "excluded_no_chamber_or_not_bill": 695,
+      "target_ballot_rows": 367184,
+      "excluded_missing_identity_binary": 45247,
+      "excluded_nonbinary": 1595,
+      "conflicting_event_name_keys": 0,
+      "first_bill_chamber_units": 1408,
+      "first_target_missing_identity_binary": 2085,
+      "first_target_known_identity_binary": 13612,
+      "excluded_ambiguous_first_units": 578
+    },
+    "2025": {
+      "events": 5867,
+      "excluded_no_chamber_or_not_bill": 862,
+      "target_ballot_rows": 347260,
+      "excluded_nonbinary": 748,
+      "excluded_missing_identity_binary": 1,
+      "conflicting_event_name_keys": 0,
+      "first_bill_chamber_units": 1498,
+      "first_target_missing_identity_binary": 1,
+      "first_target_known_identity_binary": 20791,
+      "excluded_ambiguous_first_units": 529
+    }
+  },
+  "selection_session": 2023,
+  "test_session": 2025,
+  "identity": "source-id",
+  "features": "Earlier-day member/sponsor priors only; fixed smoothing. Identity mode reported separately. No party, final cosponsors, actual motion or venue inputs.",
+  "limitations": [
+    "Only explicit voter_id and primary sponsor person_id are used; no text identity matching. Missing IDs abstain outside the modeled cohort.",
+    "Target membership known retrospectively; requires a separate live roster/venue contract.",
+    "Contemporaneous primary sponsorship export is undated; availability before issuance not proven.",
+    "Equal-date first-event ties excluded; every same-day label excluded from history.",
+    "2025 was previously examined: this is an ablation, not a pristine held-out claim.",
+    "Unobserved votes and nonbinary ballots are outside this conditional population; no coverage guarantee."
+  ],
+  "variants": {
+    "member": {
+      "weights": {
+        "member": 1
+      },
+      "frozen_validation_edge": 0.3,
+      "validation": {
+        "population": 13612,
+        "called": 5835,
+        "wrong": 268,
+        "called_bills": 670,
+        "accuracy": 0.954070265638389,
+        "coverage": 0.4286658830443726,
+        "always_yes_accuracy": 0.9003820158683514
+      },
+      "test": {
+        "population": 20791,
+        "called": 12222,
+        "wrong": 318,
+        "called_bills": 828,
+        "accuracy": 0.9739813451153657,
+        "coverage": 0.5878505122408735,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_all": {
+        "population": 20791,
+        "called": 20791,
+        "wrong": 2458,
+        "called_bills": 828,
+        "accuracy": 0.8817757683613102,
+        "coverage": 1.0,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_bill_cluster_accuracy_interval_95": [
+        0.9685968998474018,
+        0.9787665126833617
+      ],
+      "observed_target_coverage_including_missing_ids": 0.5878222393228165,
+      "history_slices": {
+        "no_prior_ballots": {
+          "population": 21,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": 0.0,
+          "always_yes_accuracy": 0.9523809523809523
+        },
+        "at_least_20_prior_ballots": {
+          "population": 20689,
+          "called": 12170,
+          "wrong": 311,
+          "called_bills": 828,
+          "accuracy": 0.9744453574363188,
+          "coverage": 0.5882352941176471,
+          "always_yes_accuracy": 0.8819179274010344
+        }
+      },
+      "slices": {
+        "floor": {
+          "population": 202,
+          "called": 79,
+          "wrong": 0,
+          "called_bills": 1,
+          "accuracy": 1.0,
+          "coverage": 0.3910891089108911,
+          "always_yes_accuracy": 0.9702970297029703
+        },
+        "committee": {
+          "population": 20589,
+          "called": 12143,
+          "wrong": 318,
+          "called_bills": 827,
+          "accuracy": 0.9738120727991435,
+          "coverage": 0.5897809509932488,
+          "always_yes_accuracy": 0.8809558502112779
+        },
+        "unknown": {
+          "population": 0,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": null,
+          "always_yes_accuracy": null
+        }
+      }
+    },
+    "sponsor": {
+      "weights": {
+        "sponsor": 1
+      },
+      "frozen_validation_edge": 0.48,
+      "validation": {
+        "population": 13612,
+        "called": 955,
+        "wrong": 36,
+        "called_bills": 54,
+        "accuracy": 0.962303664921466,
+        "coverage": 0.07015868351454599,
+        "always_yes_accuracy": 0.9003820158683514
+      },
+      "test": {
+        "population": 20791,
+        "called": 1496,
+        "wrong": 55,
+        "called_bills": 76,
+        "accuracy": 0.9632352941176471,
+        "coverage": 0.07195421095666395,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_all": {
+        "population": 20791,
+        "called": 20791,
+        "wrong": 2457,
+        "called_bills": 828,
+        "accuracy": 0.8818238660959069,
+        "coverage": 1.0,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_bill_cluster_accuracy_interval_95": [
+        0.9331168831168831,
+        0.9850411368735976
+      ],
+      "observed_target_coverage_including_missing_ids": 0.07195075028857253,
+      "history_slices": {
+        "no_prior_ballots": {
+          "population": 21,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": 0.0,
+          "always_yes_accuracy": 0.9523809523809523
+        },
+        "at_least_20_prior_ballots": {
+          "population": 20689,
+          "called": 1493,
+          "wrong": 55,
+          "called_bills": 76,
+          "accuracy": 0.9631614199598124,
+          "coverage": 0.07216395185847552,
+          "always_yes_accuracy": 0.8819179274010344
+        }
+      },
+      "slices": {
+        "floor": {
+          "population": 202,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": 0.0,
+          "always_yes_accuracy": 0.9702970297029703
+        },
+        "committee": {
+          "population": 20589,
+          "called": 1496,
+          "wrong": 55,
+          "called_bills": 76,
+          "accuracy": 0.9632352941176471,
+          "coverage": 0.07266015833697606,
+          "always_yes_accuracy": 0.8809558502112779
+        },
+        "unknown": {
+          "population": 0,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": null,
+          "always_yes_accuracy": null
+        }
+      }
+    },
+    "member_sponsor": {
+      "weights": {
+        "member": 0.5,
+        "sponsor": 0.5
+      },
+      "frozen_validation_edge": 0.32,
+      "validation": {
+        "population": 13612,
+        "called": 6157,
+        "wrong": 306,
+        "called_bills": 509,
+        "accuracy": 0.950300471008608,
+        "coverage": 0.4523214810461358,
+        "always_yes_accuracy": 0.9003820158683514
+      },
+      "test": {
+        "population": 20791,
+        "called": 8955,
+        "wrong": 340,
+        "called_bills": 635,
+        "accuracy": 0.9620323841429369,
+        "coverage": 0.4307152133134529,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_all": {
+        "population": 20791,
+        "called": 20791,
+        "wrong": 2457,
+        "called_bills": 828,
+        "accuracy": 0.8818238660959069,
+        "coverage": 1.0,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_bill_cluster_accuracy_interval_95": [
+        0.9532592507732844,
+        0.97
+      ],
+      "observed_target_coverage_including_missing_ids": 0.4306944978838015,
+      "history_slices": {
+        "no_prior_ballots": {
+          "population": 21,
+          "called": 2,
+          "wrong": 1,
+          "called_bills": 1,
+          "accuracy": 0.5,
+          "coverage": 0.09523809523809523,
+          "always_yes_accuracy": 0.9523809523809523
+        },
+        "at_least_20_prior_ballots": {
+          "population": 20689,
+          "called": 8920,
+          "wrong": 339,
+          "called_bills": 635,
+          "accuracy": 0.9619955156950672,
+          "coverage": 0.4311469863212335,
+          "always_yes_accuracy": 0.8819179274010344
+        }
+      },
+      "slices": {
+        "floor": {
+          "population": 202,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": 0.0,
+          "always_yes_accuracy": 0.9702970297029703
+        },
+        "committee": {
+          "population": 20589,
+          "called": 8955,
+          "wrong": 340,
+          "called_bills": 635,
+          "accuracy": 0.9620323841429369,
+          "coverage": 0.4349409879061635,
+          "always_yes_accuracy": 0.8809558502112779
+        },
+        "unknown": {
+          "population": 0,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": null,
+          "always_yes_accuracy": null
+        }
+      }
+    },
+    "pair_mix": {
+      "weights": {
+        "member": 0.25,
+        "sponsor": 0.25,
+        "pair": 0.5
+      },
+      "frozen_validation_edge": 0.3,
+      "validation": {
+        "population": 13612,
+        "called": 7542,
+        "wrong": 372,
+        "called_bills": 593,
+        "accuracy": 0.9506762132060461,
+        "coverage": 0.5540699382897444,
+        "always_yes_accuracy": 0.9003820158683514
+      },
+      "test": {
+        "population": 20791,
+        "called": 12215,
+        "wrong": 429,
+        "called_bills": 773,
+        "accuracy": 0.9648792468276709,
+        "coverage": 0.5875138280986966,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_all": {
+        "population": 20791,
+        "called": 20791,
+        "wrong": 2469,
+        "called_bills": 828,
+        "accuracy": 0.8812466932807465,
+        "coverage": 1.0,
+        "always_yes_accuracy": 0.8818238660959069
+      },
+      "test_bill_cluster_accuracy_interval_95": [
+        0.9569901248673794,
+        0.9716398504794409
+      ],
+      "observed_target_coverage_including_missing_ids": 0.5874855713736052,
+      "history_slices": {
+        "no_prior_ballots": {
+          "population": 21,
+          "called": 4,
+          "wrong": 1,
+          "called_bills": 2,
+          "accuracy": 0.75,
+          "coverage": 0.19047619047619047,
+          "always_yes_accuracy": 0.9523809523809523
+        },
+        "at_least_20_prior_ballots": {
+          "population": 20689,
+          "called": 12173,
+          "wrong": 428,
+          "called_bills": 773,
+          "accuracy": 0.9648402201593691,
+          "coverage": 0.5883802987094592,
+          "always_yes_accuracy": 0.8819179274010344
+        }
+      },
+      "slices": {
+        "floor": {
+          "population": 202,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": 0.0,
+          "always_yes_accuracy": 0.9702970297029703
+        },
+        "committee": {
+          "population": 20589,
+          "called": 12215,
+          "wrong": 429,
+          "called_bills": 773,
+          "accuracy": 0.9648792468276709,
+          "coverage": 0.5932779639613386,
+          "always_yes_accuracy": 0.8809558502112779
+        },
+        "unknown": {
+          "population": 0,
+          "called": 0,
+          "wrong": 0,
+          "called_bills": 0,
+          "accuracy": null,
+          "coverage": null,
+          "always_yes_accuracy": null
+        }
+      }
+    }
+  }
+}

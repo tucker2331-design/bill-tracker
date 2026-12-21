@@ -69,6 +69,7 @@ export const VA: StateConfig = {
     { id: "floor2", label: "Floor" },
     { id: "governor", label: "Governor" },
   ],
+  timezone: "America/New_York",
   sessionYears: 1,
   crossoverBySession: {
     "20261": "2026-02-17", // 2026 Regular Session — Tue Feb 17 (last day to act in house of origin)

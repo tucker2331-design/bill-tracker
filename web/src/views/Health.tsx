@@ -1,3 +1,4 @@
+import { formatDate } from "../data/dates";
 // Health (v9, owner-approved 2026-10-27; built 2026-10-29). Visual-first, and audited against docs/design:
 //  * ONE instrument list (data/health_rules.ts) feeds the rings, the problems table and the dials — the overview
 //    cannot disagree with the detail.
@@ -90,15 +91,9 @@ const CATEGORY_LABEL: Record<string, string> = {
 const catLabel = (c: string) => CATEGORY_LABEL[(c || "").toUpperCase()] ?? (c || "Other");
 
 const hoursSince = (d: Date | null) => (d ? (Date.now() - d.getTime()) / 3.6e6 : NaN);
-const agoText = (d: Date | null) => {
-  if (!d) return "";
-  const h = (Date.now() - d.getTime()) / 3.6e6;
-  if (h < 1) return "just now";
-  if (h < 24) return `${Math.round(h)}h ago`;
-  return `${Math.round(h / 24)}d ago`;
-};
+const agoText = (d: Date | null) => formatDate(d, "relative", STATE.timezone);
 const n = (v: number) => v.toLocaleString();
-const shortDay = (d: Date | null) => d ? d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "—";
+const shortDay = (d: Date | null) => d ? formatDate(d, "date", STATE.timezone) : "—";
 // Guard_Status is rewritten every 6 h; three missed runs (with GitHub's schedule slippage) means the watcher itself
 // has stopped — a problem in its own right, since nothing else would notice.
 const GUARD_STALE_H = 18;
@@ -305,7 +300,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
         <span><b>{v.problems}</b> open problems</span>
         <span><b>{v.wrong}</b> published values known wrong</span>
         <span><b>{v.noResult}</b> instruments with no result</span>
-        <span className="sub">as of {new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
+        <span className="sub">as of {formatDate(new Date(), "date", STATE.timezone)}</span>
       </div>
 
       <div className={`hx-glance${trust ? "" : " solo"}`}>

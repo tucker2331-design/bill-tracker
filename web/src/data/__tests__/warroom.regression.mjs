@@ -40,7 +40,13 @@ is("nothing scheduled keeps bill-number order", sortGroup(items, "none").map((x)
 // ---- the served tab
 const head = [...CALLS_HEADER, "", JSON.stringify({ mode: "replay", test_year: 2026, call_edge: 0.31, ballots: 5, called: 3,
   called_right: 2, cant_call: 2, bills: 1, generated_utc: "2026-10-29T22:00:00Z" })];
-const mem = JSON.stringify([{ who: "Tran", party: "D", p: 0.95, call: "yes", actual: "yes", ev: { mpat: [61, 62] } }]);
+const mem = JSON.stringify([
+  { who: "Tran", party: "D", p: 0.95, call: "yes", actual: "yes", ev: { mpat: [61, 62] } },
+  { who: "A", party: "D", p: .9, call: "yes", actual: "yes", ev: {} },
+  { who: "B", party: "D", p: .9, call: "yes", actual: "yes", ev: {} },
+  { who: "C", party: "R", p: .1, call: "no", actual: "no", ev: {} },
+  { who: "D", party: "R", p: .5, call: "cant_call", actual: "no", ev: {} },
+]);
 const grid = [head, ["HB1515", "2026", "Rules", "2026-02-06", "5", "3", "3", "1", "1", "3", mem], ["", "", ""]];
 const r = parseCallsGrid(grid);
 is("tab parses", r.status, "ok");
@@ -50,6 +56,20 @@ is("a special session never borrows regular calls", callsFor(r.byBill, "HB1515",
 is("evidence survives as k-of-n", callsFor(r.byBill, "HB1515", "20261").members[0].ev.mpat, [61, 62]);
 is("wrong sheet (gviz served another tab) -> unavailable", parseCallsGrid([["Date", "Time"], ["x", "y"]]).status, "unavailable");
 is("unreadable members JSON -> that bill has no calls", parseCallsGrid([head, ["HB2", "2026", "", "", "1", "1", "0", "0", "1", "0", "{oops"]]).byBill.size, 0);
+
+// Malformed probabilities and count drift must withhold the entire bill, never silently drop a member.
+const corrupt = (change) => { const row = [...grid[1]]; const people = JSON.parse(row[10]); change(row, people);
+  row[10] = JSON.stringify(people); return parseCallsGrid([head, row]).byBill.size; };
+is("null probability is not zero", corrupt((_r, m) => { m[0].p = null; }), 0);
+is("out-of-range probability rejected", corrupt((_r, m) => { m[0].p = 1.1; }), 0);
+is("numeric string probability rejected", corrupt((_r, m) => { m[0].p = "0.95"; }), 0);
+is("duplicate member rejected", corrupt((_r, m) => { m[1].who = m[0].who; }), 0);
+is("count/member disagreement rejected", corrupt((r) => { r[6] = "4"; }), 0);
+is("partial numeric count rejected", corrupt((r) => { r[4] = "5 people"; }), 0);
+is("impossible evidence rejected", corrupt((_r, m) => { m[0].ev.mpat = [63, 62]; }), 0);
+is("duplicate bill/session withheld", parseCallsGrid([head, grid[1], grid[1]]).byBill.size, 0);
+const badDuplicate = [...grid[1]]; badDuplicate[10] = "{bad";
+is("malformed duplicate cannot leave a competing valid row", parseCallsGrid([head, grid[1], badDuplicate]).byBill.size, 0);
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);

@@ -98,10 +98,14 @@
     {
      "by": "legislators/va_history.py",
      "what": "closed_session stops (DATA_ANOMALY) when more than 5% of the ids it reads as floor roll calls have under half their chamber voting: the id shapes changed"
+    },
+    {
+     "by": "calendar_worker.py",
+     "what": "feed_liveness.vote_stamp judges this run's Last-Modified even when HISTORY is empty; >2 days warns, absent/future is unknown; source age is published in SYSTEM_METRICS"
     }
    ],
-   "unwatched": "Freshness: nothing checks that votes keep arriving after HISTORY shows a vote action. Shape: watched (above).",
-   "freshness_watched": false,
+   "unwatched": "Content progression: a file restamped nightly with frozen vote rows still passes publication-stamp liveness. Compare vote actions/independent event records before claiming semantic freshness.",
+   "freshness_watched": true,
    "kind": "feed",
    "files": [
     "VOTE.CSV"

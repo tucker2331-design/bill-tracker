@@ -1,3 +1,4 @@
+import { formatDate } from "../data/dates";
 // Team — the state admins' screen (owner 2026-12-17): requests to join, invite links, and who is on the team.
 //
 // Shown only to admins and owners (App.tsx hides the tab otherwise), but the SERVER enforces every rule: a member
@@ -11,7 +12,7 @@ import { addMember, createInvite, decideRequest, inviteUrl, loadTeam, removeMemb
   type TeamList, type TeamPerson } from "../state/team";
 
 const fmtDate = (ms: number | null | undefined) =>
-  ms ? new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "—";
+  ms ? formatDate(new Date(ms), "date", STATE.timezone) : "—";
 const who = (p: TeamPerson) => p.display_name || p.name || p.email;
 const districts = (p: TeamPerson) => {
   const parts = [p.district_house && `House ${p.district_house}`, p.district_senate && `Senate ${p.district_senate}`]

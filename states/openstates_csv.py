@@ -15,6 +15,9 @@ Rules (the same spirit as states/pa_fetch for the legislature's own feeds):
 from __future__ import annotations
 
 import hashlib
+import io
+import threading
+import zipfile
 import json
 import os
 import re
@@ -24,6 +27,8 @@ import urllib.request
 from typing import Callable, Optional
 
 from states.pa_fetch import USER_AGENT
+
+_LOCK = threading.Lock()
 
 ALLOWED = re.compile(r"^https://data\.openstates\.org/csv/latest/[A-Z]{2}_\d{4}-\d{4}_csv_[A-Za-z0-9]+\.zip$")
 
@@ -38,6 +43,13 @@ def _open(req: urllib.request.Request, timeout: float):
 
 def get(url: str, cache_dir: str, max_age: float, opener: Optional[Callable] = None,
         clock: Callable[[], float] = time.time) -> bytes:
+    """Serialize cache checks and downloads, including callers sharing this module across threads."""
+    with _LOCK:
+        return _get(url, cache_dir, max_age, opener, clock)
+
+
+def _get(url: str, cache_dir: str, max_age: float, opener: Optional[Callable],
+         clock: Callable[[], float]) -> bytes:
     """The file's bytes, from the cache when it is younger than `max_age` seconds, else one request."""
     if not ALLOWED.match(url):
         raise ValueError(f"refusing to request {url!r}: only Open States' per-session CSV files are fetched")
@@ -58,7 +70,7 @@ def get(url: str, cache_dir: str, max_age: float, opener: Optional[Callable] = N
         if e.code in (401, 403, 429):
             raise Refused(f"{url} answered HTTP {e.code}; no retry, no header change (owner rule)") from None
         raise
-    if body[:2] != b"PK":
+    if body[:2] != b"PK" or not zipfile.is_zipfile(io.BytesIO(body)):
         raise ValueError(f"DATA_ANOMALY: {url} did not answer with a zip ({len(body)} bytes, starts {body[:20]!r})")
     tmp = body_p + ".part"
     with open(tmp, "wb") as f:

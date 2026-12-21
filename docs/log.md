@@ -8,6 +8,38 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-20] research | VA same-day corrected-venue readiness; explicit continuation ledger
+
+- Unique source join for 20,668/22,163 2026 first-vote ballots; 6,810 current abstentions have a proxy-earlier room event. These are opportunities, not recovered calls: within-day chronology remains unproven.
+- Corrected diagnostic to preserve five-digit modern room prefixes. No random ballot split, minimum-ID tie-breaking, fitting or frozen-file edit performed.
+- Full counters and next validation requirements saved in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] and JSON result. Execution ledger distinguishes tested/pushed changes from live PA serving and other unfinished queue items.
+
+## [2026-12-20] fix | VA vote-feed publication liveness survives empty history
+
+- Queued VOTE.CSV stamp check implemented: existing conditional read supplies Last-Modified; source age/unknown sentinel published; stale/missing/future stamps reported through Health alerts.
+- Read moved outside nonempty-HISTORY gate. Fresh empty new-session header is accepted. Ordinary request count unchanged; an empty-HISTORY cycle now still reads the authorized vote source.
+- Worker output version `2026-12-20.1`; source register now watches vote publication, while vote content progression and meeting/action referees remain open. Audit #198.
+
+## [2026-12-20] fix | PA bulk vote cache refuses truncated ZIP responses
+
+- `openstates_csv.get` validates the ZIP directory before replacing a cached archive; a PK prefix alone is insufficient. Process lock serializes concurrent cache/download operations, matching the fetcher's source-access policy.
+- `test_pa_member_stats.py` passes, including truncated-download rejection, last-good cache retention and HTTP 403 halt without retry. Audit #197. Source URLs, request cadence and frozen model artifacts unchanged.
+
+## [2026-12-20] fix | Approved shared date vocabulary and explicit legislative clocks
+
+- UI standardization #7: one formatter for full dates, weekday dates and elapsed ages across bill views, Today, Calendar, timeline, Health and team entries. Source date-only values stay dates; timestamps use the state's clock.
+- Added frontend state timezone contract; all three match Python. Calendar/sliver, War Room, timeline and next-meeting lookup use legislative today, avoiding traveler/browser-zone drift.
+- 17 date regressions under Honolulu and Tokyo; all frontend goldens, changed-file lint and VA/PA/CA builds pass. Approved legislator v7 design: zero differing pixels at 1440/1180/390.
+- Frontend CI Node 20 → supported Node 24, the local validation runtime. Python 3.10 workflow migration remains a separate reproducibility task, recorded in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]].
+- Read-only live site probe: VA/PA/CA site and deployment checks all pass. No deployments or production data writes performed by this session.
+
+## [2026-12-20] fix | War Room validates served calls; PA chronological ablations executed
+
+- PR #336 pushed; rebased onto merged legislator-page PR #334 (`3d6a8a5`) without altering its implementation.
+- Reject malformed probabilities, inconsistent counts, duplicate members/bills and impossible evidence; 29 regressions pass. Audit #195.
+- Executed local PA earlier-day member/sponsor prior ablations with cutoffs selected on 2023 and held unchanged for 2025; separately tested explicit source-ID identity, no name matching. Research only; exclusions, uncertainty and limitations recorded in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] and JSON results. Frozen artifacts untouched.
+- Current-main 23 structural suites and nine Worker functional suites pass; NY plus text/source-policy suites: 77 passed in isolated declared-requirements environment.
+
 ## [2026-12-20] decision | Legislator page v7: changes 1–3 approved and shipping; Elections kept until a state has no viable source
 
 - Comparison (v6 beside v7, 7 numbered changes + Mike Cherry on real data): https://claude.ai/artifact/JzGFT85zVtKWfYMkDkrtAQ.
@@ -18,6 +50,14 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 - Owner on change 7: keep Elections in until it is confirmed that a state has no viable results source; try to fill it.
   Queued for this session ([[state/current_status]] → [[ideas/legislator_portfolio]]). Changes 4–6: not yet approved.
 - The port self-test and two regressions hard-coded `v6.html`; they now read the approved file from the manifest.
+
+## [2026-12-20] audit | Current-main session isolation fix and state-boundary inventory
+
+- Isolated branch from remote main `9c557a6`; active legislator-page PR #334 files left alone.
+- Preserve native PA/CA session keys in the frontend; do not infer LIS IDs for biennial states. Regression includes regular/special native IDs and invalid/missing source values.
+- Alert ledger retains buffered alerts on failed append and clears only after success; fault injection verifies recovered payload. Process termination remains a durability limitation.
+- [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] records current confirmed concerns, PA model leakage prerequisites and local PA/VA diagnostics. [[audits/STATE_BOUNDARIES_AND_ONBOARDING]] maps state-specific code and release gates.
+- [[audits/product_recommendations_2026-12-20]] preserves four-perspective recommendations with an explicit stale-local-baseline correction. No models, frozen cutoffs, production data or deployments changed.
 
 ## [2026-12-20] decision | Design audit: #2, #3 approved; "Full GA" renamed "All"; switch stays by the site name; #12 on phones
 
