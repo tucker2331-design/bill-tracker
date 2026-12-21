@@ -16,6 +16,7 @@ export const CA: StateConfig = {
   // pubinfo has no committee membership: Open States' public-domain (CC0) people data, from the chambers' own pages
   rosterSourceName: "Open States",
   billIdPattern: /^(AB|SB|ACA|SCA|ACR|SCR|AJR|SJR|HR|SR)\d+$/,
+  billNumberForm: "joined",   // not yet decided for California: shown as stored until its pages are designed
   stages: [
     { id: "introduced", label: "Introduced" },
     { id: "committee1", label: "Committee" },

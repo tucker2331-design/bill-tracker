@@ -1,5 +1,5 @@
 import { formatDate } from "../data/dates";
-import { STATE } from "../states";
+import { STATE, billLabel } from "../states";
 import { useEffect, useRef, useState } from "react";
 import type { Bill, Outcome } from "../data/types";
 import { OUTCOME_LABEL, progressLabel, type LabelledBill } from "../data/outcome_label";
@@ -8,6 +8,7 @@ import { STALE_AFTER_HOURS, SOURCE } from "../config";
 import type { Completeness } from "../data/types";
 import { speedLimitHours, speedOf } from "../data/speed";
 import { SPEED_DETAIL, speedWords, staleAfterHours } from "../data/speed_rules";
+import { backTarget, navigate, type Route } from "../state/router";
 
 /**
  * `bill` refines the label with floor progress. Without it the chip falls back to the plain outcome word —
@@ -165,4 +166,22 @@ export function TrustHeader({ dataAsOf, calendarAsOf, completeness, tracked }: {
       )}
     </div>
   );
+}
+
+/** "‹ <page you came from>" (design audit #6). `parent` is where it goes when the page was opened cold. */
+export function BackLink({ parent }: { parent: Route }) {
+  const t = backTarget(parent);
+  return (
+    <a className="wb-back" href={t.href} onClick={(e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (t.history) window.history.back(); else navigate(t.href);
+    }}>‹ {STATE.billIdPattern.test(t.label) ? billLabel(t.label) : t.label}</a>
+  );
+}
+
+/** A load that failed, said one way everywhere (design audit #9): grey, in the slot the content would fill, with a
+ *  retry. "Nothing there" and "not loaded yet" are said in their own words by the caller, never with this. */
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  return <span className="muted">Couldn't load. <button type="button" className="linkish" onClick={onRetry}>Try again</button></span>;
 }

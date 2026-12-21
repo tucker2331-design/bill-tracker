@@ -8,6 +8,7 @@ import { useIdentity } from "../state/auth";
 import { useLive } from "../state/live";
 import { SOURCE } from "../config";
 import { addContact, loadContacts, todayLocal, type ContactsResult } from "../state/contacts";
+import { LoadFailed } from "./common";
 
 const shortDate = (iso: string) => formatDate(iso, "date", STATE.timezone) || iso;
 
@@ -50,7 +51,8 @@ export function ContactLog({ bill, sessionCode }: { bill: string; sessionCode: s
   if (res === undefined) list = <p className="muted cl-empty">Loading…</p>;
   else if (res.status !== "ok") list = <p className="muted cl-empty">{
     res.status === "not_member" ? "Your account isn't on this team's list."
-      : res.status === "not_configured" ? "The team list isn't set up yet." : "Couldn't load contacts."}</p>;
+      : res.status === "not_configured" ? "The team list isn't set up yet."
+      : <LoadFailed onRetry={() => setTick((t) => t + 1)} />}</p>;
   else if (res.contacts.length === 0) list = <p className="muted cl-empty">No one has logged a contact yet.</p>;
   else list = (
     <ul className="cl-list">

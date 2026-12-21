@@ -87,7 +87,7 @@ export function fakeDb() {
       },
       async all() {
         if (broken) throw new Error("D1_ERROR: database unavailable");
-        if (/^SELECT bill_number, stance, updated_at, updated_by FROM positions/.test(q)) return { results: [] };
+        if (/^SELECT p.bill_number, p.stance, p.updated_at, u.display_name AS updated_by_name FROM positions p/.test(q)) return { results: [] };
         if (/FROM team_members m LEFT JOIN users u/.test(q)) {
           return { results: [...members.values()].filter((m) => m.state === a[0] && (m.status === "active" || m.status === "pending"))
             .map((m) => ({ ...m, ...(users.get(m.email) ?? {}) })) };

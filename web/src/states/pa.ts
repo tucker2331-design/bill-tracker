@@ -71,6 +71,7 @@ export const PA: StateConfig = {
   legislatureName: "the General Assembly",
   chambers: { H: "House", S: "Senate" },
   billIdPattern: /^[HS][BR]\d+$/,
+  billNumberForm: "spaced",   // the PA legislator page writes "HB 1977"
   stages: [
     { id: "introduced", label: "Introduced" },
     { id: "committee1", label: "Committee" },

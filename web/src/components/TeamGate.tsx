@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { APP_NAME, REQUIRE_SIGN_IN } from "../config";
 import { STATE } from "../states";
 import { signOut, useIdentity } from "../state/auth";
-import { askToJoin, clearInviteFromHash, joinWithInvite, loadTeamStatus, readInviteFromHash,
+import { askToJoin, clearInviteFromHash, inviteTokenFrom, joinWithInvite, loadTeamStatus, readInviteFromHash,
   type TeamStatus } from "../state/team";
 import { RoleContext } from "../state/teamRole";
 
@@ -107,6 +107,8 @@ function NotMember({ status, inviteError, onChange }:
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [pasted, setPasted] = useState("");
+  const [pasteErr, setPasteErr] = useState<string | null>(null);
 
   if (status.membership === "not_configured") {
     return <p className="gate-p">The {STATE.name} team list isn't set up yet. The site owner needs to add it.</p>;
@@ -127,6 +129,25 @@ function NotMember({ status, inviteError, onChange }:
     catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   };
+
+  // A link that lost its #invite= part on the way (an in-app browser, a re-typed address) can be pasted here.
+  const usePasted = async () => {
+    const token = inviteTokenFrom(pasted);
+    if (!token) { setPasteErr("That isn't an invite link. It ends in #invite= and a long code."); return; }
+    setBusy(true); setPasteErr(null);
+    try { const why = await joinWithInvite(token); if (why) setPasteErr(why.charAt(0).toUpperCase() + why.slice(1)); else onChange(); }
+    catch (e) { setPasteErr(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(false); }
+  };
+  const pasteBox = (
+    <div className="team-note">
+      <span>Have an invite link? Paste it here.</span>
+      <input value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="https://…/#invite=…"
+             aria-label="Invite link" />
+      <button type="button" className="team-btn" disabled={busy || !pasted.trim()} onClick={usePasted}>Use invite link</button>
+      {pasteErr && <p className="gate-err">{pasteErr}</p>}
+    </div>
+  );
 
   return (
     <>
@@ -154,9 +175,9 @@ function NotMember({ status, inviteError, onChange }:
             {busy ? "Sending…" : "Ask to join"}
           </button>
           {err && <p className="gate-err">{err}</p>}
-          <p className="gate-hint">Have an invite link? Open it while signed in and you're in.</p>
         </>
       )}
+      {pasteBox}
     </>
   );
 }

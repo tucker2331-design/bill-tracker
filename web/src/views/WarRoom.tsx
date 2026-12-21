@@ -22,10 +22,10 @@ import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
 import { useScope } from "../state/tracking";
 import { OutcomeChip } from "../components/common";
-import { MemberName } from "../components/MemberName";
+import { PatronName } from "../components/PatronName";
 import { ClampedTitle } from "../components/ClampedTitle";
 import { SOURCE } from "../config";
-import { STATE } from "../states";
+import { STATE, billLabel } from "../states";
 import {
   loadCalls, callsFor, groupOf, sortGroup, dateKeyOf, WR_GROUPS, type BillCalls, type CallsLoad, type WrGroup,
 } from "../data/warroom";
@@ -149,7 +149,7 @@ function Card({ b, calls, sessionCode, predictions, contacts }: { b: Bill; calls
   return (
     <a className="wl-card" {...linkProps(warRoomBillPath(b.bill))}>
       <div className="l1">
-        <span><span className="num">{b.bill}</span> <span className="pat">· <MemberName id={b.patronId} name={b.patron} inLink /></span></span>
+        <span><span className="num">{billLabel(b.bill)}</span> <span className="pat">· <PatronName id={b.patronId} patron={b.patron} inLink /></span></span>
         <OutcomeChip outcome={b.outcome} bill={b} />
       </div>
       <ClampedTitle className="ttl" text={b.title} />

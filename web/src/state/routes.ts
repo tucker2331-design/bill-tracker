@@ -88,3 +88,21 @@ export function tabOf(r: Route): TabId {
   return "search";
 }
 
+
+/** What a back link says for a page (design audit #6, approved 2026-12-20: "‹ <page you came from>"). Tabs and lists
+ *  by their name; a bill by its id; a member's page as "Legislator" (the name needs data a route does not carry). */
+const TAB_TITLE: Record<TabId, string> = {
+  today: "Today", calendar: "Calendar", search: "Search", warroom: "War Room", health: "Health", team: "Team",
+};
+const LIST_TITLE: Record<EntityKind, string> = {
+  bills: "Bills", legislators: "Legislators", committees: "Committees", subjects: "Subjects",
+};
+const DETAIL_TITLE: Record<EntityKind, string> = {
+  bills: "Bill", legislators: "Legislator", committees: "Committee", subjects: "Subject",
+};
+export function routeTitle(r: Route): string {
+  if (r.kind === "tab") return TAB_TITLE[r.tab];
+  if (r.kind === "warroom_bill") return r.id;
+  if (r.kind === "list") return LIST_TITLE[r.entity];
+  return r.entity === "bills" ? r.id : DETAIL_TITLE[r.entity];
+}

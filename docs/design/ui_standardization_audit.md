@@ -49,3 +49,25 @@ See also [[design/information_display]], [[design/owner_design_voice]], [[log]].
 The shared `data/dates.ts` now supplies the three approved forms (`Nov 17, 2026`, `Sun, Dec 20`, `16 hr ago`) to bill history/votes, Search popup, War Room, calendar labels, Today, timeline drill headings, Health, team/position/contact dates and the trust header. Calendar's week range combines the same weekday form. Source calendar days are preserved; explicit-offset timestamps use the legislature's configured timezone. VA/PA use New York; CA uses Los Angeles. Today/week lookup keys in Calendar, its sliver, War Room, bill next-meeting lookup and timeline are state-clock based. User-entered contact dates remain calendar dates.
 
 17 regression cases run under Honolulu and Tokyo viewer timezones; Python/SPA timezone parity is checked for every registered state. Approved legislator markup/script remain untouched inside their shadow root. Other findings remain queued; this entry does not mark the entire standardization program complete. The hosted demo was inaccessible to this tool, so implementation uses the explicit owner-approved forms recorded in the table above.
+
+## Execution status — back links (#6) and bill numbers / list names (#8), 2026-12-21
+
+- **#6:** one `BackLink` (`components/common.tsx`) reads "‹ <page you came from>" from the history entry
+  (`state/router.ts` stores `from` on every in-site navigation, so a reload keeps it) and goes back to it; opened cold
+  it names and opens the page's parent (bill page → War Room, member page → Legislators). The approved legislator page
+  keeps its file's "‹ Back" text until its next approved version (v8, with the elections section); its click already
+  uses the same rule. The Search pop-up keeps its × (a pop-up over the page, not a page).
+- **#8:** `billLabel()` (`states/index.ts`) writes every bill number in the state's declared form
+  (`billNumberForm`: VA and PA "HB 1485", the approved legislator page's form; CA as stored until its pages are
+  designed). Search matches both forms. List cards (Search, War Room) name the patron "First Last D" from the member
+  directory (`components/PatronName.tsx`), falling back to the bill's own patron field until it loads.
+- **#9:** nothing there says what, in the same slot ("No co-patrons", "No recorded vote", "None scheduled", "No member
+  calls for this bill", "No patron listed", "No status on LIS yet"); a failed load is one `LoadFailed` ("Couldn't load.
+  Try again", a working retry: positions re-read, contacts re-read). The War Room list's "can't call" line is #10 (on
+  hold) and stays.
+- **#1 (bill views), with #3/#4/#5 on them:** `components/BillView.tsx` draws the shared top of both views exactly as
+  the approved finding-1 mock (back, star, number, title, status line; patron, co-patrons, latest vote, next meeting,
+  then "Full summary" and "Bill on LIS"). The Search pop-up continues with the history; the War Room page takes the
+  full site frame (#5) in 7:5 columns, its own sections (members, position, contacts) on the right, with no boxes (#4)
+  and 12px grey capital labels (#3).
+- Still to build: #2, #3 and #4 on Today/Search/Health, #11, #12; #10 on hold.

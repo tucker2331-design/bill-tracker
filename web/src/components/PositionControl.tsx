@@ -7,9 +7,16 @@ import { STATE } from "../states";
 import { useState } from "react";
 import { useIdentity } from "../state/auth";
 import { SOURCE } from "../config";
-import { STANCES, STANCE_LABEL, savePosition, usePositions, type Stance } from "../state/positions";
+import { STANCES, STANCE_LABEL, retryPositions, savePosition, usePositions, type Stance } from "../state/positions";
+import { LoadFailed } from "./common";
 
 const shortDate = (iso: string) => formatDate(iso, "date", STATE.timezone);
+/** "Tucker Ward" -> "Tucker W" (owner 2026-12-21). An email or an empty name never shows: "a teammate". */
+const shortName = (n: string) => {
+  const w = n.trim().split(/\s+/).filter(Boolean);
+  if (!w.length || n.includes("@")) return "a teammate";
+  return w.length === 1 ? w[0] : `${w[0]} ${w[w.length - 1][0]}`;
+};
 
 export function PositionControl({ bill, sessionCode }: { bill: string; sessionCode: string }) {
   const identity = useIdentity();
@@ -20,13 +27,13 @@ export function PositionControl({ bill, sessionCode }: { bill: string; sessionCo
   if (status === "signed_out") return <span className="muted">Sign in to see and set your team's position.</span>;
   if (status === "not_member") return <span className="muted">Your account isn't on this team's list.</span>;
   if (status === "not_configured") return <span className="muted">Team positions aren't set up yet.</span>;
-  if (status === "error") return <span className="muted">Couldn't load your team's positions.</span>;
+  if (status === "error") return <LoadFailed onRetry={() => retryPositions(sessionCode)} />;
   if (status === "loading") return <span className="muted">Loading…</span>;
 
   const cur = byBill.get(bill);
   const choose = async (s: Stance | null) => {
     setErr(""); setSaving(s ?? "clear");
-    try { await savePosition(sessionCode, bill, s, identity?.email ?? ""); }
+    try { await savePosition(sessionCode, bill, s, identity?.name ?? ""); }   // shown as "set by"; the server records the email
     catch (e) { setErr(e instanceof Error ? e.message : "Couldn't save. Nothing was changed."); }
     finally { setSaving(null); }
   };
@@ -44,7 +51,7 @@ export function PositionControl({ bill, sessionCode }: { bill: string; sessionCo
         ))}
       </span>
       <span className="muted pos-meta">
-        {cur ? `set by ${cur.updatedBy}${shortDate(cur.updatedAt) ? ` · ${shortDate(cur.updatedAt)}` : ""} · your team's entry, not from ${SOURCE}`
+        {cur ? `set by ${shortName(cur.updatedBy)}${shortDate(cur.updatedAt) ? ` · ${shortDate(cur.updatedAt)}` : ""} · your team's entry, not from ${SOURCE}`
              : `no position set · your team's entry, not from ${SOURCE}`}
       </span>
       {err && <span className="pos-err">{err}</span>}

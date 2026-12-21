@@ -5,7 +5,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/state/routes.ts /tmp/routes.mjs \
  *         && node web/src/state/__tests__/routes.regression.mjs
  */
-import { parseRoute, routePath, tabOf, warRoomBillPath, detailPath, listPath } from "/tmp/routes.mjs";
+import { parseRoute, routePath, tabOf, warRoomBillPath, detailPath, listPath, routeTitle } from "/tmp/routes.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -44,5 +44,12 @@ is("routePath of a tab", routePath({ kind: "tab", tab: "warroom" }), "/war-room"
   const ok = p === "/legislators" && r.kind === "list" && r.entity === "legislators";
   console.log(`  ${ok ? "ok  " : "FAIL"} listPath("legislators") round-trips`); ok ? pass++ : fail++;
 }
+// ---- what a back link says (design audit #6)
+is("back to a tab", routeTitle(parseRoute("/search")), "Search");
+is("back to the War Room", routeTitle(parseRoute("/war-room")), "War Room");
+is("back to a bill names it", routeTitle(parseRoute("/war-room/HB1515")), "HB1515");
+is("back to the directory", routeTitle(parseRoute("/legislators")), "Legislators");
+is("back to a member page", routeTitle(parseRoute("/legislators/1742")), "Legislator");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

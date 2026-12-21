@@ -1,6 +1,6 @@
 import { formatDate } from "../data/dates";
 import { useEffect, useMemo, useState } from "react";
-import { STATE, chamberLabel } from "../states";
+import { STATE, chamberLabel, billLabel } from "../states";
 import type { Bill } from "../data/types";
 import { buildFeed, tallyOutcomes } from "../data/derive";
 import { parseLisDate, dateSort, dayKey } from "../data/dates";
@@ -140,7 +140,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
                 <div key={i} className="feedrow" onClick={() => b && onOpen(b)} role="button" tabIndex={0}
                   onKeyDown={(e) => { if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onOpen(b); } }}>
                   <span className={`ftime${t ? "" : " none"}`} title={t ? "Time of the meeting this action happened in" : "Administrative action — no meeting time"}>{t?.time ?? "—"}</span>
-                  <span className="fnum">{it.bill}</span>
+                  <span className="fnum">{billLabel(it.bill)}</span>
                   <span className="fact">{it.where && <span className="muted">({it.where}) </span>}{it.text}</span>
                 </div>
               );

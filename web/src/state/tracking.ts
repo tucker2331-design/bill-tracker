@@ -48,6 +48,23 @@ export function toggleTracked(id: string) {
   emit();
 }
 
+/** A bill the team took a position on is one the team tracks (owner 2026-12-21: set "Watching", switched to
+ *  Tracking, and the bill was not there). Each such bill is starred ONCE: the ids already added are remembered, so
+ *  un-starring one later sticks instead of coming back at the next read. `force` (a position just SAVED here) stars it
+ *  again even if it was un-starred before: choosing a stance is a fresh signal. */
+const AUTO_KEY = "bt.tracked.fromPosition";
+export function trackPositioned(ids: Iterable<string>, force = false) {
+  let auto: Set<string>;
+  try { const v = JSON.parse(safeGet(AUTO_KEY) || "[]"); auto = new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); }
+  catch { auto = new Set(); }
+  const fresh = [...ids].filter((id) => force || !auto.has(id));
+  if (!fresh.length) return;
+  const next = new Set(starred);
+  for (const id of fresh) { next.add(id); auto.add(id); }
+  safeSet(AUTO_KEY, JSON.stringify([...auto]));
+  if (next.size !== starred.size) { starred = next; safeSet(STAR_KEY, JSON.stringify([...starred])); emit(); }
+}
+
 export function useScope(): [Scope, (s: Scope) => void] {
   return [useSyncExternalStore(subscribe, getScope), setScope];
 }

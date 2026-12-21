@@ -14,6 +14,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { APP_STATE } from "../config";
 import { apiFetch, useIdentity } from "./auth";
 import { useLive } from "./live";
+import { trackPositioned } from "./tracking";
 
 export const STANCES = ["involved", "supporting", "watching", "opposing"] as const;
 export type Stance = (typeof STANCES)[number];
@@ -68,16 +69,22 @@ async function load(key: string, session: string, quiet = false) {
     let dropped = 0;
     for (const p of body?.positions ?? []) {
       if (isStance(p?.stance) && typeof p?.bill_number === "string") {
-        m.set(p.bill_number, { stance: p.stance, updatedAt: p.updated_at ?? "", updatedBy: p.updated_by ?? "" });
+        m.set(p.bill_number, { stance: p.stance, updatedAt: p.updated_at ?? "", updatedBy: typeof p.updated_by_name === "string" ? p.updated_by_name : "" });
       } else dropped++;
     }
     // The D1 CHECK constraint makes this impossible today; if it ever happens the enum drifted -- say so.
     if (dropped) console.warn(`Positions: ${dropped} row(s) with a stance outside ${STANCES.join("/")} were not shown.`);
     set({ status: "ready", byBill: m, key });
+    trackPositioned(m.keys());   // a bill with a team position shows under Tracking (state/tracking.ts)
   } catch (e) {
     console.warn(quiet ? "Positions: background re-read failed; keeping what is on screen" : "Positions: load failed", e);
     if (!quiet && snap.key === key) set({ status: "error", byBill: EMPTY, key });
   }
+}
+
+/** "Try again" after a failed load (design audit #9): re-reads for the person and session that failed. */
+export function retryPositions(session: string): void {
+  if (snap.key && snap.status === "error") void load(snap.key, session);
 }
 
 /** The team's positions for this session, reloaded when the signed-in person changes, and re-read in the
@@ -119,7 +126,7 @@ export async function savePosition(session: string, bill: string, stance: Stance
   }
   writes++;
   const m = new Map(snap.byBill);
-  if (stance) m.set(bill, { stance, updatedAt: new Date().toISOString(), updatedBy: by });
+  if (stance) { m.set(bill, { stance, updatedAt: new Date().toISOString(), updatedBy: by }); trackPositioned([bill], true); }
   else m.delete(bill);
   set({ ...snap, byBill: m });
 }

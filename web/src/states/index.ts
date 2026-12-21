@@ -21,3 +21,7 @@ export const originChamber = (bill: string): "House" | "Senate" | null =>
 
 /** The chamber's name as this state shows it (CA: "Assembly" for the contract's "House"). Display only. */
 export const chamberLabel = (c: "House" | "Senate"): string => STATE.chamberLabels?.[c] ?? c;
+
+/** A bill number as this state shows it (design audit #8). "HB1485" -> "HB 1485" when the form is "spaced". */
+export const billLabel = (id: string): string =>
+  STATE.billNumberForm === "spaced" ? id.replace(/^([A-Za-z]+)(\d)/, "$1 $2") : id;

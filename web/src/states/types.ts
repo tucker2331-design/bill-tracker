@@ -55,6 +55,10 @@ export interface StateConfig {
   rosterSourceName?: string;
   /** A real bill id in this state's numbering (the calendar's skeleton rows hold addresses, not bills). */
   billIdPattern: RegExp;
+  /** How a bill number is SHOWN (design audit #8, approved 2026-12-20: one form everywhere). "spaced" = "HB 1485", the
+   *  approved legislator page's form; "joined" = "AB123", as the id is stored. Display only: ids, links, keys and
+   *  search keep the stored id. */
+  billNumberForm: "spaced" | "joined";
   stages: StageDef[];
   timezone: string;           // legislative clock (IANA); independent of viewer locale
   sessionYears: number;       // 1 = annual (VA), 2 = two-year (PA)

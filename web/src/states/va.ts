@@ -58,6 +58,7 @@ export const VA: StateConfig = {
   chambers: { H: "House", S: "Senate" },
   patronFullNames: true,   // LIS: "Joseph P. McNamara", "Rozia A. Henson, Jr."
   billIdPattern: /^[HS][BJR]\d+$/, // HB/SB/HJ/SJ/HR/SR + number
+  billNumberForm: "spaced",   // the approved legislator page (v6/v7) writes "HB 1485"
   // The crossover-lane pipeline (data/derive.ts `Stage`): origin committee + floor, the crossover deadline, the
   // second chamber, the Governor. Same ids as Python states/va.py.
   stages: [

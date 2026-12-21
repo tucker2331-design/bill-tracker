@@ -16,6 +16,7 @@ import { SignInGate } from "./components/SignInGate";
 import { TeamGate } from "./components/TeamGate";
 import { useTeamRole } from "./state/teamRole";
 import { FirstRun } from "./components/FirstRun";
+import { showFirstRun } from "./state/profile";
 import { apiFetch, useIdentity } from "./state/auth";
 import { BillCard } from "./components/BillCard";
 import { Landing } from "./views/Landing";
@@ -274,8 +275,8 @@ function AppMain() {
         )}
       </main>
 
-      {identity && profile === null && (
-        <FirstRun onDone={() => setProfile({ display_name: identity.name })} />
+      {identity && showFirstRun(true, profile) && (
+        <FirstRun profile={profile ?? null} onDone={(p) => setProfile(p)} />
       )}
 
       {selected && data && (

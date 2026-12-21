@@ -41,7 +41,7 @@ const { createSession, COOKIE } = await import(ROOT + "/worker/session.js");
 const sessions = new Map();
 const DB = { prepare(sql) { let a = []; const st = { bind: (...x) => { a = x; return st; },
   async run() { if (/^INSERT INTO sessions/.test(sql)) sessions.set(a[0], { email: a[1], name: a[2], created_at: a[3], seen_at: a[4], expires_at: a[5] }); return {}; },
-  async first() { if (/FROM sessions/.test(sql)) return sessions.get(a[0]) ?? null; if (/FROM users/.test(sql)) return { email: a[0], display_name: SITE.signedInName }; return null; },
+  async first() { if (/FROM sessions/.test(sql)) return sessions.get(a[0]) ?? null; if (/FROM users/.test(sql)) return { email: a[0], display_name: SITE.signedInName, district_house: "1", district_senate: "1" }; return null; },   // a COMPLETE profile (state/profile.ts), so the first-run form stays closed
   async all() { return { results: [] }; } }; return st; } };
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".html": "text/html" };
 const ASSETS = { fetch: async (req) => { const u = new URL(req.url); let f = path.join(ROOT, DIST, decodeURIComponent(u.pathname));
