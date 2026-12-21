@@ -87,16 +87,43 @@ export const removeMember = (email: string) =>
 
 // The invite secret rides in the URL FRAGMENT (#invite=...). Browsers never send a fragment to a server, so the
 // secret is in no request log; it is removed from the address bar as soon as it is read.
+//
+// It is ALSO kept in this browser until redeemed (owner 2026-12-21: a teammate opened the link, then was told he
+// needed an invite). Google refuses sign-in inside some in-app browsers, and any reload or re-typed address drops the
+// fragment, so a link opened once must keep working through sign-in in the same browser. Kept 14 days at most (an
+// invite's own life is shorter); removed the moment it is redeemed or rejected.
 const INVITE_RE = /(?:^#|&)invite=([0-9a-f]{64})(?:&|$)/;
+const STASH = "bt.invite";
+const STASH_DAYS = 14;
+function stashGet(): string | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(STASH) || "null");
+    if (v && /^[0-9a-f]{64}$/.test(v.t) && Date.now() - Number(v.at) < STASH_DAYS * 864e5) return v.t;
+  } catch { /* storage blocked: the fragment still works on its own */ }
+  return null;
+}
+function stashFromHash(): void {
+  const m = INVITE_RE.exec(window.location.hash);
+  if (!m) return;
+  try { window.localStorage.setItem(STASH, JSON.stringify({ t: m[1], at: Date.now() })); }
+  catch { /* storage blocked: the fragment still works on its own */ }
+}
+stashFromHash();   // at load, before sign-in can drop the fragment
 export function readInviteFromHash(): string | null {
   const m = INVITE_RE.exec(window.location.hash);
-  return m ? m[1] : null;
+  return m ? m[1] : stashGet();
 }
 export function hasInviteInHash(): boolean {
-  return INVITE_RE.test(window.location.hash);
+  return INVITE_RE.test(window.location.hash) || stashGet() !== null;
 }
 export function clearInviteFromHash(): void {
   const url = window.location.pathname + window.location.search;
   window.history.replaceState(window.history.state, "", url);
+  try { window.localStorage.removeItem(STASH); } catch { /* nothing kept */ }
+}
+/** The token inside a pasted invite link (or the bare token). Null when it is not one. */
+export function inviteTokenFrom(text: string): string | null {
+  const m = /invite=([0-9a-f]{64})/.exec(text) ?? /^\s*([0-9a-f]{64})\s*$/.exec(text);
+  return m ? m[1] : null;
 }
 export const inviteUrl = (token: string) => `${window.location.origin}/#invite=${token}`;
