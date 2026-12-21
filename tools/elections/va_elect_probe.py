@@ -47,8 +47,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "a" and "/elections" in (a.get("href") or ""):
+        if tag == "a" and a.get("href"):
             self.links.add(a["href"])
+        elif tag == "script" and a.get("src"):
+            self.links.add("script:" + a["src"])
         elif tag == "form":
             self.forms.append((a.get("action"), a.get("method")))
         elif tag == "tr" and "election_item" in (a.get("class") or ""):
@@ -83,7 +85,12 @@ def main():
     home = Page()
     home.feed(body.decode("utf-8", "replace"))
     print(f"home: HTTP {status} {ctype}; forms {home.forms}")
-    print(f"home links under /elections: {sorted(home.links)[:40]}")
+    text = body.decode("utf-8", "replace")
+    print(f"home: {len(body)} bytes; links and scripts: {sorted(home.links)[:60]}")
+    for word in ("api/", "fetch(", "graphql", "/search", "download", "electionstats", "__NEXT_DATA__", "ng-app"):
+        k = text.find(word)
+        if k >= 0:
+            print(f"home mentions {word!r}: ...{text[max(0, k - 80):k + 120]!r}")
     for name, opts in home.options.items():
         hits = {k: v for k, v in opts.items() if any(w in v.lower() for w in ("delegate", "senate", "senator"))}
         print(f"home select {name!r}: {len(opts)} options; legislative: {hits}")
