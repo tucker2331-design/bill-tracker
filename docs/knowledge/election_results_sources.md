@@ -1,8 +1,8 @@
 ---
 tags: [knowledge, elections, sources, legislator-page]
-updated: 2026-12-20
+updated: 2026-12-21
 status: active
-open_loop: VA — build the owner-approved plain (non-AI) scheduled download of ELECT's historical results; PA — fill the holes in OpenElections' files (Philadelphia districts labelled NA in 2024, some uncontested seats absent) and demo the filled Elections section for owner approval.
+open_loop: VA — build the owner-approved plain (non-AI) scheduled download of ELECT's historical results; PA — job built (pa_elections.py); demo the filled Elections section for owner approval, then wire the page; Philadelphia 2024 needs a ward-division → district join; party registration needs a source.
 ---
 
 # Election results — sources per state
@@ -69,3 +69,23 @@ challenges bots. Next reference to try: a county's own certified results file.
 
 So the PA section can be filled for most members now, and must say "not in the source" for the holes until the
 Philadelphia join exists — never leave a hole looking like "no race".
+
+## PA job built, 2026-12-21: `pa_elections.py` ("PA · Legislators · Update — election results")
+
+Reads every PA State House and State Senate race since the 2022 map (generals, primaries, specials) and the 2024
+presidential vote inside each House district into two PA tabs, `Election_Results` and `District_Vote`. Shared reader:
+`elections/openelections.py` (any state OpenElections covers); PA rules: `elections/pa.py`. Measured on the files
+as of OpenElections commit 2026-12-15:
+
+| check | result |
+|---|---|
+| 2026 general coverage | 203 of 203 House seats, 25 of 25 Senate seats up (built from 63 county files; Warren, Wyoming not yet posted) |
+| 2026 winners vs PA's member feed | **227 of 228 match**; the other (HD 114) is one person under two surnames |
+| races marked incomplete (a county of the district has no rows for it) | 81 of 1,617 contests across 2022–26 (2026 general: 11) |
+| races not reconciled | 26: a no-party line of 1% or more beside the nominees (2022 SD 22, SD 34; 2026 HD 143, 145, 98), or a candidate with 1% or more missing from a county that reported the race — one person spelled two ways by two counties (2022 and 2026 HD 65 primaries: "Kathy L Rapp" / "Kathy Rapp") or a county that left someone off |
+| a candidate's exact total repeated in another election (copy error in one file) | 1: HD 168 primary, 6,090 + 63 write-ins in both 2024 and 2026 with different precinct numbers; both marked not reconciled |
+| 2024 presidential vote by House district | 178 districts (Philadelphia's precincts carry no district in 2024: 1,706 unmapped) |
+| party registration by district | **not in OpenElections**: the line stays "not available" until a registration source is found |
+
+How the holes are handled: a race whose district has a county with no rows is published with `Complete = N` and the
+missing counties named, so the page can say "partial — X County not yet in the source" instead of a short total.
