@@ -27,9 +27,10 @@ export interface Elections {
 
 type Row = Record<string, string>;
 const title = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+// "0168" and "168" are one district; "16A" and "16B" are two (a lettered seat is compared exactly, never by its number)
 const sameDistrict = (a: string, b: string) => {
-  const x = parseInt(a, 10), y = parseInt(b, 10);
-  return Number.isFinite(x) && Number.isFinite(y) ? x === y : a.trim() === b.trim();
+  const x = a.trim(), y = b.trim();
+  return /^\d+$/.test(x) && /^\d+$/.test(y) ? Number(x) === Number(y) : x === y;
 };
 
 /** The grid's rows as objects, or null when the header is not the expected one (gviz answers a missing tab with
@@ -66,12 +67,13 @@ export function buildElections(x: {
     races[y] = { general: g.race, primary: p.race };
   }
   const done = Object.keys(races).sort().reverse().map((y) => races[y].general)
-    .filter((g): g is { share: number; margin: number; unopposed: boolean; partial?: string } => !!g && "share" in g && !g.partial)
+    .filter((g): g is { share: number; margin: number; unopposed: boolean; partial?: string } => !!g && Object.prototype.hasOwnProperty.call(g, "share") && !g.partial)
     .slice(0, 2);
   let seat = '<span class="ph">not enough complete generals</span>';
   if (done.length === 2) {
-    const m = done.map((c) => Math.round(c.margin * 100)), lo = Math.min(...m);
-    seat = `${lo < 5 ? "close" : lo <= 10 ? "leans" : "safe"} — won by ${m[0]} and ${m[1]} pts`;
+    // classified on the raw margins; rounded only for the words (a 4.6-point seat is close, not "leans 5")
+    const lo = Math.min(...done.map((c) => c.margin)), m = done.map((c) => Math.round(c.margin * 100));
+    seat = `${lo < 0.05 ? "close" : lo <= 0.10 ? "leans" : "safe"} — won by ${m[0]} and ${m[1]} pts`;
   }
   const pv = x.district.find((r) => r.Chamber === x.chamber && sameDistrict(r.District, x.seat) && r.Year === "2024");
   let president: Elections["president"] = null;

@@ -28,6 +28,9 @@ const part = results.map((r) => (r.Date.startsWith("2026") && r.Stage === "gener
 const p = buildElections({ results: part, district, chamber: "House", seat: "168", years: ["2026", "2024", "2022"], since: 2022 });
 ok("a race short a county names it", p.races["2026"].general.partial === "Philadelphia County missing", JSON.stringify(p.races["2026"].general));
 ok("a partial general does not count toward the seat", p.seat === "safe — won by 16 and 12 pts", p.seat);
+const close = results.map((r) => (r.Date.startsWith("2026") && r.Stage === "general" && r.Rank === "1" ? { ...r, Margin: "0.046" } : r));
+ok("a 4.6-point margin is close (classified before rounding)", buildElections({ results: close, district, chamber: "House", seat: "168", years: ["2026", "2024", "2022"], since: 2022 }).seat.startsWith("close — won by 5 "));
+ok("a lettered seat is never matched by its number", buildElections({ results: results.map((r) => ({ ...r, District: "168A" })), district, chamber: "House", seat: "168B", years: ["2022"], since: 2022 }).races["2022"].general === null);
 ok("another tab's rows (gviz's missing-tab answer) are not results", rowsOf([["Bill", "Title"], ["HB 1", "x"]], RESULTS_HEADER) === null);
 const none = noElections(["2025", "2023"], "VA results not loaded yet");
 ok("no source: every year a hole that says so", none.races["2025"].general.hole === "VA results not loaded yet" && none.president === null && none.seat.includes("not loaded"));

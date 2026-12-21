@@ -80,7 +80,9 @@ async function loadElections(chamber: string, seat: string, words: Record<string
   const years = (words.el_years ?? "").split(",").map((y) => y.trim()).filter(Boolean);
   if (!cfg?.elections) return noElections(years, cfg?.electionsNone ?? "results not loaded yet");
   const q = { tq: `select * where A = '${chamber.replace(/'/g, "")}'`, headers: "1" };
-  try {
+  const since = cfg.elections.since;
+  let tabs: { results: Record<string, string>[]; district: Record<string, string>[] };
+  try {   // only the outside reads are caught: a bug in our own transform below must surface, not read as an outage
     const [a, b] = await Promise.all([
       apiFetch(sheetUrl("Election_Results", q), { cache: "no-store" }),
       apiFetch(sheetUrl("District_Vote", q), { cache: "no-store" }),
@@ -88,9 +90,10 @@ async function loadElections(chamber: string, seat: string, words: Record<string
     if (!a.ok || !b.ok) throw new Error(`HTTP ${a.status}/${b.status}`);
     const results = rowsOf(parseCsv(await a.text()), RESULTS_HEADER), district = rowsOf(parseCsv(await b.text()), DISTRICT_HEADER);
     if (!results || !district) throw new Error("the Election_Results or District_Vote tab is missing");
-    return buildElections({ results, district, chamber, seat, years, since: cfg.elections.since });
+    tabs = { results, district };
   } catch (e) {
     console.warn(`Legislator page: elections unavailable (${(e as Error).message})`);   // API_FAILURE, shown as holes
-    return noElections(years.filter((y) => Number(y) >= cfg.elections!.since), "results unavailable right now");
+    return noElections(years.filter((y) => Number(y) >= since), "results unavailable right now");
   }
+  return buildElections({ ...tabs, chamber, seat, years, since });
 }
