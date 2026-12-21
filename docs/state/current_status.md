@@ -131,6 +131,7 @@ status: active
   ([[ideas/state_baseline_parity]], [[testing/pa_replication]]). What it takes: a live member-vote feed (Open States
   CSVs are refreshed by hand today), a frozen cutoff, a served-calls tab like VA's `War_Room_Calls`, the War Room bar on
   the PA site. CA/NY stay paused. **IN PROGRESS: Codex PR #336** — native-session isolation and calls-reader guards pushed; earlier-day/source-ID PA ablations executed. Live roster/first-event/freshness contract and serving still open. Current findings: [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]; state-specific map: [[audits/STATE_BOUNDARIES_AND_ONBOARDING]].
+- [[ideas/legislator_portfolio]] §8 — **queued by the owner 2026-12-21:** on a legislator page, how they voted on the bills your team supports or opposes (counts, per bill, team-only). Demo first.
 - [[workflow/reviewer_strategy]] — connect Gemini as the backup reviewer and run the mutation-testing baseline (a real catch-rate number).
 - [[architecture/change_ledger]] — live wiring and the Changes tab wait for the 2027 session (the differ is built and proven; the integration is specced on the page).
 - **QUEUED, RESEARCH — closing Virginia's "can't call" gap (owner 2026-12-20: "queue everything … make sure it hasn't

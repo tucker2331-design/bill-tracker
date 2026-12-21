@@ -175,3 +175,20 @@ Mock: https://claude.ai/artifact/PZDNqxWPTBVFgJjD7z6aB4.
   election-results source (PA Department of State returns or Klarner's state legislative returns) needs the owner's
   OK and a terms check before ingest.
 
+
+## 8. Queued 2026-12-21: how they voted on the bills your team took a side on
+> Owner: "add to the que for later having legislator page give info about how they voted on stuff we supported or opposed."
+
+The question a volunteer brings to this page before a meeting: "has this member been with us?" What it needs:
+- **Join:** the team's positions (D1 `positions`: bill, stance, session) × the member's recorded votes on those bills (the
+  same vote rows the bipartisan section reads). Both sources are structural; no text parsing.
+- **Shown as counts, not a score:** "On bills your team supports: voted yes 7 of 9", "On bills your team opposes: voted no 3 of
+  4", each opening the bill list with the vote and its date. A bill with a position but no vote by this member says so
+  (absence in words, P27).
+- **Which vote counts:** the final floor vote in the member's chamber; a committee vote only if the member sits on it and no
+  floor vote exists, and the row says which.
+- **Privacy:** positions are org-private. This section is drawn only for signed-in team members, from the same gated
+  /api/positions read, and never appears on a page someone could share outside the team.
+- **Scale:** state-neutral (positions are per state and session, and vote rows exist for VA and PA). A state with no vote
+  feed shows "no recorded votes from <source>", not zero.
+- Needs a demo before it is built (a new section on an approved page).
