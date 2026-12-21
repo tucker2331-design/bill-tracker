@@ -780,6 +780,28 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .wl-why { margin-top: 28px; background: var(--surface); border-radius: 14px; padding: 14px 16px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
 .wl-why b { color: var(--ink); }
 @media (max-width: 560px) { .wl-week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* War Room lanes (owner-approved 2026-12-21): House left, Senate right, two card columns each; one column under 900px */
+.wl-wd .cnt { display: block; margin-top: 5px; color: var(--ink); font-weight: 600; }
+.wl-wd .cnt.none { color: var(--ink-faint); font-weight: 400; }
+.wl-wd .star { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-faint); }
+.wl-cal-err { margin-top: 10px; font-size: 13px; color: var(--stale); }
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 28px; }
+.lane + .lane { border-left: 1px solid var(--line); padding-left: 24px; }
+.lane-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 21px; font-weight: 700; color: var(--ink); }
+.lane-h .n { font-size: 13px; font-weight: 400; color: var(--ink-faint); }
+.lane-sub { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-soft); }
+.lane-sub .n { text-transform: none; color: var(--ink-faint); }
+.lane-empty { margin-top: 16px; font-size: 13px; }
+.wl-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dead-line { display: block; width: 100%; margin-top: 28px; text-align: left; }
+.wl-card .kv dd.full { grid-column: 1 / -1; margin-top: 2px; }
+.wl-card .kv dd.full .bar { margin: 4px 0 6px; }
+.wl-card .kv dd.full .ml { font-size: 12px; color: var(--ink-faint); gap: 2px 12px; justify-content: flex-start; }
+.wl-card .ml .lg { display: inline-flex; align-items: center; white-space: nowrap; }
+@media (max-width: 900px) { .wl-cards.two, .lanes { grid-template-columns: 1fr; } .lane + .lane { border-left: 0; padding-left: 0; margin-top: 28px; } }
+/* the position sub-filter beside the switch: same control, quieter (it narrows what the switch shows) */
+.scope.stance button { font-weight: 500; font-size: 13px; padding: 5px 10px; }
+.scope.stance button:disabled { color: var(--ink-faint); cursor: not-allowed; }
 
 /* ── Member calls with evidence, on the bill page (P23). Calls are small-caps text; a member opens to the
    model's own inputs as k-of-n. ── */

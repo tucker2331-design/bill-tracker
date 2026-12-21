@@ -4,7 +4,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs \
  *         && node web/src/data/__tests__/warroom.regression.mjs
  */
-import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER } from "/tmp/warroom_rules.mjs";
+import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount } from "/tmp/warroom_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -70,6 +70,21 @@ is("impossible evidence rejected", corrupt((_r, m) => { m[0].ev.mpat = [63, 62];
 is("duplicate bill/session withheld", parseCallsGrid([head, grid[1], grid[1]]).byBill.size, 0);
 const badDuplicate = [...grid[1]]; badDuplicate[10] = "{bad";
 is("malformed duplicate cannot leave a competing valid row", parseCallsGrid([head, grid[1], badDuplicate]).byBill.size, 0);
+
+// ── the lanes (owner-approved 2026-12-21) ──
+const lb = (bill, chamber, next, outcome = "in_progress", calls = null) => ({ bill, chamber, outcome, next, calls });
+const cl = (need, yes) => ({ yesNeeded: need, calledYes: yes, calledNo: 0, cantCall: 0, ballots: 22 });
+const L = laneBills([
+  lb("HB 9", "House", "2027-01-15"), lb("HB 2", "House", "2027-01-13", "in_progress", cl(12, 11)), lb("HB 3", "House", "2027-01-13", "in_progress", cl(12, 2)),
+  lb("HB 4", "House", ""), lb("HB 1", "House", "2026-12-01"), lb("SB 5", "Senate", "1/14/2027"), lb("HB 7", "Senate", "2027-01-14"),
+  lb("SB 1", "Senate", "", "dead"), lb("HR 1", "", ""),
+], "2027-01-10");
+is("hearing set: earliest day first, same day least likely first", L.House.set.map((x) => x.bill), ["HB 3", "HB 2", "HB 9"]);
+is("no hearing yet: none, or a past date; bill-number order", L.House.none.map((x) => x.bill), ["HB 1", "HB 4"]);
+is("a crossed-over bill sits in the lane it is in now", L.Senate.set.map((x) => x.bill), ["HB 7", "SB 5"]);
+is("decided bills leave the lanes", L.decided.map((x) => x.bill), ["SB 1"]);
+is("a bill with no chamber is listed, never dropped", L.other.map((x) => x.bill), ["HR 1"]);
+is("a day: each bill once, meetings that list a bill", dayCount([{ bills: [{ bill: "HB1" }, { bill: "HB2" }] }, { bills: [{ bill: "HB1" }] }, { bills: [] }]), { bills: ["HB1", "HB2"], meetings: 2 });
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);

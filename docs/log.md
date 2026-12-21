@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] build | War Room lanes (approved); the Tracking switch applies on every page
+Owner: "war room layout is approved". House and Senate lanes, each Hearing set (by date) then No hearing yet; decided
+bills fold into one counted line; each card labels its own member bar (the key at the top is gone); the week strip
+counts each day's bills and meetings and names your bills. One shared filter (`state/filter.ts`) now drives Today, its
+meetings strip (which had ignored the switch, audit #203), Calendar, Search and the War Room. HELD for a demo (owner):
+clicking a day (a morning-first timeline of full cards by meeting), and a site-wide position sub-filter in the header.
+
+## [2026-12-21] pr | #345 merged — legislator page v9 + elections per member
+
 ## [2026-12-21] build | Legislator page v9 (approved) replaces v7
 Owner: "v9 legislator page approved push it out". `web/approved_designs/legislator_page/v9.html` replaces `v7.html`
 (rule 1); manifest, port lifts re-pointed (headline, two co-signing spans, the two election heads); `el_years` leaves the

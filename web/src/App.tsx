@@ -6,8 +6,8 @@ import { fetchBillStamp, fetchCalendarStamp } from "./data/refresh";
 import { startLive, bumpLive } from "./state/live";
 import { startReleaseWatch } from "./state/release";
 import { afterFullRead, stampMoved } from "./data/refresh_rules";
-import { scopedBills } from "./data/derive";
-import { useScope, useStarred } from "./state/tracking";
+import { useStarred } from "./state/tracking";
+import { useBillFilter } from "./state/filter";
 import { ScopeSwitch, TrustHeader } from "./components/common";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RefreshNotice } from "./components/RefreshNotice";
@@ -94,7 +94,6 @@ function AppMain() {
   // Transient "why did this just change" notice (owner 2026-07-10). token bumps per refresh so the notice
   // re-mounts and re-times; label says which feed moved. NOT a persistent freshness readout — that's the header.
   const [refresh, setRefresh] = useState<{ token: number; label: string }>({ token: 0, label: "" });
-  const [scope] = useScope();
   const starred = useStarred();
   const identity = useIdentity();
   // undefined = not asked yet · null = signed in with NO profile (show first-run) · object = has one.
@@ -219,9 +218,11 @@ function AppMain() {
     return () => { alive = false; clearInterval(id); window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onFocus); };
   }, []);
 
+  // the site-wide filter (the Tracking/All switch, state/filter.ts): Today and Search get the bills it keeps
+  const filter = useBillFilter(data?.sessionCode ?? "");
   const visible = useMemo(
-    () => (data ? scopedBills(data.bills, scope, starred) : []),
-    [data, scope, starred]
+    () => (data ? (filter.active ? data.bills.filter((b) => filter.keep(b.bill)) : data.bills) : []),
+    [data, filter]
   );
 
   // Opening a bill pushes /bills/:number so the card is linkable and Back closes it. The card itself stays
@@ -261,12 +262,12 @@ function AppMain() {
         {tab !== "team" && !data && !error && <p className="center-msg">Loading {STATE.legislatureName}…</p>}
         {tab !== "team" && data && (
           <ErrorBoundary resetKey={warRoomBill ? `warroom/${warRoomBill}` : member ? `legislators/${member}` : memberList ? "legislators" : tab}>
-            {tab === "today" && <Landing bills={visible} onOpen={open} calRefresh={calRefresh} />}
+            {tab === "today" && <Landing bills={visible} onOpen={open} calRefresh={calRefresh} sessionCode={data.sessionCode} />}
             {/* Calendar reads the calendar subsystem (Sheet1) and scopes itself via the global switch,
                 so it gets the FULL bill set for the agenda→card lookup, not the pre-scoped `visible`. */}
             {tab === "calendar" && <Calendar bills={data.bills} sessionCode={data.sessionCode} onOpen={open} calRefresh={calRefresh} />}
             {tab === "search" && <Search bills={visible} onOpen={open} />}
-            {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} starred={starred} sessionCode={data.sessionCode} />}
+            {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} sessionCode={data.sessionCode} />}
             {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
             {member && <LegislatorV6 key={member} id={member} bills={data.bills} onBare={setBare} />}
             {memberList && <LegislatorList bills={data.bills} />}

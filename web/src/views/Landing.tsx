@@ -39,7 +39,7 @@ type TimeIndex = Map<string, TimeEntry>;
 // owner 2026-07-03) — 2 days tolerates a quiet in-session weekend without flagging it as "nothing newer."
 const FEED_STALE_MS = 2 * 24 * 60 * 60 * 1000;
 
-export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOpen: (b: Bill) => void; calRefresh?: number }) {
+export function Landing({ bills, onOpen, calRefresh = 0, sessionCode }: { bills: Bill[]; onOpen: (b: Bill) => void; calRefresh?: number; sessionCode: string }) {
   const feed = useMemo(() => buildFeed(bills), [bills]);
   const byBill = useMemo(() => new Map(bills.map((b) => [b.bill, b])), [bills]);
   const tally = useMemo(() => tallyOutcomes(bills), [bills]);
@@ -91,7 +91,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
     times?.get(`${day}|${bill}|${normAction(action)}`) ?? null;
 
   if (bills.length === 0) {
-    return <p className="center-msg">No bills in scope. Star some bills, or switch to <b>All</b>.</p>;
+    return <p className="center-msg">No bills match the filter at the top. Star some bills, pick another position, or switch to <b>All</b> and <b>Any</b>.</p>;
   }
 
   const [curDay, items] = days[Math.min(dayIdx, days.length - 1)] ?? ["", []];
@@ -158,7 +158,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
 
         {STATE.features.calendar && <div>
           <h2 className="sh">Meetings today<Info src={SOURCES.meetings} /></h2>
-          <CalendarSliver bills={bills} onOpen={onOpen} calRefresh={calRefresh} />
+          <CalendarSliver bills={bills} onOpen={onOpen} calRefresh={calRefresh} sessionCode={sessionCode} />
         </div>}
       </div>
 

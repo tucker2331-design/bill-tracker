@@ -3,7 +3,7 @@ import { STATE, billLabel } from "../states";
 import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import { loadCalendar, CROSSOVER_BY_SESSION, type CalendarData, type Meeting } from "../data/calendar";
-import { useScope, useStarred } from "../state/tracking";
+import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
 import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
 import { Info, SourcesFoot } from "../components/Sources";
 import { SOURCES } from "../data/sources";
@@ -139,8 +139,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
 }) {
   const [cal, setCal] = useState<CalendarData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [scope] = useScope();
-  const starred = useStarred();
+  const filter = useBillFilter(sessionCode);
 
   useEffect(() => {
     let alive = true;
@@ -155,20 +154,9 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
     return m;
   }, [bills]);
 
-  // Scope filter: in Tracking, keep only meetings with ≥1 starred bill (the global switch governs every
-  // lens — vision §2). All shows every meeting.
-  const byDay = useMemo(() => {
-    if (!cal) return new Map<string, Meeting[]>();
-    if (scope === "full") return cal.byDay;
-    const out = new Map<string, Meeting[]>();
-    for (const [dk, ms] of cal.byDay) {
-      const kept = ms
-        .filter((m) => m.bills.some((b) => starred.has(b.bill)))
-        .map((m) => ({ ...m, bills: m.bills.filter((b) => starred.has(b.bill)) }));
-      if (kept.length) out.set(dk, kept);
-    }
-    return out;
-  }, [cal, scope, starred]);
+  // The site-wide filter (switch + position sub-filter, state/filter.ts): with it narrowing, keep only meetings with
+  // at least one bill it keeps, showing just those bills. All with Any shows every meeting.
+  const byDay = useMemo(() => (cal ? filterMeetings(cal.byDay, filter) : new Map<string, Meeting[]>()), [cal, filter]);
 
   const crossoverKey = CROSSOVER_BY_SESSION[sessionCode] ?? null;
   const todayKey = legislativeDay(new Date(), STATE.timezone);
@@ -249,7 +237,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
           <button className="cal-step" onClick={() => shiftWeek(-1)} disabled={!canPrev} aria-label="Previous week">‹</button>
           <h2 className="cal-title">{weekLabel}<Info src={SOURCES.meetings} /></h2>
           <button className="cal-step" onClick={() => shiftWeek(1)} disabled={!canNext} aria-label="Next week">›</button>
-          <span className="muted cal-count">{weekMeetingCount.toLocaleString()} meeting{weekMeetingCount === 1 ? "" : "s"} this week{scope === "tracking" ? " · tracked" : ""}</span>
+          <span className="muted cal-count">{weekMeetingCount.toLocaleString()} meeting{weekMeetingCount === 1 ? "" : "s"} this week{filter.active ? ` · ${filterWords(filter)}` : ""}</span>
         </div>
         <div className="cal-actions">
           {/* Crossover JUMP button removed (owner 2026-07-08 — testing-only); the crossover DAY marker (the ⚑

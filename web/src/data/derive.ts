@@ -5,9 +5,15 @@ import { dateSort } from "./dates";
 
 // Structural derivations for the views — all from the fields bill_tracker already emits, no guessing.
 
-export function scopedBills(bills: Bill[], scope: Scope, starred: Set<string>): Bill[] {
-  return scope === "tracking" ? bills.filter((b) => starred.has(b.bill)) : bills;
+/** The site-wide view filter: the Tracking/All switch, then a page's own position filter (the War Room's). Every page that
+ *  lists bills or meetings asks this one rule (owner 2026-12-21: "our sliders should apply like everywhere else"). `stanceOf` gives
+ *  a bill's team position ("" when none); with a sub-filter set, a bill with no position is not in view. */
+export interface ViewFilter { scope: Scope; starred: ReadonlySet<string>; stance: string; stanceOf: (bill: string) => string }
+export function inView(bill: string, f: ViewFilter): boolean {
+  return (f.scope === "full" || f.starred.has(bill)) && (f.stance === "all" || f.stanceOf(bill) === f.stance);
 }
+/** True when the filter narrows anything (All with no sub-filter shows everything). */
+export const filterActive = (f: Pick<ViewFilter, "scope" | "stance">) => f.scope !== "full" || f.stance !== "all";
 
 // Is the outcome terminal? (governor acted / died) → "decided"; else the org can still act.
 export function isDecided(b: Bill): boolean {
