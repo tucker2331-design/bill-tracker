@@ -1,6 +1,6 @@
 ---
 tags: [log, meta]
-updated: 2026-12-20
+updated: 2026-12-21
 status: active
 ---
 
@@ -39,6 +39,29 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 - Reject malformed probabilities, inconsistent counts, duplicate members/bills and impossible evidence; 29 regressions pass. Audit #195.
 - Executed local PA earlier-day member/sponsor prior ablations with cutoffs selected on 2023 and held unchanged for 2025; separately tested explicit source-ID identity, no name matching. Research only; exclusions, uncertainty and limitations recorded in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] and JSON results. Frozen artifacts untouched.
 - Current-main 23 structural suites and nine Worker functional suites pass; NY plus text/source-policy suites: 77 passed in isolated declared-requirements environment.
+
+## [2026-12-21] pr | PR #336 merged — native session IDs, legislature time zone, member-call guards, VOTE.CSV liveness (other agent)
+
+- From the other agent (branch `codex/current-ready-coverage-audits`), reviewed before merge. Shipped: PA/CA keep their
+  own session IDs on the site (`session_rules.sourceSessionCode`; PA was rewritten to an inferred `20261` that would
+  have flipped on Jan 1); Calendar/War Room/Today use `StateConfig.timezone`; approved audit #7 date wording
+  (`dates.formatDate`); War_Room_Calls rows whose counts disagree with their members are refused, never shown;
+  alerts kept after a failed ledger write; truncated Open States zips refused; VA VOTE.CSV stamp judged even when
+  HISTORY is empty (`feed_liveness.vote_stamp`, logic version 2026-12-20.1).
+- Review: the served-calls invariants hold by construction in `tools/calibration/serve_calls.bill_rows` (Ballots =
+  members, YesNeeded = n//2+1, unique member per first vote). PA team positions saved under the old inferred key
+  stop showing — not migrated by guessing (the audit's rule). One Semgrep finding (bare `continue` in a research
+  script's date parser) fixed on the branch; unreadable dates now counted.
+- Research only, not served: PA member-call ablations (best: 12,222 of 20,791 called, 97.40%, cutoff chosen on 2023),
+  the VA same-day readiness census, the audit at [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]].
+
+## [2026-12-21] pr | PR #332 checked live — feed liveness on PA/CA, VA payload keys
+
+- PA and CA `Check_Results` carry the `liveness` row (state_checks run 50695887836: PA pass, CA pass). VA's
+  completeness payload carries `feeds_stale` 0 (the 2027 session's LIS files are fresh, so the frozen 2026
+  HISTORY.CSV is no longer read), `class_classified` 67, `class_missing` 0, `class_pages` 1; the bill job logs
+  "LegislationClass: 67 of 510 bills classified (1 page(s))". The dry-run state_checks run had already completed.
+- PR #335 (election-results sources) merged 2026-12-20; the v7 legislator page is served on the VA and PA sites.
 
 ## [2026-12-20] decision | Legislator page v7: changes 1–3 approved and shipping; Elections kept until a state has no viable source
 
