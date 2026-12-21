@@ -704,6 +704,38 @@
    "urls": [
     "www.nysenate.gov/legislation/bills/{session}/{bill}"
    ]
+  },
+  {
+   "id": "PA.election_results",
+   "state": "PA",
+   "source": "OpenElections openelections-data-pa (GitHub): precinct and county CSVs of every PA election, compiled from county returns",
+   "assumes": [
+    "file names follow OpenElections' YYYYMMDD__pa__<stage>[__special detail]__<level>.csv convention",
+    "columns county, precinct, office, district, candidate, party, votes; offices 'State House' / 'State Senate'",
+    "a general lists one nominee per party per seat (PA ballot rule), so a party's lines are one person",
+    "the member feed's <parss:County> names each district's counties in the results files' spelling"
+   ],
+   "breaks_when": "A county file lacks a race (2024 Warren had no HD 65 rows) or labels districts NA (2024 Philadelphia): totals look complete but are short. A renamed file or column, or a county whose party lines slide, changes what is read.",
+   "watched_by": [
+    {
+     "by": "pa_elections.py",
+     "what": "a race is Complete only when every county of its district reported votes for it (member feed); unknown county names, a truncated tree, odd-year legislative rows, a Senate race for a seat not up, or two candidates of one party after the fold raise"
+    },
+    {
+     "by": "pa_elections.py",
+     "what": "published counts: district_unlabelled by county, party_anomalies, races_not_reconciled, files_unrecognised, coverage of seats up per general"
+    },
+    {
+     "by": "pa_elections.py",
+     "what": "each downloaded file must hash to its git blob id (a cut-off download is never cached or read)"
+    }
+   ],
+   "unwatched": "Accuracy of the vote counts against the official returns: the PA Department of State's site challenges bots. Checked once by hand: 2026 winners match PA's member feed in 227 of 228 seats (the other is one person under two surnames). Freshness: a race not yet added stays incomplete; nothing fails when OpenElections stops adding files.",
+   "freshness_watched": false,
+   "kind": "reference",
+   "urls": [
+    "raw.githubusercontent.com/{EP.REPO}/{{commit}}/{{path}}"
+   ]
   }
  ]
 }
