@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
-updated: 2026-12-20
+updated: 2026-12-21
 status: active
-open_loop: v6 redo (2026-12-20, §9) shown beside v5 at https://claude.ai/artifact/Uf4xFL4hBv9aJVk9ZDPALP, awaiting owner review; product build not started.
+open_loop: owner review of v6 (2026-12-21, §10) — looks fine, built for the wrong moment: needs the steps BEFORE a decided idea (write it, find the law and the sections it touches, the section's own history). Flow demo proposed, awaiting go-ahead; nothing built.
 ---
 
 # The drafting room — a War Room for a bill before it has a number
@@ -232,3 +232,31 @@ every number is v5's number. What changed, each with its rule ([[design/owner_de
 - one-pager facts sit beside the map that changes them; "Filing time" became "When to file" under the committee path;
 - the co-sponsor table no longer runs past its edge.
 Not applied (nothing to apply them to): map symbols, the state locator, the elections layout, bipartisanship.
+
+
+## 10. Owner review of v6 (2026-12-21): the right look, the wrong starting point
+
+> *"visually its not in a bad place but philosophically … it leaves a lot to be desired. right now we only see this
+> view on like a decided idea but where do you write that idea … how do you know what your idea affects, what part of
+> the bill, which provisions … how do you even know that those are the only relevant stats for deciding? could someone
+> be best for this section of the law bc they change it all the time in the exact opposite ways that you do?"*
+
+**The problem, restated:** the page starts at the last step. It assumes the team already has a finished idea, already
+knows which law and which sections it changes, and that a fixed set of stats is the right evidence. A volunteer org
+needs the steps before that, and the evidence should come out of **the history of the exact sections the idea
+touches**, not a list we chose in advance.
+
+**Proposed flow (for a demo, not built):**
+1. **Write the idea** in plain words: the problem, the change wanted, who it affects. Team-entered.
+2. **Find the law it touches.** Search the code by words; pick the sections. Each candidate section shows its own bill
+   history count, so the team can see which sections are live ground.
+3. **The sections' history.** Every past bill that changed those sections: carrier, room, how far it got. The team
+   marks each as *same direction / opposite / unrelated* (team-entered — direction is a judgment; reading it from bill
+   text would be text parsing on the lobbyist path). From that, the people surface on their own: who keeps amending
+   this section, who pushes the opposite way (the owner's example: the expert opponent, or the person to negotiate
+   with), which room always hears it.
+4. **The board (v6 today)**, now fed by steps 2–3 instead of a fixed stat list.
+
+**Data questions to settle before the demo:** whether each state's feed says structurally which code sections a bill
+amends (PA: the title names the law and part — measured in `results_law_part.json`; VA: unverified, needs a source
+check); how to search the code itself by words (needs a code-text source per state).
