@@ -14,7 +14,7 @@
 // objects have no URLs. Nothing can be linked, bookmarked, or shared until they do.
 
 import { useCallback, useEffect, useState } from "react";
-import { parseRoute, routePath, type Route } from "./routes";
+import { parseRoute, routePath, routeTitle, type Route } from "./routes";
 import { newReleaseWaiting } from "./release";
 
 export * from "./routes";
@@ -25,8 +25,10 @@ export function navigate(to: Route | string, opts: { replace?: boolean } = {}): 
   if (path === window.location.pathname) return;   // no-op: never stack duplicate history entries
   // a newer release is live (state/release.ts): this navigation loads it, so an open tab never runs old code for long
   if (newReleaseWaiting()) { if (opts.replace) window.location.replace(path); else window.location.assign(path); return; }
-  if (opts.replace) window.history.replaceState({}, "", path);
-  else window.history.pushState({}, "", path);
+  // `from` = the page this one was opened from, kept in the history entry so a reload keeps it (BackLink).
+  const from = opts.replace ? (window.history.state?.from ?? null) : window.location.pathname;
+  if (opts.replace) window.history.replaceState({ from }, "", path);
+  else window.history.pushState({ from }, "", path);
   // pushState does NOT fire popstate, so subscribers would never hear about our own navigations.
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
@@ -60,4 +62,15 @@ export function linkProps(to: Route | string) {
       navigate(href);
     },
   };
+}
+
+/**
+ * Back link (design audit #6, approved 2026-12-20): "‹ <page you came from>". Opened from another page of the site,
+ * it names that page and goes back to it (history.back, so scroll and filters return). Opened cold (a shared link, a
+ * new tab), it names and opens `parent`, the page this one belongs under. One component: every page says it one way.
+ */
+export function backTarget(parent: Route): { label: string; href: string; history: boolean } {
+  const from = typeof window !== "undefined" ? (window.history.state?.from as string | null | undefined) : null;
+  if (from) return { label: routeTitle(parseRoute(from)), href: from, history: true };
+  return { label: routeTitle(parent), href: routePath(parent), history: false };
 }

@@ -6,7 +6,11 @@ status: active
 
 # Project Log
 
-Append-only, reverse-chronological (newest at top). Each entry opens with `## [2026-12-21] decision | VA election results: state data host refuses the job; section stays
+Append-only, reverse-chronological (newest at top). Each entry opens with `## [2026-12-21] build | Design audit #6 (back links) and #8 (bill numbers, list names)
+"‹ <page you came from>" everywhere through one BackLink; bill numbers in one per-state form ("HB 9"); list cards name
+the patron "First Last D" from the member directory. [[design/ui_standardization_audit]]
+
+## [2026-12-21] decision | VA election results: state data host refuses the job; section stays
 Four runs of the plain probe job (owner-approved): `historical.elections.virginia.gov` allows it but moved to a Next.js
 app (old addresses 404); its data host `va2.electionstats.com` disallows the job's user-agent in robots.txt, so the
 probe stopped and was removed. OpenElections VA (17 PRs) and MEDSL (even years only) have no VA House/Senate races.

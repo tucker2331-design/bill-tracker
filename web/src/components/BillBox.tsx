@@ -1,8 +1,7 @@
 import type { Bill } from "../data/types";
 import { OutcomeChip, Star } from "./common";
-import { MemberName } from "./MemberName";
-import { patronShort } from "../data/legislators_rules";
-import { STATE } from "../states";
+import { PatronName } from "./PatronName";
+import { billLabel } from "../states";
 
 // The ONE bill component reused in every view (search, timeline drill-down, feed targets).
 export function BillBox({ bill, onOpen }: { bill: Bill; onOpen: (b: Bill) => void }) {
@@ -13,8 +12,7 @@ export function BillBox({ bill, onOpen }: { bill: Bill; onOpen: (b: Bill) => voi
       <div style={{ minWidth: 0 }}>
         {/* patron beside the number (owner P1, 2026-07-13) — part of the bill's identity, zero extra height. The name
             opens the member's page (by Patron ID); a click anywhere else opens the bill. */}
-        <div className="num">{bill.bill}{bill.patron && <span className="patron"> · <MemberName id={bill.patronId}
-          name={patronShort(bill.patron, !!STATE.patronFullNames)} /></span>}</div>
+        <div className="num">{billLabel(bill.bill)}{bill.patron && <span className="patron"> · <PatronName id={bill.patronId} patron={bill.patron} /></span>}</div>
         <div className="cat" title={bill.title}>{bill.title}</div>
       </div>
       <div className="meta">

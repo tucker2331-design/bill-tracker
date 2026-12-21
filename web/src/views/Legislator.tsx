@@ -19,8 +19,9 @@ import {
 } from "../data/legislators";
 import { loadRoster, type RosterLoad } from "../data/roster";
 import { useFeedOrAway } from "../state/live";
-import { detailPath, linkProps, listPath, tabPath, warRoomBillPath } from "../state/router";
-import { STATE, chamberLabel } from "../states";
+import { detailPath, linkProps, listPath, warRoomBillPath } from "../state/router";
+import { BackLink } from "../components/common";
+import { STATE, chamberLabel, billLabel } from "../states";
 import { SOURCE } from "../config";
 import { MemberName } from "../components/MemberName";
 import { DistrictSection } from "./LegislatorDistrict";
@@ -77,10 +78,7 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
   } : null), [ids, me, listed, bills, byId]);
   const seats = useMemo(() => (roster?.status === "ok" ? seatsOf(ids, roster.byKey.values()) : []), [roster, ids]);
 
-  const back = (
-    <a className="wb-back" href={tabPath("warroom")}
-       onClick={(e) => { if (window.history.length > 1) { e.preventDefault(); window.history.back(); } }}>‹ Back</a>
-  );
+  const back = <BackLink parent={{ kind: "list", entity: "legislators" }} />;
   if (!dir) return <div className="lg"><nav className="wb-nav">{back}</nav><p className="center-msg">Loading…</p></div>;
   if (!me) {
     return (
@@ -151,7 +149,7 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
             <div className="lg-blist">
               {(all ? shown : shown.slice(0, PREVIEW)).map((b) => (
                 <a key={b.bill} className="lg-bill" {...linkProps(billHref(b))}>
-                  <span className="lg-bid">{b.bill}</span>
+                  <span className="lg-bid">{billLabel(b.bill)}</span>
                   <span className="lg-bname"><span className="lg-btitle">{b.title || "—"}</span>
                     <span className="lg-blast">{b.statusLis || b.lastAction}
                       {filter === "cosigned" && b.patron ? <> · carried by <MemberName id={b.patronId} name={b.patron} inLink /></> : ""}</span></span>

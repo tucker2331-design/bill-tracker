@@ -49,3 +49,16 @@ See also [[design/information_display]], [[design/owner_design_voice]], [[log]].
 The shared `data/dates.ts` now supplies the three approved forms (`Nov 17, 2026`, `Sun, Dec 20`, `16 hr ago`) to bill history/votes, Search popup, War Room, calendar labels, Today, timeline drill headings, Health, team/position/contact dates and the trust header. Calendar's week range combines the same weekday form. Source calendar days are preserved; explicit-offset timestamps use the legislature's configured timezone. VA/PA use New York; CA uses Los Angeles. Today/week lookup keys in Calendar, its sliver, War Room, bill next-meeting lookup and timeline are state-clock based. User-entered contact dates remain calendar dates.
 
 17 regression cases run under Honolulu and Tokyo viewer timezones; Python/SPA timezone parity is checked for every registered state. Approved legislator markup/script remain untouched inside their shadow root. Other findings remain queued; this entry does not mark the entire standardization program complete. The hosted demo was inaccessible to this tool, so implementation uses the explicit owner-approved forms recorded in the table above.
+
+## Execution status — back links (#6) and bill numbers / list names (#8), 2026-12-21
+
+- **#6:** one `BackLink` (`components/common.tsx`) reads "‹ <page you came from>" from the history entry
+  (`state/router.ts` stores `from` on every in-site navigation, so a reload keeps it) and goes back to it; opened cold
+  it names and opens the page's parent (bill page → War Room, member page → Legislators). The approved legislator page
+  keeps its file's "‹ Back" text until its next approved version (v8, with the elections section); its click already
+  uses the same rule. The Search pop-up keeps its × (a pop-up over the page, not a page).
+- **#8:** `billLabel()` (`states/index.ts`) writes every bill number in the state's declared form
+  (`billNumberForm`: VA and PA "HB 1485", the approved legislator page's form; CA as stored until its pages are
+  designed). Search matches both forms. List cards (Search, War Room) name the patron "First Last D" from the member
+  directory (`components/PatronName.tsx`), falling back to the bill's own patron field until it loads.
+- Still to build: #1, #2, #3, #4, #5, #9, #11, #12; #10 on hold.

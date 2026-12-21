@@ -16,7 +16,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CSS, LIFT_KEYS, MARKUP, WORD_KEYS, run } from "virtual:approved-design/legislator_page";
 import type { Bill } from "../data/types";
-import { detailPath, navigate, tabPath, warRoomBillPath } from "../state/router";
+import { backTarget, detailPath, navigate, warRoomBillPath } from "../state/router";
 import { STATE } from "../states";
 import { loadLegislatorPage, type V6Load } from "../data/legislator_pages";
 import { Legislator } from "./Legislator";
@@ -96,7 +96,7 @@ export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[];
       }
       const leg = t.closest("[data-leg]") as HTMLElement | null;
       if (leg) { stop(); const route = (leg.dataset.leg ?? "").split("|")[2] ?? ""; if (route.startsWith("/")) navigate(route); return; }
-      if (t.closest("#back")) { stop(); if (window.history.length > 1) window.history.back(); else navigate(tabPath("warroom")); return; }
+      if (t.closest("#back")) { stop(); const b = backTarget({ kind: "list", entity: "legislators" }); if (b.history) window.history.back(); else navigate(b.href); return; }
       const jump = t.closest("#jump a") as HTMLAnchorElement | null;
       if (jump) { stop(); root.getElementById((jump.getAttribute("href") ?? "").slice(1))?.scrollIntoView(); }
     };

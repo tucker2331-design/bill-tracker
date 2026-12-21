@@ -13,7 +13,7 @@ import { formatDate } from "../data/dates";
 // A state with no vote model (PA) shows the current committee and its members (CommitteeMembers, from the state's
 // roster feed) where the member calls would be; a state with no summary text hides the summary, keeping the link.
 import type { Bill } from "../data/types";
-import { OutcomeChip, Star } from "../components/common";
+import { BackLink, OutcomeChip, Star } from "../components/common";
 import { Copatrons, NextMeeting, Summary } from "../components/BillCard";
 import { MemberName } from "../components/MemberName";
 import { MemberCalls } from "../components/MemberCalls";
@@ -22,8 +22,8 @@ import { CommitteeMembers } from "../components/CommitteeMembers";
 import { PositionControl } from "../components/PositionControl";
 import { ContactLog } from "../components/ContactLog";
 import { sourceBillUrl, SOURCE } from "../config";
-import { STATE } from "../states";
-import { linkProps, tabPath } from "../state/router";
+import { STATE, billLabel } from "../states";
+
 import { useStarred } from "../state/tracking";
 
 // The committee's member list from the roster tab: only where there is no vote model. Virginia's War Room lists the
@@ -34,7 +34,7 @@ const showRoster = STATE.features.committeeRoster && !STATE.features.predictions
 export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bill[]; sessionCode: string }) {
   const tracked = useStarred().has(id);
   const bill = bills.find((b) => b.bill === id);
-  const back = <a className="wb-back" {...linkProps(tabPath("warroom"))}>‹ War Room</a>;
+  const back = <BackLink parent={{ kind: "tab", tab: "warroom" }} />;
 
   if (!bill) {
     return (
@@ -53,7 +53,7 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
       <nav className="wb-nav">{back}<Star id={bill.bill} /></nav>
 
       <header className="wb-title">
-        <h1>{bill.bill}</h1>
+        <h1>{billLabel(bill.bill)}</h1>
         <ClampedTitle className="wb-ttl" text={bill.title} />
         {!tracked && <p className="muted wb-untracked">Not tracked — star it to keep it in your War Room.</p>}
       </header>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { chamberLabel, originChamber, STATE } from "../states";
+import { chamberLabel, originChamber, STATE, billLabel } from "../states";
 import type { Bill, Outcome, Chamber } from "../data/types";
 import { BillBox } from "../components/BillBox";
 import { splitByClass, ceremonialLabel } from "../data/billclass";
@@ -121,7 +121,7 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
       if (outcomes.size && !outcomes.has(b.outcome)) return false;
       if (crossedOnly && !b.crossedOver) return false;
       if (needle) {
-        const hay = `${b.bill} ${b.title} ${b.patron} ${b.lastCommittee}`.toLowerCase();
+        const hay = `${b.bill} ${billLabel(b.bill)} ${b.title} ${b.patron} ${b.lastCommittee}`.toLowerCase();
         if (!hay.includes(needle) && !(b.patronId && carriedBy.has(b.patronId))) return false;
       }
       return true;

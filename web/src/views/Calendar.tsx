@@ -1,5 +1,5 @@
 import { SOURCE } from "../config";
-import { STATE } from "../states";
+import { STATE, billLabel } from "../states";
 import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import { loadCalendar, CROSSOVER_BY_SESSION, type CalendarData, type Meeting } from "../data/calendar";
@@ -92,9 +92,9 @@ function MeetingRow({ m, billMap, onOpen }: {
           {shown.map((it) => {
             const b = billMap.get(it.bill);
             return b ? (
-              <button key={it.bill} className="cal-bchip on" title={it.action || b.title} onClick={() => onOpen(b)}>{it.bill}</button>
+              <button key={it.bill} className="cal-bchip on" title={it.action || b.title} onClick={() => onOpen(b)}>{billLabel(it.bill)}</button>
             ) : (
-              <span key={it.bill} className="cal-bchip" title={it.action}>{it.bill}</span>
+              <span key={it.bill} className="cal-bchip" title={it.action}>{billLabel(it.bill)}</span>
             );
           })}
           {extra > 0 && <button className="cal-more" onClick={() => setAll(true)}>+{extra} more</button>}

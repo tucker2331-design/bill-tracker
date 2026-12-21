@@ -118,6 +118,7 @@ h2, h3 { margin: 0; }
 .billbox:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
 .billbox .num { font-weight: 800; }
 .billbox .num .patron { color: var(--ink-faint); font-weight: 600; font-size: 12px; }   /* owner P1: patron beside the number */
+.billbox .num .patron .lg-name { white-space: nowrap; }   /* audit #8: "First Last D" never splits from its party */
 .billbox .cat { color: var(--ink); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
 .billbox .meta { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 168px; }
 .star { border: 0; background: transparent; font-size: 17px; line-height: 1; color: var(--ink-faint); padding: 0 2px; }

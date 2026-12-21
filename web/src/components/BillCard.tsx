@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { STATE } from "../states";
+import { STATE, billLabel } from "../states";
 import type { Bill } from "../data/types";
 import { OutcomeChip, ChamberChip, Star } from "./common";
 import { sourceBillUrl, SOURCE } from "../config";
@@ -40,7 +40,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
         <header>
           <Star id={bill.bill} />
           <div style={{ flex: 1 }}>
-            <div><span className="num">{bill.bill}</span> <ChamberChip chamber={bill.chamber} /></div>
+            <div><span className="num">{billLabel(bill.bill)}</span> <ChamberChip chamber={bill.chamber} /></div>
             <div className="cat">{bill.title}</div>
           </div>
           <button className="close" onClick={onClose} aria-label="Close">×</button>
