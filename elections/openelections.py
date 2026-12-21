@@ -13,6 +13,18 @@ CONTRACTS, each with the runtime check that notices when it breaks (Standard #1)
   * OFFICES. OpenElections' standard office names `State House` and `State Senate` (shared across state repos).
   * DISTRICT. Must be a whole number. A legislative row whose district is blank or `NA` is COUNTED by county in
     `district_unlabelled` (PA 2024: every Philadelphia row) — a hole is published, never shown as "no race".
+  * DISTRICT FILL. A county whose rows for one election carry no district (PA 2024 Philadelphia) gets its districts
+    from another election of the same district map whose rows DO carry them, by (county, precinct, chamber):
+    `precinct_districts` keeps a precinct only when every row with votes names one district (a precinct listed under
+    several districts at 0 votes, as PA's 2026 Philadelphia file does, is read by its votes). `fill_districts`
+    accepts a donor for a county only if (a) it maps EVERY unlabelled precinct with votes, and (b) every named
+    candidate's votes then fall in exactly one district (a candidate runs in one district — the join checks
+    itself). A county that fails stays in `district_unlabelled`; one that passes is counted in `district_filled`
+    with the donor's date. Measured 2026-12-21: Philadelphia 2024 general House, 1,703 of 1,703 precincts mapped
+    from the 2026 general, 0 split, 28 of 28 candidates in one district each.
+  * PARTY IN THE NAME. PA's 2024 Philadelphia rows end the candidate's name with the row's own party code
+    ("MALCOLM KENYATTA DEM", party DEM). A final word equal to that row's party column is dropped and counted in
+    `candidate_party_suffix`; nothing else in a name is touched.
   * PARTY. A short code. A party value longer than PARTY_MAX characters means columns slid (PA 2024 Philadelphia
     rows carry the candidate's name in `party`); counted in `party_anomalies`, the row is not used.
   * ONE PERSON, SEVERAL SPELLINGS. County files spell a candidate their own way ("Bud Cook" / "BUD COOK"). Within
@@ -80,21 +92,75 @@ def name_key(name: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", name.upper()).split())
 
 
-def read(text: str, stats: collections.Counter,
-         seen: Optional[Dict[Tuple[str, str], set]] = None,
-         present: Optional[Dict[Tuple[str, str], Dict[Tuple[str, str], set]]] = None,
-         ) -> Dict[Tuple[str, str], Dict[Tuple[str, str], int]]:
-    """CSV text -> {(chamber, district): {(candidate, party): votes}}. Counts every row it does not use (`stats`).
-    `seen`, when given, collects {(chamber, district): {COUNTY}} for counties whose rows carried votes for the race
-    (a county file listing every race at 0 votes, as PA's 2026 Philadelphia file does, is not a county reporting).
-    `present`, when given, collects {(chamber, district): {(candidate, party): {COUNTY}}}: every county with a row for
-    that candidate, votes or not (see `race_rows`, BALLOT PRESENCE)."""
+def _rows(text: str):
     rd = csv.DictReader(io.StringIO(text))
     cols = [c.strip().lower() for c in (rd.fieldnames or [])]
     missing = [c for c in REQUIRED if c not in cols]
     if missing:
         raise ValueError(f"DATA_ANOMALY: OpenElections file lacks column(s) {missing}; has {cols}")
     rd.fieldnames = cols
+    return rd
+
+
+PrecinctKey = Tuple[str, str, str]          # (COUNTY, precinct, chamber)
+
+
+def precinct_districts(text: str) -> Dict[PrecinctKey, str]:
+    """{(COUNTY, precinct, chamber): district} from rows that carry a district AND votes. A precinct whose voting rows
+    name more than one district is left out (split or ambiguous); the caller's coverage check then refuses it."""
+    seen: Dict[PrecinctKey, set] = collections.defaultdict(set)
+    for r in _rows(text):
+        chamber = OFFICES.get((r.get("office") or "").strip())
+        dist = (r.get("district") or "").strip()
+        if chamber and dist.isdigit() and (_int(r.get("votes")) or 0) > 0:
+            seen[((r.get("county") or "").strip().upper(), (r.get("precinct") or "").strip(), chamber)].add(
+                str(int(dist)))
+    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+
+
+def fill_districts(text: str, donors: List[Tuple[str, Dict[PrecinctKey, str]]],
+                   stats: collections.Counter, target: str = "") -> Dict[PrecinctKey, str]:
+    """For each (county, chamber) whose legislative rows in `text` carry no district, the first donor (date, map) in
+    `donors` that passes both checks (module doc, DISTRICT FILL). `target` (the filled election's date) labels the
+    counters `<target> <COUNTY> <chamber> from <donor date>`. Returns the accepted {precinct key: district}."""
+    need: Dict[Tuple[str, str], List[dict]] = collections.defaultdict(list)
+    for r in _rows(text):
+        chamber = OFFICES.get((r.get("office") or "").strip())
+        if chamber and not (r.get("district") or "").strip().isdigit() and (_int(r.get("votes")) or 0) > 0:
+            need[((r.get("county") or "").strip().upper(), chamber)].append(r)
+    out: Dict[PrecinctKey, str] = {}
+    for (county, chamber), rs in sorted(need.items()):
+        for date, donor in donors:
+            keys = [(county, (r.get("precinct") or "").strip(), chamber) for r in rs]
+            if not all(k in donor for k in keys):
+                continue
+            where: Dict[str, set] = collections.defaultdict(set)
+            for k, r in zip(keys, rs):
+                cand = " ".join((r.get("candidate") or "").split()).lower()
+                if cand and cand not in WRITE_INS and cand not in NON_CANDIDATES and \
+                        not any(w in cand for w in WRITE_IN_WORDS):
+                    where[name_key(cand)].add(donor[k])
+            if any(len(v) > 1 for v in where.values()):
+                stats[f"district_fill_refused|{target} {county} {chamber} from {date}"] += 1
+                continue
+            out.update({k: donor[k] for k in keys})
+            stats[f"district_filled|{target} {county} {chamber} from {date}"] += len(rs)
+            break
+    return out
+
+
+def read(text: str, stats: collections.Counter,
+         seen: Optional[Dict[Tuple[str, str], set]] = None,
+         present: Optional[Dict[Tuple[str, str], Dict[Tuple[str, str], set]]] = None,
+         fill: Optional[Dict[PrecinctKey, str]] = None,
+         ) -> Dict[Tuple[str, str], Dict[Tuple[str, str], int]]:
+    """CSV text -> {(chamber, district): {(candidate, party): votes}}. Counts every row it does not use (`stats`).
+    `seen`, when given, collects {(chamber, district): {COUNTY}} for counties whose rows carried votes for the race
+    (a county file listing every race at 0 votes, as PA's 2026 Philadelphia file does, is not a county reporting).
+    `present`, when given, collects {(chamber, district): {(candidate, party): {COUNTY}}}: every county with a row for
+    that candidate, votes or not (see `race_rows`, BALLOT PRESENCE). `fill` = accepted districts from
+    `fill_districts` for rows that carry none."""
+    rd = _rows(text)
     races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]] = collections.defaultdict(collections.Counter)
     for r in rd:
         chamber = OFFICES.get((r.get("office") or "").strip())
@@ -103,11 +169,16 @@ def read(text: str, stats: collections.Counter,
             continue
         stats["legislative_rows"] += 1
         dist = (r.get("district") or "").strip()
+        if not dist.isdigit() and fill:
+            dist = fill.get(((r.get("county") or "").strip().upper(), (r.get("precinct") or "").strip(), chamber), dist)
         if not dist.isdigit():
             stats[f"district_unlabelled|{(r.get('county') or '?').strip()}"] += 1
             continue
         party = (r.get("party") or "").strip().upper()
         cand = " ".join((r.get("candidate") or "").split())
+        if party and cand.upper().endswith(" " + party):
+            cand = cand[:-len(party) - 1].rstrip()
+            stats["candidate_party_suffix"] += 1
         if len(party) > PARTY_MAX:
             stats["party_anomalies"] += 1
             continue
@@ -247,7 +318,8 @@ def same_party_twice(rows: Iterable[dict]) -> List[str]:
 
 def summarize(stats: collections.Counter) -> dict:
     """Flatten the per-county / per-label counters into the published completeness payload."""
-    out: dict = {"district_unlabelled": {}, "non_candidate_rows": {}, "races_not_reconciled": {}}
+    out: dict = {"district_unlabelled": {}, "non_candidate_rows": {}, "races_not_reconciled": {},
+                 "district_filled": {}, "district_fill_refused": {}}
     for k, v in stats.items():
         if "|" in k:
             group, label = k.split("|", 1)
@@ -277,7 +349,8 @@ PRESIDENT = "President"
 MAJOR = {"DEM": "D", "REP": "R"}
 
 
-def district_president(text: str, chamber_office: str, stats: collections.Counter) -> Dict[str, Dict[str, int]]:
+def district_president(text: str, chamber_office: str, stats: collections.Counter,
+                       fill: Optional[Dict[PrecinctKey, str]] = None) -> Dict[str, Dict[str, int]]:
     """Presidential votes inside each district of one chamber, from ONE precinct file: a precinct's presidential rows
     join to the district its own legislative rows name (same county + precinct key, same file) — no map, no name.
 
@@ -298,6 +371,8 @@ def district_president(text: str, chamber_office: str, stats: collections.Counte
         office = (r["office"] or "").strip()
         if office == chamber_office:
             d = (r["district"] or "").strip()
+            if not d.isdigit() and fill:
+                d = fill.get((key[0], (r["precinct"] or "").strip(), OFFICES[chamber_office]), d)
             if d.isdigit() and (_int(r["votes"]) or 0) > 0:   # a 0-vote row lists a race not on this ballot
                 where[key].add(str(int(d)))
         elif office == PRESIDENT:

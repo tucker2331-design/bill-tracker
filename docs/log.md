@@ -6,7 +6,13 @@ status: active
 
 # Project Log
 
-Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+Append-only, reverse-chronological (newest at top). Each entry opens with `## [2026-12-21] decision | VA election results: state data host refuses the job; section stays
+Four runs of the plain probe job (owner-approved): `historical.elections.virginia.gov` allows it but moved to a Next.js
+app (old addresses 404); its data host `va2.electionstats.com` disallows the job's user-agent in robots.txt, so the
+probe stopped and was removed. OpenElections VA (17 PRs) and MEDSL (even years only) have no VA House/Senate races.
+Per the owner's rule the Elections section stays. Next sources need the owner. [[knowledge/election_results_sources]]
+
+## [YYYY-MM-DD] <type> | <title>`.
 
 ## [2026-12-20] research | VA same-day corrected-venue readiness; explicit continuation ledger
 

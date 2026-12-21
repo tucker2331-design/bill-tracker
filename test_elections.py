@@ -112,6 +112,48 @@ class Repeats(unittest.TestCase):
                                                     ("2026-05-19", "House", "168", "primary")])
 
 
+class DistrictFill(unittest.TestCase):
+    # Shapes of PA 2024 Philadelphia (no district) and the 2026 file (every district listed per precinct at 0 votes).
+    TARGET = HEAD + ("Philadelphia,01-01,State House,NA,AMEN BROWN DEM,DEM,40\n"
+                     "Philadelphia,01-02,State House,NA,AMEN BROWN DEM,DEM,30\n"
+                     "Philadelphia,02-01,State House,NA,JOE ROE DEM,DEM,25\n"
+                     "Philadelphia,01-01,President,,H,DEM,50\n")
+    DONOR = HEAD + ("Philadelphia,01-01,State House,10,X,DEM,9\nPhiladelphia,01-01,State House,11,Y,DEM,0\n"
+                    "Philadelphia,01-02,State House,10,X,DEM,4\nPhiladelphia,02-01,State House,11,Y,DEM,8\n")
+
+    def test_donor_map_reads_votes_not_zero_rows(self):
+        m = OE.precinct_districts(self.DONOR)
+        self.assertEqual(m[("PHILADELPHIA", "01-01", "House")], "10")
+        self.assertEqual(len(m), 3)
+
+    def test_fill_maps_every_precinct_and_strips_party_suffix(self):
+        st = collections.Counter()
+        fill = OE.fill_districts(self.TARGET, [("2026-11-03", OE.precinct_districts(self.DONOR))], st, "2024-11-05")
+        r = OE.read(self.TARGET, st, fill=fill)
+        self.assertEqual(r[("House", "10")], {("AMEN BROWN", "DEM"): 70})
+        self.assertEqual(r[("House", "11")], {("JOE ROE", "DEM"): 25})
+        s = OE.summarize(st)
+        self.assertEqual(s["district_filled"], {"2024-11-05 PHILADELPHIA House from 2026-11-03": 3})
+        self.assertEqual(s["district_unlabelled"], {})
+        self.assertEqual(st["candidate_party_suffix"], 3)
+        self.assertEqual(OE.district_president(self.TARGET, "State House", st, fill), {"10": {"D": 50}})
+
+    def test_donor_missing_a_precinct_is_not_used(self):
+        donor = OE.precinct_districts(self.DONOR)
+        donor.pop(("PHILADELPHIA", "02-01", "House"))
+        st = collections.Counter()
+        self.assertEqual(OE.fill_districts(self.TARGET, [("d", donor)], st), {})
+        self.assertEqual(OE.read(self.TARGET, st), {})
+        self.assertEqual(OE.summarize(st)["district_unlabelled"], {"Philadelphia": 3})
+
+    def test_candidate_in_two_districts_refuses_the_donor(self):
+        donor = OE.precinct_districts(self.DONOR)
+        donor[("PHILADELPHIA", "01-02", "House")] = "11"      # puts AMEN BROWN in 10 and 11: a wrong map
+        st = collections.Counter()
+        self.assertEqual(OE.fill_districts(self.TARGET, [("d", donor)], st, "t"), {})
+        self.assertEqual(OE.summarize(st)["district_fill_refused"], {"t PHILADELPHIA House from d": 1})
+
+
 class President(unittest.TestCase):
     def test_precinct_join_and_split_precinct_left_out(self):
         text = HEAD + ("A,P1,State House,5,X,DEM,9\nA,P1,President,,H,DEM,6\nA,P1,President,,T,REP,4\n"
