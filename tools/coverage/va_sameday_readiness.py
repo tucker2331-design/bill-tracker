@@ -20,13 +20,19 @@ sys.path.insert(0, str(ROOT / 'tools/historical_cache'))
 from fetch import read_cached
 
 
+DATE_FORMS = ('%m/%d/%Y', '%Y-%m-%d', '%m/%d/%Y %H:%M:%S')
+
+
+def _parse(raw, form):
+    try:
+        return dt.datetime.strptime(raw.strip(), form).date().isoformat()
+    except ValueError:
+        return None   # this form does not fit; the caller tries the next one and counts a row no form fits
+
+
 def day(raw):
-    for form in ('%m/%d/%Y', '%Y-%m-%d', '%m/%d/%Y %H:%M:%S'):
-        try:
-            return dt.datetime.strptime(raw.strip(), form).date().isoformat()
-        except ValueError:
-            continue
-    return None
+    """ISO day for a LIS date in any known form; None when none fits (the caller counts it as unreadable)."""
+    return next((d for d in (_parse(raw, f) for f in DATE_FORMS) if d), None)
 
 
 def main():
@@ -45,6 +51,8 @@ def main():
             date = day(h['History_date'])
             if date:
                 history[h['History_refid'].strip()].add((re.sub(r'\s+', '', h['Bill_id']), date))
+            else:
+                census['history_dates_unreadable'] += 1   # counted into the report, never silently dropped
         events = {}
         seen_ids, duplicate_ids = set(), set()
         for r in csv.reader(io.StringIO(read_cached(f'{year}1', 'VOTE.CSV'))):
