@@ -9,6 +9,8 @@ import { CalendarSliver } from "../components/CalendarSliver";
 import { loadCalendar } from "../data/calendar";
 import { loadActionWhere, feedLines, whereLabels, type BillWhere } from "../data/action_where";
 import { Timeline } from "./Timeline";
+import { Info, SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 import { useScrollCue } from "../components/useScrollCue";
 
 // A bill ACTION carries no time of its own — LIS history rows are date-only. The TIME of an action is the time
@@ -128,6 +130,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
               {isStale
                 ? <>No bill action since {dayLabel}</>
                 : <>{dayLabel} · {lines.length} bill{lines.length === 1 ? "" : "s"}</>}
+              <Info src={SOURCES.feed} />
             </h3>
             <span className="pager">
               <button type="button" className="linkish" disabled={dayIdx >= days.length - 1} onClick={() => setDayIdx((i) => i + 1)}>‹ Older</button>
@@ -154,7 +157,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
         </div>
 
         {STATE.features.calendar && <div>
-          <h2 className="sh">Meetings today</h2>
+          <h2 className="sh">Meetings today<Info src={SOURCES.meetings} /></h2>
           <CalendarSliver bills={bills} onOpen={onOpen} calRefresh={calRefresh} />
         </div>}
       </div>
@@ -162,7 +165,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
       <section className="sec2">
         <h2 className="sh">The pipeline</h2>
         {STATE.features.timeline && <Timeline bills={bills} onOpen={onOpen} />}
-        <div className="gh" style={STATE.features.timeline ? { marginTop: "var(--s5)" } : undefined}><h3 className="h">Where the bills stand</h3></div>
+        <div className="gh" style={STATE.features.timeline ? { marginTop: "var(--s5)" } : undefined}><h3 className="h">Where the bills stand<Info src={SOURCES.pipeline} /></h3></div>
         <div className="summaryrow">
           <Summary n={tally.in_progress} o="in_progress" />
           <Summary n={tally.awaiting_governor} o="awaiting_governor" />
@@ -173,6 +176,7 @@ export function Landing({ bills, onOpen, calRefresh = 0 }: { bills: Bill[]; onOp
           {tally.adopted > 0 && <Summary n={tally.adopted} o="adopted" />}   {/* resolutions (PA); 0 in VA → not shown */}
         </div>
       </section>
+      <SourcesFoot items={STATE.features.calendar ? [SOURCES.feed, SOURCES.meetings, SOURCES.pipeline] : [SOURCES.feed, SOURCES.pipeline]} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { STATE, billLabel } from "../states";
 import { OutcomeChip, Star } from "./common";
 import { Copatrons, NextMeeting, Summary } from "./BillCard";
 import { PatronName } from "./PatronName";
+import { Info, type Src } from "./Sources";
 
 /** Back link (or the pop-up's close), star, number, title, then the status line: LIS status in bold, where and when,
  *  and the outcome tag. `extra` sits under the title (the War Room's "not tracked" note). */
@@ -65,10 +66,10 @@ export function BillFacts({ bill, sessionCode }: { bill: Bill; sessionCode: stri
 }
 
 /** A section of a bill view below the shared top: a label, an optional grey note on the right, its content. */
-export function BillBlock({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+export function BillBlock({ title, note, src, children }: { title: string; note?: ReactNode; src?: Src; children: ReactNode }) {
   return (
     <section className="bv-blk" aria-label={title}>
-      <div className="bv-gh"><h3 className="h">{title}</h3>{note && <span className="muted bv-note">{note}</span>}</div>
+      <div className="bv-gh"><h3 className="h">{title}{src && <Info src={src} />}</h3>{note && <span className="muted bv-note">{note}</span>}</div>
       {children}
     </section>
   );

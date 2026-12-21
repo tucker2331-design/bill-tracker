@@ -5,6 +5,7 @@ import { SOURCE } from "../config";
 import { useStarred } from "../state/tracking";
 import { backTarget, linkProps, parseRoute, warRoomBillPath } from "../state/router";
 import { BillBlock, BillFacts, BillHead } from "./BillView";
+import { SOURCES } from "../data/sources";
 import { MemberName } from "./MemberName";
 import { loadCalendar, nextMeetingFor, minutesUntil, type Meeting as CalMeeting } from "../data/calendar";
 import { formatDate, parseLisDate, legislativeDay } from "../data/dates";
@@ -43,7 +44,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
         <BillFacts bill={bill} sessionCode={sessionCode} />
         {tracked && STATE.features.warroom && <p className="bv-wr"><a {...linkProps(warRoomBillPath(bill.bill))}>Open in War Room →</a></p>}
         <div className="bv-rule" />
-        <BillBlock title="History" note={`${rows.length + (showPin ? 1 : 0)} action${rows.length + (showPin ? 1 : 0) === 1 ? "" : "s"}`}>
+        <BillBlock title="History" src={SOURCES.bills} note={`${rows.length + (showPin ? 1 : 0)} action${rows.length + (showPin ? 1 : 0) === 1 ? "" : "s"}`}>
           <table className="histtable bv-hist">
             <tbody>
               {showPin && (

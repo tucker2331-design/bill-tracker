@@ -1075,3 +1075,25 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .hx-sec .n { font-size: 13px; font-weight: 400; }
 .hx-tile { background: none; border-radius: 0; padding: 0; }
 .hx-row > .hx-tile { border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* ---- Sources (design audit #12): (i) beside a section label on desktop; one drop-down at the foot on phones ---- */
+.ib { appearance: none; background: none; border: 1.3px solid var(--ink-faint); color: var(--ink-soft); width: 17px; height: 17px;
+  border-radius: 50%; font: italic 600 11px/1 Georgia, serif; display: inline-grid; place-items: center; padding: 0; cursor: pointer;
+  vertical-align: middle; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.ib:hover { border-color: var(--ink-soft); color: var(--ink); }
+dialog.pop { border: 0; padding: 0; background: var(--surface-2); color: var(--ink); border-radius: var(--radius); width: min(440px, calc(100vw - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+dialog.pop::backdrop { background: rgba(0,0,0,.45); }
+.pop-b { padding: 16px 18px 14px; text-align: left; }
+.pop-b h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--ink-soft); }
+.pop-b p { margin: 0 0 8px; line-height: 1.5; font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.pop-b .done { display: block; margin: 6px 0 0 auto; background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.srcs { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px; }
+.src-line { color: var(--ink-faint); font-size: 12px; line-height: 1.5; margin: 0; max-width: 110ch; }
+.src-line b, .src-drop b { color: var(--ink-soft); font-weight: 600; }
+.src-drop { display: none; font-size: 13px; color: var(--ink-faint); }
+.src-drop summary { color: var(--ink-soft); font-weight: 600; cursor: pointer; }
+.src-drop p { margin: 8px 0 0; line-height: 1.5; }
+@media (max-width: 640px) {
+  .ib, .src-line { display: none; }
+  .src-drop { display: block; }
+}

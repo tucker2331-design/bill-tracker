@@ -22,6 +22,8 @@ import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
 import { useScope } from "../state/tracking";
 import { BillCardStart } from "../components/BillView";
+import { SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 import { SOURCE } from "../config";
 import { STATE } from "../states";
 import {
@@ -124,10 +126,9 @@ export function WarRoom({ bills, starred, sessionCode }: { bills: Bill[]; starre
       <div className="wl-why">
         <b>Showing.</b> {all ? "Every bill in the session (All), 50 per group at a time." : "Your tracked bills (Tracking)."}
         <br /><br /><b>Order inside each group.</b> Bill-number order.
-        <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
-        Position and contacts: your team's own entries.
       </div>
       )}
+      <SourcesFoot items={[SOURCES.bills, SOURCES.members, ...(STATE.features.calendar ? [SOURCES.meetings] : []), SOURCES.team]} />
     </div>
   );
 }

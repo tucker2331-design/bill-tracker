@@ -7,6 +7,8 @@ import { findMembers, type Legislator } from "../data/legislators";
 import { detailPath, linkProps, listPath } from "../state/router";
 import { CHAMBER_LABELS } from "./Legislator";
 import { useLegislators } from "../data/legislators";
+import { Info, SourcesFoot } from "../components/Sources";
+import { SOURCES } from "../data/sources";
 
 type Sort = "bill" | "recent";
 type Ch = "" | Chamber;
@@ -194,15 +196,16 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
       </div>
       {/* Sort is one-of: a segmented control. Paging is one text pager, the same on Today (design audit #11). */}
       <div className="gh">
-        <span className="seg" role="group" aria-label="Sort">
+        <span className="gh-l"><span className="seg" role="group" aria-label="Sort">
           <button type="button" className={sort === "bill" ? "on" : ""} onClick={() => setSort("bill")}>By number</button>
           <button type="button" className={sort === "recent" ? "on" : ""} onClick={() => setSort("recent")}>Most recent</button>
-        </span>
+        </span><Info src={SOURCES.bills} /></span>
         {pagerEl}
       </div>
       <ClassGrouped bills={pageRows} onOpen={onOpen} />
       {results.length === 0 && <p className="center-msg">No bills match. Try All at the top, or clear filters.</p>}
       {totalPages > 1 && <div className="gh gh-foot">{pagerEl}</div>}
+      <SourcesFoot items={[SOURCES.bills, SOURCES.members]} />
     </div>
   );
 }
