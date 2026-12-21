@@ -1,0 +1,23 @@
+name: "VA · Legislators · Probe — election results site"
+
+# One-off, manual only: checks the structure of Virginia's official historical election results site before the
+# election-results job is written (tools/elections/va_elect_probe.py). A plain job, not an AI agent (owner approval
+# 2026-12-20); it reads robots.txt first and stops if its user-agent is not allowed. At most 5 requests.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python3 tools/elections/va_elect_probe.py

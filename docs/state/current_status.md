@@ -172,7 +172,7 @@ status: active
   call, not built: change 4 (Dead / Vetoed / Carried over status words), 5 (co-signer tables beside the voting chart),
   6 (one sentence when no co-signing pattern). **Change 7, owner rule:** "dont remove [Elections] unless you confirm there
   is no source viable we could use in that state. until then keep it in and try to find a way to fill it" → Elections
-  stays on every state's page; **READY (this session): find a results source per state, VA then PA** ([[knowledge/election_results_sources]]: PA: OpenElections CSVs checked — usable with credit, 2024 winners match PA's member feed (172/200, every miss explained), holes: Philadelphia districts labelled NA, some uncontested seats absent. VA: **owner yes (2026-12-20)** to a plain scheduled job (not an AI agent) downloading ELECT's historical results; build it, then demo the filled section) — what it
+  stays on every state's page; **READY (this session): find a results source per state, VA then PA** ([[knowledge/election_results_sources]]: PA: job live (#338, `Election_Results` + `District_Vote`); **demo awaiting owner approval** https://claude.ai/artifact/YQSTWZcd1Vp5z4Qm45KRwu (seat cutoffs, hole wording, phone layout), then wire the page. VA: owner yes to a plain non-AI job; structure probe first (`va_elect_probe.yml`), then the job) — what it
   publishes, licence/terms, bulk vs per-page, our allowed hosts; a state's section comes out only on a confirmed "none
   viable". Known gap: PA's 2025–26 session ended Nov 30 (bills died), but the legislator pages keep it "so far" with
   open bills until the Jan 5 rollover lists the 2027_0 export (`pa_job.codes` treats the newest listed export as open).

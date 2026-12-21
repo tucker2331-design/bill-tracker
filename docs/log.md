@@ -40,6 +40,19 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 - Executed local PA earlier-day member/sponsor prior ablations with cutoffs selected on 2023 and held unchanged for 2025; separately tested explicit source-ID identity, no name matching. Research only; exclusions, uncertainty and limitations recorded in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] and JSON results. Frozen artifacts untouched.
 - Current-main 23 structural suites and nine Worker functional suites pass; NY plus text/source-policy suites: 77 passed in isolated declared-requirements environment.
 
+## [2026-12-21] pr | PR #338 merged — PA election results job; Elections section demo sent for approval
+
+- `pa_elections.py` ("PA · Legislators · Update — election results", daily 11:17 UTC) writes `Election_Results`
+  (2,871 rows) and `District_Vote` (178 House districts) to the PA sheet; first run in Actions succeeded
+  (run 50705939346). Shared reader `elections/openelections.py`; PA rules `elections/pa.py`; source registered.
+- Checks it publishes or stops on: a race short a county of its district (member feed) is marked incomplete; one
+  person under two county spellings, a big no-party line, or a total repeated exactly across elections is marked
+  not reconciled; a 0-vote contest is skipped and counted. 2026 winners vs PA's member feed: 227 of 228.
+- Demo (approved v7 beside the section filled for HD 168, plus HD 65 and HD 181 for the hole states, and phones):
+  https://claude.ai/artifact/YQSTWZcd1Vp5z4Qm45KRwu — owner to approve the seat cutoffs, hole wording, phone layout.
+- VA: a manual-only structure probe of ELECT's historical site (`va_elect_probe.yml`, robots checked first, 5 requests)
+  precedes the VA job; address scheme from public code that downloads the site (openelections-core, course scripts).
+
 ## [2026-12-21] pr | PR #336 merged — native session IDs, legislature time zone, member-call guards, VOTE.CSV liveness (other agent)
 
 - From the other agent (branch `codex/current-ready-coverage-audits`), reviewed before merge. Shipped: PA/CA keep their
