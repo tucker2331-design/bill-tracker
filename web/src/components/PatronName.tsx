@@ -22,8 +22,8 @@ export function PatronName({ id, patron, inLink = false }: { id: string; patron:
  *  probably just a letter"). The name stays as the source gives it; the party letter is the directory's, by member id,
  *  written the same way as the patron line ("Emily M. Jordan R"). No id, or a member the directory does not list: the
  *  name alone, never a guessed letter. */
-export function CopatronName({ id, name }: { id: string; name: string }) {
+export function CopatronName({ id, name, inLink = false }: { id: string; name: string; inLink?: boolean }) {
   const dir = useLegislators();
   const m = dir?.status === "ok" && id ? dir.byId.get(id) : undefined;
-  return <MemberName id={id} name={m?.party ? `${name} ${m.party}` : name} />;
+  return <MemberName id={id} name={m?.party ? `${name} ${m.party}` : name} inLink={inLink} />;
 }
