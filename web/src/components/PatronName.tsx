@@ -17,3 +17,13 @@ export function PatronName({ id, patron, inLink = false }: { id: string; patron:
   const dir = useLegislators();   // one shared read for every card (data/legislators.ts)
   return <MemberName id={id} name={patronListName(id, patron, dir)} inLink={inLink} />;
 }
+
+/** A co-patron as the bill card lists them (owner 2026-12-21: "see the chief co-patron and the other co-patrons' party,
+ *  probably just a letter"). The name stays as the source gives it; the party letter is the directory's, by member id,
+ *  written the same way as the patron line ("Emily M. Jordan R"). No id, or a member the directory does not list: the
+ *  name alone, never a guessed letter. */
+export function CopatronName({ id, name, inLink = false }: { id: string; name: string; inLink?: boolean }) {
+  const dir = useLegislators();
+  const m = dir?.status === "ok" && id ? dir.byId.get(id) : undefined;
+  return <MemberName id={id} name={m?.party ? `${name} ${m.party}` : name} inLink={inLink} />;
+}

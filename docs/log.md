@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] build | Co-patron party letters; "votes on our bills" queued
+Owner: show each co-patron's party, "probably just a letter … without crowding it". Co-patrons now read like the patron line
+("Emily M. Jordan R"), with the letter from the member directory by member id. A member the directory does not list shows
+the name alone. Checked on SB 854 (6 co-patrons): the line wraps the same and nothing is added to the layout. Queued:
+legislator_portfolio §8 (how a member voted on the bills the team took a side on). PR 343 merged (district lookup, pickers,
+card first line, filter pills, Gemini #74).
+
 ## [2026-12-21] build | Owner bug batch 2: district lookup, member pickers, card first line, empty filter pills
 Address lookup never worked in a browser (the Census sends no CORS header). It now goes through POST /api/districts on the
 Worker: used and dropped, never logged or stored (assumptions_audit #201). The sign-up form lists each chamber's serving members
