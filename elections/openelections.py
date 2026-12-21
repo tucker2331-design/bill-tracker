@@ -217,15 +217,19 @@ def race_rows(races: Dict[Tuple[str, str], Dict[Tuple[str, str], int]], info: di
         for contest, lst in groups.items():
             # A primary file's write-ins carry no party, so they join a primary's total only when one party ran.
             total = sum(v for _, _, v in lst) + (write_in if info["stage"] != "primary" or len(groups) == 1 else 0)
+            if total <= 0:                             # no votes at all: nothing to show, never a 0% share
+                if counts is not None:
+                    counts["contests_without_votes"] += 1
+                continue
             lst.sort(key=lambda t: (-t[2], t[0]))
             # Margin = winner minus runner-up, as a share of the total; an unopposed winner's runner-up is the
             # write-in tally (0 when none), so "won by" never claims more than the votes show.
             second = lst[1][2] if len(lst) > 1 else (write_in if total > lst[0][2] else 0)
-            margin = (lst[0][2] - second) / total if total else 0.0
+            margin = (lst[0][2] - second) / total
             for rank, (cand, party, v) in enumerate(lst, 1):
                 out.append({"chamber": chamber, "district": dist, "date": info["date"], "stage": info["stage"],
                             "special": info["special"], "contest_party": contest, "candidate": cand, "party": party,
-                            "votes": v, "share": round(v / total, 4) if total else 0.0, "rank": rank,
+                            "votes": v, "share": round(v / total, 4), "rank": rank,
                             "candidates": len(lst), "margin": round(margin, 4), "reconciled": contest not in bad,
                             "source": source})
     return out
