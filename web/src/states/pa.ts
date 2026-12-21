@@ -13,7 +13,7 @@ import type { LegislatorPageWords, StateConfig } from "./types";
 // The words that name years (data_start, span, votes_source, carry_info) are also written by the job from the
 // sessions it read (pa_job.page_words) and replace these on each page, so a new session needs no edit here.
 // Kept in this file, not its own module: the state goldens transpile ONE file with no runtime imports
-// (web/tools/ts2mjs.mjs). Election words stay placeholders until results are loaded (owner-approved, 2026-12-17).
+// (web/tools/ts2mjs.mjs). Election results: the Election_Results / District_Vote tabs (pa_elections.py, OpenElections).
 const paShared = {
   state: "Pennsylvania", state_abbr: "PA",
   town: "township", towns: "townships", Town: "Township", town_head: "By township",
@@ -21,13 +21,13 @@ const paShared = {
   towns_info: "Census ACS 2020–24 for each township. Where a township is only partly in the district, its numbers are for the whole township, and the share of its land inside the district is shown under its name.",
   carry_info: "Usual for bills like theirs: how many would have got out of committee if their bills did as well as earlier bills (from 2019 on) sent to the same committees by members of the same party standing. Bill names: the titles PA publishes.",
   newest_info: "Their bills this session, newest bill number first. Names are the titles PA publishes.",
-  el_need: "needs PA results",
-  el_results_info: "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs PA election results, which are not loaded yet.",
+  el_need: "",
+  el_results_info: "Each bar is the winner's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year; 2024 adds the presidential vote inside this district's lines, its bar the leading candidate's share on the same scale. Source: OpenElections' Pennsylvania files, compiled from each county's returns. A race counts only when every county of the district reported it; a race short a county says which, and one the source cannot split into people (the same person spelled two ways by two counties) says so instead of showing a number. Shown from 2022, when the current district map took effect.",
 };
 
 export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
   text: {
-    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; PA bill history exports and sponsors; Open States floor roll calls. Elections and the team contact log are not loaded yet.",
+    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; PA bill history exports and sponsors; Open States floor roll calls. Elections: OpenElections' Pennsylvania files (county returns, 2022 on). The team contact log is not loaded yet.",
     where: "Where it is in Pennsylvania",
   },
   words: {
@@ -36,7 +36,7 @@ export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
       seats_info: "From the House roster feed. Chairs are marked.",
       other_title: "Sen.", other_district: "Senate District", other_abbr: "SD", overlap_label: "Senate overlap",
       el_races: "every House race since they took office",
-      el_district_info: "Next election: PA House members serve two-year terms, elected in even years; the general is the first Tuesday after the first Monday in November.",
+      el_district_info: "Seat: from the last two general margins — close under 5 points, leans 5 to 10, safe over 10. President: the 2024 presidential vote inside this district's lines, each precinct counted in the district its own House race names (OpenElections, county returns). Registered voters by party: not in the source yet (the PA Department of State's registration statistics are behind a bot challenge). Next election: PA House members serve two-year terms; the general is the first Tuesday after the first Monday in November.",
       el_years: "2026,2024,2022",
       next_election: "Primary spring 2028 · general Nov 7, 2028", next_general: "Nov 7, 2028", title: "Representative",
     },
@@ -45,11 +45,13 @@ export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
       seats_info: "From the Senate roster feed. Chairs are marked.",
       other_title: "Rep.", other_district: "House District", other_abbr: "HD", overlap_label: "House overlap",
       el_races: "every Senate race since they took office",
-      el_district_info: "Next election: PA senators serve four-year terms. Odd-numbered districts are elected in presidential years, even-numbered districts in the years between; the general is the first Tuesday after the first Monday in November.",
+      el_district_info: "Seat: from the last two general margins — close under 5 points, leans 5 to 10, safe over 10. President: the 2024 presidential vote inside this district's lines, each precinct counted in the district its own Senate race names (OpenElections, county returns). Registered voters by party: not in the source yet (the PA Department of State's registration statistics are behind a bot challenge). Next election: PA senators serve four-year terms. Odd-numbered districts are elected in presidential years, even-numbered districts in the years between; the general is the first Tuesday after the first Monday in November.",
     },
   },
   // PA's committee-assignment feeds list nobody from sine die (Nov 30) until the new session names its committees
   // (measured 2026-12-01 → audit #178), so the roster tab can be written with no seat. The page then shows none and says so.
+  // election results (data/legislator_elections.ts): OpenElections, from 2022, when the current district map took effect
+  elections: { since: 2022 },
   rosterEmpty: "No committee seats are listed: PA's committee lists end with the session (Nov 30) and the new session's are not named yet.",
   // Senators serve four years and half the seats are elected each even year: the 25 odd-numbered districts with the
   // presidential election (2024, 2028), the 25 even-numbered between (2022, 2026). A district number that does not read

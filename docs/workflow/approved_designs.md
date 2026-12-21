@@ -1,6 +1,6 @@
 ---
 tags: [workflow, design, process, ci, rule]
-updated: 2026-12-19
+updated: 2026-12-21
 status: active
 ---
 
@@ -43,6 +43,9 @@ Anything else that differs is a failure. Each lift and amendment is reported to 
 
 - **The site header is held to one height on both sides** (`compare.chrome`): it is the site's chrome, outside the
   compared region, and the live one is 154.5 px — a half pixel shifts every glyph's anti-aliasing below it.
+- **A page with more than one inline `<script>` runs them as one, in page order** (v9, 2026-12-21, ends with a small
+  second script that moves a row): the site's module and the check's deferred copy both join them, so neither side
+  runs a part the other skips.
 - **The approved page's script runs after the browser reports its first paint**, as the site's must (a guessed
   "one frame" was late enough locally and too early on CI; the paint signal is the browser's own). Measured 2026-12-19: the
   approved file drawn during load and drawn after its first frame differ by one row of one hairline (the section

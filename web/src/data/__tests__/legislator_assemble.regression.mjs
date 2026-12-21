@@ -36,7 +36,7 @@ const committees = [{ key: "House Rules", seats: [{ memberId: "H0219", role: "Me
 const words = { chamber: "House" }, txt = { foot: "f", where: "w" };
 const page = assemblePage({ me, stats: rec, members, committees, detail, chamber, prefix: { H: "House", S: "Senate" }, text: txt, words });
 const D = page.DATA;
-const html = fs.readFileSync("web/approved_designs/legislator_page/v7.html", "utf8");
+const html = fs.readFileSync("web/approved_designs/legislator_page/v9.html", "utf8");
 const demo = JSON.parse(html.match(/const DATA = (\{.*?\});\n/s)[1]);
 const used = Object.keys(demo).filter((k) => !(k in D));
 ok("every part of the approved page's DATA is there", !used.length, used.join());

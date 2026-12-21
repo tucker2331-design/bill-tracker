@@ -8,6 +8,17 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] build | Legislator page v9 (approved) replaces v7
+Owner: "v9 legislator page approved push it out". `web/approved_designs/legislator_page/v9.html` replaces `v7.html`
+(rule 1); manifest, port lifts re-pointed (headline, two co-signing spans, the two election heads); `el_years` leaves the
+port's words (the years now come from the member's EL). New data line `EL`, assembled per member at view time from the
+Election_Results / District_Vote tabs (`data/legislator_elections.ts`, golden on PA HD 168's real rows: the demo's own
+numbers come back exactly). A state with no source (VA) shows every election year as "VA results not loaded yet". The
+port tool now runs a page's inline scripts as one (v9 has two). design-match: 0 differing pixels at 1440/1180/390.
+
+## [2026-12-21] pr | #344 merged — co-patron party letters
+## [2026-12-21] pr | #343 merged — address lookup through the Worker; member dropdowns; card first line
+
 ## [2026-12-21] build | Co-patron party letters; "votes on our bills" queued
 Owner: show each co-patron's party, "probably just a letter … without crowding it". Co-patrons now read like the patron line
 ("Emily M. Jordan R"), with the letter from the member directory by member id. A member the directory does not list shows

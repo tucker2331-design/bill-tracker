@@ -25,6 +25,9 @@ function liftOnce(text, { find, to, count = 1 }, where) {
   return text.split(find).join(to);
 }
 
+/** The page's inline scripts (`<script>` with no attributes), in page order, as regex matches (index = position). */
+const inlineScripts = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+
 /** Read and take apart one approved design. Throws (fails the build) on any mismatch. */
 export function loadApproved(designDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(designDir, "manifest.json"), "utf8"));
@@ -40,10 +43,11 @@ export function loadApproved(designDir) {
   const mStart = html.indexOf(port.markup.from), mEnd = html.indexOf(port.markup.until);
   if (mStart < 0 || mEnd < 0 || mEnd < mStart) fail(`markup bounds not found (${port.markup.from} .. ${port.markup.until})`);
   let markup = html.slice(mStart, mEnd);
-  // script: the one inline <script>; its data lines become the member's data file (see `data` below)
-  const sm = html.match(/<script>([\s\S]*?)<\/script>/);
-  if (!sm) fail("no inline <script>");
-  const lines = sm[1].split("\n");
+  // script: the inline <script>s, in page order, run as one (v9 ends with a second, small one that moves a row);
+  // their data lines become the member's data file (see `data` below)
+  const scripts = inlineScripts(html);
+  if (!scripts.length) fail("no inline <script>");
+  const lines = scripts.map((m) => m[1]).join("\n").split("\n");
   const fixture = {};
   const kept = [];
   for (const line of lines) {
@@ -124,12 +128,16 @@ export function amendedApprovedHtml(a, raw) {
     const i = html.lastIndexOf("</style>");
     html = html.slice(0, i) + "\n/* amendments (manifest.json) */\n" + a.amendCss + "\n" + html.slice(i);
   }
-  const k = html.lastIndexOf("<script>"), e = html.lastIndexOf("</script>");
-  if (k < 0 || e < k) fail("approved page has no inline script to defer");
+  // every inline script, in order, deferred together (as the site runs them: one function, after the first frame)
+  const scripts = inlineScripts(html);
+  if (!scripts.length) fail("approved page has no inline script to defer");
+  const body = scripts.map((m) => m[1]).join("\n");
+  for (const m of [...scripts].reverse().slice(0, -1)) html = html.slice(0, m.index) + html.slice(m.index + m[0].length);
+  const k = scripts[0].index, e = k + scripts[0][0].length;
   // "after the first frame" = after the browser reports its own first paint (not a guessed frame count: a guess was
   // early enough on one machine and too early on CI's), then one more task, as the site's data fetch would be
   const wait = "new Promise((ok) => { const done = () => setTimeout(ok, 50);"
     + " if (performance.getEntriesByName('first-paint').length) return done();"
     + " new PerformanceObserver((l, o) => { if (l.getEntriesByName('first-paint').length) { o.disconnect(); done(); } }).observe({ type: 'paint', buffered: true }); })";
-  return html.slice(0, k) + "<script>" + wait + ".then(() => {\n" + html.slice(k + 8, e) + "\n});</script>" + html.slice(e + 9);
+  return html.slice(0, k) + "<script>" + wait + ".then(() => {\n" + body + "\n});</script>" + html.slice(e);
 }

@@ -101,6 +101,8 @@ jobs:
           node web/src/data/__tests__/legislator_detail.regression.mjs   # neighbourhood files unpack to the approved shape
           node web/tools/ts2mjs.mjs web/src/data/legislator_assemble.ts /tmp/legislator_assemble.mjs
           node web/src/data/__tests__/legislator_assemble.regression.mjs   # a member's page assembled at view time
+          node web/tools/ts2mjs.mjs web/src/data/legislator_elections.ts /tmp/legislator_elections.mjs
+          node web/src/data/__tests__/legislator_elections.regression.mjs   # the page's elections block from the results tabs
           node web/tools/ts2mjs.mjs web/src/data/legislators_rules.ts /tmp/legislators_rules.mjs
           node web/src/data/__tests__/legislators.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/release_rules.ts /tmp/release_rules.mjs
