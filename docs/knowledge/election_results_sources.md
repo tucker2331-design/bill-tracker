@@ -54,6 +54,24 @@ Record each result here before VA's Elections section is removed.
 | OpenElections `openelections-data-pa` (GitHub, reachable) | statewide **precinct CSVs**: columns `county, precinct, office, district, candidate, party, votes, …`; offices include `State House` and `State Senate`. Generals 2022 and 2024 complete, primaries 2022/2024/2026, specials; **2026 general being added county by county** (last commit 2026-12-15, Fulton County) | **structured, no text parsing.** Measured: 2024 general, HD 168 = Lisa A. Borowski (DEM) 22,634, Kathryn Buckley (REP) 16,326 (summed over precincts). Two checks before use: (1) **licence**: the repo has no LICENSE file; the project's terms are unread; (2) **accuracy**: check sums against the PA Department of State's official returns for a sample of districts. |
 | PA Department of State returns (`www.electionreturns.pa.gov`) | the official returns | **bot challenge** (Incapsula) even for robots.txt, 2026-12-20. Treated as a refusal, not worked around. Check (2) then needs another official reference (e.g. the county files OpenElections cites). |
 
+**Automatic district fill (2026-12-21).** Where a county's rows for one election carry no district, the job takes the
+districts from the nearest other election of the same map, by county + precinct, and keeps the fill only if every
+precinct is mapped and every named candidate lands in one district (`elections/openelections.py`, DISTRICT FILL).
+One shared rule for every state and county, no per-place work. Measured on the 2026-12-15 commit:
+
+| measure | before | after |
+|---|---|---|
+| legislative rows with no district | 17,560 | 4,277 |
+| county·elections filled (incl. Philadelphia 2024 general, from the 2024 primary) | 0 | 23 |
+| fills refused by the candidate check | — | 0 |
+| races | 1,617 | 1,695 |
+| races missing a county | 81 | 67 |
+| presidential precincts with no House district | 1,806 | 103 |
+| House districts with a 2024 presidential vote | 178 | 202 |
+
+Names ending in the row's own party code (Philadelphia 2024, "MALCOLM KENYATTA DEM") are trimmed and counted (3,064).
+Left unlabelled: 12 counties whose precinct names differ between elections (e.g. Blair, Lackawanna, Montour).
+
 ## Rule for every other state
 
 Same order: the state's official bulk results, then OpenElections `openelections-data-<st>` (check freshness, licence

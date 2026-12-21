@@ -78,18 +78,34 @@ def build(tree: list, commit: str, member_feeds: dict, cache_dir: str):
     unrecognised = picks.pop("unrecognised")
     rows, presidential, seen_all = [], {}, {}
     result_counties: set = set()
+    # Districts for rows that carry none, from another regular election of the same map (OE module doc, DISTRICT
+    # FILL). Donor maps per regular election; each election tries the others nearest in date first.
+    maps = {}
+    for key, files in picks.items():
+        if not files[0]["info"]["special"]:
+            m: dict = {}
+            for f in files:
+                m.update(OE.precinct_districts(fetch_file(commit, f, cache_dir, collections.Counter())))
+            maps[key] = (files[0]["info"]["date"], m)
+    def donors(key):
+        day = int(picks[key][0]["info"]["date"].replace("-", ""))
+        return [maps[k] for k in sorted((k for k in maps if k != key),
+                                        key=lambda k: (abs(int(maps[k][0].replace("-", "")) - day), k))]
     for key, files in sorted(picks.items()):
         info = dict(files[0]["info"])
         races: dict = collections.defaultdict(collections.Counter)
         seen: dict = {}
         present: dict = {}
         pres_text = []
+        fill: dict = {}
         for f in files:
             text = fetch_file(commit, f, cache_dir, stats)
-            for race, cands in OE.read(text, stats, seen, present).items():
+            if not info["special"]:
+                fill = OE.fill_districts(text, donors(key), stats, info["date"])
+            for race, cands in OE.read(text, stats, seen, present, fill).items():
                 races[race].update(cands)
             if info["date"] == PRESIDENT_YEAR and info["stage"] == "general" and not info["special"]:
-                pres_text.append(text)
+                pres_text.append((text, fill))
         if info["special"] and info["special_seat"]:
             # A special's file is about one seat; any other race in it is ignored and counted.
             want = info["special_seat"]
@@ -102,7 +118,7 @@ def build(tree: list, commit: str, member_feeds: dict, cache_dir: str):
             seen_all[(info["date"], ch, d)] = seen_all.get((info["date"], ch, d), set()) | cs
             result_counties |= cs
         if len(pres_text) == 1:                        # the statewide precinct file (county files are not joined)
-            presidential = OE.district_president(pres_text[0], EP.OFFICE["House"], stats)
+            presidential = OE.district_president(pres_text[0][0], EP.OFFICE["House"], stats, pres_text[0][1])
     unknown = sorted({c for cs in counties.values() for c in cs} - result_counties)
     if unknown:
         raise RuntimeError(f"DATA_ANOMALY: member-feed county name(s) never seen in the results: {unknown}")
