@@ -1100,3 +1100,11 @@ JSON was still on its way got a `TypeError` and a dead page. Two of five handler
 written per handler, so each new handler had to remember it. **Rule:** when a page's controls work only once its data
 has loaded, put the guard where every path goes through it (the top of `render()`), and keep a per-handler guard only
 where a handler touches the data before it renders; or disable the controls until the data arrives.
+
+## 72. One Load Per Card, and "null" Typed Into a Search Haystack (Gemini medium ×2, PR #341, 2026-12-21)
+`PatronName` (one per list card) ran its own effect and state to read the member directory, so a 50-card page did 50
+subscriptions and 50 promise resolutions for one cached file; `useDirectory` in the legislator views was a second copy
+of the same hook. And Search's haystack interpolated `b.patron` / `b.lastCommittee` straight into a template, so a
+missing value became the text "undefined" and matched a search for it. **Rule:** shared data a list draws per row is
+read once in a module store and every row subscribes to it (one hook, `useSyncExternalStore`), never a per-row
+effect; and a value that may be absent goes into text through `?? ""`, never raw interpolation.

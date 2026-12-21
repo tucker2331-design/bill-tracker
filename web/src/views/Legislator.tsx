@@ -14,8 +14,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Bill } from "../data/types";
 import {
-  billsOf, crossPartyBills, findMembers, idsOf, kOfN, loadLegislators, MIN_SHARED, originOf, partyName, pct, RATIO,
-  repeatCosigners, seatsOf, sponsorsTheySign, type BillFilter, type Legislator as Member, type LegislatorsLoad, type Tie,
+  billsOf, crossPartyBills, findMembers, idsOf, kOfN, MIN_SHARED, originOf, partyName, pct, RATIO,
+  repeatCosigners, seatsOf, sponsorsTheySign, useLegislators, type BillFilter, type Legislator as Member, type Tie,
 } from "../data/legislators";
 import { loadRoster, type RosterLoad } from "../data/roster";
 import { useFeedOrAway } from "../state/live";
@@ -33,13 +33,6 @@ const chamberName = (c: string) => (c === "House" || c === "Senate" ? chamberLab
 const billHref = (b: Bill) => (STATE.features.warroom ? warRoomBillPath(b.bill) : detailPath("bills", b.bill));
 
 /** The member directory (Legislators tab), re-read when the feed ticks. Shared by the directory and the site search. */
-export function useDirectory(): LegislatorsLoad | undefined {
-  const [dir, setDir] = useState<LegislatorsLoad | undefined>(undefined);
-  const feed = useFeedOrAway();
-  useEffect(() => { let alive = true; loadLegislators(feed).then((r) => { if (alive) setDir(r); }); return () => { alive = false; }; }, [feed]);
-  return dir;
-}
-
 function useRoster(): RosterLoad | undefined {
   const [res, setRes] = useState<RosterLoad | undefined>(undefined);
   const feed = useFeedOrAway();
@@ -63,7 +56,7 @@ const blank = (id: string, name: string, chamber: string): Member =>
   ({ id, name, chamber, district: "", party: "", serving: false, offices: [], page: "", otherIds: [], email: null, chamberSince: null });
 
 export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
-  const dir = useDirectory();
+  const dir = useLegislators();
   const roster = useRoster();
   const [filter, setFilter] = useState<BillFilter>("carried");
   const [all, setAll] = useState(false);
@@ -249,7 +242,7 @@ function stageWord(b: Bill): string {
 
 /** The member directory (/legislators): every member, by chamber and district, each a link. */
 export function LegislatorList({ bills }: { bills: Bill[] }) {
-  const dir = useDirectory();
+  const dir = useLegislators();
   const [q, setQ] = useState("");
   const carried = useMemo(() => {
     const m = new Map<string, number>();

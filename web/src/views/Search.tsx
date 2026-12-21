@@ -5,7 +5,8 @@ import { BillBox } from "../components/BillBox";
 import { splitByClass, ceremonialLabel } from "../data/billclass";
 import { findMembers, type Legislator } from "../data/legislators";
 import { detailPath, linkProps, listPath } from "../state/router";
-import { CHAMBER_LABELS, useDirectory } from "./Legislator";
+import { CHAMBER_LABELS } from "./Legislator";
+import { useLegislators } from "../data/legislators";
 
 type Sort = "bill" | "recent";
 type Ch = "" | Chamber;
@@ -108,7 +109,7 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
 
   // Members the query names (by name or district). Their bills join the results BY PATRON ID, so "HD 72" or a
   // member's name lists what that member carries, never a name match against the bill text.
-  const dir = useDirectory();
+  const dir = useLegislators();
   const members: Legislator[] = useMemo(
     () => (dir?.status === "ok" && q.trim() ? findMembers(dir.list, q, CHAMBER_LABELS) : []), [dir, q]);
   const carriedBy = useMemo(() => new Set(members.flatMap((m) => [m.id, ...m.otherIds])), [members]);
@@ -121,7 +122,7 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
       if (outcomes.size && !outcomes.has(b.outcome)) return false;
       if (crossedOnly && !b.crossedOver) return false;
       if (needle) {
-        const hay = `${b.bill} ${billLabel(b.bill)} ${b.title} ${b.patron} ${b.lastCommittee}`.toLowerCase();
+        const hay = `${b.bill} ${billLabel(b.bill)} ${b.title ?? ""} ${b.patron ?? ""} ${b.lastCommittee ?? ""}`.toLowerCase();
         if (!hay.includes(needle) && !(b.patronId && carriedBy.has(b.patronId))) return false;
       }
       return true;
