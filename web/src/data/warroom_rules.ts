@@ -204,3 +204,23 @@ export function dayCount(meetings: { bills: { bill: string }[] }[]): { bills: st
   for (const m of meetings) { if (m.bills.length) n++; for (const b of m.bills) seen.add(b.bill); }
   return { bills: [...seen], meetings: n };
 }
+
+// A clicked day as a timeline (owner 2026-12-21, demo approved with option B): the meetings that list bills, morning
+// first, grouped by their hour. A meeting whose relative time could not be resolved sits at the TOP (its slot is
+// unknown, never a guessed one: agenda.ts §7.2); same-hour meetings of one chamber stack in the same slot. A meeting
+// with no chamber (a joint one) is kept, across both columns. Meetings with no bills are left out, as dayCount does,
+// so the strip's "M meetings" is the number of meetings the timeline shows.
+export interface SlotMeeting { committee: string; chamber: string | null; time: string; minutes: number; unresolved: boolean; bills: { bill: string }[] }
+export interface DaySlot<M extends SlotMeeting> { time: string; House: M[]; Senate: M[]; both: M[] }
+export function daySlots<M extends SlotMeeting>(meetings: M[]): DaySlot<M>[] {
+  const withBills = meetings.filter((m) => m.bills.length);
+  const order = [...withBills].sort((a, b) => (a.unresolved === b.unresolved ? 0 : a.unresolved ? -1 : 1)
+    || a.minutes - b.minutes || a.committee.localeCompare(b.committee));
+  const out: DaySlot<M>[] = [];
+  for (const m of order) {
+    let s = out[out.length - 1];
+    if (!s || s.time !== m.time) { s = { time: m.time, House: [], Senate: [], both: [] }; out.push(s); }
+    (m.chamber === "House" ? s.House : m.chamber === "Senate" ? s.Senate : s.both).push(m);
+  }
+  return out;
+}

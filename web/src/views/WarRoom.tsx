@@ -12,7 +12,7 @@
 // SCOPE (owner 2026-11-01: "follow the switch"): Tracking = your starred bills; All = every bill, in the same
 // groups, 50 per group at a time. In All a card shows the position (one bulk read) but not the contact count —
 // that would be one request per card; the count is on the bill page.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Bill } from "../data/types";
 import { warRoomBillPath, linkProps } from "../state/router";
 import { PositionTag } from "../components/PositionControl";
@@ -28,7 +28,7 @@ import { SOURCES } from "../data/sources";
 import { SOURCE } from "../config";
 import { STATE, chamberLabel, billLabel } from "../states";
 import {
-  loadCalls, callsFor, laneBills, dayCount, dateKeyOf, type BillCalls, type CallsLoad,
+  loadCalls, callsFor, laneBills, dayCount, daySlots, dateKeyOf, type BillCalls, type CallsLoad,
 } from "../data/warroom";
 
 const shortDate = (key: string) => formatDate(key, "date", STATE.timezone);
@@ -51,6 +51,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
   const all = filter.scope === "full";
   const [shown, setShown] = useState<Record<string, number>>({});
   const [showDecided, setShowDecided] = useState(false);
+  const [day, setDay] = useState<string | null>(null);   // a clicked day in the week strip: its timeline replaces the lanes
   const predictions = STATE.features.predictions;
   const feed = useFeedOrAway();   // a new worker cycle, or back after being away: ask again (state/live.ts)
   useEffect(() => {
@@ -129,7 +130,8 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
           const named = filter.active ? c.bills : c.bills.filter((b) => filter.starred.has(b));
           const label = formatDate(k, "weekday", STATE.timezone);
           return (
-            <div key={k} className="wl-wd">
+            <button key={k} type="button" className={"wl-wd" + (day === k ? " picked" : "")} aria-pressed={day === k}
+              disabled={!shownDays} onClick={() => setDay(day === k ? null : k)}>
               <b>{label}</b>
               {!shownDays ? <span className="cnt none">…</span> : c.meetings
                 ? <span className="cnt">{c.bills.length} bill{c.bills.length === 1 ? "" : "s"} · {c.meetings} meeting{c.meetings === 1 ? "" : "s"}</span>
@@ -137,12 +139,19 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
               {named.length > 0 && !filter.active && <span className="star">your bills</span>}
               {named.slice(0, 4).map((n) => <span key={n} className="hit">{billLabel(n)}</span>)}
               {named.length > 4 && <span className="star">+{named.length - 4} more</span>}
-            </div>
+            </button>
           );
         })}
       </div>
       )}
       </>}
+      {day && shownDays ? (
+        <DayTimeline dateKey={day} meetings={shownDays.get(day) ?? []} onBack={() => setDay(null)}
+          card={(bill) => { const b = billOf.get(bill);
+            return b ? <Card key={bill} b={b} calls={byBill ? callsFor(byBill, bill, sessionCode) : null} sessionCode={sessionCode} predictions={predictions} contacts={!all} />
+              : <div key={bill} className="wl-card"><b>{billLabel(bill)}</b> <span className="muted">is on this agenda but not in this session's bill list</span></div>; }}
+          emptyWords={filter.active ? `none of ${filterWords(filter)}` : "no hearings"} />
+      ) : <>
       <div className="lanes">
         {(["House", "Senate"] as const).map((ch) => (
           <section key={ch} className="lane">
@@ -185,6 +194,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         <br /><br /><b>Order.</b> Hearing set: by hearing date, earliest first, then bill number. No hearing yet and Decided: bill-number order.
       </div>
       )}
+      </>}
       <SourcesFoot items={[SOURCES.bills, SOURCES.members, ...(STATE.features.calendar ? [SOURCES.meetings] : []), SOURCES.team]} />
     </div>
   );
@@ -248,5 +258,54 @@ function TeamRow({ bill, sessionCode, contacts: withContacts }: { bill: string; 
         ? `${contacts.length} contact${contacts.length === 1 ? "" : "s"} logged · last ${shortDate(lastOn)}`
         : "no contacts logged"}</span>
     </div>
+  );
+}
+
+const FIRST = 4;   // a meeting's first cards; the rest behind "Show N more" so one long agenda can't bury the day (owner 2026-12-21)
+const longDay = (k: string) => { const [y, m, d] = k.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" }).format(Date.UTC(y, m - 1, d)); };
+
+// A clicked day (owner design 2026-12-21, demo approved with option B): the page below the strip becomes that day's
+// timeline, a thin hour rail on the left, House meetings left and Senate right, each meeting with its full cards.
+// Two meetings of one chamber at the same hour stack, the second marked "also <time>". Bills run in bill-number order:
+// LIS's docket lists them that way (all 88 meetings in the cached 2026 DOCKET.CSV) and no structural source gives the
+// agenda's own order, so none is shown.
+function DayTimeline({ dateKey, meetings, onBack, card, emptyWords }: { dateKey: string; meetings: Meeting[]; onBack: () => void;
+  card: (bill: string) => ReactNode; emptyWords: string }) {
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const slots = daySlots(meetings);
+  const one = (m: Meeting, also: string) => {
+    const key = `${m.committee}|${m.time}`;
+    const all = open[key] || m.bills.length <= FIRST + 1;   // never fold away a single card
+    const shown = all ? m.bills : m.bills.slice(0, FIRST);
+    return (
+      <div key={key} className="tl-mt">
+        <div className="tl-mt-h"><span>{m.committee}{also && <span className="also"> also {also}</span>}</span>
+          <span className="n">{m.bills.length} bill{m.bills.length === 1 ? "" : "s"} · bill-number order</span></div>
+        <div className="wl-cards two">{shown.map((b) => card(b.bill))}</div>
+        {!all && <button type="button" className="wl-more" onClick={() => setOpen((o) => ({ ...o, [key]: true }))}>
+          Show {m.bills.length - FIRST} more</button>}
+      </div>
+    );
+  };
+  const cell = (ms: Meeting[], time: string, cls = "") => (
+    <div className={"tl-cell" + cls}>{ms.map((m, i) => one(m, i ? time : ""))}</div>
+  );
+  return (
+    <>
+      <div className="tl-head"><span className="tl-day">{longDay(dateKey)}</span>
+        <button type="button" className="tl-back" onClick={onBack}>‹ All bills</button></div>
+      {!slots.length ? <p className="muted tl-none">{longDay(dateKey)}: {emptyWords}.</p> : <>
+        <div className="tl-row tl-lanes"><div /><div className="lane-h"><span>{chamberLabel("House")}</span></div>
+          <div className="lane-h"><span>{chamberLabel("Senate")}</span></div></div>
+        {slots.map((s) => (
+          <div key={s.time} className="tl-row">
+            <div className="tl-time"><span>{s.time}</span></div>
+            {s.both.length > 0 && cell(s.both, s.time, " both")}
+            {(s.House.length > 0 || s.Senate.length > 0 || !s.both.length) && <>{cell(s.House, s.time, " tl-h")}{cell(s.Senate, s.time, " tl-s")}</>}
+          </div>
+        ))}
+      </>}
+    </>
   );
 }
