@@ -58,6 +58,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[knowledge/ca_pubinfo]] — **California (2026-11-18): pubinfo bulk database** — public domain by statute (Gov. Code §10248.5), bulk host has no robots rules, the interactive site is bot-challenged (never fetched); schema-driven reader + structural adapter (END_STATUS) + goldens; owner steps to go live.
 - [[knowledge/district_profiles]] — every PA/VA district: 16 census measures as count + share (with margins), schools / nursing homes / hospitals, municipalities, school districts, ZIP areas, Senate overlap, who holds the seat; bulk federal files, validated 5,107 of 5,108 schools
 - [[knowledge/campaign_finance_source]] — ELECT bulk CSVs (1999→now) replace VPAP; the "go to the agency, not the aggregator" rule
+- [[knowledge/election_results_sources]] — **Elections section of the legislator page (owner 2026-12-20: keep it until a state has no viable source).** PA: OpenElections precinct CSVs (structured; licence + accuracy checks left). VA: official ELECT hosts not reachable here; OpenElections VA stale at 2020; Wikipedia is text → not for the page.
 - [[workflow/branching_rules]] — when to reuse vs create a branch (PR state decides)
 - [[workflow/push_and_pr]] — after every commit: push, open PR, return link
 - [[workflow/deploy_cloudflare_pages]] — **the decided host: React+Vite → Cloudflare Pages; repo is prepped (_redirects, node pin), owner does the 5-min dashboard Git-connect (exact settings inside)**
