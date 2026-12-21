@@ -14,6 +14,7 @@ import csv
 import io
 import sys
 import time
+import urllib.error
 import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
@@ -31,18 +32,26 @@ def get(url):
         time.sleep(wait)
     _last[0] = time.time()
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.status, r.headers.get("Content-Type", ""), r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, r.headers.get("Content-Type", ""), r.read()
+    except urllib.error.HTTPError as e:  # printed by the caller: a 404 is a structure fact, not a crash
+        return e.code, e.headers.get("Content-Type", ""), b""
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.rows, self.td_classes, self.options, self._sel, self._opt = [], set(), {}, None, None
+        self.links, self.forms = set(), []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "tr" and "election_item" in (a.get("class") or ""):
+        if tag == "a" and "/elections" in (a.get("href") or ""):
+            self.links.add(a["href"])
+        elif tag == "form":
+            self.forms.append((a.get("action"), a.get("method")))
+        elif tag == "tr" and "election_item" in (a.get("class") or ""):
             self.rows.append(a.get("id", ""))
         elif tag == "td" and self.rows:
             self.td_classes.add(a.get("class", ""))
@@ -70,16 +79,25 @@ def main():
             print(f"::error::robots.txt does not allow {UA} to fetch {u}; stopping")
             return 1
     print(f"robots.txt: HTTP {status}; allowed for this user-agent")
-    status, ctype, body = get(SEARCH)
-    p = Page()
-    p.feed(body.decode("utf-8", "replace"))
-    print(f"search: HTTP {status} {ctype}; {len(p.rows)} election rows; first ids {p.rows[:5]}")
-    print(f"row cell classes: {sorted(p.td_classes)}")
-    for name, opts in p.options.items():
+    status, ctype, body = get(HOST + "/")
+    home = Page()
+    home.feed(body.decode("utf-8", "replace"))
+    print(f"home: HTTP {status} {ctype}; forms {home.forms}")
+    print(f"home links under /elections: {sorted(home.links)[:40]}")
+    for name, opts in home.options.items():
         hits = {k: v for k, v in opts.items() if any(w in v.lower() for w in ("delegate", "senate", "senator"))}
-        print(f"select {name!r}: {len(opts)} options; legislative: {hits}")
+        print(f"home select {name!r}: {len(opts)} options; legislative: {hits}")
+    p = None
+    for url in (SEARCH, SEARCH.replace("/stage:General", "/office_id:1/stage:General")):
+        status, ctype, body = get(url)
+        p = Page()
+        p.feed(body.decode("utf-8", "replace"))
+        print(f"search {url}: HTTP {status} {ctype}; {len(p.rows)} election rows; first ids {p.rows[:5]}")
+        print(f"row cell classes: {sorted(p.td_classes)}")
+        if p.rows:
+            break
     if not p.rows:
-        print("::error::no election rows on the search page; the page shape differs from the public code")
+        print("::error::no election rows on either search page; the page shape differs from the public code")
         return 1
     eid = p.rows[0].rsplit("-", 1)[-1]
     status, ctype, body = get(DOWNLOAD.format(eid))
