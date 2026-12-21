@@ -17,7 +17,7 @@ function useDir(): LegislatorsLoad | undefined {
   return dir;
 }
 
-export function patronListName(id: string, patron: string, dir: LegislatorsLoad | undefined): string {
+function patronListName(id: string, patron: string, dir: LegislatorsLoad | undefined): string {
   const m = dir?.status === "ok" && id ? dir.byId.get(id) : undefined;
   return m ? (m.party ? `${m.name} ${m.party}` : m.name) : patronShort(patron, !!STATE.patronFullNames);
 }

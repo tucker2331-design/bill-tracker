@@ -33,7 +33,7 @@ export function CommitteeMembers({ lastCommittee, chamber }: { lastCommittee: st
   const officers = c.seats.filter((s) => s.role), members = c.seats.filter((s) => !s.role);
   return (
     <div className="mc">
-      <h3 className="h" style={{ marginTop: 16 }}>Committee · {label(c.chamber)} {c.name}</h3>
+      <h3 className="h">Committee · {label(c.chamber)} {c.name}</h3>
       <p className="mc-sum">{c.seats.length} members{partySplit(c.seats) ? ` · ${partySplit(c.seats)}` : ""}</p>
       {([["Officers", officers], ["Members", members]] as const).map(([label, list]) => list.length > 0 && (
         <div key={label}>

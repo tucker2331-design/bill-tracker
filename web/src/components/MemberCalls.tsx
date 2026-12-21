@@ -19,15 +19,14 @@ export function MemberCalls({ bill, sessionCode }: { bill: string; sessionCode: 
   const c: BillCalls | null = res.status === "ok" ? callsFor(res.byBill, bill, sessionCode) : null;
   if (!c) {
     return (
-      <div className="metarow"><span className="k">Members</span>
-        <span className="muted">No member calls for this bill</span></div>
+      <><h3 className="h">Members</h3><p className="muted bv-p">Can't call: no member calls for this bill.</p></>
     );
   }
   const called = c.members.filter((m) => m.call !== "cant_call"), cant = c.members.filter((m) => m.call === "cant_call");
   const s = res.status === "ok" ? res.summary : null;
   return (
     <div className="mc">
-      <h3 className="h" style={{ marginTop: 16 }}>Members · {c.room}</h3>
+      <h3 className="h">Members · {c.room}</h3>
       <p className="mc-sum">{c.calledYes} yes · {c.calledNo} no · {c.cantCall} can't call · needs {c.yesNeeded} of {c.ballots}
         {c.voteDate && <> · first vote {c.voteDate}</>}</p>
       {[["Called", called], ["Can't call", cant]].map(([label, list]) => (list as MemberCall[]).length > 0 && (

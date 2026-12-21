@@ -65,4 +65,9 @@ The shared `data/dates.ts` now supplies the three approved forms (`Nov 17, 2026`
   calls for this bill", "No patron listed", "No status on LIS yet"); a failed load is one `LoadFailed` ("Couldn't load.
   Try again", a working retry: positions re-read, contacts re-read). The War Room list's "can't call" line is #10 (on
   hold) and stays.
-- Still to build: #1, #2, #3, #4, #5, #11, #12; #10 on hold.
+- **#1 (bill views), with #3/#4/#5 on them:** `components/BillView.tsx` draws the shared top of both views exactly as
+  the approved finding-1 mock (back, star, number, title, status line; patron, co-patrons, latest vote, next meeting,
+  then "Full summary" and "Bill on LIS"). The Search pop-up continues with the history; the War Room page takes the
+  full site frame (#5) in 7:5 columns, its own sections (members, position, contacts) on the right, with no boxes (#4)
+  and 12px grey capital labels (#3).
+- Still to build: #2, #3 and #4 on Today/Search/Health, #11, #12; #10 on hold.

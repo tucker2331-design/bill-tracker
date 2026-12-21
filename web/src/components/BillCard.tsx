@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { STATE, billLabel } from "../states";
 import type { Bill } from "../data/types";
-import { OutcomeChip, ChamberChip, Star } from "./common";
-import { sourceBillUrl, SOURCE } from "../config";
+import { SOURCE } from "../config";
 import { useStarred } from "../state/tracking";
-import { linkProps, warRoomBillPath } from "../state/router";
+import { backTarget, linkProps, parseRoute, warRoomBillPath } from "../state/router";
+import { BillBlock, BillFacts, BillHead } from "./BillView";
 import { MemberName } from "./MemberName";
 import { loadCalendar, nextMeetingFor, minutesUntil, type Meeting as CalMeeting } from "../data/calendar";
 import { formatDate, parseLisDate, legislativeDay } from "../data/dates";
@@ -31,66 +31,36 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
 
   const rows = [...bill.history].reverse();   // newest first
 
-  const v = bill.latestVote;
   const tracked = useStarred().has(bill.bill);
 
+  // The pop-up sits over the page it was opened from; its back link names that page and closes it (audit #1, #6).
+  // Opening a bill gives it its own address, so the page beneath is the one the address was opened FROM.
+  const under = backTarget(parseRoute(window.location.pathname)).label;
   return (
     <div className="cardwrap" onClick={onClose}>
-      <div className="card" onClick={(e) => e.stopPropagation()}>
-        <header>
-          <Star id={bill.bill} />
-          <div style={{ flex: 1 }}>
-            <div><span className="num">{billLabel(bill.bill)}</span> <ChamberChip chamber={bill.chamber} /></div>
-            <div className="cat">{bill.title}</div>
-          </div>
-          <button className="close" onClick={onClose} aria-label="Close">×</button>
-        </header>
-        <div className="body">
-          <div style={{ marginBottom: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <OutcomeChip outcome={bill.outcome} bill={bill} />
-            {/* neutral grey (owner 2026-07-13): a routine status milestone — the purple MEANS Senate
-                everywhere else, and one-meaning-per-color is the doctrine (was `chip senate`). */}
-            {bill.crossedOver && <span className="chip crossed">crossed over</span>}
-            {bill.referrals > 1 && <span className="chip referral">{bill.referrals} referrals</span>}
-          </div>
-
-          {STATE.features.summaries && <Summary key={`summary-${bill.bill}`} bill={bill.bill} lisUrl={sourceBillUrl(sessionCode, bill.bill)} />}
-
-          <div className="metarow"><span className="k">Status ({SOURCE})</span><span>{bill.statusLis || <span className="muted">No status on {SOURCE} yet</span>}</span></div>
-          <div className="metarow"><span className="k">Where it is</span>
-            <span>{bill.lastCommittee ? `${bill.lastCommittee}` : `${bill.chamber} (no current committee)`}</span></div>
-          <div className="metarow"><span className="k">Patron</span><span>{bill.patron ? <MemberName id={bill.patronId} name={bill.patron} /> : <span className="muted">No patron listed</span>}</span></div>
-          <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
-          <div className="metarow"><span className="k">Latest vote</span>
-            <span>{v.tally ? <>{v.tally} <span className="muted">— {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></> : <span className="muted">No recorded vote</span>}</span></div>
-          <NextMeeting bill={bill} />
-
-          <h3 className="h" style={{ marginTop: 16 }}>History</h3>
-          <table className="histtable">
-            <thead><tr><th>Action</th><th>Date</th></tr></thead>
+      <div className="card bv bv-pop" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={billLabel(bill.bill)}>
+        <BillHead bill={bill} back={<button type="button" className="wb-back linkish" onClick={onClose}>‹ {under}</button>} />
+        <BillFacts bill={bill} sessionCode={sessionCode} />
+        {tracked && STATE.features.warroom && <p className="bv-wr"><a {...linkProps(warRoomBillPath(bill.bill))}>Open in War Room →</a></p>}
+        <div className="bv-rule" />
+        <BillBlock title="History" note={`${rows.length + (showPin ? 1 : 0)} action${rows.length + (showPin ? 1 : 0) === 1 ? "" : "s"}`}>
+          <table className="histtable bv-hist">
             <tbody>
               {showPin && (
                 <tr className="pinned" title="Status feed is ahead of the published history; shown provisionally, never invented.">
-                  <td>📍 {bill.statusLis} <span className="chip provisional">provisional</span></td>
-                  <td className="date">pending</td>
+                  <td>{bill.statusLis} <span className="sc">provisional</span></td>
+                  <td className="date muted">pending</td>
                 </tr>
               )}
               {rows.map((h, i) => (
                 <tr key={i}><td>{h.action}</td><td className="date">{formatDate(h.date, "date", STATE.timezone) || h.date}</td></tr>
               ))}
               {rows.length === 0 && !showPin && (
-                <tr><td className="muted" colSpan={2}>No history yet (prefiled / not yet acted).</td></tr>
+                <tr><td className="muted" colSpan={2}>No history yet (prefiled or not yet acted on).</td></tr>
               )}
             </tbody>
           </table>
-
-          <div className="card-links">
-            {sourceBillUrl(sessionCode, bill.bill) && <a href={sourceBillUrl(sessionCode, bill.bill)} target="_blank" rel="noopener noreferrer">
-              View on {SOURCE} ↗
-            </a>}
-            {tracked && STATE.features.warroom && <a className="card-wr" {...linkProps(warRoomBillPath(bill.bill))}>Open in War Room →</a>}
-          </div>
-        </div>
+        </BillBlock>
       </div>
     </div>
   );
