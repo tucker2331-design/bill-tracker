@@ -26,11 +26,17 @@ import { apiFetch, useIdentity } from "../state/auth";
  *  list's last choice ("Not listed — type the number") and a saved district that is not in the list both open the
  *  box, so a vacant seat or a directory gap never blocks sign-up. */
 function SeatPick({ chamber, value, onChange, options }: {
-  chamber: "House" | "Senate"; value: string; onChange: (v: string) => void; options: SeatOption[] | null;
+  chamber: "House" | "Senate"; value: string; onChange: (v: string) => void;
+  /** undefined = still loading; null = the list is unavailable; [] = loaded but empty. Three states, not one. */
+  options: SeatOption[] | null | undefined;
 }) {
   const known = !!options?.some((o) => o.district === value);
   const [typing, setTyping] = useState(false);
   const label = `${chamberLabel(chamber)} *`;
+  if (options === undefined && !typing && !value) {
+    // Loading: the same kind of control it will become, so the form does not change shape under the user.
+    return <label><span>{label}</span><select disabled value=""><option value="">Loading members…</option></select></label>;
+  }
   if (!options?.length || typing || (value && !known)) {
     return (
       <label><span>{label}</span>
@@ -54,7 +60,7 @@ export function FirstRun({ profile, onDone }: {
 }) {
   const identity = useIdentity();
   const dir = useLegislators();
-  const seats = (c: "House" | "Senate") => (dir?.status === "ok" ? seatOptions(dir.list, c) : null);
+  const seats = (c: "House" | "Senate") => (dir === undefined ? undefined : dir.status === "ok" ? seatOptions(dir.list, c) : null);
   const was = (k: string) => String(profile?.[k] ?? "").trim();
   const startName = was("display_name") || (identity?.name ?? "").trim();
   // First AND last name, both required (owner 2026-12-21). The team sees "Tucker W" beside a position, so the

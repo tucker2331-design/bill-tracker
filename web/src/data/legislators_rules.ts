@@ -264,13 +264,20 @@ export function patronShort(patron: string, fullNames: boolean): string {
 }
 
 /** The sign-up form's district picker (owner 2026-12-21: "drop down with the delegate name and the district number").
- *  One option per serving member of the chamber, in district order: "57 — Katrina Callsen (D)". A district with two
- *  serving members (multi-member seats) lists both; the value is the district either way. */
+ *  One option per district, in district order: "57 — Katrina Callsen (D)". A district with two serving members
+ *  (multi-member seats) is ONE option naming both: a <select> matches by value, so two options with the same
+ *  district would make the second unselectable (Gemini PR 343). */
 export interface SeatOption { district: string; label: string }
 export function seatOptions(list: Legislator[], chamber: "House" | "Senate"): SeatOption[] {
   const num = (d: string) => { const n = parseInt(d, 10); return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER; };
-  return list
-    .filter((l) => l.serving && l.chamber === chamber && l.district.trim())
-    .sort((a, b) => num(a.district) - num(b.district) || a.district.localeCompare(b.district) || a.name.localeCompare(b.name))
-    .map((l) => ({ district: l.district.trim(), label: `${l.district.trim()} — ${l.name}${l.party ? ` (${l.party})` : ""}` }));
+  const by = new Map<string, Legislator[]>();
+  for (const l of list) {
+    const d = l.district.trim();
+    if (!l.serving || l.chamber !== chamber || !d) continue;
+    by.set(d, [...(by.get(d) ?? []), l]);
+  }
+  return [...by.entries()]
+    .sort(([a], [b]) => num(a) - num(b) || a.localeCompare(b))
+    .map(([d, ms]) => ({ district: d, label: `${d} — ${ms.sort((a, b) => a.name.localeCompare(b.name))
+      .map((l) => `${l.name}${l.party ? ` (${l.party})` : ""}`).join(", ")}` }));
 }

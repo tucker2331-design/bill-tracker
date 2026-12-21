@@ -167,10 +167,11 @@ is("short names stay whole (PA initials, CA two-word names tell members apart)",
   const L = parseLegislatorsGrid([LEGISLATORS_HEADER,
     row("a", "Zed Zane", "House", "100", "R"), row("b", "Amy Ash", "House", "9", "D"),
     row("c", "Gone Guy", "House", "5", "D", "no"), row("d", "Sam Sen", "Senate", "2", "I"),
-    row("e", "No Party", "House", "12", "")]).list;
+    row("e", "No Party", "House", "12", ""), row("f", "Bea Two", "House", "9", "R")]).list;
   is("house seats: serving only, numeric district order, name + party",
-     seatOptions(L, "House"), [{ district: "9", label: "9 — Amy Ash (D)" }, { district: "12", label: "12 — No Party" },
+     seatOptions(L, "House"), [{ district: "9", label: "9 — Amy Ash (D), Bea Two (R)" }, { district: "12", label: "12 — No Party" },
                                { district: "100", label: "100 — Zed Zane (R)" }]);
+  is("one option per district: values are unique", new Set(seatOptions(L, "House").map((o) => o.district)).size, seatOptions(L, "House").length);
   is("senate seats", seatOptions(L, "Senate").map((o) => o.label), ["2 — Sam Sen (I)"]);
 }
 
