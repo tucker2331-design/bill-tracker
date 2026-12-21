@@ -124,6 +124,8 @@ jobs:
           node web/src/views/__tests__/health_rules.regression.mjs
           node web/tools/ts2mjs.mjs web/src/state/routes.ts /tmp/routes.mjs
           node web/src/state/__tests__/routes.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/state/profile.ts /tmp/profile.mjs
+          node web/src/state/__tests__/firstrun_gate.regression.mjs
           node web/tools/ts2mjs.mjs web/src/states/va.ts /tmp/va_state.mjs
           node web/src/states/__tests__/va.regression.mjs
           node web/tools/ts2mjs.mjs web/src/states/pa.ts /tmp/pa_state.mjs

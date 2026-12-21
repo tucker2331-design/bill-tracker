@@ -190,7 +190,10 @@ async function handleApi(request, env, url) {
     const session = url.searchParams.get("session");
     if (!state || !session) return json({ error: "state and session are required" }, 400);
     const { results } = await env.DB.prepare(
-      "SELECT bill_number, stance, updated_at, updated_by FROM positions WHERE state = ? AND session_code = ?",
+      // The setter's NAME, from their profile (owner 2026-12-21: "set by Tucker W", never their email). A setter with
+      // no profile yet reads as null; the page then says "a teammate", never the address.
+      "SELECT p.bill_number, p.stance, p.updated_at, u.display_name AS updated_by_name FROM positions p " +
+      "LEFT JOIN users u ON u.email = p.updated_by WHERE p.state = ? AND p.session_code = ?",
     ).bind(state, session).all();
     return json({ positions: results ?? [] });
   }
@@ -293,6 +296,11 @@ async function handleApi(request, env, url) {
       const body = await request.json().catch(() => null);
       const name = (body?.display_name ?? "").trim();
       if (!name) return json({ error: "display_name is required" }, 400);
+      // Owner 2026-12-21: first AND last name and House + Senate districts are mandatory at sign-up. Enforced
+      // here too, so an old cached page cannot save a profile the team would read as "a teammate".
+      if (name.split(/\s+/).length < 2) return json({ error: "first and last name are required" }, 400);
+      if (!String(body?.district_house ?? "").trim() || !String(body?.district_senate ?? "").trim())
+        return json({ error: "House and Senate districts are required" }, 400);
 
       // Districts are stored as the user CONFIRMED them. We never store an address; the Census lookup that
       // helps them find these runs in their browser and its input is discarded

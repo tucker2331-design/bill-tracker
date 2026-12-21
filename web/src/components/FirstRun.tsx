@@ -19,12 +19,24 @@ import { lookupDistricts } from "../data/districts";
 import { APP_STATE } from "../config";
 import { apiFetch, useIdentity } from "../state/auth";
 
-export function FirstRun({ onDone }: { onDone: () => void }) {
+export function FirstRun({ profile, onDone }: {
+  profile: Record<string, unknown> | null;
+  onDone: (saved: Record<string, unknown>) => void;
+}) {
   const identity = useIdentity();
-  const [name, setName] = useState(identity?.name ?? "");
-  const [house, setHouse] = useState("");
-  const [senate, setSenate] = useState("");
-  const [congress, setCongress] = useState("");
+  const was = (k: string) => String(profile?.[k] ?? "").trim();
+  const startName = was("display_name") || (identity?.name ?? "").trim();
+  // First AND last name, both required (owner 2026-12-21). The team sees "Tucker W" beside a position, so the
+  // last name must exist; prefill from the Google profile when it carries one.
+  const [first, setFirst] = useState(startName.split(/\s+/)[0] ?? "");
+  const [last, setLast] = useState(startName.split(/\s+/).slice(1).join(" "));
+  const name = `${first.trim()} ${last.trim()}`.trim();
+
+  const [house, setHouse] = useState(was("district_house"));
+  const [senate, setSenate] = useState(was("district_senate"));
+  const [congress, setCongress] = useState(was("district_congress"));
+  // House and Senate districts are required; Congress stays optional (state work first).
+  const ready = !!first.trim() && !!last.trim() && !!house.trim() && !!senate.trim();
   const [address, setAddress] = useState("");
   const [showLookup, setShowLookup] = useState(false);
   const [looking, setLooking] = useState(false);
@@ -54,22 +66,23 @@ export function FirstRun({ onDone }: { onDone: () => void }) {
   const save = async () => {
     setSaving(true); setSaveErr(null);
     try {
+      const saved = {
+        display_name: name,
+        home_state: APP_STATE,
+        district_house: house.trim(),
+        district_senate: senate.trim(),
+        district_congress: congress.trim(),
+      };
       const res = await apiFetch("/api/me", {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          display_name: name.trim(),
-          home_state: APP_STATE,
-          district_house: house.trim(),
-          district_senate: senate.trim(),
-          district_congress: congress.trim(),
-        }),
+        body: JSON.stringify(saved),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(body?.error || `Save failed (HTTP ${res.status})`);
       }
-      onDone();
+      onDone(saved);
     } catch (e) {
       // Never close on failure: silently dismissing would lose what they typed and leave the profile unset.
       setSaveErr(e instanceof Error ? e.message : "Could not save.");
@@ -82,20 +95,25 @@ export function FirstRun({ onDone }: { onDone: () => void }) {
     <div className="cardwrap">
       <div className="card fr-card" onClick={(e) => e.stopPropagation()}>
         <h2 className="fr-h">Welcome — two quick things</h2>
+        <p className="fr-hint">Name, House district and Senate district are required.</p>
 
-        <label className="fr-field">
-          <span className="fr-label">What should we call you?</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="First name"
-                 autoFocus maxLength={60} />
-          <span className="fr-hint">Shown to your team beside anything you log.</span>
-        </label>
+        <div className="fr-field">
+          <span className="fr-label">Your name</span>
+          <div className="fr-districts">
+            <label><span>First</span>
+              <input value={first} onChange={(e) => setFirst(e.target.value)} autoFocus maxLength={40} required /></label>
+            <label><span>Last</span>
+              <input value={last} onChange={(e) => setLast(e.target.value)} maxLength={40} required /></label>
+          </div>
+          <span className="fr-hint">Shown to your team as first name and last initial beside anything you set.</span>
+        </div>
 
         <div className="fr-field">
           <span className="fr-label">Your districts</span>
           <div className="fr-districts">
-            <label><span>House</span>
+            <label><span>House *</span>
               <input value={house} onChange={(e) => setHouse(e.target.value)} inputMode="numeric" maxLength={4} /></label>
-            <label><span>Senate</span>
+            <label><span>Senate *</span>
               <input value={senate} onChange={(e) => setSenate(e.target.value)} inputMode="numeric" maxLength={4} /></label>
             <label><span>Congress</span>
               <input value={congress} onChange={(e) => setCongress(e.target.value)} inputMode="numeric" maxLength={4} /></label>
@@ -125,7 +143,7 @@ export function FirstRun({ onDone }: { onDone: () => void }) {
 
         <div className="fr-foot">
           <span className="fr-hint">Used for legislative advocacy optimization.</span>
-          <button className="fr-btn fr-primary" onClick={save} disabled={saving || !name.trim()}>
+          <button className="fr-btn fr-primary" onClick={save} disabled={saving || !ready}>
             {saving ? "Saving…" : "Save"}
           </button>
         </div>
