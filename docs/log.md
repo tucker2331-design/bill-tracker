@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] decision | Business handoff brief for a separate business-side AI
+Owner asked for everything the business side needs (marketing, grants, competition, finances, scaling) packaged for
+another AI while dev continues. Written as [[ideas/business_handoff_brief]], drawn from [[ideas/moat_and_competition]],
+[[ideas/product_identity]], [[ideas/lobbyist_jtbd_ideation]], [[knowledge/lis_tos_commercial_use]],
+[[legal/open_data_law_landscape]], [[knowledge/ca_pubinfo]], [[ideas/going_private]] and current status. The
+competitor and market claims from July are marked unverified for that AI to re-check against primary sources.
+
 ## [2026-12-21] build | War Room: click a day (approved demo, option B)
 Owner approved the day-timeline demo, option B (two meetings of one chamber at the same hour stack, the second marked
 "also <time>"), and asked that a long agenda not crowd the day: each meeting shows its first 4 cards, then "Show N more"
