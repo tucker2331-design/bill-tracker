@@ -6,7 +6,15 @@ status: active
 
 # Project Log
 
-Append-only, reverse-chronological (newest at top). Each entry opens with `## [2026-12-21] build | Design audit #6 (back links), #8 (bill numbers, list names), #9 (empty and failed)
+Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-21] build | Owner bug batch: tracking, "set by" name, required sign-up, invite links
+A bill with a team position now shows under Tracking (assumptions_audit #199); "set by" shows "Tucker W", never an
+email; sign-up requires first and last name plus House and Senate districts, and an older incomplete profile sees the
+form once; an invite link survives sign-in and can be pasted (#200). Legislator page v8 demo (party letter, district
+headline, who they work with beside the bills, elections) shown beside v7 for approval.
+
+## [2026-12-21] build | Design audit #6 (back links), #8 (bill numbers, list names), #9 (empty and failed)
 "‹ <page you came from>" everywhere through one BackLink; bill numbers in one per-state form ("HB 9"); list cards name
 the patron "First Last D" from the member directory. [[design/ui_standardization_audit]]
 
@@ -15,8 +23,6 @@ Four runs of the plain probe job (owner-approved): `historical.elections.virgini
 app (old addresses 404); its data host `va2.electionstats.com` disallows the job's user-agent in robots.txt, so the
 probe stopped and was removed. OpenElections VA (17 PRs) and MEDSL (even years only) have no VA House/Senate races.
 Per the owner's rule the Elections section stays. Next sources need the owner. [[knowledge/election_results_sources]]
-
-## [YYYY-MM-DD] <type> | <title>`.
 
 ## [2026-12-20] research | VA same-day corrected-venue readiness; explicit continuation ledger
 
