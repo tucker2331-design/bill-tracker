@@ -256,6 +256,7 @@ War-Room "voted on bills in this category" column.
 - Committee meeting bill assignments.
 - Senate committees S01-S13 confirmed.
 - Key columns: bill number, date, committee/description.
+- **No agenda order (measured 2026-12-21, cached 20261 copy).** Header `Com_no, Doc_date, Doc_no, Bill_no`. `Doc_no` is the docket number ("1" on all 2,525 rows), not a position, and every one of the 88 meetings lists its bills in bill-number order. The agenda PDF's own order is in no structural source we read, so the War Room day timeline says "bill-number order" and numbers nothing.
 
 ## Known Quirks
 

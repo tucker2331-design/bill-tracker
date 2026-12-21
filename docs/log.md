@@ -8,6 +8,24 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-21] decision | Business handoff brief for a separate business-side AI
+Owner asked for everything the business side needs (marketing, grants, competition, finances, scaling) packaged for
+another AI while dev continues. Written as [[ideas/business_handoff_brief]], drawn from [[ideas/moat_and_competition]],
+[[ideas/product_identity]], [[ideas/lobbyist_jtbd_ideation]], [[knowledge/lis_tos_commercial_use]],
+[[legal/open_data_law_landscape]], [[knowledge/ca_pubinfo]], [[ideas/going_private]] and current status. The
+competitor and market claims from July are marked unverified for that AI to re-check against primary sources.
+
+## [2026-12-21] build | War Room: click a day (approved demo, option B)
+Owner approved the day-timeline demo, option B (two meetings of one chamber at the same hour stack, the second marked
+"also <time>"), and asked that a long agenda not crowd the day: each meeting shows its first 4 cards, then "Show N more"
+(a 5-bill meeting shows all 5, never folding away a single card). Clicking a day in the week strip swaps the lanes for that day's
+timeline: a thin hour rail, House left and Senate right, a joint meeting across both, a meeting whose relative time is
+unresolved at the top. "‹ All bills" or clicking the day again brings the lanes back. The site-wide filter applies.
+**Changed from the demo:** no "1. 2. 3." numbers. The demo promised to verify agenda order first; DOCKET.CSV lists all
+88 cached 2026 meetings in bill-number order and has no position column ([[knowledge/lis_api_reference]]), so each
+meeting reads "bill-number order". Rules: `daySlots` (warroom_rules.ts, 4 new golden checks). PR 346 (lanes + one filter)
+merged first.
+
 ## [2026-12-21] build | War Room lanes (approved); the Tracking switch applies on every page
 Owner: "war room layout is approved". House and Senate lanes, each Hearing set (by date) then No hearing yet; decided
 bills fold into one counted line; each card labels its own member bar (the key at the top is gone); the week strip

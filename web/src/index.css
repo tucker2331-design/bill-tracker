@@ -1128,3 +1128,30 @@ dialog.pop::backdrop { background: rgba(0,0,0,.45); }
   .ib, .src-line { display: none; }
   .src-drop { display: block; }
 }
+
+/* War Room: a clicked day as a timeline (owner design 2026-12-21, option B) */
+button.wl-wd { border: 0; font: inherit; text-align: left; cursor: pointer; }
+button.wl-wd:disabled { cursor: default; }
+.wl-wd.picked { box-shadow: inset 0 0 0 1px var(--ink-soft); }
+.tl-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 28px; }
+.tl-day { font-size: 21px; font-weight: 700; }
+.tl-back { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); font-size: 14px; cursor: pointer; }
+.tl-none { margin-top: 14px; }
+.tl-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+.tl-lanes { margin-top: 14px; }
+.tl-lanes .lane-h { font-size: 15px; color: var(--ink-soft); }
+.tl-lanes > div:nth-child(3), .tl-cell.tl-s { border-left: 1px solid var(--line); padding-left: 24px; }
+.tl-time { position: relative; border-right: 1px solid var(--line); grid-row: 1 / span 2; }
+.tl-time span { position: sticky; top: 0; display: block; padding-top: 14px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.tl-time::before { content: ""; position: absolute; right: -4px; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); }
+.tl-cell { padding: 10px 0 18px; min-width: 0; }
+.tl-cell.tl-h { grid-column: 2; } .tl-cell.tl-s { grid-column: 3; } .tl-cell.both { grid-column: 2 / 4; }
+.tl-mt + .tl-mt { margin-top: 16px; }
+.tl-mt-h { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); padding-top: 4px; }
+.tl-mt-h .n { font-weight: 400; font-size: 12.5px; color: var(--ink-faint); }
+.tl-mt-h .also { font-weight: 400; color: var(--ink-faint); font-size: 12.5px; }
+@media (max-width: 900px) {
+  .tl-row { grid-template-columns: 48px minmax(0, 1fr); } .tl-lanes { display: none; }
+  .tl-cell.tl-h, .tl-cell.tl-s, .tl-cell.both { grid-column: 2; border-left: 0; padding-left: 0; }
+  .tl-time { grid-row: 1 / span 3; } .tl-cell:empty { display: none; } .tl-cell .wl-cards.two { grid-template-columns: 1fr; }
+}

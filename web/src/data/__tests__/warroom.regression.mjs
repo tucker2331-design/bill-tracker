@@ -4,7 +4,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs \
  *         && node web/src/data/__tests__/warroom.regression.mjs
  */
-import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount } from "/tmp/warroom_rules.mjs";
+import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount, daySlots } from "/tmp/warroom_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -85,6 +85,23 @@ is("a crossed-over bill sits in the lane it is in now", L.Senate.set.map((x) => 
 is("decided bills leave the lanes", L.decided.map((x) => x.bill), ["SB 1"]);
 is("a bill with no chamber is listed, never dropped", L.other.map((x) => x.bill), ["HR 1"]);
 is("a day: each bill once, meetings that list a bill", dayCount([{ bills: [{ bill: "HB1" }, { bill: "HB2" }] }, { bills: [{ bill: "HB1" }] }, { bills: [] }]), { bills: ["HB1", "HB2"], meetings: 2 });
+
+// ---- a clicked day as a timeline (owner 2026-12-21, option B)
+const mt = (committee, chamber, time, minutes, bills, unresolved = false) => ({ committee, chamber, time, minutes, unresolved, bills: bills.map((bill) => ({ bill })) });
+const slots = daySlots([
+  mt("Senate Local Government", "Senate", "2:00 PM", 840, ["SB839"]),
+  mt("House Courts of Justice", "House", "9:00 AM", 540, ["HB1538"]),
+  mt("Senate Judiciary", "Senate", "9:00 AM", 540, ["SB840"]),
+  mt("House Education", "House", "9:00 AM", 540, ["HB1534"]),
+  mt("Senate Convenes", "Senate", "12:00 PM", 720, []),
+  mt("Joint Rules", null, "8:00 AM", 480, ["HJ1"]),
+  mt("Senate Finance", "Senate", "Time unresolved", 9999, ["SB900"], true),
+]);
+is("timeline: unresolved first, then morning first; no-bill meetings left out",
+  slots.map((x) => x.time), ["Time unresolved", "8:00 AM", "9:00 AM", "2:00 PM"]);
+is("timeline: same hour, opposite chambers side by side", [slots[2].House.length, slots[2].Senate.length], [2, 1]);
+is("timeline: same chamber, same hour stack (option B), by name", slots[2].House.map((m) => m.committee), ["House Courts of Justice", "House Education"]);
+is("timeline: a joint meeting is kept, across both", slots[1].both.map((m) => m.committee), ["Joint Rules"]);
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);
