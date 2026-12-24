@@ -11,8 +11,8 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-24] decision | One project, one thread per job; the setup is built
 Owner: "yes set it up". Built: a one-page [[state/current_status]] (long text kept in [[state/status_archive_2026H2]]),
 [[ideas/idea_list]], [[workflow/job_brief]], [[workflow/project_setup]], `REVIEW.md`, and the `verify` skill with
-`tools/verify_site/run.mjs` (opens the real site signed in; proven to fail on a planted script error). The merge rule moves
-to GitHub because project threads skip local hooks. The instruction trim is listed in [[workflow/how_we_work_audit]], not applied.
+`tools/verify_site/run.mjs` (opens the real site signed in; proven to fail on a planted script error). The merge rule must
+move to GitHub because project threads skip local hooks; the owner turns it on (settings are out of Claude's reach). The instruction trim is listed in [[workflow/how_we_work_audit]], not applied.
 
 ## [2026-12-24] audit | How we work: usage measured, Anthropic's published workflow read
 Findings and proposals: [[workflow/how_we_work_audit]]. Drafting room v7 critique and the redline direction:

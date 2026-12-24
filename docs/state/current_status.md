@@ -26,6 +26,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
+| Turn on the GitHub merge rule (project threads skip our local one) | first project job | [[workflow/project_setup]] |
+| Yes or no on the instruction trim | none | [[workflow/how_we_work_audit]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |

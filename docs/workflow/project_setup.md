@@ -16,8 +16,11 @@ owner. Nothing is pasted per job.
 is said, [[state/current_status]] kept to one page.
 
 **Project threads in the cloud do not run `.claude/settings.json` hooks.** So the rule that mattered most, no merge unless the
-site matches the approved designs, is enforced by GitHub on `main` instead: the `design-match`, `prepush-audit`,
-`structural-tests` and `web-build` checks must pass.
+site matches the approved designs, has to be enforced by GitHub on `main`. **NOT ON YET (2026-12-24):** Claude's access
+cannot change repo settings, so the owner turns it on: repo Settings > Rules > Rulesets > New branch ruleset; enforcement
+Active; target the default branch; "Require status checks to pass" with `design-match`, `prepush-audit`,
+`structural-tests` and `web-build`. All four reported on every pull request checked (#342 to #347), and nothing pushed to `main` outside
+a pull request in the 60 days before. Until then the instructions below are the only guard in cloud threads.
 
 ## Project instructions (pasted once into the project's settings)
 
@@ -38,7 +41,8 @@ Every thread:
 - Do what was asked. List other things you notice at the end and leave them alone.
 - Don't start extra agents unless the owner asks.
 - Before calling a site change done, follow the verify skill: open the site, use the change, look at it.
-- One independent review at the end, at most three rounds. Merge when the required checks are green.
+- One independent review at the end, at most three rounds. Merge only when design-match, prepush-audit,
+  structural-tests and web-build are all green.
 - Say plainly what was checked, what wasn't, and what failed. Every number needs a source; mark simulated data.
 - Never write private details, team strategy or anything from the owner's personal notes into the repo. It is public.
 - The owner's personal notes are on their Mac: a job that needs them must run on the Mac.
