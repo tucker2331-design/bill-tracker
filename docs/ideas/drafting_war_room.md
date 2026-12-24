@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
-updated: 2026-12-20
+updated: 2026-12-24
 status: active
-open_loop: v6 redo (2026-12-20, §9) shown beside v5 at https://claude.ai/artifact/Uf4xFL4hBv9aJVk9ZDPALP, awaiting owner review; product build not started.
+open_loop: v7 not approved; owner likes redlines (§12); a test on real amended bills is proposed before any screen
 ---
 
 # The drafting room — a War Room for a bill before it has a number
@@ -232,3 +232,83 @@ every number is v5's number. What changed, each with its rule ([[design/owner_de
 - one-pager facts sit beside the map that changes them; "Filing time" became "When to file" under the committee path;
 - the co-sponsor table no longer runs past its edge.
 Not applied (nothing to apply them to): map symbols, the state locator, the elections layout, bipartisanship.
+
+
+## 10. Owner review of v6 (2026-12-21): the right look, the wrong starting point
+
+> *"visually its not in a bad place but philosophically … it leaves a lot to be desired. right now we only see this
+> view on like a decided idea but where do you write that idea … how do you know what your idea affects, what part of
+> the bill, which provisions … how do you even know that those are the only relevant stats for deciding? could someone
+> be best for this section of the law bc they change it all the time in the exact opposite ways that you do?"*
+
+**The problem, restated:** the page starts at the last step. It assumes the team already has a finished idea, already
+knows which law and which sections it changes, and that a fixed set of stats is the right evidence. A volunteer org
+needs the steps before that, and the evidence should come out of **the history of the exact sections the idea
+touches**, not a list we chose in advance.
+
+**Proposed flow (for a demo, not built):**
+1. **Write the idea** in plain words: the problem, the change wanted, who it affects. Team-entered.
+2. **Find the law it touches.** Search the code by words; pick the sections. Each candidate section shows its own bill
+   history count, so the team can see which sections are live ground.
+3. **The sections' history.** Every past bill that changed those sections: carrier, room, how far it got. The team
+   marks each as *same direction / opposite / unrelated* (team-entered — direction is a judgment; reading it from bill
+   text would be text parsing on the lobbyist path). From that, the people surface on their own: who keeps amending
+   this section, who pushes the opposite way (the owner's example: the expert opponent, or the person to negotiate
+   with), which room always hears it.
+4. **The board (v6 today)**, now fed by steps 2–3 instead of a fixed stat list.
+
+**Data questions to settle before the demo:** whether each state's feed says structurally which code sections a bill
+amends (PA: the title names the law and part — measured in `results_law_part.json`; VA: unverified, needs a source
+check); how to search the code itself by words (needs a code-text source per state).
+
+
+## 11. v7 demo (2026-12-24): the unit is a point, and a state is a difference
+
+Owner: "We should draft and then build the drafting room around how we draft." So the demo follows one real drafting job
+from start to finish. The subject, the wording and the strategy are the team's and stay out of this repo; this section
+records only the design.
+
+**Four structures were argued against each other** by three critics (a volunteer with the policy lead, a legislative
+drafter, a designer who also tests scale):
+
+| Structure | Why it lost or won |
+|---|---|
+| Steps (wizard) | The work loops. A veto landed mid-draft and reopened an earlier step |
+| Grid (parts × states) | Good for one afternoon of choosing a base; dead on a phone; blanks read as "not covered" |
+| Document (one memo per state) | Copies drift the first time the shared wording changes |
+| **Points** | Won. The decision is the unit. The same short list is used to compare laws, to compare a filed bill, to log what a sponsor's office says, and to build the memo |
+
+**Flow:** idea list (for, against, decision; dropped ideas keep their reasons) → the bill as about seven points (our
+words, keep or trade, fallback, how each state handled it, the main objection and our answer) → one state → memo.
+
+**Shared draft vs one state.** The policy is written once. A state stores only what differs: the bill already filed there,
+the team's decision on each difference, the blanks in the wording (amounts, which law), the law it lands in, who keeps
+changing that law, and the job, which follows from bill status: ask for changes to a filed bill / offer wording to an
+empty bill / reach the sponsor before filing / find a sponsor. State copies of the whole draft were rejected.
+
+**Rules the critics forced:**
+- Never "weaker" or "missing". Show both texts side by side, then a decision: ask for a change / accept / not sure yet.
+- Every comparison is tied to one version of the bill; a new version puts every point back to "not compared".
+- A machine reading is labelled as one until a person says they checked it. Suggestions are labelled until accepted, and
+  anything unsettled is highlighted in the memo.
+- The memo is built from the decisions, so it can't argue against them. Hand edits are kept, with a notice when a
+  decision changes later.
+- The bad news sits on the point it threatens, as counts with a source.
+
+**Open before any build:** who reads each new or amended bill (30 states × 7 points = 210 readings, again after
+amendments); a searchable text of the law per state; which code sections a VA bill amends; how one shared draft is stored
+across per-state sites. **Not read in full:** competitor product pages (blocked by the network policy; search extracts
+only), so claims about them are secondary.
+
+## §12 Owner critique of v7, and redlines (2026-12-24)
+
+- **For/against list rejected:** picked by us, subjective, and nobody can tell what it misses. Rule: the site only states what
+  it can check completely, and says what it did not search.
+- **No built-in pillars.** Groups may add their own labels.
+- **No AI matching:** cost and unpredictability (owner).
+- **"Another place to fill in"** is the failure to avoid; people already draft in a doc.
+- **Liked: redlines.** A group records what it won't give up, and the site tracks whether a supported bill still keeps it.
+- **Must be solved objectively first (owner):** a change elsewhere that guts a line left untouched; bills of hundreds of
+  pages where nobody highlights the right part.
+- **Proposed test, not approved:** VA 2026 bills that were amended; compare whole versions with plain software; count harmful
+  changes caught, missed, and false alarms against a hand-checked answer key.

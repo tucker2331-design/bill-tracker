@@ -1,6 +1,6 @@
 ---
 tags: [index, meta]
-updated: 2026-12-15
+updated: 2026-12-24
 status: active
 ---
 
@@ -18,7 +18,8 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[ny/index]] — catalog of the New York brain section
 
 ## State (live trackers — read these to know what's happening NOW)
-- [[state/current_status]] — **▶️ START HERE: the ONE live source — NOW / NEXT / RECENTLY LANDED (B-1 restructure 2026-07-06, MOVE-only)**
+- [[state/current_status]] — **▶️ START HERE: the one-page live status — NOW / waiting on the owner / READY / RECENTLY LANDED (MOVE-only)**
+- [[state/status_archive_2026H2]] — the long status page as it stood 2026-12-24; reference only
 - [[state/status_archive_2026H1]] — frozen pre-B-1 history (accuracy + product narrative through 2026-07-06); reference only
 - [[state/next_session]] — ⚠️ ARCHIVED (S-6): stale duplicate "what's next"; superseded by current_status
 - [[state/open_anti_patterns]] — known silent fallbacks still living in the code (worker.py line debt)
@@ -64,6 +65,9 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[workflow/deploy_cloudflare_pages]] — **the decided host: React+Vite → Cloudflare Pages; repo is prepped (_redirects, node pin), owner does the 5-min dashboard Git-connect (exact settings inside)**
 - [[workflow/source_miss_visibility]] — mandatory rule: no silent fallback on a source miss
 - [[workflow/persistent_memory]] — this `docs/` folder IS the brain; not global memory
+- [[workflow/project_setup]] — how the owner and Claude work: one project, one thread per job, and the project instructions
+- [[workflow/job_brief]] — the five-line brief posted before every job
+- [[workflow/how_we_work_audit]] — where this project's Claude usage goes (71% re-reading), what Anthropic publishes about its own workflow, proposed changes.
 - [[workflow/ai_usage_budget]] — AI helper-agent budget rules ($5 cap; max 3 agents at once; stop at 70%); 2026-10-26 overrun incident ($10.73).
 - [[workflow/zero_routine_maintenance]] — Standard #8: 50-state SaaS requires zero ongoing per-state maintenance; humans get pinged only for true anomalies
 - [[workflow/use_tools_when_stuck]] — methodology note: consult the actual upstream source (WebFetch, API probes, etc.) alongside local reasoning, not instead of it
@@ -210,6 +214,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[ideas/legislator_portfolio]] — **OWNER IDEA 2026-11-16: a legislator as a whole** — who they are, what they carry and how far it gets, co-sponsors, rooms, votes, our history with them; "who should carry X". Facts first; ranking is Tier 3 (gated).
 - [[ideas/predictive_lane]] — **DISCUSSION (owner 2026-07-17: "we can do it but carefully"): how prediction lives inside a trust-moat product. THREE TIERS — (1) measured history = our archive's payoff, low risk; (2) deterministic math = zero risk; (3) individual behavioral prediction = the dangerous one, EARNED behind a calibration harness (backtest the 2020–26 archive, Health-tab calibration SLA, self-suppress on drift, interval-not-point, unknowns-only). Tier-3 go/no-go is the owner's call.**
 - [[ideas/copatrons_backfill]] — **co-patrons: sourcing CONFIRMED non-trivial (universe + BILLS.CSV are chief-only; needs the bounded ~148-call LegislationByMember whose endpoint must be DOM-discovered first). Scoped plan + guardrails; deferred, not a launch blocker.**
+- [[ideas/idea_list]] — **every idea the owner raised, its stage, and why if dropped**; updated the turn an idea is said
 - [[ideas/future_improvements]] — things on deck, priority-tagged
 
 ## Raw / Source (out of scope of this wiki)

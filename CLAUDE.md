@@ -38,6 +38,9 @@ planning, and testing the New York source contract.
 | Planning next steps | `docs/ideas/` + `docs/state/current_status.md` |
 | Workflow / process / branching / PR rules | `docs/workflow/` |
 
+How jobs run (brief first, one job per thread, ideas logged the turn they are said, demo before anything visible is
+built, `verify` skill before a site change is called done): `docs/workflow/project_setup.md` and `docs/workflow/job_brief.md`.
+
 Full routing and the 3-phase protocol: `docs/workflow/three_phase_protocol.md`. That page is authoritative; this file summarizes.
 
 ### Write-back: every session ends with knowledge extraction

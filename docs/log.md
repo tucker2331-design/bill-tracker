@@ -1,12 +1,32 @@
 ---
 tags: [log, meta]
-updated: 2026-12-21
+updated: 2026-12-24
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-24] access | Tester added to VA, PA and CA by hand
+Their Virginia request sat at "pending": `owners_configured` is false on all three sites, so no one has the Team screen that
+approves requests. At the owner's request one member was made active directly in each site's database (plain member, noted in
+`team_audit`); PA and CA got their team tables from the same definition as migration 0005.
+
+## [2026-12-24] decision | One project, one thread per job; the setup is built
+Owner: "yes set it up". Built: a one-page [[state/current_status]] (long text kept in [[state/status_archive_2026H2]]),
+[[ideas/idea_list]], [[workflow/job_brief]], [[workflow/project_setup]], `REVIEW.md`, and the `verify` skill with
+`tools/verify_site/run.mjs` (opens the real site signed in; proven to fail on a planted script error). The merge rule must
+move to GitHub because project threads skip local hooks; the owner turns it on (settings are out of Claude's reach). The instruction trim is listed in [[workflow/how_we_work_audit]], not applied.
+
+## [2026-12-24] audit | How we work: usage measured, Anthropic's published workflow read
+Findings and proposals: [[workflow/how_we_work_audit]]. Drafting room v7 critique and the redline direction:
+[[ideas/drafting_war_room]] §12. Nothing built.
+
+## [2026-12-24] demo | Drafting room v7: points, one shared draft, states as differences
+Built from a real drafting job, four structures argued, three critic rounds. Private demo; nothing built in the site.
+Design and open questions: [[ideas/drafting_war_room]] §11. **Manual LIS requests (5, public read):** 2 to the version
+API without a key (both 401, not retried with the key), 2 public `Summaries.csv` (20261, 20271), 1 public bill PDF.
 
 ## [2026-12-21] decision | Business handoff brief for a separate business-side AI
 Owner asked for everything the business side needs (marketing, grants, competition, finances, scaling) packaged for

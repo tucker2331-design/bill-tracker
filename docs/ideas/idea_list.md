@@ -1,0 +1,47 @@
+---
+tags: [ideas, live]
+updated: 2026-12-24
+status: active
+---
+
+# Idea list
+
+Every idea the owner raises gets a line here **in the same turn it is said**, before any work on it. A line is never
+deleted, only moved to a new stage, with the reason if it is dropped. Work order lives in [[state/current_status]];
+this page answers "what happened to that idea?". Old engineering notes: [[ideas/future_improvements]].
+
+Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **Paused** · **Dropped**
+
+| Idea | Stage | What's next, or why | Where |
+|---|---|---|---|
+| Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |
+| Compare whole versions so nobody has to highlight a long bill | Testing | part of the redlines test | [[ideas/drafting_war_room]] §12 |
+| Who weakened the line: votes on the version that cut it | Talking | after the redlines test | [[ideas/drafting_war_room]] §12 |
+| Learn which lines survive, to guide the next draft | Talking | needs redlines in use first | [[ideas/drafting_war_room]] §12 |
+| Paste a draft, see who already tried it and get alerts | Talking | owner: helps after drafting, not during | [[ideas/drafting_war_room]] §12 |
+| Own labels for ideas, such as pillars | Talking | optional, never built in | [[ideas/drafting_war_room]] §12 |
+| For and against list per idea | Dropped | subjective, and nobody can tell what it misses | [[ideas/drafting_war_room]] §12 |
+| AI matching of similar bills | Dropped | cost and unpredictability | [[ideas/drafting_war_room]] §12 |
+| Drafting room as points, states and memo (v7) | Paused | not approved; the test comes first | [[ideas/drafting_war_room]] §11 |
+| War Room lanes, click a day for its timeline | Live | | [[ideas/war_room_scoping]] |
+| War Room and Search consistency; "what full bill page" | Talking | owner wants a talk on this alone | [[state/status_archive_2026H2]] |
+| Contact log with who was contacted and how | Paused | the team keeps no contact log today (owner 2026-12-20) | [[state/status_archive_2026H2]] |
+| Slack alerts for bills with a position | Approved | built; the owner connects the channel | [[state/va_build_queue]] |
+| Legislator page v9 | Live | | [[ideas/legislator_portfolio]] |
+| Votes on bills we support or oppose, per legislator | Approved | demo first | [[ideas/legislator_portfolio]] |
+| Elections on every legislator page | Live | Pennsylvania filled; Virginia needs a source; never removed unless no source exists | [[knowledge/election_results_sources]] |
+| "Laws they work on" for a legislator | Paused | no reliable source in either state | [[ideas/legislator_portfolio]] |
+| Dead carried-over bills folded into one line | Demo | owner's answer | [[ideas/carryover_session_display]] |
+| Member vote calls, Pennsylvania | Approved | other agent | [[testing/pa_replication]] |
+| Reading bills with AI for the vote forecast | Testing | score on 2027 votes, then the owner decides on cost | [[testing/first_vote]] |
+| Confidence rank on each member guess | Talking | needs an owner choice on a mockup | [[ideas/future_improvements]] |
+| Committees remember ideas they killed | Talking | needs full bill text and an owner call | [[testing/room_memory]] |
+| Similar bills in other states, as a percent | Demo | shown on the HB 1515 draft | [[architecture/text_similarity]] |
+| Changes tab: what changed on a bill, and when | Approved | waits for the 2027 session | [[architecture/change_ledger]] |
+| "Days without an incident" counter | Approved | scoped, not built | [[architecture/incident_counter]] |
+| Master site for the whole network | Paused | needs its own demo first | [[ideas/executive_site]] |
+| New York site | Approved | after Pennsylvania's rollover | [[ideas/state_baseline_parity]] |
+| Site-wide redesign | Paused | owner's explicit go-ahead only | [[state/status_archive_2026H2]] |
+| Repo going private | Paused | owner 2026-12-16 | [[ideas/going_private]] |
+| Virginia site address with `-va` | Paused | parked by the owner | [[workflow/va_worker_rename]] |
+| Business brief for marketing and grants | Live | handed over 2026-12-21 | [[ideas/business_handoff_brief]] |
