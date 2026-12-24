@@ -43,10 +43,9 @@ def last_message(path):
     found = None
     with open(path, encoding="utf-8") as fh:
         for line in fh:
-            try:
-                d = json.loads(line)
-            except ValueError:
-                continue            # a half-written last line
+            if not line.endswith("\n"):
+                break               # still being written: only the last line can lack its newline
+            d = json.loads(line)    # any other unreadable line could hide a message, so it raises and main() says so
             if d.get("isSidechain"):
                 continue
             att = d.get("attachment") or {}
@@ -94,7 +93,9 @@ def main():
         count = seen.get("count", 0) + 1 if seen.get("when") == when else 1
         with open(path, "w", encoding="utf-8") as fh:
             json.dump({"when": when, "count": count}, fh)
-    except (Exception, SystemExit) as e:    # a broken lock must be seen, not silently open
+    # Broad on purpose, and it reports: a crashed hook lets the thread stop with nothing on the owner's screen. SystemExit
+    # is how tools/brain.py says git failed.
+    except (Exception, SystemExit) as e:
         print(json.dumps({"systemMessage": f"Filing lock could not run, so this thread was NOT checked: {e!r}"}))
         return 0
     why = "; ".join(bad)

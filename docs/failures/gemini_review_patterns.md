@@ -1193,4 +1193,8 @@ PR 348 (Gemini, 6 medium) on `tools/verify_site/run.mjs`.
 "No, don't implement AI matching." is 33 characters: a decision, gone with no warning. Length was standing in for "nothing
 to save". **Rule:** an exemption in a lock is a closed list of what is harmless, never a proxy such as size, count or age.
 Everything else must say "none" out loud.
+Same round, **taken:** Semgrep's house rule caught an unreadable transcript line being skipped with no signal (now it
+reports "not checked"); Gemini: ignore stray files in the skills folder, name the encoding in the test. **Rejected**
+(Gemini): skip rows with no timestamp, and narrow the final `except`. Both would let the lock open without a word; the
+handler prints what went wrong where the owner sees it.
 

@@ -106,7 +106,8 @@ def find(query, top=8):
             if m and resolve(m.group(1), i):
                 about[resolve(m.group(1), i)] += " " + line
     skills = os.path.join(ROOT, RULES[1])
-    for path in [RULES[0]] + [f"{RULES[1]}{d}/SKILL.md" for d in sorted(os.listdir(skills))]:
+    how_to = [f"{RULES[1]}{d}/SKILL.md" for d in sorted(os.listdir(skills))]
+    for path in [RULES[0]] + [x for x in how_to if os.path.isfile(os.path.join(ROOT, x))]:
         with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
             pages[path] = fh.read()
     for page, text in pages.items():

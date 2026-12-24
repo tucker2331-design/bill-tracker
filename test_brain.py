@@ -79,7 +79,7 @@ def stamp(t):
 
 
 def gate(rows, at, unsaved=(), tasks=()):
-    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as f:
         f.write("\n".join(json.dumps(r) for r in rows) + '\n{"half')
     keep = brain.unsaved, brain.read_state
     brain.unsaved, brain.read_state = (lambda: list(unsaved)), (lambda: {"at": at} if at else {})
@@ -107,6 +107,14 @@ for short in ("No, don't implement AI matching.", "yes", "ok"):
 ok("lock: 'ok do it' that led to work is refused", gate([{**ask, "message": {"content": "ok do it"}}, tool], 0) != [])
 ok("lock: unpushed notes are refused even if filed", gate([ask], now + 5, unsaved=["not pushed"]) == ["not pushed"])
 ok("lock: waiting on background work may pause", gate([ask, tool], 0, tasks=[{"id": 1}]) == [])
+with tempfile.NamedTemporaryFile("w", suffix=".jsonl", encoding="utf-8") as bad:
+    bad.write('{"broken\n' + json.dumps(ask) + "\n")
+    bad.flush()
+    try:
+        filing_gate.last_message(bad.name)
+        ok("lock: an unreadable line in the middle is never skipped quietly", False)
+    except ValueError:
+        ok("lock: an unreadable line in the middle is never skipped quietly", True)
 with open(os.path.join(ROOT, ".claude", "skills", "job", "SKILL.md"), encoding="utf-8") as fh:
     skill = fh.read()
 with open(os.path.join(ROOT, ".claude", "settings.json"), encoding="utf-8") as fh:
