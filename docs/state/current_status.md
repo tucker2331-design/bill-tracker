@@ -26,7 +26,6 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
-| Turn on the GitHub merge rule (project threads skip our local one) | first project job | [[workflow/project_setup]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |

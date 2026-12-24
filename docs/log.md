@@ -8,6 +8,9 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-24] decision | GitHub now refuses a merge until the four checks pass
+The owner turned on the ruleset "Checks must pass" on `main`, no bypass. Detail: [[workflow/project_setup]].
+
 ## [2026-12-24] decision | Instructions cut to one short file, every rule kept
 `CLAUDE.md` 18.7 KB to about 10 KB; the required start is one page. Each rule's meaning, reason, home and enforcement:
 [[workflow/rules_register]]. The design checks became the `demo` skill (project threads don't run the hook that carried

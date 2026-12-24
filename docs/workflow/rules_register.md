@@ -55,7 +55,7 @@ The old file is kept whole: [[workflow/claude_md_archive_2026-12-24]].
 | Rule | Meant | Why | Where | Enforced by |
 |---|---|---|---|---|
 | Not approved, not built | Demo first, then exactly that | "stop your pushing something i didnt approve" | C | judgment |
-| Approved ships 1:1 | "exactly how we designed it, not close enough" | The legislator page shipped looking different | C, V | `design-match`, once the GitHub rule is on |
+| Approved ships 1:1 | "exactly how we designed it, not close enough" | The legislator page shipped looking different | C, V | `design-match`, required by GitHub before any merge |
 | Brief first | Agree on done before starting | Quality slipped with too much at once | C, project instructions | judgment |
 | Don't stop | Finish approved work without checking in | "You should never stop working unless told to stop." | C | judgment |
 | Stay on the task | No side trips | "stay on task" | C | judgment |

@@ -16,11 +16,9 @@ owner. Nothing is pasted per job.
 is said, [[state/current_status]] kept to one page.
 
 **Project threads in the cloud do not run `.claude/settings.json` hooks.** So the rule that mattered most, no merge unless the
-site matches the approved designs, has to be enforced by GitHub on `main`. **NOT ON YET (2026-12-24):** Claude's access
-cannot change repo settings, so the owner turns it on: repo Settings > Rules > Rulesets > New branch ruleset; enforcement
-Active; target the default branch; "Require status checks to pass" with `design-match`, `prepush-audit`,
-`structural-tests` and `web-build`. All four reported on every pull request checked (#342 to #347), and nothing pushed to `main` outside
-a pull request in the 60 days before. Until then the instructions below are the only guard in cloud threads.
+site matches the approved designs, has to be enforced by GitHub on `main`. **On since 2026-12-24** (the owner's ruleset "Checks must pass"): `design-match`, `prepush-audit`,
+`structural-tests` and `web-build` must pass, nobody can bypass it, and `main` can't be deleted or force-pushed. Changing it
+is an owner step: repo Settings > Rules > Rulesets.
 
 ## What saves tokens here, and what could waste them
 - Measured on the long session: 70.8% of usage was re-reading and it carried 238,000 tokens on average. A short thread per job is
@@ -44,6 +42,6 @@ Running the project:
 - When the owner mentions an idea, get it onto docs/ideas/idea_list.md that turn, then carry on with the current job.
 - Post only when something finishes, is blocked, or needs the owner. Keep a short list of what is waiting on them.
 - A job that needs the owner's personal notes must run on their Mac.
-- Threads here don't run the repo's local hooks, so nothing stops a bad merge for you: merge only when design-match,
+- Threads here don't run the repo's local hooks, and GitHub refuses a merge until the checks pass: merge only when design-match,
   prepush-audit, structural-tests and web-build are all green.
 ```
