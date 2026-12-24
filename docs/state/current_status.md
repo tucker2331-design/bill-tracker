@@ -27,6 +27,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Decision or step | Needed by | Where |
 |---|---|---|
 | Turn on the GitHub merge rule (project threads skip our local one) | first project job | [[workflow/project_setup]] |
+| Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
 | Yes or no on the instruction trim | none | [[workflow/how_we_work_audit]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
@@ -49,6 +50,7 @@ before asking: [[state/status_archive_2026H2]].
 5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]]) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
+6. California on a phone scrolls sideways by 30px on every page (found by the site check 2026-12-24).
 
 ## Standing limits
 - Not approved means not built: anything a visitor can see gets a demo first ([[workflow/approved_designs]]).

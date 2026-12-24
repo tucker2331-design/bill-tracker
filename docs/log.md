@@ -8,6 +8,11 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-24] access | Tester added to VA, PA and CA by hand
+Their Virginia request sat at "pending": `owners_configured` is false on all three sites, so no one has the Team screen that
+approves requests. At the owner's request one member was made active directly in each site's database (plain member, noted in
+`team_audit`); PA and CA got their team tables from the same definition as migration 0005.
+
 ## [2026-12-24] decision | One project, one thread per job; the setup is built
 Owner: "yes set it up". Built: a one-page [[state/current_status]] (long text kept in [[state/status_archive_2026H2]]),
 [[ideas/idea_list]], [[workflow/job_brief]], [[workflow/project_setup]], `REVIEW.md`, and the `verify` skill with
