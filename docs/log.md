@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-24] decision | Instructions cut to one short file, every rule kept
+`CLAUDE.md` 18.7 KB to about 10 KB; the required start is one page. Each rule's meaning, reason, home and enforcement:
+[[workflow/rules_register]]. The design checks became the `demo` skill (project threads don't run the hook that carried
+them); every judgment question is now printed by `tools/prepush_audit.py`. Two blind audits, findings fixed. Old file kept:
+[[workflow/claude_md_archive_2026-12-24]].
+
 ## [2026-12-24] access | Tester added to VA, PA and CA by hand
 Their Virginia request sat at "pending": `owners_configured` is false on all three sites, so no one has the Team screen that
 approves requests. At the owner's request one member was made active directly in each site's database (plain member, noted in

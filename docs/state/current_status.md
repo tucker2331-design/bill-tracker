@@ -28,7 +28,6 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | Turn on the GitHub merge rule (project threads skip our local one) | first project job | [[workflow/project_setup]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| Yes or no on the instruction trim | none | [[workflow/how_we_work_audit]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |
@@ -42,18 +41,18 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 Smaller owner steps (Slack webhook, sheet access, database updates, deleting a bad archive copy) may already be done; check
 before asking: [[state/status_archive_2026H2]].
 
-## READY (approved, blocked on nobody, in order)
+## READY (approved, in order; anything visible still gets its demo first)
 1. Legislator page: how a member voted on bills the team supports or opposes. Demo first ([[ideas/legislator_portfolio]] §8).
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
-4. Pennsylvania's January rollover, then the New York site.
+4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
 5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]]) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
-6. California on a phone scrolls sideways by 30px on every page (found by the site check 2026-12-24).
+6. California on a phone scrolls sideways by 30px on every page (found by the site check 2026-12-24). A fix, not a redesign.
 
 ## Standing limits
-- Not approved means not built: anything a visitor can see gets a demo first ([[workflow/approved_designs]]).
+- Not approved means not built, except a fix that puts a page back to how it was approved ([[workflow/approved_designs]]).
 - Paused by the owner: master site ([[ideas/executive_site]]), CA and NY forecasts, going private
   ([[ideas/going_private]]), the Virginia address rename ([[workflow/va_worker_rename]]), site-wide redesign.
 
@@ -70,7 +69,8 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Process:** [[workflow/reviewer_strategy]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
-- **2026-12-24:** the site check (`tools/verify_site`), a one-page status, and one idea list.
+- **2026-12-24:** the site check, a one-page status, one idea list, and short instructions with a register of every rule
+  ([[workflow/rules_register]]).
 - **2026-12-21:** War Room lanes and click-a-day timeline (#346, #347).
 - **2026-12-21:** legislator page v9, address lookup, co-patron party letters (#343, #344, #345).
 - **2026-12-21:** every approved finding of the design audit except #10 (#341, #342).

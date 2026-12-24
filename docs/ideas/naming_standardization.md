@@ -5,7 +5,7 @@ status: active
 open_loop: Phase 1 DONE 2026-12-20 (every workflow title, the title-keyed trigger, alert wording, Health labels; check = pre-push point 20). Next: Phase 2 (workflow FILE renames + their 17 consumers, one PR), then Phase 3, which has owner-only steps (see "Status and owner steps").
 ---
 
-# Naming standardization — audit and plan (queued)
+# Naming standardization — audit and plan (Phase 1 live)
 
 **Owner, 2026-12-17:** "a standardization audit and plan for update … things like section 9, accuracy sentinel etc,
 like I don't know what that means, and I don't want a quippy one-liner for each … I want standardized names so I can
@@ -42,7 +42,7 @@ workflow titles in GitHub, and the words in these docs.
 - **"Section 9"** appears in 65 files (code and docs). **"X-Ray"** appears 98 times in code.
 - **Cloudflare Workers:** `bill-tracker` (VA), `bill-tracker-pa`, `bill-tracker-ca`.
 
-## The proposed schema (draft — needs the owner's sign-off)
+## The schema (approved and live since 2026-12-20; the exact lists are in `tools/workflow_names.py`)
 
 Every name is built from three parts, in this order:
 

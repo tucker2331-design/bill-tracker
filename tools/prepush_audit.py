@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Machine-executable half of the 15-point pre-push audit (Fable B-3).
+"""Machine-executable half of the 21-point pre-push audit (Fable B-3).
 
 Prose rules fire only when the model THINKS to apply them — PR #189 (Fable's own) shipped an
 output-affecting change with no WORKER_OUTPUT_LOGIC_VERSION bump; a bot caught it a PR later
@@ -14,7 +14,7 @@ Usage:
   python3 tools/prepush_audit.py --range A..B          # an arbitrary range (used by the self-test)
 
 Exit non-zero if any hard check FAILs. WARN/reminder lines never fail the build — they print the
-judgment-only points (the human still owns those). See CLAUDE.md "Pre-Push Audit (15 points)".
+judgment-only points (the human still owns those). Full text: docs/workflow/three_phase_protocol.md.
 """
 import argparse
 import os
@@ -172,15 +172,26 @@ def warns(files):
 
 
 JUDGMENT_CHECKLIST = """\
-Judgment-only points (the script can't check these — confirm each):
-  #2  Function scope: new functions defined BEFORE all call sites (not inside a conditional/try/loop).
-  #5  Architecture conformance: matches docs/architecture/calendar_pipeline.md (update the doc if flow changed).
-  #7  Cross-list validation: no accidental overlap between NOISE/EVENT/MEETING/ADMIN/FLOOR lists.
- #11  Side-effect gating: a state-carrying side effect needed to RECOVER must not sit inside a gate that
-      can stay permanently true — hoist it out (audit #51).
- #14  Threshold calibration: any absolute breaker threshold still correct against the new steady-state?
- #15  Sentinel collision: is a default-on-failure value ever a legitimate runtime value? Track presence
-      as a separate flag if so (audit #53/#15)."""
+Questions the script can't answer. Answer each one that fits the change (full text and the bug behind each:
+docs/workflow/three_phase_protocol.md):
+  #1  Word lists: a changed keyword list covers every verb form (refer, refers, referred, referring)?
+  #2  Function order: every new function defined before it is called, at the top level, not inside an if/try/loop?
+  #3  Old names and version numbers: searched docs/ for any this change makes wrong?
+  #5  Structure: still matches docs/architecture/calendar_pipeline.md, or the page is updated?
+  #7  Category lists: nothing sits in two of NOISE/EVENT/MEETING/ADMIN/FLOOR by accident?
+  #8  Imports: a new import used by pages/*.py also works from inside pages/ (cd pages && python -c "import x")?
+  #9  Missing values: every fallback text, bare continue or caught error has a visible tag, alert or counter beside it?
+ #10  Shadowed names: no local import or assignment reuses a module-level name that the function reads earlier?
+ #11  Recovery: anything the system needs to recover runs even when the check above it is stuck?
+ #12  Fallbacks: is the first choice still the one that works? A warning on every run for a day is a bug.
+ #13  Removed code: every variable set only on the removed path is set elsewhere or no longer read?
+ #14  Limits: every fixed alarm threshold still right for how the system behaves after this change?
+ #15  Defaults: can the value used on failure also be a real value? If so, record "missing" separately.
+  +   Calendar output: if this changes what a calendar row says (word lists included), is
+      WORKER_OUTPUT_LOGIC_VERSION raised? Without it the job keeps serving the old rows.
+  +   Callers: a changed column, signature or setting is updated everywhere it is used?
+  +   States: anything here true only for one state that belongs in that state's settings?
+  +   Missing identity, setting or empty result: refused, never treated as valid?"""
 
 
 def check_undefined_names(files, fails):

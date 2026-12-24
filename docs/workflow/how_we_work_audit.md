@@ -2,7 +2,7 @@
 tags: [workflow, efficiency, process]
 updated: 2026-12-24
 status: active
-open_loop: setup built 2026-12-24 ([[workflow/project_setup]]); still open are the owner's yes on the instruction trim below, and comparing usage after the first jobs
+open_loop: compare usage, redone work and lost ideas with the Nov 22 to Dec 24 session after the first few project jobs
 ---
 
 # How we work: usage audit and what Anthropic does
@@ -50,7 +50,12 @@ Weights from Anthropic's published relative prices: new input 1, stored 2, re-re
 
 Related: [[workflow/ai_usage_budget]], [[workflow/three_phase_protocol]].
 
-## Instruction trim: proposed, nothing removed yet
+## Instruction trim: done 2026-12-24 (owner: "yes but go point by point")
+Every rule, its reason and its new home: [[workflow/rules_register]]. Checked by two blind readers who saw only the new files.
+Round 1 (28 cases) found 13 contradictions, the worst being that the commit check as written skipped the change being
+committed. Round 2 (35 new cases) found a rule for every case. Findings from both were fixed.
+
+### As proposed
 Every session loads `CLAUDE.md` (18.7 KB) and is told to read four more pages first. Before 2026-12-24 that was about
 138 KB, roughly 35,000 tokens (estimated at 4 characters a token), before any work. The one-page status already took
 about 27 KB off.

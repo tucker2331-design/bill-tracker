@@ -20,7 +20,7 @@ FULL = """PROPOSAL AUDIT — run before this artifact is published, and show it 
   just written) that I did not open first. If you cannot name what governs a choice, STOP and go find it.
   A longer list of past mistakes never catches the next one; this question does.
 
-1 SOURCE      every number: where from, and are we authorized to have it? LIS API = 2025/2026 ONLY
+1 SOURCE      every number: where from, and are we authorized to have it? LIS API = 2025 ONWARD 
               (pre-2025 -> legacylis.virginia.gov CSV). Cannot name a source -> delete it, do not estimate.
 2 CLAIM CLASS each statement sourced / derived / asserted. "similar", "like this", "typical" = tripwires.
 3 PRIOR ART   has docs/ already decided this? Follow it or say plainly why you are overriding it.
@@ -46,7 +46,7 @@ CODE = """CODE GATE — you are writing code, which the audit used to skip entir
 * MEASURE      assert against a real measured baseline, not a plausible number."""
 
 TERSE = ("Proposal audit is live (docs/workflow/proposal_audit.md). If this turn produces a mockup, "
-         "stat list, feature proposal or recommendation: source every number (LIS = 2025/26 only), "
+         "stat list, feature proposal or recommendation: source every number (LIS API = 2025 onward), "
          "label claim class, check docs/ for prior decisions, apply every clause of any rule you cite, "
          "no prose-per-case, verify the arithmetic, write for a volunteer rather than an expert, and keep "
          "the visual grey-by-default -- no coloured bands or accent rails, colour only for standing meanings. "

@@ -4,6 +4,9 @@ updated: 2026-12-17
 status: active
 ---
 
+> **2026-12-24:** the checks now also live in the `demo` skill (`.claude/skills/demo/SKILL.md`), because project threads don't
+> run the hook below. This page keeps the reasons.
+
 # The Proposal Audit — the missing gate before anything is SHOWN
 
 > Owner, 2026-07-27: *"I'm curious why you don't ever use the brain to run your ideas through checkpoints etc.

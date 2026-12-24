@@ -1,12 +1,13 @@
 ---
 tags: [workflow, protocol]
-updated: 2026-05-11
+updated: 2026-12-24
 status: active
 ---
 
 # 3-Phase Operating Protocol
 
-Every task follows this lifecycle. No exceptions. Referenced from CLAUDE.md as the authoritative version.
+The detail behind `CLAUDE.md`: the full audit points and the bug behind each. Open it when a question the audit script
+prints needs its background.
 
 ## PHASE 1: Context Routing (before writing code)
 
@@ -21,7 +22,7 @@ Every task follows this lifecycle. No exceptions. Referenced from CLAUDE.md as t
 | Current focus / what's active right now | [[state/current_status]] + [[state/open_anti_patterns]] |
 | Multiple categories | Read all relevant pages. When in doubt, read `docs/failures/` — cheapest way to avoid regressions. |
 
-Always read [[index]] first to know what pages already exist.
+Start at [[state/current_status]]; search [[index]] when you need a page it does not link.
 
 ## PHASE 2: Pre-Push Audit
 
@@ -47,6 +48,34 @@ Before committing, walk this checklist. **Points 1-9** are the original audit; *
 14. **Threshold Calibration Check.** Whenever a PR's diff is architecturally significant (changes the worker's row processing pipeline, classifier, recovery surface, or breaker inputs), grep every existing absolute threshold against the new steady-state and flag any that would now trip on healthy operation. **Treat any cycle-stable breaker trip as a CRITICAL calibration bug, not a transient.** Prefer delta-vs-rolling-baseline thresholds for metrics whose floor depends on system behavior; reserve absolute thresholds for genuine catastrophes (cardinality-bounded floors, hard memory limits, etc.). Worked example: PR-C1's `meeting_unsourced >= 50` (set against a pre-PR-C7 baseline of ~9) froze Sheet1 for 3+ days after PR-C7 shipped because the steady-state floor moved to ~150. See [[failures/assumptions_audit#53]].
 15. **Sentinel-Value Collision Check.** For any state cell read or persisted-value load with a default-on-failure path, ask: *"is the default ever a legitimate runtime value?"* If yes, track presence as a separate boolean flag (not encoded by the value being zero / empty / etc.). Same root class as `Optional` / `Maybe`-type-confusion bugs in any language — the explicit-presence pattern is the universal answer. Worked example: PR-C7.0.4's initial fix keyed delta-check activation on `last_known_good_meeting_unsourced > 0`, which collided with the legitimate post-PR-C7.1 scenario where the classifier fix drives `meeting_unsourced` to 0 (Y2 = "0" is a valid baseline, not "baseline absent"). See [[failures/assumptions_audit#53]] (Codex P2 fold-in).
 
+**Points 16-21 are fully mechanical** (moved here from `CLAUDE.md` 2026-12-24; `tools/prepush_audit.py` runs them on every push):
+
+16. **Stranded-Work Check (mechanical, B-7).** Unfinished work must be reachable from the to-do. A vault page carrying a residual declares `open_loop: <one line>` in its frontmatter, and `tools/open_loops.py` FAILS the audit unless `docs/state/current_status.md` wikilinks that page; a page marked `status: shipped` (or `archived`) may not declare one. Runs on EVERY push — a diff-scoped check would never see the page that *dropped* the link. **Rationale:** `NEXT` was defined as "needs owner infra / a decision", so an unblocked engineering residual had no lane (not NOW, not NEXT) and survived only inside `docs/ideas/`, invisible to every "is the to-do clear?" check — that is exactly how the §9 relative-time residual sat. The new `READY` lane + this check close it. Never trust `status:` alone as a signal: nearly every vault page says `active` (measured 2026-07-10: 65 of 80), so the field carries almost no information.
+17. **Undefined-Name Gate (mechanical, audit #105).** `tools/prepush_audit.py` runs `python3 -m pyflakes` on
+    changed worker `.py` files and FAILS on `undefined name`. **Why it exists:** the 0→66 regression was an
+    `UnboundLocalError` inside a broad `except`, so it reached production wearing an API-outage costume and
+    survived three wrong diagnoses. Pyflakes catches that class statically, before a cycle ever runs.
+18. **Secret Scan (mechanical, going private).** `tools/secret_scan.py` FAILS on a live credential shape in any tracked
+    file or in any commit the push adds (a key added then removed stays in history). Repo-wide, every push: GitHub's free
+    secret scanning stops covering the repo once it is private. See `docs/ideas/going_private.md` A7.
+19. **Workflow Token Rights (mechanical, 2026-11-22).** `tools/workflow_permissions.py` FAILS unless every
+    `.github/workflows/*.yml` declares a `permissions:` block (top level, or in every job) and none uses `write-all`.
+    **Why:** 25 of 38 workflows inherited the repo default; when the owner sets the default to Read, a job leaning on the
+    old default would break with nothing in the diff to explain it. Declared rights make the setting irrelevant.
+20. **Workflow Names (mechanical, 2026-12-20).** `tools/workflow_names.py` FAILS unless every workflow title reads
+    `<Where> · <What> · <Kind>` (fixed lists; Where = one of 56 jurisdiction codes, US, ALL or MASTER), titles are
+    unique, and every `workflow_run` trigger names an existing title. **Why:** the owner couldn't tell what "Section 9"
+    or "Mastermind Ghost Worker 2" meant; and a `workflow_run` trigger keys on the TITLE, so a rename that missed one
+    would silently stop the job it starts. Plan: `docs/ideas/naming_standardization.md`.
+21. **Source Register (mechanical, 2026-12-20).** `tools/source_register.py` FAILS when pipeline code reads an outside
+    source (a URL on a non-infrastructure host, an LIS blob file, a bulk-file name) that `states/source_register.json`
+    does not list with what the shared code assumes about it, how that breaks, and the check that would notice (or a
+    plain `unwatched` reason). It also fails on a watcher file that no longer exists and on a stale entry. **Why:** LIS's
+    HISTORY.CSV froze for 4.5 months because "the history file keeps up" was an assumption no check owned, and our
+    outside checks compare our copy with the source, so a frozen source passes them. The owner's machine image: one
+    machine shipped to 50 states, each set up a little differently; the register is the record of what moves per state.
+    See `docs/architecture/state_source_register.md` and `docs/workflow/the_machine.md`.
+
 ## PHASE 3: Write-Back Mandate
 
 **Nothing learned in a session may be lost.**
@@ -59,7 +88,8 @@ Before committing, walk this checklist. **Points 1-9** are the original audit; *
 | API quirk | [[knowledge/lis_api_reference]] or new page in `docs/knowledge/` |
 | Architecture change | [[architecture/calendar_pipeline]] (or a sibling architecture page) |
 | Test result / metric delta | [[testing/crossover_week_baseline]] progress tracker table |
-| Idea or trade-off | [[ideas/future_improvements]] |
+| Idea from the owner | [[ideas/idea_list]], the same turn |
+| Engineering note or trade-off | [[ideas/future_improvements]] |
 | PR event (opened/merged/closed) | [[log]] — newest at top, `## [YYYY-MM-DD] pr | <title>` |
 | Change in active focus | [[state/current_status]] |
 | New silent-fallback anti-pattern found in code | [[state/open_anti_patterns]] |
