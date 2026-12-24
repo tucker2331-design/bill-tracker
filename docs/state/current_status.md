@@ -57,7 +57,7 @@ status: active
   principles (e.g. the War Room vs bill-card mismatch): list what to fix and **demo the fixes, do not implement** — DEMOED
   2026-12-20, 12 findings, awaiting owner yes/no: [[design/ui_standardization_audit]];
   (2) the **drafting room** redesigned through every legislator-page critique, **old and new side by side**
-  ([[ideas/drafting_war_room]]) — v7 demo (§11, 2026-12-24) awaiting owner review. First in the queue: the legislator pages ([[ideas/legislator_portfolio]]).
+  ([[ideas/drafting_war_room]]) — v7 demo reviewed 2026-12-24, not approved (§12); redlines test proposed. How we work: [[workflow/how_we_work_audit]] awaiting owner choice. First in the queue: the legislator pages ([[ideas/legislator_portfolio]]).
 
 - **🔔 BRING BACK (owner 2026-12-20): the Search ↔ War Room visual-consistency conversation, and "what full bill page".**
   Owner: "for the search and war room consistencey delay that convo for later where we can focus on it soley. bring it

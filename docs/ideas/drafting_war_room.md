@@ -2,7 +2,7 @@
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
 updated: 2026-12-24
 status: active
-open_loop: v7 working demo (2026-12-24, §11) built from a real drafting job and critiqued three rounds; awaiting owner review. Nothing built in the site.
+open_loop: v7 not approved; owner likes redlines (§12); a test on real amended bills is proposed before any screen
 ---
 
 # The drafting room — a War Room for a bill before it has a number
@@ -299,3 +299,16 @@ empty bill / reach the sponsor before filing / find a sponsor. State copies of t
 amendments); a searchable text of the law per state; which code sections a VA bill amends; how one shared draft is stored
 across per-state sites. **Not read in full:** competitor product pages (blocked by the network policy; search extracts
 only), so claims about them are secondary.
+
+## §12 Owner critique of v7, and redlines (2026-12-24)
+
+- **For/against list rejected:** picked by us, subjective, and nobody can tell what it misses. Rule: the site only states what
+  it can check completely, and says what it did not search.
+- **No built-in pillars.** Groups may add their own labels.
+- **No AI matching:** cost and unpredictability (owner).
+- **"Another place to fill in"** is the failure to avoid; people already draft in a doc.
+- **Liked: redlines.** A group records what it won't give up, and the site tracks whether a supported bill still keeps it.
+- **Must be solved objectively first (owner):** a change elsewhere that guts a line left untouched; bills of hundreds of
+  pages where nobody highlights the right part.
+- **Proposed test, not approved:** VA 2026 bills that were amended; compare whole versions with plain software; count harmful
+  changes caught, missed, and false alarms against a hand-checked answer key.

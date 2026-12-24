@@ -8,6 +8,10 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-24] audit | How we work: usage measured, Anthropic's published workflow read
+Findings and proposals: [[workflow/how_we_work_audit]]. Drafting room v7 critique and the redline direction:
+[[ideas/drafting_war_room]] §12. Nothing built.
+
 ## [2026-12-24] demo | Drafting room v7: points, one shared draft, states as differences
 Built from a real drafting job, four structures argued, three critic rounds. Private demo; nothing built in the site.
 Design and open questions: [[ideas/drafting_war_room]] §11. **Manual LIS requests (5, public read):** 2 to the version
