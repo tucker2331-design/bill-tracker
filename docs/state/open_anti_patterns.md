@@ -6,6 +6,9 @@ status: active
 
 # Open Anti-Patterns in Code
 
+> **Open as of 2026-12-24:** #10 (theoretical), #21 (bill class for carried bills, partly fixed), #22 (same-day Virginia
+> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee). Everything else below is history.
+
 > **BACKLOG AUDITED 2026-07-07 (owner asked to clear it): essentially PAID DOWN.** #1-#7 + #9 resolved
 > (PR#25 / PR-B / PR-C7.0.6); **#8 confirmed RESOLVED** by the C8 route-first admin classification; **#10 is
 > the only genuinely-open item** — a THEORETICAL `nan or default` WARN in the STM body, correctly deferred:

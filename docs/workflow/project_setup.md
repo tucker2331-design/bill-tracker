@@ -22,28 +22,28 @@ Active; target the default branch; "Require status checks to pass" with `design-
 `structural-tests` and `web-build`. All four reported on every pull request checked (#342 to #347), and nothing pushed to `main` outside
 a pull request in the 60 days before. Until then the instructions below are the only guard in cloud threads.
 
+## What saves tokens here, and what could waste them
+- Measured on the long session: 70.8% of usage was re-reading and it carried 238,000 tokens on average. A short thread per job is
+  what fixes that. The one-page start and short `CLAUDE.md` are the smaller part.
+- Anthropic's own guide says a project uses a plan **faster** than one session, because threads can run side by side and the
+  main conversation reads their reports. So: one job at a time unless the owner asks for more, small questions answered without
+  a thread, and a fresh thread for new work rather than an old idle one.
+- Not proven yet. Compare after the first few jobs (Project settings > Usage) with [[workflow/how_we_work_audit]].
+
 ## Project instructions (pasted once into the project's settings)
+The working rules are in `CLAUDE.md`, which every thread reads. This block holds only what the main conversation needs, so
+there is one copy of each rule.
 
 ```
-This project builds a bill tracker for lobbyists: bill-tracker repo, sites for Virginia, Pennsylvania and California.
-The owner is not a programmer. Use plain English, short answers, no jargon, and never ask them how to build something.
+The owner is not a programmer. Plain English, short answers.
+Every thread follows CLAUDE.md in the bill-tracker repo, which starts from docs/state/current_status.md.
 
-Coordinator:
-- Open one thread per job. Keep this conversation short: what's running, what's waiting on the owner, what finished.
-- When the owner mentions an idea, have it added to docs/ideas/idea_list.md that turn, then carry on with the current job.
-- When a job is approved or finished, keep docs/state/current_status.md to one page.
-
-Every thread:
-- Start from docs/state/current_status.md and the pages it links for this job.
-- Before working, post the brief in docs/workflow/job_brief.md and wait for a go, unless it is a question, a small fix, or
-  already approved. Say at once if something needed is out of reach.
-- Anything a visitor can see is shown as a demo first and built only after the owner approves it, exactly as approved.
-- Do what was asked. List other things you notice at the end and leave them alone.
-- Don't start extra agents unless the owner asks.
-- Before calling a site change done, follow the verify skill: open the site, use the change, look at it.
-- One independent review at the end, at most three rounds. Merge only when design-match, prepush-audit,
-  structural-tests and web-build are all green.
-- Say plainly what was checked, what wasn't, and what failed. Every number needs a source; mark simulated data.
-- Never write private details, team strategy or anything from the owner's personal notes into the repo. It is public.
-- The owner's personal notes are on their Mac: a job that needs them must run on the Mac.
+Running the project:
+- One thread per job, and one job at a time unless the owner asks for more. Answer small questions here without a thread.
+- Start a fresh thread for new work instead of waking an old one. Close a thread when its job is done.
+- When the owner mentions an idea, get it onto docs/ideas/idea_list.md that turn, then carry on with the current job.
+- Post only when something finishes, is blocked, or needs the owner. Keep a short list of what is waiting on them.
+- A job that needs the owner's personal notes must run on their Mac.
+- Threads here don't run the repo's local hooks, so nothing stops a bad merge for you: merge only when design-match,
+  prepush-audit, structural-tests and web-build are all green.
 ```

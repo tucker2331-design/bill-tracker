@@ -15,11 +15,11 @@ External bot review (Codex, Gemini) runs on every open PR. **The bots do not re-
    - **good / necessary** → fix in code
    - **noise** → respond inline noting why not (rare; assume necessary by default)
 3. **Implement** the fixes.
-4. **Re-walk the 15-point pre-push audit** on the new diff. Fixes can introduce new issues — especially when the original review missed something the fix surfaces.
+4. **Re-walk the pre-push audit** on the new diff. Fixes can introduce new issues — especially when the original review missed something the fix surfaces.
 5. **Push** the fold-in commit. Tight commit message that lists each finding + how it was addressed.
 6. **Brain writeback** in the same PR:
    - log entry noting the fold-in
-   - `assumptions_audit` entry IF the finding revealed a recurring bug class (not for one-off style nits)
+   - `assumptions_audit` entry IF the bug had already shipped; anything caught before that goes in [[failures/gemini_review_patterns]]
 
 ## What counts as a real signal
 
@@ -31,7 +31,7 @@ External bot review (Codex, Gemini) runs on every open PR. **The bots do not re-
 ## What NOT to do
 
 - Don't reply to a fixable finding without also pushing a fix. The bot doesn't re-read; the human reviewer sees an unaddressed comment.
-- Don't fold in a fix without re-walking the 15-point audit. Same-class regressions are common (see PR #44 Codex fold-in revealing the dormant `UnboundLocalError`).
+- Don't fold in a fix without re-walking the pre-push audit. Same-class regressions are common (see PR #44 Codex fold-in revealing the dormant `UnboundLocalError`).
 - Don't promote a single bot catch into a new CLAUDE.md Standard or new audit Point unless the same shape has appeared multiple times. One nit ≠ a universal rule.
 
 ## Examples in this session

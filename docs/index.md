@@ -6,7 +6,7 @@ status: active
 
 # Project Brain — Index
 
-The catalog of every page in this wiki. Open this first when looking something up. The LLM should also read this before answering any substantive question so it knows what pages already exist (don't duplicate, update in place).
+The catalog of every page in this wiki. Search it when a job needs a page that [[state/current_status]] doesn't link, and before writing a new page (don't duplicate, update in place).
 
 Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qualified when the filename is ambiguous.
 
@@ -65,9 +65,11 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[workflow/deploy_cloudflare_pages]] — **the decided host: React+Vite → Cloudflare Pages; repo is prepped (_redirects, node pin), owner does the 5-min dashboard Git-connect (exact settings inside)**
 - [[workflow/source_miss_visibility]] — mandatory rule: no silent fallback on a source miss
 - [[workflow/persistent_memory]] — this `docs/` folder IS the brain; not global memory
+- [[workflow/rules_register]] — **every rule: what the owner meant, why it exists, where it lives, what enforces it**
+- [[workflow/claude_md_archive_2026-12-24]] — the old CLAUDE.md, whole; reference only
 - [[workflow/project_setup]] — how the owner and Claude work: one project, one thread per job, and the project instructions
 - [[workflow/job_brief]] — the five-line brief posted before every job
-- [[workflow/how_we_work_audit]] — where this project's Claude usage goes (71% re-reading), what Anthropic publishes about its own workflow, proposed changes.
+- [[workflow/how_we_work_audit]] — where this project's Claude usage goes (71% re-reading), what Anthropic publishes about its own workflow, changes.
 - [[workflow/ai_usage_budget]] — AI helper-agent budget rules ($5 cap; max 3 agents at once; stop at 70%); 2026-10-26 overrun incident ($10.73).
 - [[workflow/zero_routine_maintenance]] — Standard #8: 50-state SaaS requires zero ongoing per-state maintenance; humans get pinged only for true anomalies
 - [[workflow/use_tools_when_stuck]] — methodology note: consult the actual upstream source (WebFetch, API probes, etc.) alongside local reasoning, not instead of it

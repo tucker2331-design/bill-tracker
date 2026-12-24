@@ -12,7 +12,7 @@ status: active
 
 When the LLM would ordinarily save a persistent memory (user preference, project fact, failure lesson, workflow rule, API quirk), it writes to a page in `docs/` instead. See the routing table in [[workflow/three_phase_protocol#PHASE 3: Write-Back Mandate]].
 
-When the LLM starts a new session, it reads [[index]] + [[state/current_status]] + [[state/open_anti_patterns]] before answering any substantive question. That's enough context for most tasks. Other pages are loaded on demand per the Phase 1 routing table.
+When the LLM starts a new session, it reads [[state/current_status]], then only the pages that job needs.
 
 ## Why
 

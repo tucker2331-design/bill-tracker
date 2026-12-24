@@ -8,7 +8,7 @@ status: active
 
 This folder is an **Obsidian vault**. It's the single source of truth for everything the project has learned about itself: architecture, domain knowledge, failure lessons, workflow, and live state.
 
-Open this vault in Obsidian (point Obsidian at this `docs/` directory). Start at [[index]].
+Open this vault in Obsidian (point Obsidian at this `docs/` directory). Start at [[state/current_status]].
 
 ## How this vault works
 
@@ -21,7 +21,7 @@ The pattern is the **LLM-Wiki** approach (a general convention for persistent, L
 
 ## Entry points (read in this order)
 
-1. [[index]] — catalog of every page. Drill here first.
+1. [[state/current_status]] — start here; [[index]] is the catalog to search when a page isn't linked there.
 2. [[state/current_status]] — what's active right now, which PR is open, what the bug count is.
 3. [[state/open_anti_patterns]] — known silent-fallback debt in the code.
 4. [[log]] — chronological record of ingests / decisions / PRs.
@@ -34,8 +34,8 @@ intentionally separate while the New York engine is being scoped and validated.
 Read [[workflow/persistent_memory]] first. The short version: **this vault is THE brain for this project**. Not global `~/.claude/` memory. All persistent memory writes land here.
 
 The operating lifecycle is in [[workflow/three_phase_protocol]]:
-- **Phase 1 — Context routing:** read [[index]] first, then the specific pages relevant to the task.
-- **Phase 2 — Pre-push audit:** run the 15-point checklist before every commit (originally 9 points; expanded to 15 in PR-C7.0.5 — see [[workflow/three_phase_protocol]] for the canonical list).
+- **Phase 1 — Context routing:** read [[state/current_status]] first, then the specific pages relevant to the task.
+- **Phase 2 — Pre-push audit:** run `python3 tools/prepush_audit.py --cached` before every commit; the full points are in [[workflow/three_phase_protocol]].
 - **Phase 3 — Write-back:** every lesson, API quirk, failure, metric delta, and PR event gets filed back into the vault before the session ends.
 
 ## Vault structure
