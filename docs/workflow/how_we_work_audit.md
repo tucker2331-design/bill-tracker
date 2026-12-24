@@ -2,7 +2,7 @@
 tags: [workflow, efficiency, process]
 updated: 2026-12-24
 status: active
-open_loop: owner has not chosen between Projects and one session per job; the verify skill, REVIEW.md and instruction trim are proposed, not approved
+open_loop: setup built 2026-12-24 ([[workflow/project_setup]]); still open are the owner's yes on the instruction trim below, and comparing usage after the first jobs
 ---
 
 # How we work: usage audit and what Anthropic does
@@ -49,3 +49,21 @@ Weights from Anthropic's published relative prices: new input 1, stored 2, re-re
 6. Trim old instructions; fewer GitHub wake-ups.
 
 Related: [[workflow/ai_usage_budget]], [[workflow/three_phase_protocol]].
+
+## Instruction trim: proposed, nothing removed yet
+Every session loads `CLAUDE.md` (18.7 KB) and is told to read four more pages first. Before 2026-12-24 that was about
+138 KB, roughly 35,000 tokens (estimated at 4 characters a token), before any work. The one-page status already took
+about 27 KB off.
+
+| What | Now | Proposed | Why it is safe |
+|---|---|---|---|
+| 21-point audit in `CLAUDE.md` | 8.5 KB, almost half the file | one line: run `tools/prepush_audit.py`, plus the seven judgment points as short questions | the full text already lives in [[workflow/three_phase_protocol]]; CI enforces the mechanical points |
+| "Read `docs/index.md` first" | 55 KB read every time | search it when a page is needed | it is a catalog; the start page links what a job needs |
+| "Read `open_anti_patterns.md` first" | 29 KB read every time | read when touching data code | it is about data code only |
+| "Current Goal" and crossover-week text | 654 characters | one line pointing at the start page | the goal was reached on 2026-06-06 |
+| Architecture section | 2.4 KB | link to [[architecture/calendar_pipeline]] | same facts live there |
+| "No exceptions", "NON-NEGOTIABLE" wording | all through | the rule and its reason in plain words | Anthropic found emphasis for old models makes new ones overdo it |
+| The eight engineering standards | 2.6 KB | **keep** | these are the owner's rules |
+| Write-back table, New York note | 2.4 KB | **keep** | this is what stops knowledge being lost |
+
+Result: about 94 KB less to read before each job, around 23,000 tokens (same estimate).
