@@ -3,6 +3,7 @@ tags: [workflow, cloudflare, virginia, owner-step]
 updated: 2026-11-19
 status: active
 open_loop: Rename the Virginia Worker bill-tracker → bill-tracker-va (owner asked 2026-11-19, parked "for later"). Steps below; the code change waits until the owner renames it in Cloudflare.
+answers: why is the Virginia site not named with VA
 ---
 
 # Rename the Virginia site to `bill-tracker-va` (parked for later)

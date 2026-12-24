@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 1: Statistician's position memo
 
 Labels: **[repo]** from project files · **[audit]** from the saved audit (`stat/boot.out`; `math/bounds.out` where noted) · **[research]** cited source · **[judgment]** my statistical reading. Arithmetic is shown.

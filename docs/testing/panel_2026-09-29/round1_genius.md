@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 1 — the Genius: stop predicting ballots, start routing information
 
 Labels: **[R]** from the repo · **[W]** from research (linked) · **[M]** my own computation on repo data (method stated) · **[C]** conjecture.

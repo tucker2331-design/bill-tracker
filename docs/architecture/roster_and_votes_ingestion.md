@@ -3,6 +3,7 @@ tags: [architecture, ingestion, roster, votes, war-room, scoping]
 updated: 2026-12-19
 status: active
 open_loop: The ROSTER half is BUILT (2026-12-19, va_legislators.py writes Committee_Roster daily; see the section below) — the votes half is SCOPED, not built. W5 CLOSED (re-measured 2026-07-27: 9,129 votes / 318,282 member-vote pairs / 147 members / vocab Y,N,X,A / 0 malformed) — the matrix is already in a blob we fetch, so ZERO per-member API calls, and the storage estimate drops ~10x to ~1M cells. Endpoints + fields all probe-confirmed structural (chair/party/district/votes). Unresolved before build — (1) companion-bill sourcing has no confirmed endpoint; (2) the votes store must NOT be Sheets (volume blows the 10M-cell ceiling) — D1 vs Azure-blob-mirror is an owner/architecture call; (3) whether vote ingest lives in calendar_worker or its own worker (the roster answered it: its own daily job).
+answers: where do committee members and votes come from
 ---
 
 # Roster & member-vote ingestion — scoping (the data under the War Room)

@@ -2,6 +2,7 @@
 tags: [testing, calibration, prediction, fate]
 updated: 2026-09-29
 status: active
+answers: will a bill get out of its first committee
 ---
 
 # Bill fate at the first committee (2026-09-29)

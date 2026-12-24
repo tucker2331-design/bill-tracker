@@ -2,6 +2,7 @@
 tags: [testing, audit, crossover, ground-truth]
 updated: 2026-04-19
 status: complete
+answers: how accurate was the calendar during crossover week
 ---
 
 # Crossover Week Audit — Full-Window Ground Truth Pass

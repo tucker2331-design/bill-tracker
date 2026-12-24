@@ -3,6 +3,7 @@ tags: [ideas, security, github, privacy, owner-request]
 updated: 2026-12-16
 status: active
 open_loop: ON HOLD (owner 2026-12-16, "not going private rn") — repo stays public; no date. If revived: §D step 1 first (VA key, then sheets Restricted), then set a small Actions budget (~2,290 of 2,000 free minutes). Engineering side stays done.
+answers: should the repo be private | what breaks if we make the code private
 ---
 
 # Going private: checklist and security audit (owner, 2026-11-19)

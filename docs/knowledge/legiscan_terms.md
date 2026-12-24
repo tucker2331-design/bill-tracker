@@ -2,6 +2,7 @@
 tags: [knowledge, api, compliance, legiscan, corpus, rule, decision]
 updated: 2026-12-15
 status: active
+answers: may we use LegiScan
 ---
 
 # Cross-state text corpus — why LegiScan is OFF the plan, and what replaced it

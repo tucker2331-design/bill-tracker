@@ -3,6 +3,7 @@ tags: [architecture, change-ledger, product, plan, worker, frontend]
 updated: 2026-07-15
 status: active
 open_loop: live wiring + the Changes tab are 2027-in-season-gated — differ is built+proven, integration specced here
+answers: how does the Changes tab work
 ---
 
 # The Change Ledger — architecture + activation plan

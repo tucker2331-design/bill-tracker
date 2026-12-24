@@ -2,6 +2,7 @@
 tags: [testing, war-room, design, trust, nulls]
 updated: 2026-09-22
 status: active
+answers: which tested ideas are not shown and why
 ---
 
 # The drawer — what we checked and left off, and the stat that proves why

@@ -2,6 +2,7 @@
 tags: [ideas, live]
 updated: 2026-12-24
 status: active
+answers: what happened to an idea the owner had | where do new ideas go
 ---
 
 # Idea list
@@ -14,6 +15,8 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 
 | Idea | Stage | What's next, or why | Where |
 |---|---|---|---|
+| A lock so a thread can't close until everything worth keeping is filed | Live | confirm it fires in the first project thread | [[workflow/project_setup]] |
+| Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |
 | Compare whole versions so nobody has to highlight a long bill | Testing | part of the redlines test | [[ideas/drafting_war_room]] §12 |
 | Who weakened the line: votes on the version that cut it | Talking | after the redlines test | [[ideas/drafting_war_room]] §12 |

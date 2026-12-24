@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 2: Statistician's rebuttal
 
 Labels: **[repo]** project files · **[audit]** `stat/boot.out` · **[bounds]** mathematician's `math/bounds.out` · **[mod]** moderator's leak check (`tools/calibration/copatron_leak_check.py`) · **[research]** cited · **[judgment]** mine. Arithmetic is shown; no new model runs.

@@ -2,6 +2,7 @@
 tags: [workflow, design, process, ci, rule]
 updated: 2026-12-21
 status: active
+answers: which designs did the owner approve | may the site differ from the approved demo | what does design-match check
 ---
 
 # Approved designs ship 1:1 — enforced by a machine, not by memory

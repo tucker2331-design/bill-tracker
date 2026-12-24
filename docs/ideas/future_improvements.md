@@ -1,3 +1,10 @@
+---
+tags: [ideas, engineering]
+updated: 2026-12-24
+status: active
+answers: older engineering ideas not on the idea list
+---
+
 # Future Improvements
 
 ## ⏱️ Worker speed audit — get under ~15 min (queued 2026-06-15, prerequisite for in-session 15-min cadence)

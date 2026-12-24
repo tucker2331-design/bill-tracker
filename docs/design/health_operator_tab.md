@@ -2,6 +2,7 @@
 tags: [design, ui, health, operator, bullet-graph, donut, vitals, access-gated, scope, web]
 updated: 2026-06-27
 status: active
+answers: how was the Health tab designed
 ---
 
 > **▶️ REBUILT TO v9 2026-10-29** (owner brief; mockup v9). Supersedes the bullet graphs, donuts and "unknown = grey"

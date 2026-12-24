@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-24] build | The notes can be searched, and a thread can't stop until it has filed
+Owner: make the brain do its job, stop a thread closing until everything is stored, and "we need some kind of internal lock
+bc not every thread will end with a github push". Built `tools/brain.py` (search, question map, checks), the filing lock and
+the `job` skill. Measured on this repo: before, 18 pages were in no catalog, 9 links were dead and 15 pages had no header;
+now none. A small model told nothing about the notes answered 7 of 8 questions from them; the miss led to a fix.
+- **Decided:** two locks, one inside the thread and one on GitHub: [[workflow/project_setup]]
+- **Learned:** project threads load skills, and a skill can carry a stop hook: [[workflow/project_setup]]
+- **Ideas:** the inside lock and the self-searching brain, both live: [[ideas/idea_list]]
+- **Left over:** confirm the lock fires in the first project thread: [[state/current_status]]
+
 ## [2026-12-24] decision | GitHub now refuses a merge until the four checks pass
 The owner turned on the ruleset "Checks must pass" on `main`, no bypass. Detail: [[workflow/project_setup]].
 
@@ -2593,7 +2603,7 @@ rows): old heuristic on a video/registration host **298×**; new selector **reta
 **drops 15** (registration/hearing-notice), **0** real committee agendas lost (the blob "drops" are budget-hearing
 bulletins). `WORKER_OUTPUT_LOGIC_VERSION` → `2026-07-12.3`; 8 golden cases (29 total); prepush output-anchors +2.
 Gemini fold-in: `startswith` over `re.match` on the per-anchor hot loop. Closes [[state/open_anti_patterns]] #13 —
-**the VA to-do is now clear.** Also this session: [[scroll-affordance PR #216]] merged (CSS scroll cue, Gemini +
+**the VA to-do is now clear.** Also this session: scroll-affordance PR 216 merged (CSS scroll cue, Gemini +
 CodeRabbit folded in), and the owner's Google Drive was reorganized (4 live sheets grouped + the production sheet
 renamed off "Test Mastermind" → "VA · Live").
 
@@ -3705,7 +3715,7 @@ House "Placed on Agenda" routing.
 
 Owner: "thorough audit vs our brain's sustainability demands, then full verification, then future-proofing — who's to say that's all the bugs?" Three phases:
 - **A — standards audit** ([[architecture/scalability_audit]], PR #101): 8-standard re-run; 4 gaps — G2/G4 fixed (PR #104), G1 deferred, G3 logged (YAGNI).
-- **B — reconciliation tripwire** ([[tools/reconciliation]], PR #103, Standard #2): diff vs the independent official MinutesBook. **99.67% of committee reports confirmed**, 0.33% known residual → PASS. The continuous answer to unknown bugs. Vote-tally diffing found unreliable (minutes' VoteTally often empty) → verifies meeting/attribution existence ±2d.
+- **B — reconciliation tripwire** (`tools/reconciliation`, PR #103, Standard #2): diff vs the independent official MinutesBook. **99.67% of committee reports confirmed**, 0.33% known residual → PASS. The continuous answer to unknown bugs. Vote-tally diffing found unreliable (minutes' VoteTally often empty) → verifies meeting/attribution existence ±2d.
 - **C — multi-session edge replay** ([[testing/edge_case_registry]], PR #102): pure functions vs every session LIS serves. Found **B1** (real `parse_24h_time` "8am"/"8:30AM" → 23:59 sort bug, FIXED PR #104), the LIS rolling-window limit, and text-fallback coverage gaps (veto/rename) that `route_event` handles structurally. 2027 cold-start dry-run PASSED.
 
 Also the **discipline correction** the owner caught: I'd been merging before bot review. PR #100 (the derived-standing fold-in) was then held for review and Gemini caught **4 rounds** of real separator edge cases in my own regex (hyphen → formal chamber names → comma → trailing punct); folded all in (final: alpha-words extraction). Lesson: wait for the audit before merging. PRs #100-104 all merged after a CLEAN bot review. See [[failures/assumptions_audit#77]].
@@ -4036,7 +4046,7 @@ Owner directive: *"Fetch the LegEvent data for the flagged rows and categorize t
 
 **The tool** (`tools/c7_1d_structural_audit/`):
 - `categorize.py` — pure, testable. Classes by structural fact: **B** (matched meeting event WITH real time → recoverable, worker missed it), **C** (matched, no real time → genuine LIS gap), **D** (no LegEvent event for bill+date → likely clerical annotation), **E** (matched but EventCode null → FRAGILE DATA), **F** (bill fetch failed → indeterminate, retry — NOT conflated with D), **X** (malformed flagged row). Class A (false positive) read off the EventCode histogram, not hardcoded (no EventCode→category mapping exists yet; that's PR-C7.1b).
-- `audit.py` — orchestrator. Replicates the X-Ray's exact flagging logic (same patterns as [[meeting_bug_triage|the triage tool]]); fetches LegEvent per distinct flagged bill (reuses PR-C7.1a's `FetchResult` enum + exponential backoff + 25-bill checkpoint); writes `C7_1d_RowVerdicts` / `C7_1d_DataQuality` / `C7_1d_Summary`.
+- `audit.py` — orchestrator. Replicates the X-Ray's exact flagging logic (same patterns as the triage tool `meeting_bug_triage`); fetches LegEvent per distinct flagged bill (reuses PR-C7.1a's `FetchResult` enum + exponential backoff + 25-bill checkpoint); writes `C7_1d_RowVerdicts` / `C7_1d_DataQuality` / `C7_1d_Summary`.
 - The `C7_1d_DataQuality` tab measures LIS structural fragility directly (null-EventCode %, null/malformed EventDate %, failed-bill count) — the evidence base for how defensive the eventual architecture must be.
 
 **Self-caught defect before push:** initial version set `events_by_bill[failed_bill] = []`, which would have categorized failed-fetch rows as Class D (no event). That conflates "fetch failed" with "LIS has no event" — exactly the PR-C7.1a Codex P1 lesson (FAILED≠EMPTY). Fixed by tracking `failed_bills` as a separate set and assigning Class F. This is also Point 15 (Sentinel-Value Collision) — presence-of-failure tracked separately, not encoded by an empty list.
@@ -4052,7 +4062,7 @@ Owner directive: *"Fetch the LegEvent data for the flagged rows and categorize t
 - **Gemini medium (versions list check, fixed):** `versions[0]` on a non-list truthy value could TypeError. Added `isinstance(versions, list)` check.
 - **Gemini medium (final-retry sleep, fixed):** the prior version slept after the last attempt before returning FAILED. Now skips sleep on the final attempt; wasted latency removed.
 
-**Lesson codified:** [[workflow/bot_review_fold_in]] — the bot review process was implicit across the session's ~10 PRs but never written down. Owner flagged: *"we should have established process you know to follow in the brain that includes reviewing these implementing good and necessary changes and then re-auditing yourself because the reviewers will not review your response to their initial reviews."* New workflow page documents the loop. Linked from [[index]] and [[CLAUDE.md]] write-back routing table.
+**Lesson codified:** [[workflow/bot_review_fold_in]] — the bot review process was implicit across the session's ~10 PRs but never written down. Owner flagged: *"we should have established process you know to follow in the brain that includes reviewing these implementing good and necessary changes and then re-auditing yourself because the reviewers will not review your response to their initial reviews."* New workflow page documents the loop. Linked from [[index]] and `CLAUDE.md` write-back routing table.
 
 ---
 
@@ -4123,7 +4133,7 @@ The PR-C7 work block surfaced six distinct bug classes that the existing 9-point
 | 15 | Sentinel-Value Collision Check | [[failures/assumptions_audit#53]] (Codex P2 fold-in) | Encoding "absent" by a sentinel value that's also a legitimate runtime value. Track presence separately (boolean flag, `Optional[T]`, etc.). |
 
 **Locations updated:**
-- [[CLAUDE.md]] (project root): header `(9 points)` → `(15 points)`; appended 6 new one-line entries with cross-references.
+- `CLAUDE.md` (project root): header `(9 points)` → `(15 points)`; appended 6 new one-line entries with cross-references.
 - [[workflow/three_phase_protocol]] (authoritative full version): Phase 2 section updated with 6 new entries including worked examples and cross-references.
 - `assumptions_audit.md` entries #50-#53 unchanged — the historical forward-looking notes ("Audit upgrade: add Point X") stand as the justification record. The cross-reference now flows in both directions (audit point → entry, entry → audit point).
 

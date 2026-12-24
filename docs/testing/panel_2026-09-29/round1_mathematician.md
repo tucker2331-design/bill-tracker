@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 1: Mathematician's position memo
 
 Labels: **[repo]** project files · **[bounds]** my run, `panel/math/bounds.py` → `math/bounds.out` (2025 scored, 2026 never loaded into a fit) · **[research]** cited · **[derivation]** arithmetic shown.

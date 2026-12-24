@@ -2,6 +2,7 @@
 tags: [knowledge, lis, api]
 updated: 2026-04-16
 status: active
+answers: why does a meeting show no time or time TBA
 ---
 
 # Schedule API "Time TBA" Quirk

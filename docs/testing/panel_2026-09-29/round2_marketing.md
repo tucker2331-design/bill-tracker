@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 2 — Chief Marketing Officer: rebuttal
 
 Labels: **[repo]** = project files · **[panel]** = another round-1 memo or the moderator's new facts · **[research]** = cited · **[judgment]** = my market read.

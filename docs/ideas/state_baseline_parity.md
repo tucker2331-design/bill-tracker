@@ -3,6 +3,7 @@ tags: [ideas, multi-state, parity, pennsylvania, california, virginia]
 updated: 2026-12-19
 status: active
 open_loop: PA (and CA) at Virginia's baseline — bill documents done 2026-11-19; full Health done 2026-12-15 (#285, #286); PA vote predictions DECIDED 2026-12-20 (owner: build them, top of the shared queue); PA summaries still wait on the owner.
+answers: what do Pennsylvania and California still lack compared to Virginia
 ---
 
 # Every state at Virginia's baseline (owner, 2026-11-19)

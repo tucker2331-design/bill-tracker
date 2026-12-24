@@ -2,6 +2,7 @@
 tags: [knowledge, api, structural, refid, lis]
 updated: 2026-06-09
 status: active
+answers: what do the codes in the Virginia history file mean
 ---
 
 # HISTORY.CSV refid namespace — the structural identity layer (PR-C8 investigation)

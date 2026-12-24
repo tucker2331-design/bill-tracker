@@ -3,6 +3,7 @@ tags: [ideas, executive, operator, multi-state, brainstorm, owner-request]
 updated: 2026-11-19
 status: active
 open_loop: Executive site — owner decided the shape 2026-11-19 (two halves, tiers); client side is groundwork, behind session-critical bill tracking. Build order in §7.
+answers: what is the master site over every state
 ---
 
 # The executive site — brainstorm (owner, 2026-11-19)

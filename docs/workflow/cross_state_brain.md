@@ -2,6 +2,7 @@
 tags: [workflow, brain, multi-state, organization, learning, decision]
 updated: 2026-06-25
 status: active
+answers: where do state-specific notes go
 ---
 
 # The Cross-State Brain — shared learning vs per-state facts ("mega brain")

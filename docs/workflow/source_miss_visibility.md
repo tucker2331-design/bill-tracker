@@ -2,6 +2,7 @@
 tags: [workflow, rule, anti-pattern]
 updated: 2026-04-16
 status: active
+answers: what to do when a source returns nothing
 ---
 
 # Source-Miss Visibility Rule

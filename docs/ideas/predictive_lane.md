@@ -3,6 +3,7 @@ tags: [ideas, product, prediction, trust, war-room, scoping]
 updated: 2026-07-17
 status: active
 open_loop: DISCUSSION opened, no decision. The go/no-go on INDIVIDUAL behavioral prediction (tier 3) is the owner's call; tiers 1–2 (measured history + deterministic math) are recommended to build first regardless. The calibration harness (the gate any shipped probability must pass) is specced here but not built.
+answers: how do we talk about predictions without losing trust
 ---
 
 # The predictive lane — how to do it without becoming the slop we sell against

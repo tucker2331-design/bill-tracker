@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 2 — Chief Lobbyist: rebuttal
 
 Labels: **[repo]** project files · **[panel]** another round-1 memo or the moderator · **[research]** cited source · **[judgment]** my professional read.

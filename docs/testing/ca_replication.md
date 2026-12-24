@@ -2,6 +2,7 @@
 tags: [testing, california, ca, replication, multi-state, calibration]
 updated: 2026-11-19
 status: active
+answers: do the Virginia findings hold in California
 ---
 
 # California — Virginia's tests re-run (2026-11-19)

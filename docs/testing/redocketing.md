@@ -83,4 +83,4 @@ ROOM and the BILL, not the person. Every room-level and bill-level test has prod
 person-level test has produced nothing. That is worth stating as a finding in its own right rather than
 continuing to probe the same wall.
 
-Related: [[testing/members]], [[testing/member_subject]], [[testing/bill_states]], [[testing/rooms]].
+Related: [[testing/member_signals]], [[testing/member_subject]], [[testing/bill_states]], [[testing/rooms]].

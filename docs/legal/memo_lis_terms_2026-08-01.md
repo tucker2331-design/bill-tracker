@@ -1,3 +1,10 @@
+---
+tags: [legal]
+updated: 2026-08-01
+status: active
+answers: legal memo on the LIS terms
+---
+
 # MEMORANDUM
 
 **To:** Director

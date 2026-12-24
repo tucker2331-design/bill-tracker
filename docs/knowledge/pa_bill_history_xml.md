@@ -3,6 +3,7 @@ tags: [knowledge, pennsylvania, multistate, source-contract, xml, rss]
 updated: 2026-12-20
 status: active
 open_loop: January 2027 — (1) capture an in-session committee-schedule sample (the populated Bills join is unproven on real data: all 7 meetings on the 2026-10-31 sample list no bills) and add it to the PA goldens; (2) re-run tools/verification/pa_action_dates.py on the closed 2025_0 export to test whether PA rewrites <date> to the event date at session close (2023_0 shows 0 disagreements, live 2025_0 1,299).
+answers: where does Pennsylvania bill data come from | may we fetch Pennsylvania bill pages one at a time | how often does the Pennsylvania export update
 ---
 
 # Pennsylvania bulk feeds — the source contract (measured 2026-10-31)

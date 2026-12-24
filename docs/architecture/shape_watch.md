@@ -3,6 +3,7 @@ tags: [architecture, health, trust, multi-state, forward-looking]
 updated: 2026-12-19
 status: active
 open_loop: Learned rules are calibrated on synthetic history only. Read every state's Shape_History after VA's first two in-session weeks (from 2027-01-13) and count false alarms. Each one is a calibration bug (pre-push #14), not noise.
+answers: how do we notice when a state's data changes shape
 ---
 
 # Shape watch: catching breakage nobody has named yet

@@ -2,6 +2,7 @@
 tags: [ideas, calendar, lis, links, plan]
 updated: 2026-07-12
 status: shipped
+answers: can the calendar link to meeting agendas
 ---
 
 # Meeting + agenda links — ✅ SHIPPED (re-shipped 2026-07-12 after the #211/#212 reverts)

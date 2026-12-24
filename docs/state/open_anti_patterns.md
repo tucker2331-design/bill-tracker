@@ -2,6 +2,7 @@
 tags: [state, live, debt, anti-pattern]
 updated: 2026-12-19
 status: active
+answers: what known problems are still in the code
 ---
 
 # Open Anti-Patterns in Code

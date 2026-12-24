@@ -3,6 +3,7 @@ tags: [architecture, multistate, standard-6, config]
 updated: 2026-10-31
 status: active
 open_loop: The bill pipeline and the SPA are split; the calendar worker (calendar_worker.py, ~8.8k lines) still carries its VA assumptions inline, and the Timeline's two-lane drawing is crossover-shaped (a state with no crossover needs its own drawing before its screens ship).
+answers: where are a state's settings | what files does a new state need
 ---
 
 # Multi-state config — every state assumption in one place (Standard #6)

@@ -2,6 +2,7 @@
 tags: [knowledge, campaign-finance, elect, money, sources, join, open-loop]
 updated: 2026-09-16
 status: archived
+answers: how to read the campaign finance files | can donors be joined to legislators
 ---
 
 > **PARKED 2026-09-24 — owner: *"if its irrelevent then why keep gathering data?"*** Correct: money moves access, not votes ([[testing/money_and_vulnerability]] +3.9 pt; You, Harvard, in [[testing/literature]]), and nothing on the War Room uses it. The join work below is kept so it is not redone if a use appears; no further data is gathered.

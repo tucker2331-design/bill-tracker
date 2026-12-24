@@ -3,6 +3,7 @@ tags: [workflow, efficiency, process]
 updated: 2026-12-24
 status: active
 open_loop: compare usage, redone work and lost ideas with the Nov 22 to Dec 24 session after the first few project jobs
+answers: where do our tokens go | why is usage so high | how does Anthropic use Claude
 ---
 
 # How we work: usage audit and what Anthropic does

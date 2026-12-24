@@ -2,6 +2,7 @@
 tags: [knowledge, lis, scraping, tooling]
 updated: 2026-04-18
 status: active
+answers: how to read a LIS page that needs a browser
 ---
 
 # LIS Bill-Details DOM Scraping
@@ -10,7 +11,7 @@ How to get tier-A ground truth from `lis.virginia.gov` when APIs are incomplete 
 
 ## Why this matters
 
-Per [[../CLAUDE.md]] and [[state/current_status]], LIS website is the **authoritative source** for calendar accuracy. Schedule API has gaps. HISTORY.CSV is raw but lacks committee meeting times. When accuracy questions cross what the APIs can answer, the website is the tiebreaker.
+Per `CLAUDE.md` and [[state/current_status]], LIS website is the **authoritative source** for calendar accuracy. Schedule API has gaps. HISTORY.CSV is raw but lacks committee meeting times. When accuracy questions cross what the APIs can answer, the website is the tiebreaker.
 
 The Claude-in-Chrome extension has been broken Anthropic-side since early April 2026. This page documents the headless-Chrome bypass that unblocks all LIS website audits until the extension is fixed.
 

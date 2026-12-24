@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Goldens for the brain: finding what we know (tools/brain.py) and the lock that makes a thread file it
+(tools/hooks/filing_gate.py).
+
+FINDABLE is the regression test for the notes themselves. When someone hunts for a thing that was already written down,
+add the question they asked to that page's `answers:` line and to this list; it can't get lost the same way twice.
+
+    python3 test_brain.py
+"""
+import json
+import os
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "hooks"))
+import brain  # noqa: E402
+import filing_gate  # noqa: E402
+
+FINDABLE = {
+    "can we fetch virginia votes from before 2025": "knowledge/lis_api_authorization",
+    "may we use legiscan": "knowledge/legiscan_terms",
+    "why did we turn down AI matching in the drafting room": "ideas/drafting_war_room",
+    "who can approve someone joining a team": "ideas/state_admin_role",
+    "how much can helper agents spend": "workflow/ai_usage_budget",
+    "where do election results come from": "knowledge/election_results_sources",
+    "what happens when a new session begins": "knowledge/session_rollover_2026_27",
+    "which designs did the owner approve": "workflow/approved_designs",
+    "what stops a job from publishing half the bills": "architecture/publish_breaker",
+    "how do we name jobs": "ideas/naming_standardization",
+}
+fails = []
+
+
+def ok(name, cond, got=""):
+    print(("PASS  " if cond else "FAIL  ") + name + ("" if cond else f"   got: {got}"))
+    if not cond:
+        fails.append(name)
+
+
+# --- finding
+for q, page in FINDABLE.items():
+    top = [h[1] for h in brain.find(q)[:3]]
+    ok(f"find: {q}", page in top, top)
+hit = next(h for h in brain.find("why did we turn down AI matching in the drafting room") if h[1] == "ideas/drafting_war_room")
+ok("a hit on a page's questions points at a real section, not its header", hit[2] > 5, hit)
+ok("nothing matching is an empty list, not a crash", brain.find("zzxqv") == [] and brain.find("the of") == [])
+
+# --- check
+H = "---\ntags: [x]\nupdated: 2026-01-01\nstatus: active\n---\n"
+good = {"index": H + "- [[a/one]]\n", "a/one": H + "see [[one]] and `[[not/a link]]`\n"}
+ok("check: clean notes pass", brain.check(good) == [], brain.check(good))
+for name, extra, want in (("an unlisted page", {"a/two": H}, "not listed"),
+                          ("a dead link", {"a/one": H + "[[gone]]"}, "doesn't exist"),
+                          ("a missing header", {"a/one": "text"}, "header is missing")):
+    got = brain.check({**good, **extra})
+    ok(f"check: {name} fails", any(want in x for x in got), got)
+
+# --- receipt
+P = {**good, "log": H, "ideas/idea_list": H}
+ENTRY = ("+## [2026-12-24] job | T\n+- **Decided:** none\n+- **Learned:** x, [[a/one]]\n"
+         "+- **Ideas:** none\n+- **Left over:** none\n")
+ok("receipt: complete passes", brain.receipt(ENTRY, {"docs/a/one.md", "x.py"}, P) == [])
+ok("receipt: nothing changed needs none", brain.receipt("", set(), P) == [])
+ok("receipt: work with no log entry fails", len(brain.receipt("", {"x.py"}, P)) == 1)
+ok("receipt: a missing answer fails", "Ideas" in str(brain.receipt(ENTRY.replace("+- **Ideas:** none\n", ""), {"docs/a/one.md"}, P)))
+ok("receipt: an empty answer fails", "Ideas" in str(brain.receipt(ENTRY.replace("**Ideas:** none", "**Ideas:**"), {"docs/a/one.md"}, P)))
+ok("receipt: a page this job didn't change fails", "didn't change it" in str(brain.receipt(ENTRY, {"x.py"}, P)))
+ok("receipt: an answer with no page fails", "names no page" in str(brain.receipt(ENTRY.replace(", [[a/one]]", ""), {"x.py"}, P)))
+ok("a new page must say what it answers", len(brain.unanswered({"a/one"}, P)) == 1
+   and brain.unanswered({"a/one"}, {"a/one": H.replace("status", "answers: q\nstatus")}) == [])
+
+
+# --- the lock inside a thread
+def stamp(t):
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)) + ".000Z"
+
+
+def gate(rows, at, unsaved=(), tasks=()):
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(r) for r in rows) + '\n{"half')
+    keep = brain.unsaved, brain.read_state
+    brain.unsaved, brain.read_state = (lambda: list(unsaved)), (lambda: {"at": at} if at else {})
+    try:
+        return filing_gate.problems({"transcript_path": f.name, "background_tasks": list(tasks)})[0]
+    finally:
+        brain.unsaved, brain.read_state = keep
+        os.unlink(f.name)
+
+
+now = time.time() // 1
+ask = {"type": "user", "timestamp": stamp(now), "origin": {"kind": "human"}, "message": {"content": "please look into the thing we talked about yesterday"}}
+tool = {"type": "assistant", "timestamp": stamp(now), "message": {"content": [{"type": "tool_use"}]}}
+result = {"type": "user", "timestamp": stamp(now + 50), "message": {"content": [{"type": "tool_result"}]}}
+wake = {"type": "user", "timestamp": stamp(now + 50), "origin": {"kind": "task-notification"}, "message": {"content": "x" * 99}}
+mid = {"type": "attachment", "timestamp": stamp(now + 20), "attachment": {
+    "type": "queued_command", "prompt": "and another idea: " + "y" * 40, "origin": {"kind": "human"}, "timestamp": stamp(now + 20)}}
+ok("lock: never filed is refused", gate([ask, tool, result], 0) != [])
+ok("lock: filed before the message is refused", gate([ask], now - 5) != [])
+ok("lock: filed after the message may stop", gate([ask, tool, result, wake], now + 5) == [])
+ok("lock: a message sent mid-work needs filing too", gate([ask, mid], now + 5) != [])
+ok("lock: 'ok thanks' with nothing done may stop", gate([{**ask, "message": {"content": "ok thanks"}}], 0) == [])
+for short in ("No, don't implement AI matching.", "yes", "ok"):
+    ok(f"lock: a short decision is refused ({short})", gate([{**ask, "message": {"content": short}}], 0) != [])
+ok("lock: 'ok do it' that led to work is refused", gate([{**ask, "message": {"content": "ok do it"}}, tool], 0) != [])
+ok("lock: unpushed notes are refused even if filed", gate([ask], now + 5, unsaved=["not pushed"]) == ["not pushed"])
+ok("lock: waiting on background work may pause", gate([ask, tool], 0, tasks=[{"id": 1}]) == [])
+with tempfile.NamedTemporaryFile("w", suffix=".jsonl", encoding="utf-8") as bad:
+    bad.write('{"broken\n' + json.dumps(ask) + "\n")
+    bad.flush()
+    try:
+        filing_gate.last_message(bad.name)
+        ok("lock: an unreadable line in the middle is never skipped quietly", False)
+    except ValueError:
+        ok("lock: an unreadable line in the middle is never skipped quietly", True)
+with open(os.path.join(ROOT, ".claude", "skills", "job", "SKILL.md"), encoding="utf-8") as fh:
+    skill = fh.read()
+with open(os.path.join(ROOT, ".claude", "settings.json"), encoding="utf-8") as fh:
+    ok("the lock is wired in both places", "filing_gate.py" in skill.split("\n---", 1)[0]
+       and "filing_gate.py" in json.dumps(json.load(fh)["hooks"].get("Stop", "")))
+
+print(f"\n{'FAILED ' + str(len(fails)) if fails else 'all passed'}")
+sys.exit(1 if fails else 0)

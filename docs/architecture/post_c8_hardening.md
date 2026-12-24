@@ -15,7 +15,7 @@ status: shipped  # all 3 solutions verified in code 2026-07-10 (see banner)
 > Kept for the design rationale, not as a to-do. See [[state/current_status]].
 
 The three items deferred at the end of PR-C8.4 ([[state/current_status]]). Each is designed to
-meet the [[../CLAUDE|engineering standards]] (zero-assumptions, structural-determinism, self-
+meet the `CLAUDE.md` (zero-assumptions, structural-determinism, self-
 describing errors, zero-routine-maintenance, scalable-to-50-states) and is GROUNDED in an existing
 in-codebase precedent — no new pattern invented. Implement in the order below (cleanest first).
 

@@ -2,6 +2,7 @@
 tags: [design, ui, information-display, reference, web]
 updated: 2026-12-18
 status: active
+answers: design principles for each screen
 ---
 
 # Information Display & UI — design reference (living)

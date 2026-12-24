@@ -3,6 +3,7 @@ tags: [architecture, trust, incident, health, parity, plan, owner-decision]
 updated: 2026-07-17
 status: active
 open_loop: UNBLOCKED + fully scoped 2026-07-17 — definition = the owner's sentence, display = Health-first, guards = the three named, verification = FIRE DRILLS on the real ledger (owner killed the scratch-workbook idea: "don't build fake sandboxes"). Scoping pass 2 found 8 more issues (flood/dedup via open-incident semantics, guard credentials — all three guard workflows are creds-free today, denominator display, drill exclusion). WIRING IS THE NEXT ENGINEERING PR, build order inside. Public promotion of the number stays a later owner call.
+answers: how is days since an incident counted
 ---
 
 # Incident counter + LIS-parity — architecture & the owner decisions that gate it

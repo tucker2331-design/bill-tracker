@@ -2,6 +2,7 @@
 tags: [architecture, trust, provenance, precedence, standards]
 updated: 2026-07-25
 status: active
+answers: which source wins when two disagree
 ---
 
 # Choosing between disagreeing sources — the precedence ladder (house rule)

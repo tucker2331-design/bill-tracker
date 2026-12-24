@@ -2,6 +2,7 @@
 tags: [testing, calibration, second-chamber, floor-votes]
 updated: 2026-09-23
 status: active
+answers: do votes in the first chamber matter in the second
 ---
 
 # The second chamber — one asymmetry, and a data trap

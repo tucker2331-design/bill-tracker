@@ -3,6 +3,7 @@ tags: [design, audit, consistency, web]
 updated: 2026-12-21
 status: active
 open_loop: All approved findings built (PRs 336, 341, 342); #10 on hold (the War Room list may be redesigned).
+answers: what is inconsistent across the site
 ---
 
 # UI standardization audit (2026-12-20)

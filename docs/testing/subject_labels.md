@@ -31,7 +31,7 @@ gets easier as true sets grow, so fine's 99.8% and coarse's 97.8% are NOT compar
   coarse rollup does not contain Firearms, Marijuana, Zoning, Workers' Compensation, Police or
   Unemployment Compensation at all — they have no parent in the hierarchy file and were being deleted.
 
-Resolutions are excluded corpus-wide (`^[HS]B ` in [[calibration/corpus]]).
+Resolutions are excluded corpus-wide (`^[HS]B ` in `calibration/corpus`).
 
 ## How accuracy is measured, and why the obvious way is wrong
 

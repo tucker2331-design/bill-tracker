@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 1 — Chief Marketing Officer: position memo
 
 Labels: **[repo]** = from the project files; **[research]** = cited outside source; **[judgment]** = my market read.

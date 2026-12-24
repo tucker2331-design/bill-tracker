@@ -3,6 +3,7 @@ tags: [ideas, access, roles, admin, multi-state, owner-request]
 updated: 2026-12-17
 status: active
 open_loop: Admin role BUILT per state with invite links + ask-to-join (2026-12-17); still open — admins editing a member's districts, full Health by role, and the clients/org key (F1 in [[ideas/executive_site]]).
+answers: who can approve or add a team member | how does someone get access to a site
 ---
 
 # Per-state admin role — to-do (owner, 2026-11-19)
