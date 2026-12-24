@@ -1,8 +1,8 @@
 ---
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
-updated: 2026-12-21
+updated: 2026-12-24
 status: active
-open_loop: owner review of v6 (2026-12-21, §10) — looks fine, built for the wrong moment: needs the steps BEFORE a decided idea (write it, find the law and the sections it touches, the section's own history). Flow demo proposed, awaiting go-ahead; nothing built.
+open_loop: v7 working demo (2026-12-24, §11) built from a real drafting job and critiqued three rounds; awaiting owner review. Nothing built in the site.
 ---
 
 # The drafting room — a War Room for a bill before it has a number
@@ -260,3 +260,42 @@ touches**, not a list we chose in advance.
 **Data questions to settle before the demo:** whether each state's feed says structurally which code sections a bill
 amends (PA: the title names the law and part — measured in `results_law_part.json`; VA: unverified, needs a source
 check); how to search the code itself by words (needs a code-text source per state).
+
+
+## 11. v7 demo (2026-12-24): the unit is a point, and a state is a difference
+
+Owner: "We should draft and then build the drafting room around how we draft." So the demo follows one real drafting job
+from start to finish. The subject, the wording and the strategy are the team's and stay out of this repo; this section
+records only the design.
+
+**Four structures were argued against each other** by three critics (a volunteer with the policy lead, a legislative
+drafter, a designer who also tests scale):
+
+| Structure | Why it lost or won |
+|---|---|
+| Steps (wizard) | The work loops. A veto landed mid-draft and reopened an earlier step |
+| Grid (parts × states) | Good for one afternoon of choosing a base; dead on a phone; blanks read as "not covered" |
+| Document (one memo per state) | Copies drift the first time the shared wording changes |
+| **Points** | Won. The decision is the unit. The same short list is used to compare laws, to compare a filed bill, to log what a sponsor's office says, and to build the memo |
+
+**Flow:** idea list (for, against, decision; dropped ideas keep their reasons) → the bill as about seven points (our
+words, keep or trade, fallback, how each state handled it, the main objection and our answer) → one state → memo.
+
+**Shared draft vs one state.** The policy is written once. A state stores only what differs: the bill already filed there,
+the team's decision on each difference, the blanks in the wording (amounts, which law), the law it lands in, who keeps
+changing that law, and the job, which follows from bill status: ask for changes to a filed bill / offer wording to an
+empty bill / reach the sponsor before filing / find a sponsor. State copies of the whole draft were rejected.
+
+**Rules the critics forced:**
+- Never "weaker" or "missing". Show both texts side by side, then a decision: ask for a change / accept / not sure yet.
+- Every comparison is tied to one version of the bill; a new version puts every point back to "not compared".
+- A machine reading is labelled as one until a person says they checked it. Suggestions are labelled until accepted, and
+  anything unsettled is highlighted in the memo.
+- The memo is built from the decisions, so it can't argue against them. Hand edits are kept, with a notice when a
+  decision changes later.
+- The bad news sits on the point it threatens, as counts with a source.
+
+**Open before any build:** who reads each new or amended bill (30 states × 7 points = 210 readings, again after
+amendments); a searchable text of the law per state; which code sections a VA bill amends; how one shared draft is stored
+across per-state sites. **Not read in full:** competitor product pages (blocked by the network policy; search extracts
+only), so claims about them are secondary.

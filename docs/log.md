@@ -1,12 +1,17 @@
 ---
 tags: [log, meta]
-updated: 2026-12-21
+updated: 2026-12-24
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-24] demo | Drafting room v7: points, one shared draft, states as differences
+Built from a real drafting job, four structures argued, three critic rounds. Private demo; nothing built in the site.
+Design and open questions: [[ideas/drafting_war_room]] §11. **Manual LIS requests (5, public read):** 2 to the version
+API without a key (both 401, not retried with the key), 2 public `Summaries.csv` (20261, 20271), 1 public bill PDF.
 
 ## [2026-12-21] decision | Business handoff brief for a separate business-side AI
 Owner asked for everything the business side needs (marketing, grants, competition, finances, scaling) packaged for
