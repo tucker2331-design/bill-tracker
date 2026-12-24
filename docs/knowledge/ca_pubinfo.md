@@ -3,6 +3,7 @@ tags: [knowledge, california, ca, pubinfo, source, terms, multi-state]
 updated: 2026-11-19
 status: active
 open_loop: CA site — bills, calendar and committee members built; owner steps left (Worker secrets TEAM_EMAILS / GCP_SA_JSON, Google sign-in origin); extraordinary-session bills not tracked yet. See "To go live" and "Not on the site yet".
+answers: where does California bill data come from | may we use California's data | what are the limits on the California site
 ---
 
 # California — pubinfo (Legislative Counsel's bulk database)

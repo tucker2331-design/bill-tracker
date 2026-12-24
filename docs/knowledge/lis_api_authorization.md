@@ -2,6 +2,7 @@
 tags: [knowledge, api, compliance, lis, rule]
 updated: 2026-08-01
 status: active
+answers: which Virginia sessions may we use the LIS API for | can we fetch bills or votes from before the 2025 session
 ---
 
 # LIS API Authorization Rule (2025/2026 only)

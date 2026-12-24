@@ -2,6 +2,7 @@
 tags: [workflow, template]
 updated: 2026-12-24
 status: active
+answers: what do I post before starting a job
 ---
 
 # Job brief

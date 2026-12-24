@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 2: Mathematician's rebuttal
 
 Labels: **[repo]** · **[bounds]** (`math/bounds.out`) · **[memo: name]** another panelist's round-1 figure · **[research]** · **[derivation]** arithmetic shown.

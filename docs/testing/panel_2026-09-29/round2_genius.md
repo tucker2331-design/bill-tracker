@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 2 — the Genius: rebuttal
 
 Labels: **[R]** repo · **[P]** another panelist's round-1 memo/audit · **[W]** research (linked) · **[C]** conjecture.

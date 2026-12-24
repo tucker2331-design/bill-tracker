@@ -2,6 +2,7 @@
 tags: [knowledge, census, districts, facilities, drafting-room, multi-state]
 updated: 2026-12-19
 status: active
+answers: where do district facts like schools, hospitals and census numbers come from
 ---
 
 # District profiles — who lives in a district, what is in it, who represents it

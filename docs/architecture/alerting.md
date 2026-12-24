@@ -2,6 +2,7 @@
 tags: [architecture, alerting, observability]
 updated: 2026-06-16
 status: active
+answers: how do we get told when a job fails | where do alerts go
 ---
 
 # Alerting & Bug-Notification Protocol

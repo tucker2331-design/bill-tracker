@@ -3,6 +3,7 @@ tags: [testing, prediction, pa, replication, calibration]
 updated: 2026-11-18
 status: active
 open_loop: Batch 3 DONE 2026-11-18. Not runnable on PA data — money_and_vulnerability (needs PA campaign finance + election results) and subject_labels (Open States PA bills carry no subjects); vote-model boosts listed under 'Member votes — PA vs Virginia'.
+answers: do the Virginia findings hold in Pennsylvania
 ---
 
 # Virginia's tests, re-run on Pennsylvania (2026-11-17)

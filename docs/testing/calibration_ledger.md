@@ -2,6 +2,7 @@
 tags: [testing, calibration, ledger, stats]
 updated: 2026-08-01
 status: active
+answers: has this statistic been tested before | which statistics worked and which failed
 ---
 
 # Calibration ledger — every stat tested, so none is tested twice

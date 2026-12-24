@@ -2,6 +2,7 @@
 tags: [workflow, principle, non-negotiable]
 updated: 2026-05-12
 status: active
+answers: when should a person be alerted
 ---
 
 # Zero Routine Human Maintenance (Standard #8)

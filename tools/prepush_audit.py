@@ -387,6 +387,19 @@ _CLAUDE_CADENCE_RE = re.compile(
     re.I)
 
 
+def check_brain(fails, ns):
+    """The brain stays findable, and every job files what it learned (tools/brain.py; one implementation).
+
+    Runs on every push: a page nobody lists and a job that files nothing are both invisible later."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import brain
+    fails += [f"[brain] {b}" for b in brain.check()]
+    try:
+        fails += [f"[filing] {b}" for b in brain.receipt_for(ns.base, ns.cached, ns.range)]
+    except SystemExit as e:
+        fails.append(f"[filing] could not read this job's changes: {e}")
+
+
 def check_claude_md_cadence(fails):
     """Point B-4 (mechanical half) — CLAUDE.md must not re-acquire a hardcoded worker cadence.
 
@@ -448,6 +461,7 @@ def main():
     check_source_register(fails)
     check_caselaw_index(fails)
     check_claude_md_cadence(fails)
+    check_brain(fails, ns)
     warn_lines = warns(files)
 
     print(f"prepush_audit: {len(files)} file(s) in diff; "

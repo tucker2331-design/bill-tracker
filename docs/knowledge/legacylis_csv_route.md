@@ -2,6 +2,7 @@
 tags: [knowledge, api, compliance, lis, historical, calibration, source]
 updated: 2026-08-01
 status: active
+answers: how do we get old Virginia sessions from before 2025 | where are historical Virginia bills
 ---
 
 # The legacy LIS CSV route — FOUND (2026-08-01)

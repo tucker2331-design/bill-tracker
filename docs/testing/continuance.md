@@ -3,6 +3,7 @@ tags: [testing, calibration, carryover, committee, war-room, lever]
 updated: 2026-09-18
 status: active
 open_loop: FORWARD TEST FROZEN 2026-09-24 — 430 bills continued out of 2026, prediction "<= ~1% get any committee action in 2027", sha256 622702cd…f975294ff (tools/calibration/frozen/continued_2026_to_2027.json). Score with `freeze_2027.py --score <20271 HISTORY.CSV>` after the 2027 session convenes; also check the second "Left in" date (Nov 2026) before any page prints it as a deadline.
+answers: does a continued bill ever come back
 ---
 
 # A continuance is a soft kill with a twelve-day clock

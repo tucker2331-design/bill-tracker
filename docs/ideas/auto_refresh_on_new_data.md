@@ -2,6 +2,7 @@
 tags: [ideas, web, product, ux, freshness]
 updated: 2026-12-16
 status: shipped
+answers: does the site refresh itself when data changes
 ---
 
 # Auto-refresh when new data lands — ✅ SHIPPED 2026-07-10

@@ -2,6 +2,7 @@
 tags: [workflow, git]
 updated: 2026-04-16
 status: active
+answers: when do I make a new branch | can I push to a merged branch
 ---
 
 # Branching Rules

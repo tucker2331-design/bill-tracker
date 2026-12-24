@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Panel briefing — Virginia bill tracker "War Room": the predictive-modeling question
 
 You are one of five experts convened by the owner, Tucker Ward. Read this briefing fully, then read the files listed in

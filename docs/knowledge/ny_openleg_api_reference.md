@@ -2,6 +2,7 @@
 tags: [knowledge, ny, api, openleg]
 updated: 2026-12-14
 status: active
+answers: where does New York bill data come from
 ---
 
 # New York OpenLegislation API Reference

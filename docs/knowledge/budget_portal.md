@@ -2,6 +2,7 @@
 tags: [knowledge, lis, budget, source]
 updated: 2026-10-23
 status: active
+answers: can we get budget amendments
 ---
 
 # LIS State Budget Portal (budget.lis.virginia.gov) — probed 2026-10-23

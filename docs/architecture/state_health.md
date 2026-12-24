@@ -3,6 +3,7 @@ tags: [architecture, trust, health, multi-state, parity, pennsylvania, californi
 updated: 2026-12-19
 status: active
 open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision).
+answers: what does the Health page measure and how | how is each state's accuracy checked
 ---
 
 # Full Health for every state

@@ -1,3 +1,9 @@
+---
+tags: [testing, panel]
+updated: 2026-09-29
+status: archived
+---
+
 # Round 1 — Chief Lobbyist: position memo
 
 Labels: **[repo]** = from the project files · **[research]** = cited source · **[judgment]** = my professional read.

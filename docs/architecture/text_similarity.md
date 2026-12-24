@@ -3,6 +3,7 @@ tags: [architecture, text-intelligence, similarity, cross-state, rush, scoping]
 updated: 2026-12-15
 status: active
 open_loop: CORPUS SOURCE CHANGED 2026-07-27 — LegiScan is OFF the plan (its free key requires a binding non-commercial + internal-use-only attestation that conflicts with monetization and cannot be edited after submission); replaced by Open States/Plural Open bulk JSON (full text, PUBLIC DOMAIN, no registration or survey). See [[knowledge/legiscan_terms]]. W2/W3/W4 are VA-only and need NO external corpus at all. RUSHED to front of line behind the counter. Owner decisions 2026-07-25 banked — LegiScan TEMPORARY (seam + exit criteria), ALL states (two-stage corpus design), historical depth YES (VA pre-2025 never via the API; legacylis CSV/text location UNLOCATED — probe flagged; LegiScan VA-historical is the no-conflict channel), companion tracker PROMOTED to a feature (progress + chamber-to-chamber drift; resolves the companion-sourcing unknown via sasts + our detector). Remaining owner blocker: the LegiScan key + terms check (dual-use with the NY oracle). Verify-at-key-time: whether dataset archives embed full texts or only doc_id references.
+answers: how do we find similar bills
 ---
 
 # Bill-text similarity — rush scoping (front of line after the counter)

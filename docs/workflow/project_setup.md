@@ -2,6 +2,7 @@
 tags: [workflow, process]
 updated: 2026-12-24
 status: active
+answers: how is the Claude project set up | what does the owner paste into project settings | how do threads work here | how are notes saved before a thread ends
 ---
 
 # One Claude project, one thread per job
@@ -28,6 +29,24 @@ is an owner step: repo Settings > Rules > Rulesets.
   a thread, and a fresh thread for new work rather than an old idle one.
 - Not proven yet. Compare after the first few jobs (Project settings > Usage) with [[workflow/how_we_work_audit]].
 
+## How nothing gets lost when a thread ends
+Two locks, because many threads never push code. Neither can judge whether the notes are complete; the sweep in the `job`
+skill is for that.
+
+| Lock | When | What it refuses |
+|---|---|---|
+| Inside the thread (`tools/hooks/filing_gate.py`) | every time it tries to stop | nothing filed since the last message, or notes not yet pushed |
+| GitHub (`prepush-audit`) | every merge | no log receipt, an answer that names a page the job didn't change, a page nobody lists, a dead link, a new page that doesn't say what it answers |
+
+- **Why the inside lock lives in a skill:** project threads ignore `.claude/settings.json` hooks but do load skills, and a
+  skill can carry its own hook (Claude Code docs, hooks page, read 2026-12-24). So the lock is off until the `job` skill
+  runs. `CLAUDE.md` and the project instructions both say to run it first.
+- **After three refusals it lets go** and shows "NOT FILED", so a stuck thread can't burn the plan.
+- **What no lock can do:** stop someone closing a thread by hand, or read a thread's mind. `brain.py start` lists notes that
+  other jobs pushed but never merged, so those are found by the next job.
+- **Checked in real sessions with the repo's hooks removed, not yet inside a project.** First project thread: confirm the
+  lock fires, then delete this line.
+
 ## Project instructions (pasted once into the project's settings)
 The working rules are in `CLAUDE.md`, which every thread reads. This block holds only what the main conversation needs, so
 there is one copy of each rule.
@@ -37,6 +56,10 @@ The owner is not a programmer. Plain English, short answers.
 Every thread follows CLAUDE.md in the bill-tracker repo, which starts from docs/state/current_status.md.
 
 Running the project:
+- Every thread's first action is the `job` skill, even for research or a question. It turns on the filing lock.
+- Don't mark a thread done until it says "Filed" and its notes are merged. If it says "NOT FILED", send it back to file.
+- Before starting a thread, and before telling the owner something isn't known, search the repo's notes with
+  python3 tools/brain.py find "<plain words>".
 - One thread per job, and one job at a time unless the owner asks for more. Answer small questions here without a thread.
 - Start a fresh thread for new work instead of waking an old one. Close a thread when its job is done.
 - When the owner mentions an idea, get it onto docs/ideas/idea_list.md that turn, then carry on with the current job.

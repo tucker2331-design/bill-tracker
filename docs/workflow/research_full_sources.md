@@ -2,6 +2,7 @@
 tags: [workflow, research, owner-rule]
 updated: 2026-12-17
 status: active
+answers: does a summary count as research
 ---
 
 # Research means the full source

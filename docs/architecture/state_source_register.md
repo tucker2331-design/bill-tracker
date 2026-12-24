@@ -3,6 +3,7 @@ tags: [architecture, multi-state, sources, health, guard]
 updated: 2026-12-20
 status: active
 open_loop: "Stamp liveness is built (feed_liveness.py, 2026-12-20: 9 of 22 feeds). Still open: CONTENT referees in session (a file restamped nightly with frozen rows passes; candidates: VA Schedule API meetings held vs actions dated that day, PA RSS schedule from Jan 2027), vote CONTENT progression, and NY (OpenLeg carries no publication stamp)."
+answers: what do we assume about each source | which outside sources do we use
 ---
 
 # Per-state source register: what the shared machine assumes about each state's data

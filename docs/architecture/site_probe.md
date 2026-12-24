@@ -3,6 +3,7 @@ tags: [architecture, health, verification, deploy]
 updated: 2026-12-19
 status: active
 open_loop: "Owner, in Cloudflare: bill-tracker (VA) → Settings → Build → turn OFF non-production branch builds (as on PA), or set their deploy command to `npx wrangler versions upload`. Until then every VA PR push is live to visitors before review, and check:deploy says so."
+answers: how do we know the live sites are up
 ---
 
 # Site probe — the live site, read the way a visitor reads it

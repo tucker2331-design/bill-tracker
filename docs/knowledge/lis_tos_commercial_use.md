@@ -3,6 +3,7 @@ tags: [knowledge, compliance, legal, lis, terms, blocker, owner-decision]
 updated: 2026-08-01
 status: active
 open_loop: LIS API ToS restricts the Services to "personal and non-commercial use only". OWNER DECISION 2026-09-24 — no organizational or commercial use of any kind until an API arrangement with DLAS exists (the real-time API is the product's edge over CSV-only trackers); grant funding being explored to open that deal. Not an engineering item.
+answers: can we charge money or sell a product using LIS data | is commercial use of Virginia data allowed
 ---
 
 # LIS API Terms of Service — the non-commercial clause (owner-supplied 2026-08-01)

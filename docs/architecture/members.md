@@ -2,6 +2,7 @@
 tags: [architecture, multi-state, members, parity, pennsylvania, california, virginia]
 updated: 2026-12-19
 status: active
+answers: how are legislators matched to bills | how do we know which member a sponsor is
 ---
 
 # Members: who a sponsor is, and the Legislators tab

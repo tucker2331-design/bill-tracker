@@ -3,8 +3,10 @@
 A bill tracker for advocacy groups that lobby for themselves, staffed by volunteers and inexperienced people. Live sites:
 Virginia, Pennsylvania, California. New York collects data only. The owner, Tucker Ward, is not a programmer.
 
-**Start every job at `docs/state/current_status.md`**, then open only the pages it links for that job. `docs/index.md` is
-the catalog of every other page: search it, don't read it through.
+**First, in every thread, even one that is only a question: run the `job` skill.** It turns on the lock that stops a thread
+ending before its notes are saved. Then read `docs/state/current_status.md`. For anything else, ask the notes before you
+research or ask the owner: `python3 tools/brain.py find "<plain words>"`, then `map` if that misses. Open only the lines it
+gives.
 
 ## Working with the owner
 - Plain English, short answers, no jargon. Never ask the owner how to build something; ask only for decisions that are theirs.
@@ -84,7 +86,9 @@ the catalog of every other page: search it, don't read it through.
   with a commit, because they don't read replies. Answer a wrong one with a short reason.
 
 ## Saving what we learn
-`docs/` is the only memory; never `~/.claude`. Before a job ends, write down:
+`docs/` is the only memory; never `~/.claude` or project memory. Save as you go, then say so with `python3 tools/brain.py
+filed "<what and where>"`; the thread can't stop until you do. Talk and research count: merge their notes too, because
+other threads only see `main`. Before a job ends, write down:
 
 | What | Where |
 |---|---|
@@ -98,7 +102,9 @@ the catalog of every other page: search it, don't read it through.
 | What is active now | `docs/state/current_status.md`: one page, move lines, never pile up history |
 | Unfinished work | `open_loop:` at the top of its page, plus a link from the status page |
 
-Every page starts with a header holding `tags`, `updated` and `status` (and `open_loop:` if it needs one), uses
+Every job's log entry answers Decided, Learned, Ideas and Left over (the `job` skill has the form). Every page starts with
+a header holding `tags`, `updated`, `status` and `answers:` (the questions it settles, in everyday words, separated by
+`|`; and `open_loop:` if it needs one), uses
 `[[wikilinks]]`, and is listed in `docs/index.md`. "Standard #N" in older pages means the numbered list above.
 
 ## Where the code is

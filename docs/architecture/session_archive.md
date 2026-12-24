@@ -2,6 +2,7 @@
 tags: [architecture, capacity, archive, trends]
 updated: 2026-12-16
 status: active
+answers: where do old sessions go when a new one starts
 ---
 
 # Session Archive — preserve every session's output for trend analysis

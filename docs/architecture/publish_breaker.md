@@ -2,6 +2,7 @@
 tags: [architecture, trust, health, multi-state, breaker, virginia, pennsylvania, california, new-york]
 updated: 2026-12-19
 status: active
+answers: what stops a job from publishing a partial or smaller bill list
 ---
 
 # Publish breaker: a bill list never shrinks inside its session

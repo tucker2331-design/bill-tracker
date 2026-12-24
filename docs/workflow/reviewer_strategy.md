@@ -3,6 +3,7 @@ tags: [workflow, review, quality, strategy, measurement]
 updated: 2026-07-27
 status: active
 open_loop: Semgrep + mypy SHIPPED 2026-07-27 (mypy caught a real gspread bug on its first run). PR-Agent DROPPED (needs a paid model key). Remaining: connect Gemini as the backup LLM reviewer (owner is in the console), and run the mutation-testing baseline that would give a real catch-rate number instead of a guess.
+answers: which code review bots do we use and pay for | how good are the review bots at catching bugs
 ---
 
 # Reviewer strategy — how to actually raise the catch rate (not just add more bots)

@@ -2,6 +2,7 @@
 tags: [ideas, strategy, business, moat, competition, trust]
 updated: 2026-07-17
 status: active
+answers: who else does this and why would we win | competitors
 ---
 
 # The moat — why this survives upcoming (AI-built) competition

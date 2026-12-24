@@ -2,6 +2,7 @@
 tags: [knowledge, lis, api]
 updated: 2026-07-31
 status: active
+answers: which LIS endpoint gives bills, votes, meetings or members
 ---
 
 # Virginia LIS API Reference

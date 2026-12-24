@@ -2,6 +2,7 @@
 tags: [legal, open-data, policy, virginia, advocacy, research]
 updated: 2026-08-01
 status: active
+answers: is there an open data law for legislatures
 ---
 
 # Open-data law: what exists, what does not, and Virginia's 2018 attempt

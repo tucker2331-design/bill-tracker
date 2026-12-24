@@ -2,6 +2,7 @@
 tags: [testing, trust, health, multi-state, pennsylvania, california, new-york]
 updated: 2026-12-15
 status: active
+answers: are the Pennsylvania and California numbers right
 ---
 
 # Outside checks for PA, CA, NY — measurements

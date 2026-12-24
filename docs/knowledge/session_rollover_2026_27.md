@@ -2,6 +2,7 @@
 tags: [knowledge, session, rollover, multi-state, watch]
 updated: 2026-12-15
 status: active
+answers: what happens when a new session begins | when does each state's 2027 session start | what to check in January
 ---
 
 # Session rollovers, Dec 2026 – Jan 2027: what each state's job does, and what to watch

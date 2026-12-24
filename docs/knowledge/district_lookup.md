@@ -2,6 +2,7 @@
 tags: [knowledge, api, districts, accounts, privacy, redistricting]
 updated: 2026-12-21
 status: active
+answers: how do we turn a street address into a district | which geocoder or address service do we use | how would we notice redistricting
 ---
 
 # District lookup + the redistricting signal — RESOLVED (queue item P2)

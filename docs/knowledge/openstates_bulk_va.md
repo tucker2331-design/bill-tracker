@@ -3,6 +3,7 @@ tags: [knowledge, source, historical, calibration, openstates, compliance]
 updated: 2026-08-01
 status: active
 open_loop: Open States bulk CSV needs a free account the owner must create (assistants may not register accounts). Once downloaded, fidelity MUST be measured against our cached LIS 2023/2024 before any pre-2023 session is trusted.
+answers: may we use Open States data | where can we get many years of Virginia history
 ---
 
 # Open States bulk CSV — 20 Virginia sessions, CC0 (found 2026-08-01)

@@ -2,6 +2,7 @@
 tags: [state, live]
 updated: 2026-12-24
 status: active
+answers: what are we working on now | what is waiting on the owner | what is next
 ---
 
 # Current Status
@@ -17,7 +18,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **Sheets:** VA·Live `1PQD…JGKM` · VA·Archive `1AA-d…QeA` · VA·Ops `1X7wa4b…`.
 
 ## NOW (at most 3)
-- **How we work:** moving to one Claude project, one thread per job ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+- **How we work:** moving to one Claude project, one thread per job. In the first thread,
+  confirm the filing lock fires ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines test:** next job. Can plain software catch the change that guts a bill? No screens until it passes
   ([[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open

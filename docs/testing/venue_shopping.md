@@ -2,6 +2,7 @@
 tags: [testing, calibration, venue, committee, lever, war-room]
 updated: 2026-09-16
 status: active
+answers: which committee is a bill most likely to pass
 ---
 
 # Which room the bill lands in is worth 10–18 points

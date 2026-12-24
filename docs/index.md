@@ -242,3 +242,13 @@ The codebase itself (`calendar_worker.py`, `pages/ray2.py`, etc.) is the raw lay
 - **Update on touch.** Whenever a page is read in service of a task, update the `updated:` field if the content needs refreshing.
 - **New lessons → new pages.** Each post-mortem or framework insight gets its own page in `failures/`, then a link from the index.
 - [[knowledge/budget_portal]] — LIS budget portal: web service returns empty member-amendment lists; data only on HTML pages (2026-10-23)
+
+## Added 2026-12-24 (pages the catalog had missed)
+- [[ideas/auto_refresh_on_new_data]] — shipped 2026-07-10: the site refreshes itself when data lands
+- [[ideas/meeting_agenda_links]] — shipped 2026-07-12: meeting and agenda links
+- [[ideas/carryover_session_display]] — how carried-over bills show in a new session (option D)
+- [[legal/memo_lis_terms_2026-08-01]] — memo on the LIS terms
+- [[testing/calibration_results]] — 21 candidate statistics, tested
+- [[testing/calibration_conclusion]] — what the calibration concluded; partly superseded, says so at the top
+- [[testing/calibration_v2_plan]] — same words, opposite fates: the second calibration design
+- Prediction panel, 2026-09-29, raw rounds: [[testing/panel_2026-09-29/BRIEFING]] · [[testing/panel_2026-09-29/round1_genius]] · [[testing/panel_2026-09-29/round1_lobbyist]] · [[testing/panel_2026-09-29/round1_marketing]] · [[testing/panel_2026-09-29/round1_mathematician]] · [[testing/panel_2026-09-29/round1_statistician]] · [[testing/panel_2026-09-29/round2_genius]] · [[testing/panel_2026-09-29/round2_lobbyist]] · [[testing/panel_2026-09-29/round2_marketing]] · [[testing/panel_2026-09-29/round2_mathematician]] · [[testing/panel_2026-09-29/round2_statistician]]

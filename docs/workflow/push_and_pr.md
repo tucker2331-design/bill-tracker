@@ -2,6 +2,7 @@
 tags: [workflow, git, feedback]
 updated: 2026-04-16
 status: active
+answers: when do I open a pull request
 ---
 
 # Push + PR Without Asking

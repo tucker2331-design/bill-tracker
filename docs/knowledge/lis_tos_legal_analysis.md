@@ -2,6 +2,7 @@
 tags: [knowledge, compliance, legal, lis, terms, analysis]
 updated: 2026-08-01
 status: active
+answers: is legislative text copyrighted | what is the legal risk of using LIS data
 ---
 
 # The LIS terms, analysed — what the law around them actually is

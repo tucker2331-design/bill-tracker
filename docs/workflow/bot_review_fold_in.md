@@ -2,6 +2,7 @@
 tags: [workflow, process]
 updated: 2026-05-13
 status: active
+answers: how to answer a review bot | what if the reviewer is wrong
 ---
 
 # Bot Review Fold-In

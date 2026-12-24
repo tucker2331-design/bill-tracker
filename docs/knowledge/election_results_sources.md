@@ -3,6 +3,7 @@ tags: [knowledge, elections, sources, legislator-page]
 updated: 2026-12-21
 status: active
 open_loop: VA — build the owner-approved plain (non-AI) scheduled download of ELECT's historical results; PA — job built (pa_elections.py); demo the filled Elections section for owner approval, then wire the page; Philadelphia 2024 needs a ward-division → district join; party registration needs a source.
+answers: where do election results and winning margins come from | why does Virginia have no election results
 ---
 
 # Election results — sources per state

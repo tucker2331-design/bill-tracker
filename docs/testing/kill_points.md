@@ -2,6 +2,7 @@
 tags: [testing, calibration, votes, war-room, indicator, committee]
 updated: 2026-09-10
 status: active
+answers: where do bills die
 ---
 
 # Kill points: the room where Virginia bills actually die

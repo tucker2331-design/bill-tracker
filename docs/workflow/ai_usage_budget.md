@@ -2,6 +2,7 @@
 tags: [workflow, ai, budget]
 updated: 2026-10-26
 status: active
+answers: may I start helper agents | how much may helper agents spend
 ---
 
 # AI helper-agent usage budget

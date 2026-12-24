@@ -45,6 +45,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/tools/hooks/filing_gate.py\"",
+            "timeout": 60,
+            "statusMessage": "Filing lock"
+          }
+        ]
+      }
     ]
   }
 }

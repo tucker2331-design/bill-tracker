@@ -2,6 +2,7 @@
 tags: [failures, data-quality, openstates, corpus, scope]
 updated: 2026-09-22
 status: active
+answers: what is missing from Open States
 ---
 
 # The corpus has no committee-stage actions before 2020, and it fails silently

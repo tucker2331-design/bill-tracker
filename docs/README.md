@@ -21,7 +21,7 @@ The pattern is the **LLM-Wiki** approach (a general convention for persistent, L
 
 ## Entry points
 
-1. [[state/current_status]] — start here; [[index]] is the catalog to search when a page isn't linked there.
+1. [[state/current_status]] — start here; then `python3 tools/brain.py find "<plain words>"` or `map`; [[index]] is the full catalog.
 2. [[state/open_anti_patterns]] — known silent-fallback debt in the code.
 3. [[log]] — chronological record of ingests / decisions / PRs.
 

@@ -2,6 +2,7 @@
 tags: [knowledge, api, campaign-finance, money, sources, compliance]
 updated: 2026-07-27
 status: active
+answers: where does campaign money and donor data come from | why not VPAP
 ---
 
 # Campaign finance — go to the source, not the aggregator (queue item P3)

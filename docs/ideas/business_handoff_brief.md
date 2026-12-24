@@ -2,6 +2,7 @@
 tags: [ideas, business, strategy, grants, competition, handoff]
 updated: 2026-12-21
 status: active
+answers: facts for marketing, grants or a pitch | who are the customers
 ---
 
 # Business handoff brief: everything a business-side AI needs to start

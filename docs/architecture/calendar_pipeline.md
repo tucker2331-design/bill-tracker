@@ -2,6 +2,7 @@
 tags: [architecture, calendar, pipeline, worker]
 updated: 2026-09-28
 status: active
+answers: how does the calendar get built | how does the calendar pick a meeting time
 ---
 
 # Calendar Worker Pipeline Architecture

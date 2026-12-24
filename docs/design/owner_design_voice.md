@@ -3,6 +3,7 @@ tags: [design, owner-feedback, principles]
 updated: 2026-12-20
 status: active
 open_loop: research pass — read the full-length sources in the reading list below (owner rule: full versions, never summaries) and fold what holds into [[design/information_display]]
+answers: what design does the owner like | colours, words and style the owner wants
 ---
 
 # The owner's design voice

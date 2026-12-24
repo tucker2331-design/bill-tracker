@@ -2,6 +2,7 @@
 tags: [workflow, process, design, review, owner-rule]
 updated: 2026-11-20
 status: active
+answers: what must happen before the owner sees a design | how to stop going in circles on a design
 ---
 
 > **Once approved (2026-12-19):** the demo is locked and the site must match it pixel for pixel, checked by CI —

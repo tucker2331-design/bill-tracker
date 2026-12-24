@@ -2,6 +2,7 @@
 tags: [workflow, owner, multi-state, principle]
 updated: 2026-12-20
 status: active
+answers: how do we add another state | what is shared between states and what differs
 ---
 
 # The machine: what moves per state and what stays put

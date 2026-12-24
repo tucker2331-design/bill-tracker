@@ -2,6 +2,7 @@
 tags: [ideas, va, patrons, lis, deferred, plan]
 updated: 2026-07-04
 status: superseded
+answers: where do co-patrons come from
 ---
 
 # Co-patrons — SUPERSEDED 2026-08-01: it is one bulk CSV

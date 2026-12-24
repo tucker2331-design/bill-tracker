@@ -3,6 +3,7 @@ tags: [ideas, product, war-room, drafting, owner-idea, design-research]
 updated: 2026-12-24
 status: active
 open_loop: v7 not approved; owner likes redlines (§12); a test on real amended bills is proposed before any screen
+answers: what is the drafting room and is it approved | what are redlines | why no AI matching for drafts
 ---
 
 # The drafting room — a War Room for a bill before it has a number

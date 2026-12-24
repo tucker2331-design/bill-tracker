@@ -3,6 +3,7 @@ tags: [ideas, organization, naming, multi-state, plan]
 updated: 2026-12-20
 status: active
 open_loop: Phase 1 DONE 2026-12-20 (every workflow title, the title-keyed trigger, alert wording, Health labels; check = pre-push point 20). Next: Phase 2 (workflow FILE renames + their 17 consumers, one PR), then Phase 3, which has owner-only steps (see "Status and owner steps").
+answers: how do we name jobs, sheets and checks
 ---
 
 # Naming standardization — audit and plan (Phase 1 live)
