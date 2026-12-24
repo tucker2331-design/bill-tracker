@@ -25,12 +25,12 @@ fs.mkdirSync(OUT, { recursive: true });
 // the state's own settings file is found by the state it names, so a new state needs no edit here
 const conf = fs.readdirSync(ROOT).filter((f) => /^wrangler(\..+)?\.toml$/.test(f))
   .map((f) => fs.readFileSync(path.join(ROOT, f), "utf8"))
-  .find((t) => new RegExp(`^BILL_TRACKER_STATE\\s*=\\s*"${STATE}"`, "m").test(t));
-const sheet = conf?.match(/^SPREADSHEET_ID\s*=\s*"([^"]+)"/m)?.[1];
+  .find((t) => new RegExp(`^\\s*BILL_TRACKER_STATE\\s*=\\s*"${STATE}"`, "m").test(t));
+const sheet = conf?.match(/^\s*SPREADSHEET_ID\s*=\s*"([^"]+)"/m)?.[1];
 if (!sheet) quit(`no wrangler file names a sheet for state ${STATE}`);
 
 const sql = new DatabaseSync(":memory:");
-for (const f of fs.readdirSync(path.join(ROOT, "migrations")).sort()) {
+for (const f of fs.readdirSync(path.join(ROOT, "migrations")).filter((f) => f.endsWith(".sql")).sort()) {
   sql.exec(fs.readFileSync(path.join(ROOT, "migrations", f), "utf8"));
 }
 const stmt = (text, args = []) => ({
@@ -64,7 +64,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(out.status, h); res.end(Buffer.from(await out.arrayBuffer()));
   } catch (e) { console.error(`server error on ${req.url}: ${e?.stack || e}`); res.writeHead(500); res.end("local server error"); }
 });
-await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+await new Promise((ok) => server.listen(0, "localhost", ok));
 const base = `http://localhost:${server.address().port}`;
 const session = (await createSession(DB, EMAIL, "Check Person", Date.now())).split(";")[0].split("=")[1];
 
@@ -81,7 +81,7 @@ async function open(size) {
   page.on("response", (r) => { if (r.url().startsWith(base) && r.status() >= 400) seen.push(`${r.status()} from ${new URL(r.url()).pathname}${new URL(r.url()).search.slice(0, 80)}`); });
   return { ctx, page, seen };
 }
-let pages = arg("pages") ? arg("pages").split(",") : ["/", "/calendar", "/search", "/war-room", "/legislators", "/health"];
+const pages = arg("pages") ? arg("pages").split(",").map((p) => (p.startsWith("/") ? p : `/${p}`)) : ["/", "/calendar", "/search", "/war-room", "/legislators", "/health"];
 await Promise.all(Object.keys(SIZES).map(async (size) => {   // both widths at once; pages one after another
   for (const route of pages) {
     const { ctx, page, seen } = await open(size);
