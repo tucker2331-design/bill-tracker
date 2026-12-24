@@ -50,25 +50,23 @@ Before committing, walk this checklist. **Points 1-9** are the original audit; *
 
 **Points 16-21 are fully mechanical** (moved here from `CLAUDE.md` 2026-12-24; `tools/prepush_audit.py` runs them on every push):
 
+16. **Stranded-Work Check (mechanical, B-7).** Unfinished work must be reachable from the to-do. A vault page carrying a residual declares `open_loop: <one line>` in its frontmatter, and `tools/open_loops.py` FAILS the audit unless `docs/state/current_status.md` wikilinks that page; a page marked `status: shipped` (or `archived`) may not declare one. Runs on EVERY push — a diff-scoped check would never see the page that *dropped* the link. **Rationale:** `NEXT` was defined as "needs owner infra / a decision", so an unblocked engineering residual had no lane (not NOW, not NEXT) and survived only inside `docs/ideas/`, invisible to every "is the to-do clear?" check — that is exactly how the §9 relative-time residual sat. The new `READY` lane + this check close it. Never trust `status:` alone as a signal: nearly every vault page says `active` (measured 2026-07-10: 65 of 80), so the field carries almost no information.
 17. **Undefined-Name Gate (mechanical, audit #105).** `tools/prepush_audit.py` runs `python3 -m pyflakes` on
     changed worker `.py` files and FAILS on `undefined name`. **Why it exists:** the 0→66 regression was an
     `UnboundLocalError` inside a broad `except`, so it reached production wearing an API-outage costume and
     survived three wrong diagnoses. Pyflakes catches that class statically, before a cycle ever runs.
-
-16. **Stranded-Work Check (mechanical, B-7).** Unfinished work must be reachable from the to-do. A vault page carrying a residual declares `open_loop: <one line>` in its frontmatter, and `tools/open_loops.py` FAILS the audit unless `docs/state/current_status.md` wikilinks that page; a page marked `status: shipped` (or `archived`) may not declare one. Runs on EVERY push — a diff-scoped check would never see the page that *dropped* the link. **Rationale:** `NEXT` was defined as "needs owner infra / a decision", so an unblocked engineering residual had no lane (not NOW, not NEXT) and survived only inside `docs/ideas/`, invisible to every "is the to-do clear?" check — that is exactly how the §9 relative-time residual sat. The new `READY` lane + this check close it. Never trust `status:` alone as a signal: nearly every vault page says `active` (measured 2026-07-10: 65 of 80), so the field carries almost no information.
-
 18. **Secret Scan (mechanical, going private).** `tools/secret_scan.py` FAILS on a live credential shape in any tracked
     file or in any commit the push adds (a key added then removed stays in history). Repo-wide, every push: GitHub's free
     secret scanning stops covering the repo once it is private. See `docs/ideas/going_private.md` A7.
+19. **Workflow Token Rights (mechanical, 2026-11-22).** `tools/workflow_permissions.py` FAILS unless every
+    `.github/workflows/*.yml` declares a `permissions:` block (top level, or in every job) and none uses `write-all`.
+    **Why:** 25 of 38 workflows inherited the repo default; when the owner sets the default to Read, a job leaning on the
+    old default would break with nothing in the diff to explain it. Declared rights make the setting irrelevant.
 20. **Workflow Names (mechanical, 2026-12-20).** `tools/workflow_names.py` FAILS unless every workflow title reads
     `<Where> · <What> · <Kind>` (fixed lists; Where = one of 56 jurisdiction codes, US, ALL or MASTER), titles are
     unique, and every `workflow_run` trigger names an existing title. **Why:** the owner couldn't tell what "Section 9"
     or "Mastermind Ghost Worker 2" meant; and a `workflow_run` trigger keys on the TITLE, so a rename that missed one
     would silently stop the job it starts. Plan: `docs/ideas/naming_standardization.md`.
-19. **Workflow Token Rights (mechanical, 2026-11-22).** `tools/workflow_permissions.py` FAILS unless every
-    `.github/workflows/*.yml` declares a `permissions:` block (top level, or in every job) and none uses `write-all`.
-    **Why:** 25 of 38 workflows inherited the repo default; when the owner sets the default to Read, a job leaning on the
-    old default would break with nothing in the diff to explain it. Declared rights make the setting irrelevant.
 21. **Source Register (mechanical, 2026-12-20).** `tools/source_register.py` FAILS when pipeline code reads an outside
     source (a URL on a non-infrastructure host, an LIS blob file, a bulk-file name) that `states/source_register.json`
     does not list with what the shared code assumes about it, how that breaks, and the check that would notice (or a

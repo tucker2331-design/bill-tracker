@@ -19,12 +19,11 @@ The pattern is the **LLM-Wiki** approach (a general convention for persistent, L
 - **Obsidian** is the visual interface — graph view, backlinks, Dataview.
 - **Git** is version control — the whole vault is markdown files committed to the repo.
 
-## Entry points (read in this order)
+## Entry points
 
 1. [[state/current_status]] — start here; [[index]] is the catalog to search when a page isn't linked there.
-2. [[state/current_status]] — what's active right now, which PR is open, what the bug count is.
-3. [[state/open_anti_patterns]] — known silent-fallback debt in the code.
-4. [[log]] — chronological record of ingests / decisions / PRs.
+2. [[state/open_anti_patterns]] — known silent-fallback debt in the code.
+3. [[log]] — chronological record of ingests / decisions / PRs.
 
 For New York work, start at [[ny/README]] after this page. The NY section is
 intentionally separate while the New York engine is being scoped and validated.
