@@ -292,7 +292,7 @@ def stranded(days=30):
     """Recent branches whose notes never reached main: another job's memory that nobody can see.
 
     Compares the note TEXT, not commits: a squash-merged branch keeps commits main never had. A line reworded on the way
-    in counts as missing, so a branch is named only when at least 5 of its long added lines, and half of them, are absent."""
+    in counts as missing, so a branch is named when at least half of its long added lines are absent."""
     out, cutoff = [], time.time() - days * 86400
     here, have = _git("rev-parse", "HEAD").strip(), None
     for line in _git("for-each-ref", "refs/remotes/origin", "--format=%(refname:short) %(committerdate:unix) "
@@ -307,7 +307,7 @@ def stranded(days=30):
         if have is None:
             have = {x.strip() for text in load().values() for x in text.splitlines()}
         gone = sum(x not in have for x in added)
-        if gone >= 5 and gone * 2 >= len(added):
+        if gone * 2 >= len(added):
             out.append(f"{name}  ({gone} of {len(added)} lines not in main)")
     return out
 

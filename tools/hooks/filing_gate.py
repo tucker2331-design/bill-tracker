@@ -14,6 +14,7 @@ After MAX_BLOCKS refusals it lets go with a warning the owner sees, because a th
 import datetime
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,7 +22,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import brain  # noqa: E402
 
 MAX_BLOCKS = 3
-SMALL_TALK_CHARS = 40       # "ok thanks" with nothing done needs no filing
+# The only messages that need no filing, and only when nothing was done after them. A closed list on purpose: the owner's
+# decisions are often this short ("yes", "no AI"), so length says nothing (gemini_review_patterns #79).
+THANKS = {"thanks", "thank you", "thx", "ty", "ok thanks", "ok thank you", "great thanks", "perfect thanks"}
 MACHINE = {"task-notification"}
 
 
@@ -70,8 +73,8 @@ def problems(event):
     msg = last_message(event["transcript_path"])
     bad = brain.unsaved()
     if msg:
-        small = not msg[2] and len(msg[1].strip()) < SMALL_TALK_CHARS
-        if not small and brain.read_state().get("at", 0) < msg[0]:
+        thanks = not msg[2] and re.sub(r"[^a-z ]", "", msg[1].lower()).strip() in THANKS
+        if not thanks and brain.read_state().get("at", 0) < msg[0]:
             bad.append("nothing was filed since the last message you were sent")
     return bad, msg[0] if msg else 0
 

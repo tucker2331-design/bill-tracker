@@ -102,6 +102,8 @@ ok("lock: filed before the message is refused", gate([ask], now - 5) != [])
 ok("lock: filed after the message may stop", gate([ask, tool, result, wake], now + 5) == [])
 ok("lock: a message sent mid-work needs filing too", gate([ask, mid], now + 5) != [])
 ok("lock: 'ok thanks' with nothing done may stop", gate([{**ask, "message": {"content": "ok thanks"}}], 0) == [])
+for short in ("No, don't implement AI matching.", "yes", "ok"):
+    ok(f"lock: a short decision is refused ({short})", gate([{**ask, "message": {"content": short}}], 0) != [])
 ok("lock: 'ok do it' that led to work is refused", gate([{**ask, "message": {"content": "ok do it"}}, tool], 0) != [])
 ok("lock: unpushed notes are refused even if filed", gate([ask], now + 5, unsaved=["not pushed"]) == ["not pushed"])
 ok("lock: waiting on background work may pause", gate([ask, tool], 0, tasks=[{"id": 1}]) == [])
