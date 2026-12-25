@@ -9,7 +9,7 @@ status: active
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
 ## [2026-12-25] research | METR's report on Anthropic's agent fleets
-The owner sent its chart. Relevant sections read, not all 115,000 words.
+The owner sent the report's chart. Relevant sections read, not all 115,000 words.
 - **Decided:** none
 - **Learned:** rule-following took about 25% of what engineer agents wrote, and agents spread rules nobody asked for: [[workflow/how_we_work_audit]]
 - **Ideas:** none
