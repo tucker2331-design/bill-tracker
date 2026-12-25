@@ -400,6 +400,25 @@ def check_brain(fails, ns):
         fails.append(f"[filing] could not read this job's changes: {e}")
 
 
+RULE_FILES = re.compile(r"^(CLAUDE\.md|REVIEW\.md|\.claude/skills/.+\.md)$")
+OWNER_QUOTE = re.compile(r"[\"“][^\"”]{2,}[\"”][^|]*\d{4}-\d\d-\d\d")
+
+
+def check_owner_rules(files, fails):
+    """Only the owner makes a standing rule (owner 2026-12-25, after METR found agents inventing and spreading rules).
+
+    An instruction file that gets longer needs a register row quoting the owner, with the date. Length is counted in words
+    so that a rule tucked into an existing line counts too; rewording and trimming pass. LIMIT: it can see that a quote is
+    there, not that the owner said it. The row is what lets a person check."""
+    grew = [p for p, d in files.items() if RULE_FILES.match(p)
+            and len(" ".join(d.added).split()) > len(" ".join(d.removed).split())]
+    row = files.get("docs/workflow/rules_register.md")
+    if grew and not any(x.startswith("|") and OWNER_QUOTE.search(x) for x in (row.added if row else [])):
+        fails.append(f"[owner rules] {', '.join(sorted(grew))} got longer, but docs/workflow/rules_register.md has no new row "
+                     'quoting the owner, like: "their words" (YYYY-MM-DD). If they didn\'t ask for it, suggest it to them '
+                     "instead. If you only reworded, make it no longer than it was.")
+
+
 def check_claude_md_cadence(fails):
     """Point B-4 (mechanical half) — CLAUDE.md must not re-acquire a hardcoded worker cadence.
 
@@ -448,6 +467,7 @@ def main():
     check_ray2_backup(files, fails)
     check_forbidden(files, fails)
     check_undefined_names(files, fails)
+    check_owner_rules(files, fails)
     # REPO-WIDE checks — these must run even when the diff is EMPTY. They each document themselves as
     # running on every push, and they did not: the default base is `origin/main...HEAD`, so a tree whose
     # commits are already pushed produced an empty diff and the old early-return skipped all three. The

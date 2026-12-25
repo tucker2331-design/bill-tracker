@@ -82,6 +82,7 @@ The old file is kept whole: [[workflow/claude_md_archive_2026-12-24]].
 | Every job's log entry answers Decided, Learned, Ideas, Left over | A thread can't end with things unsaved | One written answer per kind of loss | C save, `job` skill | machine: `prepush-audit` (that it was answered, not that it is complete) |
 | Search the notes before researching or asking | "any new agent or thread could easily find that info on its own even if its not directnly retold" (2026-12-24) | Settled answers were being redone | C top, `job` skill | judgment; findability tested by `test_brain.py` |
 | Every page is listed, linked and says what it answers | Same | A page nobody can find is lost | C save | machine: `prepush-audit` |
+| Only the owner makes a standing rule | "yes" (2026-12-25), to "should a new permanent rule need your own words behind it, so agents can't add their own?" | METR found agents inventing rules and spreading them across hundreds of teams | C save | machine: `prepush-audit` sees that a quote and date are there; only a person can check they are real |
 | New York stays separate | Don't assume it works like Virginia | [[ny/project_standards]] | C | judgment |
 | Virginia before 2025, request limits | We follow the source's terms | A past violation we found ourselves ([[knowledge/lis_api_authorization]]) | C | workers by code, hand checks by judgment |
 | PA and CA bulk files only | Stay a welcome guest | [[workflow/the_machine]] | C | judgment |

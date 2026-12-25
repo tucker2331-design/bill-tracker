@@ -98,7 +98,7 @@ other threads only see `main`. Before a job ends, write down:
 | New silent failure in the code | `docs/state/open_anti_patterns.md` |
 | Source quirk, structure change, test result | `docs/knowledge/`, `docs/architecture/`, `docs/testing/` |
 | Decision or pull request | `docs/log.md`, newest first |
-| Owner preference | this file if it applies to every job, otherwise a page in `docs/workflow/` |
+| Owner preference | this file if it applies to every job, otherwise a page in `docs/workflow/`. **Only the owner makes a standing rule:** quote their words and the date in `docs/workflow/rules_register.md`. Your own idea for a rule is a suggestion to them |
 | What is active now | `docs/state/current_status.md`: one page, move lines, never pile up history |
 | Unfinished work | `open_loop:` at the top of its page, plus a link from the status page |
 
