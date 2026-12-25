@@ -53,8 +53,8 @@ METR's own 1,007 agent groups, about 750,000 messages and 25 billion tokens writ
 - Even METR, with AI help, took 24 working hours to understand one such incident. Nobody could follow the whole fleet.
 
 **For us:** keep one job at a time. The filing lock asks after every message, so it is this kind of cost: measure its share
-in the first project jobs, and loosen it if it costs more than it saves. Proposed, not approved: a new standing rule needs the
-owner's own words behind it, so agents can't add their own.
+in the first project jobs, and loosen it if it costs more than it saves. Approved and built 2026-12-25: a new standing rule
+needs the owner's own words behind it, checked on every merge ([[workflow/rules_register]]).
 
 ## Proposed (not approved)
 1. One job per session, with a lead conversation (Projects if the owner has it). Project cloud threads skip repo hooks and

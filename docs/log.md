@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-25] decision | Only the owner makes a standing rule
+Owner: "yes". When `CLAUDE.md`, `REVIEW.md` or a skill gets longer, `tools/prepush_audit.py` requires a register row with the
+owner's words and the date.
+- **Decided:** agents suggest rules, the owner makes them: [[workflow/rules_register]]
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-25] research | METR's report on Anthropic's agent fleets
 The owner sent the report's chart. Relevant sections read, not all 115,000 words.
 - **Decided:** none

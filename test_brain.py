@@ -121,5 +121,27 @@ with open(os.path.join(ROOT, ".claude", "settings.json"), encoding="utf-8") as f
     ok("the lock is wired in both places", "filing_gate.py" in skill.split("\n---", 1)[0]
        and "filing_gate.py" in json.dumps(json.load(fh)["hooks"].get("Stop", "")))
 
+# --- only the owner makes a standing rule
+import prepush_audit  # noqa: E402
+
+
+def rules(**changes):
+    files, out = {}, []
+    for path, (added, removed) in changes.items():
+        d = prepush_audit.FileDiff(path)
+        d.added, d.removed = added, removed
+        files[path] = d
+    prepush_audit.check_owner_rules(files, out)
+    return out
+
+
+REG = "docs/workflow/rules_register.md"
+ok("rules: an agent's own rule is refused", rules(**{"CLAUDE.md": (["- Always do X."], [])}) != [])
+ok("rules: one tucked into an existing line is refused", rules(**{"CLAUDE.md": (["- Do Y. Always do X."], ["- Do Y."])}) != [])
+ok("rules: the same goes for a skill", rules(**{".claude/skills/job/SKILL.md": (["new step"], [])}) != [])
+ok("rules: a register row with no quote is not enough", rules(**{"CLAUDE.md": (["a b"], []), REG: (["| X | tidy | 2026-12-25 |"], [])}) != [])
+ok("rules: the owner's words and date pass", rules(**{"CLAUDE.md": (["a b"], []), REG: (['| X | "yes" (2026-12-25) |'], [])}) == [])
+ok("rules: rewording or trimming passes", rules(**{"CLAUDE.md": (["- Do Y now."], ["- Please do Y."])}) == [])
+
 print(f"\n{'FAILED ' + str(len(fails)) if fails else 'all passed'}")
 sys.exit(1 if fails else 0)
