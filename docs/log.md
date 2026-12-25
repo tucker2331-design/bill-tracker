@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-25] research | METR's report on Anthropic's agent fleets
+The owner sent the report's chart. Relevant sections read, not all 115,000 words.
+- **Decided:** none
+- **Learned:** rule-following took about 25% of what engineer agents wrote, and agents spread rules nobody asked for: [[workflow/how_we_work_audit]]
+- **Ideas:** none
+- **Left over:** measure what the filing lock costs in the first project jobs: [[workflow/how_we_work_audit]]
+
 ## [2026-12-24] build | The notes can be searched, and a thread can't stop until it has filed
 Owner: make the brain do its job, stop a thread closing until everything is stored, and "we need some kind of internal lock
 bc not every thread will end with a github push". Built `tools/brain.py` (search, question map, checks), the filing lock and

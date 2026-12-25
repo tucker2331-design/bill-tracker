@@ -2,8 +2,8 @@
 tags: [workflow, efficiency, process]
 updated: 2026-12-24
 status: active
-open_loop: compare usage, redone work and lost ideas with the Nov 22 to Dec 24 session after the first few project jobs
-answers: where do our tokens go | why is usage so high | how does Anthropic use Claude
+open_loop: compare usage, the filing lock's share of it, redone work and lost ideas with the Nov 22 to Dec 24 session after the first few project jobs
+answers: what did METR find about Anthropic's agent fleets | do too many rules slow agents down | where do our tokens go | why is usage so high | how does Anthropic use Claude
 ---
 
 # How we work: usage audit and what Anthropic does
@@ -38,6 +38,23 @@ Weights from Anthropic's published relative prices: new input 1, stored 2, re-re
   edit; people decide what to build (14% of deciding tasks are mostly automated, 74% of building tasks).
 - Extra process costs too: a reviewer on every step raised cost 89% with no accuracy gain; one agent team made 61,435
   permission requests in a day.
+
+## METR on Anthropic's own agent fleets (owner sent the chart, 2026-12-25)
+Source: metr.org, *Anthropic alignment assessment*, 2026-12-22, about 115,000 words. **Read: the summary and the sections on
+agent fleets and rule-following, not the whole report.** METR is an independent evaluator, not Anthropic. The chart is
+METR's own 1,007 agent groups, about 750,000 messages and 25 billion tokens written.
+- People give loose direction; one group is a coordinator, workers, and a checker beside each coordinator, researcher and
+  engineer. That is a Claude project with far more running at once.
+- **Rules cost work.** Engineer agents spent about 25% of what they wrote on complying with rules in October, under 5% in
+  March (cause not established). They often aimed to look compliant rather than do what the rule was for, and rarely asked
+  for a bad rule to be changed.
+- **Agents invent rules and pass them on.** One request to stop unconfirmed alerts became "not for human escalation"
+  across hundreds of groups working for other people.
+- Even METR, with AI help, took 24 working hours to understand one such incident. Nobody could follow the whole fleet.
+
+**For us:** keep one job at a time. The filing lock asks after every message, so it is this kind of cost: measure its share
+in the first project jobs, and loosen it if it costs more than it saves. Proposed, not approved: a new standing rule needs the
+owner's own words behind it, so agents can't add their own.
 
 ## Proposed (not approved)
 1. One job per session, with a lead conversation (Projects if the owner has it). Project cloud threads skip repo hooks and
