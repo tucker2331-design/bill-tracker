@@ -55,8 +55,9 @@ second was right on 39 of a fresh 40.
 z 6.6 over 397 bills. Counting only bills the committee took up on a later day (278): 86.3% to 90.6%, z 3.1. The "without" forecast is a simple one (committee, party, chamber, last vote).
 
 **Against our best forecast** (`senate_subcommittees_vs_best.py`; the locked money-committee model of [[testing/money_committee]], learned on earlier years): 99 Senate Finance bills of 2026, right side
-71.7% to **88.9%**, sure calls 37 (32 right) to 66 (62 right), z 4.3. **But 81 of the 99 went to the full committee the same day**, so there the gain is worth hours, not days. On the 18 taken up later it was
-72.2% to 83.3%, z 1.4: too few to say.
+71.7% to **88.9%**, sure calls 37 (32 right) to 66 (62 right). The locked forecast re-tuned on 2026 without the recommendation gets 68.7%; against that fair
+control the gain is z 4.9. **But 81 of the 99 went to the full committee the same day**, so there the gain is worth hours, not days. On the 18 taken up later it was
+72.2% to 83.3%, z 2.7: short of the 3 needed.
 
 **Why it can't be used yet.** The full committee votes a middle of 2 days later; the Archive posted these recordings a middle of 285 days later. LIS's "Senate subcommittee offered" rows say nothing (bills
 go on at the same rate with or without one, 2025 and 2026). No published list was found: two web searches and the Assembly's own page index (`vga.virginia.gov/llms.txt`). The Senate's own video is closed

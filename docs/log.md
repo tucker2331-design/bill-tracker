@@ -9,9 +9,9 @@ status: active
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
 ## [2026-12-26] research | The Senate subcommittee gain holds against our best forecast, but most of it is same-day
-99 Senate Finance bills of 2026: 71.7% to 88.9% right against the locked money-committee model (z 4.3); 81 of them were decided the same day.
+99 Senate Finance bills of 2026: 71.7% to 88.9% right against the locked money-committee model (z 4.9 against the same model re-tuned on 2026); 81 of them were decided the same day.
 - **Decided:** none
-- **Learned:** the gain is real, and in Senate Finance worth hours rather than days, [[testing/committee_behaviour]]
+- **Learned:** the gain is real, and in Senate Finance worth hours rather than days, [[testing/committee_behaviour]]; a fair control, [[failures/gemini_review_patterns]] #92
 - **Ideas:** none
 - **Left over:** none
 
