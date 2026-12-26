@@ -4,6 +4,7 @@
 Each case replays what the sheets and sources really held when Health went red, and the real break the same check must
 still catch."""
 import datetime as dt
+import json
 import os
 import re
 import sys
@@ -181,6 +182,11 @@ f, _ = run(half + short, prof(472, party=84))
 check("…and stays quiet", f, [])
 f, _ = run(half + short, prof(472, party=60))
 check("…but a later fall from that level still fails", any(x.startswith("Party filled in 60 rows, down from 84") for x in f))
+f, _ = run(base + [a, b, c] + [prof(580)] * 3, prof(560))
+check("after an acceptance, a full column in a list that grew and shrank a little is quiet", f, [])
+back = [json.loads(json.dumps(prof(580))) for _ in range(2)]
+f, _ = run(base + [a, b, c] + back, prof(472))
+check("…and a big fall is one line about the list, not one per column", (len(f), "the list shrank" in f[0]), (1, True))
 moving = [prof(472, party=n) for n in (92, 92, 50)]
 f, _ = run(half + moving[:2], moving[2])
 check("a column still falling when the list is accepted is not accepted", any(x.startswith("Party filled") for x in f))

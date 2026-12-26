@@ -15,7 +15,7 @@ Sunlight) and tested its two open sources on a real 95-minute subcommittee meeti
 - **Learned:** the House's new video site gives each bill's start, the vote and a member marker, and has no robots
   restriction, [[testing/committee_transcripts]]; the Virginia calendar job was the one live job with no time limit (now 120
   minutes, longest run seen 30); why California stayed red, [[failures/assumptions_audit]] #210
-- **Ideas:** none new; the R&D lane's first item now has a concrete next step, [[workflow/rnd_lane]]
+- **Ideas:** transcripts as a prediction input (owner), [[ideas/idea_list]], test plan [[testing/transcript_prediction]]; the R&D lane's first item now has a concrete next step, [[workflow/rnd_lane]]
 - **Left over:** the owner's yes or no on the demo and on the lane, [[testing/committee_transcripts]]
 
 ## [2026-12-26] fix | A repaired job now shows as repaired

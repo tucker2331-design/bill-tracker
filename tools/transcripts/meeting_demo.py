@@ -74,7 +74,7 @@ def marks(page: str) -> list:
 
 def build(page: str, vtt: str, bills_csv: str, meeting: dict) -> dict:
     tags = marks(page)
-    said = turns(caption_lines(vtt))
+    said = caption_lines(vtt)
     if not any(BILL.match(n) for _, n, _ in tags) or not said:
         raise SystemExit("no bill marks or no captions: nothing is guessed")
     with open(bills_csv, encoding="utf-8-sig", errors="replace") as fh:
@@ -83,7 +83,8 @@ def build(page: str, vtt: str, bills_csv: str, meeting: dict) -> dict:
     items = []
     for i, (s, n, v) in enumerate(starts):
         a, z = s - LEAD, (starts[i + 1][0] - LEAD if i + 1 < len(starts) else 10 ** 9)
-        rows = [{"t": int(t), "say": w} for t, w in said if a <= t < z]
+        # cut by bill first, join a speaker's lines second: a speech can run on into the next bill
+        rows = [{"t": int(t), "say": w} for t, w in turns([x for x in said if a <= x[0] < z])]
         rows += [{"t": t, "mark": m} for t, m, _ in tags if a <= t < z and not BILL.match(m)]
         row = titles.get(n.replace(" ", ""), {})
         num = n.split()[1]
@@ -91,7 +92,7 @@ def build(page: str, vtt: str, bills_csv: str, meeting: dict) -> dict:
         items.append({"bill": n, "s": s, "vote": v, "title": row.get("Bill_description", ""),
                       "patron": row.get("Patron_name", ""), "heard": bool(re.search(rf"\b{num}\b", near)),
                       "rows": sorted(rows, key=lambda r: (r["t"], "say" in r))})
-    return {**meeting, "bills": items, "words": sum(len(w.split()) for _, w in said)}
+    return {**meeting, "bills": items, "words": sum(len(w.replace(">>", " ").split()) for _, w in said)}
 
 
 def main(argv: list) -> None:

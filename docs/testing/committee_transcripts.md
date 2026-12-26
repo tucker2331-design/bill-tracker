@@ -36,8 +36,8 @@ Also found, not read (their sites are blocked here): Citizen Portal (paid, trans
 ## What the test showed
 One meeting: House Behavioral Health Subcommittee, 2026-02-05, 95 minutes, 10,886 words.
 - **Bills and votes: 9 of 9** marked bills carry the same action and count as LIS's history file for that day.
-- **Place: right for 9 of 9.** The bill's number is heard within 5 minutes of its mark for 6; for the other 3 the subject is
-  (sodium labels, opioid distribution, fetal deaths; read by hand).
+- **Place: right for 9 of 9.** The bill's number is heard within 5 minutes of its mark for 8; for the other, HB 1398, the subject is
+  (fetal deaths; read by hand).
 - **Names: not good enough to pin on a sentence.** The House's member marks are typed by hand, seconds to half a minute from
   the words. The demo shows them as markers at their time and never says who spoke a line.
 - **Speed is the problem.** Of 195 House committee recordings dated 2026-01-14 to 03-14 in the archive, 42 arrived within 7
