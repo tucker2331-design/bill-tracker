@@ -27,6 +27,6 @@ In the Claude project it is one thread per step, started by the owner saying "R&
 ## The list, if approved
 | Item | Question | Next small step | Stop if |
 |---|---|---|---|
-| Committee transcripts, Virginia | Can we show what was said on a bill, from a source that allows it? | see [[testing/influence_and_sources]] | no allowed source covers most 2027 committee meetings |
+| Committee transcripts, Virginia | Can we show what was said on a bill, from a source that allows it? | demo made; next, time how fast the House's marks appear in January: [[testing/committee_transcripts]] | the marks come days late |
 
 Related: [[workflow/project_setup]], [[workflow/ai_usage_budget]], [[state/current_status]].

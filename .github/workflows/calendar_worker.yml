@@ -45,6 +45,9 @@ concurrency:
 jobs:
   update-database:
     runs-on: ubuntu-latest
+    # A hung run used to hold the queue for GitHub's 6 hours. Longest of 769 good runs 2026-10-01 to 12-26: 30 min, all
+    # out of session; if a session run ever nears 120, raise it (a stopped run shows as a failure on Health).
+    timeout-minutes: 120
 
     steps:
       - name: Checkout Repository

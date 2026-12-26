@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | How Virginia committee transcripts are made, and the last stuck alarm
+California's last alarm could never clear; fixed. Read the code of the one project already doing transcripts (Richmond
+Sunlight) and tested its two open sources on a real 95-minute subcommittee meeting.
+- **Decided:** none
+- **Learned:** the House's new video site gives each bill's start, the vote and a member marker, and has no robots
+  restriction, [[testing/committee_transcripts]]; the Virginia calendar job was the one live job with no time limit (now 120
+  minutes, longest run seen 30); why California stayed red, [[failures/assumptions_audit]] #210
+- **Ideas:** transcripts as a prediction input (owner), [[ideas/idea_list]], test plan [[testing/transcript_prediction]]; the R&D lane's first item now has a concrete next step, [[workflow/rnd_lane]]
+- **Left over:** the owner's yes or no on the demo and on the lane, [[testing/committee_transcripts]]
+
 ## [2026-12-26] fix | A repaired job now shows as repaired
 After the Health fixes merged, the repaired jobs passed by hand but Health stayed red. The guard now counts a manual run
 that did the job's real work, reads "weekdays" schedules properly, and Pennsylvania's bills run once each weekend day.

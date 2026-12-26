@@ -538,6 +538,17 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         # with no session, a shorter list is judged above, so here a column is held to the share it used to fill
         ref = max((p["cols"][name]["filled"] if cur.get("session") or p["rows"] <= cur["rows"]
                    else p["cols"][name]["filled"] * cur["rows"] // p["rows"] for p in okpubs), default=0)
+        # An accepted shorter list is a different set of people, so its columns are measured against that list, not the
+        # old one (CA, 2026-12-26: the departed held 29 of 113 titles, and Role failed for ever at 84). Only a column
+        # that stood still for the same UNSTICK checks is taken, and a later fall from that level still fails.
+        acc = max((i for i, p in enumerate(pubs) if p.get("rows_accepted")), default=None)
+        if not cur.get("session") and acc is not None:
+            stood = [p["cols"].get(name, {}).get("filled") for p in pubs[max(0, acc - UNSTICK + 1):acc + 1]]
+            if len(stood) == UNSTICK and len(set(stood)) == 1 and stood[0]:
+                after = [p for p in pubs[acc + 1:-1] if name in p["cols"] and name not in p.get("flags", [])]
+                ref = max(p["cols"][name]["filled"] if p["rows"] <= cur["rows"]       # scaled to this list's size
+                          else p["cols"][name]["filled"] * cur["rows"] // p["rows"]
+                          for p in [pubs[acc]] + after[-LEARN_MIN:])
         drop = ref - c["filled"]
         if drop >= DROP_MIN and drop * 100 > ref * DROP_PCT:
             # learned volatility: earlier falls this session that were NOT themselves a flagged failure

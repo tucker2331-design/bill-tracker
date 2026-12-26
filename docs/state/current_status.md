@@ -30,6 +30,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | R&D lane for spare-time work: yes, no or change | none | [[workflow/rnd_lane]] |
+| Transcript demo: worth continuing? | none | [[testing/committee_transcripts]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
@@ -71,7 +72,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
   [[architecture/roster_and_votes_ingestion]] · [[architecture/site_probe]] · [[architecture/state_health]] ·
   [[architecture/text_similarity]] · [[state/va_build_queue]]
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
-- **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/pa_party_position]] ·
+- **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
 - **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
