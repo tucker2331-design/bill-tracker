@@ -3,12 +3,15 @@
 Results: docs/testing/next_party_vote.md, "Naming the members". Internal research, nothing shown on the site.
 
   python3 tools/calibration/next_member_vote.py [rows.json]     rows.json: the file next_party_vote.py saved, if there is one
+  python3 tools/calibration/next_member_vote.py score2027       after the 2027 session, with 2027 added to next_party_vote.YEARS
 
 Members are learned from 2024 on (2023 has no year-ahead party forecast to learn with) and scored on 2025 and 2026.
 """
 from __future__ import annotations
 
 import collections
+import hashlib
+import inspect
 import json
 import os
 import re
@@ -21,8 +24,14 @@ import next_party_vote as N  # noqa: E402
 import transcript_party as P  # noqa: E402
 import transcript_predict as T  # noqa: E402
 
-COLS = ["party forecast", "patron's party", "backs this side's bills", "breaks from own party on them", "votes seen", "own latest vote on this bill", "has voted on it", "next is the floor",
+COLS = ["party forecast", "patron's party", "backs this side's bills", "breaks from own party on them", "votes seen", "own latest vote on this bill", "has voted on it", "sent to the floor",
         "patron's party today", "other party today", "is the patron", "was a subcommittee", "House", "co-patron"]
+
+
+def gate(rs: list, d: dict) -> np.ndarray:
+    """Where the committee's own report sends the bill that day. Where the next vote really was is only known later."""
+    said = [d["events"][(r["session"], r["vid"])]["desc"] for r in rs]
+    return np.array(["money committee" if r["to_money"] else "other committee" if r["sub"] or re.search(r"re-?referred", t, re.I) else "floor" for r, t in zip(rs, said)])
 
 
 def table(rs: list) -> tuple:
@@ -53,6 +62,7 @@ def table(rs: list) -> tuple:
             asks[r["date"]].append(i)
     back, away = (collections.defaultdict(lambda: [0.0, 0]) for _ in range(2))
     X, Y, at = [], [], []
+    sent = gate(rs, d)
     for day in sorted(set(votes) | set(asks)):
         for i in asks[day]:                                  # asked before today's votes are added to anyone's record
             r = rs[i]
@@ -64,7 +74,7 @@ def table(rs: list) -> tuple:
             with_it = {person(c) or c for c in b["cops"]}
             for p, pp, y in ballots[(k[0], vid)]:
                 a, z = back[(p, side)], away[(p, side)]
-                X.append([G["own" if pp == side else "opp"][i], pp == side, (a[0] + 4) / (a[1] + 5), z[0] / (z[1] + 5), a[1], said.get(p, .5), p in said, r["next"]["venue"] == "floor",
+                X.append([G["own" if pp == side else "opp"][i], pp == side, (a[0] + 4) / (a[1] + 5), z[0] / (z[1] + 5), a[1], said.get(p, .5), p in said, sent[i] == "floor",
                           r["own_yes"], r["opp_yes"], p == b["chief_key"], r["sub"], r["house"], p in with_it])
                 Y.append(y != kills)
                 at.append(i)
@@ -79,31 +89,83 @@ def table(rs: list) -> tuple:
     return np.array(X, float), np.array(Y, float), np.array(at)
 
 
-def main(path: str = "") -> None:
+def forecast(A, y, B) -> np.ndarray:
     from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(max_depth=5, max_iter=250, learning_rate=.05, min_samples_leaf=200, l2_regularization=5., random_state=0).fit(A, y).predict_proba(B)[:, 1]
+
+
+def together(lab: str, p, o, i) -> None:
+    """Calls on one vote stand or fall together, so also count the votes where most of the calls were wrong."""
+    sure, ok = (p >= .81) | (p <= .19), (p > .5) == (o > .5)
+    if not sure.any():
+        print(f"     sent to {lab}, next vote: no calls to score ({len(p)} member votes)")
+        return
+    v, w = np.unique(i[sure], return_inverse=True)
+    wrong = np.bincount(w, ~ok[sure]) / np.bincount(w)
+    print(f"     sent to {lab}, next vote: calls right {ok[sure].sum()} of {sure.sum()} ({ok[sure].mean():.1%}), can't call {(~sure).sum()} of {len(p)}; most calls wrong on {(wrong > .5).sum()} of {len(v)} votes")
+
+
+def main(path: str = "") -> None:
     if path and os.path.exists(path):
         with open(path, encoding="utf-8") as fh:
             rs = json.load(fh)
     else:
         rs = N.rows()
     X, y, at = table(rs)
+    import committee_votes as CV
+    sent = gate(rs, CV.load())
     s, bill = np.array([r["session"] for r in rs])[at], np.array([r["session"] + r["bill"] for r in rs])[at]
     print(f"{len(y)} member votes on {len(set(bill))} bills")
     arms = {"party forecast only": [0, 1, 7, 11, 12], "own record and today's vote only": list(range(1, 14)), "both": list(range(14))}
     for yr in ("2025", "2026"):
         a, t = s < yr, s == yr
-        g = {k: HistGradientBoostingClassifier(max_depth=5, max_iter=250, learning_rate=.05, min_samples_leaf=200, l2_regularization=5., random_state=0).fit(X[a][:, c], y[a]).predict_proba(X[t][:, c])[:, 1]
-             for k, c in arms.items()}
+        g = {k: forecast(X[a][:, c], y[a], X[t][:, c]) for k, c in arms.items()}
         o, u = y[t], np.unique(bill[t], return_inverse=True)[1]
         split = (X[t, 0] > .2) & (X[t, 0] < .8) & (X[t, 1] == 0)
         for k, p in g.items():
             m = np.bincount(u, T.losses(p, o) - T.losses(g["both"], o)) / np.bincount(u)
             z = f"both beats it by z {m.mean() / (m.std(ddof=1) / len(m) ** .5):.1f}" if k != "both" else ""
             print(f"{yr} {k:33s} right {np.mean((p > .5) == (o > .5)):.1%}; other party when split {np.mean((p > .5)[split] == (o > .5)[split]):.1%} of {split.sum()}  {z}")
+        for lab in ("floor", "money committee", "other committee"):
+            q = sent[at[t]] == lab
+            together(lab, g["both"][q], o[q], at[t][q])
         for lo in (.2, .3, .4):
             c = split & (np.abs(g["both"] - .5) >= lo)
             print(f"     split, at least {.5 + lo:.0%} sure of a member: {c.sum()} votes, right {np.mean((g['both'][c] > .5) == (o[c] > .5)):.1%}")
 
 
+FROZEN = os.path.join(N.HERE, "frozen", "prereg_2027_next_member_vote.json")
+
+
+def pinned() -> dict:
+    return N.pinned() | {f.__name__ + " (members)": hashlib.sha256(inspect.getsource(f).encode()).hexdigest() for f in (gate, table, forecast, together)}
+
+
+def freeze() -> None:
+    if os.path.exists(FROZEN):
+        raise SystemExit("stopped: already frozen, and a frozen forecast is never rewritten")
+    with open(FROZEN, "w", encoding="utf-8") as fh:
+        json.dump({"frozen_on": "2026-12-26", "rule": "learn 2024 to 2026, score every member's next recorded vote after a 2027 committee report that sends the bill to the floor; a call is 81 in 100 or more either way",
+                   "pass": "calls right 95% of the time or more, and most calls wrong on no more than 3% of votes",
+                   "expected_from_2025_2026": {"right": [0.971, 0.969], "votes_mostly_wrong": ["26 of 1556", "36 of 2112"]}, "code_sha256": pinned()}, fh, indent=1)
+        fh.write("\n")
+
+
+def score2027() -> None:
+    import committee_votes as CV
+    with open(FROZEN, encoding="utf-8") as fh:
+        want = json.load(fh)["code_sha256"]
+    moved = [k for k, v in pinned().items() if want.get(k) != v]
+    if moved or "2027" not in N.YEARS:
+        raise SystemExit(f"stopped: changed since the freeze: {moved}; 2027 in YEARS: {'2027' in N.YEARS}")
+    rs = N.rows()
+    X, y, at = table(rs)
+    s, sent = np.array([r["session"] for r in rs])[at], gate(rs, CV.load())[at]
+    t = (s == "2027") & (sent == "floor")
+    if not t.any():
+        raise SystemExit("stopped: no 2027 votes to score yet")
+    together("floor", forecast(X[s < "2027"], y[s < "2027"], X[t]), y[t], at[t])
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    {"freeze": freeze, "score2027": score2027}[sys.argv[1]]() if sys.argv[1:] in (["freeze"], ["score2027"]) else main(*sys.argv[1:])

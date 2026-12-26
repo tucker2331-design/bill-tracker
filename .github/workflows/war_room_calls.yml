@@ -13,6 +13,11 @@ name: "VA · War Room · Report — vote-call test"
 
 on:
   workflow_dispatch:
+    inputs:
+      dry:
+        description: "Compute and print only; write nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: read      # least-privilege: checkout only; the tab is written with GCP_CREDENTIALS
@@ -47,4 +52,5 @@ jobs:
         env:
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
           PYTHONUNBUFFERED: "1"
-        run: python3 -u tools/calibration/serve_calls.py
+          DRY: ${{ inputs.dry && '--dry' || '' }}
+        run: python3 -u tools/calibration/serve_calls.py $DRY

@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | Member calls fail together at money committees; demo of the new forecasts
+Checking real bills for the demo showed what the averages hid: on 127 of 845 money committee votes in 2026, most of our sure member calls were wrong.
+- **Decided:** none; the demo waits for the owner, [[testing/next_party_vote]]
+- **Learned:** name members for floor votes (97% right, wrong together on 36 of 2,112 votes), not for money committees, [[testing/next_party_vote]]. The Assembly's calendar page has no crossover date, [[ideas/lis_data_inventory]]
+- **Ideas:** none
+- **Left over:** none; the calls already on the site were checked the same way and are sound (mostly wrong on 78 of 1,767 votes), [[testing/next_party_vote]]. Review finding: [[failures/gemini_review_patterns]] #89
+
 ## [2026-12-26] fix | California pages no longer scroll sideways on a phone
 From the READY list. The source's name at the top was held on one line and ran 30px past the screen.
 - **Decided:** none
