@@ -65,7 +65,7 @@ fourth study with the same answer: the votes already hold what the talk would te
 |---|---|---|---|---|
 | All yes | 7,772 | 89% | 89% | 89% |
 | Split | 2,602 | 49% (54% that day) | 48% | 49% |
-| All no | 2,397 | 5% | 6% | 5% |
+| All no | 2,397 | 5.5% | 6% | 5% |
 
 On split bills, a change moves the other party by nothing beyond what was expected (z 0.5). **A unanimous no in committee almost never turns:** about one member in twenty.
 
