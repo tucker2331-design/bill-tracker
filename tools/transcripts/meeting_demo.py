@@ -23,17 +23,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEAD = 30          # seconds shown before a bill's mark: the marks run late (measured up to 24 s, 2026-02-05 meeting)
-CUE = re.compile(r"(\d+):(\d\d):(\d\d)\.(\d+) --> (\d+):(\d\d):(\d\d)\.(\d+)[^\n]*\n((?:(?!\d+:\d\d:\d\d\.\d+ -->)[^\n]*\n?)*)")
+CUE = re.compile(r"(\d+):(\d\d):(\d\d)[.,](\d+) --> (\d+):(\d\d):(\d\d)[.,](\d+)[^\n]*\n((?:(?!\d+:\d\d:\d\d[.,]\d+ -->)[^\n]*\n?)*)")
 BILL = re.compile(r"^[HS][BJR] \d+$")
 
 
 def caption_lines(text: str) -> list:
-    """[(second, words)]. YouTube's captions roll (each line comes three times, between 10 ms cues): repeats dropped."""
+    """[(second, words)] from .vtt or .srt (whose cue numbers are dropped). YouTube's captions roll (each line comes three times, between 10 ms cues): repeats dropped."""
     raw = []
     for m in CUE.finditer(text):
         t = [int(x) for x in m.groups()[:8]]
         a, b = t[0] * 3600 + t[1] * 60 + t[2] + t[3] / 1000, t[4] * 3600 + t[5] * 60 + t[6] + t[7] / 1000
-        raw.append((a, b, re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", m[9]))).strip()))
+        raw.append((a, b, re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>|\n\s*\d+\s*$", "", m[9]))).strip()))
     if sum(1 for a, b, _ in raw if b - a <= 0.015) <= len(raw) * 0.2:
         return [(a, t) for a, _b, t in raw if t]
     out, last = [], ""
