@@ -20,7 +20,8 @@ from corpus import CONTROL, load  # noqa: E402
 PASSED = {"H": re.compile(r"passed house\b", re.I), "S": re.compile(r"passed senate\b", re.I)}
 BADPASS = re.compile("reconsider|defeated|rejected|failed|bill text", re.I)
 LAW = re.compile(r"approved by governor|^enacted|acts of assembly chapter|became law", re.I)
-REFER = re.compile(r"^(?:Re)?referred to (?:Committee (?:on|for) )?(.+?)\s*(?:\(|$)", re.I)
+# "Rereferred to X" on its own, or inside a report: "Reported from Y with substitute and rereferred to X"
+REFER = re.compile(r"^(?:Reported from .+? and )?(?:re)?referred to (?:Committee (?:on|for) )?(.+?)\s*(?:\(|$)", re.I)
 ENDED = re.compile(r"^(Continued|Passed by indefinitely|Tabled|Left in|Failed to report|Stricken)", re.I)
 BALLOT = re.compile(r"\((\d+)-Y (\d+)-N")
 
@@ -56,7 +57,7 @@ def rows() -> dict:
             m = REFER.match(acts[i][1])
             if not m:
                 continue
-            name = m[1].strip()
+            name = re.sub(r" with .*", "", m[1]).strip()
             stage = "other chamber's money committee" if re.search("Finance|Appropriations", name) else "other chamber's policy committee"
             for date, d, _ in acts[i + 1:]:
                 if re.match(r"(?:Sub|House sub|Senate sub)", d, re.I) or M.PAUSE.search(d):
@@ -124,11 +125,12 @@ def main() -> None:
             a, b = np.flatnonzero(yr < y), np.flatnonzero(yr == y)
             if o[a].min() == o[a].max():
                 continue
-            cell = lambda i: (rs[i]["standing"], rs[i]["party"], rs[i]["crossed"], int(y) % 2 if stage != "governor" else 0)  # noqa: E731
+            # session length is left out on purpose: grouping by it makes the plain rate worse year-ahead, and an easy baseline flatters
+            cell = lambda i: (rs[i]["standing"], rs[i]["party"], rs[i]["crossed"])  # noqa: E731
             c = collections.defaultdict(list)
             for i in a:
-                c[cell(i)[:3]].append(o[i])
-            B[b] = [(sum(c[cell(i)[:3]]) + 10 * o[a].mean()) / (len(c[cell(i)[:3]]) + 10) for i in b]
+                c[cell(i)].append(o[i])
+            B[b] = [(sum(c[cell(i)]) + 10 * o[a].mean()) / (len(c[cell(i)]) + 10) for i in b]
             P[b] = fit(X[a], o[a], X[b])
             tr = [rs[i] for i in a]
             q = np.zeros(len(a))

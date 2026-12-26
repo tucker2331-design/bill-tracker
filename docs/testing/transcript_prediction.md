@@ -204,5 +204,5 @@ hearings before the session. Reading by AI every session has a running cost and 
 
 ## After the third study: the shelving question is settled without transcripts (2026-12-26)
 Owner: *"ai reading every meeting isn't possible but your on the right track keep trying stuff"*. So **no plan here may need AI to read
-hearings**, and the 2027 reading test is dropped. The forecast of a money committee shelving a bill works (z 9.9, no transcripts), and six transcript
+hearings**, and the 2027 reading test is dropped. The forecast of a money committee shelving a bill works (z 8.0, no transcripts), and six transcript
 measures on top of it add nothing: [[testing/money_committee]].

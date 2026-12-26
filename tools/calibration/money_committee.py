@@ -149,7 +149,8 @@ def X(rs: list, cost: bool) -> np.ndarray:
 
 
 def cell(r):
-    return (r["room"], int(r["session"]) % 2, r["standing"], r["crossed"])
+    """The toughest plain rate of five tried. Grouping by session length as well made it worse year-ahead (gemini_review_patterns #87)."""
+    return (r["room"], r["standing"], r["has_twin"])
 
 
 def baseline(tr, te):
@@ -249,7 +250,7 @@ def freeze() -> None:
     with open(FROZEN, "w", encoding="utf-8") as fh:
         json.dump({"frozen_on": "2026-12-26", "rule": "learn 2020 to 2026, score every 2027 bill a policy committee sends to a money committee",
                    "arm": "those + progress so far", "against": "baseline()", "pass": "z of 3 or more over all such bills, House and Senate together",
-                   "expected_from_2022_2026": {"gain": 0.073, "z": 9.9, "ranks_right": 0.746}, "code_sha256": pinned()}, fh, indent=1)
+                   "expected_from_2022_2026": {"gain": 0.053, "z": 8.0, "ranks_right": 0.746}, "code_sha256": pinned()}, fh, indent=1)
         fh.write("\n")
 
 

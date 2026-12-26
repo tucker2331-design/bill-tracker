@@ -5,8 +5,8 @@
  "against": "baseline()",
  "pass": "z of 3 or more over all such bills, House and Senate together",
  "expected_from_2022_2026": {
-  "gain": 0.073,
-  "z": 9.9,
+  "gain": 0.053,
+  "z": 8.0,
   "ranks_right": 0.746
  },
  "code_sha256": {
@@ -18,7 +18,7 @@
   "words": "ee6746c93dc9bfb9a3e625cdfa8740a4c26fcbb1372a190fa3d6aa30a1f15c74",
   "fit": "38d69bcb9f3a9d08cfb72fcc496a6bccdc14a79c9f1e27ffe95b4eff362cb3c5",
   "baseline": "454ba90c40f3c2e81bfc5def724707e25ef2348ed14fa9c83d4ac446cb4f66a2",
-  "cell": "812118f2c9b6c9c3401ff10a70766f2edd083748b4de79af87c6f4a6d3a70d31",
+  "cell": "8ff94c6254f02396ac6deeec88bfec9c5cb0d1357daae34b31a3ef0c87977a41",
   "loss": "dcbf2107a038b1af25e642d07117854a33e1caceda17ddd6381af695137fbf11",
   "PATTERNS": "090ef5a6464e3adc321953857b505b03eea77ff51e6e05e2ea137256ffcc605d"
  }

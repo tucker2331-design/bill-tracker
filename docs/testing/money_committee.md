@@ -17,7 +17,7 @@ approved ([[testing/transcript_prediction]] "Third study"). Nothing here needs a
   shelved by a money committee, the patron's and the committee's record in earlier years, title words, and (2025 and 2026 only) the state's cost
   estimate if it was published by that day.
 - **Score:** learn from earlier years, score the next (2022 to 2026). Gain in log loss over the plain rate for that committee, session
-  length, patron's standing and own or other chamber's bill. A gain counts at z of 3 or more. 2026 has been looked at for the 28% figure, so it is not a clean year.
+  length, patron's standing and own or other chamber's bill. (Changed after review to the toughest of five plain rates: committee, standing, has a twin.) A gain counts at z of 3 or more. 2026 has been looked at for the 28% figure, so it is not a clean year.
 - **Last step:** does the policy hearing's talk (cost words, who spoke) add to the best version? 2026 only, five folds.
 
 ## Result: yes, this one can be forecast (2026-12-26)
@@ -27,11 +27,11 @@ Source: Open States action records for Virginia ([[knowledge/openstates_bulk_va]
 
 | Forecast | Gain over the plain rate | z | Ranks right (0.5 is a coin) |
 |---|---|---|---|
-| The bill's record | +0.047 | 7.8 | 0.63 to 0.71 |
-| and its title words | +0.060 | 8.7 | 0.74 |
-| **and progress so far** (this committee's record this session, the twin bill's) | **+0.073** | **9.9** | **0.75** |
-| ... Senate Finance only | +0.083 | 8.4 | 0.61 to 0.76 |
-| ... House Appropriations only | +0.057 | 5.2 | 0.58 to 0.72 |
+| The bill's record | +0.027 | 4.8 | 0.65 to 0.71 |
+| and its title words | +0.040 | 6.2 | 0.74 |
+| **and progress so far** (this committee's record this session, the twin bill's) | **+0.053** | **8.0** | **0.75** |
+| ... Senate Finance only | +0.063 | 7.0 | 0.64 to 0.76 |
+| ... House Appropriations only | +0.037 | 3.8 | 0.63 to 0.72 |
 
 | It said the bill would be reported | Bills | Were reported |
 |---|---|---|
@@ -41,7 +41,7 @@ Source: Open States action records for Virginia ([[knowledge/openstates_bulk_va]
 | 70 to 85% | 655 | 73% |
 | 85 to 100% | 1,042 | 88% |
 
-It runs a little hopeful in the middle: "50 to 70%" came out at 51%. Every year gains; "progress so far" was chosen after seeing these years, and most of
+It runs a little hopeful in the middle: "50 to 70%" came out at 51%. Every year gains (z 2.4 to 4.4); "progress so far" was chosen after seeing these years, and most of
 its extra comes from 2025, when Senate Finance shelved 33% against 20% the year before.
 
 **What a person can read off it, 2022 to 2026 (counts, not causes):**
@@ -86,8 +86,8 @@ Same method, bills that left their own chamber, scored 2022 to 2026.
 
 | Gate | Cleared it in 2026 | z | Ranks right | Every year better? |
 |---|---|---|---|---|
-| Other chamber's policy committee | 93% of 1,286 | 13.6 | 0.60 to 0.82 | yes |
-| Other chamber's money committee | 69% of 96 | 4.2 | 0.56 to 0.72 | yes, on small numbers |
+| Other chamber's policy committee | 93% of 1,290 | 13.6 | 0.60 to 0.82 | yes |
+| Other chamber's money committee | 73% of 391 | 4.6 | 0.57 to 0.70 | yes, weakest in 2023 (z 0.8) |
 | From crossing over to law | 71% of 1,375 | 20.5 | 0.54 to 0.80 | yes, least in 2026 (z 2.3) |
 | Governor does not veto | 99% of 1,156 | 8.8 | 0.53 to 0.84 | **no: worse in 2026** |
 

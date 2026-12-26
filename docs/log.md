@@ -11,9 +11,10 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-26] research | The money committees can be forecast, and transcripts are not what does it
 Owner: "keep trying stuff", without AI reading every meeting, and "anything and everything" on predictions before moving on.
 - **Decided:** no AI reading of every meeting (owner), [[testing/transcript_prediction]]
-- **Learned:** whether Senate Finance or House Appropriations shelves a bill can be forecast a year ahead (z 9.9), and so can the other
+- **Learned:** whether Senate Finance or House Appropriations shelves a bill can be forecast a year ahead (z 8.0), and so can the other
   chamber's gates; a unanimous first vote says nothing about it; the governor forecast fails in a new governor's first year; a
-  bill's start time cannot be forecast; two data traps, [[testing/money_committee]]
+  bill's start time cannot be forecast; two data traps, [[testing/money_committee]]; the review found cases missed and an easy baseline,
+  [[failures/gemini_review_patterns]] #86, #87
 - **Ideas:** what transcripts show about how each committee behaves (owner), [[ideas/idea_list]]
 - **Left over:** a demo of the money committee forecast, and scoring it on 2027, [[testing/money_committee]]. Two public LIS
   `Summaries.csv` files were read by hand for this (20251, 20261)
