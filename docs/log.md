@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | A no in committee usually stays a no
+Three years of votes: a member who broke with the party to vote no in committee votes no again on the floor 56 to 75% of the time; one who went along, 0.3 to 8%.
+- **Decided:** none
+- **Learned:** the counts, and that they do not improve the forecast in both years, [[testing/next_party_vote]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-26] design | Demo: how a legislator voted on our bills
 First on the READY list. One new block on the approved legislator page, team only.
 - **Decided:** none; waiting for the owner, [[ideas/legislator_portfolio]]

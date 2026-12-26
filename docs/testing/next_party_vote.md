@@ -2,7 +2,7 @@
 tags: [testing, calibration, prediction, party, committee]
 updated: 2026-12-26
 status: active
-answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote
+answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote | does a member who voted no in committee vote no on the floor
 open_loop: works, not on the site; demo waiting for the owner (tools/design_mocks/desktop/war_room_next_stop.html); going live needs it rebuilt on LIS codes, not action wording; and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
 ---
 
@@ -83,6 +83,21 @@ latest vote on this bill. 393,110 member votes, scored on 2025 and 2026.
 
 Both together beat the party forecast in each year (z 6.1 and 4.1) and the member's record alone (2.3 and 9.8; 2025 is short of 3). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
 and right 89 to 92% of the time is honest.
+
+### A no in committee usually stays a no (counts, `sticks()`)
+Members who voted on the bill in committee, at its next floor vote:
+
+| In committee | Voted no on the floor, 2024 | 2025 | 2026 |
+|---|---|---|---|
+| Patron's party, voted **no** while the party said yes | 109 of 167 (65%) | 104 of 186 (56%) | 130 of 186 (70%) |
+| Patron's party, voted yes with it | 205 of 15,038 (1%) | 59 of 13,049 (0.5%) | 78 of 22,877 (0.3%) |
+| Other party, voted **no** while its members said yes | 546 of 727 (75%) | 506 of 730 (69%) | 574 of 805 (71%) |
+| Other party, voted yes with it | 443 of 6,301 (7%) | 266 of 5,550 (5%) | 510 of 6,600 (8%) |
+| Other party, voted **yes** while its members said no | 236 of 541 (44%) | 95 of 312 (30%) | 157 of 387 (41%) |
+
+What a lobbyist can take from it: a member who broke with the party to vote no in committee is still a no about two times in three, so call them first. The one member of the
+other party who said yes alone is soft: about four in ten are gone by the floor. As an extra input it did not help the forecast in both years (z 0.5 and 2.7), so it is a fact to
+show, not a change to the model.
 
 ### Sure calls can all be wrong together (2026-12-26)
 Members of one committee are not separate guesses. When a money committee shelves a bill, every "yes" on it is wrong at once. Calls at 81 in 100 or more, either way:
