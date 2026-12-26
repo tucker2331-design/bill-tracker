@@ -197,8 +197,9 @@ def fetch_rules():
         for u in ("https://www.palegis.us/house/rss/session/members", "https://www.palegis.us/senate/rss/session/members"):
             try:
                 f5.get(u)
-            except TimeoutError:
-                pass
+                check("a dead host never answers", False)
+            except TimeoutError as e:
+                check("a dead host still raises", str(e) == "timed out")
         check("a run never retries more than MAX_RETRIES times in all (1 left, then 0)",
               f5.retries_made == F.MAX_RETRIES and len(calls) == 3)
 

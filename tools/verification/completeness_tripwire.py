@@ -236,7 +236,7 @@ def main():
     covered = len(lis_meetings) - len(gaps)
     print(f"=== COMPLETENESS TRIPWIRE (session {session}) ===")
     print(f"  LIS calendar committee meetings (timed, in-window): {len(lis_meetings)}")
-    print(f"  covered by Sheet1: {covered}/{len(lis_meetings)} ({(100*covered/len(lis_meetings)) if lis_meetings else 100:.1f}%)")
+    print(f"  covered by Sheet1: {covered} of {len(lis_meetings)}")
     if unresolved_owner:
         print(f"  (note: {len(unresolved_owner)} schedule OwnerName(s) didn't resolve to a code, e.g. {sorted(unresolved_owner)[:3]})")
     if gaps:
