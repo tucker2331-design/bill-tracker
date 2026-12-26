@@ -105,6 +105,18 @@ def together(lab: str, p, o, i) -> None:
     print(f"     sent to {lab}, next vote: calls right {ok[sure].sum()} of {sure.sum()} ({ok[sure].mean():.1%}), can't call {(~sure).sum()} of {len(p)}; most calls wrong on {(wrong > .5).sum()} of {len(v)} votes")
 
 
+def sticks(X, y, s, floor) -> None:
+    """Counts only: how a member who sat on the committee votes at the next floor vote, by how they and their party voted in committee."""
+    own, sat = X[:, 1] == 1, (X[:, 6] == 1) & floor
+    party = np.where(own, X[:, 8], X[:, 9])
+    for yr in sorted(set(s)):
+        for side, q in (("patron's party", own), ("other party", ~own)):
+            for lab, c in (("no while the party said yes", (X[:, 5] < .5) & (party > .65)), ("yes with the party", (X[:, 5] > .5) & (party > .65)), ("yes while the party said no", (X[:, 5] > .5) & (party < .35))):
+                c = c & q & sat & (s == yr)
+                if c.sum() > 20:
+                    print(f"{yr} {side}, {lab}: {(y[c] < .5).sum()} of {c.sum()} voted no on the floor ({(y[c] < .5).mean():.1%})")
+
+
 def main(path: str = "") -> None:
     if path and os.path.exists(path):
         with open(path, encoding="utf-8") as fh:
@@ -116,6 +128,7 @@ def main(path: str = "") -> None:
     sent = gate(rs, CV.load())
     s, bill = np.array([r["session"] for r in rs])[at], np.array([r["session"] + r["bill"] for r in rs])[at]
     print(f"{len(y)} member votes on {len(set(bill))} bills")
+    sticks(X, y, s, np.array([r["next"]["venue"] == "floor" for r in rs])[at])
     arms = {"party forecast only": [0, 1, 7, 11, 12], "own record and today's vote only": list(range(1, 14)), "both": list(range(14))}
     for yr in ("2025", "2026"):
         a, t = s < yr, s == yr

@@ -8,6 +8,20 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | A no in committee usually stays a no
+Three years of votes: a member who broke with the party to vote no in committee votes no again on the floor 56 to 75% of the time; one who went along, 0.3 to 8%.
+- **Decided:** none
+- **Learned:** the counts, and that they do not improve the forecast in both years, [[testing/next_party_vote]]
+- **Ideas:** none
+- **Left over:** none
+
+## [2026-12-26] design | Demo: how a legislator voted on our bills
+First on the READY list. One new block on the approved legislator page, team only.
+- **Decided:** none; waiting for the owner, [[ideas/legislator_portfolio]]
+- **Learned:** the counts alone would mislead, because members nearly always vote with their party; the party's own share sits beside them, [[ideas/legislator_portfolio]]
+- **Ideas:** none
+- **Left over:** the owner's yes or no, [[state/current_status]]
+
 ## [2026-12-26] research | Member calls fail together at money committees; demo of the new forecasts
 Checking real bills for the demo showed what the averages hid: on 127 of 845 money committee votes in 2026, most of our sure member calls were wrong.
 - **Decided:** none; the demo waits for the owner, [[testing/next_party_vote]]
