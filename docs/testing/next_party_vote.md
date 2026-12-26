@@ -2,7 +2,7 @@
 tags: [testing, calibration, prediction, party, committee]
 updated: 2026-12-26
 status: active
-answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote
+answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote
 open_loop: works, not on the site; a demo is the next step, and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
 ---
 
@@ -57,6 +57,17 @@ fourth study with the same answer: the votes already hold what the talk would te
 [[testing/money_committee]] is for, so the two belong side by side.
 
 **The patron's own party:** same side as today 95.7% of the time. Only 210 hard cases, z 2.3, not enough.
+
+## Does rewriting the bill win them over? No (`next_party_moves.py`)
+12,771 approvals, 2023 to 2026, counts of what happened, not proof of cause:
+
+| Other party in committee | Approvals | Its yes share next time | ... bill changed in that committee | ... not changed |
+|---|---|---|---|---|
+| All yes | 7,772 | 89% | 89% | 89% |
+| Split | 2,602 | 49% (54% that day) | 48% | 49% |
+| All no | 2,397 | 5% | 6% | 5% |
+
+On split bills, a change moves the other party by nothing beyond what was expected (z 0.5). **A unanimous no in committee almost never turns:** about one member in twenty.
 
 ## Naming the members (`next_member_vote.py`)
 The party forecast plus each member's own record: how often they back this side's bills, how often they break from their own party on them, and their
