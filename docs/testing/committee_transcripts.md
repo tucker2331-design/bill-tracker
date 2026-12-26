@@ -69,7 +69,7 @@ Not known: how many of the 2,701 are marked, and how late the marks are on a nor
 
 | Use | What we measured | Runs by itself every session? | Verdict |
 |---|---|---|---|
-| **Watch this bill:** a link on each House hearing that opens the video when the bill starts | 9 of 9 bills right on the one meeting checked against LIS | Yes: codes, official, one page per meeting | **Best one.** Test in January |
+| **Watch this bill:** a link on each House hearing that opens the video when the bill starts | 9 of 9 bills right on the one meeting checked against LIS | Yes: codes, official, one page per meeting | **Best one.** Test in January. Owner, 2026-12-26: *"i was thinking you would just hyper link the bill, on the calender but its already hyperlinked to its bill page"*. It is, so the video link belongs on that hearing's line on the bill page, and the calendar's "Watch meeting" stays. Demo first |
 | **Hear the debate on bills like yours,** in the drafting room | marks exist for 2022 as well as 2026 | Yes: same data, joined to the similar bills already shown | **Second.** Something a chat window does not have |
 | **Your bill is up,** and how late a committee is running | marks carry clock time and arrive live | Only if they arrive within minutes; means asking the site often during meetings | Decide on January's timing |
 | **How long this committee gives a bill,** so a speaker knows whether to prepare one minute or ten | 4,474 bill hearings. Middle time runs from 0.6 minutes (Senate Finance) to 9.0 (House Civil Law subcommittee). Between every other meeting of 27 committees the figure holds up fairly well (correlation 0.75) | Yes, better from marks than captions | Worth a demo once marks for a full session are held |
@@ -79,7 +79,7 @@ Not known: how many of the 2,701 are marked, and how late the marks are on a nor
 | Who said a line | House marks are up to half a minute off | No | Drop |
 | The result, read from the words | captions mishear numbers ("Eyes 96" for 9 to 6) | No | Drop: LIS or the marks give it in codes |
 | Written summary of a debate | | Needs AI on every hearing, and nobody checks it | Drop |
-| Better predictions | no gain in 3 tests: [[testing/transcript_prediction]] | | Not now |
+| Better predictions | no gain on average; a lead on bills that are hard to call: [[testing/transcript_prediction]] "Third study" | Only if captions come within days | Keep testing |
 
 **Cost:** about 450 House recordings a year, one page each. **Other states:** a state with a source like this gets a setting
 naming it; a state without one shows nothing. Pennsylvania and California were not looked at.

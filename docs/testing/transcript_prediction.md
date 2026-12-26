@@ -2,8 +2,8 @@
 tags: [testing, calibration, prediction, transcripts, virginia]
 updated: 2026-12-26
 status: active
-answers: can transcripts tell us how a party will vote | do committee transcripts improve predictions | does what people say at a hearing predict whether a bill passes | does public testimony predict a bill's fate
-open_loop: no gain on 2026; rerun the same code once a second full session has transcripts
+answers: can transcripts tell us how a party will vote | do transcripts help on the bills that are hard to predict | why do bills everyone supports still die | do committee transcripts improve predictions | does what people say at a hearing predict whether a bill passes | does public testimony predict a bill's fate
+open_loop: no gain on average, a lead on hard bills; next, score "will Senate Finance shelve it" apart from "how does each party vote", then test reading on 2027
 ---
 
 # Do committee transcripts improve our predictions? (started 2026-12-26)
@@ -147,3 +147,57 @@ The pattern fits ours: talk helps when nothing else is known, and little once pa
 
 **Next:** run it again, unchanged, when the 2027 session has transcripts. The better road to the party's position before the first vote is
 not transcripts.
+
+## Third study: only the bills that are hard to call (plan written 2026-12-26, before any result)
+Owner: *"im thinking of the bills that r really hard for us to predict rn, transcripts cant and doesnt help at all?"* Fair: the
+scores above average over every bill, and most are easy.
+- **Hard** = the no-transcript model gives the other party's share of yes votes between 0.2 and 0.8. Chosen by that model
+  alone, never by the outcome.
+- **Same four tries,** same folds, same second check, scored on hard hearings only. Also: does a try rank the hearings where the party
+  then turned above those where it did not (0.5 is a coin flip)?
+- **A fifth try, reading instead of counting words.** The tries so far count words. If the counts show nothing, a sample of hard hearings is read
+  with the outcome hidden and called by hand, against the no-transcript model on the same ones.
+- z of 3 still counts. The locked third stays closed.
+
+### Results (2026-12-26): a real lead, not yet proof
+Tool: `tools/calibration/transcript_hard.py`. **The earlier "no gain" was too flat: it is true on average, and less clear on hard bills.**
+
+**1. What makes them hard is mostly not the debate.** 412 of 1,564 hearings are hard. The other party turned after 134 of them, and in
+61 of those 134 (46%) the next vote was to shelve the bill, 47 of them in Senate Finance. The usual story: everyone votes yes in the policy
+committee, then Senate Finance puts it off to next year with nearly everyone agreeing. Of 244 Senate bills in this set sent on
+to Finance by a full committee, 28% were shelved there at the next vote. A unanimous yes was no protection (30%, against 24%). The hearing does not
+talk about it.
+
+**2. The word-and-speaker counts, hard hearings only** (gain per bill, z):
+
+| Try | Whole session mixed (412) | Learned early, scored later (237) | Same two, leaving out votes to shelve (343; 222) |
+|---|---|---|---|
+| How partisan it sounded | -0.0005 (-0.2) | +0.0070 (2.9) | +0.0057 (2.1); +0.0058 (2.7) |
+| Who spoke for and against | -0.0037 (-1.0) | +0.0129 (3.5) | +0.0007 (0.2); +0.0177 (5.4) |
+| The words | +0.0025 (0.6) | +0.0042 (1.8) | +0.0089 (2.6); +0.0030 (1.3) |
+| 1 and 2 together | -0.0048 (-1.1) | +0.0155 (3.8) | +0.0054 (1.5); +0.0215 (5.7) |
+
+Two pass 3 on the later-session check and fail on the mixed one, so no try passes both. The side called right hardly moves (77.6 to 78.5%): the gain
+is in how sure to be. The early model learned from few hearings, so part of it may only be correcting that.
+
+**3. Reading them.** 36 hard hearings drawn at random were read by the AI assistant (long ones cut in the middle), with the outcome hidden and every call saved first.
+
+| | Side called right | Average miss on the party's share of yes |
+|---|---|---|
+| All 36: model | 23 | 38 points |
+| All 36: reading | 24 | 34 points |
+| 28 where the next vote was not to shelve: model | 22 | 30 points |
+| 28 where the next vote was not to shelve: reading | 23 | 22 points |
+
+On all 36, reading was no better on the measure we decide by (z -1.1): it was confidently wrong on the bills Finance shelved. On the 28 it was
+closer (z 1.9), short of 3.
+
+**Limits.** "Leaving out votes to shelve" uses the outcome, and was chosen after seeing the results; it explains, it does not prove. One
+reader, 36 hearings. The assistant's own knowledge runs to October 2026, so it could have known some outcomes; it did not knowingly recognise any.
+Only 2027 is a clean test.
+
+**So there are two questions, not one:** will the money committee shelve it, and if not, how does each party vote? Hearings may help with the second.
+
+**Next, in this order.** (a) Score the two questions separately, starting with Senate Finance, which needs no transcript. Check
+first against [[testing/influence_and_sources]] "Do bills that COST money fail more?" and [[testing/continuance]]. (b) Freeze a reading test on 2027
+hearings before the session. Reading by AI every session has a running cost and needs captions within days, so it needs the owner's yes.

@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | Transcripts on the hard bills: the owner doubted "no help", and was partly right
+Scored only the hearings our model finds hard, and read 36 of them with the outcomes hidden.
+- **Decided:** none
+- **Learned:** nearly half the surprises on hard bills are votes to shelve, mostly in Senate Finance and nearly unanimous; when a bill
+  is not shelved, reading the debate came closer than the model, short of proof, [[testing/transcript_prediction]]
+- **Ideas:** the video link goes on the bill page, since the calendar bill already opens it, [[testing/committee_transcripts]]
+- **Left over:** a separate forecast for Senate Finance shelving a bill, then a frozen reading test on 2027,
+  [[testing/transcript_prediction]]
+
 ## [2026-12-26] research | Transcripts run dry: eleven uses weighed, and the party-vote question answered
 Owner asked for every useful thing the recordings could give the site, if it can run by itself, and for a proper test of
 whether they show how a party will vote.
