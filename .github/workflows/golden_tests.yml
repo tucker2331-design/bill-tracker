@@ -34,6 +34,8 @@ on:
       - 'tools/incident_log/**'
       - 'structural_router.py'
       - 'tools/session_archive/**'
+      - 'tools/calibration/*transcript_*.py'
+      - 'tools/calibration/content_votes.py'
       - 'test_*.py'
       - '**_test.py'
       - '.github/workflows/golden_tests.yml'
@@ -62,6 +64,8 @@ on:
       - 'tools/incident_log/**'
       - 'structural_router.py'
       - 'tools/session_archive/**'
+      - 'tools/calibration/*transcript_*.py'
+      - 'tools/calibration/content_votes.py'
       - 'test_*.py'
       - '**_test.py'
   workflow_dispatch: {}
@@ -128,6 +132,7 @@ jobs:
             test_reconcile_votes.py \
             test_bill_class_pages.py \
             test_pa_bill_tracker.py \
+            tools/calibration/test_transcript_party.py \
             test_ca_bill_tracker.py \
             test_ca_roster.py \
             test_pa_roster.py \

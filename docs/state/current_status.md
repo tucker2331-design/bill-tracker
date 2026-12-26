@@ -30,7 +30,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
-| Transcript demo: worth continuing? | none | [[testing/committee_transcripts]] |
+| Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
@@ -78,10 +78,11 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
+- **2026-12-26:** tabs left open for days recover by themselves; large sheets sent compressed ([[failures/assumptions_audit]]
+  #211, #212)
 - **2026-12-26:** every open Health alarm on the three sites traced and fixed at the cause
   ([[failures/assumptions_audit]] #204-#208). Read them again in the first week after Jan 13.
 - **2026-12-24:** the site check, a one-page status, one idea list, and short instructions with a register of every rule
   ([[workflow/rules_register]]).
 - **2026-12-21:** War Room lanes and click-a-day timeline (#346, #347).
 - **2026-12-21:** legislator page v9, address lookup, co-patron party letters (#343, #344, #345).
-- **2026-12-21:** every approved finding of the design audit except #10 (#341, #342).
