@@ -206,3 +206,5 @@ hearings before the session. Reading by AI every session has a running cost and 
 Owner: *"ai reading every meeting isn't possible but your on the right track keep trying stuff"*. So **no plan here may need AI to read
 hearings**, and the 2027 reading test is dropped. The forecast of a money committee shelving a bill works (z 8.0, no transcripts), and six transcript
 measures on top of it add nothing: [[testing/money_committee]].
+With the stronger party forecast in [[testing/next_party_vote]], transcripts were tried twice more (by party, and by named member) and added nothing. **Closed:** do not
+try transcripts for predictions again unless captions exist for several whole sessions.

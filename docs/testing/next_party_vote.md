@@ -74,6 +74,9 @@ Both together beat the party forecast in each year (z 3.7 and 6.4), and beat the
 one year to learn from). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
 and right 88 to 91% of the time is honest. Not locked for 2027 yet.
 
+**Does being called on by name in the hearing say how a member will vote?** No (z -1.2 on 20,661 member votes with captions). Members of the other party
+called by name voted yes 59% of the time, against 57% forecast (182 votes).
+
 **Locked for 2027 (the party forecast):** `frozen/prereg_2027_next_party_vote.json`.
 
 Related: [[testing/transcript_prediction]], [[testing/first_vote]], [[testing/second_chamber]].

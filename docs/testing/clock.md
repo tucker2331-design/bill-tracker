@@ -2,6 +2,7 @@
 tags: [testing, calibration, clock, calendar, war-room, lever]
 updated: 2026-09-22
 status: active
+answers: my bill has not moved, is it dead | how long can a bill sit in committee | what does silence mean
 ---
 
 # Silence, priced by week — mostly the crossover deadline, restated
