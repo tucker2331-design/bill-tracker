@@ -103,7 +103,7 @@ def build(rs: list) -> None:
             c, p = past[("chief", r["chief"])], past[("room", r["room"], r["from"].replace(" with substitute", "").replace(" with amendments", "").strip())]
             r["chief_rate"], r["from_rate"] = (c[0] + 3 * .7) / (c[1] + 3), (p[0] + 5 * .7) / (p[1] + 5)
             t = by.get((y, r["twin"])) if r["twin"] else None
-            known = t and t["when"] and t["when"] <= r["date"]
+            known = t and t["when"] and t["when"] < r["date"]      # a same-day action may have come after (gemini_review_patterns #88)
             r["twin_ok"], r["twin_shelved"] = float(bool(known and t["ok"])), float(bool(known and not t["ok"]))
             r["has_twin"] = float(bool(r["twin"]))
             import datetime as dt
@@ -128,7 +128,7 @@ def progress(rs: list) -> np.ndarray:
     for r in rs:
         same = (a["session"] == r["session"]) & (a["room"] == r["room"])
         seen = same & (a["when"] < r["date"])
-        past = [d for t, d, _ in acts.get((r["session"], r["twin"]), []) if t <= r["date"]] if r["twin"] else []
+        past = [d for t, d, _ in acts.get((r["session"], r["twin"]), []) if t < r["date"]] if r["twin"] else []
         out.append([(ok[seen].sum() + 20 * .75) / (seen.sum() + 20), (same & (a["date"] <= r["date"]) & (a["when"] >= r["date"])).sum(), seen.sum()]
                    + [any(re.search(w, p, re.I) for p in past) for w in
                       ("reported from", "passed (?:house|senate)|third time and passed", "indefinitely|tabl|continued to|left in", "finance|appropriations")])
@@ -250,7 +250,7 @@ def freeze() -> None:
     with open(FROZEN, "w", encoding="utf-8") as fh:
         json.dump({"frozen_on": "2026-12-26", "rule": "learn 2020 to 2026, score every 2027 bill a policy committee sends to a money committee",
                    "arm": "those + progress so far", "against": "baseline()", "pass": "z of 3 or more over all such bills, House and Senate together",
-                   "expected_from_2022_2026": {"gain": 0.053, "z": 8.0, "ranks_right": 0.746}, "code_sha256": pinned()}, fh, indent=1)
+                   "expected_from_2022_2026": {"gain": 0.053, "z": 8.1, "ranks_right": 0.745}, "code_sha256": pinned()}, fh, indent=1)
         fh.write("\n")
 
 

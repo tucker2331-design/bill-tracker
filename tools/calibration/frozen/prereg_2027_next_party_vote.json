@@ -5,16 +5,16 @@
  "pass": "other party, hard bills: z of 3 or more over base(), one value per bill",
  "second": "on hard bills where it is at least 70% sure of a side, right 80% of the time or more",
  "expected_from_2024_2026": {
-  "hard_gain": 0.0287,
-  "hard_z": 6.0,
-  "right_when_70_sure": 0.857
+  "hard_gain": 0.0267,
+  "hard_z": 5.7,
+  "right_when_70_sure": 0.858
  },
  "code_sha256": {
-  "rows": "b1c69187df852a9fb2ad8e0b04779610bc544d324a1a5f78683817c425d3e6ee",
+  "rows": "63146c30cda1293ec46576c3002537178ed0150bc9399d70392b9e608c53aec6",
   "base": "5e0fc3c72f4d9102f2ac6538e5b836af671bf605e1fd479af6b7093064b3360f",
   "history": "6953205e0af1214d3124a0d1cf70b3dd0c8d5022d28b654f8cf5ffe8e8beae34",
   "twin_votes": "3eaf02c0bad3f652b6ab1120d5c39fedced616dfdd79cef79c6a1a256f00b4a1",
-  "similar": "3bdc36a1be504a463ac2142bd8a6a8ab498b6cd6d6bfc7b145377f579f081b64",
+  "similar": "b0fba0be7fd59501fd8036d42749a48dff5f4d04b33ea830b36619f956c9e087",
   "who_voted": "a6eb090dd127e413cc880aae781984d67303ea41ec2dcc2711d8e36d16c879bc",
   "words": "88014fa0e7b3e64d65c239669508414f8880a68832bdfec60d921148a7fe4bff",
   "fit": "63edf4d3138edf2bfd0e7aa41829d6174a5a187826c4a2838a3f2c7d13d59102",

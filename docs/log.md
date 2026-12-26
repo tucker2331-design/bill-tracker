@@ -11,16 +11,16 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-26] research | Hard bills: the first real gain, from votes already on record
 Learned how each party votes next from every committee approval since 2023 (12,771), not only the 1,500 with captions.
 - **Decided:** none
-- **Learned:** the other party's side on hard bills goes from 70.1% to 73.5% right (z 6.0), and 86% on the half it is surest of; who voted yes
-  matters more than how many; members can be named too; transcripts add nothing on top, for the fourth time,
-  [[testing/next_party_vote]]
+- **Learned:** the other party's side on hard bills goes from 70.1% to 73.5% right (z 5.7), and 86% on the half it is surest of; who voted yes
+  matters more than how many; members can be named too; transcripts add nothing on top, for the fifth time,
+  [[testing/next_party_vote]]; three small leaks of later information found and closed, the result held, [[failures/gemini_review_patterns]] #88
 - **Ideas:** none
 - **Left over:** a demo, and scoring the locked version on 2027, [[testing/next_party_vote]]
 
 ## [2026-12-26] research | The money committees can be forecast, and transcripts are not what does it
 Owner: "keep trying stuff", without AI reading every meeting, and "anything and everything" on predictions before moving on.
 - **Decided:** no AI reading of every meeting (owner), [[testing/transcript_prediction]]
-- **Learned:** whether Senate Finance or House Appropriations shelves a bill can be forecast a year ahead (z 8.0), and so can the other
+- **Learned:** whether Senate Finance or House Appropriations shelves a bill can be forecast a year ahead (z 8.1), and so can the other
   chamber's gates; a unanimous first vote says nothing about it; the governor forecast fails in a new governor's first year; a
   bill's start time cannot be forecast; two data traps, [[testing/money_committee]]; the review found cases missed and an easy baseline,
   [[failures/gemini_review_patterns]] #86, #87

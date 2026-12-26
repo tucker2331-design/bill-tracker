@@ -74,7 +74,7 @@ def rows() -> list:
                 lost["no later vote with both parties"] += 1
                 continue
             before = [y for y in v[:i + 1] if None not in y[5].values()]
-            tw = [y for y in twin if y[0] <= x[0] and None not in y[5].values()]
+            tw = [y for y in twin if y[0] < x[0] and None not in y[5].values()]
             c = CONTROL[int(key[0])]
             sent = re.search(r"refer\w* to (?:Committee on )?(.+?)(?: \(|$)", x[6], re.I)
             out.append({"session": key[0], "bill": key[1], "date": x[0], "title": b["title"], "chief": b["chief_key"], "standing": b["standing"], "party": own,
@@ -118,18 +118,22 @@ def similar(rs, who, k=12):
     """How this party voted on the most alike earlier bills (title words), apart for bills by the same side and by the other side.
     Only votes already taken by the day of the hearing; never the bill itself."""
     from sklearn.feature_extraction.text import TfidfVectorizer
-    V = TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True, stop_words="english").fit_transform([r["title"] for r in rs])
+    titles, ses = [r["title"] for r in rs], np.array([r["session"] for r in rs])
     other = "own" if who == "opp" else "opp"
     a = {n: np.array([f(r) for r in rs]) for n, f in (("d", lambda r: r["date"]), ("nd", lambda r: r["next"]["date"]), ("p", lambda r: r["party"]), ("b", lambda r: r["session"] + r["bill"]),
                                                       (who, lambda r: r["next"][who]), (other, lambda r: r["next"][other]), ("t" + who, lambda r: r[who + "_yes"]), ("t" + other, lambda r: r[other + "_yes"]))}
     F = np.zeros((len(rs), 6))
-    for lo in range(0, len(rs), 1000):
-        near = (V[lo:lo + 1000] @ V.T).toarray()
-        for j, i in enumerate(range(lo, min(lo + 1000, len(rs)))):
+    for yr in sorted(set(ses)):
+        # word weights come from earlier sessions only, so a new session never changes an old forecast (gemini_review_patterns #88)
+        old = [x for x, y in zip(titles, ses) if y < yr] or [x for x, y in zip(titles, ses) if y == yr]
+        V = TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True, stop_words="english").fit(old).transform(titles)
+        mine = np.flatnonzero(ses == yr)
+        near = (V[mine] @ V.T).toarray()
+        for j, i in enumerate(mine):
             w = near[j] * (a["nd"] < a["d"][i]) * (a["b"] != a["b"][i])
             for z, (same, side, lean) in enumerate(((a["p"] == a["p"][i], who, .75), (a["p"] != a["p"][i], other, .95))):
                 q = w * same
-                at = np.argpartition(-q, k)[:k]
+                at = np.argpartition(-q, min(k, len(q) - 1))[:k]
                 ww = q[at] ** 2
                 F[i, z * 3:z * 3 + 3] = [(ww @ a[side][at] + .1 * lean) / (ww.sum() + .1), q[at].max(), (ww @ a["t" + side][at] + .1 * .8) / (ww.sum() + .1)]
     return F
@@ -277,7 +281,7 @@ def freeze() -> None:
         json.dump({"frozen_on": "2026-12-26", "rule": "learn 2023 to 2026, score every 2027 committee approval that has a later vote with two or more of each party",
                    "hard": "base() alone puts the other party's yes share between 0.2 and 0.8", "pass": "other party, hard bills: z of 3 or more over base(), one value per bill",
                    "second": "on hard bills where it is at least 70% sure of a side, right 80% of the time or more",
-                   "expected_from_2024_2026": {"hard_gain": 0.0287, "hard_z": 6.0, "right_when_70_sure": 0.857}, "code_sha256": pinned()}, fh, indent=1)
+                   "expected_from_2024_2026": {"hard_gain": 0.0267, "hard_z": 5.7, "right_when_70_sure": 0.858}, "code_sha256": pinned()}, fh, indent=1)
         fh.write("\n")
 
 

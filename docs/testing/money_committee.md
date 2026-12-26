@@ -27,21 +27,21 @@ Source: Open States action records for Virginia ([[knowledge/openstates_bulk_va]
 
 | Forecast | Gain over the plain rate | z | Ranks right (0.5 is a coin) |
 |---|---|---|---|
-| The bill's record | +0.027 | 4.8 | 0.65 to 0.71 |
-| and its title words | +0.040 | 6.2 | 0.74 |
-| **and progress so far** (this committee's record this session, the twin bill's) | **+0.053** | **8.0** | **0.75** |
-| ... Senate Finance only | +0.063 | 7.0 | 0.64 to 0.76 |
-| ... House Appropriations only | +0.037 | 3.8 | 0.63 to 0.72 |
+| The bill's record | +0.028 | 5.1 | 0.65 to 0.71 |
+| and its title words | +0.041 | 6.5 | 0.74 |
+| **and progress so far** (this committee's record this session, the twin bill's) | **+0.053** | **8.1** | **0.75** |
+| ... Senate Finance only | +0.062 | 7.0 | 0.64 to 0.76 |
+| ... House Appropriations only | +0.038 | 4.0 | 0.63 to 0.71 |
 
 | It said the bill would be reported | Bills | Were reported |
 |---|---|---|
-| 0 to 30% | 12 | 25% |
-| 30 to 50% | 135 | 34% |
-| 50 to 70% | 455 | 51% |
-| 70 to 85% | 655 | 73% |
+| 0 to 30% | 9 | 22% |
+| 30 to 50% | 137 | 35% |
+| 50 to 70% | 470 | 52% |
+| 70 to 85% | 641 | 73% |
 | 85 to 100% | 1,042 | 88% |
 
-It runs a little hopeful in the middle: "50 to 70%" came out at 51%. Every year gains (z 2.4 to 4.4); "progress so far" was chosen after seeing these years, and most of
+It runs a little hopeful in the middle: "50 to 70%" came out at 52%. Every year gains (z 2.3 to 4.4); "progress so far" was chosen after seeing these years, and most of
 its extra comes from 2025, when Senate Finance shelved 33% against 20% the year before.
 
 **What a person can read off it, 2022 to 2026 (counts, not causes):**
@@ -50,14 +50,14 @@ its extra comes from 2025, when Senate Finance shelved 33% against 20% the year 
 |---|---|---|
 | All | 23% of 1,422 | 35% of 873 |
 | Unanimous in the committee before / not | 22% / 23% | 33% / 36% |
-| Twin bill already reported by a money committee | 2% of 151 | 8% of 48 |
-| Twin bill already shelved by one | 85% of 27 | 6 of 8 |
+| Twin bill already reported by a money committee | 2 of 144 | 3 of 33 |
+| Twin bill already shelved by one | 22 of 26 | 6 of 7 |
 | Patron in the majority / minority | 18% / 33% | 30% / 46% |
 | Five or more co-patrons of the patron's own party / fewer | 16% / 23% | 22% / 39% |
 
 **A unanimous vote in the first committee says nothing about the money committee.** That is the surprise behind most of our hard bills.
 
-**Locked for 2027:** `frozen/prereg_2027_money_committee.json`. Pass is z of 3 or more on every such bill in 2027.
+**Locked for 2027:** `frozen/prereg_2027_money_committee.json` (locked again the same day, after same-day twin actions were ruled out, before any 2027 result). Pass is z of 3 or more on every such bill in 2027.
 
 ### Tried on top, and dropped
 
@@ -65,7 +65,7 @@ its extra comes from 2025, when Senate Finance shelved 33% against 20% the year 
 |---|---|---|
 | Patron or co-patrons sit on the money committee; its chair is one | 1.0 | |
 | How its members already voted on the bill elsewhere | 0.5 | years with member votes only |
-| The state's cost estimate | 1.5 and 0.3 | learned 2025 scored 2026, and the reverse |
+| The state's cost estimate | 1.8 and 0.7 | learned 2025 scored 2026, and the reverse |
 | A member's budget request names the bill | -1.3 | |
 | What it did with similar earlier bills | 0.6 | |
 | The bill's path; what kind of title it has | 0.7; -0.4 | |
@@ -86,10 +86,10 @@ Same method, bills that left their own chamber, scored 2022 to 2026.
 
 | Gate | Cleared it in 2026 | z | Ranks right | Every year better? |
 |---|---|---|---|---|
-| Other chamber's policy committee | 93% of 1,290 | 13.6 | 0.60 to 0.82 | yes |
-| Other chamber's money committee | 73% of 391 | 4.6 | 0.57 to 0.70 | yes, weakest in 2023 (z 0.8) |
+| Other chamber's policy committee | 93% of 1,290 | 13.4 | 0.60 to 0.82 | yes |
+| Other chamber's money committee | 73% of 391 | 4.7 | 0.57 to 0.70 | yes, weakest in 2023 (z 0.8) |
 | From crossing over to law | 71% of 1,375 | 20.5 | 0.54 to 0.80 | yes, least in 2026 (z 2.3) |
-| Governor does not veto | 99% of 1,156 | 8.8 | 0.53 to 0.84 | **no: worse in 2026** |
+| Governor does not veto | 99% of 1,156 | 8.7 | 0.53 to 0.84 | **no: worse in 2026** |
 
 **The governor forecast must not be used in a new governor's first year.** It carried the last governor's vetoes into 2026 and did harm (z -8.9).
 Transcripts on top, 2026: other policy committee z 0.3 (619 bills), law 0.2 (681). Where opposition was heard in the first chamber, 48% of 52 bills

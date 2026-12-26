@@ -91,7 +91,7 @@ def features(rs: list) -> np.ndarray:
         for i in now:
             r = rs[i]
             t = by.get((y, r["twin"])) if r["twin"] else None
-            known = t and t["when"] <= r["date"]
+            known = t and t["when"] < r["date"]
             seen = [rs[j]["ok"] for j in now if rs[j]["when"] < r["date"] and rs[j]["room"] == r["room"]]
             P, Q = past[("chief", r["chief"])], past[("room", r["room"], r["standing"])]
             n = max(1, r["yes"] + r["no"])

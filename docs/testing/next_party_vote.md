@@ -22,20 +22,20 @@ Source: Virginia committee and floor roll calls (`committee_votes.py`: legacylis
 
 | Hard bills, other party | Today's vote only | Now | z |
 |---|---|---|---|
-| Side called right, all three years | 70.1% | **73.5%** | 6.0 |
-| 2024 | 71.6% | 75.8% | 3.1 |
-| 2025 | 70.6% | 73.6% | 2.8 |
-| 2026 | 68.5% | 71.3% | 4.3 |
+| Side called right, all three years | 70.1% | **73.5%** | 5.7 |
+| 2024 | 71.6% | 75.8% | 2.8 |
+| 2025 | 70.6% | 73.0% | 2.9 |
+| 2026 | 68.5% | 71.8% | 4.2 |
 
-Over every bill it moves from 87.6% to 88.3% (z 9.0).
+Over every bill it moves from 87.6% to 88.3% (z 8.9).
 
 **It knows when it knows.** On the hard bills:
 
 | How sure it is of a side | Bills it can say that about | Right |
 |---|---|---|
-| 60% or more | 1,386 of 1,891 | 80% |
-| 70% or more | 902 of 1,891 | 86% |
-| 80% or more | 402 of 1,891 | 89% |
+| 60% or more | 1,364 of 1,891 | 80% |
+| 70% or more | 883 of 1,891 | 86% |
+| 80% or more | 376 of 1,891 | 89% |
 
 So nearly half the pile we would have called "can't say" can be called, and is right about 6 times in 7. The rest should still say "too close to call".
 
@@ -44,11 +44,11 @@ So nearly half the pile we would have called "can't say" can be called, and is r
 | Piece | z without it |
 |---|---|
 | **Who** in the other party voted yes or no today, each judged by how often they backed this side's bills before | -3.8 |
-| How the party voted on the most alike earlier bills | -2.7 |
-| Earlier votes on this bill and on its twin in the other chamber | -2.0 |
-| The patron's and room's track record; title words | 0.2; -0.1 (carry nothing alone; kept only because the locked version has them) |
+| How the party voted on the most alike earlier bills | -2.0 |
+| Earlier votes on this bill and on its twin in the other chamber | -1.6 |
+| The patron's and room's track record; title words | -1.0; 0.8 (carry nothing alone; kept only because the locked version has them) |
 
-**Dropped:** how the party voted in that room over the last 10 days (z 0.4).
+**Dropped:** how the party voted in that room over the last 10 days (z 1.6).
 
 **Transcripts on top, 1,624 hearings, 287 hard bills:** minutes z 0.6; who spoke and for which side -1.1; how partisan the talk sounds -1.3; all three -1.6. A
 fourth study with the same answer: the votes already hold what the talk would tell us.
@@ -56,7 +56,7 @@ fourth study with the same answer: the votes already hold what the talk would te
 **Where it still fails:** the 6% of hard cases where the next vote is to stop the bill. It calls the side right on only 27% of them. That is what
 [[testing/money_committee]] is for, so the two belong side by side.
 
-**The patron's own party:** same side as today 95.7% of the time. Only 210 hard cases, z 2.2, not enough.
+**The patron's own party:** same side as today 95.7% of the time. Only 210 hard cases, z 2.3, not enough.
 
 ## Naming the members (`next_member_vote.py`)
 The party forecast plus each member's own record: how often they back this side's bills, how often they break from their own party on them, and their
@@ -64,15 +64,14 @@ latest vote on this bill. 393,110 member votes, scored on 2025 and 2026.
 
 | Other party's members, when that party is split | 2025 | 2026 |
 |---|---|---|
-| Right from the party forecast alone | 67.5% of 13,315 | 66.6% of 14,875 |
-| Right from the member's own record and today's vote | 74.0% | 70.3% |
-| **Right from both** | **75.0%** | **73.5%** |
-| ... when at least 80% sure of the member | 86.9% of 5,253 | 84.7% of 6,122 |
-| ... when at least 90% sure | 88.5% of 1,867 | 90.6% of 1,988 |
+| Right from the party forecast alone | 67.8% of 13,780 | 66.5% of 14,906 |
+| Right from the member's own record and today's vote | 73.8% | 70.4% |
+| **Right from both** | **74.8%** | **73.8%** |
+| ... when at least 80% sure of the member | 87.4% of 5,283 | 85.0% of 6,280 |
+| ... when at least 90% sure | 89.3% of 1,921 | 91.8% of 2,011 |
 
-Both together beat the party forecast in each year (z 3.7 and 6.4), and beat the member's record alone clearly in 2026 (10.4) but not in 2025 (1.9; it had
-one year to learn from). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
-and right 88 to 91% of the time is honest. Not locked for 2027 yet.
+Both together beat the party forecast in each year (z 5.2 and 5.5) and the member's record alone (3.2 and 10.4). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
+and right 89 to 92% of the time is honest. Not locked for 2027 yet.
 
 **Does being called on by name in the hearing say how a member will vote?** No (z -1.2 on 20,661 member votes with captions). Members of the other party
 called by name voted yes 59% of the time, against 57% forecast (182 votes).

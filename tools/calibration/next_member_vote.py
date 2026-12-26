@@ -60,7 +60,7 @@ def table(rs: list) -> tuple:
             b = bills[k]
             side = b["chief_party"]
             _, vid, kills = next(x for x in seq[k] if x[0] == r["next"]["date"])
-            said = {p: float(y != x[2]) for x in seq[k] if x[0] <= day for p, _, y in ballots[(k[0], x[1])]}
+            said = {p: float(y != x[2]) for x in seq[k] if x[:2] <= (day, r["vid"]) for p, _, y in ballots[(k[0], x[1])]}
             with_it = {person(c) or c for c in b["cops"]}
             for p, pp, y in ballots[(k[0], vid)]:
                 a, z = back[(p, side)], away[(p, side)]
