@@ -88,6 +88,7 @@ h2, h3 { margin: 0; }
 /* ── Trust header — a masthead of numbers, thin dividers, no dots (owner 2026-07-08, docs/design) ── */
 .trust { display: flex; align-items: center; gap: var(--s3); font-size: 13px; color: var(--ink-soft); flex-wrap: wrap; }
 .trust .tr-item { color: var(--ink-soft); white-space: nowrap; }
+@media (max-width: 480px) { .trust .tr-item { white-space: normal; } }   /* a source name longer than the phone wraps instead of widening every page (CA) */
 .trust .tr-item b { color: var(--ink); font-weight: 600; }
 .trust .tr-item b.stale { color: var(--stale); }   /* a value only turns red when it's actually stale/incomplete */
 .trust .tr-div { width: 1px; height: 14px; background: var(--line-strong); flex: none; }
