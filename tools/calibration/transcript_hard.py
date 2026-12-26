@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 import pickle
-import random
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -21,8 +20,18 @@ import transcript_party as P  # noqa: E402
 import transcript_predict as T  # noqa: E402
 
 # Share of the other party voting yes next, written down on 2026-12-26 before any outcome was opened (sha256 57dd860f...).
-CALLS = [.97, .15, .6, .45, .4, .8, .55, .75, .6, .25, .5, .6, .95, .85, .9, .75, .35, .97, .25, .5, .65, .65, .8, .75, .98, .15,
-         .85, .35, .8, .8, .75, .95, .6, .85, .1, .45]
+# Each call names its hearing (gemini_review_patterns #85).
+CALLS = {
+    "2026-02-27 HB 1508": 0.97, "2026-02-06 HB 833": 0.15, "2026-02-02 SB 99": 0.6, "2025-02-06 HB 2138": 0.45,
+    "2026-01-29 SB 17": 0.4, "2026-02-03 SB 768": 0.8, "2026-01-29 SB 427": 0.55, "2026-02-23 SB 489": 0.75,
+    "2026-02-13 HB 1414": 0.6, "2026-02-18 SB 18": 0.25, "2026-02-11 SB 198": 0.5, "2026-02-05 HB 652": 0.6,
+    "2026-01-21 SB 481": 0.95, "2026-01-30 SB 196": 0.85, "2026-01-29 HB 88": 0.9, "2026-02-04 SB 34": 0.75,
+    "2026-03-02 HB 395": 0.35, "2026-02-19 HB 943": 0.97, "2026-02-06 HB 1212": 0.25, "2026-03-06 HB 283": 0.5,
+    "2026-02-05 HB 1418": 0.65, "2026-03-02 SB 230": 0.65, "2026-01-22 SB 174": 0.8, "2026-02-03 SB 632": 0.75,
+    "2026-02-19 HB 94": 0.98, "2026-02-04 SB 228": 0.15, "2026-01-19 SB 103": 0.85, "2026-01-26 SB 443": 0.35,
+    "2026-02-06 HB 1464": 0.8, "2026-01-28 SB 182": 0.8, "2026-02-03 HB 1347": 0.75, "2026-03-03 HB 1443": 0.95,
+    "2026-02-25 SB 645": 0.6, "2026-02-02 HB 798": 0.85, "2026-02-06 HB 637": 0.1, "2026-03-02 HB 594": 0.45,
+}
 
 
 def score(src: str, cache: str) -> None:
@@ -60,15 +69,12 @@ def reading(cache: str) -> None:
     with open(cache, "rb") as fh:
         rs, p = pickle.load(fh)
     b = p["base"]
-    ix = [i for i, r in enumerate(rs) if .2 < b[i] < .8 and r["seconds"] >= 120 and len(r["text"]) > 1200]
-    random.Random(20261226).shuffle(ix)
-    seen, pick = set(), []
-    for i in ix:
-        key = (rs[i]["session"], rs[i]["bill"])
-        if key not in seen and len(pick) < len(CALLS):
-            seen.add(key)
-            pick.append(i)
-    y, c = np.array([rs[i]["next"]["opp"] for i in pick]), np.array(CALLS)
+    at = {f"{r['date']} {r['bill']}": i for i, r in enumerate(rs)}
+    lost = [k for k in CALLS if k not in at]
+    if lost:
+        raise SystemExit(f"stopped: {len(lost)} of the {len(CALLS)} hearings read are not in this data: {lost}")
+    pick = [at[k] for k in CALLS]
+    y, c = np.array([rs[i]["next"]["opp"] for i in pick]), np.array(list(CALLS.values()))
     kills = np.array([rs[i]["next"]["kills"] for i in pick])
     for name, s in (("all", kills | True), ("next vote not to shelve", ~kills)):
         d = (T.losses(b[pick], y) - T.losses(c, y))[s]
