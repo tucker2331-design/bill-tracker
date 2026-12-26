@@ -31,7 +31,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
-| Senate subcommittees: ask the Senate Clerk if their recommendations can be had? Biggest forecast gain so far | none | [[testing/committee_behaviour]] |
+| Senate subcommittees: ask the Senate Clerk if their recommendations can be had? Biggest forecast gain so far, though in Senate Finance only hours ahead | none | [[testing/committee_behaviour]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |

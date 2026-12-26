@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | The Senate subcommittee gain holds against our best forecast, but most of it is same-day
+99 Senate Finance bills of 2026: 71.7% to 88.9% right against the locked money-committee model (z 4.3); 81 of them were decided the same day.
+- **Decided:** none
+- **Learned:** the gain is real, and in Senate Finance worth hours rather than days, [[testing/committee_behaviour]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-26] research | How committees behave, and a first real gain from recordings
 Counted who gets heard in 3,503 recorded hearings and whose bills move in five years of committee votes. Senate subcommittee recommendations, never published, lift the forecast from 79% to 91%.
 Public pages read by hand: two on vga.virginia.gov (`robots.txt`, `llms.txt`).
