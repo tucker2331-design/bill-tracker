@@ -193,8 +193,35 @@ def spoken(r: dict) -> list:
 
 # The chair calls for each side on nearly every bill ("anyone in opposition?"), so those words alone are ritual. Read by hand
 # on unlocked bills, 2026-12-26: what tells is who speaks after the call, and what people say for themselves.
-CALL_FOR = re.compile(r"(?:THOSE|ANYONE|ANYBODY|ANY|OTHERS?|FOLKS|SPEAKERS?|TESTIMONY|PEOPLE)\b[^.?!>]{0,60}\b(?:IN SUPPORT|IN FAVOR|SUPPORT OF)\b")
-CALL_AGAINST = re.compile(r"(?:THOSE|ANYONE|ANYBODY|ANY|OTHERS?|FOLKS|SPEAKERS?|TESTIMONY|PEOPLE)\b[^.?!>]{0,60}\b(?:OPPOSITION|OPPOSED TO|OPPOSES?|AGAINST)\b")
+WHO = r"\b(?:ANYONE|ANYBODY|SOMEONE|SOMEBODY|ANY|THOSE|OTHERS?|FOLKS|SPEAKERS?|WITNESSES|PERSONS?|PEOPLE|TESTIMONY|AUDIENCE|MEMBERS OF THE PUBLIC)\b"
+PRO, CON = r"\b(?:IN SUPPORT|IN FAVOR|SUPPORT OF|FOR THE BILL|WHO SUPPORTS?)\b", r"\b(?:OPPOSITION|OPPOSED TO|OPPOSED|OPPOSES?|AGAINST)\b"
+INVITE = re.compile(WHO + r"(?P<mid>[^.?!>]{0,90}?)(?:(?P<pro>" + PRO + r")|(?P<con>" + CON + r")|(?P<any>\b(?:SPEAK|TESTIFY|COMMENTS?) (?:TO|ON|ABOUT|REGARDING) (?:THE |THIS |THAT |IT|HOUSE |SENATE |[HS]B)))")
+BOTH_SIDES = re.compile(r"^[^.?!>]{0,40}\b(?:OR|AND)\b[^.?!>]{0,25}" + CON)
+ROLL = re.compile(r"\b(?:AYES?|SIGNIFY|SAY(?:ING)?|ADOPT(?:ING|ED)?|HEARING NONE|MOTION (?:HAS|IS|CARRIES|PASSES))\b|\bI\. ")
+
+
+def invites(t: str) -> list:
+    """[(where, "for" | "against" | "either")]: the chair asking the public to speak. "All those in favor, say aye" and "any opposed?" are votes on a motion, not invitations."""
+    out = []
+    for m in INVITE.finditer(t):
+        side = "for" if m["pro"] else "against" if m["con"] else "either"
+        head, tail = t[max(0, m.start() - 45):m.start()], t[m.end():m.end() + 45]
+        if side == "either" and (not re.search(r"WISH|WANT|LIKE|HERE|ONLINE|WAITING|TESTI", m["mid"]) or re.search(r"\b(?:CAN|COULD|MAY BE|MIGHT BE|QUESTIONS?|HAVE (?:SOME|A))\b", head[-25:] + m["mid"])):
+            continue
+        if m["con"] == "AGAINST" and not re.search(r"SPEAK|TESTI|HERE|ONLINE|ROOM", m["mid"]):
+            continue
+        if side == "against" and re.search(r"\b(?:WERE|WAS|HEARD|APPEAR|SAID|FROM THE SAME)\b", head[-20:] + m["mid"]):
+            continue
+        if side != "either":
+            asks = re.search(r"SPEAK|TESTI|HERE|ROOM|ONLINE|AUDIENCE|WISH|LIKE|WANT|COME", m["mid"] + tail)
+            if re.search(r"\bALL (?:OF )?$", head) or ROLL.search(tail) or (not asks and ROLL.search(head)) or (m[0].startswith("THOSE") and not asks) or re.match(r"ANY OPPOSED", m[0]):
+                continue
+            if side == "for" and BOTH_SIDES.match(tail):
+                side = "either"
+        out.append((m.end(), side))
+    return out
+
+
 CALL_END = re.compile(r"BACK (?:TO|BEFORE) THE COMMITTEE|BEFORE THE COMMITTEE|IS THERE A MOTION|WHAT'?S? (?:IS )?THE (?:WILL|PLEASURE)|MOVE (?:TO|THAT WE) REPORT|MOTION")
 SAYS_FOR = re.compile(r"\b(?:I|WE|WE'RE|I'M|ASSOCIATION|COALITION|CHAMBER|LEAGUE|COUNTY|CITY)\b(?: \w+'?\w*){0,4} (?:SUPPORTS?|IN (?:STRONG |FULL )?SUPPORT|IN FAVOR)\b|(?:ASK|URGE)(?: \w+){0,3} (?:YOUR |TO )?SUPPORT|VOTE YES")
 SAYS_AGAINST = re.compile(r"\b(?:I|WE|WE'RE|I'M|ASSOCIATION|COALITION|CHAMBER|LEAGUE|COUNTY|CITY)\b(?: \w+'?\w*){0,4} (?:OPPOSE|OPPOSES|IN (?:STRONG |RESPECTFUL )?OPPOSITION|OPPOSED TO THIS)\b|(?:ASK|URGE)(?: \w+){0,3} (?:TO )?(?:OPPOSE|VOTE NO|REJECT)|VOTE NO\b")
@@ -208,10 +235,9 @@ EASY = re.compile(r"NO KNOWN OPPOSITION|NO OPPOSITION|UNCONTESTED|IDENTICAL|SAME
 def sides(r: dict) -> list:
     """How the room felt: people for and against by their own words, and how much was said after each call."""
     t = r["text"].upper().replace("&GT;", ">")
-    marks = sorted([(m.end(), "for") for m in CALL_FOR.finditer(t)] + [(m.end(), "against") for m in CALL_AGAINST.finditer(t)]
-                   + [(m.start(), "") for m in CALL_END.finditer(t)] + [(len(t), "")])
-    words = {"for": 0, "against": 0, "": 0}
-    people = {"for": 0, "against": 0, "": 0}
+    marks = sorted(invites(t) + [(m.start(), "") for m in CALL_END.finditer(t)] + [(len(t), "")])
+    words = {"for": 0, "against": 0, "either": 0, "": 0}
+    people = {"for": 0, "against": 0, "either": 0, "": 0}
     for (a, side), (b, _) in zip(marks, marks[1:]):
         part = t[a:b]
         k = len(part.split())

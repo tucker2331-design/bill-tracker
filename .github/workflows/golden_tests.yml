@@ -133,6 +133,7 @@ jobs:
             test_bill_class_pages.py \
             test_pa_bill_tracker.py \
             tools/calibration/test_transcript_party.py \
+            tools/calibration/test_committee_hearings.py \
             test_ca_bill_tracker.py \
             test_ca_roster.py \
             test_pa_roster.py \

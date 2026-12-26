@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | How committees behave, and a first real gain from recordings
+Counted who gets heard in 3,503 recorded hearings and whose bills move in five years of committee votes. Senate subcommittee recommendations, never published, lift the forecast from 79% to 91%.
+Public pages read by hand: two on vga.virginia.gov (`robots.txt`, `llms.txt`).
+- **Decided:** none
+- **Learned:** House full committees hear almost no one; the second chamber is quicker and easier; the minority and speaking-order questions; what captions can't tell. [[testing/committee_behaviour]]. A voice vote read as an invitation: [[failures/gemini_review_patterns]] #90, #91. Where the 2027 calendar will appear: [[ideas/lis_data_inventory]]
+- **Ideas:** a "how this committee works" box, and asking the Senate Clerk about subcommittee recommendations, [[ideas/idea_list]]
+- **Left over:** no allowed source that is fast enough for the recommendations, [[testing/committee_behaviour]]
+
 ## [2026-12-26] research | A no in committee usually stays a no
 Three years of votes: a member who broke with the party to vote no in committee votes no again on the floor 56 to 75% of the time; one who went along, 0.3 to 8%.
 - **Decided:** none

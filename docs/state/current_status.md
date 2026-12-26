@@ -31,6 +31,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
+| Senate subcommittees: ask the Senate Clerk if their recommendations can be had? Biggest forecast gain so far | none | [[testing/committee_behaviour]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
@@ -55,8 +56,8 @@ before asking: [[state/status_archive_2026H2]].
 5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]]) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
-6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). Needs
-   the published 2027 session calendar, by February ([[ideas/lis_data_inventory]] §3).
+6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). The date
+   should be in the House's "2027 Session schedule" resolution, filed as the session opens ([[ideas/lis_data_inventory]] §3).
 7. After the 2027 session: move every job off Python 3.10, which stopped getting fixes in October 2026
    ([[failures/assumptions_audit]] #208).
 
@@ -73,7 +74,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
   [[architecture/roster_and_votes_ingestion]] · [[architecture/site_probe]] · [[architecture/state_health]] ·
   [[architecture/text_similarity]] · [[state/va_build_queue]]
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
-- **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/pa_party_position]] ·
+- **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/committee_behaviour]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
 - **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
