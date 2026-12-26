@@ -100,6 +100,15 @@ def main(path: str = "") -> None:
             m = np.bincount(u, T.losses(p, o) - T.losses(g["both"], o)) / np.bincount(u)
             z = f"both beats it by z {m.mean() / (m.std(ddof=1) / len(m) ** .5):.1f}" if k != "both" else ""
             print(f"{yr} {k:33s} right {np.mean((p > .5) == (o > .5)):.1%}; other party when split {np.mean((p > .5)[split] == (o > .5)[split]):.1%} of {split.sum()}  {z}")
+        # Calls on one vote stand or fall together, so also count the votes where most of the calls were wrong.
+        p, i = g["both"], at[t]
+        floor = np.array([r["next"]["venue"] == "floor" for r in rs])[i]
+        money = np.array([bool(r["to_money"]) for r in rs])[i] & ~floor
+        sure, ok = (p >= .81) | (p <= .19), (p > .5) == (o > .5)
+        for lab, q in (("floor", floor), ("money committee", money), ("other committee", ~floor & ~money)):
+            v, w = np.unique(i[q & sure], return_inverse=True)
+            wrong = np.bincount(w, ~ok[q & sure]) / np.bincount(w)
+            print(f"     next vote {lab}: called {(q & sure).sum()} of {q.sum()}, right {ok[q & sure].mean():.1%}; most calls wrong on {(wrong > .5).sum()} of {len(v)} votes")
         for lo in (.2, .3, .4):
             c = split & (np.abs(g["both"] - .5) >= lo)
             print(f"     split, at least {.5 + lo:.0%} sure of a member: {c.sum()} votes, right {np.mean((g['both'][c] > .5) == (o[c] > .5)):.1%}")

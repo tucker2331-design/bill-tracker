@@ -69,7 +69,8 @@ value. The `Session.SessionEvents` we parse are Start/Adjournment/Prefile/Reconv
 crossover event**. So it needs a real source. **PROBED LIVE (2026-06-18): crossover is NOT in the Session API.** The
 2026 session returns only 5 dated `SessionEvents` (convene 1/14, prefile 11/17, adjournment ~3/14,
 reconvene 4/22) — and their `EventName`s even came back blank in that response (a quirk worth noting
-for whoever wires session dates). Crossover is absent. Remaining candidates (investigate when we
+for whoever wires session dates). Crossover is absent. The Assembly's own calendar page (vga.virginia.gov, "Meeting Calendars &
+Schedules") does not carry it either (read 2026-12-26); it links to dls.virginia.gov/pubs_calendar.html, which our cloud environment blocks, so that is the next place to look. Remaining candidates (investigate when we
 build the timeline, not blocking now): (a) the GA's **published session calendar** (LIS publishes a
 "schedule of session" with crossover marked — possibly via the `Calendar` service or a session-rules
 doc); (b) capture it once per session from that calendar with a runtime drift check (mild Standard

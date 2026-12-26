@@ -3,7 +3,7 @@ tags: [testing, calibration, prediction, party, committee]
 updated: 2026-12-26
 status: active
 answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote
-open_loop: works, not on the site; a demo is the next step, and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
+open_loop: works, not on the site; demo waiting for the owner (tools/design_mocks/desktop/war_room_next_stop.html); going live needs it rebuilt on LIS codes, not action wording; and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
 ---
 
 # How will each party vote the next time? (2026-12-26)
@@ -83,6 +83,21 @@ latest vote on this bill. 393,110 member votes, scored on 2025 and 2026.
 
 Both together beat the party forecast in each year (z 5.2 and 5.5) and the member's record alone (3.2 and 10.4). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
 and right 89 to 92% of the time is honest. Not locked for 2027 yet.
+
+### Sure calls can all be wrong together (2026-12-26)
+Members of one committee are not separate guesses. When a money committee shelves a bill, every "yes" on it is wrong at once. Calls at 81 in 100 or more, either way:
+
+| Next vote | Calls right, 2025 | Calls right, 2026 | Votes where most calls were wrong, 2025 | 2026 |
+|---|---|---|---|---|
+| Floor | 97.3% of 67,663 | 97.2% of 109,811 | 2 of 1,068 | 6 of 1,676 |
+| Money committee | 92.5% of 6,356 | 89.6% of 8,574 | 57 of 563 | **121 of 824** |
+| Other committee | 96.8% of 18,021 | 96.2% of 22,708 | 22 of 1,203 | 32 of 1,322 |
+
+So: **name members for a floor vote; for a money committee show only the committee's own chance** ([[testing/money_committee]]). An average hides this, so any member forecast
+must also be counted by vote. Giving the member model the money committee's chance helped but did not cure it.
+
+**Demo waiting for the owner:** `tools/design_mocks/desktop/war_room_next_stop.html`, the live War Room bill page with a "Next stop" row and the floor's member calls. Adds no
+new style. Two changes from the approved list: the members we can't call come first, because those are the ones to phone, and money committees name nobody.
 
 **Does being called on by name in the hearing say how a member will vote?** No (z -1.2 on 20,661 member votes with captions). Members of the other party
 called by name voted yes 59% of the time, against 57% forecast (182 votes).
