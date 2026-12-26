@@ -52,6 +52,12 @@ ok(tran["ev"]["mpat"] == [61, 62] and tran["ev"]["sim"] == [0, 0], f"evidence is
 ok(tot["ballots"] == 5 and tot["yes"] == 3 and tot["no"] == 1 and tot["right"] == 3 and tot["wrong"] == 1,
    f"run totals count the wrong call: {dict(tot)}")
 
+# calls on one vote fail together: a vote where most calls were wrong is counted; one wrong of four, or a tie, is not
+ok(tot["votes_with_calls"] == 1 and tot["votes_mostly_wrong"] == 0, "one wrong of four is not mostly wrong")
+_, bad3 = S.bill_rows([ballot("Tran", 0), ballot("Hayes", 0), ballot("Sullivan", 1)], [0.95, 0.95, 0.95])
+_, tie = S.bill_rows([ballot("Tran", 0), ballot("Hayes", 1)], [0.95, 0.95])
+ok(bad3["votes_mostly_wrong"] == 1 and tie["votes_mostly_wrong"] == 0, "two wrong of three is; a tie is not")
+
 # a vote that has not happened yet (live mode, y = -1): no actual, and it never scores a call right or wrong
 rows2, tot2 = S.bill_rows([ballot("Tran", -1)], [0.95])
 ok(json.loads(rows2[0][10])[0]["actual"] == "" and tot2["right"] == 0 and tot2["wrong"] == 0 and tot2["yes"] == 1,

@@ -82,6 +82,10 @@ def bill_rows(te, p):
             tot[c] += 1
             if c != "cant_call" and r["y"] >= 0:   # only a recorded ballot can score a call
                 tot["right" if (c == "yes") == (r["y"] == 1) else "wrong"] += 1
+        scored = [m["call"] == m["actual"] for m in members if m["call"] != "cant_call" and m["actual"]]
+        if scored:                                 # calls on one vote stand or fall together: count the votes, not only the calls
+            tot["votes_with_calls"] += 1
+            tot["votes_mostly_wrong"] += 2 * sum(scored) < len(scored)
         n = len(members)
         out.append([bill.replace(" ", ""), sess, lst[0][0]["room"], lst[0][0].get("date", ""), n, n // 2 + 1,
                     sum(m["call"] == "yes" for m in members), sum(m["call"] == "no" for m in members),
@@ -137,7 +141,7 @@ def main(argv):
         "model": "arm C (booster_2027.predict_boosted), frozen 2026-10-21", "rows": "VENUE_FIX (ballot-count venue)",
         "mode": "replay", "train_years": list(tr_years), "test_year": te_year, "call_edge": CALL_EDGE,
         "ballots": tot["ballots"], "called": called, "called_right": tot["right"], "cant_call": tot["cant_call"],
-        "bills": len(out),
+        "bills": len(out), "votes_with_calls": tot["votes_with_calls"], "votes_mostly_wrong": tot["votes_mostly_wrong"],
         "frozen_expected": {"ballots": expect["n"], "called": expect["calls"],
                             "called_right": expect["calls"] - expect["call_wrong"]},
         "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
