@@ -186,7 +186,7 @@ tick by `cadence.profile_for()` and baked into the site at build (`web/vite.conf
 |---|---|---|---|
 | **daily** (longest) | one full run a day (floor 1,435 min, every tier) | one a day | one a day |
 | **4h** | at most every 4 h, never faster than fast (bill stays ~6 h when nothing is scheduled) | every 4 h | one a day |
-| **fast** (was "normal") | in a meeting every 15 min · meetings ahead ~1 h · nothing ahead ~3 h / ~6 h | hourly on weekdays | one a day |
+| **fast** (was "normal") | in a meeting every 15 min · meetings ahead ~1 h · nothing ahead ~3 h / ~6 h | hourly on weekdays, once each weekend day (2026-12-26) | one a day |
 | **instant** | every scheduled tick (≥12 min apart) at all hours outside quiet hours | hourly (its floor) | one a day (its floor) |
 | slow (2026-11-16, kept) | hourly · ~3 h · ~6 h / ~12 h | every 6 h | one a day |
 

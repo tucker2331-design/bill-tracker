@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] fix | A repaired job now shows as repaired
+After the Health fixes merged, the repaired jobs passed by hand but Health stayed red. The guard now counts a manual run
+that did the job's real work, reads "weekdays" schedules properly, and Pennsylvania's bills run once each weekend day.
+- **Decided:** none
+- **Learned:** why Health stayed red after a repair, [[failures/assumptions_audit]] #209; Pennsylvania's rhythm,
+  [[knowledge/lis_api_safety]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-26] fix | Every open Health alarm traced to its cause; three were false and could never clear
 Owner: "pa and va r showing some sort of health issues again … we are trying to never have any health issues ever". Read
 every state's Guard_Status, Incident_Log and the failing runs. Virginia: the holiday read as a frozen source, and a check

@@ -61,6 +61,13 @@ DISPATCH_IS_PRODUCTION = {
     "state_incident_ledger.yml",   # the same, for PA/CA/NY's own ledgers
     "state_guard.yml",       # no dry mode: every dispatch writes each state's real Guard_Status and ledger
 }
+# Two more proofs, read rather than listed (2026-12-26, audit #209: a fixed job stayed red until its next scheduled run,
+# a whole weekend for Pennsylvania's bills and up to a week for a weekly check):
+#   * a workflow whose manual run takes NO inputs can only do what its schedule does, whoever starts it;
+#   * a workflow with a mode names each run by what it did ("run-name: ... · live write" / "· test run").
+# Either way only runs of `main` count: a branch may hold other code.
+LIVE_WRITE = "· live write"
+SAME_AS_SCHEDULE = {"workflow_dispatch", "workflow_run"}
 NOT_EVIDENCE = ("skipped", "cancelled")
 
 # What each job PROVES, in plain words for the client-facing tab. OPTIONAL: a job missing here is still
@@ -97,10 +104,37 @@ def _parse_ts(s):
 
 
 # ── 1. scheduled workflows, found from their own files ──────────────────────────────────────────────────────
+def _dow_days(dow):
+    """The days a cron's day-of-week field names, as {0..6} (Sunday 0), or None when it is not plain digits, lists and
+    ranges ("1-5", "0,6"); "*" is every day."""
+    if dow == "*":
+        return set(range(7))
+    out = set()
+    for part in dow.split(","):
+        m = re.fullmatch(r"([0-7])(?:-([0-7]))?", part)
+        if not m or (m.group(2) and int(m.group(2)) < int(m.group(1))):
+            return None
+        out |= {d % 7 for d in range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1)}
+    return out
+
+
 def cron_period(expr):
-    """Nominal period of a 5-field cron, from its structure. Returns (timedelta, label) or (None, why)."""
+    """Nominal period of a schedule, from its structure. Several crons of one job are joined with " | ". Returns
+    (timedelta, label) or (None, why). "Hourly on weekdays" read as weekly until 2026-12-26, so a silent stop of the
+    Pennsylvania bill job would have taken two weeks to show."""
     if not isinstance(expr, str):                   # YAML can hand back an int/bool for a malformed cron (Gemini #247)
         return None, f"unreadable cron {expr!r}"
+    if " | " in expr:
+        parts = expr.split(" | ")
+        each = [cron_period(p) for p in parts]
+        if any(p is None for p, _ in each):
+            return next(e for e in each if e[0] is None)
+        if any(p.split()[2] != "*" for p in parts):
+            return min(each)
+        days = [_dow_days(p.split()[4]) for p in parts]
+        if None in days or len(set().union(*days)) < 7:
+            return min(each)
+        return timedelta(days=1), "daily"           # every day is covered, by at least one run
     f = expr.split()
     if len(f) != 5:
         return None, f"unreadable cron {expr!r}"
@@ -108,7 +142,12 @@ def cron_period(expr):
     if dom != "*":
         return timedelta(days=31), "monthly"
     if dow != "*":
-        return timedelta(days=7), "weekly"
+        days = sorted(_dow_days(dow) or ())
+        if len(days) < 2:
+            return timedelta(days=7), "weekly"
+        if len(days) < 7:                           # the longest wait between two of its days
+            gap = max((b - a) for a, b in zip(days, days[1:] + [days[0] + 7]))
+            return timedelta(days=gap), ("weekdays" if days == [1, 2, 3, 4, 5] else f"{len(days)} days a week")
     m = re.fullmatch(r"\*/(\d+)", hour)
     if m:
         return timedelta(hours=int(m.group(1))), f"every {m.group(1)} h"
@@ -254,7 +293,8 @@ def scheduled_workflows(wf_dir=None, state=None):
         mine = (fn not in OTHER_STATE_JOBS) if state is None else \
             (fn in STATE_SURFACES[state]["jobs"] or fn in SHARED_JOBS)
         if crons and mine:
-            out.append((fn, str(doc.get("name") or fn), crons[0], ""))
+            out.append((fn, str(doc.get("name") or fn),
+                        crons[0] if len(crons) == 1 else " | ".join(str(c) for c in crons), ""))
     return out
 
 
@@ -275,10 +315,32 @@ def _gh(path):
     raise RuntimeError(f"GitHub API {path}: {last}")
 
 
-def production_runs(runs, fn):
-    """The runs that are evidence about the PRODUCTION path: scheduled runs, plus every dispatch of a workflow in
-    DISPATCH_IS_PRODUCTION. Pure; unit-tested."""
-    return [r for r in runs if r.get("event") == "schedule" or fn in DISPATCH_IS_PRODUCTION]
+def takes_no_inputs(fn, wf_dir=None):
+    """True when the workflow's manual run has no inputs, read from its own file. Unreadable -> False (a manual run then
+    proves nothing, the strict answer; scheduled_workflows already reports the unreadable file)."""
+    import yaml
+    try:
+        with open(os.path.join(wf_dir or os.path.join(ROOT, ".github", "workflows"), fn), encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh) or {}
+    except (yaml.YAMLError, OSError) as e:
+        print(f"⚠️ [trust_surface] {fn} is unreadable ({type(e).__name__}): only its scheduled runs count")
+        return False
+    on = doc.get("on", doc.get(True)) if isinstance(doc, dict) else None
+    if not isinstance(on, dict) or "workflow_dispatch" not in on:
+        return False
+    dispatch = on["workflow_dispatch"]
+    return dispatch is None or (isinstance(dispatch, dict) and not dispatch.get("inputs"))
+
+
+def production_runs(runs, fn, no_inputs=False):
+    """The runs that are evidence about the PRODUCTION path: scheduled runs, every dispatch of a workflow in
+    DISPATCH_IS_PRODUCTION, and runs of main proven to do the same work (see LIVE_WRITE above). Pure; unit-tested."""
+    def counts(r):
+        if r.get("event") == "schedule" or fn in DISPATCH_IS_PRODUCTION:
+            return True
+        return (r.get("event") in SAME_AS_SCHEDULE and r.get("head_branch") == "main"
+                and (no_inputs or str(r.get("display_title") or "").endswith(LIVE_WRITE)))
+    return [r for r in runs if counts(r)]
 
 
 def recent_marks(runs, n=RECENT_N):
@@ -418,7 +480,7 @@ def check_workflows(now, state=None):
             runs = _gh(f"/actions/workflows/{fn}/runs?per_page=30").get("workflow_runs", [])
             if state is not None and fn in SHARED_JOBS:
                 runs = state_job_runs(runs, state, _jobs_of)
-            v = judge_runs(production_runs(runs, fn), period, now, born=born)
+            v = judge_runs(production_runs(runs, fn, takes_no_inputs(fn)), period, now, born=born)
             v.update(last_run=last_run(runs), recent=recent_marks(runs))
         except RuntimeError as e:
             v = {"state": "unknown", "since": None, "last_success": None, "fails": 0,

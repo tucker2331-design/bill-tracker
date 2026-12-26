@@ -1,4 +1,6 @@
 name: "PA · Legislators · Update — election results"
+# Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
+run-name: "PA · Legislators · Update — election results ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
 # Pennsylvania's Election_Results and District_Vote tabs for the legislator page's Elections section (pa_elections.py):
 # every State House and State Senate race since the 2022 map, and the 2024 presidential vote inside each House district,
