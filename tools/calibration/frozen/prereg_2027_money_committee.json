@@ -1,0 +1,25 @@
+{
+ "frozen_on": "2026-12-26",
+ "rule": "learn 2020 to 2026, score every 2027 bill a policy committee sends to a money committee",
+ "arm": "those + progress so far",
+ "against": "baseline()",
+ "pass": "z of 3 or more over all such bills, House and Senate together",
+ "expected_from_2022_2026": {
+  "gain": 0.073,
+  "z": 9.9,
+  "ranks_right": 0.746
+ },
+ "code_sha256": {
+  "outcome": "f8f8c64afd5a977123a262434c47db187d556020dbc610d0218122883263e779",
+  "rows": "51f3f433516e91fb16fdd73e8c4007b4053ca57c54db61cb40307918c6189e8b",
+  "build": "099a3d7653a43c38d8db7ca409c44ff4fa628f1c9e4d6f334da6951bc721568f",
+  "progress": "07006f00254b3cc313700fb9d4e8727ff2d3e456c41883e8e84ec4be5b75283a",
+  "X": "7659f6d9b8496422d7c5c25097cd6924444719b8d6842f2716ce7fe8168eee32",
+  "words": "ee6746c93dc9bfb9a3e625cdfa8740a4c26fcbb1372a190fa3d6aa30a1f15c74",
+  "fit": "38d69bcb9f3a9d08cfb72fcc496a6bccdc14a79c9f1e27ffe95b4eff362cb3c5",
+  "baseline": "454ba90c40f3c2e81bfc5def724707e25ef2348ed14fa9c83d4ac446cb4f66a2",
+  "cell": "812118f2c9b6c9c3401ff10a70766f2edd083748b4de79af87c6f4a6d3a70d31",
+  "loss": "dcbf2107a038b1af25e642d07117854a33e1caceda17ddd6381af695137fbf11",
+  "PATTERNS": "090ef5a6464e3adc321953857b505b03eea77ff51e6e05e2ea137256ffcc605d"
+ }
+}

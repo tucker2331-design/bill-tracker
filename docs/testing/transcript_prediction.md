@@ -3,7 +3,7 @@ tags: [testing, calibration, prediction, transcripts, virginia]
 updated: 2026-12-26
 status: active
 answers: can transcripts tell us how a party will vote | do transcripts help on the bills that are hard to predict | why do bills everyone supports still die | do committee transcripts improve predictions | does what people say at a hearing predict whether a bill passes | does public testimony predict a bill's fate
-open_loop: no gain on average, a lead on hard bills; next, score "will Senate Finance shelve it" apart from "how does each party vote", then test reading on 2027
+open_loop: no gain on average, a lead on hard bills; the shelving half is done without transcripts (money_committee page); rerun when 2027 has transcripts
 ---
 
 # Do committee transcripts improve our predictions? (started 2026-12-26)
@@ -201,3 +201,8 @@ Only 2027 is a clean test.
 **Next, in this order.** (a) Score the two questions separately, starting with Senate Finance, which needs no transcript. Check
 first against [[testing/influence_and_sources]] "Do bills that COST money fail more?" and [[testing/continuance]]. (b) Freeze a reading test on 2027
 hearings before the session. Reading by AI every session has a running cost and needs captions within days, so it needs the owner's yes.
+
+## After the third study: the shelving question is settled without transcripts (2026-12-26)
+Owner: *"ai reading every meeting isn't possible but your on the right track keep trying stuff"*. So **no plan here may need AI to read
+hearings**, and the 2027 reading test is dropped. The forecast of a money committee shelving a bill works (z 9.9, no transcripts), and six transcript
+measures on top of it add nothing: [[testing/money_committee]].

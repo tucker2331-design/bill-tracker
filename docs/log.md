@@ -8,6 +8,16 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | The money committees can be forecast, and transcripts are not what does it
+Owner: "keep trying stuff", without AI reading every meeting, and "anything and everything" on predictions before moving on.
+- **Decided:** no AI reading of every meeting (owner), [[testing/transcript_prediction]]
+- **Learned:** whether Senate Finance or House Appropriations shelves a bill can be forecast a year ahead (z 9.9), and so can the other
+  chamber's gates; a unanimous first vote says nothing about it; the governor forecast fails in a new governor's first year; a
+  bill's start time cannot be forecast; two data traps, [[testing/money_committee]]
+- **Ideas:** what transcripts show about how each committee behaves (owner), [[ideas/idea_list]]
+- **Left over:** a demo of the money committee forecast, and scoring it on 2027, [[testing/money_committee]]. Two public LIS
+  `Summaries.csv` files were read by hand for this (20251, 20261)
+
 ## [2026-12-26] research | Transcripts on the hard bills: the owner doubted "no help", and was partly right
 Scored only the hearings our model finds hard, and read 36 of them with the outcomes hidden.
 - **Decided:** none

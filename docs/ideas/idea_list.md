@@ -18,6 +18,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Never have a Health problem: find causes and stop them coming back | Approved | standing goal; next watch is the first weeks from Jan 13 | [[architecture/state_health]] |
 | Transcripts of Virginia committee meetings, as others have vibe-coded | Demo | private demo made; owner says whether to go on | [[testing/committee_transcripts]] |
 | Run the transcripts dry: every kind of useful information they could give the site, if it can run by itself every session | Testing | 11 uses weighed; best is a link that opens the House video at your bill. Time it in January | [[testing/committee_transcripts]] |
+| What transcripts show about how each committee behaves: bipartisanship, who gets time to speak, whether opponents get cut short, whose voices are favored, and more | Idea | after the prediction tries; must beat what competitors offer | [[testing/committee_transcripts]] |
 | Use the transcripts to improve predictions, since they hold how people feel about a bill | Testing | no gain on average; a lead on hard bills. Next: score "will Senate Finance shelve it" on its own | [[testing/transcript_prediction]] |
 | An R&D lane: long-term work that moves only on spare time and usage | Live | in use; transcripts first, drafting room second | [[workflow/rnd_lane]] |
 | A lock so a thread can't close until everything worth keeping is filed | Live | confirm it fires in the first project thread | [[workflow/project_setup]] |
