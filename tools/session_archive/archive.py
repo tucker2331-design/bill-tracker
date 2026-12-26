@@ -58,7 +58,9 @@ def _open():
     except json.JSONDecodeError as exc:
         print(f"ERROR: GCP_CREDENTIALS is not valid JSON: {exc}", file=sys.stderr)
         sys.exit(1)
-    gc = gspread.authorize(Credentials.from_service_account_info(info, scopes=SCOPES))
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repo root
+    import sheets_retry   # waits out a rate limit or a Google blip instead of failing the job
+    gc = sheets_retry.authorize(Credentials.from_service_account_info(info, scopes=SCOPES))
     try:
         main = gc.open_by_key(MAIN_ID)
     except Exception as exc:

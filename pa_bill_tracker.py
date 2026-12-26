@@ -95,7 +95,11 @@ def build(fetcher, now=None, people_dir=None, out=None):
             # run did not measure), so Health shows "no result" beside this status instead of a number.
             roster = None
             comp["roster_status"] = "feed_empty: the previous tab stays"
-            print("::error::PA committee roster feeds listed no members (between sessions?); the previous tab stays")
+            comp["roster_waiting"] = pa_roster.waiting_reason(rstats["roster_feed_terms"], year,
+                                                              any(r.get("last_committee") for r in records))
+            print(f"::notice::PA committee roster not due: {comp['roster_waiting']}; the previous tab stays"
+                  if comp["roster_waiting"] else
+                  "::error::PA committee roster feeds listed no members and gave no reason; the previous tab stays")
         else:
             comp.update(pa_roster.coverage(records, roster))
             comp["roster_status"] = "ok"
@@ -263,6 +267,8 @@ def main(argv):
     print(f"wrote {len(records)} PA records to {TAB} (sheet {sid[:6]}…)")
     if sheets_retry.retries():   # visible, never silent: the limit was hit and waited out
         print(f"::notice::Sheets rate limit hit {sheets_retry.retries()} time(s) this run; every call recovered on retry")
+    if sheets_retry.server_retries():
+        print(f"::notice::Google Sheets answered 5xx {sheets_retry.server_retries()} time(s) this run; every call recovered on retry")
     return 0
 
 

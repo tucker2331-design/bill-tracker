@@ -24,6 +24,7 @@ on:
       - 'bill_rows.py'
       - 'cadence.py'
       - 'sheets_retry.py'
+      - 'constraints.txt'   # every job's package versions
       - 'sheet_replace.py'
       - 'publish_breaker.py'
       - 'lis_authorization.py'
@@ -53,6 +54,7 @@ on:
       - 'bill_rows.py'
       - 'cadence.py'
       - 'sheets_retry.py'
+      - 'constraints.txt'   # every job's package versions
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'tools/verification/**'
@@ -82,7 +84,7 @@ jobs:
       - name: Install worker deps
         run: |
           python -m pip install --upgrade pip
-          pip install pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml
+          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml
       - name: Run golden + pure-logic tests
         env:
           PYTHONUNBUFFERED: "1"
@@ -97,6 +99,7 @@ jobs:
             test_meeting_links.py \
             cadence_test.py \
             test_sheets_retry.py \
+            test_health_quiet.py \
             test_sheet_replace.py \
             test_publish_breaker.py \
             lis_authorization_test.py \

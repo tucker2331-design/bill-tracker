@@ -35,6 +35,10 @@
  "stats": {
   "roster_committee_names_empty": 0,
   "roster_committees": 54,
+  "roster_feed_terms": [
+   2025,
+   2025
+  ],
   "roster_members": 250,
   "roster_members_without_id": 0,
   "roster_members_without_party": 0,

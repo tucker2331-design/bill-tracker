@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install clients
-        run: pip install --quiet gspread google-auth pyyaml
+        run: pip install --quiet -c constraints.txt gspread google-auth pyyaml
       - name: Judge every scheduled job + the bill backend's check results
         env:
           GH_TOKEN: ${{ github.token }}

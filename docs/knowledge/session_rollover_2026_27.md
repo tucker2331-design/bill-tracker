@@ -48,6 +48,10 @@ so `Session_20261` now holds the mid-refill sheet (5,419 unconfirmed rows) inste
 doc ("before then") is not enforced; a source can move the date.
 
 ## What to look at, on the day
+- **All, from 2026-12-26:** three alarms now follow the source's own calendar ([[failures/assumptions_audit]] #204, #205,
+  #207). Check that `Sheet1!S1` turns from PREFILING to ACTIVE on Jan 13, that the Monday missing-meetings check
+  (first one in session: Jan 18) counts more than 0 meetings, and that Pennsylvania's committee tab fills when each
+  chamber names its committees. If one chamber names them first, the other's bills will show no members until it does.
 - **CA, Dec 1–8:** the CA job's run log either stops with "no regular-session bills" (expected until bills exist) or
   shows `session_display` "2027-2028 Regular Session". If two `SESSION_YEAR` values ever appear in one file, the newer
   wins; that has never been observed, so note it here.

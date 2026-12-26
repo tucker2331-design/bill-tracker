@@ -20,7 +20,8 @@ Pure: no network, no sheet, no pandas, so the rule is testable on its own (`test
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
+import datetime as _dt
+from typing import Iterable, List, Optional, Tuple
 
 
 def _widen(raw) -> str:
@@ -101,3 +102,44 @@ def is_backwards(new_code, sheet_code) -> bool:
     if not (a and b):
         return False
     return int(a) < int(b)
+
+
+# ── is the General Assembly sitting? ────────────────────────────────────────────────────────────────────────────
+# LIS flags a session active from prefiling (mid-November) until long after it ends, so the flag alone says nothing
+# about whether new actions are due. The calendar's "newest action is too old" check needs exactly that. Measured on
+# LIS's own HISTORY files (2025: 54,136 rows; 2026: 65,414): from convening to the reconvened session no gap between
+# action dates passes 3 business days, while before convening and after the reconvened session gaps run 4 to 22.
+def second_wednesday_of_january(year: int) -> _dt.date:
+    """Virginia's regular session convenes the second Wednesday in January (Va. Const. art. IV, sec. 6)."""
+    first = _dt.date(year, 1, 1)
+    return first + _dt.timedelta(days=(2 - first.weekday()) % 7 + 7)
+
+
+def sitting_window(session_year, session_type, event_dates: Iterable[_dt.date]) -> Tuple[Optional[_dt.date], Optional[_dt.date]]:
+    """(convenes, last sitting day) from the Session API's dated events; None = not known, so the caller stays strict.
+      convenes   the earliest event in the session's own year (prefiling is the year before), never later than the
+                 constitutional day: LIS sometimes returns a PARTIAL event list (audit #75), and one that starts at
+                 adjournment would otherwise read as "not convened" all winter. Regular sessions only.
+      last day   the latest event, only when the list is whole (start, adjournment, reconvened session = 3 events)."""
+    try:
+        year = int(session_year)
+    except (TypeError, ValueError):
+        return None, None
+    days: List[_dt.date] = sorted({d for d in event_dates if d.year == year})
+    if not days or str(session_type or "").strip().lower() != "regular":
+        return None, None
+    return min(days[0], second_wednesday_of_january(year)), (days[-1] if len(days) >= 3 else None)
+
+
+def session_phase(today: _dt.date, is_active: bool, window_end: Optional[_dt.date],
+                  convenes: Optional[_dt.date], last_day: Optional[_dt.date]) -> str:
+    """The word written to Sheet1!S1. ACTIVE = sitting, so new actions are due. PREFILING = the session exists but has
+    not convened. ADJOURNED = over. From the SCHEDULE only, never from how fresh our data is (audit #90): a flag made
+    from the data could never catch the data being frozen. Anything unknown reads ACTIVE, the strict answer."""
+    if not is_active or window_end is None or today > window_end:
+        return "ADJOURNED"
+    if convenes is not None and today < convenes:
+        return "PREFILING"
+    if last_day is not None and today > last_day:
+        return "ADJOURNED"
+    return "ACTIVE"

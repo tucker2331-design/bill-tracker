@@ -10,10 +10,6 @@ name: "VA · Calendar · Check — no meeting missing"
 
 on:
   workflow_dispatch:
-    inputs:
-      session:
-        description: "LIS session code (authorized: 20251 / 20261)"
-        default: "20261"
   schedule:
     - cron: "0 13 * * 1"   # Mondays 13:00 UTC — alongside the reconciliation tripwire
 
@@ -44,4 +40,4 @@ jobs:
           # (tools/incident_log/log.py exit_code), so "could not record" never passes for "nothing to record".
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
         run: |
-          python3 tools/verification/completeness_tripwire.py --session "${{ github.event.inputs.session || '20261' }}"
+          python3 tools/verification/completeness_tripwire.py   # checks the session Sheet1 holds

@@ -21,7 +21,7 @@ import requests
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "va_news")
 API = "https://cardinalnews.org/wp-json/wp/v2/posts"
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 YEARS = (2022, 2023, 2024, 2025)
 PAT = re.compile(r"\b(?:(House|Senate)\s+Bill|([HS])\.?\s?B\.?)\s*(\d{1,4})\b", re.I)
 

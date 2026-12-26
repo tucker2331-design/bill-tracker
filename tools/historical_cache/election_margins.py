@@ -16,7 +16,7 @@ import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "va_elections")
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 PAGES = {(2019, "H"): "2019_Virginia_House_of_Delegates_election", (2021, "H"): "2021_Virginia_House_of_Delegates_election",
          (2023, "H"): "2023_Virginia_House_of_Delegates_election", (2025, "H"): "2025_Virginia_House_of_Delegates_election",
          (2019, "S"): "2019_Virginia_Senate_election", (2023, "S"): "2023_Virginia_Senate_election"}

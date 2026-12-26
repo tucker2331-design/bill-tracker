@@ -70,6 +70,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[workflow/project_setup]] — how the owner and Claude work: one project, one thread per job, and the project instructions
 - [[workflow/job_brief]] — the five-line brief posted before every job
 - [[workflow/how_we_work_audit]] — where this project's Claude usage goes (71% re-reading), what Anthropic publishes about its own workflow, changes.
+- [[workflow/rnd_lane]] — proposal: a very small R&D lane for spare time and usage (three items at most, never ships by itself); first item is Virginia committee transcripts.
 - [[workflow/ai_usage_budget]] — AI helper-agent budget rules ($5 cap; max 3 agents at once; stop at 70%); 2026-10-26 overrun incident ($10.73).
 - [[workflow/zero_routine_maintenance]] — Standard #8: 50-state SaaS requires zero ongoing per-state maintenance; humans get pinged only for true anomalies
 - [[workflow/use_tools_when_stuck]] — methodology note: consult the actual upstream source (WebFetch, API probes, etc.) alongside local reasoning, not instead of it

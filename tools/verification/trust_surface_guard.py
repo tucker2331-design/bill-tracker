@@ -651,8 +651,29 @@ def check_shape(now, sheet, tab, write, has_site=True, others=()):
     import shape_watch
     rows = [shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site)]
     for other in others:
-        rows.append(shape_watch.run(_open_sheet, sheet, other, now, _sheet_io_errors(), write=write, bill_tab=False))
+        why = (lambda: roster_waiting(sheet, tab)) if other == "Committee_Roster" else None
+        rows.append(shape_watch.run(_open_sheet, sheet, other, now, _sheet_io_errors(), write=write, bill_tab=False,
+                                    why_empty=why))
     return rows
+
+
+def roster_waiting(sheet, bill_tab):
+    """The bill job's own reason for an empty roster ("roster_waiting" in its payload), or "" when it gave none or the
+    header cannot be read: an empty roster then fails, as before."""
+    try:
+        header = _open_sheet(sheet).worksheet(bill_tab).row_values(1)
+    except _sheet_io_errors() as e:
+        print(f"⚠️ [API_FAILURE] [trust_surface] {bill_tab} header unreadable ({type(e).__name__}: {e}); "
+              f"the empty roster is judged without the job's reason")
+        return ""
+    for c in header:
+        if '"roster_waiting"' in str(c):
+            try:
+                return str(json.loads(c)["roster_waiting"] or "")
+            except (ValueError, KeyError, TypeError):   # not JSON, or JSON that is not the payload (a list, a string)
+                print(f"⚠️ [DATA_ANOMALY] [trust_surface] {bill_tab} payload is not readable JSON; roster reason unknown")
+                return ""
+    return ""
 
 
 def check_live_site(now, state, bill_tab):

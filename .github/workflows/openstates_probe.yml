@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: '3.10'
       - name: Install requests
-        run: pip install --quiet requests
+        run: pip install --quiet -c constraints.txt requests
       # The 500/day allowance is per ACCOUNT, but a runner starts with no budget file -- so without this every
       # dispatch would re-grant itself 400 (Codex #287). Restore today's spend (UTC) before calling, save it after,
       # even on failure. Keys are immutable, so each run saves under its own id and the prefix restores the newest.

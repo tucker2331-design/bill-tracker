@@ -298,6 +298,33 @@ def check_workflow_permissions(fails):
                      f"      {(r.stderr or r.stdout).strip()[-600:]}")
 
 
+def check_pinned_installs(fails, root=None):
+    """Every package a workflow installs has a fixed version (constraints.txt), so someone else's release can't break a
+    job overnight. Allowed besides: an exact == in the line, or a requirements file."""
+    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        with open(os.path.join(root, "constraints.txt"), encoding="utf-8") as f:
+            pinned = {ln.split("==")[0].strip().lower().replace("_", "-") for ln in f if "==" in ln and ln[0] != "#"}
+    except OSError as e:
+        fails.append(f"constraints.txt is unreadable ({type(e).__name__}): job package versions are not fixed.")
+        return
+    folder = os.path.join(root, ".github", "workflows")
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith((".yml", ".yaml")) or name == "code_scan.yml":   # its scanners only judge a pull request
+            continue
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            for n, line in enumerate(f, 1):
+                m = re.search(r"pip install (.*)", line.split(" #")[0])
+                if line.lstrip().startswith("#") or not m or "--upgrade pip" in line or " -r " in line:
+                    continue
+                words = m.group(1).replace("-c constraints.txt", "").split()
+                loose = [w for w in words if not w.startswith("-") and "==" not in w
+                         and ("-c constraints.txt" not in line or w.lower().replace("_", "-") not in pinned)]
+                if loose:
+                    fails.append(f".github/workflows/{name}:{n} installs without a fixed version: {', '.join(loose)}. "
+                                 f"Use `pip install -c constraints.txt ...` and pin it there.")
+
+
 def check_workflow_names(fails):
     """Point 20 — every GitHub workflow title follows `<Where> · <What> · <Kind>` (tools/workflow_names.py), and every
     `workflow_run` trigger names a title that exists. Repo-wide on every push: a rename that missed a title-keyed
@@ -477,6 +504,7 @@ def main():
     # The commits this audit covers: the same range the diff uses (none for --cached, which is not yet a commit).
     check_secrets(fails, ns.range or (None if ns.cached else f"{ns.base}..HEAD"))
     check_workflow_permissions(fails)
+    check_pinned_installs(fails)
     check_workflow_names(fails)
     check_source_register(fails)
     check_caselaw_index(fails)

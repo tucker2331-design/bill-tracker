@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install gspread google-auth   # only for the alert write; the audit itself is stdlib-only
+          pip install -c constraints.txt gspread google-auth   # only for the alert write; the audit itself is stdlib-only
       - name: Run endpoint parity audit
         env:
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}

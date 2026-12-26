@@ -19,7 +19,7 @@ import os, sys, json, gzip, time
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "va_districts")
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 DETAIL = ["NAME", "B01003_001E", "B03002_001E", "B03002_003E", "B03002_004E", "B03002_012E", "B19013_001E",
           "B15003_001E", "B15003_022E", "B15003_023E", "B15003_024E", "B15003_025E", "B17001_001E", "B17001_002E",
           "B01002_001E"]

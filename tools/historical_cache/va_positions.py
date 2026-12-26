@@ -26,7 +26,7 @@ import json, os, re, sys, time, warnings
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "va_positions")
 PDFDIR = os.path.join(OUT, "valcv_pdf")
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 BASE = "https://valcv26.wpenginepowered.com/wp-content/uploads/2026/08/"
 FILES = {2019: "2019_scorecard_final_sized.pdf", 2020: "2020-Conservation-Scorecard_FINAL_3.pdf",
          2021: "2021-Conservation-Scorecard_final_3.pdf", 2022: "2022-Conservation-Scorecard_FINAL.pdf",

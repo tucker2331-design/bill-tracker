@@ -164,7 +164,7 @@ def fetch_rules():
             check("403 stops the intake (FeedRefused)", True)
         check("403: exactly one request, no retry, header unchanged", refusals == [F.USER_AGENT])
 
-        # a timeout is tried once more, after retry_wait; a second timeout raises; an HTTP 500 is never retried
+        # a timeout is tried again after 60 s and 240 s; the third raises; an HTTP 500 is never retried
         import socket
         calls, slept = [], []
 
@@ -179,7 +179,7 @@ def fetch_rules():
             if len(calls) == 1:
                 raise urllib.error.URLError(socket.timeout("timed out"))
             return _Resp()
-        f4 = F.PoliteFetcher(tmp + "/d", opener=flaky, clock=lambda: t[0], sleep=slept.append, retry_wait=60)
+        f4 = F.PoliteFetcher(tmp + "/d", opener=flaky, clock=lambda: t[0], sleep=slept.append)
         check("timeout: retried once and served", f4.get("https://www.palegis.us/data") == b"ok"
               and len(calls) == 2 and f4.retries_made == 1 and f4.requests_made == 2 and 60 in slept)
 
@@ -190,9 +190,29 @@ def fetch_rules():
         f5 = F.PoliteFetcher(tmp + "/e", opener=dead, clock=lambda: t[0], sleep=lambda s: None)
         try:
             f5.get("https://www.palegis.us/data")
-            check("two timeouts raise", False, "no exception")
+            check("three timeouts raise", False, "no exception")
         except TimeoutError:
-            check("two timeouts raise after exactly two requests", len(calls) == 2 and f5.retries_made == 1)
+            check("three timeouts raise after exactly three requests", len(calls) == 3 and f5.retries_made == 2)
+        calls.clear()
+        for u in ("https://www.palegis.us/house/rss/session/members", "https://www.palegis.us/senate/rss/session/members"):
+            try:
+                f5.get(u)
+                check("a dead host never answers", False)
+            except TimeoutError as e:
+                check("a dead host still raises", str(e) == "timed out")
+        check("a run never retries more than MAX_RETRIES times in all (1 left, then 0)",
+              f5.retries_made == F.MAX_RETRIES and len(calls) == 3)
+
+        def slow_minute(req, timeout):   # 2026-12-26 03:08 UTC: dead for the first two tries, back for the third
+            calls.append(1)
+            if len(calls) < 3:
+                raise urllib.error.URLError(TimeoutError("timed out"))
+            return _Resp()
+        calls.clear()
+        slept.clear()
+        f8 = F.PoliteFetcher(tmp + "/slow", opener=slow_minute, clock=lambda: t[0], sleep=slept.append)
+        check("a host dead for a minute is served on the third try, after 60 s and 240 s",
+              f8.get("https://www.palegis.us/data") == b"ok" and [x for x in slept if x >= 60] == [60, 240])
 
         def five_hundred(req, timeout):
             calls.append(1)

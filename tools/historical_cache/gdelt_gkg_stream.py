@@ -19,7 +19,7 @@ import requests
 
 csv.field_size_limit(10**8)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "va_gdelt")
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 ORGS = ("general assembly", "house of delegates", "virginia senate", "senate of virginia")
 
 

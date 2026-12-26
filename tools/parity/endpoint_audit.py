@@ -35,7 +35,7 @@ from pathlib import Path
 
 LIS_ROOT = "https://lis.virginia.gov"
 MANIFEST = Path(__file__).with_name("consumed_endpoints.json")
-UA = {"User-Agent": "va-bill-tracker parity-audit (contact: tucker2331@gmail.com)"}
+UA = {"User-Agent": "va-bill-tracker parity-audit (+https://github.com/tucker2331-design/bill-tracker)"}
 ROUTE_RE = re.compile(r"/[A-Za-z][A-Za-z0-9]*/api/[A-Za-z][A-Za-z0-9]*", re.IGNORECASE)  # a /API/ variant must not be silently missed (Gemini #220)
 SCRIPT_SRC_RE = re.compile(r'<script[^>]+src="([^"]+)"')
 
@@ -179,7 +179,9 @@ def _maybe_alert(msg: str, *, severity: str, dedup: str) -> bool:
     expected = (gspread.exceptions.GSpreadException, requests.exceptions.RequestException,
                 google.auth.exceptions.GoogleAuthError, OSError, ValueError)
     try:
-        gc = gspread.authorize(Credentials.from_service_account_info(
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repo root
+        import sheets_retry   # waits out a rate limit or a Google blip instead of failing the job
+        gc = sheets_retry.authorize(Credentials.from_service_account_info(
             json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
         ws = gc.open_by_key("1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM").worksheet("Metrics_History")
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

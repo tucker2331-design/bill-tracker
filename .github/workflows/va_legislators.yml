@@ -41,7 +41,7 @@ jobs:
           python-version: '3.10'
       # requests..pdfplumber: the committee roster reads LIS through states/va_lis (calendar_worker's guarded session,
       # the same dependencies the bill job installs)
-      - run: pip install --quiet gspread google-auth pyyaml requests pandas pytz beautifulsoup4 pdfplumber
+      - run: pip install --quiet -c constraints.txt gspread google-auth pyyaml requests pandas pytz beautifulsoup4 pdfplumber
       - name: Check out Open States people data (Virginia)
         uses: actions/checkout@v4
         with:

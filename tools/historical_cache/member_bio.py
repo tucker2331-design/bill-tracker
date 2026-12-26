@@ -17,7 +17,7 @@ import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "va_members")
 API = "https://en.wikipedia.org/w/api.php"
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 PAGES = {(2015, "S"): "2015_Virginia_Senate_election", (2017, "H"): "2017_Virginia_House_of_Delegates_election",
          (2019, "H"): "2019_Virginia_House_of_Delegates_election", (2021, "H"): "2021_Virginia_House_of_Delegates_election",
          (2023, "H"): "2023_Virginia_House_of_Delegates_election", (2025, "H"): "2025_Virginia_House_of_Delegates_election",
