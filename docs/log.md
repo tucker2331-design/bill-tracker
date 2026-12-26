@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] research | Hard bills: the first real gain, from votes already on record
+Learned how each party votes next from every committee approval since 2023 (12,771), not only the 1,500 with captions.
+- **Decided:** none
+- **Learned:** the other party's side on hard bills goes from 70.1% to 73.5% right (z 6.0), and 86% on the half it is surest of; who voted yes
+  matters more than how many; members can be named too; transcripts add nothing on top, for the fourth time,
+  [[testing/next_party_vote]]
+- **Ideas:** none
+- **Left over:** a demo, and scoring the locked version on 2027, [[testing/next_party_vote]]
+
 ## [2026-12-26] research | The money committees can be forecast, and transcripts are not what does it
 Owner: "keep trying stuff", without AI reading every meeting, and "anything and everything" on predictions before moving on.
 - **Decided:** no AI reading of every meeting (owner), [[testing/transcript_prediction]]

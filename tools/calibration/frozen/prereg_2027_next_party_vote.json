@@ -1,0 +1,29 @@
+{
+ "frozen_on": "2026-12-26",
+ "rule": "learn 2023 to 2026, score every 2027 committee approval that has a later vote with two or more of each party",
+ "hard": "base() alone puts the other party's yes share between 0.2 and 0.8",
+ "pass": "other party, hard bills: z of 3 or more over base(), one value per bill",
+ "second": "on hard bills where it is at least 70% sure of a side, right 80% of the time or more",
+ "expected_from_2024_2026": {
+  "hard_gain": 0.0287,
+  "hard_z": 6.0,
+  "right_when_70_sure": 0.857
+ },
+ "code_sha256": {
+  "rows": "b1c69187df852a9fb2ad8e0b04779610bc544d324a1a5f78683817c425d3e6ee",
+  "base": "5e0fc3c72f4d9102f2ac6538e5b836af671bf605e1fd479af6b7093064b3360f",
+  "history": "6953205e0af1214d3124a0d1cf70b3dd0c8d5022d28b654f8cf5ffe8e8beae34",
+  "twin_votes": "3eaf02c0bad3f652b6ab1120d5c39fedced616dfdd79cef79c6a1a256f00b4a1",
+  "similar": "3bdc36a1be504a463ac2142bd8a6a8ab498b6cd6d6bfc7b145377f579f081b64",
+  "who_voted": "a6eb090dd127e413cc880aae781984d67303ea41ec2dcc2711d8e36d16c879bc",
+  "words": "88014fa0e7b3e64d65c239669508414f8880a68832bdfec60d921148a7fe4bff",
+  "fit": "63edf4d3138edf2bfd0e7aa41829d6174a5a187826c4a2838a3f2c7d13d59102",
+  "ahead": "34725a2abb8a4d015d7d69c2c95fafe0cb860eb0f845fed2de8440f2e2ff4afd",
+  "adopted": "ec62d52214b3e66b698a65202c37dff563bda9c64ed34ee053f5cc2293686db7",
+  "_two": "9fc4d8c4dd48c902c737a1177f7cc238bbbdb798ea1e871d81bfa41ad57bb478",
+  "_words": "b3e6eda0337778cbe16675b9133d94f386fe282f2851a5b7436c596c9de6a0b0",
+  "hash_group": "c386e84fb16b1cffe5a78fcebac48feef09f8d111f94838c034085968c9c165f",
+  "losses": "3d1c4a85a81f265a93d74ae714c20f2b9620151f52b46197e604e477937d77d5",
+  "PATTERNS": "f18f01558cb8803fd83db6486f3e0bf94484526f3bd1cef759ff339d7f953a32"
+ }
+}

@@ -1,0 +1,79 @@
+---
+tags: [testing, calibration, prediction, party, committee]
+updated: 2026-12-26
+status: active
+answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote
+open_loop: works, not on the site; a demo is the next step, and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
+---
+
+# How will each party vote the next time? (2026-12-26)
+
+Owner: *"im thinking of the bills that r really hard for us to predict rn"* and *"keep trying stuff"*. The transcript studies learned from about 1,500
+hearings with captions. This one learns from **every committee approval since 2023: 12,771**, with no AI and no transcripts.
+
+- **Question:** a committee has just approved the bill. What share of the other party (not the patron's) votes yes at its next recorded vote, on a later day?
+- **Hard:** today's vote alone puts that share between 0.2 and 0.8. That is 1,891 of the 10,255 scored, on 1,307 bills.
+- **Score:** learn from earlier years, score 2024, 2025 and 2026; one value per bill; a gain counts at z of 3 or more. Pieces were chosen on these same years,
+  so the clean test is 2027.
+
+Source: Virginia committee and floor roll calls (`committee_votes.py`: legacylis files for 2023 and 2024, LIS for 2025 and 2026).
+
+## Result: the first real gain on the hard bills
+
+| Hard bills, other party | Today's vote only | Now | z |
+|---|---|---|---|
+| Side called right, all three years | 70.1% | **73.5%** | 6.0 |
+| 2024 | 71.6% | 75.8% | 3.1 |
+| 2025 | 70.6% | 73.6% | 2.8 |
+| 2026 | 68.5% | 71.3% | 4.3 |
+
+Over every bill it moves from 87.6% to 88.3% (z 9.0).
+
+**It knows when it knows.** On the hard bills:
+
+| How sure it is of a side | Bills it can say that about | Right |
+|---|---|---|
+| 60% or more | 1,386 of 1,891 | 80% |
+| 70% or more | 902 of 1,891 | 86% |
+| 80% or more | 402 of 1,891 | 89% |
+
+So nearly half the pile we would have called "can't say" can be called, and is right about 6 times in 7. The rest should still say "too close to call".
+
+**What does the work** (change on hard bills when it is taken out):
+
+| Piece | z without it |
+|---|---|
+| **Who** in the other party voted yes or no today, each judged by how often they backed this side's bills before | -3.8 |
+| How the party voted on the most alike earlier bills | -2.7 |
+| Earlier votes on this bill and on its twin in the other chamber | -2.0 |
+| The patron's and room's track record; title words | 0.2; -0.1 (carry nothing alone; kept only because the locked version has them) |
+
+**Dropped:** how the party voted in that room over the last 10 days (z 0.4).
+
+**Transcripts on top, 1,624 hearings, 287 hard bills:** minutes z 0.6; who spoke and for which side -1.1; how partisan the talk sounds -1.3; all three -1.6. A
+fourth study with the same answer: the votes already hold what the talk would tell us.
+
+**Where it still fails:** the 6% of hard cases where the next vote is to stop the bill. It calls the side right on only 27% of them. That is what
+[[testing/money_committee]] is for, so the two belong side by side.
+
+**The patron's own party:** same side as today 95.7% of the time. Only 210 hard cases, z 2.2, not enough.
+
+## Naming the members (`next_member_vote.py`)
+The party forecast plus each member's own record: how often they back this side's bills, how often they break from their own party on them, and their
+latest vote on this bill. 393,110 member votes, scored on 2025 and 2026.
+
+| Other party's members, when that party is split | 2025 | 2026 |
+|---|---|---|
+| Right from the party forecast alone | 67.5% of 13,315 | 66.6% of 14,875 |
+| Right from the member's own record and today's vote | 74.0% | 70.3% |
+| **Right from both** | **75.0%** | **73.5%** |
+| ... when at least 80% sure of the member | 86.9% of 5,253 | 84.7% of 6,122 |
+| ... when at least 90% sure | 88.5% of 1,867 | 90.6% of 1,988 |
+
+Both together beat the party forecast in each year (z 3.7 and 6.4), and beat the member's record alone clearly in 2026 (10.4) but not in 2025 (1.9; it had
+one year to learn from). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
+and right 88 to 91% of the time is honest. Not locked for 2027 yet.
+
+**Locked for 2027 (the party forecast):** `frozen/prereg_2027_next_party_vote.json`.
+
+Related: [[testing/transcript_prediction]], [[testing/first_vote]], [[testing/second_chamber]].

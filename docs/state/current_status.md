@@ -52,7 +52,7 @@ before asking: [[state/status_archive_2026H2]].
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
 4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
 5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
-   [[testing/bill_fate]], [[testing/money_committee]]) and read the new alarms for false positives ([[architecture/shape_watch]],
+   [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]]) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
 6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). Needs
    the published 2027 session calendar, by February ([[ideas/lis_data_inventory]] §3).
@@ -73,7 +73,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
   [[architecture/roster_and_votes_ingestion]] · [[architecture/site_probe]] · [[architecture/state_health]] ·
   [[architecture/text_similarity]] · [[state/va_build_queue]]
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
-- **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/pa_party_position]] ·
+- **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
 - **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
