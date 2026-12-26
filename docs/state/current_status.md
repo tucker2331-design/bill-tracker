@@ -31,6 +31,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | R&D lane for spare-time work: yes, no or change | none | [[workflow/rnd_lane]] |
 | Transcript demo: worth continuing? | none | [[testing/committee_transcripts]] |
+| Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |

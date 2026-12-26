@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "transcripts"))
 from corpus import CONTROL, load  # noqa: E402
 from meeting_demo import caption_lines  # noqa: E402
 
-NAMED = re.compile(r"\b(?:(HOUSE|SENATE) BILL(?: NUMBER)?|([HS])\.? ?B\.?) ?(\d{1,4})\b")
+NAMED = re.compile(r"\b(?:(HOUSE|SENATE) BILL(?: NUMBER)?|([HS])\.? ?B\.?)[ ?,.]{0,3}(\d{1,4})(?:[ ,-](\d{1,3}))?\b")
 REPORT = re.compile(r"report", re.I)
 STOPPED = re.compile(r"fail|defeat|indefinitely|laid on|laying on|strik|continu|incorporat|pass(?:ed|ing) by", re.I)
 PASSED = {"H": re.compile(r"\bpassed (?:the )?house\b|^H?\s*VOTE: *(?:block vote )?passage", re.I),
@@ -51,9 +51,12 @@ def segments(vtt: str, docket: set) -> dict:
     cur, prev_t, prev = None, None, ""
     for t, line in caption_lines(vtt):
         for m in NAMED.finditer((prev[-24:] + " " + line).upper()):
-            b = f"{(m[1] or m[2])[0]}B {int(m[3])}"
-            if b in docket:
-                cur = b
+            ch = (m[1] or m[2])[0]
+            # captions split long numbers ("SENATE BILL 11 65"): take the joined number when it was voted on that day
+            for num in ([m[3] + m[4]] if m[4] else []) + [m[3]]:
+                if f"{ch}B {int(num)}" in docket:
+                    cur = f"{ch}B {int(num)}"
+                    break
         prev = line
         if cur:
             if prev_t is not None and 0 <= t - prev_t <= 120:

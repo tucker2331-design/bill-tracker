@@ -10,11 +10,13 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 
 ## [2026-12-26] research | Transcripts as a prediction input, first tries
 Built the test the owner asked for: do hearings improve forecasts of what happens to a bill next? Rules were written first and
-a third of the bills locked away. On 2026, nothing yet beats our strongest baseline.
+a third of the bills locked away. Nothing beats our strongest baseline, so nothing changes in the live forecasts. Older
+sessions were added but hold only 203 usable rows of 2,819, so this is a one-session answer.
 - **Decided:** none
 - **Learned:** what people say in opposition is real, but the day's vote already carries it, [[testing/transcript_prediction]]
 - **Ideas:** none
-- **Left over:** the same test with 2019 to 2025 added, [[testing/transcript_prediction]]
+- **Left over:** rerun when a second session has transcripts, [[testing/transcript_prediction]]; whether our requests to
+  outside sites should name this repository, [[state/current_status]]
 
 ## [2026-12-26] research | How Virginia committee transcripts are made, and the last stuck alarm
 California's last alarm could never clear; fixed. Read the code of the one project already doing transcripts (Richmond
