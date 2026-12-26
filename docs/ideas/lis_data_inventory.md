@@ -70,7 +70,9 @@ crossover event**. So it needs a real source. **PROBED LIVE (2026-06-18): crosso
 2026 session returns only 5 dated `SessionEvents` (convene 1/14, prefile 11/17, adjournment ~3/14,
 reconvene 4/22) — and their `EventName`s even came back blank in that response (a quirk worth noting
 for whoever wires session dates). Crossover is absent. The Assembly's own calendar page (vga.virginia.gov, "Meeting Calendars &
-Schedules") does not carry it either (read 2026-12-26); it links to dls.virginia.gov/pubs_calendar.html, which our cloud environment blocks, so that is the next place to look. Remaining candidates (investigate when we
+Schedules") does not carry it either (read 2026-12-26); it links to dls.virginia.gov/pubs_calendar.html, which our cloud environment blocks, so that is a place to look.
+**Best source found (2026-12-26):** the House files a resolution titled "General Assembly; <year> Session schedule" for each session, and it sets the calendar: HJ 430 for 2025, HJ 29 for 2026 (LIS
+`Summaries.csv` for both sessions). The 2027 one will be in our own bill list once filed. Its summary does not give the date, only its text does (not read yet), so check in January that the text names crossover. Remaining candidates (investigate when we
 build the timeline, not blocking now): (a) the GA's **published session calendar** (LIS publishes a
 "schedule of session" with crossover marked — possibly via the `Calendar` service or a session-rules
 doc); (b) capture it once per session from that calendar with a runtime drift check (mild Standard

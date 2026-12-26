@@ -43,6 +43,8 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | "Laws they work on" for a legislator | Paused | no reliable source in either state | [[ideas/legislator_portfolio]] |
 | Dead carried-over bills folded into one line | Demo | owner's answer | [[ideas/carryover_session_display]] |
 | Member vote calls, Pennsylvania | Approved | other agent | [[testing/pa_replication]] |
+| "How this committee works" box: where the public is heard, whose bills move, how often it splits by party | Talking | needs a demo, then the vote-based parts rebuilt on source codes | [[testing/committee_behaviour]] |
+| Ask the Senate Clerk whether subcommittee recommendations are, or could be, published | Talking | owner's call; lifts the forecast from 79% to 91% | [[testing/committee_behaviour]] |
 | Reading bills with AI for the vote forecast | Testing | score on 2027 votes, then the owner decides on cost | [[testing/first_vote]] |
 | Confidence rank on each member guess | Talking | needs an owner choice on a mockup | [[ideas/future_improvements]] |
 | Committees remember ideas they killed | Talking | needs full bill text and an owner call | [[testing/room_memory]] |
