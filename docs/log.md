@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] fix | California pages no longer scroll sideways on a phone
+From the READY list. The source's name at the top was held on one line and ran 30px past the screen.
+- **Decided:** none
+- **Learned:** text that comes from a state's settings must be free to wrap on a phone, [[failures/assumptions_audit]] #213
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-26] research | Hard bills: the first real gain, from votes already on record
 Learned how each party votes next from every committee approval since 2023 (12,771), not only the 1,500 with captions.
 - **Decided:** none
