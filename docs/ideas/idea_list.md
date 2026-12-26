@@ -17,8 +17,9 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 |---|---|---|---|
 | Never have a Health problem: find causes and stop them coming back | Approved | standing goal; next watch is the first weeks from Jan 13 | [[architecture/state_health]] |
 | Transcripts of Virginia committee meetings, as others have vibe-coded | Demo | private demo made; owner says whether to go on | [[testing/committee_transcripts]] |
+| Run the transcripts dry: every kind of useful information they could give the site, if it can run by itself every session | Testing | list and measure each use on real meetings | [[testing/committee_transcripts]] |
 | Use the transcripts to improve predictions, since they hold how people feel about a bill | Testing | no gain on 2026; rerun after the 2027 session | [[testing/transcript_prediction]] |
-| An R&D lane: long-term work that moves only on spare time and usage | Talking | proposal written, owner's yes or no | [[workflow/rnd_lane]] |
+| An R&D lane: long-term work that moves only on spare time and usage | Live | in use; transcripts first, drafting room second | [[workflow/rnd_lane]] |
 | A lock so a thread can't close until everything worth keeping is filed | Live | confirm it fires in the first project thread | [[workflow/project_setup]] |
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |
@@ -29,6 +30,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Own labels for ideas, such as pillars | Talking | optional, never built in | [[ideas/drafting_war_room]] §12 |
 | For and against list per idea | Dropped | subjective, and nobody can tell what it misses | [[ideas/drafting_war_room]] §12 |
 | AI matching of similar bills | Dropped | cost and unpredictability | [[ideas/drafting_war_room]] §12 |
+| Make drafting a bill so much easier that people leave their old way, assuming they already have AI and the internet | Talking | R&D lane, second place | [[ideas/drafting_war_room]] §13 |
 | Drafting room as points, states and memo (v7) | Paused | not approved; the test comes first | [[ideas/drafting_war_room]] §11 |
 | War Room lanes, click a day for its timeline | Live | | [[ideas/war_room_scoping]] |
 | War Room and Search consistency; "what full bill page" | Talking | owner wants a talk on this alone | [[state/status_archive_2026H2]] |

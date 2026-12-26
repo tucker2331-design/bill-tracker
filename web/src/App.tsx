@@ -3,6 +3,7 @@ import type { Bill, BillData } from "./data/types";
 import { loadBillData } from "./data/gviz";
 import { loadCalendarFreshness, invalidateCalendar } from "./data/calendar";
 import { fetchBillStamp, fetchCalendarStamp } from "./data/refresh";
+import { RECOVER_WAITS_S } from "./data/retry";
 import { startLive, bumpLive } from "./state/live";
 import { startReleaseWatch } from "./state/release";
 import { afterFullRead, stampMoved } from "./data/refresh_rules";
@@ -136,8 +137,31 @@ function AppMain() {
     // The bill stamp is seeded from the data actually ON SCREEN (its first row's stamp), not from a separate read
     // of the stamp cell: if this first full read is an older copy than the cell, the first poll then sees the
     // difference and reads again, instead of the tab sitting on the older copy until the next worker cycle.
-    loadBillData().then((d) => { if (alive) { setData(d); if (d.firstRowStamp) billStamp.current = d.firstRowStamp; } })
-      .catch((e) => alive && setError(String(e?.message || e)));
+    // A failed first read keeps trying while the tab is open, and at once on coming back to it (audit #211): the
+    // freshness poll below only ever refreshes data that is already on screen, so nothing else would recover it.
+    let tries = 0, busy = false, done = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const first = async () => {
+      if (!alive || busy || done) return;
+      busy = true;
+      clearTimeout(timer);
+      try {
+        const d = await loadBillData();
+        if (!alive) return;
+        done = true;
+        setData(d); setError(null);
+        if (d.firstRowStamp) billStamp.current = d.firstRowStamp;
+      } catch (e) {
+        if (!alive) return;
+        setError(String((e as Error)?.message || e));
+        timer = setTimeout(() => { void first(); }, 1000 * RECOVER_WAITS_S[Math.min(tries++, RECOVER_WAITS_S.length - 1)]);
+      } finally {
+        busy = false;
+      }
+    };
+    const now = () => { if (document.visibilityState === "visible" && tries > 0) void first(); };
+    window.addEventListener("online", now); window.addEventListener("focus", now);
+    void first();
     // Non-blocking: a lightweight AA1 read; failure just leaves the calendar clock "unknown" (never blocks).
     // loadCalendarFreshness() already resolves to null on error, but keep a defensive, OBSERVABLE catch —
     // never a silent swallow (Standard #4 / Qodo): log before falling back to "unknown".
@@ -148,7 +172,7 @@ function AppMain() {
     // Seed the stamp refs from the SAME raw cells the poll reads, so the first comparison is like-for-like.
     fetchBillStamp().then((s) => { if (alive && s && !billStamp.current) billStamp.current = s; }).catch(() => {});
     if (STATE.features.calendar) fetchCalendarStamp().then((s) => { if (alive && s) calStamp.current = s; }).catch(() => {});
-    return () => { alive = false; };
+    return () => { alive = false; clearTimeout(timer); window.removeEventListener("online", now); window.removeEventListener("focus", now); };
   }, []);
 
   // ── Freshness-gated background refresh (docs/ideas/auto_refresh_on_new_data) ──

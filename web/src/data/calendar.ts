@@ -10,7 +10,7 @@
 import { STATE, chamberLabel } from "../states";
 import { parseCsv } from "./gviz";
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheetText } from "./sheet_read";
 import { parseLisDate, dayKey } from "./dates";
 
 // The pure agenda rules live in ./agenda (no runtime imports, so the goldens can run the REAL code).
@@ -103,26 +103,12 @@ function toMinutes(sortTime: string, displayTime: string): number {
   return clockMinutes(displayTime) ?? clockMinutes(sortTime) ?? (24 * 60 + 1);
 }
 
-async function fetchText(url: string, timeoutMs: number): Promise<string> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await apiFetch(url, { cache: "no-store", signal: ctrl.signal });
-    if (!res.ok) throw new Error(`gviz fetch failed: HTTP ${res.status}`);
-    return await res.text();
-  } catch (e) {
-    throw new Error(ctrl.signal.aborted ? `calendar request timed out after ${timeoutMs / 1000}s` : String((e as Error)?.message || e), { cause: e });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 // Sheet1!AA1 is the calendar subsystem's public freshness marker (last fully-successful cycle, UTC) —
 // the stable contract documented for exactly this. Optional: failure must not block the calendar.
 async function fetchFreshness(): Promise<Date | null> {
   try {
     const url = sheetUrl(SHEET1_TAB, { headers: "0", range: "AA1" });
-    const txt = await fetchText(url, 8000);
+    const txt = await readSheetText(url, 8000);
     const cell = (parseCsv(txt)?.[0]?.[0] || "").trim();
     // Only a full ISO timestamp is a freshness stamp. Anything else (an empty tab's stray value, "0", a number)
     // reads as "unknown" — new Date("1") is 2001, which showed "Calendar 9650 days ago" on a not-yet-written tab.
@@ -181,7 +167,7 @@ async function _loadCalendar(): Promise<CalendarData> {
   const url = sheetUrl(SHEET1_TAB, { tq: PROJECTION });
   // Just the calendar payload — freshness (AA1) is read separately by loadCalendarFreshness() for the
   // header, so it's no longer awaited here (was a redundant AA1 fetch coupling this load's latency to it).
-  const text = await fetchText(url, FETCH_TIMEOUT_MS);
+  const text = await readSheetText(url, FETCH_TIMEOUT_MS);
 
   const rows = parseCsv(text);
   // A tab with nothing in it is "not published yet" (a new state's sheet before its job's first run), which is a

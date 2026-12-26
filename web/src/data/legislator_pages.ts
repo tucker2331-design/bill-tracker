@@ -10,7 +10,7 @@
 // The design check (tools/design_match) serves the approved page's own sample data as /legislator_pages/<id>.json;
 // that path is asked first and exists nowhere else (a real visit gets the site's HTML fallback, read as "absent").
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 import { STATE } from "../states";
 import { pageWords } from "../states/types";
 import { loadDistricts, chamberFile, findDistrict } from "./district_facts";
@@ -47,9 +47,9 @@ async function assemble(id: string, epoch: number): Promise<V6Load> {
   const ch = chamberFile(me.chamber);
   const words = ch ? pageWords(cfg, ch, me.district) : undefined;
   if (!ch || !words) return { status: "none" };
-  const res = await apiFetch(sheetUrl("Member_Stats", { tq: `select * where A = '${me.id}'`, headers: "1" }), { cache: "no-store" });
+  const res = await readSheet(sheetUrl("Member_Stats", { tq: `select * where A = '${me.id}'`, headers: "1" }));
   if (!res.ok) return { status: "none" };
-  const st = parseMemberStats(parseCsv(await res.text()), me.id);
+  const st = parseMemberStats(parseCsv(res.text), me.id);
   if (st.status === "none") { console.warn(`Legislator page: ${st.why}; showing the older page`); return { status: "none" }; }
   if (st.status === "error") return { status: "error", why: st.why };
   const [cf, roster, el] = await Promise.all([loadDistricts(ch), loadRoster(epoch), loadElections(me.chamber, me.district, words)]);
@@ -84,11 +84,11 @@ async function loadElections(chamber: string, seat: string, words: Record<string
   let tabs: { results: Record<string, string>[]; district: Record<string, string>[] };
   try {   // only the outside reads are caught: a bug in our own transform below must surface, not read as an outage
     const [a, b] = await Promise.all([
-      apiFetch(sheetUrl("Election_Results", q), { cache: "no-store" }),
-      apiFetch(sheetUrl("District_Vote", q), { cache: "no-store" }),
+      readSheet(sheetUrl("Election_Results", q)),
+      readSheet(sheetUrl("District_Vote", q)),
     ]);
     if (!a.ok || !b.ok) throw new Error(`HTTP ${a.status}/${b.status}`);
-    const results = rowsOf(parseCsv(await a.text()), RESULTS_HEADER), district = rowsOf(parseCsv(await b.text()), DISTRICT_HEADER);
+    const results = rowsOf(parseCsv(a.text), RESULTS_HEADER), district = rowsOf(parseCsv(b.text), DISTRICT_HEADER);
     if (!results || !district) throw new Error("the Election_Results or District_Vote tab is missing");
     tabs = { results, district };
   } catch (e) {

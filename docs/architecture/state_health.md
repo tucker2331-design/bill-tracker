@@ -71,3 +71,12 @@ Proof that the check is independent AND agrees with each adapter when both are r
   2027-01-13) — a hold on healthy operation is a calibration bug (pre-push #14).
 - New York has no site; its Health lives in its sheet until one exists.
 - Actions minutes: measure the new jobs ([[ideas/going_private]] budget).
+
+## The lines still open, and what each really is (2026-12-26, read from the dashboards themselves)
+**Never call Health clear from Guard_Status or Incident_Log.** The dashboard also draws checks from the bill payload and the
+calendar, and a failed read, none of which reach those tabs. Open it signed in: `tools/verify_site/run.mjs --pages /health`.
+
+| Site | Line | What it is | To decide |
+|---|---|---|---|
+| Virginia, 2 lines | rows where LIS's chamber and the committee disagree: 2, limit 0 (SB102, SB139, committee code H10) | one LIS mistake on two old rows, seen every run; we show LIS's own label, nothing published is wrong (audit #182) | a row a person has reviewed is listed as known and stops counting; any new row still alarms. This changes an alarm, so it needs the owner's yes |
+| Pennsylvania, 1 line | bills whose committee has no published member list: no result | the feeds moved to the 2027-2028 term and list nobody yet; the guard already calls this "not due yet" (audit #207) | the dashboard says "not due yet" too. New wording on screen, so it needs a picture and a yes |

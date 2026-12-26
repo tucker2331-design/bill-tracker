@@ -58,6 +58,8 @@ const call = (qs, e = env) => handleSheet(new URL(`https://x/api/sheet?${qs}`), 
 globalThis.__upstream = () => new Response('"Bill"\n"HB1"\n', { status: 200, headers: { "content-type": "text/csv; charset=UTF-8" } });
 let r = await call("tab=Bill_Tracker");
 is("csv passes through",      [r.status, await r.text()], [200, '"Bill"\n"HB1"\n']);
+// text/csv is not on the list of types Cloudflare compresses; text/plain is (audit #211: 14.5 MB on every open)
+is("sent as a type Cloudflare compresses", r.headers.get("content-type").split(";")[0], "text/plain");
 is("auth mode reported",      r.headers.get("x-sheet-auth"), "service_account");
 is("bearer sent upstream",    upstreamAuth, "Bearer tok123");
 is("never cached",            r.headers.get("cache-control"), "private, no-store");

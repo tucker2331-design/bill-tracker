@@ -24,6 +24,7 @@ import pytz
 import action_where
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import publish_breaker   # never publish a smaller bill list within a session
+import sheets_retry
 import cadence   # the speed switch (cadence_profiles.json)
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
@@ -168,11 +169,13 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
         # ONE request (audit #179): the calendar over A..Q, blanks below, and the AA1 clock.
         sheet_replace.replace_or_create(sheet, CALENDAR_TAB, calendar, width=17, cells={COMPLETENESS_CELL: comp["checked_at_utc"]},
                                         spare_rows=50)
+    pending = []   # side tabs whose write failed; one last try before the heartbeat (sheets_retry.settle)
     if where_grid is not None:
         try:
             action_where.write(sheet, where_grid)   # enrichment: never blocks the roster, calendar or heartbeat
         except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as e:
             comp["action_where_status"] = f"write failed: {type(e).__name__}"   # rides in the heartbeat below
+            pending.append(("action_where_status", action_where.ACTION_WHERE_TAB, lambda: action_where.write(sheet, where_grid) and None))
             print(f"::warning::PA {action_where.ACTION_WHERE_TAB} write failed ({type(e).__name__}: {e}); "
                   f"What's new shows actions without where they happened (Gemini #260)")
     if roster is not None:
@@ -183,7 +186,9 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
             comp["legislators_status"] = members.write_tab(sheet, legislators, LEGISLATORS_TAB)
         except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as e:
             comp["legislators_status"] = f"write failed: {type(e).__name__}"   # rides in the heartbeat below
+            pending.append(("legislators_status", LEGISLATORS_TAB, lambda: members.write_tab(sheet, legislators, LEGISLATORS_TAB)))
             print(f"::warning::PA {LEGISLATORS_TAB} write failed ({type(e).__name__}: {e}); the previous tab stays")
+    failed = sheets_retry.settle(pending, comp, (gspread.exceptions.APIError, gspread.exceptions.GSpreadException), "PA")
     try:
         mh = sheet.worksheet(METRICS_TAB)
     except gspread.exceptions.WorksheetNotFound:
@@ -198,7 +203,8 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                                       "calendar_no_bills_not_from_source", "members_status", "members_linked",
                                       "members_unlinked", "members_directory_missing", "legislators_status",
                                       "publish_breaker", "publish_held_runs", "source_retries") if k in comp})
-    mh.append_rows([[comp["checked_at_utc"], "OK", ORIGIN, json.dumps(beat, ensure_ascii=False)]])
+    mh.append_rows([[comp["checked_at_utc"], "WARN" if failed else "OK", ORIGIN, json.dumps(beat, ensure_ascii=False)]])
+    return failed
 
 
 def slow_skip(now_utc: datetime.datetime, last_checked: str, hours: int) -> bool:
@@ -259,17 +265,16 @@ def main(argv):
     if not sid or not creds:
         print("::error::PA_SPREADSHEET_ID and GCP_CREDENTIALS must both be set to write; nothing was written")
         return 1
-    import sheets_retry   # Sheets 429: wait and retry, counted
     from google.oauth2.service_account import Credentials
     gc = sheets_retry.authorize(Credentials.from_service_account_info(
         json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
-    write(records, comp, gc.open_by_key(sid), roster, calendar, where_grid, side.get("legislators"))
+    not_written = write(records, comp, gc.open_by_key(sid), roster, calendar, where_grid, side.get("legislators"))
     print(f"wrote {len(records)} PA records to {TAB} (sheet {sid[:6]}…)")
     if sheets_retry.retries():   # visible, never silent: the limit was hit and waited out
         print(f"::notice::Sheets rate limit hit {sheets_retry.retries()} time(s) this run; every call recovered on retry")
     if sheets_retry.server_retries():
         print(f"::notice::Google Sheets answered 5xx {sheets_retry.server_retries()} time(s) this run; every call recovered on retry")
-    return 0
+    return 1 if not_written else 0   # a tab left old is a failed run, not a green one (audit #212)
 
 
 if __name__ == "__main__":

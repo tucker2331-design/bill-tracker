@@ -97,3 +97,30 @@ def authorize(credentials):
     """gspread.authorize with the retrying client -- the one way the workers open Sheets."""
     import gspread
     return gspread.authorize(credentials, http_client=client_class())
+
+
+SETTLE_WAIT_S = 65   # past one whole quota minute, after every other write of the run has finished
+
+
+def settle(pending: List[tuple], status: dict, errors: tuple, state: str, sleep: Callable[[float], None] = time.sleep) -> List[str]:
+    """One last try, at the end of the run, for the side tabs whose write failed earlier. Returns the tabs still not written.
+
+    WHY (audit #212): on 2026-12-26 Pennsylvania's Action_Where write hit the shared limit, every retry inside call_with_retry
+    was used up, and the run still finished green: the failure lived in one heartbeat field that no screen reads. Now the
+    tab gets one more try once the rush is over, and if it still fails the JOB fails, which Health and the guard do show.
+
+    `pending`: (status key, tab name, write) triples; each write returns the status text to record. `status` is updated in place."""
+    if not pending:
+        return []
+    print(f"⏳ {state}: {len(pending)} tab(s) not written yet; one more try in {SETTLE_WAIT_S}s")
+    sleep(SETTLE_WAIT_S)
+    failed = []
+    for key, tab, write in pending:
+        try:
+            status[key] = write() or "ok"
+            print(f"::notice::{state} {tab} written on the last try")
+        except errors as e:
+            status[key] = f"write failed: {type(e).__name__}"
+            failed.append(tab)
+            print(f"::error::{state} {tab} was NOT written this run ({type(e).__name__}: {e}); the previous tab stays")
+    return failed

@@ -68,6 +68,24 @@ NOW = datetime.datetime(2026, 10, 31, 23, 36, tzinfo=datetime.timezone.utc)
 records, comp, roster, calendar, where_grid = J.build(S.SampleFetcher(), now=NOW)
 sheet = Sheet()
 J.write(records, comp, sheet, roster, calendar, where_grid)
+# A side tab lost to the shared Sheets limit is tried once more at the end; lost again, the run says so (audit #212)
+class FlakyWS(WS):
+    def __init__(self, fails): super().__init__(); self.fails, self.written = fails, False
+    def update(self, values, range_name, value_input_option=None):
+        if self.fails:
+            self.fails -= 1
+            raise gspread.exceptions.GSpreadException("429 quota")
+        super().update(values, range_name, value_input_option)
+        self.written = True
+J.sheets_retry.SETTLE_WAIT_S = 0
+def flaky_run(fails):
+    sh, c = Sheet(), dict(comp)
+    sh.tabs[J.action_where.ACTION_WHERE_TAB] = ws = FlakyWS(fails)
+    out = J.write(records, c, sh, roster, calendar, where_grid)
+    return out, c["action_where_status"], ws.written, sh.tabs["Metrics_History"].appended[-1][1]
+check("a lost Action_Where write is made good on the last try", flaky_run(1) == ([], "ok", True, "OK"))
+check("lost twice: the run reports the tab, and its heartbeat is not OK",
+      flaky_run(2) == ([J.action_where.ACTION_WHERE_TAB], "write failed: GSpreadException", False, "WARN"))
 bt = sheet.tabs["Bill_Tracker"]
 rows = bt.cells["A1"]
 check("same columns as Virginia's Bill_Tracker; column C names PA's source, not LIS",

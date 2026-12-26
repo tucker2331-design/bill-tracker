@@ -3,7 +3,7 @@
 // (the #240 lesson), and a re-read that fails keeps the last good read on screen.
 import { useEffect, useSyncExternalStore } from "react";
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 import { useFeedOrAway } from "../state/live";
 import { parseCsv } from "./gviz";
 import { parseLegislatorsGrid, type LegislatorsLoad } from "./legislators_rules";
@@ -16,8 +16,8 @@ let lastOk: LegislatorsLoad | null = null;
 
 export function loadLegislators(epoch = 0): Promise<LegislatorsLoad> {
   if (cached && cached.epoch === epoch) return cached.p;
-  const p: Promise<LegislatorsLoad> = apiFetch(sheetUrl(TAB), { cache: "no-store" })
-    .then(async (res) => (res.ok ? parseLegislatorsGrid(parseCsv(await res.text()))
+  const p: Promise<LegislatorsLoad> = readSheet(sheetUrl(TAB))
+    .then((res) => (res.ok ? parseLegislatorsGrid(parseCsv(res.text))
                                  : { status: "unavailable", reason: "no_tab" } as LegislatorsLoad))
     .catch((e) => {
       console.warn("Legislators: read failed", e);

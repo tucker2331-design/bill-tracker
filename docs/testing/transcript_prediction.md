@@ -2,7 +2,7 @@
 tags: [testing, calibration, prediction, transcripts, virginia]
 updated: 2026-12-26
 status: active
-answers: do committee transcripts improve predictions | does what people say at a hearing predict whether a bill passes | does public testimony predict a bill's fate
+answers: can transcripts tell us how a party will vote | do committee transcripts improve predictions | does what people say at a hearing predict whether a bill passes | does public testimony predict a bill's fate
 open_loop: no gain on 2026; rerun the same code once a second full session has transcripts
 ---
 
@@ -68,3 +68,43 @@ transcript model and duplicate recordings were removed: a weak baseline, not a f
 - House meetings with captions exist for 2026 only.
 - 2019 to 2022 have captions, but our member-by-member committee votes start in 2023, so they cannot be scored.
 - Captions often split a bill number ("Senate Bill 11 65"). The first reader took that as bill 11; fixed, 16 rows gained.
+
+
+## Second study: how will each PARTY vote? (plan written 2026-12-26, before any result)
+
+Owner, 2026-12-26: *"i remember a wehile ago u saying that the biggest gap is knowing how a party will vote on something andf
+you havent brought it up since. actually do some solid defendable research before ruling it out"*. Fair: the first study
+asked whether a bill passes. That is not the gap.
+
+**The gap in numbers** ([[testing/first_vote]]): we call a member's first vote right about 86 times in 100. If each party's
+position on the bill were known, it would be 96 to 97. On the locked 2026 test the party's position was right 82.6%. Nearly
+all that is left to gain is "which way does this party go on this bill".
+
+**When a transcript can help at all.** It exists only once a hearing has happened, so it can never inform that hearing's own
+vote. That leaves two moments:
+- **A. The same bill's next recorded vote,** on a later day, in a later room. Two rows per hearing: the patron's party, the other party.
+- **B. The twin bill in the other chamber:** its first vote, after the first twin's hearing.
+
+**What is predicted:** the share of that party voting yes at that next vote; also shown as right or wrong on which way the
+party's majority goes. The other party is the main result, because the patron's own party almost always votes yes.
+
+**Baseline it must beat:** how each party voted at this hearing, plus everything in the first study's baseline.
+
+**What the transcript gives, four tries fixed now:**
+1. *How partisan it sounded.* A model learns, from other bills' hearings, which words go with the other party voting no at
+   that same hearing. Applied to this hearing it says how partisan the talk was, whatever the vote said. The idea: talk that
+   sounds more partisan than the vote warns that the party will turn.
+2. *Who spoke for and against* (the 13 measures of the first study).
+3. *The words themselves,* aimed directly at the next vote.
+4. *1 and 2 together.*
+
+**Scoring:** as before: gain in log loss per bill, five folds that keep a bill together, a gain counts at z of 3 or more, the
+locked third untouched unless a try passes. **Second check,** since other years are thin: learn from the hearings of the
+first part of 2026, score the later part.
+
+**Added after seeing which votes come next, before any transcript was scored:** 1 next vote in 16 is a vote to shelve the bill,
+usually unanimous ("continued to next session"). That is money or timing, not a party taking a side. So the same tries are
+also scored on **votes to move the bill on** alone. That is the cleaner test of the party question.
+
+**Also reported, whatever happens:** how often a party changes sides between the two votes (the most any method could win),
+and the smallest gain this much data could detect.

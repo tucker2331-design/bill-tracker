@@ -3,6 +3,7 @@
 // The server decides everything: who is a member, who may approve, whether a link is still good. Nothing here
 // grants access -- a page that skipped this file would still get 403 on every org read.
 
+import { START_WAITS_S, retryableStatus, withRetry } from "../data/retry";
 import { apiFetch } from "./auth";
 
 export type TeamRole = "owner" | "admin" | "member";
@@ -55,7 +56,7 @@ async function send<T>(path: string, method: string, body?: unknown): Promise<T>
 }
 
 export async function loadTeamStatus(): Promise<TeamStatus> {
-  const res = await apiFetch("/api/team/status");
+  const res = await withRetry(() => apiFetch("/api/team/status"), (r) => retryableStatus(r.status), START_WAITS_S);
   if (!res.ok) throw new Error(await errorOf(res));
   const b = await res.json();
   const m = b?.membership;

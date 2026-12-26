@@ -28,6 +28,7 @@ import yaml
 import action_where
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import publish_breaker   # never publish a smaller bill list within a session
+import sheets_retry
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
 from states import ca_adapter, ca_calendar, ca_pubinfo, ca_roster, get_state, members
@@ -136,12 +137,14 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
         # ONE request (audit #179): the calendar over A..Q, blanks below, and the AA1 clock.
         sheet_replace.replace_or_create(sheet, CALENDAR_TAB, calendar, width=17, cells={COMPLETENESS_CELL: comp["source_published_utc"]},
                                         spare_rows=50)
+    pending = []   # side tabs whose write failed; one last try before the heartbeat (sheets_retry.settle)
     if where_grid is not None:
         try:
             action_where.write(sheet, where_grid)   # enrichment: never blocks the roster or the heartbeat (as for PA)
             comp["action_where_status"] = "ok"
         except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as e:
             comp["action_where_status"] = f"write failed: {type(e).__name__}"   # rides in the heartbeat below
+            pending.append(("action_where_status", action_where.ACTION_WHERE_TAB, lambda: action_where.write(sheet, where_grid) and None))
             print(f"::warning::CA {action_where.ACTION_WHERE_TAB} write failed ({type(e).__name__}: {e}); "
                   f"What's new shows actions without where they happened")
     if roster is not None:
@@ -152,19 +155,22 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
             comp["legislators_status"] = members.write_tab(sheet, legislators, LEGISLATORS_TAB)
         except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as e:
             comp["legislators_status"] = f"write failed: {type(e).__name__}"   # rides in the heartbeat below
+            pending.append(("legislators_status", LEGISLATORS_TAB, lambda: members.write_tab(sheet, legislators, LEGISLATORS_TAB)))
             print(f"::warning::CA {LEGISLATORS_TAB} write failed ({type(e).__name__}: {e}); the previous tab stays")
+    failed = sheets_retry.settle(pending, comp, (gspread.exceptions.APIError, gspread.exceptions.GSpreadException), "CA")
     try:
         mh = sheet.worksheet(METRICS_TAB)
     except gspread.exceptions.WorksheetNotFound:
         mh = sheet.add_worksheet(title=METRICS_TAB, rows=1000, cols=4)
         mh.update(values=[METRICS_HEADER], range_name="A1")
-    status = "OK" if not any(comp.get(k) for k in CHECKS_AT_ZERO) else "WARN"
+    status = "OK" if not failed and not any(comp.get(k) for k in CHECKS_AT_ZERO) else "WARN"
     mh.append_row([comp["checked_at_utc"], status, ORIGIN, json.dumps({k: comp[k] for k in (
         "records_written", "end_status_unclassified", "actions_rescinded", "end_status_blank", "calendar_meetings",
         "calendar_floor_sessions", "calendar_bill_rows_with_vote", "roster_status", "roster_seats",
         "bills_committee_without_roster", "action_where_status", "action_where_unknown", "members_status",
         "members_linked", "members_unlinked", "members_directory_missing", "legislators_status", "publish_breaker",
         "publish_held_runs") if k in comp})])
+    return failed
 
 
 def sheet_id() -> str:
@@ -196,11 +202,13 @@ def main(argv):
     if not sid or not creds:
         print("::error::the CA sheet id (wrangler.ca.toml) and GCP_CREDENTIALS are required to write")
         return 1
-    import gspread
-    gc = gspread.service_account_from_dict(json.loads(creds))
-    write(records, comp, gc.open_by_key(sid), calendar, roster, where_grid, side.get("legislators"))
+    from google.oauth2.service_account import Credentials
+    # the same rate-limit waits as every other job on this service account (California had none)
+    gc = sheets_retry.authorize(Credentials.from_service_account_info(
+        json.loads(creds), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
+    not_written = write(records, comp, gc.open_by_key(sid), calendar, roster, where_grid, side.get("legislators"))
     print(f"CA: wrote {len(records)} bills and {len(calendar) - 1} calendar rows")
-    return 0
+    return 1 if not_written else 0   # a tab left old is a failed run, not a green one (audit #212)
 
 
 if __name__ == "__main__":

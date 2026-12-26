@@ -9,7 +9,7 @@
 //                 never as "none" — gviz serves the FIRST sheet for a missing tab (config.headerMatches).
 import { parseCsv } from "./gviz";
 import { sheetUrl, headerMatches } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 
 const TAB = "Bill_Summaries";
 const EXPECTED_HEADER = ["Bill", "Summary Type", "Stage Rank", "Summary"] as const;
@@ -66,17 +66,9 @@ export function loadSummary(bill: string): Promise<SummaryResult> {
 async function _load(id: string): Promise<SummaryResult> {
   const q = `select A,B,C,D where A = '${id}'`;
   const url = sheetUrl(TAB, { tq: q });
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-  let text: string;
-  try {
-    const res = await apiFetch(url, { cache: "no-store", signal: ctrl.signal });
-    if (!res.ok) return { status: "unavailable" };
-    text = await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
-  const rows = parseCsv(text);
+  const res = await readSheet(url, FETCH_TIMEOUT_MS);
+  if (!res.ok) return { status: "unavailable" };
+  const rows = parseCsv(res.text);
   if (rows.length === 0 || !headerMatches(rows[0], EXPECTED_HEADER)) return { status: "unavailable" };   // empty body (Gemini #240)
   const versions: SummaryVersion[] = rows.slice(1)
     .filter((r) => (r[0] || "").trim() === id && (r[3] || "").trim() !== "")

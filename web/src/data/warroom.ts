@@ -3,7 +3,7 @@
 // An "unavailable" answer is never cached (a missing tab or a transient error must not stick for the session,
 // the #240 lesson); every bill then reads "can't call", which is the honest state, never a guess.
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 import { parseCsv } from "./gviz";
 import { parseCallsGrid, type CallsLoad } from "./warroom_rules";
 
@@ -18,8 +18,8 @@ let lastOk: CallsLoad | null = null;
 
 export function loadCalls(epoch = 0): Promise<CallsLoad> {
   if (cached && cached.epoch === epoch) return cached.p;
-  const p: Promise<CallsLoad> = apiFetch(sheetUrl(TAB), { cache: "no-store" })
-    .then(async (res) => (res.ok ? parseCallsGrid(parseCsv(await res.text())) : { status: "unavailable", reason: "no_tab" } as CallsLoad))
+  const p: Promise<CallsLoad> = readSheet(sheetUrl(TAB))
+    .then((res) => (res.ok ? parseCallsGrid(parseCsv(res.text)) : { status: "unavailable", reason: "no_tab" } as CallsLoad))
     .catch((e) => {
       console.warn("War Room calls: read failed", e);
       return { status: "unavailable", reason: "no_tab" } as CallsLoad;

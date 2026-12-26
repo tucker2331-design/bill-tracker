@@ -8,7 +8,7 @@
 // fabricated series and never a thrown error that blanks the live Health tab.
 import { parseCsv } from "./gviz";
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheetText } from "./sheet_read";
 
 const TAB = "Metrics_History";
 const FETCH_TIMEOUT_MS = 12000;
@@ -49,17 +49,7 @@ const EMPTY: HistoryData = { metricSeries: [], alerts: [], cycleTs: { calendar: 
 const gvizUrl = () =>
   sheetUrl(TAB, { tq: QUERY });
 
-async function fetchText(u: string): Promise<string> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await apiFetch(u, { cache: "no-store", signal: ctrl.signal });
-    if (!res.ok) throw new Error(`gviz fetch failed: HTTP ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
-}
+const fetchText = (u: string): Promise<string> => readSheetText(u, FETCH_TIMEOUT_MS);
 
 // Same number-only discipline as health.parseMetrics: a missing key must stay MISSING, never coerce to a
 // false-green 0 — the sparklines/canaries rely on absence to render "unknown".
