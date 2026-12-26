@@ -4,7 +4,9 @@ docs/testing/transcript_prediction.md (the plan was written before any result).
 
   python3 tools/calibration/transcript_predict.py rows <captions dir> <ia_rows.json> <rows.json>
   python3 tools/calibration/transcript_predict.py test <rows.json>            two thirds only
-  python3 tools/calibration/transcript_predict.py locked <rows.json> <try>    the locked third: once, for one chosen try
+  python3 tools/calibration/transcript_predict.py locked <rows.json> <target> <try>    the locked third: once, for one chosen try
+
+Needs scikit-learn 1.10 or newer (`alpha`, the strength setting, replaced `C` in that version).
 
 Research only: caption text is read here to measure, never shown to a user, and never saved in the repo.
 """
@@ -83,7 +85,9 @@ def build(cap_dir: str, ia_rows: str, out: str) -> None:
             day[(iso(e["date"]), e["chamber"])].append((f"{m[1]} {int(m[2])}", vid, e))
     lost: collections.Counter = collections.Counter()
     rows = []
-    for date, ident, title, _added in json.load(open(ia_rows, encoding="utf-8")):
+    with open(ia_rows, encoding="utf-8") as fh:
+        items = json.load(fh)
+    for date, ident, title, _added in items:
         path = os.path.join(cap_dir, f"{ident}.vtt")
         if not os.path.exists(path):
             continue
@@ -396,8 +400,26 @@ def test(path: str, only: str = "", kinds: str = "") -> None:
                     compare(new, year["base"], year[k], y, k)
 
 
+def final(path: str, target: str, kind: str) -> None:
+    """The one look at the locked third: train on the unlocked bills, score the chosen try and the baseline on the locked."""
+    if target not in TARGETS or kind == "base":
+        raise SystemExit(f"target is one of {', '.join(TARGETS)}; the try cannot be the baseline itself")
+    with open(path, encoding="utf-8") as fh:
+        rows = json.load(fh)
+    y, label, keep = TARGETS[target]
+    for r in rows:
+        r["harder"] = int((r["next_no"] or 0) >= 0.10)
+    tr = [r for r in rows if keep(r) and not r["locked"]]
+    te = [r for r in rows if keep(r) and r["locked"]]
+    if not tr or not te:
+        raise SystemExit(f"nothing to score: {len(tr)} unlocked rows, {len(te)} locked")
+    pt = predict(kind, tr, te, y)
+    print(f"LOCKED THIRD, one look. {label}: trained on {len(tr)} rows, scored on {len(te)}")
+    compare(te, predict("base", tr, te, y), pt, y, kind)
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "rows":
-        build(*sys.argv[2:5])
-    elif sys.argv[1] == "test":
-        test(*sys.argv[2:])
+    MODES = {"rows": build, "test": test, "locked": final}
+    if len(sys.argv) < 2 or sys.argv[1] not in MODES:
+        raise SystemExit(f"first word must be one of: {', '.join(MODES)}")
+    MODES[sys.argv[1]](*sys.argv[2:])

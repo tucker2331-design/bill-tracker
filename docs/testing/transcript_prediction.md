@@ -29,6 +29,7 @@ October's look ([[testing/influence_and_sources]]): stated opposition and long d
 - **Locked away:** one bill in three, picked by a hash of its session and number, before any result. Every idea is tried on the
   other two thirds only. The best one is scored on the locked third **once**.
 - **Second check:** train on sessions before 2026, score 2026.
+- **How to run it:** the commands are at the top of `tools/calibration/transcript_predict.py`; scikit-learn 1.10.0 was used.
 - **Every try is listed below,** including the failures.
 
 ## Result: no gain yet
