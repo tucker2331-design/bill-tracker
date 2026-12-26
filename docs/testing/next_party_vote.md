@@ -99,6 +99,10 @@ chamber's committee, because many bills pass the floor in a block with no vote o
 So: **name members for a floor vote; for a money committee show only the committee's own chance** ([[testing/money_committee]]). An average hides this, so any member forecast
 must also be counted by vote. Giving the member model the money committee's chance helped but did not cure it.
 
+**The calls already on the site** (a bill's first vote, `serve_calls.py`, 2026 replay run again 2026-12-26 without writing): right on 13,365 of 14,070 (95.0%), and most calls wrong on 78 of 1,767
+votes (4.4%). Sound, so nothing changes there; the count is now in every run. The replay is 26 calls off its locked numbers (14,096), 4 off in October. The locked code is the same; the likely
+cause is the numpy version fixed this month (not proven).
+
 **Demo waiting for the owner:** `tools/design_mocks/desktop/war_room_next_stop.html`, the live War Room bill page with a "Next stop" row and the floor's member calls. Adds no
 new style. Two changes from the approved list: the members we can't call come first, because those are the ones to phone, and money committees name nobody.
 

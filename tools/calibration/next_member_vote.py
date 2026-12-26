@@ -97,6 +97,9 @@ def forecast(A, y, B) -> np.ndarray:
 def together(lab: str, p, o, i) -> None:
     """Calls on one vote stand or fall together, so also count the votes where most of the calls were wrong."""
     sure, ok = (p >= .81) | (p <= .19), (p > .5) == (o > .5)
+    if not sure.any():
+        print(f"     sent to {lab}, next vote: no calls to score ({len(p)} member votes)")
+        return
     v, w = np.unique(i[sure], return_inverse=True)
     wrong = np.bincount(w, ~ok[sure]) / np.bincount(w)
     print(f"     sent to {lab}, next vote: calls right {ok[sure].sum()} of {sure.sum()} ({ok[sure].mean():.1%}), can't call {(~sure).sum()} of {len(p)}; most calls wrong on {(wrong > .5).sum()} of {len(v)} votes")
@@ -159,6 +162,8 @@ def score2027() -> None:
     X, y, at = table(rs)
     s, sent = np.array([r["session"] for r in rs])[at], gate(rs, CV.load())[at]
     t = (s == "2027") & (sent == "floor")
+    if not t.any():
+        raise SystemExit("stopped: no 2027 votes to score yet")
     together("floor", forecast(X[s < "2027"], y[s < "2027"], X[t]), y[t], at[t])
 
 
