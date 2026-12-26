@@ -30,7 +30,7 @@ In the Claude project it is one thread per step, started by the owner saying "R&
 ## The list, in order
 | Item | Question | Next small step | Stop if |
 |---|---|---|---|
-| 1. Committee transcripts, Virginia | Can we show what was said on a bill, from a source that allows it? | demo made; next, time how fast the House's marks appear in January: [[testing/committee_transcripts]] | the marks come days late |
+| 1. Committee transcripts, Virginia | Can we show what was said on a bill, from a source that allows it? | demo made and every use weighed; next, time how fast the House's marks appear in January: [[testing/committee_transcripts]] | the marks come days late |
 | 2. Drafting room | Someone writing a bill already has AI and the internet. Where do they still lose time or get it wrong, and what could we do there that those tools can't? | write down one real bill's drafting from idea to filed version, step by step, using only our notes and AI; mark each step where the general tools were slow, wrong or couldn't know: [[ideas/drafting_war_room]] §13 | every step is already handled well by general tools |
 
 Related: [[workflow/project_setup]], [[workflow/ai_usage_budget]], [[state/current_status]].

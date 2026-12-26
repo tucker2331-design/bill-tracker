@@ -108,3 +108,39 @@ also scored on **votes to move the bill on** alone. That is the cleaner test of 
 
 **Also reported, whatever happens:** how often a party changes sides between the two votes (the most any method could win),
 and the smallest gain this much data could detect.
+
+### Results (2026-12-26): no gain that holds
+Tool: `tools/calibration/transcript_party.py`. The locked third was not opened, because no try passed.
+
+**How much there was to win.** The other party's majority stays on the same side as at this hearing 85.6% of the time at the
+next vote, 90.8% on votes to move the bill on, and 82.2% on the twin bill in the other chamber. The patron's party: 91.8%, 99.0%, 95.9%.
+
+The other party, gain per bill (z; 3 is needed):
+
+| Try | A. Every next vote (923 bills) | later 2026 only | A. Votes to move the bill on (840) | later 2026 only | B. Twin bill (357) | later 2026 only |
+|---|---|---|---|---|---|---|
+| How partisan it sounded | +0.0002 (0.1) | -0.0001 (-0.1) | +0.0035 (2.8) | -0.0036 (-2.5) | +0.0058 (1.2) | -0.0075 (-1.7) |
+| Who spoke for and against | -0.0018 (-1.1) | -0.0021 (-1.1) | -0.0010 (-1.0) | -0.0012 (-0.8) | -0.0028 (-0.8) | +0.0033 (1.1) |
+| The words | +0.0023 (1.5) | -0.0006 (-0.8) | +0.0034 (2.4) | -0.0019 (-1.7) | -0.0065 (-1.5) | -0.0010 (-0.3) |
+| 1 and 2 together | -0.0008 (-0.4) | -0.0014 (-0.8) | +0.0027 (1.8) | -0.0032 (-1.7) | +0.0066 (1.1) | +0.0007 (0.1) |
+
+The patron's party: nothing reached 2 either way it counts (best +0.0039, z 1.9, twin bills); two tries made it worse.
+
+**Reading it honestly.** The best try came close (2.8) when hearings from the whole session were mixed. Taught on the early
+weeks and tried on the later ones, the only way it could be used, it made calls worse. Twenty-four scores were taken for this party, so
+one near 3 is not surprising by luck.
+
+**What this does and does not rule out.** It rules out a gain of about 0.004 or more for moment A, at 2026's amount of data.
+It does not rule out a smaller gain, or one from more years: nearly all rows are one session. For twin bills the test could
+only have seen a gain of 0.011 to 0.017, so that answer is weak. It also cannot help the first vote a party casts, which is where
+most of the gap is, because no hearing has happened yet.
+
+**What published work says.** Read in full: Thomas, Pang and Lee 2006 (what a speaker says predicts that speaker's own vote
+in that debate: 66%, 71% with who agrees with whom, against 58% for always guessing the common answer; they left party out and said it
+would dominate). Eidelman, Kornilova and Argyle 2018 (state bills reaching the floor: bill text adds 1.3 points over sponsor
+and committee facts). Read without its appendices: Davoodi and Goldwasser 2024 (interest-group ratings add 2.1 points).
+**Not read:** Budhwar's Cal Poly thesis, the closest study (committee talk to votes, California). Its file is refused to us.
+The pattern fits ours: talk helps when nothing else is known, and little once party and the last vote are.
+
+**Next:** run it again, unchanged, when the 2027 session has transcripts. The better road to the party's position before the first vote is
+not transcripts.

@@ -2,8 +2,8 @@
 tags: [testing, sources, transcripts, virginia]
 updated: 2026-12-26
 status: active
-open_loop: the owner looks at the private demo and says yes, no or change it; then the next small step below
-answers: how do people make committee meeting transcripts | can we show what was said about a bill in committee | how does Richmond Sunlight do transcripts | where is the Virginia House committee video | is there a transcript demo | can a link open the video when my bill starts
+open_loop: owner says whether to go on; then time the House marks in the first week of the 2027 session (next small step below)
+answers: how do people make committee meeting transcripts | can we show what was said about a bill in committee | how does Richmond Sunlight do transcripts | where is the Virginia House committee video | is there a transcript demo | can a link open the video when my bill starts | what else can transcripts give the site | how long does a committee spend on a bill | do Senate subcommittees show up in LIS
 ---
 
 # Committee transcripts, Virginia: how others do it, and a working copy (2026-12-26)
@@ -29,7 +29,7 @@ Also found, not read (their sites are blocked here): Citizen Portal (paid, trans
 ## What we may use
 | Source | Gives | Allowed? |
 |---|---|---|
-| House video site, `video.house.virginia.gov` (new this month; the old Sliq site is gone) | second each bill starts, the vote, a marker for the member who is up, the YouTube ID | `robots.txt` names no limit (read 2026-12-26). No terms found on the front page; the General Assembly's own site terms still to be read before any scheduled use |
+| House video site, `video.house.virginia.gov` (new this month; the old Sliq site is gone) | second each bill starts, the vote, a marker for the member who is up, the YouTube ID | `robots.txt` names no limit (read 2026-12-26). The General Assembly's Terms of Service page says only "Content coming soon", its privacy page sets no limit on reading, and its `robots.txt` blocks only `/wp-admin/` (all read 2026-12-26) |
 | Internet Archive, `virginiageneralassembly` | caption text | yes, text only ([[testing/influence_and_sources]]) |
 | Senate video (Granicus), YouTube captions | | no, as before |
 
@@ -50,7 +50,42 @@ One meeting: House Behavioral Health Subcommittee, 2026-02-05, 95 minutes, 10,88
 2. Transcripts work as a look-back tool: search a past session for who raised an argument.
 
 ## Next small step (R&D, if approved)
+**Terms: read again on the day anything is scheduled,** because the page is empty today and could be filled (`vga.virginia.gov/help/terms-of-service/`).
+No written limit is not written permission, so stay small: one page per meeting, one at a time, and add the source register entry with the build.
 In the first week of the 2027 session, measure how many minutes after a House meeting its marks appear, on ten meetings.
 Same day: propose "Watch this bill". Days later: stop, and write down why.
+
+## Run dry: everything the recordings could give the site (2026-12-26)
+Owner: *"run the transcripts dry for any possible good info we could get or use out of them for the site"*, *"sustainbly and
+consistently obviously too"*. Two different sources came out of this, and the better one is not the transcript.
+
+**The House's marks** (`video.house.virginia.gov`, 11 pages opened in all). 2,701 recordings, 3,784 hours, 2021 to 2026, by
+its own count. Each committee page opened (one 2026, one from March 2022) lists every bill with the second it starts and a link to that
+bill in LIS, so nothing is read out of words. The 2026 page also has the real clock time and the roll call; the 2022 page has bill
+marks but no votes. The site's own code adds marks **while a meeting is live**. A search by bill returns every House hearing it had.
+Not known: how many of the 2,701 are marked, and how late the marks are on a normal day.
+
+**The captions** (Internet Archive, 316 committee meetings of 2026, 429 hours). Words only, and late.
+
+| Use | What we measured | Runs by itself every session? | Verdict |
+|---|---|---|---|
+| **Watch this bill:** a link on each House hearing that opens the video when the bill starts | 9 of 9 bills right on the one meeting checked against LIS | Yes: codes, official, one page per meeting | **Best one.** Test in January |
+| **Hear the debate on bills like yours,** in the drafting room | marks exist for 2022 as well as 2026 | Yes: same data, joined to the similar bills already shown | **Second.** Something a chat window does not have |
+| **Your bill is up,** and how late a committee is running | marks carry clock time and arrive live | Only if they arrive within minutes; means asking the site often during meetings | Decide on January's timing |
+| **How long this committee gives a bill,** so a speaker knows whether to prepare one minute or ten | 4,474 bill hearings. Middle time runs from 0.6 minutes (Senate Finance) to 9.0 (House Civil Law subcommittee). Between every other meeting of 27 committees the figure holds up fairly well (correlation 0.75) | Yes, better from marks than captions | Worth a demo once marks for a full session are held |
+| **Senate subcommittees.** LIS never records what they recommend | 329 bills were discussed for 90 seconds or more in 88 Senate meetings on a day LIS shows nothing for them; LIS next said something 7 days later (middle case). Read ten Senate and House cases by hand: 9 real, 1 a misheard bill number | **No.** Senate captions took months in 2026, and reading a result out of words breaks our rule on codes | The most valuable gap found, with no usable source. Look again if the Senate gets a site like the House's |
+| **Check our own calendar:** a recording with no meeting on our calendar means we missed one | not measured: the 2026 archive sheet is private to the jobs | Yes, and internal checks may read words | Good cheap check; build with the first item |
+| Who spoke for or against | support heard in 17% of hearings, opposition in 15%; organization names come out garbled ("Pedmont", "ARP Virginia") | No | Drop. The owner already rejected a for-and-against list, and HODSpeak has cleaner names |
+| Who said a line | House marks are up to half a minute off | No | Drop |
+| The result, read from the words | captions mishear numbers ("Eyes 96" for 9 to 6) | No | Drop: LIS or the marks give it in codes |
+| Written summary of a debate | | Needs AI on every hearing, and nobody checks it | Drop |
+| Better predictions | no gain in 3 tests: [[testing/transcript_prediction]] | | Not now |
+
+**Cost:** about 450 House recordings a year, one page each. **Other states:** a state with a source like this gets a setting
+naming it; a state without one shows nothing. Pennsylvania and California were not looked at.
+
+**What would break it, and what would show it:** the site is a month old and has no published data feed, so a redesign could
+remove the marks. A meeting with a committee vote in LIS but no mark is counted; if most have none, stop and alert. A mark is
+used only when its LIS bill and session match a bill we hold.
 
 Related: [[workflow/rnd_lane]], [[testing/influence_and_sources]], [[ideas/idea_list]].
