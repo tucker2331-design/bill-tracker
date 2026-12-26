@@ -75,23 +75,26 @@ latest vote on this bill. 393,110 member votes, scored on 2025 and 2026.
 
 | Other party's members, when that party is split | 2025 | 2026 |
 |---|---|---|
-| Right from the party forecast alone | 67.8% of 13,780 | 66.5% of 14,906 |
-| Right from the member's own record and today's vote | 73.8% | 70.4% |
-| **Right from both** | **74.8%** | **73.8%** |
-| ... when at least 80% sure of the member | 87.4% of 5,283 | 85.0% of 6,280 |
-| ... when at least 90% sure | 89.3% of 1,921 | 91.8% of 2,011 |
+| Right from the party forecast alone | 67.9% of 13,780 | 66.3% of 14,906 |
+| Right from the member's own record and today's vote | 74.1% | 70.2% |
+| **Right from both** | **75.0%** | **73.7%** |
+| ... when at least 80% sure of the member | 87.3% of 5,146 | 85.2% of 6,109 |
+| ... when at least 90% sure | 88.8% of 1,876 | 91.8% of 1,895 |
 
-Both together beat the party forecast in each year (z 5.2 and 5.5) and the member's record alone (3.2 and 10.4). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
-and right 89 to 92% of the time is honest. Not locked for 2027 yet.
+Both together beat the party forecast in each year (z 6.1 and 4.1) and the member's record alone (2.3 and 9.8; 2025 is short of 3). [[testing/first_vote]] covers a bill's first vote; this covers every vote after a committee has acted. Being "90% sure"
+and right 89 to 92% of the time is honest.
 
 ### Sure calls can all be wrong together (2026-12-26)
 Members of one committee are not separate guesses. When a money committee shelves a bill, every "yes" on it is wrong at once. Calls at 81 in 100 or more, either way:
 
-| Next vote | Calls right, 2025 | Calls right, 2026 | Votes where most calls were wrong, 2025 | 2026 |
+| Where the committee's report sends it | Calls right, 2025 | Calls right, 2026 | Votes where most calls were wrong, 2025 | 2026 |
 |---|---|---|---|---|
-| Floor | 97.3% of 67,663 | 97.2% of 109,811 | 2 of 1,068 | 6 of 1,676 |
-| Money committee | 92.5% of 6,356 | 89.6% of 8,574 | 57 of 563 | **121 of 824** |
-| Other committee | 96.8% of 18,021 | 96.2% of 22,708 | 22 of 1,203 | 32 of 1,322 |
+| Floor | 97.1% of 69,837 | 96.9% of 109,053 | 26 of 1,556 | 36 of 2,112 |
+| Money committee | 92.0% of 7,066 | 89.7% of 9,412 | 61 of 578 | **127 of 845** |
+| Other committee | 97.1% of 16,704 | 97.3% of 23,227 | 4 of 712 | 3 of 879 |
+
+"Sends it" is read from that day's report. The first version was told where the next vote really was, which is only known later. The next recorded vote after a floor report is sometimes the other
+chamber's committee, because many bills pass the floor in a block with no vote of their own. Bills that never got another vote are not in this table.
 
 So: **name members for a floor vote; for a money committee show only the committee's own chance** ([[testing/money_committee]]). An average hides this, so any member forecast
 must also be counted by vote. Giving the member model the money committee's chance helped but did not cure it.
@@ -102,6 +105,6 @@ new style. Two changes from the approved list: the members we can't call come fi
 **Does being called on by name in the hearing say how a member will vote?** No (z -1.2 on 20,661 member votes with captions). Members of the other party
 called by name voted yes 59% of the time, against 57% forecast (182 votes).
 
-**Locked for 2027 (the party forecast):** `frozen/prereg_2027_next_party_vote.json`.
+**Locked for 2027:** `frozen/prereg_2027_next_party_vote.json` (party) and `frozen/prereg_2027_next_member_vote.json` (members, floor only: right 95% or more, and most calls wrong on no more than 3% of votes).
 
 Related: [[testing/transcript_prediction]], [[testing/first_vote]], [[testing/second_chamber]].
