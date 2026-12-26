@@ -15,6 +15,7 @@ pinned to last session. Pennsylvania: timeouts, one Google 503, an empty committ
 California: a correct shorter roster. The missing-meetings check was run by hand against LIS: 2 requests, session 20271.
 Also removed: a personal email address from 14 scripts and one note in this public repo (it was sent to outside sites as the
 contact); the repo link replaces it. It is still in the git history.
+The sweep for other slow failures found every job installing the newest package versions of the day; now fixed versions.
 - **Decided:** none
 - **Learned:** measured gaps between LIS actions, and four alarm faults: [[failures/assumptions_audit]]
 - **Ideas:** committee transcripts, an R&D lane, never a Health problem: [[ideas/idea_list]]

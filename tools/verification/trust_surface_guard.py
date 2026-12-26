@@ -669,8 +669,8 @@ def roster_waiting(sheet, bill_tab):
     for c in header:
         if '"roster_waiting"' in str(c):
             try:
-                return str(json.loads(c).get("roster_waiting") or "")
-            except ValueError:
+                return str(json.loads(c)["roster_waiting"] or "")
+            except (ValueError, KeyError, TypeError):   # not JSON, or JSON that is not the payload (a list, a string)
                 print(f"⚠️ [DATA_ANOMALY] [trust_surface] {bill_tab} payload is not readable JSON; roster reason unknown")
                 return ""
     return ""

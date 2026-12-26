@@ -58,7 +58,7 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests gspread google-auth pandas beautifulsoup4 pdfplumber
+          pip install -c constraints.txt requests gspread google-auth pandas beautifulsoup4 pdfplumber
 
       # LIS-safety guardrail #1: persist the conditional-fetch blob cache across runs so
       # If-None-Match can return 304 and skip re-downloading unchanged blobs (the 4.7 MB

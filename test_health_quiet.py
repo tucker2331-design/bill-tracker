@@ -207,5 +207,25 @@ r = empty(lambda: "both committee feeds are for 2027-2028")
 check("an empty roster with proof is not due (no pass, no incident)", (r["state"], "2027-2028" in r["detail"]), ("not_yet_due", True))
 check("an empty roster without proof fails", [empty(lambda: "")["state"], empty(None)["state"]], ["failing", "failing"])
 
+print("package versions are fixed")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import prepush_audit as A  # noqa: E402
+import tempfile  # noqa: E402
+
+real: list = []
+A.check_pinned_installs(real)
+check("every job here installs fixed versions", real, [])
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, ".github", "workflows"))
+    with open(os.path.join(tmp, "constraints.txt"), "w", encoding="utf-8") as fh:
+        fh.write("# x\npandas==2.3.3\n")
+    with open(os.path.join(tmp, ".github", "workflows", "a.yml"), "w", encoding="utf-8") as fh:
+        fh.write("  run: pip install pandas\n  run: pip install -c constraints.txt pandas\n"
+                 "  run: pip install -c constraints.txt polars\n  run: pip install x==1\n")
+    planted: list = []
+    A.check_pinned_installs(planted, tmp)
+check("a loose install, and one missing from the list, are refused", [x.split(" ")[0] for x in planted],
+      [".github/workflows/a.yml:1", ".github/workflows/a.yml:3"])
+
 print("OK" if not FAILS else f"{FAILS} FAILED")
 sys.exit(1 if FAILS else 0)

@@ -55,6 +55,8 @@ before asking: [[state/status_archive_2026H2]].
 6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). Needs
    the published 2027 session calendar, by February ([[ideas/lis_data_inventory]] §3).
 7. California on a phone scrolls sideways by 30px on every page (found by the site check 2026-12-24). A fix, not a redesign.
+8. After the 2027 session: move every job off Python 3.10, which stopped getting fixes in October 2026
+   ([[failures/assumptions_audit]] #208).
 
 ## Standing limits
 - Not approved means not built, except a fix that puts a page back to how it was approved ([[workflow/approved_designs]]).
@@ -75,7 +77,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
 - **2026-12-26:** every open Health alarm on the three sites traced and fixed at the cause
-  ([[failures/assumptions_audit]] #204-#207). Read them again in the first week after Jan 13.
+  ([[failures/assumptions_audit]] #204-#208). Read them again in the first week after Jan 13.
 - **2026-12-24:** the site check, a one-page status, one idea list, and short instructions with a register of every rule
   ([[workflow/rules_register]]).
 - **2026-12-21:** War Room lanes and click-a-day timeline (#346, #347).

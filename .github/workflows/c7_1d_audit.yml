@@ -34,7 +34,7 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install gspread google-auth requests
+          pip install -c constraints.txt gspread google-auth requests
 
       - name: Run PR-C7.1d Structural Audit
         env:

@@ -50,7 +50,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Sheets client
-        run: pip install --quiet gspread google-auth
+        run: pip install --quiet -c constraints.txt gspread google-auth
       - name: Fire drill / status against the REAL ledger
         env:
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}

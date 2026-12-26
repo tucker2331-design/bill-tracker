@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install clients
-        run: pip install --quiet gspread==6.2.1 google-auth==2.50.0 pyyaml
+        run: pip install --quiet gspread==6.2.1 google-auth==2.50.0 pyyaml==6.0.5
       - name: Judge this state's jobs + payload + outside checks
         env:
           GH_TOKEN: ${{ github.token }}

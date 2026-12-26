@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install gspread google-auth requests openpyxl
+          pip install -c constraints.txt gspread google-auth requests openpyxl
       - name: Restore from version history (${{ inputs.mode }})
         env:
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}

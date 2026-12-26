@@ -1,0 +1,38 @@
+# The exact package versions every scheduled job runs with. Workflows install with `-c constraints.txt`.
+#
+# WHY (2026-12-26): 34 installs took whatever was newest that day, so a release by someone else could break every job
+# overnight with no change here. It has happened: gspread 6 turned a daily job CRITICAL (docs/failures/assumptions_audit.md #104),
+# and pandas 3 is already out while these jobs run 2.3.3.
+# WHERE THESE CAME FROM: the versions installed by the last good runs of the bill and calendar jobs on 2026-12-25/26.
+# TO UPDATE: change a line in a pull request; golden-tests installs from this file, so the change is tested before any job
+# uses it. Not in the middle of a session. tools/prepush_audit.py refuses a job install that skips this file.
+Pillow==12.3.0
+beautifulsoup4==4.15.0
+certifi==2026.11.20
+cffi==2.1.1
+charset_normalizer==3.5.3
+cryptography==51.0.1
+google-auth==2.63.7
+google-auth-oauthlib==1.6.0
+gspread==6.2.1
+idna==3.22
+numpy==2.2.6
+oauthlib==4.0.1
+pandas==2.3.3
+pdfminer.six==20260107
+pdfplumber==0.11.10
+pyasn1==0.6.5
+pyasn1-modules==0.4.2
+pycparser==3.11
+pypdfium2==5.16.0
+python-dateutil==3.0.0
+pytz==2026.6
+pyyaml==6.0.5
+requests==2.34.2
+requests-oauthlib==2.0.0
+six==1.17.0
+soupsieve==2.10
+typing-extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.1
+openpyxl==3.1.5
