@@ -328,7 +328,8 @@ def takes_no_inputs(fn, wf_dir=None):
     on = doc.get("on", doc.get(True)) if isinstance(doc, dict) else None
     if not isinstance(on, dict) or "workflow_dispatch" not in on:
         return False
-    return not (on["workflow_dispatch"] or {}).get("inputs")
+    dispatch = on["workflow_dispatch"]
+    return dispatch is None or (isinstance(dispatch, dict) and not dispatch.get("inputs"))
 
 
 def production_runs(runs, fn, no_inputs=False):

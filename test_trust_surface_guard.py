@@ -98,7 +98,8 @@ ok(judge(bad, no_inputs=True) == "failing", "and its unscheduled failures count 
 ok(T.takes_no_inputs("accuracy_sentinel.yml") and T.takes_no_inputs("completeness_tripwire.yml"), "read from the file: no inputs")
 ok(not T.takes_no_inputs("pa_bill_tracker.yml") and not T.takes_no_inputs("ny_bill_tracker.yml"), "read from the file: has a mode")
 for fn in sorted(os.listdir(os.path.join(T.ROOT, ".github", "workflows"))):
-    text = open(os.path.join(T.ROOT, ".github", "workflows", fn), encoding="utf-8").read()
+    with open(os.path.join(T.ROOT, ".github", "workflows", fn), encoding="utf-8") as fh:
+        text = fh.read()
     if "options: [dry-run, write]" in text and "schedule:" in text:
         ok(f"'{T.LIVE_WRITE}'" in text and "run-name:" in text, f"{fn} names its live writes")
 ok(T.cron_period("23 * * * 1-5") == (T.timedelta(days=3), "weekdays"), "hourly on weekdays is not weekly")
