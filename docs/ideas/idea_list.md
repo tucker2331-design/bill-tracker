@@ -15,6 +15,9 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 
 | Idea | Stage | What's next, or why | Where |
 |---|---|---|---|
+| Never have a Health problem: find causes and stop them coming back | Approved | standing goal; next watch is the first weeks from Jan 13 | [[architecture/state_health]] |
+| Transcripts of Virginia committee meetings, as others have vibe-coded | Testing | first item for an R&D lane; captions only from a source that allows it | [[testing/influence_and_sources]] |
+| An R&D lane: long-term work that moves only on spare time and usage | Talking | proposal written, owner's yes or no | [[workflow/rnd_lane]] |
 | A lock so a thread can't close until everything worth keeping is filed | Live | confirm it fires in the first project thread | [[workflow/project_setup]] |
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |

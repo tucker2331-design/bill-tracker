@@ -26,7 +26,7 @@ from lis_authorization import assert_lis_authorized
 
 OUT = os.path.join(HERE, "va_fiscal"); PDF = os.path.join(OUT, "pdf")
 # a fresh connection per request: pooled keep-alive connections went stale on a flaky network (2026-10-14)
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)", "Connection": "close"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)", "Connection": "close"}
 MAX_REQUESTS = 3500
 DPB = "Department of Planning and Budget"
 

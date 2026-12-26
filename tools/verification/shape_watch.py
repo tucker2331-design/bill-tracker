@@ -38,7 +38,7 @@ import datetime as _dt
 import json
 import os
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 HISTORY_TAB = "Shape_History"
 HISTORY_HEADER = ["CheckedUTC", "Session", "AsOf", "Rows", "Profile (JSON)", "Findings", "Tab"]
@@ -486,6 +486,24 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
                 fails.append(f"the bill list shrank within session {cur['session']}: {cur['rows']:,} rows, "
                              f"down from {high:,}")
 
+    # A list with no session (a roster, a directory) is judged on its SIZE here and on how full its columns are below.
+    # Without this split a real shorter list failed every column for ever: on 2026-12-22 Open States dropped 108
+    # departed members from CA's rosters (580 -> 472, "members we cannot match" 119 -> 0) and nothing could accept it.
+    # A big fall still fails, and opens an incident, until UNSTICK checks in a row show the same shorter list.
+    if not cur.get("session") and cur["rows"] and len(pubs) > LEARN_MIN:
+        since = max((i for i, p in enumerate(pubs[:-1]) if p.get("rows_accepted")), default=0)
+        okrows = [p["rows"] for p in pubs[since:-1] if not p.get("rows_flagged") and not p.get("flags")][-LEARN_MIN:]
+        high = max(okrows, default=0)
+        if high - cur["rows"] >= DROP_MIN and (high - cur["rows"]) * 100 > high * DROP_PCT:
+            tail = pubs[-UNSTICK:]
+            if len(tail) == UNSTICK and all(p["rows"] == cur["rows"] for p in tail):
+                cur["rows_accepted"] = True
+                notes.append(f"the list is {cur['rows']:,} rows (was {high:,}) for {UNSTICK} checks in a row: taken as "
+                             f"a real change in the source")
+            else:
+                cur["rows_flagged"] = True
+                fails.append(f"the list shrank: {cur['rows']:,} rows, down from {high:,}")
+
     # learned, per column. A failing column is recorded in the profile's "flags" (the caller saves it), so the
     # transitions INTO a failure are never later learned as "this column drops sometimes" — otherwise a real break
     # would fail for one publish and then excuse itself.
@@ -496,6 +514,7 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     for name, c in cur["cols"].items():
         series = [(p["cols"][name]["filled"], name in p.get("flags", []), bool(p["cols"][name].get("future")))
                   for p in base if name in p["cols"]]
+        sizes = [p["rows"] for p in base if name in p["cols"]]
         if not series:
             continue
         if any(f for _, _, f in series[-1:]):
@@ -516,11 +535,15 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         # the reference skips publishes where this column failed (the rule the joins follow): after LEARN_MIN broken
         # publishes the broken level would otherwise become the reference and the break would pass while still there
         okpubs = [p for p in base if name in p["cols"] and name not in p.get("flags", [])][-LEARN_MIN:]
-        ref = max((p["cols"][name]["filled"] for p in okpubs), default=0)
+        # with no session, a shorter list is judged above, so here a column is held to the share it used to fill
+        ref = max((p["cols"][name]["filled"] if cur.get("session") or p["rows"] <= cur["rows"]
+                   else p["cols"][name]["filled"] * cur["rows"] // p["rows"] for p in okpubs), default=0)
         drop = ref - c["filled"]
         if drop >= DROP_MIN and drop * 100 > ref * DROP_PCT:
             # learned volatility: earlier falls this session that were NOT themselves a flagged failure
-            falls = sum(1 for (x, _, _), (y, fy, _) in zip(series, series[1:]) if y < x and not fy)
+            # with no session, a fall that only follows the list getting shorter is not this column's volatility
+            falls = sum(1 for (x, _, _), (y, fy, _), a, b in zip(series, series[1:], sizes, sizes[1:])
+                        if y < (x if cur.get("session") or b >= a else x * b // a) and not fy)
             msg = f"{name} filled in {c['filled']:,} rows, down from {ref:,} in the last {len(okpubs)} publishes"
             if falls >= VOLATILE_DROPS:
                 notes.append(msg + f" (it has fallen {falls}x before this session: watched, not failed)")
@@ -596,6 +619,11 @@ def guard_row(fails: List[str], notes: List[str], history_bad: int = 0, tab: str
             "detail": (detail or "the published tab looks like itself: columns, keys, JSON, session, size, fill, joins")[:300]}
 
 
+def _waiting(row: dict, why: str) -> dict:
+    """An empty tab whose source is provably empty is not due yet: never a pass, never an incident."""
+    return {**row, "state": "not_yet_due"} if why and row["state"] == "ok" else row
+
+
 LABEL = ("Shape watch — the published bills still look like themselves (columns, keys, session, size, how full, "
          "links to other tabs)")
 
@@ -607,11 +635,12 @@ def unknown_row(why: str, tab: str = "", bill_tab: bool = True) -> dict:
 
 # ── I/O (CI): one read of the bill tab, one of the history, one append ─────────────────────────────────────────────
 def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write: bool = True,
-        has_site: bool = True, bill_tab: bool = True) -> dict:
+        has_site: bool = True, bill_tab: bool = True, why_empty: Optional[Callable[[], str]] = None) -> dict:
     """Read, judge, append (write=False: read and judge only — the guard's --dry). Returns the Guard_Status row. Only
     the reads and writes a Sheets call can EXPECT to fail are caught (io_errors), and they make the row unknown — never
     a pass; a bug in the pure code fails loudly (#105). bill_tab=False: another tab the site reads (a roster) — no
-    site-vocabulary rules, and its first column may repeat."""
+    site-vocabulary rules, and its first column may repeat. why_empty: asked only when the tab has no rows; the state
+    job's own proof that its source lists nothing yet ("" = no proof, so an empty tab fails as before)."""
     import gspread
     try:
         sh = open_sheet(sheet_id)
@@ -649,8 +678,11 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
         prof["joins"] = join_stats(values, targets)
     fails, notes = judge(prof, history, enums, has_site)
     notes = notes + join_notes
+    waiting = why_empty() if why_empty and prof["rows"] == 0 else ""
+    if waiting and fails == ["the tab has no rows"]:
+        fails, notes = [], [f"empty, as its source is: {waiting}"] + notes
     if not write:
-        return guard_row(fails, notes + ["dry run: profile not saved"], bad, tab, bill_tab)
+        return _waiting(guard_row(fails, notes + ["dry run: profile not saved"], bad, tab, bill_tab), waiting)
     try:
         if ws is None:
             ws = sh.add_worksheet(title=HISTORY_TAB, rows=HISTORY_KEEP + 10, cols=len(HISTORY_HEADER))
@@ -673,4 +705,4 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
         # The verdict stands (it was computed from a good read); losing one history row is counted, not hidden.
         print(f"⚠️ [API_FAILURE] [shape_watch] could not append to {HISTORY_TAB}: {type(e).__name__}: {e}")
         notes = notes + [f"this run's profile was not saved ({type(e).__name__})"]
-    return guard_row(fails, notes, bad, tab, bill_tab)
+    return _waiting(guard_row(fails, notes, bad, tab, bill_tab), waiting)

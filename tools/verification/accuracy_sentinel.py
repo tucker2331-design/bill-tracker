@@ -517,8 +517,9 @@ def main():
                 failed.append(f"STALENESS: newest action {latest_date} is {biz_age} business days old during an "
                               f"ACTIVE session — LIS ingestion may be broken / the API returning empty")
     else:
-        print(f"  [PASS] STALENESS: session flag is {session_flag or 'unset'} (not ACTIVE) — freshness gate "
-              f"correctly silent off-session")
+        print(f"  [PASS] STALENESS: not judged — session flag is {session_flag or 'unset'}; new actions are only due "
+              f"while the General Assembly sits (newest action {latest_date or 'none'}). A frozen source is still "
+              f"caught by the feed-liveness check, a stopped job by the job watch")
 
     if failed:
         _msg = f"\n🚨 SENTINEL FAIL — {len(failed)} invariant(s) breached: {', '.join(failed)}"

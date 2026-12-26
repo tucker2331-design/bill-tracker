@@ -97,6 +97,7 @@ jobs:
             test_meeting_links.py \
             cadence_test.py \
             test_sheets_retry.py \
+            test_health_quiet.py \
             test_sheet_replace.py \
             test_publish_breaker.py \
             lis_authorization_test.py \

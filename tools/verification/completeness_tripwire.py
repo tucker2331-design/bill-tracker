@@ -18,7 +18,11 @@ Exit codes:  0 = complete (every LIS meeting covered)
                  a dead source can't certify completeness and must never read as PASS
                  (mirrors reconcile_votes.py). No secrets — Sheet1 via the public gviz CSV.
 
-Usage: python3 tools/verification/completeness_tripwire.py [--session 20261]
+THE SESSION IS SHEET1'S OWN (Sheet1!V1, written by the calendar worker after its LIS probe gate passed), read each run.
+It was typed in as 20261 until 2026-12-26: after the December rollover the check compared last session's 182 meetings with
+this session's sheet and reported all 182 as hidden (audit #205).
+
+Usage: python3 tools/verification/completeness_tripwire.py [--session CODE]   (CODE must be the sheet's own session)
 """
 import sys, io, csv, re, json, time, os, argparse, urllib.request
 from datetime import datetime
@@ -27,9 +31,19 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from lis_authorization import (assert_lis_authorized,  # LIS API 2025/2026-only gate (ban-safe)
     LIS_API_KEY as API_KEY)  # S-1: single env-first key source (no literal here)
+from tools.reconciliation.reconcile_votes import choose_session, sheet_session  # the one reader of Sheet1's session
 
 SHEET = "1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM"
-MIN_EXPECTED_MEETINGS = 30   # a real session schedules hundreds of committee meetings; < this == source broke
+MIN_EXPECTED_MEETINGS = 30   # a real session schedules hundreds of committee meetings; far fewer than our own == source broke
+
+
+def schedule_broken(lis_count, our_count):
+    """True when LIS's calendar is too thin to certify anything. The referee is our own sheet, whose rows also come from
+    LIS's history file: none on the calendar while we hold some, or under the floor while we hold twice the floor. A
+    young session with few meetings on both sides is simply young (reconcile_votes.books_floor_broken, same rule)."""
+    if our_count and not lis_count:
+        return True
+    return lis_count < MIN_EXPECTED_MEETINGS and our_count >= 2 * MIN_EXPECTED_MEETINGS
 
 
 def _get(url, headers=None, timeout=90, retries=3):
@@ -118,13 +132,34 @@ def _ledger_close(cls):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--session", default="20261")
+    ap.add_argument("--session", default="", help="optional; must be the session Sheet1 holds")
     args = ap.parse_args()
-    session = assert_lis_authorized(args.session)   # ban-safe: never query an unauthorized session
+    # 1) Sheet1 first: it says which session it holds, and that is the session to check.
+    try:
+        rows = list(csv.reader(io.StringIO(_get(f"https://docs.google.com/spreadsheets/d/{SHEET}/gviz/tq?tqx=out:csv&sheet=Sheet1", timeout=120).decode())))
+    except Exception as e:
+        print(f"🚨 CANNOT VERIFY — Sheet1 fetch/parse failed ({type(e).__name__}: {e}); NOT reporting PASS.")
+        return 2
+    if len(rows) < 2:
+        print("🚨 CANNOT VERIFY — Sheet1 returned <2 rows (empty/unreadable); NOT reporting PASS.")
+        return 2
+    ci = {c: i for i, c in enumerate(rows[0])}
+    _need = [c for c in ("Source", "Committee", "Date") if c not in ci]
+    if _need:
+        # A renamed/removed column would read "" everywhere -> rows skipped -> a FALSE
+        # completeness gap (false hidden-meeting alarm). Fail-clean instead (Gemini #114).
+        print(f"🚨 CANNOT VERIFY — Sheet1 missing required column(s) {_need}; schema changed. NOT reporting PASS.")
+        return 2
+    marker = sheet_session(rows[0])
+    session, why_not = choose_session(marker, args.session.strip())
+    if session is None:
+        print(f"🚨 CANNOT VERIFY — {why_not}. NOT reporting PASS.")
+        return 2
+    assert_lis_authorized(session, active_session=marker)   # ban-safe: V1 is written only after the worker's probe gate
     H = {"WebAPIKey": API_KEY, "Accept": "application/json"}
     win_lo = f"{session[:4]}-01-01"                  # session-year floor; drops interim/old-year bleed
 
-    # 1) committee name -> CODE map, from LIS's own committee list (the structural join key).
+    # 2) committee name -> CODE map, from LIS's own committee list (the structural join key).
     try:
         cj = json.loads(_get(f"https://lis.virginia.gov/Committee/api/getcommitteelistasync?sessionCode={session}", H).decode())
         citems = next((v for v in cj.values() if isinstance(v, list)), cj) if isinstance(cj, dict) else cj
@@ -152,7 +187,7 @@ def main():
     def to_code(name):   # "" if unresolved (counted, never silently joined)
         return core2code.get(chamber_of(name) + committee_core(name), "")
 
-    # 2) INDEPENDENT meeting index: LIS Schedule committee meetings (in-window, concrete time).
+    # 3) INDEPENDENT meeting index: LIS Schedule committee meetings (in-window, concrete time).
     try:
         sj = json.loads(_get(f"https://lis.virginia.gov/Schedule/api/getschedulelistasync?sessionCode={session}", H).decode())
         sched = next((v for v in sj.values() if isinstance(v, list)), sj) if isinstance(sj, dict) else sj
@@ -179,27 +214,7 @@ def main():
             unresolved_owner.add(committee_core(owner))
             continue
         lis_meetings.add((code, d))
-    if len(lis_meetings) < MIN_EXPECTED_MEETINGS:
-        print(f"🚨 EXTERNAL SOURCE CHANGE — only {len(lis_meetings)} timed committee meetings on the LIS "
-              f"calendar (< {MIN_EXPECTED_MEETINGS}); the Schedule API likely changed/emptied. NOT reporting PASS.")
-        return 2
-
-    # 3) OUR coverage: every (committee_code, date) Sheet1 has a legislative row for.
-    try:
-        rows = list(csv.reader(io.StringIO(_get(f"https://docs.google.com/spreadsheets/d/{SHEET}/gviz/tq?tqx=out:csv&sheet=Sheet1", timeout=120).decode())))
-    except Exception as e:
-        print(f"🚨 CANNOT VERIFY — Sheet1 fetch/parse failed ({type(e).__name__}: {e}); NOT reporting PASS.")
-        return 2
-    if len(rows) < 2:
-        print("🚨 CANNOT VERIFY — Sheet1 returned <2 rows (empty/unreadable); NOT reporting PASS.")
-        return 2
-    ci = {c: i for i, c in enumerate(rows[0])}
-    _need = [c for c in ("Source", "Committee", "Date") if c not in ci]
-    if _need:
-        # A renamed/removed column would read "" everywhere -> rows skipped -> a FALSE
-        # completeness gap (false hidden-meeting alarm). Fail-clean instead (Gemini #114).
-        print(f"🚨 CANNOT VERIFY — Sheet1 missing required column(s) {_need}; schema changed. NOT reporting PASS.")
-        return 2
+    # 4) OUR coverage: every (committee_code, date) Sheet1 has a legislative row for.
     g = lambda r, c: (r[ci[c]] if c in ci and ci[c] < len(r) else "")
     our = set()
     for r in rows[1:]:
@@ -210,12 +225,18 @@ def main():
         if code and d:
             our.add((code, d))
 
-    # 4) COMPLETENESS: every LIS meeting must be covered. Gaps = potential hidden meetings.
+    ours = sum(1 for _, d in our if d >= win_lo)
+    if schedule_broken(len(lis_meetings), ours):
+        print(f"🚨 EXTERNAL SOURCE CHANGE — only {len(lis_meetings)} timed committee meetings on the LIS calendar while "
+              f"Sheet1 holds {ours}; the Schedule API likely changed/emptied. NOT reporting PASS.")
+        return 2
+
+    # 5) COMPLETENESS: every LIS meeting must be covered. Gaps = potential hidden meetings.
     gaps = sorted(m for m in lis_meetings if m not in our)
     covered = len(lis_meetings) - len(gaps)
     print(f"=== COMPLETENESS TRIPWIRE (session {session}) ===")
     print(f"  LIS calendar committee meetings (timed, in-window): {len(lis_meetings)}")
-    print(f"  covered by Sheet1: {covered}/{len(lis_meetings)} ({100*covered/len(lis_meetings):.1f}%)")
+    print(f"  covered by Sheet1: {covered}/{len(lis_meetings)} ({(100*covered/len(lis_meetings)) if lis_meetings else 100:.1f}%)")
     if unresolved_owner:
         print(f"  (note: {len(unresolved_owner)} schedule OwnerName(s) didn't resolve to a code, e.g. {sorted(unresolved_owner)[:3]})")
     if gaps:
@@ -225,7 +246,10 @@ def main():
         _ledger("parity_gap", f"{len(gaps)} LIS committee meeting(s) absent from Sheet1 "
                               f"(e.g. {[f'{c}@{d}' for c, d in gaps[:3]]})")
         return 1
-    print("\n✅ COMPLETE — every committee meeting on the LIS calendar is covered by Sheet1.")
+    if not lis_meetings:
+        print(f"\n✅ NOTHING DUE — LIS lists no timed committee meeting for {session} from {win_lo} on, and Sheet1 holds none.")
+    else:
+        print("\n✅ COMPLETE — every committee meeting on the LIS calendar is covered by Sheet1.")
     _ledger_close("parity_gap")
     return 0
 

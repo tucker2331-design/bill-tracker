@@ -31,7 +31,7 @@ def fetch():
             continue
         time.sleep(3)
         r = requests.get("https://www2.census.gov/geo/docs/maps-data/data/gazetteer/" + f,
-                         headers={"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}, timeout=60)
+                         headers={"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}, timeout=60)
         r.raise_for_status()
         import zipfile, io
         z = zipfile.ZipFile(io.BytesIO(r.content)); txt = z.read(z.namelist()[0]).decode("latin-1").splitlines()

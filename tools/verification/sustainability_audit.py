@@ -318,7 +318,9 @@ def check_capacity():
 
     out = []
     try:
-        gc = gspread.authorize(Credentials.from_service_account_info(
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repo root
+        import sheets_retry   # waits out a rate limit or a Google blip instead of failing the job
+        gc = sheets_retry.authorize(Credentials.from_service_account_info(
             json.loads(creds_json), scopes=["https://www.googleapis.com/auth/spreadsheets"]))
         sheet = gc.open_by_key(SPREADSHEET_ID)
     except Exception as exc:

@@ -23,6 +23,7 @@ from typing import Dict, Iterable, List, Tuple
 
 NS = "{https://www.legis.state.pa.us/RSS}"
 CHAMBERS = {"house": "House", "senate": "Senate"}
+_TERM = re.compile(r"\b(20\d\d)-(20\d\d)\b")
 _MEMBER_ID = re.compile(r"[?&]memberId=(\d+)")
 ROSTER_HEADER = ["Chamber", "CommitteeKey", "Committee", "MemberId", "Member", "Party", "District", "Role"]
 # The order a committee's members are listed in: officers first, in the source's own ranks, then members.
@@ -126,7 +127,31 @@ def roster_rows(rows: List[dict]) -> List[List[str]]:
                                x["district"], x["role"]] for x in rows]
 
 
+def feed_term(xml_bytes: bytes):
+    """The first year of the term an assignments feed says it is for (its channel description: "2027-2028 Committee
+    Assignments for the Senate"), or None. Wording is read for an internal check only, never shown as a fact."""
+    ch = ET.fromstring(xml_bytes).find("channel")
+    m = _TERM.search((ch.findtext("description") or "") if ch is not None else "")
+    return int(m.group(1)) if m else None
+
+
+def waiting_reason(terms: Iterable, published_year: int, any_in_committee: bool) -> str:
+    """Why an EMPTY roster is what the source really says, or "" when that is not proven (it then stays an alarm).
+    Proven when every chamber's feed names its term and that term is LATER than the published bills' (measured: from
+    2026-12-01 both feeds say 2027-2028 and list nobody), or is the same term before any bill has reached a committee.
+    Breaks if PA drops the term from the feed: the reason is then "", and the empty roster fails as before."""
+    terms = list(terms)
+    if not terms or any(t is None for t in terms):
+        return ""
+    t = min(terms)
+    if t > published_year or (max(terms) == t == published_year and not any_in_committee):
+        return f"both committee feeds are for {t}-{t + 1} and list no members until those committees are named"
+    return ""
+
+
 def run_roster(fetcher, urls: Dict[str, str]):
     feeds = {ch: {"assignments": fetcher.get(urls["committee_assignments"].format(chamber=ch)),
                   "members": fetcher.get(urls["members"].format(chamber=ch))} for ch in CHAMBERS}
-    return build_roster(feeds)
+    rows, stats = build_roster(feeds)
+    stats["roster_feed_terms"] = [feed_term(f["assignments"]) for f in feeds.values()]
+    return rows, stats

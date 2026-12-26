@@ -10,10 +10,11 @@
   * AN HONEST USER-AGENT naming the project and its public repo as the contact. Never altered, never a browser string.
   * A 403 (or 401/429) STOPS the intake: `FeedRefused` is raised, nothing is retried, no header is changed. A human
     decides what happens next (owner rule).
-  * A TIMEOUT OR DROPPED CONNECTION IS TRIED ONCE MORE, after `retry_wait` seconds (default 60), and only once. The
-    host never answered, so this is not a refusal. Measured: the PA intake failed on a bare urlopen timeout on
+  * A TIMEOUT OR DROPPED CONNECTION IS TRIED AGAIN after `retry_waits` (60 s, then 240 s), at most MAX_RETRIES times
+    in a whole run. The host never answered, so this is not a refusal. One retry was not enough: on 2026-12-26 03:08
+    UTC the host was unreachable for the full minute and the run failed (audit #206). Measured: the PA intake failed on a bare urlopen timeout on
     2026-12-16 and 12-18, and the PA outside checks on 12-18 and 12-19 (~23:xx UTC), each time with the next scheduled
-    run fine (a body cut off mid-transfer counts too). A second failure still raises. Every retry is counted (`retries_made`) so a run can report it. An HTTP
+    run fine (a body cut off mid-transfer counts too). The last failure still raises. Every retry is counted (`retries_made`) so a run can report it. An HTTP
     answer of any code is never retried here.
 """
 from __future__ import annotations
@@ -28,10 +29,12 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from typing import Callable, Optional
+from typing import Callable, Optional, Sequence
 
 USER_AGENT = "bill-tracker-intake/0.1 (+https://github.com/tucker2331-design/bill-tracker)"   # contact = the repo (owner 2026-11-01)
 DEFAULT_MIN_INTERVAL = 3600
+RETRY_WAITS = (60.0, 240.0)   # seconds before the 2nd and 3rd try of one URL
+MAX_RETRIES = 3               # per run, all URLs together: the job must end inside its 15-minute limit
 
 # The only URLs this fetcher will request (anchored; www.palegis.us only).
 _ALLOWED = (
@@ -70,12 +73,13 @@ def _default_opener(req: urllib.request.Request, timeout: float):
 class PoliteFetcher:
     def __init__(self, cache_dir: str, min_interval: float = DEFAULT_MIN_INTERVAL,
                  opener: Optional[Callable] = None, clock: Callable[[], float] = time.time,
-                 sleep: Callable[[float], None] = time.sleep, spacing: float = 2.0, retry_wait: float = 60.0):
+                 sleep: Callable[[float], None] = time.sleep, spacing: float = 2.0,
+                 retry_waits: Sequence[float] = RETRY_WAITS):
         self.cache_dir, self.min_interval = cache_dir, min_interval
         self.opener, self.clock, self.sleep, self.spacing = opener or _default_opener, clock, sleep, spacing
-        self.retry_wait = retry_wait
+        self.retry_waits = tuple(retry_waits)
         self.requests_made = 0          # counted, so a run can prove how much it asked for
-        self.retries_made = 0           # timeouts tried once more (module docstring)
+        self.retries_made = 0           # timeouts tried again (module docstring)
         self._last_request_at: Optional[float] = None
         os.makedirs(cache_dir, exist_ok=True)
 
@@ -105,7 +109,7 @@ class PoliteFetcher:
                 if wait > 0:
                     self.sleep(wait)
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            for attempt in (1, 2):
+            for attempt in range(len(self.retry_waits) + 1):
                 self._last_request_at = self.clock()
                 self.requests_made += 1
                 try:
@@ -120,10 +124,10 @@ class PoliteFetcher:
                     raise
                 except (OSError, http.client.HTTPException) as e:   # URLError/timeouts are OSErrors; a cut-off
                     # body (IncompleteRead) is an HTTPException. Any other HTTPException (a garbled answer) raises.
-                    if attempt == 2 or not _is_transient(e):
+                    if attempt == len(self.retry_waits) or self.retries_made >= MAX_RETRIES or not _is_transient(e):
                         raise
                     self.retries_made += 1
-                    self.sleep(self.retry_wait)
+                    self.sleep(self.retry_waits[attempt])
             with open(body_p, "wb") as f:
                 f.write(body)
             with open(meta_p, "w", encoding="utf-8") as f:

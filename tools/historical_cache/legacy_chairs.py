@@ -20,7 +20,7 @@ import requests
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "va_chairs")
 BASE = "https://legacylis.virginia.gov/cgi-bin/legp604.exe"
 SESSIONS = {"191": 2019, "201": 2020, "211": 2021, "221": 2022, "231": 2023, "241": 2024, "251": 2025}
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 MEM = re.compile(r'<a href="/cgi-bin/legp604\.exe\?\d+\+mbr\+([HS]\d+)">([^<]+)</a>')
 
 

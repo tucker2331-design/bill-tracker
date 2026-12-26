@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 from lis_authorization import assert_lis_authorized
 
 OUT = os.path.join(HERE, "va_budget")
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 PAGES = {("20261", "HB30"): "https://budget.lis.virginia.gov/amendments/2026/1/HB30/Introduced/MR/",
          ("20261", "SB30"): "https://budget.lis.virginia.gov/amendments/2026/1/SB30/Introduced/MR/",
          ("20251", "HB1600"): "https://budget.lis.virginia.gov/amendments/2025/1/HB1600/Introduced/MR/",

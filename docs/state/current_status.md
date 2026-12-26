@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-12-24
+updated: 2026-12-26
 status: active
 answers: what are we working on now | what is waiting on the owner | what is next
 ---
@@ -28,6 +28,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
+| Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
+| R&D lane for spare-time work: yes, no or change | none | [[workflow/rnd_lane]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
 | Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
@@ -50,7 +52,9 @@ before asking: [[state/status_archive_2026H2]].
 5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]]) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
-6. California on a phone scrolls sideways by 30px on every page (found by the site check 2026-12-24). A fix, not a redesign.
+6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). Needs
+   the published 2027 session calendar, by February ([[ideas/lis_data_inventory]] §3).
+7. California on a phone scrolls sideways by 30px on every page (found by the site check 2026-12-24). A fix, not a redesign.
 
 ## Standing limits
 - Not approved means not built, except a fix that puts a page back to how it was approved ([[workflow/approved_designs]]).
@@ -67,12 +71,13 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
 - **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
-- **Process:** [[workflow/reviewer_strategy]]
+- **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
+- **2026-12-26:** every open Health alarm on the three sites traced and fixed at the cause
+  ([[failures/assumptions_audit]] #204-#207). Read them again in the first week after Jan 13.
 - **2026-12-24:** the site check, a one-page status, one idea list, and short instructions with a register of every rule
   ([[workflow/rules_register]]).
 - **2026-12-21:** War Room lanes and click-a-day timeline (#346, #347).
 - **2026-12-21:** legislator page v9, address lookup, co-patron party letters (#343, #344, #345).
 - **2026-12-21:** every approved finding of the design audit except #10 (#341, #342).
-- **2026-12-21:** each state keeps its own session ID and clock (#336).

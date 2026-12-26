@@ -351,7 +351,7 @@ from structural_router import normalize_refid as _normalize_refid  # float64/nan
 from structural_router import classify_schedule_type as _classify_schedule_type  # PR-C8.1b ScheduleTypeID
 from structural_router import validate_schedule_types as _validate_schedule_types  # ScheduleTypeID drift monitor
 from structural_router import validate_reference_types as _validate_reference_types  # ReferenceType drift monitor
-from lis_session import choose_session, is_backwards, session_code as lis_session_code  # audit #163: deterministic session choice
+from lis_session import choose_session, is_backwards, session_code as lis_session_code, session_phase, sitting_window  # audit #163: deterministic session choice
 from lis_authorization import (  # LIS API gate (ban-safe) + A-1 auto-follow + S-1 single-source keys
     is_authorized_session, is_historical_authorized, normalize_session_code,
     LIS_API_KEY as API_KEY, LIS_PUBLIC_API_KEY)
@@ -2677,7 +2677,8 @@ def get_active_session_info(http_session, floor_code=None):
                 if not (start < end < start + timedelta(days=730)):
                     print(f"⚠️ Implausible session window {start}..{end}; using year-anchored fallback.")
                     end = datetime(syear, 7, 1)
-                return start, end
+                return start, end, sitting_window(session_obj.get('SessionYear'), session_obj.get('SessionType'),
+                                                  [d.date() for d in ev])
 
             # Deterministic choice (audit #163): the NEWEST flagged session, never below the sheet's session.
             # The old "first flagged row in list order" switched 20261 → 20251 → 20261 on 2026-12-09/11.
@@ -2691,9 +2692,9 @@ def get_active_session_info(http_session, floor_code=None):
                   + ")")
             s = choice["session"]
             if s is not None:
-                start, end = extract_dates(s)
+                start, end, (convenes, last_day) = extract_dates(s)
                 return {"code": lis_session_code(s), "start": start, "end": end + timedelta(days=14),
-                        "is_active": bool(s.get('IsActive')),
+                        "is_active": bool(s.get('IsActive')), "convenes": convenes, "last_day": last_day,
                         "held_back_from": choice["held_back_from"]}, True, False
             if choice["held_back_from"]:
                 # LIS points only at an OLDER session and the sheet's own session is not listed: no session we
@@ -4837,10 +4838,15 @@ def run_calendar_update():
     # otherwise the very gate that reads it could never catch a frozen pipeline that
     # preserves last-known-good. See [[failures/assumptions_audit]] #90.
     _session_end = session_data.get("end") if session_data else None
-    _session_active = bool(
-        session_data and session_data.get("is_active")
-        and _session_end is not None and now <= _session_end
-    )
+    # 2026-12-26 (#204): "active" must also mean SITTING. LIS flags a session from prefiling in November, so the gate
+    # failed over Christmas, and would have failed again each spring after the reconvened session. session_phase
+    # narrows it to convening → last sitting day, from LIS's own session dates; anything unknown stays ACTIVE (strict).
+    _session_phase = session_phase(
+        now.date(), bool(session_data and session_data.get("is_active")),
+        _session_end.date() if _session_end is not None else None,
+        (session_data or {}).get("convenes"), (session_data or {}).get("last_day"))
+    print(f"📅 Session phase: {_session_phase} (convenes {(session_data or {}).get('convenes') or 'unknown'}, "
+          f"last sitting day {(session_data or {}).get('last_day') or 'unknown'})")
     alert_rows = []
     _alert_dedup_keys = set()
 
@@ -8743,7 +8749,7 @@ def run_calendar_update():
                 # date — catching a frozen pipeline that preserves last-known-good and
                 # therefore passes every shape check.
                 try:
-                    worksheet.update_acell("S1", "ACTIVE" if _session_active else "ADJOURNED")
+                    worksheet.update_acell("S1", _session_phase)
                 except Exception as _s1_err:
                     print(f"⚠️ Failed to write Sheet1!S1 session flag: {_s1_err}")
 

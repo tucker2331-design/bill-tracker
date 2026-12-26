@@ -175,7 +175,7 @@ computable — without it that relationship is unrepresentable.
 - ~~**F3. Accounts**~~ — ✅ **BUILT 2026-07-28.** Sign-in (`web/src/state/auth.ts` + `components/SignIn.tsx`,
   verified live: button renders, zero console errors, **no token in localStorage** — held in memory only, so
   one XSS cannot steal an identity that outlives the tab). **First-run form built** — display name + three districts, which is what turns
-  "Saved as tucker2331@gmail.com" into "Saved as Tucker".
+  "Saved as <their email>" into "Saved as Tucker".
   **The privacy property is topology, not policy:** the Census lookup runs in the BROWSER, so the address
   never reaches our infrastructure and there is no code path on our side that could store one — the only
   occurrence of the word "address" in `worker/index.js` is the comment explaining its absence. Verified

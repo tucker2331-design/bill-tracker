@@ -25,7 +25,7 @@ export interface HealthData {
   alerts: HealthAlert[];                     // SYSTEM_ALERT rows (the operator's "needs a human" feed)
   calendarFreshness: Date | null;            // Sheet1!AA1 — the CALENDAR worker's own last-good cycle (≠ bill backend)
   breakerTrip: Record<string, unknown> | null; // Sheet1!W1 — null when healthy; the trip JSON when the breaker fired
-  sessionActive: boolean | null;             // Sheet1!S1 — "ACTIVE"/"ADJOURNED"; null = unreadable (never assume)
+  sessionActive: boolean | null;             // Sheet1!S1 — "ACTIVE"/"PREFILING"/"ADJOURNED"; null = unreadable (never assume)
 }
 
 const gvizUrl = (opts: { tq?: string; range?: string; headers?: string }) => sheetUrl(SHEET1, opts);
@@ -137,7 +137,7 @@ async function _loadHealth(): Promise<HealthData> {
   // Sheet1!S1 is the worker's session flag. Map ONLY the two known values; anything else (blank, unreadable,
   // a future value) → null so the UI treats session state as UNKNOWN and never false-alarms ("never pretend").
   const s1 = firstCell(s1Txt).toUpperCase();
-  const sessionActive = s1 === "ACTIVE" ? true : s1 === "ADJOURNED" ? false : null;
+  const sessionActive = s1 === "ACTIVE" ? true : s1 === "ADJOURNED" || s1 === "PREFILING" ? false : null;
 
   return { metrics, alerts, calendarFreshness, breakerTrip, sessionActive };
 }

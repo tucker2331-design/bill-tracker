@@ -1,12 +1,24 @@
 ---
 tags: [log, meta]
-updated: 2026-12-24
+updated: 2026-12-26
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-26] fix | Every open Health alarm traced to its cause; three were false and could never clear
+Owner: "pa and va r showing some sort of health issues again … we are trying to never have any health issues ever". Read
+every state's Guard_Status, Incident_Log and the failing runs. Virginia: the holiday read as a frozen source, and a check
+pinned to last session. Pennsylvania: timeouts, one Google 503, an empty committee list the source itself has not filled.
+California: a correct shorter roster. The missing-meetings check was run by hand against LIS: 2 requests, session 20271.
+Also removed: a personal email address from 14 scripts and one note in this public repo (it was sent to outside sites as the
+contact); the repo link replaces it. It is still in the git history.
+- **Decided:** none
+- **Learned:** measured gaps between LIS actions, and four alarm faults: [[failures/assumptions_audit]]
+- **Ideas:** committee transcripts, an R&D lane, never a Health problem: [[ideas/idea_list]]
+- **Left over:** watch the new alarms at the January rollovers: [[knowledge/session_rollover_2026_27]]
 
 ## [2026-12-25] decision | Only the owner makes a standing rule
 Owner: "yes". When `CLAUDE.md`, `REVIEW.md` or a skill gets longer, `tools/prepush_audit.py` requires a register row with the

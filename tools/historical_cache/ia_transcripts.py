@@ -19,7 +19,7 @@ import json, os, random, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "va_transcripts", "raw")
 # a fresh connection per request: pooled keep-alive connections went stale on a flaky network (2026-10-14)
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)", "Connection": "close"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)", "Connection": "close"}
 SEARCH = ("https://archive.org/advancedsearch.php?q=collection%3Avirginiageneralassembly&fl%5B%5D=identifier"
           "&fl%5B%5D=title&fl%5B%5D=date&rows=5000&output=json")
 

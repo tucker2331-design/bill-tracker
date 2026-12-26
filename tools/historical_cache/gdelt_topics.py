@@ -21,7 +21,7 @@ import requests
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "va_attention")
 API = "https://api.gdeltproject.org/api/v2/doc/doc"
-UA = {"User-Agent": "bill-tracker research (tucker2331@gmail.com)"}
+UA = {"User-Agent": "bill-tracker research (+https://github.com/tucker2331-design/bill-tracker)"}
 YEARS = (2019, 2020, 2021, 2022, 2024, 2025)
 TOPIC = {   # the 20 most common coarse LIS subjects (subject_labels.json) -> news keywords, ANDed with Virginia + legislature
     "Education": '(school OR schools OR teachers OR education)',

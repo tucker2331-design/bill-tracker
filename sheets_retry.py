@@ -9,6 +9,11 @@ WHAT: an HTTP client for gspread (`authorize(creds)` -> `gspread.authorize(creds
 429 (rate limit), with waits of 5, 10, 20 and 40 s (75 s in all: past one full quota minute). Anything else -- and a
 429 that survives every retry -- raises exactly as before, into each caller's existing alert path.
 
+ALSO A GOOGLE OUTAGE BLIP, ON REPEATABLE CALLS ONLY (2026-12-24 23:05 UTC, measured): one HTTP 503 "service is currently
+unavailable" on opening the sheet failed the whole PA run. A 500/502/503/504 is now waited out the same way when the
+call is a GET or a PUT (reading, or setting cells to given values: doing it twice leaves the same sheet). A POST is
+never repeated on a 5xx: Google may have applied it, and an append done twice is a duplicate row.
+
 NOT gspread's own BackOffHTTPClient: it is marked "not production ready", retries 5xx and 408 too, keeps its backoff
 counter on the CLASS (never reset between requests), and retries silently.
 
@@ -26,11 +31,18 @@ from typing import Any, Callable, List
 # recognised by the error's own HTTP status, not by its class, so the retry needs no gspread import at all.
 
 WAITS_S: List[int] = [5, 10, 20, 40]
-_counts = {"retries": 0, "exhausted": 0}
+SERVER_ERRORS = frozenset({500, 502, 503, 504})
+REPEATABLE = frozenset({"get", "put"})   # HTTP methods whose repeat leaves the same sheet
+_counts = {"retries": 0, "exhausted": 0, "server_retries": 0}
 
 
 def retries() -> int:
     return _counts["retries"]
+
+
+def server_retries() -> int:
+    """Google 5xx answers waited out this run (counted apart from the rate limit: a different cause)."""
+    return _counts["server_retries"]
 
 
 def exhausted() -> int:
@@ -44,20 +56,24 @@ def _status(err: BaseException) -> int:
         return 0   # unknown status: not a rate limit we can prove -> never retried
 
 
-def call_with_retry(fn: Callable[[], Any], sleep: Callable[[float], None] = time.sleep, label: str = "") -> Any:
-    """Run fn(); on a 429 wait and retry per WAITS_S. Pure apart from `sleep` (injected for tests)."""
+def call_with_retry(fn: Callable[[], Any], sleep: Callable[[float], None] = time.sleep, label: str = "",
+                    repeatable: bool = False) -> Any:
+    """Run fn(); on a 429 -- or, when `repeatable`, a Google 5xx -- wait and retry per WAITS_S. Pure apart from `sleep`
+    (injected for tests)."""
     for attempt in range(len(WAITS_S) + 1):
         try:
             return fn()
         except Exception as err:   # anything but a provable 429 re-raises untouched, into the caller's own alert path
-            if _status(err) != 429:
+            code = _status(err)
+            if code != 429 and not (repeatable and code in SERVER_ERRORS):
                 raise
+            what = "rate limit (429)" if code == 429 else f"server error ({code})"
             if attempt == len(WAITS_S):
                 _counts["exhausted"] += 1
-                print(f"⚠️ Sheets rate limit (429) persisted after {len(WAITS_S)} retries{label} — giving up on this call")
+                print(f"⚠️ Sheets {what} persisted after {len(WAITS_S)} retries{label} — giving up on this call")
                 raise
-            _counts["retries"] += 1
-            print(f"⏳ Sheets rate limit (429){label}: waiting {WAITS_S[attempt]}s, retry {attempt + 1} of {len(WAITS_S)}")
+            _counts["retries" if code == 429 else "server_retries"] += 1
+            print(f"⏳ Sheets {what}{label}: waiting {WAITS_S[attempt]}s, retry {attempt + 1} of {len(WAITS_S)}")
             sleep(WAITS_S[attempt])
     raise AssertionError("unreachable")
 
@@ -71,7 +87,8 @@ def client_class():
     class RetryingHTTPClient(HTTPClient):
         def request(self, *args: Any, **kwargs: Any):
             method = kwargs.get("method", args[0] if args else "")
-            return call_with_retry(lambda: super(RetryingHTTPClient, self).request(*args, **kwargs), label=f" on {method}")
+            return call_with_retry(lambda: super(RetryingHTTPClient, self).request(*args, **kwargs), label=f" on {method}",
+                                   repeatable=str(method).lower() in REPEATABLE)
 
     return RetryingHTTPClient
 
