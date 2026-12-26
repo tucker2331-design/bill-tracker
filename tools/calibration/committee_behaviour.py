@@ -30,7 +30,7 @@ def ending(acts: list) -> str:
     """What the committee did with the bill, reading its own actions in order. The last decisive one before it leaves counts."""
     last = ""
     for _, t, _ in acts:
-        if re.match(r"(?:House |Senate )?(?:sub)?committee.*(?:substitute|amendment).* (?:printed|offered)|Fiscal|Bill text|Assigned|Placed|Committee substitute", t, re.I) or re.match(r"(?:House )?Subcommittee recommends", t, re.I):
+        if re.match(r"(?:House |Senate )?(?:sub)?committee.*(?:substitute|amendment).* (?:printed|offered)|Fiscal|Bill text|Assigned|Placed|Committee substitute", t, re.I) or re.match(r"(?:House )?Subcommittee (?:recommends|failed)", t, re.I):
             if re.search(r"laying on the table|passing by|striking|continu|incorporat|failed", t, re.I) and re.search("subcommittee", t, re.I):
                 last = "stopped by its subcommittee"
             continue

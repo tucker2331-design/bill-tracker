@@ -13,28 +13,28 @@ the opposition no time to speak or certain voices are prioritized in certain com
 surprisingly useful remember we need to excel past the base line of our competition"*
 
 ## What we found (2026-12-26)
-Recordings: 3,476 hearings, 270 meetings, 3,229 of them from 2026. Votes: every committee, 2022 to 2026. All of it is counting; no AI read anything.
+Recordings: 3,503 hearings, 270 meetings, 3,256 of them from 2026. Votes: every committee, 2022 to 2026. All of it is counting; no AI read anything.
 
 | Finding | Numbers | What a team does with it |
 |---|---|---|
-| **In the House, testify at the subcommittee.** The full committee rarely hears anyone and rarely changes the result | Public heard on 295 of 354 bills in subcommittees (83%), 95 of 1,160 in full committees (8%). A subcommittee's vote to stop a bill stood on 1,444 of 1,454; its vote to report stood on 4,017 of 4,121 | Be at the subcommittee |
+| **In the House, testify at the subcommittee.** The full committee rarely hears anyone and rarely changes the result | Public heard on 313 of 389 bills in subcommittees (80%), 79 of 1,152 in full committees (7%). A subcommittee's vote to stop a bill stood on 1,444 of 1,454; its vote to report stood on 4,017 of 4,121 | Be at the subcommittee |
 | **In Senate Finance and Senate Education and Health, the full committee is also nearly silent** | Heard on 45 of 976 (5%); median 1 minute a bill. Other Senate committees 612 of 986 (62%), 4.3 minutes | Go to their subcommittees |
 | **The second chamber is quicker and easier while one party runs both** | Senate committees outside those two: Senate bills 7.1 minutes, public heard on 74%, 19% stopped; House bills 2.6 minutes, 51%, 4%. All bills: second-chamber committees stopped 5 to 12% in 2024 to 2026, 13 to 22% in 2022 and 2023, when the chambers were split | Do the persuading in the first chamber |
-| **A bill someone speaks against is stopped more often** | 28% of 199 against 10% of 848; in the same room +20 points, z 6.3. This is not proof that speaking causes it: weak bills draw opponents | Fix the objection before the meeting |
+| **A bill someone speaks against is stopped more often** | 28% of 199 against 10% of 850; in the same room +20 points, z 6.3. This is not proof that speaking causes it: weak bills draw opponents | Fix the objection before the meeting |
 | **Time limits are a habit of the room** | Mentioned on 62% of bills with comment in Senate Labor and Commerce, 55% in Senate Privileges and Elections, 7 to 32% elsewhere | Have a one-minute version ready |
 | **Senate Courts asks for opponents more than supporters** | Opponents on 94% of bills with comment, supporters on 47% | Supporters: sign up, don't wait to be asked |
-| **Being late on the agenda does not hurt** | Second half of a meeting against the first, 92 meetings: minutes 10.6 and 9.1 (z 1.7); public heard 79% and 65% (z 4.2) | Don't worry about the order |
+| **Being late on the agenda does not hurt** | Second half of a meeting against the first, 93 meetings: minutes 10.6 and 9.1 (z 1.7); public heard 78% and 65% (z 4.2) | Don't worry about the order |
 | **Whose bills move differs a lot by committee** | Minority-party bills reported 2024 to 2026: 88% of 57 in Senate Transportation, 13% of 135 in House Finance, 2% of 49 in House Rules | Choose patrons with this in mind |
 | **Bipartisan rooms** | Most of both parties voted yes on 89% of 477 votes to report in House Health and Human Services, 40% of 241 in House Public Safety. Split on party lines: 7% and 58% | |
 
 **Do they repeat?** One year against the next (all committees): bills reported r 0.78, minority bills 0.75, party-line splits 0.76, both parties yes 0.69. Half the meeting days against the other half: public
-heard 0.96 over 20 committees, minutes 0.92. Opponents asked (0.63), supporters asked (0.80) and time limits (0.74) rest on only 7 committees, so treat them as likely, not settled.
+heard 0.97 over 19 committees, minutes 0.94. Opponents asked (0.64), supporters asked (0.80) and time limits (0.74) rest on only 7 committees, so treat them as likely, not settled.
 **Reading check:** 40 random hearings read by hand; "was the public heard" right on 39.
 
 **Tried and not usable**
 - *Is the minority's bill given less time?* A little: 0.4 minutes less in the same room (z -4.0), though Senate General Laws gives them more (7.9 against 4.3), and they are about as likely to be heard (z -1.6). Too small to act on.
 - *Which party's members get called on?* Captions misspell surnames too often. Allowing for misspellings moved Senate Courts from 22% to 49%, and the result repeats at only 0.50 (0.6 was needed).
-- *Bills left without a vote or put off:* differs by committee, but one year does not predict the next (r 0.38 and 0.43).
+- *Bills left without a vote or put off:* differs by committee, but one year does not predict the next (r 0.22 and 0.43).
 - *How the room sounds, in the forecast:* run again after the fix in [[failures/gemini_review_patterns]] #90. Still no gain (z -2.9 to 1.0).
 
 ### Senate subcommittees: the first real gain from recordings

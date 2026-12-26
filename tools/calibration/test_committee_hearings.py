@@ -3,6 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import committee_behaviour as B  # noqa: E402
 import senate_subcommittees as Z  # noqa: E402
 import transcript_predict as T  # noqa: E402
 
@@ -22,6 +23,11 @@ def test_invitations_are_heard():
     assert sides("Is there anyone in the audience who wishes to speak in favor or in opposition?") == ["either"]
 
 
+def test_a_failed_recommendation_is_a_vote():
+    assert B.ending([("", "Subcommittee failed to recommend reporting (3-Y 5-N)", ""), ("", "Left in Education", "")]) == "stopped by its subcommittee"
+    assert B.ending([("", "Left in Education", "")]) == "left with no vote"
+
+
 def test_recommendations():
     assert Z.outcome("There's a motion and a second that the bill be carried over. All in favor?") == "put off"
     assert Z.outcome("I move that we recommend carrying this year.") == "put off"
@@ -34,5 +40,6 @@ def test_recommendations():
 if __name__ == "__main__":
     test_a_voice_vote_is_not_an_invitation()
     test_invitations_are_heard()
+    test_a_failed_recommendation_is_a_vote()
     test_recommendations()
     print("ok: invitations and recommendations")

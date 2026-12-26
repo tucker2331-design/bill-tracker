@@ -83,6 +83,9 @@ def heard(cap_dir: str, ia_rows: str) -> list:
 
 def main(cap_dir: str, ia_rows: str, what: str = "", n: str = "40") -> None:
     rs = heard(cap_dir, ia_rows)
+    if not rs:
+        print("nothing to score: no Senate subcommittee hearing found")
+        return
     if what == "sample":
         rng = np.random.default_rng(7)
         rs = [r for r in rs if r["said"]]
@@ -108,7 +111,7 @@ def score(rs: list, y: np.ndarray) -> None:
     """Learn on four fifths of the bills, score the rest, ten shuffles averaged; the forecast without the recommendation against the one with it."""
     from sklearn.linear_model import LogisticRegression
     rooms = sorted({r["parent"] for r in rs})
-    base = np.array([[r["parent"] == p for p in rooms] + [r["minority"], r["visitor"], max(0, r["last_no"]), r["last_no"] < 0, r["visitor"] * (r["parent"] == rooms[1])] for r in rs], float)
+    base = np.array([[r["parent"] == p for p in rooms] + [r["minority"], r["visitor"], max(0, r["last_no"]), r["last_no"] < 0, r["visitor"] * (r["parent"] == "Finance and Appropriations")] for r in rs], float)
     said = np.array([[r["said"] == k for k in ("report", "put off", "stop", "later")] for r in rs], float)
     names = np.array([f"{r['session']} {r['bill']}" for r in rs])
     uniq = np.unique(names)

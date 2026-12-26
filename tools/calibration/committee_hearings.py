@@ -103,6 +103,9 @@ def rows(cap_dir: str, ia_rows: str, out: str) -> None:
             continue
         with open(path, encoding="utf-8", errors="replace") as fh:
             segs = T.segments(fh.read(), docket)
+        # which body met: its name says so, or else most of its bills had only that body's vote that day
+        only = [{v for v, _, _ in took.get((date[:4], b, date, ch), [])} for b in segs]
+        met_sub = "subcommittee" in f"{ident} {title}".lower() or only.count({"subcommittee"}) > only.count({"committee"})
         for bill, seg in segs.items():
             got = bills.get((date[:4], bill, date, ch))
             if not got or not got[1]:
@@ -113,15 +116,19 @@ def rows(cap_dir: str, ia_rows: str, out: str) -> None:
                 continue
             b, held, act = got
             rolls = took.get((date[:4], bill, date, ch), [])
-            sub = bool(re.match("Subcommittee", act, re.I)) or bool(rolls and all(v == "subcommittee" for v, _, _ in rolls))
+            venues = {v for v, _, _ in rolls}
+            sub = met_sub if len(venues) > 1 else venues == {"subcommittee"} if venues else bool(re.match("Subcommittee", act, re.I))
+            lost["(kept) heard by both bodies that day"] += len(venues) > 1
+            rolls = [x for x in rolls if (x[0] == "subcommittee") == sub] or rolls
             venue, desc, t = rolls[-1] if rolls else ("", act, {"Democratic": [0, 0], "Republican": [0, 0]})
             m = COMMITTEE.search(desc) if not sub else None      # the vote itself names the room; the bill may have moved on the same day
             held = m[1].strip() if m else held
             name = RENAMED.get(held, held)
             r = {"session": date[:4], "bill": bill, "date": date, "meeting": ident, "ch": ch, "room": f"{'House' if ch == 'H' else 'Senate'} {name}" + (" subcommittees" if sub else ""), "desc": desc,
                  "killed": bool(KILLED.search(desc)), "roll": bool(rolls), "D": t["Democratic"], "R": t["Republican"], "party": b["chief_party"], "minority": b["standing"] == "minority", "visitor": bill[0] != ch,
-                 "chief": b["chief_key"], "title": b["title"], "seconds": seg["seconds"], "text": seg["text"]}
-            k = (date, bill, ch)
+                 "chief": b["chief_key"], "title": b["title"], "seconds": seg["seconds"], "text": seg["text"],
+                 "place": list(segs).index(bill) / max(1, len(segs) - 1), "bills": len(segs)}
+            k = (date, bill, ch, sub)
             if k not in keep or len(r["text"]) > len(keep[k]["text"]):
                 lost["same bill, same day, shorter copy"] += k in keep
                 keep[k] = r
@@ -167,6 +174,18 @@ def compare(rs: list, a: tuple, b: tuple) -> None:
         print(f"   {name}: public heard on {sum(r['heard'] for r in v)} of {len(v)} ({np.mean([r['heard'] for r in v]):.0%}); median {np.median([r['seconds'] for r in v]) / 60:.1f} min; stopped or put off {np.mean([r['killed'] for r in v]):.0%}")
 
 
+def order(rs: list) -> None:
+    """The second half of a meeting against the first, meetings of six bills or more, in rooms that hear the public."""
+    g = collections.defaultdict(lambda: ([], []))
+    for r in rs:
+        if r["bills"] >= 6 and ("subcommittees" in r["room"] or (r["ch"] == "S" and r["room"] not in QUIET_ROOMS)):
+            g[r["meeting"]][r["place"] > .5].append((min(60, r["seconds"] / 60), r["heard"]))
+    both = [(np.mean(a, axis=0), np.mean(b, axis=0)) for a, b in g.values() if a and b]
+    for i, name in enumerate(("minutes on a bill", "public heard")):
+        d = np.array([b[i] - a[i] for a, b in both])
+        print(f"   {name}: first half {np.mean([a[i] for a, _ in both]):.2f}, second half {np.mean([b[i] for _, b in both]):.2f}, z {d.mean() / (d.std(ddof=1) / len(d) ** .5):+.1f} over {len(d)} meetings")
+
+
 def against(rs: list) -> None:
     """Bills someone spoke against, next to bills in the same room no one did."""
     g = collections.defaultdict(lambda: ([], []))
@@ -206,6 +225,8 @@ def main(what: str, path: str, *rest: str) -> None:
     compare(rs, ("Senate Finance, and Education and Health", lambda r: r["room"] in QUIET_ROOMS), ("Senate, every other committee", lambda r: r["ch"] == "S" and r["room"] not in QUIET_ROOMS))
     print("\nSenate committees other than those two: a bill's first chamber against its second")
     compare(rs, ("Senate bills", lambda r: r["ch"] == "S" and r["room"] not in QUIET_ROOMS and not r["visitor"]), ("House bills", lambda r: r["ch"] == "S" and r["room"] not in QUIET_ROOMS and r["visitor"]))
+    print("\nPlace on the agenda")
+    order(rs)
     against(rs)
     show(rs, "Public comment is taken on the bill (someone is asked to speak, or gives a name or group)", heard)
     show(rs, "Where comment is taken: the chair asks for opponents", lambda r: r["asked_against"], heard)
