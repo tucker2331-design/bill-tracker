@@ -112,28 +112,31 @@ and the smallest gain this much data could detect.
 ### Results (2026-12-26): no gain that holds
 Tool: `tools/calibration/transcript_party.py`. The locked third was not opened, because no try passed.
 
-**How much there was to win.** The other party's majority stays on the same side as at this hearing 85.6% of the time at the
-next vote, 90.8% on votes to move the bill on, and 82.2% on the twin bill in the other chamber. The patron's party: 91.8%, 99.0%, 95.9%.
+**Corrected the same day.** The first run counted a yes on a bill that lost ("Failed to report", "defeated") as a no on the
+bill, and left those votes out of the cleaner test ([[failures/gemini_review_patterns]] #84). Every figure here is from the rerun.
+
+**How much there was to win.** The other party's majority stays on the same side as at this hearing 85.8% of the time at the
+next vote, 90.5% on votes to move the bill on, and 82.5% on the twin bill in the other chamber. The patron's party: 92.8%, 99.0%, 96.2%.
 
 The other party, gain per bill (z; 3 is needed):
 
-| Try | A. Every next vote (923 bills) | later 2026 only | A. Votes to move the bill on (840) | later 2026 only | B. Twin bill (357) | later 2026 only |
+| Try | A. Every next vote (923 bills) | later 2026 only | A. Votes to move the bill on (850) | later 2026 only | B. Twin bill (357) | later 2026 only |
 |---|---|---|---|---|---|---|
-| How partisan it sounded | +0.0002 (0.1) | -0.0001 (-0.1) | +0.0035 (2.8) | -0.0036 (-2.5) | +0.0058 (1.2) | -0.0075 (-1.7) |
-| Who spoke for and against | -0.0018 (-1.1) | -0.0021 (-1.1) | -0.0010 (-1.0) | -0.0012 (-0.8) | -0.0028 (-0.8) | +0.0033 (1.1) |
-| The words | +0.0023 (1.5) | -0.0006 (-0.8) | +0.0034 (2.4) | -0.0019 (-1.7) | -0.0065 (-1.5) | -0.0010 (-0.3) |
-| 1 and 2 together | -0.0008 (-0.4) | -0.0014 (-0.8) | +0.0027 (1.8) | -0.0032 (-1.7) | +0.0066 (1.1) | +0.0007 (0.1) |
+| How partisan it sounded | +0.0004 (0.3) | +0.0027 (2.2) | +0.0025 (1.7) | -0.0047 (-3.4) | +0.0051 (1.1) | -0.0078 (-1.9) |
+| Who spoke for and against | -0.0015 (-0.9) | +0.0015 (0.8) | -0.0022 (-1.3) | +0.0018 (0.8) | -0.0035 (-1.0) | +0.0029 (0.9) |
+| The words | +0.0035 (1.9) | +0.0023 (2.2) | +0.0056 (2.5) | -0.0031 (-2.7) | -0.0042 (-0.9) | -0.0019 (-0.6) |
+| 1 and 2 together | -0.0013 (-0.7) | +0.0024 (1.1) | +0.0016 (0.7) | -0.0008 (-0.4) | +0.0059 (1.0) | -0.0011 (-0.2) |
 
-The patron's party: nothing reached 2 either way it counts (best +0.0039, z 1.9, twin bills); two tries made it worse.
+The patron's party: no try reached 3 for the better (best z 2.2, twin bills); on every next vote, "who spoke" made it worse (-3.0).
 
-**Reading it honestly.** The best try came close (2.8) when hearings from the whole session were mixed. Taught on the early
-weeks and tried on the later ones, the only way it could be used, it made calls worse. Twenty-four scores were taken for this party, so
-one near 3 is not surprising by luck.
+**Reading it honestly.** The words are the only try with any sign of life: 1.9 and 2.2 on every next vote, 2.5 on votes to
+move the bill on. But on that last one, taught on the early weeks and tried on the later ones, the way it would really be used,
+they made calls worse (-2.7). Twenty-four scores were taken for this party, so a 2.5 by luck is not surprising.
 
-**What this does and does not rule out.** It rules out a gain of about 0.004 or more for moment A, at 2026's amount of data.
-It does not rule out a smaller gain, or one from more years: nearly all rows are one session. For twin bills the test could
-only have seen a gain of 0.011 to 0.017, so that answer is weak. It also cannot help the first vote a party casts, which is where
-most of the gap is, because no hearing has happened yet.
+**What this does and does not rule out.** At 2026's amount of data, moment A could only have shown a gain of roughly 0.003 to
+0.007, so anything that size or bigger is unlikely, and a smaller one is still possible. Nearly all rows are one session. For
+twin bills the test could only have seen 0.010 to 0.018, so that answer is weak. It also cannot help the first vote a party casts, which
+is where most of the gap is, because no hearing has happened yet.
 
 **What published work says.** Read in full: Thomas, Pang and Lee 2006 (what a speaker says predicts that speaker's own vote
 in that debate: 66%, 71% with who agrees with whom, against 58% for always guessing the common answer; they left party out and said it

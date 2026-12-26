@@ -22,8 +22,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import transcript_predict as T  # noqa: E402
+from content_votes import ANTI  # noqa: E402
 
-STOPS = re.compile(T.STOPPED.pattern + r"|\btabled\b", re.I)
+# Only motions whose YES stops the bill. "Failed to report" and "defeated" say how a vote came out: a yes there is FOR the
+# bill, so T.STOPPED (outcomes) must never be used here (gemini_review_patterns #84).
+STOPS = re.compile(ANTI.pattern + r"|incorporat", re.I)
 CUT = "2026-02-10"   # the second check learns before this day and scores from it on: about half the 2026 session
 
 

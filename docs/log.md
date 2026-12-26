@@ -14,7 +14,8 @@ whether they show how a party will vote.
 - **Decided:** none
 - **Learned:** the House video site marks each bill's second with its LIS link, live, and has a 2022 page marked too; Senate
   subcommittee talk on 329 bills never reached LIS that day, [[testing/committee_transcripts]]; no transcript measure improves
-  the call on how a party votes next, on the bill or its twin, [[testing/transcript_prediction]]
+  the call on how a party votes next, on the bill or its twin, [[testing/transcript_prediction]]; the review
+  caught votes on lost bills read backwards, fixed and rerun, [[failures/gemini_review_patterns]] #84
 - **Ideas:** a link that opens the video at your bill; past debates on similar bills in the drafting room,
   [[ideas/idea_list]]
 - **Left over:** the General Assembly's terms page is still empty, so read it again before scheduling anything,
