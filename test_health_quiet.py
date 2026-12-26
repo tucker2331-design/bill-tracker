@@ -172,6 +172,18 @@ f, _ = run(base, prof(580, party=300))
 check("a half-empty column in a full-size list still fails", any(x.startswith("Party filled") for x in f))
 f, _ = run(base + [a, b], prof(472, party=200))
 check("a half-empty column in a shorter list still fails", any(x.startswith("Party filled") for x in f))
+half = [prof(580, party=113) for _ in range(S.LEARN_MIN)]            # CA's Role column: 113 of 580, then 84 of 472
+short = [prof(472, party=84) for _ in range(3)]
+short[0]["flags"] = short[1]["flags"] = ["Party"]
+f, _ = run(half + short[:2], short[2])
+check("a column that stood still with the accepted list is accepted with it", (f, short[2].get("rows_accepted")), ([], True))
+f, _ = run(half + short, prof(472, party=84))
+check("…and stays quiet", f, [])
+f, _ = run(half + short, prof(472, party=60))
+check("…but a later fall from that level still fails", any(x.startswith("Party filled in 60 rows, down from 84") for x in f))
+moving = [prof(472, party=n) for n in (92, 92, 50)]
+f, _ = run(half + moving[:2], moving[2])
+check("a column still falling when the list is accepted is not accepted", any(x.startswith("Party filled") for x in f))
 f, _ = run(base, prof(570))
 check("ten members leaving is normal", f, [])
 

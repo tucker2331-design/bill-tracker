@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Committee transcript demo</title>
+<meta name="claude:search" content="A private demo of one Virginia House subcommittee meeting as a searchable transcript: pick a bill, read what was said, and open the video at that second. Dark page in the bill tracker's style.">
+<style>/*CHROME*/
+body { margin: 0; }
+.tools { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; margin-top: var(--s4); }
+.tools input { flex: 1 1 280px; max-width: 460px; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 9px 12px; }
+.split { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--s4); margin-top: var(--s4); align-items: start; }
+.list { display: grid; gap: 2px; position: sticky; top: 108px; }
+.pick { text-align: left; border: 0; background: transparent; color: var(--ink); border-radius: var(--radius-sm); padding: 9px 12px; display: block; width: 100%; }
+.pick:hover { background: var(--surface); } .pick.on { background: var(--fill); }
+.pick b { font-weight: 650; } .pick .r { display: flex; justify-content: space-between; gap: 8px; }
+.pick .d { display: block; color: var(--ink-soft); font-size: 13px; line-height: 1.35; }
+.pick .n { color: var(--ink-faint); font-size: 12.5px; white-space: nowrap; }
+.head { scroll-margin-top: 130px; }
+.head h2 { font-size: 19px; margin: 0; letter-spacing: -.01em; line-height: 1.3; }
+.head p { margin: 4px 0 0; color: var(--ink-soft); font-size: 13px; }
+.talk { margin-top: var(--s4); }
+.ln { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 6px 0; }
+.ln a { font-size: 12.5px; padding-top: 2px; }
+.ln p { margin: 0; max-width: 72ch; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.ln.mk { color: var(--ink-faint); font-size: 12.5px; padding: 8px 0 0; }
+mark { background: var(--fill-on); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } .list { position: static; } .topbar { gap: var(--s3); } }
+</style></head><body>
+<div class="appheader"><header class="topbar gut"><div class="brand">VA Bill Tracker</div>
+<div class="scope" role="group" aria-label="Scope"><button type="button" class="on">Tracking</button><button type="button">All</button></div><div class="spacer"></div><span class="muted">Private demo, not on the site</span></header>
+<nav class="nav gut" aria-label="Tabs"><a>Today</a><a class="active">Calendar</a><a>Search</a><a>War Room</a><a>Health</a></nav></div>
+<main class="main gut">
+<div class="wb-title"><h1 id="name"></h1><p id="sub"></p></div>
+<div class="tools"><input id="q" type="search" placeholder="Search what was said" aria-label="Search what was said"><span class="soft" id="count" role="status"></span></div>
+<div class="split"><nav class="list" id="list" aria-label="Bills heard"></nav><section class="grp"><div class="head" id="head"></div><div class="talk" id="talk"></div></section></div>
+<p class="foot">Words: automatic captions, so expect mistakes; check the video before quoting. A gap between lines is a change of speaker. Bill times, votes and member markers: the House's video page. Markers are typed by hand and run a little late, so they show who was up around then, not who said a line. Each bill opens 30 seconds early for the same reason.</p>
+</main>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const link = s => `https://www.youtube.com/watch?v=${D.id}&t=${Math.max(0, s)}s`;
+let at = 0, q = "";
+const hits = b => q ? b.rows.filter(r => r.say && r.say.toLowerCase().includes(q)) : [];
+const lit = t => { if (!q) return esc(t); const out = []; let i = 0, l = t.toLowerCase(), j; while ((j = l.indexOf(q, i)) >= 0) { out.push(esc(t.slice(i, j)), "<mark>", esc(t.slice(j, j + q.length)), "</mark>"); i = j + q.length; } return out.join("") + esc(t.slice(i)); };
+function draw() {
+  $("list").innerHTML = D.bills.map((b, i) => `<button type="button" class="pick${i === at ? " on" : ""}" aria-pressed="${i === at}" data-i="${i}"><span class="r"><b>${b.bill}</b><span class="n">${q ? hits(b).length + (hits(b).length === 1 ? " match" : " matches") : clock(b.s)}</span></span><span class="d">${esc(b.title)}</span></button>`).join("");
+  const b = D.bills[at], rows = q ? hits(b) : b.rows;
+  $("head").innerHTML = `<h2>${b.bill} · ${esc(b.title)}</h2><p>Patron: ${esc(b.patron)}</p><p>${esc(b.vote)}</p><p><a href="${link(b.s - 30)}" target="_blank" rel="noopener">Watch from ${clock(b.s)}</a></p>`;
+  $("talk").innerHTML = rows.map(r => r.mark ? `<div class="ln mk"><span></span><span>House marker: ${esc(r.mark)}</span></div>` : `<div class="ln"><a href="${link(r.t)}" target="_blank" rel="noopener" aria-label="Watch at ${clock(r.t)}">${clock(r.t)}</a><p>${lit(r.say)}</p></div>`).join("") || `<p class="soft">No match in this bill.</p>`;
+  const n = D.bills.reduce((s, x) => s + hits(x).length, 0);
+  $("count").textContent = q ? `${n} ${n === 1 ? "match" : "matches"} in ${D.bills.filter(x => hits(x).length).length} of ${D.bills.length} bills` : "";
+}
+$("name").textContent = D.committee;
+$("sub").textContent = `${D.date} · ${D.bills.length} bills · ${D.length_min} minutes`;
+$("list").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { at = +b.dataset.i; draw(); if (innerWidth <= 860) $("head").scrollIntoView({ block: "start" }); } };
+$("q").oninput = e => { q = e.target.value.trim().toLowerCase(); if (q && !hits(D.bills[at]).length) { const k = D.bills.findIndex(x => hits(x).length); if (k >= 0) at = k; } draw(); };
+draw();
+</script></body></html>
