@@ -2,17 +2,20 @@
 tags: [workflow, ideas, process]
 updated: 2026-12-26
 status: active
-open_loop: a proposal; the owner says yes, no or change it
+open_loop: two items open; one step at a time, transcripts first
 answers: what is the R&D lane | what should a thread do with spare usage | how do long-term ideas keep moving
 ---
 
-# R&D lane (proposal, not a rule yet)
+# R&D lane
 
 Owner, 2026-12-26: *"tell me what u think about establishing some sort of r and d thing in our new system so we can put
 certain tasks like the transcripts in it for long term developememrt when we have time and spare usage etc so it doesn't
 become a priority but it is still progressing."*
 
-**Opinion: yes, kept very small.** Without it, long bets either jump the queue or die. The danger is the opposite: an R&D
+**In use since 2026-12-26:** the owner put a second item in it: *"also put in the r and d category for the second place the
+drafting room"*. The five limits below are still our suggestion, not the owner's rule.
+
+**Kept very small.** Without it, long bets either jump the queue or die. The danger is the opposite: an R&D
 list becomes a second backlog that eats usage and never finishes. Five limits prevent that:
 
 1. **Three items at most, one worked on at a time.** A fourth waits on [[ideas/idea_list]].
@@ -24,9 +27,10 @@ list becomes a second backlog that eats usage and never finishes. Five limits pr
 
 In the Claude project it is one thread per step, started by the owner saying "R&D".
 
-## The list, if approved
+## The list, in order
 | Item | Question | Next small step | Stop if |
 |---|---|---|---|
-| Committee transcripts, Virginia | Can we show what was said on a bill, from a source that allows it? | demo made; next, time how fast the House's marks appear in January: [[testing/committee_transcripts]] | the marks come days late |
+| 1. Committee transcripts, Virginia | Can we show what was said on a bill, from a source that allows it? | demo made; next, time how fast the House's marks appear in January: [[testing/committee_transcripts]] | the marks come days late |
+| 2. Drafting room | Someone writing a bill already has AI and the internet. Where do they still lose time or get it wrong, and what could we do there that those tools can't? | write down one real bill's drafting from idea to filed version, step by step, using only our notes and AI; mark each step where the general tools were slow, wrong or couldn't know: [[ideas/drafting_war_room]] §13 | every step is already handled well by general tools |
 
 Related: [[workflow/project_setup]], [[workflow/ai_usage_budget]], [[state/current_status]].

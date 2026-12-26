@@ -60,15 +60,19 @@ export function TeamGate({ children }: { children: React.ReactNode }) {
     return () => { alive = false; };
   }, [email, check]);
 
-  // While a request is pending, look again whenever the tab comes back into view: an approval opens the app.
+  // While a request is pending, look again whenever the tab comes back into view: an approval opens the app. The same
+  // after a failed check, so a tab that woke without a network opens by itself.
   const pending = phase.kind === "status" && phase.status.membership === "not_member" && phase.status.request === "pending";
+  const lookAgain = pending || phase.kind === "error";
   useEffect(() => {
-    if (!pending) return;
+    if (!lookAgain) return;
     const onFocus = () => { if (document.visibilityState === "visible") void check(); };
     document.addEventListener("visibilitychange", onFocus);
     window.addEventListener("focus", onFocus);
-    return () => { document.removeEventListener("visibilitychange", onFocus); window.removeEventListener("focus", onFocus); };
-  }, [pending, check]);
+    window.addEventListener("online", onFocus);
+    return () => { document.removeEventListener("visibilitychange", onFocus); window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onFocus); };
+  }, [lookAgain, check]);
 
   if (!REQUIRE_SIGN_IN) return <RoleContext.Provider value={null}>{children}</RoleContext.Provider>;
   if (phase.kind === "status" && phase.status.membership === "member") {

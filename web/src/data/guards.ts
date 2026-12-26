@@ -4,7 +4,7 @@
 // browser, so the page keeps working with the repo private (docs/ideas/going_private.md A2). Any failed read is
 // "unavailable" / "unknown" — which the page shows red.
 import { sheetUrl, headerMatches } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 import { parseCsv } from "./gviz";
 import { parseRecent, type RunMark } from "./guard_rules";
 
@@ -32,9 +32,9 @@ const d = (s: string) => { const t = Date.parse((s || "").trim()); return Number
 
 export async function loadGuardStatus(): Promise<GuardLoad> {
   try {
-    const res = await apiFetch(sheetUrl("Guard_Status"), { cache: "no-store" });
+    const res = await readSheet(sheetUrl("Guard_Status"));
     if (!res.ok) return { status: "unavailable" };
-    const rows = parseCsv(await res.text());
+    const rows = parseCsv(res.text);
     if (!headerMatches(rows[0], GUARD_HEADER)) return { status: "unavailable" };   // gviz's wrong-sheet trap
     const runs = headerMatches(rows[0].slice(GUARD_HEADER.length), GUARD_HEADER_RUNS);
     return { status: "ok", rows: rows.slice(1).filter((r) => (r[1] || "").trim()).map((r) => ({

@@ -313,3 +313,14 @@ only), so claims about them are secondary.
   pages where nobody highlights the right part.
 - **Proposed test, not approved:** VA 2026 bills that were amended; compare whole versions with plain software; count harmful
   changes caught, missed, and false alarms against a hand-checked answer key.
+
+## §13 The real bar (owner, 2026-12-26)
+*"specificallly optomizing it in a sustainable way that will actually add to the user experience of generating a bill, assuming
+they already have access to modern tools like ai and the internet. you have lots of info on how we draft what it looks like its
+how we make it easier better smoother so much so that ppl flock towards our product instead of wasting time in their old
+methedology."*
+
+- **The rival is a chat window, a shared document and a search engine,** not another bill tracker. Anything those already do
+  well is not worth building.
+- **Sustainable** means it keeps working without anyone tending it, and costs nothing per use that we can't cover.
+- Second in the [[workflow/rnd_lane]]. The redlines test (§12) stays where it is, as the next normal job; its result feeds this.

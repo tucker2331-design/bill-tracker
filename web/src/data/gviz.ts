@@ -1,7 +1,7 @@
 import { sourceSessionCode } from "./session_rules";
 import { STATE, originChamber } from "../states";
 import { sheetUrl, BILL_TRACKER_TAB } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheetText } from "./sheet_read";
 import type { Bill, BillData, BillLink, Completeness, Copatron, FloorEvent, HistoryRow, LatestVote, Meeting, Outcome, Chamber } from "./types";
 
 // --- CSV (RFC4180) parser ----------------------------------------------------------------------
@@ -171,22 +171,9 @@ function inferSessionCode(dataAsOf: Date | null): string {
   return `${year}1`;
 }
 
-const FETCH_TIMEOUT_MS = 20000;
-
 export async function loadBillData(): Promise<BillData> {
-  // Bound the fetch so a stalled request can't leave the app loading forever.
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-  let text: string;
-  try {
-    const res = await apiFetch(sheetUrl(BILL_TRACKER_TAB), { cache: "no-store", signal: ctrl.signal });
-    if (!res.ok) throw new Error(`gviz fetch failed: HTTP ${res.status}`);
-    text = await res.text();
-  } catch (e) {
-    throw new Error(ctrl.signal.aborted ? `data request timed out after ${FETCH_TIMEOUT_MS / 1000}s` : String((e as Error)?.message || e), { cause: e });
-  } finally {
-    clearTimeout(timer);
-  }
+  // The largest read on the site; the longer limit lets a slow phone finish it. Second try: sheet_read.ts
+  const text = await readSheetText(sheetUrl(BILL_TRACKER_TAB), 45_000);
 
   const rows = parseCsv(text);
   // Shape sanity-check: a 200 that isn't our CSV (an HTML error/login page, a renamed tab) must NOT

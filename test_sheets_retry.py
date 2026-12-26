@@ -64,6 +64,14 @@ import inspect
 from gspread.client import Client
 check("gspread builds the client from the class it is given (Gemini #271's 'pass an instance' would break this)",
       "http_client(auth, session)" in inspect.getsource(Client.__init__))
+# settle(): the end-of-run last try (audit #212: a lost Action_Where left the run green)
+waits, st = [], {"a": "write failed: X"}
+check("settle: nothing pending costs no wait", R.settle([], st, (KeyError,), "ZZ", sleep=waits.append) == [] and waits == [])
+check("settle: a write that works the second time is recorded as written", R.settle([("a", "Tab_A", lambda: None)], st, (KeyError,), "ZZ",
+      sleep=waits.append) == [] and st["a"] == "ok" and waits == [R.SETTLE_WAIT_S] and R.SETTLE_WAIT_S > 60)
+def _still_down(): raise KeyError("429")
+check("settle: a write that still fails is named, and the others still run", R.settle([("a", "Tab_A", _still_down), ("b", "Tab_B", lambda: "ok: 3 rows")], st,
+      (KeyError,), "ZZ", sleep=waits.append) == ["Tab_A"] and st == {"a": "write failed: KeyError", "b": "ok: 3 rows"})
 # a stubbed gspread (as test_pr_c3_helper_v2.py does) must not break importing this module
 import importlib, types
 real = sys.modules["gspread"]

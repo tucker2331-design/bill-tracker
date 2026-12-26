@@ -111,7 +111,10 @@ export async function handleSheet(url, env) {
   }
   return new Response(upstream.body, {
     status: 200,
-    headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "private, no-store",
+    // Sent as text/plain on purpose: Cloudflare compresses text/plain on the way to the browser and does NOT compress
+    // text/csv (its published list, read 2026-12-26). As text/csv Pennsylvania's bills were 14.5 MB on every open, about
+    // 1.4 MB compressed (audit #211).
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "private, no-store",
                "x-sheet-auth": token ? "service_account" : "none" },
   });
 }

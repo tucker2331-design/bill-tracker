@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Virginia General Assembly bill tracker for lobbyists." />
     <title>Bill Tracker</title>
+    <script>
+      // A tab reopened after days can start from a saved copy of this page that names files a newer release replaced: the
+      // screen was blank until a hard refresh (audit #211). Load the page afresh, at most once a minute.
+      addEventListener("error", function (e) {
+        var f = e.target && (e.target.src || e.target.href);
+        if (!f || f.indexOf(location.origin + "/assets/") !== 0) return;
+        var k = "bt-reloaded", last = 0;
+        try { last = +sessionStorage.getItem(k) || 0; if (Date.now() - last < 60000) return; sessionStorage.setItem(k, Date.now()); }
+        catch (_) { return; }
+        location.reload();
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>

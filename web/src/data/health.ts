@@ -5,7 +5,7 @@
 // new backend. These are operational metrics the worker already emits (Standard #4 self-describing errors).
 import { parseCsv } from "./gviz";
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheetText } from "./sheet_read";
 
 const SHEET1 = "Sheet1";
 const FETCH_TIMEOUT_MS = 12000;
@@ -30,17 +30,7 @@ export interface HealthData {
 
 const gvizUrl = (opts: { tq?: string; range?: string; headers?: string }) => sheetUrl(SHEET1, opts);
 
-async function fetchText(u: string): Promise<string> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await apiFetch(u, { cache: "no-store", signal: ctrl.signal });
-    if (!res.ok) throw new Error(`gviz fetch failed: HTTP ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
-}
+const fetchText = (u: string): Promise<string> => readSheetText(u, FETCH_TIMEOUT_MS);
 
 // The SYSTEM_METRICS payload is a JSON object of counters (mostly numbers; a couple of strings like
 // gap_cause). Keep the numeric ones for the gauges; pass-through, no derivation.

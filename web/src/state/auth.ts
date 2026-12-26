@@ -23,6 +23,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { GOOGLE_CLIENT_ID } from "../config";
+import { START_WAITS_S, retryableStatus, withRetry } from "../data/retry";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 
@@ -53,22 +54,32 @@ const emit = () => listeners.forEach((l) => l(current));
 const markReady = () => { if (!ready) { ready = true; readyListeners.forEach((l) => l(true)); } };
 
 /**
- * Ask the Worker whether this browser already has a session. Runs once per page load. Any failure (offline,
- * 401, 503) leaves us signed out and READY -- the sign-in button is the honest answer -- and is logged.
+ * Ask the Worker whether this browser already has a session. A failure to ASK (offline, 503) is tried again: a tab waking
+ * after days asks before the network is back, and one miss used to show "Sign in" to someone still signed in (audit
+ * #211). If it still cannot ask, the button shows and the next return to the tab, or the network coming back, asks again.
  */
 let restoring: Promise<void> | null = null;
 export function restoreSession(): Promise<void> {
   if (restoring) return restoring;
-  restoring = fetch("/api/session", { credentials: "same-origin", cache: "no-store" })
+  const askAgainLater = () => {
+    const again = () => {
+      window.removeEventListener("online", again); window.removeEventListener("focus", again);
+      if (!current) { restoring = null; void restoreSession(); }
+    };
+    window.addEventListener("online", again); window.addEventListener("focus", again);
+  };
+  restoring = withRetry(() => fetch("/api/session", { credentials: "same-origin", cache: "no-store" }),
+    (r) => retryableStatus(r.status), START_WAITS_S)
     .then(async (r) => {
       if (r.ok) {
         const d = await r.json();
         if (d?.email && !current) { current = { email: d.email, name: d.name || d.email }; emit(); }
       } else if (r.status !== 401) {
         console.warn("session check failed: HTTP " + r.status);
+        askAgainLater();
       }
     })
-    .catch((e) => console.warn("session check failed:", e))
+    .catch((e) => { console.warn("session check failed:", e); askAgainLater(); })
     .finally(markReady);
   return restoring;
 }

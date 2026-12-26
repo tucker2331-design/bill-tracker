@@ -162,6 +162,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   // ── THE ONE LIST ──
   const c = completeness, m = h?.metrics ?? {};
   const universe = c?.universe_count ?? 0, written = c?.records_written ?? 0, total = m.total_processed ?? 0;
+  const rowsRead = !!h && (total > 0 || (m.total_processed === 0 && m.legevent_route_blank != null && h.sessionActive === false));
   // The speed switch sets the limit when it promises an interval (daily / 4h / instant, or a daily source): a learned
   // rhythm would still expect the OLD speed for a while after a switch and raise a false "stale".
   const speedLimit = speedLimitHours();
@@ -207,7 +208,8 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
              typeof cx?.class_note === "string" ? cx.class_note : ""].filter(Boolean).join("; ") || undefined },
     { id: "patron", cat: "Completeness", name: "Bills with no chief patron", value: c && written > 0 ? c.patron_missing ?? written - (c.patron_present ?? 0) : null, of: written || undefined, limit: 0, max: 20, impeaches: "no" },
     // the old 8% band, expressed as the count it allows out of this cycle's rows
-    { id: "unclass", cat: "Completeness", name: "Rows with no class", value: h && total > 0 ? m.legevent_route_blank ?? 0 : null, of: total || undefined, limit: Math.floor(0.08 * total), max: Math.floor(0.25 * total) || 1, impeaches: "no" },
+    // Between sessions the calendar processes 0 rows, a real reading of nothing wrong. In session, or with the row count or the session state missing, 0 is unknown
+    { id: "unclass", cat: "Completeness", name: "Rows with no class", value: rowsRead ? m.legevent_route_blank ?? 0 : null, of: total || undefined, limit: Math.floor(0.08 * total), max: Math.floor(0.25 * total) || 1, impeaches: "no" },
     { id: "billage", cat: "Freshness", name: "Bill data age" + speedNote, value: dataAsOf ? +hoursSince(dataAsOf).toFixed(1) : null, limit: billLimit, max: billLimit * 4, unit: "h", impeaches: "no" },
     { id: "calage", cat: "Freshness", name: "Calendar data age" + speedNote, value: h?.calendarFreshness ? +hoursSince(h.calendarFreshness).toFixed(1) : null, limit: calLimit, max: calLimit * 4, unit: "h", impeaches: "no" },
     // Is each LIS file still moving? (feed_liveness.py) Our copy matching a frozen file passes every other check; this

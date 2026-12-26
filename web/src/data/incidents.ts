@@ -6,7 +6,7 @@
 //
 // Row shape: StartUTC | EndUTC | Class | Summary | DetectedBy
 import { sheetUrl, headerMatches } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 import { parseCsv } from "./gviz";
 
 const TAB = "Incident_Log";
@@ -159,9 +159,9 @@ export function dayStrip(spans: [number, number][], genesis: number | null, nowM
 export async function loadCounter(): Promise<CounterState> {
   const url = sheetUrl(TAB);
   try {
-    const res = await apiFetch(url, { cache: "no-store" });
+    const res = await readSheet(url);
     if (!res.ok) return keepOr(`HTTP ${res.status}`);
-    const txt = await res.text();
+    const txt = res.text;
     // A missing tab comes back as an HTML error page, not CSV — that is "not seeded yet", not a failure.
     // After a good read the tab exists, so the same page is a failed read (keepOr keeps the last good one).
     if (txt.trimStart().startsWith("<") || /"status":"error"/.test(txt)) return _counterOk ? keepOr("error page") : EMPTY;

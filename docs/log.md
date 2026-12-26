@@ -8,6 +8,18 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-26] fix | Tabs left open for days get stuck; two Health problems; a hidden failed write
+Owner: both sites "wouldnt load for me after … they had been sitting as a open tab for several days", and "there are still
+health issues so idk what u r saying about clear". Right on both. "Clear" came from the guard's tabs, not the dashboards. All
+three dashboards were then opened signed in: Virginia 3 problems, Pennsylvania 1, California 0. Virginia is down to 2.
+- **Decided:** the R&D lane is in use, transcripts first and the drafting room second, [[workflow/rnd_lane]]
+- **Learned:** five ways one failed request left a tab stuck, and Pennsylvania's bills sent uncompressed at 14.5 MB; a tab
+  that was not written left the run green, [[failures/assumptions_audit]] #211, #212
+- **Ideas:** the drafting room measured against a chat window and a shared document, and running the transcripts dry,
+  [[ideas/idea_list]]
+- **Left over:** three known Health lines that need the owner's word on how to show them, [[state/current_status]]; how
+  each party votes next, planned, [[testing/transcript_prediction]]
+
 ## [2026-12-26] research | Transcripts as a prediction input, first tries
 Built the test the owner asked for: do hearings improve forecasts of what happens to a bill next? Rules were written first and
 a third of the bills locked away. Nothing beats our strongest baseline, so nothing changes in the live forecasts. Older

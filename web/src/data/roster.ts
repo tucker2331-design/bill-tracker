@@ -2,7 +2,7 @@
 // Same caching rule as the War Room calls: an "unavailable" answer is never cached (the #240 lesson), so a missing
 // tab or a transient error does not stick for the session; the page then says the roster is unavailable.
 import { sheetUrl } from "../config";
-import { apiFetch } from "../state/auth";
+import { readSheet } from "./sheet_read";
 import { parseCsv } from "./gviz";
 import { parseRosterGrid, type RosterLoad } from "./roster_rules";
 
@@ -17,8 +17,8 @@ let lastOk: RosterLoad | null = null;
 
 export function loadRoster(epoch = 0): Promise<RosterLoad> {
   if (cached && cached.epoch === epoch) return cached.p;
-  const p: Promise<RosterLoad> = apiFetch(sheetUrl(TAB), { cache: "no-store" })
-    .then(async (res) => (res.ok ? parseRosterGrid(parseCsv(await res.text())) : { status: "unavailable", reason: "no_tab" } as RosterLoad))
+  const p: Promise<RosterLoad> = readSheet(sheetUrl(TAB))
+    .then((res) => (res.ok ? parseRosterGrid(parseCsv(res.text)) : { status: "unavailable", reason: "no_tab" } as RosterLoad))
     .catch((e) => {
       console.warn("Committee roster: read failed", e);
       return { status: "unavailable", reason: "no_tab" } as RosterLoad;
