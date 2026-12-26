@@ -30,6 +30,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
+| Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
@@ -47,7 +48,7 @@ Smaller owner steps (Slack webhook, sheet access, database updates, deleting a b
 before asking: [[state/status_archive_2026H2]].
 
 ## READY (approved, in order; anything visible still gets its demo first)
-1. Legislator page: how a member voted on bills the team supports or opposes. Demo first ([[ideas/legislator_portfolio]] §8).
+1. Legislator page: how a member voted on bills the team supports or opposes. Demo made, waiting for the owner ([[ideas/legislator_portfolio]] §8).
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
 4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
