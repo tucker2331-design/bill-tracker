@@ -1,4 +1,6 @@
 name: "CA · Bills · Update"
+# Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
+run-name: "CA · Bills · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
 # California's own job: the CA intake (states/ca_*) written to CA's OWN spreadsheet (CA_SPREADSHEET_ID).
 # Fetch rules: Legislative Counsel's pubinfo bulk files only (the interactive leginfo site is never fetched), streamed

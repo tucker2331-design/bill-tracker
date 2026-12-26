@@ -83,6 +83,27 @@ ok(T.judge_runs(T.production_runs(hist, "ny_bill_tracker.yml"), day, NOW)["state
    "a successful check-config dispatch does not erase a failed scheduled write")
 ok(T.judge_runs(T.production_runs(hist, "incident_ledger.yml"), day, NOW)["state"] == "ok",
    "a workflow whose dispatch IS production work may recover by dispatch")
+# 2026-12-26 (#209): a fixed job stayed red until its next scheduled run.
+main = lambda r, title="": {**r, "head_branch": "main", "display_title": title}  # noqa: E731
+fixed = [main(hist[0], "PA · Bills · Update · live write"), hist[1], hist[2]]
+tested = [main(hist[0], "PA · Bills · Update · test run"), hist[1], hist[2]]
+branch = [{**fixed[0], "head_branch": "claude/x"}, hist[1], hist[2]]
+judge = lambda h, **k: T.judge_runs(T.production_runs(h, "pa_bill_tracker.yml", **k), day, NOW)["state"]  # noqa: E731
+ok(judge(fixed) == "ok", "a manual live write that worked ends the failure")
+ok(judge(tested) == "failing", "a test run does not")
+ok(judge(branch) == "failing", "a live write from another branch does not")
+ok(judge([main(hist[0]), hist[1], hist[2]], no_inputs=True) == "ok", "a job with no inputs does the same work whoever starts it")
+bad = [main(ev(run(1, "failure"), "workflow_run")), ev(run(3, "success"), "schedule")]
+ok(judge(bad, no_inputs=True) == "failing", "and its unscheduled failures count too")
+ok(T.takes_no_inputs("accuracy_sentinel.yml") and T.takes_no_inputs("completeness_tripwire.yml"), "read from the file: no inputs")
+ok(not T.takes_no_inputs("pa_bill_tracker.yml") and not T.takes_no_inputs("ny_bill_tracker.yml"), "read from the file: has a mode")
+for fn in sorted(os.listdir(os.path.join(T.ROOT, ".github", "workflows"))):
+    text = open(os.path.join(T.ROOT, ".github", "workflows", fn), encoding="utf-8").read()
+    if "options: [dry-run, write]" in text and "schedule:" in text:
+        ok(f"'{T.LIVE_WRITE}'" in text and "run-name:" in text, f"{fn} names its live writes")
+ok(T.cron_period("23 * * * 1-5") == (T.timedelta(days=3), "weekdays"), "hourly on weekdays is not weekly")
+ok(T.cron_period("23 * * * 1-5 | 23 12 * * 0,6")[1] == "daily", "weekdays plus weekends is daily")
+ok(T.cron_period("0 1 * * 1 | bad")[0] is None, "one unreadable cron of two is reported")
 # Gemini: malformed inputs are reported, never a crash.
 ok(T.cron_period(15)[0] is None and T.cron_period(None)[0] is None, "non-string cron -> unreadable, not a crash")
 real = {fn for fn, _n, _c, _w in T.scheduled_workflows()}

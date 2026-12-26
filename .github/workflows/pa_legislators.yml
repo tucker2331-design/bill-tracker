@@ -1,4 +1,6 @@
 name: "PA · Legislators · Update"
+# Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
+run-name: "PA · Legislators · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
 # Pennsylvania's Member_Stats tab: every member's legislator-page numbers (legislators/pa_job.py), from PA's Bill
 # History exports (the current session and the three before it), Open States' per-session vote files (CC0) and the

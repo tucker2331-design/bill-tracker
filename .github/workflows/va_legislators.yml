@@ -1,4 +1,6 @@
 name: "VA · Legislators · Update"
+# Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
+run-name: "VA · Legislators · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
 # Virginia's Legislators tab: one row per member (name, chamber, district, party, offices, official page), keyed by the
 # LIS member number the bill tab already uses (Patron ID, co-patron member_id). The legislator page's header reads it.

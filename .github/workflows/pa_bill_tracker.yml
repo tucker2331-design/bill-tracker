@@ -1,4 +1,6 @@
 name: "PA · Bills · Update"
+# Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
+run-name: "PA · Bills · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
 # Pennsylvania's own scheduled job: the PA intake (states/pa_*) written to PA's OWN spreadsheet (PA_SPREADSHEET_ID).
 # Fetch rules (owner 2026-10-31): bulk feeds only, at most one request per URL per hour, one at a time, honest UA,
@@ -8,6 +10,7 @@ name: "PA · Bills · Update"
 on:
   schedule:
     - cron: "23 * * * 1-5"
+    - cron: "23 12 * * 0,6"   # one run each weekend day, so a failure late on Friday is not left standing until Monday
   workflow_dispatch:
     inputs:
       mode:
