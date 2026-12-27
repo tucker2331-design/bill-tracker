@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-12-26
+updated: 2026-12-27
 status: active
 answers: what are we working on now | what is waiting on the owner | what is next
 ---
@@ -29,6 +29,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Decision or step | Needed by | Where |
 |---|---|---|
 | Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
+| Add this repository to the scheduled task "Health check, every site" (its page in Claude, under scheduled tasks) | its first run | [[architecture/state_health]] |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
@@ -78,11 +79,11 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
+- **2026-12-27:** every Health tab is read four times a day and new problems get fixed by one routine: the `health` skill ([[architecture/state_health]]). Look at the first days of runs.
 - **2026-12-26:** tabs left open for days recover by themselves; large sheets sent compressed ([[failures/assumptions_audit]]
   #211, #212)
 - **2026-12-26:** every open Health alarm on the three sites traced and fixed at the cause
   ([[failures/assumptions_audit]] #204-#208). Read them again in the first week after Jan 13.
 - **2026-12-24:** the site check, a one-page status, one idea list, and short instructions with a register of every rule
   ([[workflow/rules_register]]).
-- **2026-12-21:** War Room lanes and click-a-day timeline (#346, #347).
-- **2026-12-21:** legislator page v9, address lookup, co-patron party letters (#343, #344, #345).
+- **2026-12-21:** War Room lanes, click-a-day timeline, legislator page v9, address lookup, co-patron party letters (#343, #344, #345).

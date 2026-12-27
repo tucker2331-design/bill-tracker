@@ -72,6 +72,15 @@ Proof that the check is independent AND agrees with each adapter when both are r
 - New York has no site; its Health lives in its sheet until one exists.
 - Actions minutes: measure the new jobs ([[ideas/going_private]] budget).
 
+## The scheduled check (2026-12-27)
+The jobs above check the data and write the Health tab. Nothing read the tab and acted, so a false "never" sat there unnoticed. A scheduled Claude run now does, four times a day (02:23, 08:23, 14:23, 20:23
+Eastern). It reads only our own sheets, never a state's site. The routine is the `health` skill; the reader is `tools/verify_site/health.py` (22 seconds for three tabs, measured 2026-12-27).
+- **New or known.** A line is known only while `states/health_known.json` gives its cause, and only until its recheck date. The same alert about different rows, or a worse state, is new. This changes no alarm and
+  nothing on screen.
+- **Anything red counts,** including kinds nobody listed. On its first run it found a "No result" that a careful read by hand had missed.
+- **Cost.** With nothing new, a run is one command and one line. No paid service. Whether the account can ever spend extra credit is the owner's own setting; a run cannot see or change it.
+- **Limit:** if plan usage has run out, that check does not happen. The guards and the tab itself keep working without it, and the line is still new at the next run.
+
 ## The lines still open, and what each really is (2026-12-26, read from the dashboards themselves)
 **Never call Health clear from Guard_Status or Incident_Log.** The dashboard also draws checks from the bill payload and the
 calendar, and a failed read, none of which reach those tabs. Open it signed in: `tools/verify_site/run.mjs --pages /health`.

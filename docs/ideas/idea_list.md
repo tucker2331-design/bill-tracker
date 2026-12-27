@@ -15,6 +15,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 
 | Idea | Stage | What's next, or why | Where |
 |---|---|---|---|
+| Check every Health tab every 4 to 6 hours, with one standard way to fix what it finds for good, on plan usage only | Live | no new GitHub job, on the owner's question. Look at the first days of runs | [[architecture/state_health]] |
 | Never have a Health problem: find causes and stop them coming back | Approved | standing goal; next watch is the first weeks from Jan 13 | [[architecture/state_health]] |
 | Transcripts of Virginia committee meetings, as others have vibe-coded | Demo | private demo made; owner says whether to go on | [[testing/committee_transcripts]] |
 | Run the transcripts dry: every kind of useful information they could give the site, if it can run by itself every session | Testing | 11 uses weighed; best is a link that opens the House video at your bill. Time it in January | [[testing/committee_transcripts]] |

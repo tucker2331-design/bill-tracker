@@ -1,0 +1,73 @@
+{
+ "about": "Lines on a Health tab that a person or thread has traced to a cause we do not control. Read by tools/verify_site/health.py. Never list a fault of ours here: fix it. After recheck_by the line counts as new again, so nothing is excused for good. This changes no alarm and nothing on the site.",
+ "sites": {
+  "VA": [
+   {
+    "name": "Bill actions where LIS's chamber and the committee disagree",
+    "status": "over limit",
+    "detail_has": "2 · limit 0",
+    "why": "LIS gave two old rows (SB102, SB139) the wrong chamber's committee code. We show LIS's own chamber label; nothing published is wrong (assumptions_audit #182).",
+    "clears_when": "LIS corrects the rows, or the owner approves showing reviewed rows as known",
+    "recheck_by": "2027-01-27"
+   },
+   {
+    "name": "Alert · bill job · Upstream data quirk",
+    "status": "heads up",
+    "detail_has": "Action_Where: 2 history rows where LIS's chamber code disagrees",
+    "why": "LIS gave two old rows (SB102, SB139) the wrong chamber's committee code. We show LIS's own chamber label; nothing published is wrong (assumptions_audit #182).",
+    "clears_when": "with the line above",
+    "recheck_by": "2027-01-27"
+   },
+   {
+    "name": "Governor action codes",
+    "status": "?",
+    "detail_has": "",
+    "why": "Needs new bill actions to read, and none came in the last run. A tick would be a guess.",
+    "clears_when": "the 2027 session (from 2027-01-13) has actions",
+    "recheck_by": "2027-01-20"
+   },
+   {
+    "name": "Refid namespaces",
+    "status": "?",
+    "detail_has": "",
+    "why": "Needs new bill actions to read, and none came in the last run. A tick would be a guess.",
+    "clears_when": "the 2027 session (from 2027-01-13) has actions",
+    "recheck_by": "2027-01-20"
+   },
+   {
+    "name": "Reference types",
+    "status": "?",
+    "detail_has": "",
+    "why": "Needs new bill actions to read, and none came in the last run. A tick would be a guess.",
+    "clears_when": "the 2027 session (from 2027-01-13) has actions",
+    "recheck_by": "2027-01-20"
+   },
+   {
+    "name": "Where the rows went · of 0",
+    "status": "No result.",
+    "detail_has": "",
+    "why": "The calendar processes 0 rows between sessions, so there is nothing to split (assumptions_audit #212).",
+    "clears_when": "the 2027 session (from 2027-01-13) has actions",
+    "recheck_by": "2027-01-20"
+   }
+  ],
+  "PA": [
+   {
+    "name": "Bills whose committee has no published member list",
+    "status": "no result",
+    "detail_has": "",
+    "why": "The state's committee feeds list no members until the 2027-2028 committees are named (assumptions_audit #207).",
+    "clears_when": "the state publishes its member lists",
+    "recheck_by": "2027-02-01"
+   },
+   {
+    "name": "Shape watch",
+    "status": "never",
+    "detail_has": "",
+    "why": "The state's committee feeds list no members until the 2027-2028 committees are named (assumptions_audit #207).",
+    "clears_when": "the state publishes its member lists",
+    "recheck_by": "2027-02-01"
+   }
+  ]
+ }
+}
