@@ -590,6 +590,19 @@ def _carry_since(rows, prior):
     return rows
 
 
+def _carry_success(rows, prior, now):
+    """When each check last passed. A check that runs inside this guard passed just now if it is ok; if it is not, its
+    last pass is the one on the previous status. Workflow rows keep what GitHub's run history says, blank included."""
+    for r in rows:
+        if r["check"].startswith("workflow:") or r["last_success"]:
+            continue
+        if r["state"] == "ok":
+            r["last_success"] = now
+        else:
+            r["last_success"] = _parse_ts((prior.get(r["check"]) or {}).get("LastSuccessUTC"))
+    return rows
+
+
 _SHEETS: dict = {}
 
 
@@ -636,7 +649,7 @@ def write_status(rows, now, sheet=None):
         ws = sh.add_worksheet(title=STATUS_TAB, rows=100, cols=len(STATUS_HEADER))
         prior = {}
         print(f"🆕 [trust_surface] created the {STATUS_TAB} tab")
-    rows = _carry_since(rows, prior)
+    rows = _carry_success(_carry_since(rows, prior), prior, now)
     values = [STATUS_HEADER] + [[_iso(now), r["check"], r["label"], r["state"], _iso(r["since"]),
                                  _iso(r["last_success"]), r["fails"], r["every"], r["detail"], r["url"],
                                  _iso(r.get("last_run")), r.get("recent", "")]
