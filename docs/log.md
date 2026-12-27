@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-27] check | All three Health tabs read at 21:04 UTC
+California verified clean. Virginia 2 open lines (SB102, SB139) and Pennsylvania 1 (member lists), all already known; no failed job, no incident opened since 2026-12-26.
+- **Decided:** none
+- **Learned:** what Virginia's three "?" marks are and when they should clear, [[architecture/state_health]]
+- **Ideas:** none
+- **Left over:** the owner was offered a picture of the two wording and alarm changes, [[architecture/state_health]]
+
 ## [2026-12-27] fix | Health no longer says "never" beside a check that just passed
 The guard never saved when its own checks last passed; now it does, for every state.
 - **Decided:** none
