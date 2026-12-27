@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-27] feature | Every Health tab is read four times a day, with one way to fix what is new
+- **Decided:** owner asked for it, on plan usage only, and questioned a new GitHub job, so there is none, [[workflow/rules_register]]
+- **Learned:** our jobs wrote the tab but nothing read it; the reader found a line a read by hand missed, [[architecture/state_health]]
+- **Ideas:** [[ideas/idea_list]]
+- **Left over:** look at the first days of runs, [[state/current_status]]
+
 ## [2026-12-27] check | All three Health tabs read at 21:04 UTC
 California verified clean. Virginia 2 open lines (SB102, SB139) and Pennsylvania 1 (member lists), all already known; no failed job, no incident opened since 2026-12-26.
 - **Decided:** none

@@ -30,6 +30,7 @@ on:
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'tools/verification/**'
+      - 'tools/verify_site/**'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
@@ -60,6 +61,7 @@ on:
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'tools/verification/**'
+      - 'tools/verify_site/**'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
@@ -119,6 +121,7 @@ jobs:
             test_trust_surface_guard.py \
             test_shape_watch.py \
             test_site_probe.py \
+            test_health_read.py \
             test_state_checks.py \
             test_bill_outcome_provenance.py \
             test_bill_tracker_cells.py \
