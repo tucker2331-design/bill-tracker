@@ -244,4 +244,11 @@ finally:
             os.environ[k] = v
 ok(_probed == [("VA", "Bill_Tracker"), ("PA", "Bill_Tracker"), ("CA", "Bill_Tracker")],
    f"the site probe runs for VA, PA and CA, never NY: {_probed}")
+# A check that runs inside the guard says when it last passed; Health showed "never" beside a pass (assumptions_audit #214)
+_was = {"LastSuccessUTC": "2026-12-01T00:00:00Z"}
+_got = T._carry_success([{"check": c, "state": s, "last_success": None} for c, s in (
+    ("check:site", "ok"), ("check:shape", "failing"), ("check:new", "failing"), ("workflow:x.yml", "ok"))],
+    {"check:shape": _was, "workflow:x.yml": _was}, NOW)
+ok([r["last_success"] for r in _got] == [NOW, T._parse_ts(_was["LastSuccessUTC"]), None, None],
+   "ok = now; failing keeps its last pass; a first failure has none; a job's own run history is never overwritten")
 print(f"ALL {_checks} trust-surface guard tests passed")

@@ -3,7 +3,6 @@ tags: [testing, committee, transcripts, votes, virginia]
 updated: 2026-12-26
 status: active
 answers: which committees are bipartisan | which committee gives opponents time to speak | does this committee treat minority party bills differently | who gets called on in committee | how do committees differ from each other | how long will I get to testify | what else can transcripts tell us | what did the Senate subcommittee recommend | does the full committee follow its subcommittee | is the second chamber easier | does being last on the agenda hurt
-open_loop: Senate subcommittee recommendations lift the forecast from 79% to 91% but we have no source that is fast enough and allowed; the owner decides whether to ask the Senate Clerk
 ---
 
 # How committees behave: who gets heard, and whose bills move
@@ -61,7 +60,8 @@ control the gain is z 4.9. **But 81 of the 99 went to the full committee the sam
 
 **Why it can't be used yet.** The full committee votes a middle of 2 days later; the Archive posted these recordings a middle of 285 days later. LIS's "Senate subcommittee offered" rows say nothing (bills
 go on at the same rate with or without one, 2025 and 2026). No published list was found: two web searches and the Assembly's own page index (`vga.virginia.gov/llms.txt`). The Senate's own video is closed
-to automated reading, so it stays off. What is left: **ask the Senate Clerk** whether recommendations are, or could be, published, or whether captions may be read.
+to automated reading, so it stays off. Asking the Senate Clerk was offered and turned down
+(owner, 2026-12-27: "Skip the Clerk"), so this is parked. Reopen it only if an allowed, prompt source appears.
 
 **Limits:** Virginia only; almost all 2026; a recording exists only for the meetings the Archive holds; words, not source codes, so none of the caption findings may go on the site as they are (rule 3). The
 vote-based ones could be, once rebuilt on codes. Code: `committee_behaviour.py` (votes), `committee_hearings.py` (captions).
