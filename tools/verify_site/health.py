@@ -26,12 +26,14 @@ def sites(root: str = ROOT) -> list[str]:
     out = set()
     for f in glob.glob(os.path.join(root, "wrangler*.toml")):
         with open(f, encoding="utf-8") as fh:
-            out |= set(re.findall(r'^\s*BILL_TRACKER_STATE\s*=\s*"([A-Z]+)"', fh.read(), re.M))
+            out |= set(re.findall(r"""^\s*BILL_TRACKER_STATE\s*=\s*["']([A-Z]+)["']""", fh.read(), re.M))
     return sorted(out)
 
 
 def explains(entry: dict, line: dict) -> bool:
-    return entry["name"] == line["name"] and entry["status"] == line["status"] and entry["detail_has"] in line["detail"]
+    # from the start and never into a longer number: "2 · limit 0" must not explain "12 · limit 0"
+    return (entry["name"], entry["status"]) == (line["name"], line["status"]) and bool(
+        re.match(re.escape(entry["detail_starts"]) + r"(?!\d)" if entry["detail_starts"] else "", line["detail"]))
 
 
 def judge(lines: list[dict], known: list[dict], today: str) -> dict:
@@ -81,7 +83,10 @@ def attempt(state: str, out: str, build: bool) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    out = argv[argv.index("--out") + 1] if "--out" in argv else tempfile.mkdtemp(prefix="health_")
+    if argv[-1:] == ["--out"]:
+        print("--out needs a folder")
+        return 2
+    out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else tempfile.mkdtemp(prefix="health_")
     os.makedirs(out, exist_ok=True)
     with open(KNOWN, encoding="utf-8") as fh:
         known = json.load(fh)["sites"]
