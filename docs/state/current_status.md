@@ -32,7 +32,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list | Jan 13 | [[state/open_anti_patterns]] #24 |
 | Health: settle rows where Virginia's own chamber and committee disagree from its second file (tested, no gap found; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
-| Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
+| Virginia's 2027 member lists, blank today: the daily run is built and tested, not switched on (PR 396). Look at the result and say yes or no | Jan 13 | [[architecture/war_room_lists]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |

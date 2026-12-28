@@ -26,7 +26,14 @@ It runs daily (cadence: [[knowledge/lis_api_safety]]) and stops early when nothi
 Each reason is counted in the run's log.
 
 ## How right it is
-RESULTS
+As if it were **January 25, 2026**, against how members then voted (backtest run 52390569230): 1,091 of 2,353 open bills had a list, 803 were waiting for a subcommittee.
+
+| Chamber | Bills later voted on | Calls right | Voters who were not on the list |
+|---|---|---|---|
+| House | 368 | 1,810 of 1,971 (91.8%) | 86 of 3,149 |
+| Senate | 601 | 5,190 of 5,796 (89.5%) | 467 of 8,565 |
+
+The backtest guesses each room's members from who voted there, because no dated list from January 2026 was kept; the live run has LIS's own list.
 
 The page's footer quotes a different test, the **2026 replay** (13,393 of 14,092, 95%), which knew the votes up to the evening before and who turned up. The live lists face the harder case.
 

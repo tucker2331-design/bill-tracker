@@ -30,7 +30,7 @@ on:
         default: dry-run
         options: [dry-run, preview, backtest, replay-2026-dry, replay-2026, write]
       day:
-        description: "The day a backtest pretends it is (2026 session)"
+        description: "The day a backtest pretends it is, in last session"
         type: string
         default: "2026-01-25"
 
