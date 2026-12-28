@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] check | The filing lock stops an unfiled project thread
+A fresh thread tried to finish without filing and was stopped; it filed and finished. The owner uploaded the plugin.
+- **Decided:** none
+- **Learned:** a plugin's hooks do run in project threads, and a running thread picks up a new plugin, [[workflow/project_setup]]
+- **Ideas:** none new; the lock's line is updated, [[ideas/idea_list]]
+- **Left over:** nothing alerts if the plugin is ever turned off, [[workflow/project_setup]]
+
 ## [2026-12-28] build | The filing lock as a plugin, for project threads
 Owner: "Try a plugin." One script, two callers; the plugin only finds the repo and calls it. Tested on real Claude Code with a
 pretend model, not yet in a project thread.

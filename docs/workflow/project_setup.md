@@ -2,8 +2,7 @@
 tags: [workflow, process]
 updated: 2026-12-28
 status: active
-open_loop: the filing lock plugin is built; the owner turns it on, then a fresh project thread has to be refused
-answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread | how does the filing lock run in project threads | what is the filing lock plugin
+answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread | how does the filing lock run in project threads | what is the filing lock plugin | what if the filing lock stopped working
 ---
 
 # One Claude project, one thread per job
@@ -63,10 +62,13 @@ skill is for that.
   stays silent; if `settings.json` stops being read part-way, the plugin takes over.
 - **How it knows something is unfiled:** it notes the time each message arrives, and compares that with the last `Filed`. The
   conversation file is only an extra, for messages sent mid-work, because project threads were seen without one.
-- **State on 2026-12-28:** proven on Claude Code 2.1.358 in a cloud machine with a pretend model: refused three times then
-  let go with the warning, and with both callers on it still asked once per stop. **Not yet proven in a real project thread.**
-  The docs say account plugins load in project threads, and that Claude Code runs plugin hooks, but no page says outright that
-  a plugin's hooks run in a project thread (projects, plugins loading and platform-support pages, read 2026-12-28).
+- **Proven in real project threads, 2026-12-28.** A fresh thread posted its last message without filing at 20:31 UTC and was
+  stopped with "Not filed yet: nothing was filed since the last message you were sent". It filed, and its second finish went
+  through as far as we can see (it said nothing more). The thread that built the plugin was stopped too: it had started before
+  the plugin was turned on, and picked it up while running. Not seen in a real thread: the let-go after three refusals, and a
+  session holding several repos. Both passed only in tests.
+- **If the lock goes quiet,** check that `bill-tracker-filing-lock` is still on at claude.ai/customize/plugins. To put it back,
+  zip the contents of `tools/filing_lock_plugin/`, name it `.plugin`, and use Add > Upload plugin. Nothing alerts when it is off.
 - **After three refusals it lets go** and shows "NOT FILED", so a stuck thread can't burn the plan.
 - **What no lock can do:** stop someone closing a thread by hand, or read a thread's mind. `brain.py start` lists notes that
   other jobs pushed but never merged, so those are found by the next job.
@@ -75,8 +77,7 @@ skill is for that.
   after the merge (#378, same day) listed `job` and loaded it by name. So projects very likely leave out any skill that
   carries a hook. That is one before-and-after, and the docs don't say it. Don't put a hook in a skill that project
   threads need.
-- **Until the plugin is proven in a project thread,** filing there is by habit and the coordinator checks for "Filed". The
-  GitHub lock is on (read from GitHub 2026-12-28: all four checks required).
+- The GitHub lock is on as well (read from GitHub 2026-12-28: all four checks required).
 
 ## Project instructions (pasted once into the project's settings)
 The working rules are in `CLAUDE.md`, which every thread reads. This block holds only what the main conversation needs, so

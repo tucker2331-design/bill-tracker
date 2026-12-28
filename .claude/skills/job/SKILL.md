@@ -15,7 +15,7 @@ description: Start and finish any piece of work in this repo. Invoke it FIRST in
 
 # While working
 
-File as you go. A lock refuses to stop an unfiled thread, but it is not proven in project threads yet, so there it is on you. A thread's own memory disappears; only `docs/` lasts.
+File as you go. A lock refuses to stop an unfiled thread, in project threads too. A thread's own memory disappears; only `docs/` lasts.
 
 - Something was said, decided, learned or ruled out: save it on its page (the table in `CLAUDE.md`), commit, push, then
   `python3 tools/brain.py filed "<what and where>"`.
