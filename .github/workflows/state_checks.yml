@@ -13,7 +13,10 @@ name: "ALL · Bills · Check — outside checks per state"
 
 on:
   schedule:
-    - cron: "23 20 * * *"
+    - cron: "23 20 * * *"     # the daily check
+    # Two later tries. Each reads our own results tab and stops there unless a check has no answer (assumptions_audit #215).
+    - cron: "41 2 * * *"
+    - cron: "41 10 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -43,6 +46,7 @@ jobs:
         state: [PA, CA, NY]
     env:
       DRY: ${{ github.event.inputs.mode == 'dry-run' && '--dry' || '' }}
+      AGAIN: ${{ github.event_name == 'schedule' && github.event.schedule != '23 20 * * *' && '--if-unknown' || '' }}
       GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
     steps:
       - uses: actions/checkout@v4
@@ -56,4 +60,4 @@ jobs:
           CA_SPREADSHEET_ID: ${{ matrix.state == 'CA' && secrets.CA_SPREADSHEET_ID || '' }}
           NY_SPREADSHEET_ID: ${{ matrix.state == 'NY' && secrets.NY_SPREADSHEET_ID || '' }}
           NY_OPENLEG_API_KEY: ${{ matrix.state == 'NY' && secrets.NY_OPENLEG_API_KEY || '' }}
-        run: python3 tools/verification/state_checks.py --state "${{ matrix.state }}" $DRY
+        run: python3 tools/verification/state_checks.py --state "${{ matrix.state }}" $DRY $AGAIN

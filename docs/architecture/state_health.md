@@ -27,7 +27,7 @@ PA and CA had only the last row ("intake" Health). NY had the last row and no si
 
 ## What this adds (2026-12-15)
 
-1. **Outside checks per state** — `tools/verification/state_checks.py`, workflow `state_checks.yml` (daily 20:23 UTC).
+1. **Outside checks per state** — `tools/verification/state_checks.py`, workflow `state_checks.yml` (daily 20:23 UTC, then two later tries that run only if a check has no answer).
    Re-reads the source **with its own parser** (transports shared: they carry the fetching rules) and compares the
    PUBLISHED sheet: accuracy (title, chief sponsor, every history line, the latest action), completeness (every bill,
    every action), stability (header contract, duplicates, payload, cell ceiling). A bill the source changed after the

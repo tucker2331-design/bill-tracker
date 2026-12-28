@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | The scheduled Health check's first catch: a missed Pennsylvania check now gets two more tries
+The check found and traced it but could not fix it: the scheduled task has no access to this repository yet (owner step, on the status page).
+- **Decided:** none
+- **Learned:** a daily check with one chance turns a short outage into a red day, [[failures/assumptions_audit]] #215
+- **Ideas:** none
+- **Left over:** the owner adds the repository to the scheduled task, [[state/current_status]]
+
 ## [2026-12-27] feature | Every Health tab is read four times a day, with one way to fix what is new
 - **Decided:** owner asked for it, on plan usage only, and questioned a new GitHub job, so there is none, [[workflow/rules_register]]
 - **Learned:** our jobs wrote the tab but nothing read it; the reader found a line a read by hand missed, [[architecture/state_health]]

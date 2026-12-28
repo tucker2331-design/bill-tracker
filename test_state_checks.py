@@ -164,4 +164,17 @@ lv = S.liveness_row("the newest daily zip", T0 - dt.timedelta(days=3), T0)
 ok(lv[2] == "fail" and lv[3] == 1 and "3.0 days old" in lv[5], "a source 3 days quiet fails, and says how old")
 ok(S.liveness_row("x", None, T0)[2] == "unknown", "no stamp -> unknown, never pass")
 
+# A later try runs only when today's checks have no real answer (assumptions_audit #215)
+def _tab(state="pass", when=T0, names=None):
+    return [S.RESULTS_HEADER] + [[S.iso(when), c, state, "", 0, ""] for c in (names or S.check_names("PA"))]
+
+
+LATER = T0 + dt.timedelta(hours=11)
+ok(S.answered(_tab(), LATER, "PA"), "all passed today: nothing to try again")
+ok(S.answered(_tab("fail"), LATER, "PA"), "a real failure is an answer, not a reason to ask the source again")
+ok(not S.answered(_tab("unknown"), LATER, "PA"), "unknown: try again")
+ok(not S.answered(_tab(names=("accuracy",)), LATER, "PA"), "a check with no row: try again")
+ok(not S.answered(_tab(), T0 + dt.timedelta(hours=27), "PA"), "the daily run never happened: try again")
+ok(not S.answered([], LATER, "PA") and not S.answered(_tab(when=LATER), T0, "PA"), "no tab, or a time in the future: try again")
+
 print(f"test_state_checks: {_checks} checks passed")
