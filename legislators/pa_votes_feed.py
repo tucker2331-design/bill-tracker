@@ -33,16 +33,22 @@ _TALLY = re.compile(r"^(\d+) YEAS \*\*\* (\d+) NAYS\b")      # the feed's one fi
 SIDE = {"yes": "Y", "no": "N"}
 
 
-def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES) -> Tuple[List[dict], str, bool]:
-    """(bills with their votes, how far we got, whether that is everything) for every bill Open States changed since
+def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES) -> Tuple[List[dict], str, str]:
+    """(bills with their votes, how far we got, why we stopped before the end or "") for every bill Open States changed since
     `since` (ISO time). Each request asks for bills changed since the newest one already read, not for "page 2": a bill
-    that changes while we read would shift the pages and one would be skipped. A run that reaches `max_pages` keeps
-    what it has, because everything older than the mark HAS been read; the next run goes on from the mark."""
+    that changes while we read would shift the pages and one would be skipped. A run that reaches `max_pages`, or loses
+    the connection half way (2026-12-28, after about 50 requests), keeps what it has, because everything older than the
+    mark HAS been read; the next run goes on from the mark. A first request that fails raises: nothing was learned."""
     out: Dict[str, dict] = {}
     mark, page = since, 1
-    for _ in range(max_pages):
-        d = client.get("/bills", jurisdiction="Pennsylvania", session=session, updated_since=mark,
-                       sort="updated_asc", include=["votes", "sources"], per_page=PER_PAGE, page=page)
+    for asked in range(max_pages):
+        try:
+            d = client.get("/bills", jurisdiction="Pennsylvania", session=session, updated_since=mark,
+                           sort="updated_asc", include=["votes", "sources"], per_page=PER_PAGE, page=page)
+        except Exception as e:
+            if not asked:
+                raise
+            return list(out.values()), mark, f"API_FAILURE after {asked} requests: {e}"
         if not isinstance(d.get("results"), list) or "pagination" not in d:
             raise RuntimeError("API_FAILURE: Open States answered without results or pagination")
         rows = d["results"]
@@ -51,12 +57,12 @@ def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES) 
             raise RuntimeError("DATA_ANOMALY: Open States did not answer oldest change first; reading on could skip bills")
         out.update((b["id"], b) for b in rows)
         if page >= int(d["pagination"]["max_page"]):
-            return list(out.values()), max(stamps + [mark]), True
+            return list(out.values()), max(stamps + [mark]), ""
         if stamps[-1] > mark:
             mark, page = stamps[-1], 1
         else:
             page += 1                           # a whole page changed at the same moment: only the page number moves on
-    return list(out.values()), mark, False
+    return list(out.values()), mark, f"TIMING_LAG: more than {max_pages} requests' worth of changes; the next run goes on"
 
 
 def one_bill(client, session: str, bill: str) -> dict:

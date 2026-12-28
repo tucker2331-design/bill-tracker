@@ -67,9 +67,9 @@ def collect(client, pa, people, old_rows, state, now, first=""):
     since = state.get("mark") if state.get("session") == code else first or f"{code[:4]}-01-01T00:00:00+00:00"
     if state.get("session") == code:              # look back a little: a bill can be stamped before its vote is in
         since = (datetime.datetime.fromisoformat(since) - datetime.timedelta(days=V.OVERLAP_DAYS)).isoformat()
-    bills, mark, whole = F.changed_bills(client, os_session(code), since)
-    if not whole and state.get("mark", "") >= mark:   # the look-back alone filled the run: go on from the mark instead
-        bills, mark, whole = F.changed_bills(client, os_session(code), state["mark"])
+    bills, mark, stopped = F.changed_bills(client, os_session(code), since)
+    if stopped and state.get("mark", "") >= mark:   # the look-back alone filled the run: go on from the mark instead
+        bills, mark, stopped = F.changed_bills(client, os_session(code), state["mark"])
     n, no_link = collections.Counter(), 0
 
     def take(found):
@@ -82,13 +82,13 @@ def collect(client, pa, people, old_rows, state, now, first=""):
     lo, hi = (today - datetime.timedelta(days=d) for d in (V.GIVE_UP_DAYS, V.LATE_DAYS))
     want = [b for _k, b, _w in V.floor_gaps(mine, floor, bill_of)["missing"]]
     want += [b for b, day in V.reports_without_vote(mine, official, hi.isoformat())[1] if day >= lo.isoformat()]
-    asked = list(dict.fromkeys(b for b in want if b in official))[:V.REPAIRS_A_RUN] if whole and mine else []
+    asked = list(dict.fromkeys(b for b in want if b in official))[:V.REPAIRS_A_RUN] if mine and not stopped else []
     if asked:
         rows = V.merge(rows, take([F.one_bill(client, os_session(code), b) for b in asked]))
         mine = [r for r in rows if r[0] == code]
     V.recheck(mine, official)
     s = V.summary(mine, official, V.floor_gaps(mine, floor, bill_of), no_link, today)
-    s.update({"session": code, "mark": mark, "caught_up": whole, "bills_read": len(bills), "bills_asked_again": len(asked),
+    s.update({"session": code, "mark": mark, "stopped_early": stopped, "bills_read": len(bills), "bills_asked_again": len(asked),
               "checked_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "openstates_requests": client.budget_snapshot()["used"],
               "pa_requests": pa.requests_made, "matched_by": {k[7:]: v for k, v in sorted(n.items())}})
     return code, rows, s
@@ -123,6 +123,8 @@ def main(argv):
     first = next((a.split("=", 1)[1] for a in argv if a.startswith("--since=")), "")
     code, rows, s = collect(OpenStates(), pa_fetch.PoliteFetcher(os.environ.get("PA_CACHE_DIR", ".pa_cache")), people, old, state, now, first if dry else "")
     print(json.dumps(s, ensure_ascii=False))
+    if s["stopped_early"]:
+        print(f"::warning::{s['stopped_early']}")
     why = V.alarms(s)
     if s["reports"] >= SILENT_AFTER and not s["roll_calls"]:
         why.append(f"API_FAILURE: Pennsylvania lists {s['reports']} committee reports and Open States gave no vote for {code}")

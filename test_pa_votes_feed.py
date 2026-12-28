@@ -60,17 +60,31 @@ class Api:
 
 ids = lambda bills: sorted(b["id"] for b in bills)   # noqa: E731
 five = [("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"), ("e", "5")]
-got, mark, whole = F.changed_bills(Api(five), "s", "0")
-ok(ids(got) == list("abcde") and mark == "5" and whole, "everything since the day is read, and where we stopped is known")
+got, mark, stopped = F.changed_bills(Api(five), "s", "0")
+ok(ids(got) == list("abcde") and mark == "5" and not stopped, "everything since the day is read, and where we stopped is known")
 ok(ids(F.changed_bills(Api(five, moved="a"), "s", "0")[0]) == list("abcde"), "a bill that changes while we read hides no other bill")
 same = [(x, "3") for x in "abcde"]
 ok(ids(F.changed_bills(Api(same), "s", "0")[0]) == list("abcde"), "bills changed at the same moment are all read")
-got, mark, whole = F.changed_bills(Api(five), "s", "0", max_pages=2)
-ok(not whole and ids(got) == ["a", "b", "c"] and mark == "3", "a run that is cut short says so and says from where to go on")
+got, mark, stopped = F.changed_bills(Api(five), "s", "0", max_pages=2)
+ok(stopped and ids(got) == ["a", "b", "c"] and mark == "3", "a run that is cut short says so and says from where to go on")
 ok(ids(F.changed_bills(Api(five), "s", mark)[0]) == ["c", "d", "e"], "and the next run misses nothing")
-ok(F.changed_bills(Api([]), "s", "7") == ([], "7", True), "a quiet day keeps the mark")
+ok(F.changed_bills(Api([]), "s", "7") == ([], "7", ""), "a quiet day keeps the mark")
 
 
+class Drops(Api):
+    def get(self, path, **p):
+        if self.calls == self.moved:
+            raise OSError("connection lost")
+        return Api.get(self, path, **p)
+
+
+got, mark, stopped = F.changed_bills(Drops(five, moved=1), "s", "0")
+ok(ids(got) == ["a", "b"] and mark == "2" and "connection lost" in stopped, "a lost connection keeps what was read and says so")
+try:
+    F.changed_bills(Drops(five, moved=0), "s", "0")
+    ok(False, "a first request that fails must raise")
+except OSError:
+    ok(True, "a first request that fails raises")
 with open("tools/text_corpus/openstates.py", encoding="utf-8") as fh:
     ok(re.search(r'^BASE = "(.+?)"', fh.read(), re.M)[1] == F.API, "the register names the address the client really asks")
 print(f"pa_votes_feed: {n} checks passed")

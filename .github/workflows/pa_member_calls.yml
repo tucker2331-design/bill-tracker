@@ -1,0 +1,134 @@
+name: "PA · War Room · Update — members' votes and calls"
+run-name: "PA · War Room · Update ${{ inputs.run == 'write' && '· live write' || format('· {0}', inputs.run) }}"
+
+# Pennsylvania's member votes (Member_Votes tab, pa_member_votes.py) and the Members lists made from them
+# (War_Room_Calls tab, tools/calibration/pa/pa_live_calls.py). NO SCHEDULE: the owner has not turned this on, and the
+# Pennsylvania site shows no member calls. When they do: add a daily `schedule`, its line in
+# docs/knowledge/pa_votes_sources.md, and `predictions: true` in web/src/states/pa.ts.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "test = read and count, write nothing. preview = write the lists to a tab no page reads. write = the live tabs"
+        default: test
+        type: choice
+        options: [test, preview, write]
+
+permissions:
+  contents: read      # the token only checks out the code; sheet writes use GCP_CREDENTIALS
+
+concurrency:
+  group: pa-bill-tracker      # one request at a time to www.palegis.us, across all Pennsylvania jobs
+  cancel-in-progress: false
+
+jobs:
+  votes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40    # up to 75 Open States requests, 7.2 seconds apart, each taking up to about 10
+    concurrency:
+      group: openstates-api      # one account, one daily allowance, across every job that asks Open States
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install --quiet -c constraints.txt gspread google-auth pytz pyyaml requests
+      - name: Check out Open States people data (Pennsylvania)
+        uses: actions/checkout@v4
+        with:
+          repository: openstates/people
+          path: .openstates_people
+          sparse-checkout: data/pa
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Restore the PA fetch cache (keeps the hourly cap across jobs)
+        uses: actions/cache@v4
+        with:
+          path: .pa_cache
+          key: pa-fetch-votes-${{ github.run_id }}
+          restore-keys: pa-fetch-
+      - name: Today's UTC date
+        id: day
+        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Restore today's Open States spend
+        uses: actions/cache/restore@v4
+        with:
+          path: .openstates_budget.json
+          key: openstates-budget-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: openstates-budget-${{ steps.day.outputs.day }}-
+      - name: Collect the votes
+        env:
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          PA_PEOPLE_DIR: .openstates_people/data/pa
+          PYTHONUNBUFFERED: "1"
+          RUN: ${{ inputs.run }}
+        run: |
+          if [ "$RUN" = "write" ]; then python3 pa_member_votes.py; else python3 pa_member_votes.py --dry-run; fi
+      - name: Save today's Open States spend
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .openstates_budget.json
+          key: openstates-budget-${{ steps.day.outputs.day }}-${{ github.run_id }}
+
+      - name: Tell Slack the job failed
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
+          python3 -c 'import json, os, urllib.request
+          body = json.dumps({"text": "WARN [PA_MEMBER_VOTES/DATA_ANOMALY] PA · War Room · Update (votes) needs a look: a source failed, or a vote could not be matched. " + os.environ["RUN_URL"]}).encode()
+          req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
+          urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"
+
+  lists:
+    needs: votes
+    if: ${{ !cancelled() }}      # a vote nobody recognises fails the job above after writing; the lists still go on
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install --quiet -c constraints.txt gspread google-auth pytz pyyaml requests numpy pandas "scikit-learn==1.7.2"
+      - name: Restore the PA fetch cache (the export the job above just read)
+        uses: actions/cache@v4
+        with:
+          path: .pa_cache
+          key: pa-fetch-lists-${{ github.run_id }}
+          restore-keys: |
+            pa-fetch-votes-${{ github.run_id }}
+            pa-fetch-
+      - name: Make the lists (counts only are printed; the lists are never printed)
+        env:
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          PYTHONUNBUFFERED: "1"
+          RUN: ${{ inputs.run }}
+        run: |
+          case "$RUN" in
+            write)   python3 tools/calibration/pa/pa_live_calls.py ;;
+            preview) python3 tools/calibration/pa/pa_live_calls.py --preview ;;
+            *)       python3 tools/calibration/pa/pa_live_calls.py --out "$RUNNER_TEMP/lists.json" ;;
+          esac
+      - name: Tell Slack the job failed
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
+          python3 -c 'import json, os, urllib.request
+          body = json.dumps({"text": "WARN [PA_MEMBER_CALLS/DATA_ANOMALY] PA · War Room · Update failed; the previous lists stay. " + os.environ["RUN_URL"]}).encode()
+          req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
+          urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"
