@@ -1,6 +1,6 @@
 ---
 tags: [workflow, process]
-updated: 2026-12-26
+updated: 2026-12-28
 status: active
 answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends
 ---
@@ -10,7 +10,7 @@ answers: how is the Claude project set up | what does the owner paste into proje
 Approved by the owner 2026-12-24 ("yes set it up"). Why: one conversation ran from Nov 22 to Dec 24 and 70.8% of its usage
 was re-reading itself ([[workflow/how_we_work_audit]]).
 
-## Owner's steps (saved 2026-12-26, none done yet)
+## Owner's steps (project created 2026-12-28; steps 2 to 4 not confirmed yet)
 1. claude.ai/code, then Projects, then New project. Add the `bill-tracker` repo, turn the coordinator on, and pick the
    environment named `bill-tracker`.
 2. Paste the block at the bottom of this page into the project's instructions.
@@ -19,6 +19,9 @@ was re-reading itself ([[workflow/how_we_work_audit]]).
 4. In Cloudflare, set `OWNER_EMAILS` on each site ([[ideas/state_admin_role]]). The tester then refreshes and signs in.
 5. After the first few jobs, Claude compares usage with the old thread ([[workflow/how_we_work_audit]]). Expected saving:
    25 to 40%, a guess; 50% only if threads average under about 70,000 tokens.
+
+**What the screens really do (owner's screenshots, 2026-12-28).** "Start from a repository" attaches the repo but sends its own first message, "Start from my recent work", and starts at once: pause it.
+The environment is set to **Default**, not `bill-tracker`: change it under the gear, Environment. "Your computer" is on; the redlines test doesn't need it. Instructions go in the settings, not the chat.
 
 **What the owner does.** Talk in the one project conversation. Claude opens a thread for each job and lists what needs the
 owner. Nothing is pasted per job.
