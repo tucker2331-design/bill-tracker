@@ -6,7 +6,7 @@ read page by page (owner). Open States reads those pages and gives them back in 
 roll-call link on every vote. So:
   * who voted how:  Open States API v3, only bills changed since the last run (key and daily cap: tools/text_corpus).
   * is it right, is it whole:  PA's own roll-call RSS. Same roll-call number, and the yes and no counts must agree.
-Nothing here is scheduled and nothing is written to a sheet.
+This file only reads and compares; legislators/pa_member_votes.py keeps the result.
 
 ASSUMPTIONS -> what notices
   * every vote carries PA's link, which names the chamber, floor or committee, and the number -> `no_pa_link`
@@ -33,29 +33,38 @@ _TALLY = re.compile(r"^(\d+) YEAS \*\*\* (\d+) NAYS\b")      # the feed's one fi
 SIDE = {"yes": "Y", "no": "N"}
 
 
-class TooMuch(RuntimeError):
-    """More pages than one run may ask for. Nothing partial is returned: a cut-off read looks like votes that don't exist."""
-
-
-def changed_bills(client, session: str, since: str) -> List[dict]:
-    """Every bill Open States changed since `since` (ISO time), with its votes. Whole or an error."""
-    out: List[dict] = []
-    page = 1
-    while True:
-        if page > MAX_PAGES:
-            raise TooMuch(f"DATA_ANOMALY: more than {MAX_PAGES * PER_PAGE} bills changed since {since}")
-        d = client.get("/bills", jurisdiction="Pennsylvania", session=session, updated_since=since,
+def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES) -> Tuple[List[dict], str, bool]:
+    """(bills with their votes, how far we got, whether that is everything) for every bill Open States changed since
+    `since` (ISO time). Each request asks for bills changed since the newest one already read, not for "page 2": a bill
+    that changes while we read would shift the pages and one would be skipped. A run that reaches `max_pages` keeps
+    what it has, because everything older than the mark HAS been read; the next run goes on from the mark."""
+    out: Dict[str, dict] = {}
+    mark, page = since, 1
+    for _ in range(max_pages):
+        d = client.get("/bills", jurisdiction="Pennsylvania", session=session, updated_since=mark,
                        sort="updated_asc", include=["votes", "sources"], per_page=PER_PAGE, page=page)
         if not isinstance(d.get("results"), list) or "pagination" not in d:
             raise RuntimeError("API_FAILURE: Open States answered without results or pagination")
-        out += d["results"]
+        rows = d["results"]
+        stamps = [b["updated_at"] for b in rows]
+        if stamps != sorted(stamps):
+            raise RuntimeError("DATA_ANOMALY: Open States did not answer oldest change first; reading on could skip bills")
+        out.update((b["id"], b) for b in rows)
         if page >= int(d["pagination"]["max_page"]):
-            total = int(d["pagination"]["total_items"])
-            ids = {b["id"] for b in out}
-            if len(ids) < total:            # a bill that changed while we read moves to the end and shifts the pages
-                raise RuntimeError(f"DATA_ANOMALY: read {len(ids)} bills of {total}")
-            return out
-        page += 1
+            return list(out.values()), max(stamps + [mark]), True
+        if stamps[-1] > mark:
+            mark, page = stamps[-1], 1
+        else:
+            page += 1                           # a whole page changed at the same moment: only the page number moves on
+    return list(out.values()), mark, False
+
+
+def one_bill(client, session: str, bill: str) -> dict:
+    """One bill by its number ("HB12"), for a vote PA lists and we lack."""
+    m = re.match(r"^([A-Z]+)(\d+)$", bill)
+    if not m:
+        raise ValueError(f"not a bill number: {bill!r}")
+    return client.bill("Pennsylvania", session, f"{m[1]} {m[2]}", include=("votes", "sources"))
 
 
 def key_of(urls: Iterable[str]) -> Optional[Tuple]:
@@ -105,7 +114,8 @@ def official_floor(rss: bytes) -> Dict[tuple, dict]:
         if key is None:
             raise RuntimeError("DATA_ANOMALY: a roll call in PA's feed has no number in its link")
         m = _TALLY.match((it.findtext("description") or "").strip())
-        out[key[1], key[2]] = {"tally": (int(m[1]), int(m[2])) if m else None, "when": it.findtext("pubDate") or "",
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(it.findtext("link") or "").query)
+        out[key[1], key[2]] = {"session": f"{q.get('sessYr', [''])[0]}_{q.get('sessInd', [''])[0]}", "tally": (int(m[1]), int(m[2])) if m else None, "when": it.findtext("pubDate") or "",
                                "title": (it.findtext("title") or "").strip()}
     return out
 

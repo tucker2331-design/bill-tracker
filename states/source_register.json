@@ -641,20 +641,25 @@
   {
    "id": "PA.openstates_api_votes",
    "state": "PA",
-   "source": "Open States API v3 (public domain, free key): every Pennsylvania roll call, committee and floor, with each member's vote. Tested by hand, read by no scheduled job yet",
+   "source": "Open States API v3 (public domain, free key): every Pennsylvania roll call, committee and floor, with each member's vote. Collected by pa_member_votes.py, run by hand until the owner turns it on",
    "assumes": [
     "every vote carries PA's own roll-call link, which names the chamber, floor or committee, and the number",
     "the names under a vote add up to its yes and no counts",
-    "asking for the bills changed since a day returns every one of them"
+    "asking for the bills changed since a day returns every one of them, oldest change first",
+    "a voter with no person id has the name in Open States' own directory, and PA's members feed confirms the member"
    ],
    "breaks_when": "Open States stops reading palegis.us, or reads it late: votes are missing while every request succeeds.",
    "watched_by": [
     {
      "by": "legislators/pa_votes_feed.py",
-     "what": "counts votes with no PA link, votes whose names do not add up, voters with no id, and stops on a short read; check_floor names every floor vote PA lists that is missing or has a different tally"
+     "what": "counts votes with no PA link, votes whose names do not add up and voters with no id, and stops when bills are not answered oldest change first; check_floor names every floor vote PA lists that is missing or has a different tally"
+    },
+    {
+     "by": "legislators/pa_member_votes.py",
+     "what": "alarms: a voter nobody recognises, a floor total that differs, a floor vote missing after 3 days, committee votes with no trace in PA's export, committee reports with no vote"
     }
    ],
-   "unwatched": "Committee votes have no official feed to compare with. A late committee vote looks like no vote.",
+   "unwatched": "Whether one member's committee vote was read as a yes instead of a no: PA publishes no committee votes in bulk, so only the room, the bill, the day and the totals can be checked.",
    "freshness_watched": false,
    "kind": "feed",
    "urls": [

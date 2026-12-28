@@ -42,29 +42,35 @@ off["H", "1625"]["tally"] = (3, 0)
 ok(F.check_floor(rolls, off, [])["different"] == [("H", "1625")], "a different tally is named")
 
 
-class Client:
-    def __init__(self, pages, total):
-        self.pages, self.total, self.calls = pages, total, 0
+class Api:
+    """Open States as it behaves: oldest change first, `updated_since` includes that very moment, a page can shift."""
+
+    def __init__(self, stamps, per=2, moved=None):
+        self.rows, self.per, self.moved, self.calls = [{"id": i, "updated_at": t} for i, t in stamps], per, moved, 0
 
     def get(self, _path, **p):
         self.calls += 1
-        return {"results": self.pages[min(p["page"], len(self.pages)) - 1], "pagination": {"max_page": len(self.pages), "total_items": self.total}}
+        if self.moved and self.calls == 2:         # a bill already read changes while we read: later pages shift by one
+            row = next(r for r in self.rows if r["id"] == self.moved)
+            row["updated_at"] = "9"
+        got = sorted((r for r in self.rows if r["updated_at"] >= p["updated_since"]), key=lambda r: (r["updated_at"], r["id"]))
+        a = (p["page"] - 1) * self.per
+        return {"results": [dict(r) for r in got[a:a + self.per]], "pagination": {"max_page": max(1, -(-len(got) // self.per))}}
 
 
-ok(len(F.changed_bills(Client([[{"id": "a"}], [{"id": "b"}]], 2), "s", "d")) == 2, "all pages are read")
+ids = lambda bills: sorted(b["id"] for b in bills)   # noqa: E731
+five = [("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"), ("e", "5")]
+got, mark, whole = F.changed_bills(Api(five), "s", "0")
+ok(ids(got) == list("abcde") and mark == "5" and whole, "everything since the day is read, and where we stopped is known")
+ok(ids(F.changed_bills(Api(five, moved="a"), "s", "0")[0]) == list("abcde"), "a bill that changes while we read hides no other bill")
+same = [(x, "3") for x in "abcde"]
+ok(ids(F.changed_bills(Api(same), "s", "0")[0]) == list("abcde"), "bills changed at the same moment are all read")
+got, mark, whole = F.changed_bills(Api(five), "s", "0", max_pages=2)
+ok(not whole and ids(got) == ["a", "b", "c"] and mark == "3", "a run that is cut short says so and says from where to go on")
+ok(ids(F.changed_bills(Api(five), "s", mark)[0]) == ["c", "d", "e"], "and the next run misses nothing")
+ok(F.changed_bills(Api([]), "s", "7") == ([], "7", True), "a quiet day keeps the mark")
 
 
-def raises(exc, f):
-    try:
-        f()
-    except exc:
-        return True
-    return False
-
-
-ok(raises(RuntimeError, lambda: F.changed_bills(Client([[{"id": "a"}], [{"id": "a"}]], 2), "s", "d")), "a page that shifted is caught")
-big = Client([[{"id": str(i)}] for i in range(F.MAX_PAGES + 1)], F.MAX_PAGES + 1)
-ok(raises(F.TooMuch, lambda: F.changed_bills(big, "s", "d")) and big.calls == F.MAX_PAGES, "a runaway read stops, with nothing partial")
 with open("tools/text_corpus/openstates.py", encoding="utf-8") as fh:
     ok(re.search(r'^BASE = "(.+?)"', fh.read(), re.M)[1] == F.API, "the register names the address the client really asks")
 print(f"pa_votes_feed: {n} checks passed")

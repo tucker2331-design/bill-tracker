@@ -22,7 +22,8 @@ BILL_TITLE = re.compile(r" - +([HS][BR]) (\d+) PN \d+")     # internal check onl
 
 def main(session, since):
     client, pa = OpenStates(), PoliteFetcher(tempfile.mkdtemp())
-    bills = F.changed_bills(client, session, since)
+    bills, mark, whole = F.changed_bills(client, session, since)
+    print("read up to", mark, "- everything" if whole else "- more is waiting")
     rolls, n = F.roll_calls(bills)
     print(json.dumps({"bills_changed": len(bills), **n}, indent=1))
     print("bills by the day Open States last changed them:", sorted(collections.Counter(b["updated_at"][:10] for b in bills).items())[-15:])
