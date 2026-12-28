@@ -16,54 +16,54 @@ labels. The words allowed are at the top of that tool. The first 216 were labell
 each; "Not written down" means the entry does not say who found it.
 
 <!-- COUNTS:START (written by tools/bug_trends.py) -->
-195 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
+196 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
 
-| Kind | Newest 40 | The 151 before |
+| Kind | Newest 40 | The 152 before |
 |---|---|---|
 | The check or alarm itself was wrong, or could not clear (`alarm`) | 9 | 17 |
 | Plain coding or process mistake (`slip`) | 7 | 41 |
+| The source was down, late or wrong (`source`) | 7 | 6 |
 | We assumed something about a source or a setting that was not true (`assumed`) | 6 | 31 |
-| The source was down, late or wrong (`source`) | 6 | 6 |
 | Something failed and nobody was told (`silent`) | 3 | 10 |
 | One state's way of working was used for another (`state`) | 3 | 4 |
 | A screen or copy kept showing something old (`stale`) | 2 | 6 |
 | The right data, shown in a confusing or faulty way (`look`) | 2 | 4 |
-| Saving cut off, overwrote or lost data (`lost`) | 1 | 11 |
 | A new session or the off season broke it (`season`) | 1 | 3 |
 | We read the wording of a text instead of a code (`words`) | 0 | 18 |
+| Saving cut off, overwrote or lost data (`lost`) | 0 | 12 |
 
-| Part of the system | Newest 40 | The 151 before |
+| Part of the system | Newest 40 | The 152 before |
 |---|---|---|
 | Health and its checks (`health`) | 11 | 28 |
 | Site screens (`site`) | 9 | 12 |
-| Bill data (`bills`) | 9 | 8 |
-| Legislator pages (`people`) | 6 | 0 |
+| Bill data (`bills`) | 8 | 9 |
+| Legislator pages (`people`) | 7 | 0 |
 | Sign-in, team and alerts (`team`) | 3 | 5 |
 | How we work (`process`) | 2 | 9 |
 | Calendar data (`calendar`) | 0 | 83 |
 | Research (`research`) | 0 | 6 |
 
-| State | Newest 40 | The 151 before |
+| State | Newest 40 | The 152 before |
 |---|---|---|
-| Shared by every state (`ALL`) | 18 | 18 |
-| VA (`VA`) | 14 | 124 |
+| Shared by every state (`ALL`) | 17 | 19 |
+| VA (`VA`) | 15 | 124 |
 | PA (`PA`) | 6 | 6 |
 | CA (`CA`) | 2 | 2 |
 | NY (`NY`) | 0 | 1 |
 
-| Found by | Newest 40 | The 151 before |
+| Found by | Newest 40 | The 152 before |
 |---|---|---|
-| Us, by checking on purpose (`looking`) | 16 | 51 |
+| Us, by checking on purpose (`looking`) | 17 | 51 |
 | The owner (`owner`) | 11 | 39 |
 | An alarm or automatic check (`alarm`) | 11 | 12 |
-| A reviewer, before or after merging (`review`) | 2 | 30 |
+| A reviewer, before or after merging (`review`) | 1 | 31 |
 | Not written down (`unknown`) | 0 | 19 |
 
 **The newest of each kind that came up more than once lately:**
 
 - `alarm`: #217, #216, #214, #210, #209, #207, #205, #204, #186
 - `slip`: #208, #203, #200, #199, #189, #185, #180
-- `source`: #218, #215, #206, #187, #182, #181
+- `source`: #219, #218, #215, #206, #187, #182, #181
 - `assumed`: #201, #197, #196, #192, #190, #188
 - `state`: #213, #194, #184
 - `silent`: #212, #198, #195

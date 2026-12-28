@@ -182,7 +182,7 @@ rows = VL.fetch_bill_events(_S(), 102469, "20271")
 check("null event skipped, real one kept", ([dict(r) for r in rows], rows.skipped_no_date),
       ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "event_code": "", "code": " "}], 1))
 
-print("Withdrawn events stay out and roll calls keep their number (audit #218, real HB111 events)")
+print("Withdrawn events stay out and roll calls keep their number (audit #219, real HB111 events)")
 
 
 def _link(kind, tail):

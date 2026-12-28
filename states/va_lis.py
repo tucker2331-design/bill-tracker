@@ -39,7 +39,7 @@ def fetch_bill_events(http_session, legislation_id, session_code):
     counted in the returned list's `skipped_no_date` attribute.
 
     Two things the history file does for us and this list does not (measured 2026-12-28 on HB111, 20261, whose rows
-    are in both; see assumptions_audit #218):
+    are in both; see assumptions_audit #219):
       * WITHDRAWN events stay in the list, stamped with a `DeletionDate`. The file leaves them out, so we do too, and
         count them (`skipped_withdrawn`). Shown, they read as actions that happened.
       * A roll call's number is not in `ReferenceNumber` (blank). It is the last part of the event's `VoteItem` link,

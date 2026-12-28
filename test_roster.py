@@ -102,6 +102,18 @@ f3.roster_for(21)
 check("an unknown role is counted", f3.stats["unknown_roles"], 1)
 check("...and named, so it can be added deliberately", sorted(f3.unknown_roles), ["Co-Chair"])
 
+print("\n— a member who LEFT the committee is not on it (audit #218) —")
+gone = {"MemberList": [{"MemberNumber": "H1", "CommitteeRoleTitle": "Chair", "AssignDate": "2024-01-10T00:00:00"},
+                       {"MemberNumber": "H2", "CommitteeRoleTitle": "Vice-Chair", "RemoveDate": "2026-01-14T15:46:14.487"},
+                       {"MemberNumber": "H3", "CommitteeRoleTitle": "Member", "RemoveDate": "2999-01-01T00:00:00"}]}
+f6, real_now = R.RosterFetcher("20261", FakeHTTP(roster=gone)), R._now_there
+R._now_there = lambda: "2026-01-15T00:00:00"   # the answer must not depend on this machine's clock
+check("removed members are left out; a removal still to come is not a removal", [a["member_number"] for a in f6.roster_for(21)], ["H1", "H3"])
+check("...and counted", f6.stats["seats_left"], 1)
+R._now_there = lambda: "2026-01-14T15:00:00"
+check("...and on the committee until the minute of the removal", len(f6.roster_for(21)), 3)
+R._now_there = real_now
+
 print("\n— party arithmetic —")
 split = R.party_split(assigns, mem)
 check("R and D counted", (split.get("D"), split.get("R")), (1, 1))
