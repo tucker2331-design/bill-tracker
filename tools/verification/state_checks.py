@@ -159,7 +159,34 @@ def mdy(d: str) -> str:
 # one of these), "actions" [(date, words)], "updated" (aware datetime or None)}}. as_of = the source's own publication
 # time (None when it gives none).
 
-def load_pa() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
+SESSION_SWITCH_DAYS = 2   # a new session's first action this old, and the site still on the old one = a real miss
+
+
+def pa_session_to_check(listed: List[str], published: str, first_action, today: _dt.date) -> str:
+    """Which PA session the published list is compared with: the one it says it holds, so a session the state has only
+    listed (January, before its first bill) is not read as 5,000 missing bills. Once a newer session has had actions
+    for more than SESSION_SWITCH_DAYS, the bill job should have moved (it runs many times a day), so the newer one is
+    used and the check fails, loudly. `first_action(session)` = that export's earliest action date, or None."""
+    newest = listed[-1]
+    if published not in listed or published == newest:
+        return newest
+    began = first_action(newest)
+    return newest if began is not None and (today - began).days > SESSION_SWITCH_DAYS else published
+
+
+def _pa_export(f, session: str) -> ET.Element:
+    from states.pa import PA
+    blob = f.get(PA.urls["bill_history"].format(session=session))
+    if blob[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:
+            xmls = [n for n in z.namelist() if n.lower().endswith(".xml")]
+            if len(xmls) != 1:
+                raise RuntimeError(f"PA export ZIP holds {len(xmls)} XML files, expected 1")
+            blob = z.read(xmls[0])
+    return ET.fromstring(blob)
+
+
+def load_pa(published: str = "") -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
     from states import pa_fetch
     from states.pa import PA
     f = pa_fetch.PoliteFetcher(os.environ.get("PA_CHECK_CACHE_DIR", ".pa_check_cache"))
@@ -167,14 +194,13 @@ def load_pa() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
     regular = sorted(set(re.findall(r"documentType=BillHistoryData&(?:amp;)?session=(\d{4}_0)", html)))
     if not regular:
         raise RuntimeError("PA data page lists no regular-session export")
-    blob = f.get(PA.urls["bill_history"].format(session=regular[-1]))
-    if blob[:2] == b"PK":
-        with zipfile.ZipFile(io.BytesIO(blob)) as z:
-            xmls = [n for n in z.namelist() if n.lower().endswith(".xml")]
-            if len(xmls) != 1:
-                raise RuntimeError(f"PA export ZIP holds {len(xmls)} XML files, expected 1")
-            blob = z.read(xmls[0])
-    root = ET.fromstring(blob)
+
+    def first_action(session: str) -> Optional[_dt.date]:
+        days = [mdy(a.findtext("date") or "") for a in _pa_export(f, session).iter("action")]
+        return min((_dt.date.fromisoformat(d) for d in days if d), default=None)
+
+    session = pa_session_to_check(regular, published, first_action, _dt.datetime.now(_dt.timezone.utc).date())
+    root = _pa_export(f, session)
     bills: Dict[str, dict] = {}
     bad_dates = 0
     for b in root.iter("bill"):
@@ -197,7 +223,8 @@ def load_pa() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
     declared = int(root.get("totalDocuments", "-1"))
     if declared != len(bills):
         raise RuntimeError(f"PA export declares {declared} documents but holds {len(bills)} bills")
-    return bills, parse_us_stamp(root.get("exportDate", "")), {"session": regular[-1], "action_dates_unreadable": bad_dates}
+    return bills, parse_us_stamp(root.get("exportDate", "")), {"session": session, "newest_listed": regular[-1],
+                                                              "action_dates_unreadable": bad_dates}
 
 
 CA_TYPES = ("AB", "SB", "ACA", "SCA", "ACR", "SCR", "AJR", "SJR", "HR", "SR")   # measures a house originates
@@ -503,7 +530,7 @@ def run(state: str, dry: bool, if_unknown: bool = False) -> int:
         cells = sum(w.row_count * w.col_count for w in sh.worksheets())
         t0 = time.time()
         if state == "PA":
-            src, src_as_of, meta = load_pa()
+            src, src_as_of, meta = load_pa(str((payload or {}).get("session_code") or ""))
         elif state == "CA":
             src, src_as_of, meta = load_ca()
         else:

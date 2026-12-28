@@ -412,6 +412,9 @@ None had happened on a live site. Proof: `test_alarms_clear.py`, `test_session_g
    LIS requests for a finished session, which `lis_authorization.py` rules out.
 5. **A column the source stopped filling** keeps ringing, on purpose: every visitor sees it blank, and only a person can find another source. It ends when
    the column fills again. *Can't catch:* a column already empty on a session's first day, because there is nothing to compare it with.
+6. **Pennsylvania's outside check in January.** It always read the newest session the state lists, so once 2027 is listed without a bill, all 5,290 bills on the site would have read as "not in the source". *Now:* it compares the
+   session the site says it holds, and turns to the newer one two days after that one's first action, so a site stuck on the old session still fails (`state_checks.pa_session_to_check`).
+**Needed by January 5 for Pennsylvania:** on `main`, a 2027 file listed with no bills would publish an empty site (rehearsed 2026-12-28 with 2025's real first weeks).
 **Linked from** [[state/current_status]].
 
 ## How this page is kept current
