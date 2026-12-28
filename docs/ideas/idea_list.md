@@ -29,8 +29,8 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | A lock so a thread can't close until everything worth keeping is filed | Live | works in project threads too, through a plugin on the owner's account (proven 2026-12-28) | [[workflow/project_setup]] |
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Run R&D the way the best companies do: study them in depth, then set our own stages | Demo | six stages agreed 2026-12-28; the owner asked for real internal testing at each, now proposed | [[workflow/rnd_stages]] |
-| Redlines: help a lobbyist find the language to protect, consistently and without deep knowledge | Talking | one of the two problems the owner named; an ordinary AI chat did it well on one bill, so it may be dropped if two more agree | [[testing/redlines_stage1]] |
-| Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | early R&D, stage 1 of 6, not passed: three real cases found, but big groups noticed each fast; the 60-bill test is called off | [[testing/redlines_stage1]] |
+| Redlines: help a lobbyist find the language to protect, consistently and without deep knowledge | Talking | one of the two problems the owner named; an ordinary AI chat did it well on three bills; dropping it is recommended, owner to decide | [[testing/redlines_stage1]] |
+| Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | early R&D, stage 1 of 6, not passed: of four real cases, three were noticed fast and one by nobody; narrowing it is recommended, owner to decide; the 60-bill test is called off | [[testing/redlines_stage1]] |
 | Compare whole versions so nobody has to highlight a long bill | Talking | part of redlines; the 60-bill test is called off | [[ideas/drafting_war_room]] §12 |
 | Who weakened the line: votes on the version that cut it | Talking | after redlines is proven | [[ideas/drafting_war_room]] §12 |
 | Learn which lines survive, to guide the next draft | Talking | needs redlines in use first | [[ideas/drafting_war_room]] §12 |

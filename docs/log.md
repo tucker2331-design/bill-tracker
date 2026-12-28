@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | Redlines stage 1: harder chat tests, and a change nobody noticed
+Nine more fresh tries: two little-known bills with a vague request, and one gutted bill with both versions handed over. Texts came from our stored copies; no state website was used.
+- **Decided:** none; dropping one half and narrowing the other is recommended and waits for the owner, [[state/current_status]]
+- **Learned:** an ordinary chat finds nearly all core lines and flags 10% to 26% of a bill, but a vague request made it skip which benefits are owed; it spots a gutting yet opens too reassuringly; in 2004 a deleted list broke a second Virginia law and nobody noticed, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner; status of the two redlines halves updated, [[ideas/idea_list]]
+- **Left over:** first-hand cases from two people, a teammate's judgement, the case against, and a test on a change made in another bill, [[testing/redlines_stage1]]
+
 ## [2026-12-28] fix | Committee lists leave out members who have left
 Virginia's committee source keeps former members in its lists. Nothing was wrong on the sites yet; the January reshuffle would have shown them.
 - **Decided:** none
