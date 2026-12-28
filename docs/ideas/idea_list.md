@@ -16,7 +16,11 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Idea | Stage | What's next, or why | Where |
 |---|---|---|---|
 | Check every Health tab every 4 to 6 hours, with one standard way to fix what it finds for good, on plan usage only | Live | no new GitHub job, on the owner's question. Look at the first days of runs | [[architecture/state_health]] |
-| Never have a Health problem: find causes and stop them coming back | Approved | standing goal; next watch is the first weeks from Jan 13 | [[architecture/state_health]] |
+| Never have a Health problem: find causes and stop them coming back. Owner 2026-12-28, the goal: *"having a alert on any health page is less then a anual event"* | Approved | standing goal; next watch is the first weeks from Jan 13 | [[architecture/state_health]] |
+| Keep checking the sites for what is wrong, not only Health; log it, fix it, and prevent *"any problem like them from ever occruing again"* (owner 2026-12-28) | Approved | Health tabs are read four times a day; the site check that opens every page is run by hand, not on a schedule | [[architecture/state_health]] |
+| Watch California and New York too, *"bc then we can see problems and log them and fix them"* (owner 2026-12-28) | Approved | California's Health tab is in the scheduled read; New York has no site, so nothing reads its sheet's results on a schedule | [[architecture/state_health]] |
+| One central bug log for every state, studied for trends, *"anticipating them"* before they happen (owner 2026-12-28) | Talking | bugs are written up in one numbered list, but not by state or kind, and New York keeps its own; nobody counts trends | [[architecture/state_health]] |
+| List which parts of the site are modular and which must be fine-tuned per state (owner 2026-12-20, again 2026-12-28) | Approved | the split and the register of source assumptions exist; no list of the site's own parts, screen by screen | [[workflow/the_machine]] |
 | Transcripts of Virginia committee meetings, as others have vibe-coded | Demo | private demo made; owner says whether to go on | [[testing/committee_transcripts]] |
 | Run the transcripts dry: every kind of useful information they could give the site, if it can run by itself every session | Testing | 11 uses weighed; best is a link that opens the House video at your bill. Time it in January | [[testing/committee_transcripts]] |
 | What transcripts show about how each committee behaves: bipartisanship, who gets time to speak, whether opponents get cut short, whose voices are favored, and more | Idea | after the prediction tries; must beat what competitors offer | [[testing/committee_transcripts]] |
@@ -41,7 +45,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Contact log with who was contacted and how | Paused | the team keeps no contact log today (owner 2026-12-20) | [[state/status_archive_2026H2]] |
 | Slack alerts for bills with a position | Approved | built; the owner connects the channel | [[state/va_build_queue]] |
 | Legislator page v9 | Live | | [[ideas/legislator_portfolio]] |
-| Votes on bills we support or oppose, per legislator | Approved | demo first | [[ideas/legislator_portfolio]] |
+| Votes on bills we support or oppose, per legislator | Demo | shown to the owner 2026-12-28; waiting for a yes or no | [[ideas/legislator_portfolio]] |
 | Elections on every legislator page | Live | Pennsylvania filled; Virginia needs a source; never removed unless no source exists | [[knowledge/election_results_sources]] |
 | "Laws they work on" for a legislator | Paused | no reliable source in either state | [[ideas/legislator_portfolio]] |
 | Dead carried-over bills folded into one line | Demo | owner's answer | [[ideas/carryover_session_display]] |
@@ -51,7 +55,8 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Reading bills with AI for the vote forecast | Testing | score on 2027 votes, then the owner decides on cost | [[testing/first_vote]] |
 | Confidence rank on each member guess | Talking | needs an owner choice on a mockup | [[ideas/future_improvements]] |
 | Committees remember ideas they killed | Talking | needs full bill text and an owner call | [[testing/room_memory]] |
-| Similar bills in other states, as a percent | Demo | shown on the HB 1515 draft | [[architecture/text_similarity]] |
+| Next-stop forecast on the War Room bill page (Virginia) | Demo | shown to the owner 2026-12-28; waiting for a yes or no | [[testing/next_party_vote]] |
+| Similar bills in other states, as a percent | Demo | shown on the HB 1515 draft; needs its data feed before it can go on the page | [[architecture/text_similarity]] |
 | Changes tab: what changed on a bill, and when | Approved | waits for the 2027 session | [[architecture/change_ledger]] |
 | "Days without an incident" counter | Approved | scoped, not built | [[architecture/incident_counter]] |
 | Master site for the whole network | Paused | needs its own demo first | [[ideas/executive_site]] |
