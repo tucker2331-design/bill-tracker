@@ -11,7 +11,7 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-28] build | Pennsylvania's Members lists (built, not switched on)
 A job collects every member's vote, checks it, and calls how each committee member would vote. Run by hand only; the site shows none of it. A yes to Virginia's lists turns on nothing here.
 - **Decided:** none; the owner sees pictures and says yes or no
-- **Learned:** right 96.8% on last session's votes, never worth calling a "no", and shaky just after a chamber changes hands, [[testing/pa_member_calls]]; how far committee votes can be checked, [[knowledge/pa_votes_sources]]
+- **Learned:** right 96.8% on last session's votes, never worth calling a "no", and shaky just after a chamber changes hands, [[testing/pa_member_calls]]; the fuller member history makes Virginia's lists no more right, [[architecture/war_room_lists]]; how far committee votes can be checked, [[knowledge/pa_votes_sources]]
 - **Ideas:** none
 - **Left over:** the owner's yes, then a schedule once the 2027 committees are named, [[state/current_status]]
 
@@ -30,6 +30,13 @@ calls. Tested on 2026 as if it were four different days, then on real 2027 bills
 - **Learned:** when lists can be made, how right they are weeks and days ahead, and what each run assumes, [[architecture/war_room_lists]]; subcommittee lists come from the committee endpoint, [[knowledge/lis_api_reference]]
 - **Ideas:** none
 - **Left over:** the owner's yes or no, [[state/current_status]]
+
+## [2026-12-28] fix | Every test also runs on later dates, and a new session drops the old committee members
+Two items from the ranked list for the 2027 sessions. No visible change today.
+- **Decided:** none
+- **Learned:** a saved list has to say which session it is from, [[failures/assumptions_audit]] #223; all 84 tests pass on five dates up to two years ahead, [[knowledge/session_rollover_2026_27]]
+- **Ideas:** none
+- **Left over:** member pages keeping 2027, on the ranked list, [[knowledge/session_rollover_2026_27]]
 
 ## [2026-12-28] research | Pennsylvania forecast, one more small step, locked for 2027
 Bills a sponsor files alone get out of committee twice as often as those filed in a stack of five to nine. Nothing on any site changed.
