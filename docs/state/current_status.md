@@ -34,6 +34,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; better than the second-file rule; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
+| Member vote calls: add Delegate Guzman, whose votes the live calls leave out | Jan 13 | [[state/open_anti_patterns]] #26 |
+| Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
@@ -56,7 +58,7 @@ before asking: [[state/status_archive_2026H2]].
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
 4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
 5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
-   [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]]) and read the new alarms for false positives ([[architecture/shape_watch]],
+   [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]] and its weekly version) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
 6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). The date
    should be in the House's "2027 Session schedule" resolution, filed as the session opens ([[ideas/lis_data_inventory]] §3).

@@ -76,6 +76,9 @@ lastUpdate>` (2,757 HB · 1,427 SB · 673 HR · 412 SR). Per bill: `body` (H/S),
 `body`, `districtNumber`; surname text, **no member id**), `printersNumberHistory/number@billTextPdfUrl` (6,198),
 `actionHistory/action` (19,915), `amendments/amendment` (1,253), `supportingDocuments` (fiscal notes).
 
+**`shortTitle` is the bill's LATEST title, not the one it was filed with** (measured 2026-12-28, nine sessions). Bills reported "as amended" average 376 characters, bills never
+reported 235. Never use the whole title in a forecast about what happens after filing; the opening words (law and chapter) stay put ([[testing/pa_replication]] round 4).
+
 **Each `<action>` is structured:** `@actionChamber` (H / S / **E** = the Governor), `<verb>`, `<committee>`,
 `<date>` (MM/DD/YY), `<printersNumber>`, `<rollCallVote>` (`(195-8)`), `<fullAction>` (the prose line).
 
