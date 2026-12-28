@@ -1,0 +1,28 @@
+{
+ "frozen_on": "2026-12-28",
+ "rule": "learn every session to 2025-26, score every 2027-28 House and Senate bill on what was known the day it was filed, once the session is over",
+ "pass": "z of 3 or more over round 4, one value per title",
+ "code_sha256": {
+  "opening": "8f34da557692a55e6da225d7f7b79c2d14a8864034c3c9fd3355d45796bdb2ea",
+  "reported_on": "ca505365fb1b956303b51dd4f9f9392180138cf22bd8c4edb770cf9bf2c45dac",
+  "days": "b452d4ae2ccee7c4147b231c017ded0d2311247bbaf0c5c043be2ec0f06a042f",
+  "this_session": "c7de48c6a5fd062befa399ba335a08bcc5582aa1ad1409c80c0ae7f65d578737",
+  "last_session": "3092561e28096cd5b5529aec610534025e01acd90f7d5f7d575f7c81e94e3f1f",
+  "changed_hands": "fcf11f83c7256295988b02a4aa6b0c5b647a2c3b5be961e1deed1d1b3d620bef",
+  "same_law": "4b140e13780519edb71199487e9e1a4967fd671c9d35629851d18aa0d0e39dc6",
+  "alike": "b1f687b2676f326496a72bd0b6b4ffa2e801bbfce13e5aceebc70fbbdaf3ebd9",
+  "inputs": "15221f87b314827725988b96f2ee9fb0ca71bb0f0d5a30ab845fd53a50366f21",
+  "fit": "65115cb79043a56bf17664c7e33f8125c60f9f11c233368a555d18e4d8ec15c0",
+  "ahead": "976222a11811c56c19b2f7d4a2fd3dca3d96554c7f2097064bf3473e2e23b543",
+  "loss": "8547a780a24e3de7549db3f79947c72c1ce544a0adf7402c7228f183e14eb83a",
+  "gain": "37604293d326987a3b6c2f80b4e60412cf81ebdaa24048d628b6889f919a4d0f",
+  "features": "5cb89ce2a03477401d9d93d378c93dbd8629c646da70df6af33ebb26a99734ae",
+  "seats": "39623f9407484f4c59b70a85cbf9d50d312f1171068ec8c68d94c40a24650123",
+  "committee_ballots": "c6fcba5458db2a9e822d6c29c74f173ff5f1c7545ef0165006b10804406646aa",
+  "frame": "d58854648bfa448f214215bc5cc9cb3bac207127d6fad65cc591c15f83e4c35b",
+  "SETTINGS": "a79fdaa0f3dc2e7cfaf6169fa7828a9c7fcef5b3603f45045842f79ec4363e53",
+  "v5 filed_together": "fe9943742993b2530effd3b465deb6284545177c20640d53d7abf36cfd068151",
+  "v5 ahead": "eb338d270ed910e55e8b68ba531533f1a8ce4370edd1911b22543cf8088206f4",
+  "v5 SETTINGS": "586718e27898461e3609134f5fbc2c3f64337e873f6962c5e1b4c45adba6d15b"
+ }
+}
