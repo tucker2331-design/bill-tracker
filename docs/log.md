@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] review | What War Room work is waiting for the owner
+Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
+- **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]
+- **Learned:** what is live, waiting, agreed but unbuilt, and not ready, [[ideas/war_room_scoping]]; the legislator demo cuts off its key column on a phone, [[ideas/legislator_portfolio]]
+- **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
+- **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
+
 ## [2026-12-28] decision | Six R&D stages, with real testing at every gate
 Owner: *"6 stages are good but i think non quality stuff could slip past it make it more robust like apple"*. Read how Apple, Google and SQLite test, and
 wrote set checks for each stage: what, who, what passes, what sends it back.
