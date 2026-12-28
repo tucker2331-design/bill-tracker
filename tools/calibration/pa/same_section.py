@@ -27,17 +27,22 @@ GENERIC = {"definitions", "penalties", "penalty", "title of act", "short title",
 
 
 def sections(title):
-    act = ACT.search(title)
-    if not act or "amending" not in title[:60]:
-        return None, set()
-    name = act.group(1) or f"PL{act.group(2)}-{act.group(3)}"
-    found = set()
-    for m in CHANGE.finditer(title):
-        for part in re.split(r",? and for |, for ", m.group(1)):
-            head = re.sub(r"^(?:and |the )+", "", re.sub(r",? and$", "", part).lower().strip(" .,;"))
-            if len(head) > 3:
-                found.add((name, head))
-    return name, found
+    """(laws named, sections changed). A title can amend several laws in turn, so it is cut at each "amending" first."""
+    laws, found = set(), set()
+    if "amending" not in title[:60]:
+        return laws, found
+    for piece in re.split(r"(?=\b[Aa]mending (?:Title \d|(?:the )+act))", title)[1:]:
+        act = ACT.search(piece)
+        if not act:
+            continue
+        law = act.group(1) or f"PL{act.group(2)}-{act.group(3)}"
+        laws.add(law)
+        for m in CHANGE.finditer(piece):
+            for part in re.split(r",? and for |, for ", m.group(1)):
+                head = re.sub(r"^(?:and |the )+", "", re.sub(r",? and$", "", part).lower().strip(" .,;"))
+                if len(head) > 3:
+                    found.add((law, head))
+    return laws, found
 
 
 def main():
@@ -45,7 +50,10 @@ def main():
     if len(paths) != 1:
         raise SystemExit(f"expected one Bill History file, found {len(paths)}")
     with zipfile.ZipFile(paths[0]) as z:
-        root = ET.fromstring(z.read(z.namelist()[0]))
+        xml = [n for n in z.namelist() if n.endswith(".xml")]
+        if len(xml) != 1:
+            raise SystemExit(f"expected one XML file in {paths[0]}, found {len(xml)}")
+        root = ET.fromstring(z.read(xml[0]))
     bills = []
     for b in root.iter("bill"):
         if b.findtext("type") != "B":
@@ -53,8 +61,8 @@ def main():
         title = re.sub(r"\s+", " ", b.findtext("shortTitle") or "")
         moved = any("Third consideration and final passage" in (a.findtext("fullAction") or "")
                     for a in b.iter("action"))
-        act, secs = sections(title)
-        bills.append((b.get("id"), title, act, secs, moved))
+        laws, secs = sections(title)
+        bills.append((b.get("id"), title, laws, secs, moved))
     index = collections.defaultdict(list)
     for r in bills:
         for s in r[3]:
@@ -64,6 +72,9 @@ def main():
         return {q[0] for s in r[3] if s[1] not in GENERIC for q in index[s] if q[1] != r[1]}
 
     change = [r for r in bills if r[3]]
+    # "amending Titles 18 (...) and 42 (...)" doesn't say which section is in which title: left out, and counted here.
+    unclear = sum(1 for r in bills if "amending Titles" in r[1][:60])
+    print(f"left out, several titles named at once: {unclear}")
     print(f"bills {len(bills)}, amend a named act {sum(1 for r in bills if r[2])}, "
           f"change an existing named section {len(change)}")
     moved_ids = {r[0] for r in bills if r[4]}

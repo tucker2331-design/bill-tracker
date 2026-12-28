@@ -154,12 +154,13 @@ Counted on Pennsylvania's whole 2025-26 session, from the history file we alread
 
 | | Out of | Share a section with another bill | With five or more | With one that passed a chamber |
 |---|---|---|---|---|
-| All bills that change an existing named section | 2,123 | 1,063 (50%) | 281 (13%) | 510 (24%) |
-| Those that passed a chamber | 411 | 192 (47%) | 45 (11%) | 99 (24%) |
+| All bills that change an existing named section | 2,123 | 1,069 (50%) | 324 (15%) | 521 (25%) |
+| Those that passed a chamber | 411 | 194 (47%) | 46 (11%) | 99 (24%) |
 
 - **It is common, so a plain "someone touched your section" alert would be noisy.** Waiting until the other bill passes a chamber halves it, but may be late.
 - Touching the same section is not the same as weakening it. How many of these do harm is unknown.
 - Word-for-word twins and headings nearly every law has, such as "definitions", are left out. Sections are matched by the name in the bill's title, so some are missed.
+  Another 140 bills name several titles of law at once without saying which section is in which, so they are left out.
 - No count for Virginia: we don't hold the session's bill texts. That needs its own approved look.
 - **An open problem for a real feature.** Neither state is known to give the section as its own field: Virginia names it only inside the bill text, Pennsylvania in the title. Our rule is codes,
   never wording, for anything a visitor sees. An earlier version of this page said section numbers settle that. They don't yet.
