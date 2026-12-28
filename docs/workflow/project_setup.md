@@ -65,6 +65,7 @@ skill is for that.
   only one that carries a hook, so our best guess is that projects leave out skills with hooks. Not proven.
   Second problem: no conversation file was found on the thread's machine, and the lock reads one. Without it the lock says
   "could not run" and lets the thread stop. Run by hand on a made-up conversation, it refuses correctly.
+  Live check the same day: the thread ended a turn on purpose with nothing filed, and nothing stopped it.
 - **Until that is fixed,** a project thread reads `.claude/skills/job/SKILL.md` itself and files by habit, and the
   coordinator checks for "Filed". The GitHub lock is on (read from GitHub the same day: all four checks required).
 
