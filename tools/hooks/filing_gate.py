@@ -82,13 +82,16 @@ def _note_file(session, caller):
     return f"{brain._state_file()}.{re.sub(r'[^A-Za-z0-9-]', '_', session)}.{caller}"
 
 
+def _write_note(event, caller, **kw):
+    with open(_note_file(event.get("session_id", ""), caller), "w", encoding="utf-8") as fh:
+        json.dump({"at": time.time(), **kw}, fh)
+
+
 def note_message(event, caller):
     """Remember when a message arrived. One file per caller, because both callers run at the same moment."""
     if event.get("prompt", "").lstrip().startswith(tuple(f"<{m}" for m in MACHINE)):
         return
-    path = _note_file(event["session_id"], caller)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump({"at": time.time(), "prompt_id": event.get("prompt_id")}, fh)
+    _write_note(event, caller, prompt_id=event.get("prompt_id"))
     for old in glob.glob(glob.escape(brain._state_file()) + ".*"):
         with contextlib.suppress(FileNotFoundError):     # the other caller is tidying at the same moment
             if os.path.getmtime(old) < time.time() - KEEP_NOTES:
@@ -114,13 +117,16 @@ def problems(event):
         return [], 0                # paused, not finished: it will be woken and asked again
     path = event.get("transcript_path") or ""
     msg = last_message(path) if os.path.isfile(path) else None
-    noted = max(read_note(event, c).get("at", 0) for c in CALLERS)
-    # No trace of any message still means one was sent, so this thread must have filed at least once.
-    when = max(noted, msg[0] if msg else 0) or 1
+    if not msg and not any(read_note(event, c) for c in CALLERS + ("unknown",)):
+        # A message was sent but nothing recorded when, so an earlier filing proves nothing: ask for a new one.
+        _write_note(event, "unknown")
+    when = max([read_note(event, c).get("at", 0) for c in CALLERS + ("unknown",)] + [msg[0] if msg else 0])
     bad = brain.unsaved()
     thanks = msg and not msg[2] and re.sub(r"[^a-z ]", "", msg[1].lower()).strip() in THANKS
     if not thanks and brain.read_state().get("at", 0) < when:
         bad.append("nothing was filed since the last message you were sent")
+    if not bad and read_note(event, "unknown"):
+        os.remove(_note_file(event.get("session_id", ""), "unknown"))     # the next unrecorded message asks again
     return bad, when
 
 

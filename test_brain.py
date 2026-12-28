@@ -154,7 +154,12 @@ with tempfile.TemporaryDirectory() as top:
     copy_of_repo(other, origin="https://github.com/someone/bill-tracker")
     above = os.path.dirname(repo)         # where a project thread starts
     refused = lambda out: '"decision": "block"' in out  # noqa: E731
-    ok("lock: a thread with no trace of a message must still file", refused(call("plugin", "Stop", above)))
+    file_it(repo, time.time() - 5)        # another thread's
+    ok("lock: no trace of a message, and an old filing is refused", refused(call("plugin", "Stop", above, session="s0")))
+    file_it(repo, time.time() + 1)
+    ok("lock: no trace of a message, filed since, may stop", call("plugin", "Stop", above, session="s0") == "")
+    file_it(repo, time.time() - 1)
+    ok("lock: the next message with no trace needs its own filing", refused(call("plugin", "Stop", above, session="s0")))
     call("plugin", "UserPromptSubmit", above)
     file_it(repo, time.time() - 60)
     ok("plugin: filed before the message is refused", refused(call("plugin", "Stop", above)))
