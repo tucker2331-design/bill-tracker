@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] correction | Redlines is early R&D: no pass mark for now
+An agent kept steering the owner to a pass mark after they had said how they see R&D, and drafted a message choosing one for them.
+- **Decided:** no pass mark for now; the 60-bill plan is set aside, not approved, [[ideas/drafting_war_room]]
+- **Learned:** pass on the owner's answer, never a choice they didn't make, [[ideas/drafting_war_room]]
+- **Ideas:** none
+- **Left over:** the project proposes the next early step on both halves, [[state/current_status]]
+
 ## [2026-12-28] check | The `job` skill loads in a fresh project thread
 The first thread started after #378 merged asked for the skill by name and got it. Before the change, two threads got "Unknown skill: job".
 - **Decided:** none

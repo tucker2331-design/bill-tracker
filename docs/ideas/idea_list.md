@@ -26,7 +26,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Run R&D the way the best companies do: study them in depth, then set our own stages | Approved | research job, full sources; then propose the stages to the owner | [[workflow/rnd_lane]] |
 | Redlines: help a lobbyist find the language to protect, consistently and without deep knowledge | Talking | the second half of redlines; after the first test | [[workflow/rnd_lane]] |
-| Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |
+| Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | early R&D, no pass mark for now; learn what works on both halves | [[ideas/drafting_war_room]] §12 |
 | Compare whole versions so nobody has to highlight a long bill | Testing | part of the redlines test | [[ideas/drafting_war_room]] §12 |
 | Who weakened the line: votes on the version that cut it | Talking | after the redlines test | [[ideas/drafting_war_room]] §12 |
 | Learn which lines survive, to guide the next draft | Talking | needs redlines in use first | [[ideas/drafting_war_room]] §12 |
