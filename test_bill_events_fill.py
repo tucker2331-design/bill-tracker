@@ -217,6 +217,12 @@ check("LIS's own reference number still comes first", rows[0]["refid"], "S08")
 for odd in (None, "x", [None, 3, {"ActionReferenceType": "VoteItem"}],
             [_link("VoteItem", "vote-details/")], [_link("VoteItem", "vote-details/HB111/20261")]):
     check(f"odd link list {odd!r} is just no number", _read([{**_hb111[1], "BillHistoryReferences": odd}])[0]["refid"], "")
+# A day like SB102's 1/22/2026: LIS lists the actions in one order and its clock times say another.
+_day = [{"EventDate": f"2026-01-22T{t}:00", "ChamberCode": "S", "Description": d} for t, d in (
+    ("10:00", "Reported from Education and Health"), ("00:00", "Assigned sub"), ("09:00", "Senate committee offered"))]
+check("same-day actions keep LIS's order, whatever their clock times", [r["action"] for r in _read(_day)],
+      ["Reported from Education and Health", "Assigned sub", "Senate committee offered"])
+check("days still run oldest first", [r["date"] for r in _read([_hb111[3], _hb111[0]])], ["2/26/2026", "2/27/2026"])
 got = F.fetch(["HB9"], IDS, SOURCE, {}, lambda lid: _read(_hb111))
 check("the count reaches the job's report", got["events_skipped_withdrawn"], 1)
 
