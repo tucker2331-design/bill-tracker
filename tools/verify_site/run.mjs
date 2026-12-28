@@ -81,18 +81,28 @@ async function open(size) {
   page.on("response", (r) => { if (r.url().startsWith(base) && r.status() >= 400) seen.push(`${r.status()} from ${new URL(r.url()).pathname}${new URL(r.url()).search.slice(0, 80)}`); });
   return { ctx, page, seen };
 }
-const pages = arg("pages") ? arg("pages").split(",").map((p) => (p.startsWith("/") ? p : `/${p}`)) : ["/", "/calendar", "/search", "/war-room", "/legislators", "/health"];
+// Without --pages: every main page, plus one real bill and one real member, taken from the links the site itself lists.
+const PICKED = { "/war-room": (href) => [href, href.replace("/war-room/", "/bills/")], "/legislators": (href) => [href] };
+const pages = arg("pages") ? arg("pages").split(",").map((p) => (p.startsWith("/") ? p : `/${p}`)) : ["/", "/calendar", "/search", "/war-room", "/legislators", "/health", "/team"];
 await Promise.all(Object.keys(SIZES).map(async (size) => {   // both widths at once; pages one after another
-  for (const route of pages) {
+  const todo = [...pages];
+  for (const route of todo) {          // a list page adds the page it leads to
     const { ctx, page, seen } = await open(size);
     try {
       await page.goto(base + route, { waitUntil: "networkidle", timeout: 45000 });
+      // a quiet network is not a finished page: a big state's data is still being read while the page says "Loading…"
+      await page.waitForFunction(() => !/^\s*Loading\b/m.test(document.body.innerText), null, { timeout: 30000 })
+        .catch(() => seen.push("still says Loading after 30 seconds"));
       const look = await page.evaluate(() => ({ words: document.body.innerText.trim().length,
         failed: (document.body.innerText.match(/.*Couldn.t load.*/) || [])[0],   // the site's one wording for a failed load
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
       if (look.failed) seen.push(`the page says: ${look.failed}`);
       if (look.words < 80) seen.push(`almost empty page (${look.words} characters)`);
       if (look.sideways > 1) seen.push(`scrolls sideways by ${look.sideways}px`);
+      if (!arg("pages") && PICKED[route]) {
+        const href = await page.evaluate((r) => document.querySelector(`main a[href^="${r}/"]`)?.getAttribute("href"), route);
+        if (href) todo.push(...PICKED[route](href)); else console.log(`note ${size.padEnd(7)} ${route} lists nothing to open, so no page behind it was checked`);
+      }
     } catch (e) { seen.push(`did not finish loading: ${e.message.split("\n")[0]}`); }
     const file = path.join(OUT, `${size}_${route.replace(/\W+/g, "_").replace(/^_|_$/g, "") || "today"}.png`);
     await page.screenshot({ path: file });

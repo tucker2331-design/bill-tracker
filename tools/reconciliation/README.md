@@ -44,3 +44,5 @@ failure (exit code **2**, vs **1** for a real drift breach) — an empty/broken
 independent source verifies nothing and must never be reported as "0 drift / PASS."
 If you see exit 2, investigate the MinutesBook API contract before trusting any
 subsequent reconciliation.
+
+`chamber_conflict.py`: settles a row that contradicts itself from the state's other official record; a trial, not wired in ([[architecture/state_health]]).

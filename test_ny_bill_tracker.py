@@ -642,6 +642,7 @@ def test_run_publishes_nothing_while_detail_is_missing_and_raises_on_a_stall(tmp
     c = _DetailClient([_summary("S1"), _summary("A2")], fail=["A2"])
     monkeypatch.setattr(ny, "NYOpenLegClient", lambda api_key: c)
     monkeypatch.setenv("NY_DETAIL_PACE_SECONDS", "0")
+    monkeypatch.setenv("NY_OPENLEG_SESSION_YEAR", "2025")
     _, comp = ny.run_ny_bill_tracker(write=True)
     assert comp["detail_missing"] == 1 and comp["detail_fetch_failed"] == 1 and written == []
     c.summaries = [_summary("S1"), _summary("A2")]
@@ -794,3 +795,40 @@ def test_breaker_publishes_a_first_run_and_a_new_session(monkeypatch):
     for prior in (None, {"session_year": 2023, "records_written": 900}):
         ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
         assert len(ws.batches) == 1, prior
+
+
+class _Listing:
+    """OpenLeg's bill listing, reduced to how many bills each session holds."""
+    def __init__(self, totals):
+        self.totals, self.asked = totals, []
+
+    def get_json(self, path, **params):
+        self.asked.append(path)
+        return {"total": self.totals.get(int(path.rsplit("/", 1)[1]))}
+
+
+def test_the_session_follows_the_source_and_the_calendar(monkeypatch):
+    monkeypatch.delenv("NY_OPENLEG_SESSION_YEAR", raising=False)
+    day = ny._dt.date
+    full = {2025: 25557, 2027: 40}
+    assert ny.current_session_year(_Listing(full), day(2026, 12, 31)) == 2025, "the 2025 session runs to the end of 2026"
+    assert ny.current_session_year(_Listing(full), day(2027, 1, 6)) == 2027, "then the job moves by itself"
+    assert ny.current_session_year(_Listing(full), day(2028, 6, 1)) == 2027, "an even year is the session's second"
+
+
+def test_an_empty_new_session_keeps_the_last_one_and_says_so(monkeypatch, capsys):
+    monkeypatch.delenv("NY_OPENLEG_SESSION_YEAR", raising=False)
+    assert ny.current_session_year(_Listing({2025: 25557, 2027: 0}), ny._dt.date(2027, 1, 2)) == 2025
+    assert "WARN [NY_BILL_TRACKER/TIMING_LAG]" in capsys.readouterr().out
+
+
+def test_an_unreadable_listing_is_never_a_session(monkeypatch):
+    monkeypatch.delenv("NY_OPENLEG_SESSION_YEAR", raising=False)
+    with pytest.raises(ny.NYOpenLegError):
+        ny.current_session_year(_Listing({}), ny._dt.date(2027, 1, 2))
+
+
+def test_a_manual_run_can_still_name_an_older_session(monkeypatch):
+    monkeypatch.setenv("NY_OPENLEG_SESSION_YEAR", "2023")
+    listing = _Listing({})
+    assert ny.current_session_year(listing) == 2023 and listing.asked == []

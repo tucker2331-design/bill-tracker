@@ -24,9 +24,11 @@ it: the line stays new, so the next run picks it up.
    the shared place. If it is predictable, the system should repair itself and say so.
 4. **Prove it.** A test that fails without the fix. Then rerun the job and read the Health tab again: done means the line is gone from
    the tab, not that the code merged.
-5. **Write it down** (`docs/failures/assumptions_audit.md`): cause, fix, what now catches its kind.
+5. **Write it down** (`docs/failures/assumptions_audit.md`): cause, fix, what now catches its kind, and its `Labels:` line. Then run
+   `python3 tools/bug_trends.py`: if that kind keeps coming back, it needs a check for every state, not one more fix.
 
-**Never:** raise a limit, hide or relabel a row, skip a check, or guess a value to make a line go away.
+**Never:** raise a limit, hide or relabel a row, skip a check, guess a value, or mark single rows as "checked by a person" to
+make a line go away. The owner ruled that out on 2026-12-28 (`docs/workflow/rules_register.md`): only a rule that holds for any bill in any state.
 
 **Not ours to fix** (the source is wrong, or has not published yet): add it to `states/health_known.json` with the evidence, what will
 clear it, and a recheck date a few weeks out at most. After that date it counts as new again. Never list our own fault there.

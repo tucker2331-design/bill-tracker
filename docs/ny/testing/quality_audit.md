@@ -126,7 +126,7 @@ Workflow-level production guardrails:
 2. Calendar/time parity: validate the staged source plan in
    [[ny/architecture/calendar_source_options]] before writing any NY calendar
    worker or non-empty `Upcoming` values.
-3. Session rollover: the daily workflow currently defaults to session year
+3. (Done 2026-12-28, [[ny/failures/assumptions_register]] #4.) Session rollover: the daily workflow currently defaults to session year
    `2025`. Build an explicit rollover strategy before the next NY session.
 4. Cadence/rate limits: daily full-session refresh is acceptable based on
    observed run time and owner approval; revisit OpenLeg rate expectations

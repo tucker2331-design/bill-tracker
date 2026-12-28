@@ -22,7 +22,7 @@ validation. The once-daily workflow schedule is live on `main` as of PR #170
 - Output defaults to a separate `NY_Bill_Tracker` sheet tab.
 - Source is New York OpenLegislation (`legislation.nysenate.gov/api/3`).
 - Required runtime secret is `NY_OPENLEG_API_KEY`.
-- Session defaults to `NY_OPENLEG_SESSION_YEAR=2025` (New York's 2025-2026 two-year session).
+- The session is read from OpenLeg on every run (2026-12-28); `NY_OPENLEG_SESSION_YEAR` only picks an older one by hand.
 
 ## What exists now
 

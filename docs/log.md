@@ -22,6 +22,22 @@ Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo
 - **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
 - **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
 
+## [2026-12-28] research | Virginia's second file settles the two contradicting rows, with nothing marked by hand
+Owner, on the first general rule: *"not sure explain better or find a better solution. if your asking me to compromise dont waste ur time."* Dropped it and
+tested a better one on 11,841 past rows: 0 planted real errors settled by mistake. Four public Virginia lookups, one at a time.
+- **Decided:** the first rule is off; no compromise rules, [[workflow/rules_register]]
+- **Learned:** Virginia's nightly bills file names the right committee for both bills, [[architecture/state_health]]
+- **Ideas:** none
+- **Left over:** the owner's yes before it is built, [[architecture/state_health]]
+
+## [2026-12-28] build | One bug log for every state with trends, a list of tuned parts, and New York's January problem fixed early
+Owner: "everythinh approved except the reading the 2 bills or marking them as such". All 217 bugs, and New York's 4, carry four labels and are
+counted. The scheduled read now opens bill, member and Team pages too, and no longer passes a page stuck on "Loading" (#217).
+- **Decided:** no row is ever excused by hand, [[workflow/rules_register]]
+- **Learned:** lately the commonest bug is an alarm that is wrong or cannot clear, [[failures/bug_trends]]; New York had 2025 typed in, [[ny/failures/assumptions_register]] #4, [[failures/assumptions_audit]] #217
+- **Ideas:** none new; the owner's four are being listed by the War Room thread
+- **Left over:** the owner's word on a general rule for the two Virginia lines, and proving that every alarm can clear, [[architecture/state_health]]
+
 ## [2026-12-28] decision | Six R&D stages, with real testing at every gate
 Owner: *"6 stages are good but i think non quality stuff could slip past it make it more robust like apple"*. Read how Apple, Google and SQLite test, and
 wrote set checks for each stage: what, who, what passes, what sends it back.
@@ -36,7 +52,7 @@ the Virginia and Pennsylvania sites were opened at desktop and phone width: none
 - **Decided:** none
 - **Learned:** four jobs could not clear a failure by a re-run, [[failures/assumptions_audit]] #216; California's red build mark is a second, unused build and its site is current, [[architecture/multi_state_config]]
 - **Ideas:** none new; the owner's four are being listed by the War Room thread
-- **Left over:** the plan for that bug log waits for the owner's go, [[state/current_status]]
+- **Left over:** the plan for that bug log waited for the owner's go, given the same day, [[state/current_status]]
 
 ## [2026-12-28] research | How the best companies run R&D, and stages for us
 Owner: *"Read full sources. Then tell me what our stages should be, what each one has to prove, where redlines really is, and the next small
