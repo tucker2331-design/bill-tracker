@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | Outside facts for the forecasts: one works for Pennsylvania, none yet for Virginia
+Eleven outside sources listed with their timing and terms; six ideas tested. One session was set aside in each state first. Nothing on any site changed.
+- **Decided:** none; round 6 is locked beside rounds 4 and 5, [[testing/pa_replication]]
+- **Learned:** co-sponsors who sit on the bill's first committee help in Pennsylvania and passed on the session set aside; no free official source tells us in time where a Virginia party stands on a bill, [[testing/outside_sources]]
+- **Ideas:** none
+- **Left over:** save Pennsylvania's co-sponsor lists on filing day in 2027, [[testing/outside_sources]]
+
 ## [2026-12-28] research | Virginia forecasts checked: scores stand, percentages honest, no better "can't call" line
 The replay with the recovered votes, a check of stated chances, eight other "can't call" rules and nine ideas for hard votes. Nothing on any site changed.
 - **Decided:** none

@@ -147,7 +147,7 @@ included) give 0.809–0.843.
   (2025–26).
 - Co-sponsor timing: PA's list is final and undated. `fillSequence="1"` (1% of sponsors) is NOT a "joined later"
   flag: only 26% of those sponsors sit in the trailing block of the list. So this arm stays labelled unverified.
-  Dating the co-sponsors is still the open item.
+  Dating the co-sponsors is still the open item (round 6 found that late signers go to the end of the list).
 - Stats where PA still differs from Virginia are structural, not a modelling gap:
   - First-vote overall lift: PA committees record only bills they report (88% yes), so "everyone votes yes" is
     already 87.5%. On contested votes PA is ahead (70.6–79.1% vs 66–68%).
@@ -207,6 +207,23 @@ Same question, same six sessions, scored against round 4, which stays locked. `p
 - **Seven ideas, about 15 versions.** Dropped: bill number (z 2.4), the chamber's whole day of filings (2.5, adds nothing beside the sponsor's), kind of bill (-2.9), weekday and month (0.6, 0.9), what the sponsor and
   room got passed last session (-0.1), correcting in mid-session for a side or room running fast or slow (0.8 at best, -1.3 by room). Three gentler copies of the first tree model also added nothing (0.1).
 - The same six sessions chose the pieces, so only 2027-28 is a clean test.
+
+## Bill fate, round 6 — co-sponsors who sit on the committee (2026-12-28)
+Round 5 plus how many of a bill's co-sponsors sit on its first committee, in each party. Seats come from named roll calls dated before the bill was filed, or from last session. `pa_fate_v6.py` → `results_fate_v6.json`; locked for 2027-28 in
+`frozen/prereg_2027_pa_fate_v6.json` beside rounds 4 and 5, which are unchanged. How the idea was chosen: [[testing/outside_sources]].
+
+| Session | Bills | z, every bill | z, hard bills | Hard bills called right | At least 80% sure |
+|---|---|---|---|---|---|
+| 2019-20 | 4,199 | 0.7 | 0.4 | 66.1% to 65.7% | 2,269 at 92.0% to 2,224 at 92.6% |
+| **2021-22, set aside** | 4,112 | **5.4** | **3.9** | 63.3% to 63.9% | 2,209 at 94.5% to 2,229 at 94.8% |
+| 2023-24 | 3,862 | 6.0 | 5.7 | 65.8% to 66.6% | 1,919 at 90.7% to 1,797 at 92.2% |
+| 2025-26 | 4,184 | 6.9 | 6.3 | 65.4% to 67.6% | 2,070 at 91.8% to 2,032 at 92.7% |
+
+- **Small but real:** the ranking score rose from 0.867 to 0.872 in the session set aside, and from 0.827 to 0.844 in 2025-26. It adds no sure calls; those it makes are a little better.
+- **What it sees:** a majority sponsor's bill got out 38% of the time with no majority co-sponsor in the room, 35% with one, 45% with two or three, 52% with four or more (5,975 bills whose room is known).
+- **The open risk is late signers.** Pennsylvania's list has no dates, so it holds people who joined after filing. Between the October 31 and December 28 copies, 13 of 4,184 bills gained signers, all at the end of the list; but that was a quiet
+  stretch. Using only the first eight signers still gains (z 3.0 on hard bills in 2021-22), about half as much overall. Saving the lists on filing day in 2027 settles it.
+- 6,608 of 16,357 bills had no known seats in their room, so those inputs are zero for them. Named votes start in 2017; the rest of the reason was not looked into.
 
 ### Does a stated chance mean what it says? (round 4, 2026-12-28)
 - **Yes on average:** in tenths, the gap between chance given and share that got out is 1.0 to 3.1 points in each of the six sessions. In 2025-26 it said 28.5% overall and 29.0% got out.
