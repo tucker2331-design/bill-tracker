@@ -394,8 +394,9 @@ referral event between them. **Linked from** [[state/current_status]].
 **Measured** (`test_alarms_clear.py`): every alarm with a memory fires on a fault and clears once the fault is repaired, except these. None has happened
 yet on a live site. Numbers 1 to 3 are simulated and pinned in the test, so a fix shows there; 4 is simulated, 5 is read from the code.
 1. **A later session read once by mistake** (`publish_breaker.py`, `shape_watch.py`). A single reading of "2028" is published at once as a new session.
-   The right session then counts as "going backwards" for ever: **the site keeps the wrong short list** and Health stays red until a person steps in. *Proposed:* a
-   new session is held until three runs agree, so one bad reading never gets in.
+   The right session then counts as "going backwards" for ever: **the site keeps the wrong short list** and Health stays red until a person steps in. *Proposed:* the
+   source's own dates decide: a session whose window has not opened yet is refused at once, with an alarm, and the site keeps the right list. A real new session
+   still appears on its first run. (Waiting for three runs instead was rejected: up to three days late where the job runs daily.) Still open: a wrong special session of the same year.
 2. **Bills really removed while the list keeps growing** (`publish_breaker.py`). Acceptance needs three runs with the same total, and in session the total moves
    every run, so the site stops updating until new bills outnumber the lost ones. *Proposed:* compare which bills are missing, not the total.
 3. **A real shorter bill list, accepted, whose columns stay red** (`shape_watch.py`). #207 and #210 fixed this for rosters only. *Proposed:* the same rule
