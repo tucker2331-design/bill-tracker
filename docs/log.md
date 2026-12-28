@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | Committee lists leave out members who have left
+Virginia's committee source keeps former members in its lists. Nothing was wrong on the sites yet; the January reshuffle would have shown them.
+- **Decided:** none
+- **Learned:** LIS marks a former member only with a removal date, [[failures/assumptions_audit]] #218
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-28] research | Redlines stage 1: real gutted bills, and an ordinary AI chat
 Found three documented cases, read one bill version by version, and asked three fresh Claudes which lines matter in it. No state website was used; HB 650 came from our stored copies.
 - **Decided:** the owner doesn't need to supply examples of gutted bills, [[workflow/rnd_stages]]

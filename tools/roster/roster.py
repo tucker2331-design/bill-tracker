@@ -18,6 +18,7 @@ redundant API calls for bytes we already have (architecture/roster_and_votes_ing
 """
 from __future__ import annotations
 
+import datetime
 import os
 import sys
 import time
@@ -37,6 +38,12 @@ REQUEST_CAP = int(os.environ.get("ROSTER_REQUEST_CAP", "400"))
 # CLOSED set: an unseen role is surfaced, never silently mapped to "Member", because a new leadership role we
 # quietly flatten would make the whip board wrong about who controls the docket.
 KNOWN_ROLES = frozenset({"Chair", "Vice-Chair", "Member"})
+
+
+def _now_there():
+    """Now in the legislature's own time zone, in the form LIS writes its dates ('2026-01-14T15:46:14')."""
+    from zoneinfo import ZoneInfo
+    return datetime.datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%dT%H:%M:%S")
 
 
 class RosterRequestCapExceeded(BaseException):
@@ -72,7 +79,8 @@ class RosterFetcher:
         self._headers = headers or {}
         self.requests_made = 0
         self.stats = {"members": 0, "committees": 0, "assignments": 0,
-                      "unknown_roles": 0, "member_detail_miss": 0, "committee_miss": 0}
+                      "unknown_roles": 0, "member_detail_miss": 0, "committee_miss": 0,
+                      "seats_left": 0}
         self.unknown_roles: set = set()
 
     def _request(self, url, params):
@@ -157,7 +165,15 @@ class RosterFetcher:
             self.stats["committee_miss"] += 1
             return []
         out = []
+        now = _now_there()
         for m in _first_list(r.json(), "MemberList", "CommitteeMembers", "Members"):
+            # LIS keeps a member who LEFT the committee in this list, with a RemoveDate and no other sign. Measured
+            # 2026-12-28 on H14 in 20261: 24 rows for 22 seats; the two removed on January 14 cast 0 votes in its 229
+            # roll calls. Listing them shows people who do not sit there, right after every January reshuffle.
+            left = (m.get("RemoveDate") or "").strip()
+            if left and left[:19] <= now:
+                self.stats["seats_left"] += 1
+                continue
             role = (m.get("CommitteeRoleTitle") or "").strip()
             if role and role not in KNOWN_ROLES:
                 # Surface, never flatten: a new leadership role silently mapped to "Member" would make the
