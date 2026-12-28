@@ -1,11 +1,14 @@
 """The bug labels, the list of parts tuned per state, and the typed-in session check. Run: python3 test_bug_checks.py"""
+import datetime
 import os
 import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "reconciliation"))
 import bug_trends as B  # noqa: E402
+import chamber_conflict as C  # noqa: E402
 import shared_and_tuned as S  # noqa: E402
 import typed_sessions as T  # noqa: E402
 
@@ -46,4 +49,16 @@ with tempfile.TemporaryDirectory() as d:
         assert len(T.scan(d)[0]) == n, body
 found, read = T.scan()
 assert found == [] and read > 60, (found, read)
-print("ok: bug labels, tuned parts, typed-in sessions")
+# A row that contradicts itself is settled only by the state's other record (SB102's real values), never by a missing or older one
+D, L = datetime.date, C.Last
+own = L(D(2026, 11, 17), "S0594", "S05")
+row = ("S", D(2026, 11, 17), "S0594")
+assert C.settles(*row, {"H": L(), "S": own}) == "exact"
+assert C.settles("S", D(2026, 7, 21), "S0544", {"H": L(), "S": own}) == "never", "covers a later day, nothing in the House"
+for why, record in (("missing", None), ("empty", {"H": L(), "S": L()}), ("older", {"H": L(), "S": L(D(2026, 7, 21), "S0544", "S05")}),
+                    ("really in the House", {"H": L(D(2026, 11, 17), "H1094", "H10"), "S": L(D(2026, 7, 21), "S0544", "S05")}),
+                    ("both that day", {"H": L(D(2026, 11, 17), "H1094", "H10"), "S": own}), ("same day, other action", {"H": L(), "S": own._replace(code="S0501")}),
+                    ("no committee", {"H": L(), "S": own._replace(committee="")})):
+    assert C.settles(*row, record) == "", f"{why}: must alarm"
+assert C.replay("231")["real error MISSED"] == 0 < C.replay("231")["slip settled that night"], "a real past session"
+print("ok: contradicting rows, bug labels, tuned parts, typed-in sessions")

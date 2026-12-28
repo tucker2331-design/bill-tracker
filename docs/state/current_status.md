@@ -29,7 +29,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Decision or step | Needed by | Where |
 |---|---|---|
 | R&D: yes or changes to the tests at each of the six stages, and to one small step on each redlines problem | none | [[workflow/rnd_stages]] |
-| Health: a general rule for rows where Virginia's own chamber and committee disagree (never marking bills by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
+| Health: settle rows where Virginia's own chamber and committee disagree from its second file (tested, no gap found; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |

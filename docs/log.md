@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | Virginia's second file settles the two contradicting rows, with nothing marked by hand
+Owner, on the first general rule: *"not sure explain better or find a better solution. if your asking me to compromise dont waste ur time."* Dropped it and
+tested a better one on 11,841 past rows: 0 planted real errors settled by mistake. Four public Virginia lookups, one at a time.
+- **Decided:** the first rule is off; no compromise rules, [[workflow/rules_register]]
+- **Learned:** Virginia's nightly bills file names the right committee for both bills, [[architecture/state_health]]
+- **Ideas:** none
+- **Left over:** the owner's yes before it is built, [[architecture/state_health]]
+
 ## [2026-12-28] build | One bug log for every state with trends, a list of tuned parts, and New York's January problem fixed early
 Owner: "everythinh approved except the reading the 2 bills or marking them as such". All 217 bugs, and New York's 4, carry four labels and are
 counted. The scheduled read now opens bill, member and Team pages too, and no longer passes a page stuck on "Loading" (#217).

@@ -2,7 +2,7 @@
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
 updated: 2026-12-28
 status: active
-open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision). Also: prove that every alarm can clear, not only the job watch ([[failures/bug_trends]]); the general rule for the two Virginia lines waits for the owner.
+open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision). Also: prove that every alarm can clear, not only the job watch ([[failures/bug_trends]]); the rule for the two Virginia lines is tested and waits for the owner.
 answers: what does the Health page measure and how | how is each state's accuracy checked | is the site healthy or clean | how is Health checked on a schedule
 ---
 
@@ -87,7 +87,7 @@ calendar, and a failed read, none of which reach those tabs. Open it signed in: 
 
 | Site | Line | What it is | To decide |
 |---|---|---|---|
-| Virginia, 2 lines | rows where LIS's chamber and the committee disagree: 2, limit 0 (SB102, SB139, committee code H10) | one LIS mistake on two old rows, seen every run; we show LIS's own label, nothing published is wrong (audit #182) | marking rows by hand was refused by the owner 2026-12-28; a general rule is proposed below |
+| Virginia, 2 lines | rows where LIS's chamber and the committee disagree: 2, limit 0 (SB102, SB139, committee code H10) | one LIS mistake on two old rows, seen every run; we show LIS's own label, nothing published is wrong (audit #182) | marking rows by hand was refused by the owner 2026-12-28; a rule using the state's other record is tested below |
 | Pennsylvania, 1 line | bills whose committee has no published member list: no result | the feeds moved to the 2027-2028 term and list nobody yet; the guard already calls this "not due yet" (audit #207) | the dashboard says "not due yet" too. New wording on screen, so it needs a picture and a yes |
 | Virginia, 3 "?" marks | upstream watchers: governor action codes, refid namespaces, reference types (seen 2026-12-27) | each needs new bill actions to read, and says "?" rather than a false tick when it had none; most likely because no session is on. The top of the page does not count them | nothing now. Still "?" once the 2027 session has actions: a real fault, look at `calendar_worker.py` `canary_*` |
 
@@ -100,14 +100,23 @@ trends of bugs anticipating them"*, with the goal of an alert on any Health page
    by hand; the scheduled read already opened the six main ones.
 3. **Shared and tuned parts:** [[architecture/shared_and_tuned]].
 
-## The two Virginia lines: a general rule, proposed 2026-12-28 (not built; it changes when an alarm sounds, so the owner decides)
-The owner refused to have SB102 and SB139 marked by hand ([[workflow/rules_register]]). Measured on the published `Bill_Events` tab, 538 bills:
-5,321 actions, 1,515 name a committee, 2 name a committee of the other chamber. In both, every other action of the bill is in the Senate.
-All 115 bills that did change chambers show a different first step there (83 a first reading, 32 "Placed on Calendar", neither with a committee code).
-- **Rule:** when a row's chamber and its committee disagree, look at the rest of that bill. If the bill has no action at all in the committee's
-  chamber, the committee code is the source's slip: count it on Health, without an alarm. If it has any action there, or no other action to
-  compare, alarm as now. It is judged again on every run, so if the bill later acts in that chamber the alarm comes back by itself.
-- **It uses codes only,** no wording and no bill numbers, so it holds for any state whose source gives both a chamber and a committee.
-- **Its weak spot:** if many rows slip at once, the source has changed. So slips above 1 in 100 committee rows (today 2 of 1,515) alarm too.
+## The two Virginia lines: settled by the state's other record (tested 2026-12-28, not built; the owner decides)
+The owner refused to have SB102 and SB139 marked by hand, then refused a first rule that had a gap: *"if your asking me to compromise dont
+waste ur time"* ([[workflow/rules_register]]). That rule looked at the rest of the same list, so a real move on a bill's first step in a new
+chamber would have waited for its next action. Dropped.
+- **What Virginia's files say.** The action list has both bills "Left in" a committee on 11/17/2026, chamber Senate, committee H10 (House Finance).
+  The nightly bills file, which the job already downloads every run, has the same action for both (code S0594, 11/17/2026) with committee **S05**,
+  Senate Finance, and nothing at all in the House. So H10 is the slip, and the state's own second file proves it.
+- **The rule:** when a row contradicts itself, look the bill up in the state's other record. It is settled only if (a) that record's last action
+  in the row's chamber is this exact action (same date, same code), with a committee of that chamber and nothing in the other chamber that
+  day, or (b) it already covers a later day and shows nothing in the other chamber, ever. Anything else alarms at once, including a missing or older record.
+- **Tested** (`tools/reconciliation/chamber_conflict.py`) on all 11,841 committee rows of three past sessions (2023, 2024 and a 2024 special one). Planted
+  real error, the bill truly in the other chamber: **0 of 11,841 settled by mistake**, checked against the record after every action. Planted harmless
+  slip: settled the same night for 8,350 (71%), by some later night for 10,752 (91%). The rest keep alarming. SIMULATED: old files carry no action code per
+  row, so the action's own words stand in for it, and each night's record is rebuilt from the history. The two files agree on whether a bill ever acted in a
+  chamber for every bill of those sessions.
+- **What it cannot see:** the same mistake made in both of Virginia's files.
+- **To build:** keep the action code with each cached event; keep a settled answer once found, since the bills file only holds the last action; count
+  settled rows where a person can see them. A state with no second record keeps the alarm.
 - **Hand-kept lists found in the same search, none removed:** `states/health_known.json` (8 lines, 2 about these bills). It changes nothing on
   the site; it only stops the scheduled read from chasing the same line four times a day, and each entry expires.
