@@ -75,6 +75,7 @@ def fetch_bill_events(http_session, legislation_id, session_code):
             "action": str(ev.get("Description") or "").strip(),
             "date": f"{day.month}/{day.day}/{day.year}",
             "refid": refid,
+            "event_code": str(ev.get("EventCode") or "").strip().upper(),   # kept for checking, shown nowhere
             "code": chamber if chamber in ("H", "S") else (" " if not chamber else "?"),
         }))
     dated.sort(key=lambda t: (t[1], t[2]))   # LIS's own timestamp, then LIS's order for same-minute events
