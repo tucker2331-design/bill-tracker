@@ -22,6 +22,8 @@ was re-reading itself ([[workflow/how_we_work_audit]]).
 
 **What the screens really do (owner's screenshots, 2026-12-28).** "Start from a repository" attaches the repo but sends its own first message, "Start from my recent work", and starts at once: pause it.
 The environment is set to **Default**, not `bill-tracker`: change it under the gear, Environment. "Your computer" is on; the redlines test doesn't need it. Instructions go in the settings, not the chat.
+**Two look-alike environments exist.** `bill-tracker` is the right one: it can reach the state sources. `design/bill-tracker`, made by accident that day, had an empty website list when checked. If a project
+thread is refused by a state site, check which one the project uses. A thread outside the project cannot see that, or message the project.
 
 **What the owner does.** Talk in the one project conversation. Claude opens a thread for each job and lists what needs the
 owner. Nothing is pasted per job.

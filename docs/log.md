@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] setup | A look-alike environment that cannot reach the state sites
+- **Decided:** none
+- **Learned:** which environment the project needs, and how to tell, [[workflow/project_setup]]
+- **Ideas:** none
+- **Left over:** the owner says the right one is picked; not confirmed from here, [[workflow/project_setup]]
+
 ## [2026-12-28] setup | The Claude project exists; what its screens really do
 - **Decided:** none
 - **Learned:** it starts itself, and on the wrong environment, [[workflow/project_setup]]
