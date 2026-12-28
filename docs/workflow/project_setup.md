@@ -2,7 +2,8 @@
 tags: [workflow, process]
 updated: 2026-12-28
 status: active
-answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread
+open_loop: the filing lock plugin is built; the owner turns it on, then a fresh project thread has to be refused
+answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread | how does the filing lock run in project threads | what is the filing lock plugin
 ---
 
 # One Claude project, one thread per job
@@ -51,12 +52,21 @@ skill is for that.
 
 | Lock | When | What it refuses |
 |---|---|---|
-| Inside the thread (`tools/hooks/filing_gate.py`), **not in project threads** | every time it tries to stop | nothing filed since the last message, or notes not yet pushed |
+| Inside the thread (`tools/hooks/filing_gate.py`) | every time it tries to stop | nothing filed since the last message, or notes not yet pushed |
 | GitHub (`prepush-audit`) | every merge | no log receipt, an answer that names a page the job didn't change, a page nobody lists, a dead link, a new page that doesn't say what it answers |
 
-- **Where the inside lock runs:** `.claude/settings.json`, so in a session started on this one repo, without running a skill
-  first. It is not read by a project's cloud threads, or by a cloud session holding several repos (Claude Code docs,
-  settings and projects pages, read 2026-12-28).
+- **Where the inside lock runs:** one script, called from two places. `.claude/settings.json` calls it in a session started on
+  this one repo. A plugin (`tools/filing_lock_plugin/`), turned on for the owner's Claude account, is for what that file
+  can't reach: project threads, and cloud sessions holding several repos. The plugin holds no rules; it finds this repo and
+  calls the same script, so changing the lock never needs a new plugin. In any other work it does nothing.
+- **It never checks twice.** Each caller notes the message it saw. If `settings.json` noted the same one, the plugin's call
+  stays silent; if `settings.json` stops being read part-way, the plugin takes over.
+- **How it knows something is unfiled:** it notes the time each message arrives, and compares that with the last `Filed`. The
+  conversation file is only an extra, for messages sent mid-work, because project threads were seen without one.
+- **State on 2026-12-28:** proven on Claude Code 2.1.358 in a cloud machine with a pretend model: refused three times then
+  let go with the warning, and with both callers on it still asked once per stop. **Not yet proven in a real project thread.**
+  The docs say account plugins load in project threads, and that Claude Code runs plugin hooks, but no page says outright that
+  a plugin's hooks run in a project thread (projects, plugins loading and platform-support pages, read 2026-12-28).
 - **After three refusals it lets go** and shows "NOT FILED", so a stuck thread can't burn the plan.
 - **What no lock can do:** stop someone closing a thread by hand, or read a thread's mind. `brain.py start` lists notes that
   other jobs pushed but never merged, so those are found by the next job.
@@ -65,14 +75,8 @@ skill is for that.
   after the merge (#378, same day) listed `job` and loaded it by name. So projects very likely leave out any skill that
   carries a hook. That is one before-and-after, and the docs don't say it. Don't put a hook in a skill that project
   threads need.
-- **What that cost:** nothing where `settings.json` is read; both entries ran the same script and gave the same answers when run
-  side by side. A cloud session holding several repos had only the skill's copy, so it now has no lock.
-- **The lock does nothing in a project thread, whether or not the skill loads.** The docs say those threads never run
-  `settings.json` hooks. A second obstacle: the lock reads the conversation file, and neither thread's machine had one, so
-  it would say "could not run" and let the thread stop. The docs say plugins turned on for the owner's claude.ai account
-  do load in threads; whether a plugin's lock would run, or find that file, is untested.
-- **So in a project thread** filing is by habit, and the coordinator checks for "Filed". The GitHub lock is on (read from
-  GitHub 2026-12-28: all four checks required).
+- **Until the plugin is proven in a project thread,** filing there is by habit and the coordinator checks for "Filed". The
+  GitHub lock is on (read from GitHub 2026-12-28: all four checks required).
 
 ## Project instructions (pasted once into the project's settings)
 The working rules are in `CLAUDE.md`, which every thread reads. This block holds only what the main conversation needs, so

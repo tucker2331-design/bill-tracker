@@ -9,6 +9,8 @@ add the question they asked to that page's `answers:` line and to this list; it 
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -115,10 +117,79 @@ with tempfile.NamedTemporaryFile("w", suffix=".jsonl", encoding="utf-8") as bad:
         ok("lock: an unreadable line in the middle is never skipped quietly", False)
     except ValueError:
         ok("lock: an unreadable line in the middle is never skipped quietly", True)
+
+
+# The same lock with no conversation file, called the way Claude Code calls it, on a copy of the repo's tools.
+def copy_of_repo(folder, origin="https://github.com/tucker2331-design/bill-tracker"):
+    for part in ("tools/hooks", "docs"):
+        os.makedirs(os.path.join(folder, part))
+    for part in ("tools/brain.py", "tools/hooks/filing_gate.py"):
+        shutil.copy(os.path.join(ROOT, part), os.path.join(folder, part))
+    for cmd in (["init", "-q"], ["remote", "add", "origin", origin],
+                ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q",
+                 "--allow-empty", "-m", "x"]):
+        subprocess.run(["git", "-C", folder, *cmd], check=True)
+
+
+def call(caller, name, cwd, prompt_id="p1", session="s1", prompt="hello", remote="true"):
+    script = ([os.path.join(ROOT, "tools/filing_lock_plugin/scripts/call_the_lock.py")] if caller == "plugin"
+              else [os.path.join(cwd, "tools/hooks/filing_gate.py"), "settings"])
+    env = {**os.environ, "CLAUDE_CODE_REMOTE": remote}
+    env.pop("CLAUDE_PROJECT_DIR", None)
+    r = subprocess.run([sys.executable, *script], cwd=cwd, env=env, capture_output=True, text=True, input=json.dumps(
+        {"hook_event_name": name, "session_id": session, "prompt_id": prompt_id, "cwd": cwd, "prompt": prompt,
+         "transcript_path": "/no/such/file.jsonl"}))
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def file_it(repo, at):
+    with open(os.path.join(repo, ".git", "brain_filed.json"), "w", encoding="utf-8") as fh:
+        json.dump({"at": at}, fh)
+
+
+with tempfile.TemporaryDirectory() as top:
+    repo, other = os.path.join(top, "work", "bill-tracker"), os.path.join(top, "elsewhere", "bill-tracker")
+    copy_of_repo(repo)
+    copy_of_repo(other, origin="https://github.com/someone/bill-tracker")
+    above = os.path.dirname(repo)         # where a project thread starts
+    refused = lambda out: '"decision": "block"' in out  # noqa: E731
+    file_it(repo, time.time() - 5)        # another thread's
+    ok("lock: no trace of a message, and an old filing is refused", refused(call("plugin", "Stop", above, session="s0")))
+    file_it(repo, time.time() + 1)
+    ok("lock: no trace of a message, filed since, may stop", call("plugin", "Stop", above, session="s0") == "")
+    file_it(repo, time.time() - 1)
+    ok("lock: the next message with no trace needs its own filing", refused(call("plugin", "Stop", above, session="s0")))
+    call("plugin", "UserPromptSubmit", above)
+    file_it(repo, time.time() - 60)
+    ok("plugin: filed before the message is refused", refused(call("plugin", "Stop", above)))
+    file_it(repo, time.time() + 1)
+    ok("plugin: filed after the message may stop", call("plugin", "Stop", above) == "")
+    call("plugin", "UserPromptSubmit", above, prompt="<task-notification>done")
+    ok("plugin: a finished background task is not a message", call("plugin", "Stop", above) == "")
+    open(os.path.join(repo, ".git", "brain_filed.json.s1.plugin"), "w").close()
+    file_it(repo, time.time() - 5)
+    ok("lock: a half-written note is refused, not waved through", refused(call("plugin", "Stop", above)))
+    file_it(repo, 0)
+    out = [call("plugin", "Stop", above, session="s2") for _ in range(4)]
+    ok("plugin: lets go after three refusals, and says so",
+       [refused(x) for x in out] == [True] * 3 + [False] and "NOT FILED" in out[3])
+    for who in ("settings", "plugin"):
+        call(who, "UserPromptSubmit", repo, session="s3")
+    ok("both on: settings.json's call checks", refused(call("settings", "Stop", repo, session="s3")))
+    ok("both on: the plugin's call stays silent", call("plugin", "Stop", repo, session="s3") == "")
+    call("plugin", "UserPromptSubmit", repo, session="s3", prompt_id="p2")
+    ok("both on, then settings.json stops running: the plugin takes over",
+       refused(call("plugin", "Stop", repo, session="s3", prompt_id="p2")))
+    ok("plugin: silent in someone else's repo", call("plugin", "Stop", os.path.dirname(other)) == "")
+    ok("plugin: silent on a computer outside the repo", call("plugin", "Stop", above, remote="") == "")
+with open(os.path.join(ROOT, "tools/filing_lock_plugin/hooks/hooks.json"), encoding="utf-8") as fh:
+    ok("the plugin listens for messages and stops", set(json.load(fh)["hooks"]) == {"UserPromptSubmit", "Stop"})
 with open(os.path.join(ROOT, ".claude", "skills", "job", "SKILL.md"), encoding="utf-8") as fh:
     skill = fh.read()
 with open(os.path.join(ROOT, ".claude", "settings.json"), encoding="utf-8") as fh:
-    ok("the lock is wired in settings.json", "filing_gate.py" in json.dumps(json.load(fh)["hooks"].get("Stop", "")))
+    ok("the lock is wired in settings.json", all(
+        "filing_gate.py" in json.dumps(wired.get(e, "")) for wired in [json.load(fh)["hooks"]] for e in ("UserPromptSubmit", "Stop")))
 # `job` was the one repo skill with a hook and the one project threads could not find (project_setup.md)
 ok("the job skill carries no hook", "\nhooks:" not in skill.split("\n---", 1)[0])
 
