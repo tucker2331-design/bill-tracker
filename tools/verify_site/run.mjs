@@ -90,6 +90,9 @@ await Promise.all(Object.keys(SIZES).map(async (size) => {   // both widths at o
     const { ctx, page, seen } = await open(size);
     try {
       await page.goto(base + route, { waitUntil: "networkidle", timeout: 45000 });
+      // a quiet network is not a finished page: a big state's data is still being read while the page says "Loading…"
+      await page.waitForFunction(() => !/^\s*Loading\b/m.test(document.body.innerText), null, { timeout: 30000 })
+        .catch(() => seen.push("still says Loading after 30 seconds"));
       const look = await page.evaluate(() => ({ words: document.body.innerText.trim().length,
         failed: (document.body.innerText.match(/.*Couldn.t load.*/) || [])[0],   // the site's one wording for a failed load
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
