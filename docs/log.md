@@ -22,6 +22,13 @@ Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo
 - **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
 - **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
 
+## [2026-12-28] test | Every alarm broken and repaired: all clear, except five cases
+`test_alarms_clear.py` breaks and repairs every alarm that remembers something. Nothing on any site or alarm changed.
+- **Decided:** none
+- **Learned:** five cases cannot clear by themselves, and one could freeze a site on a wrong short list, [[state/open_anti_patterns]] #24
+- **Ideas:** none
+- **Left over:** the owner agrees to the fixes, best before January 13, [[state/open_anti_patterns]] #24
+
 ## [2026-12-28] research | Virginia's second file settles the two contradicting rows, with nothing marked by hand
 Owner, on the first general rule: *"not sure explain better or find a better solution. if your asking me to compromise dont waste ur time."* Dropped it and
 tested a better one on 11,841 past rows: 0 planted real errors settled by mistake. Four public Virginia lookups, one at a time.

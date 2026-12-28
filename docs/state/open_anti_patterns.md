@@ -1,6 +1,6 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-19
+updated: 2026-12-28
 status: active
 answers: what known problems are still in the code
 ---
@@ -8,7 +8,7 @@ answers: what known problems are still in the code
 # Open Anti-Patterns in Code
 
 > **Open as of 2026-12-24:** #10 (theoretical), #21 (bill class for carried bills, partly fixed), #22 (same-day Virginia
-> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee). Everything else below is history.
+> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves). Everything else below is history.
 
 > **BACKLOG AUDITED 2026-07-07 (owner asked to clear it): essentially PAID DOWN.** #1-#7 + #9 resolved
 > (PR#25 / PR-B / PR-C7.0.6); **#8 confirmed RESOLVED** by the C8 route-first admin classification; **#10 is
@@ -389,6 +389,22 @@ drive output. Today they can change a bill's "where it is" to the refid's commit
 **Visible?** No. **Fix options:** (a) an internal text cross-check that only COUNTS these on Health; (b) ask LIS which
 field is right; (c) prefer the committee from HISTORY.CSV-era rows when an event's refid differs and the bill has no
 referral event between them. **Linked from** [[state/current_status]].
+
+## 24. Alarms that cannot switch themselves off (found 2026-12-28 by breaking and repairing every one)
+**Measured** (`test_alarms_clear.py`): every alarm with a memory fires on a fault and clears once the fault is repaired, except these. None has happened
+yet on a live site. Numbers 1 to 3 are simulated and pinned in the test, so a fix shows there; 4 is simulated, 5 is read from the code.
+1. **A later session read once by mistake** (`publish_breaker.py`, `shape_watch.py`). A single reading of "2028" is published at once as a new session.
+   The right session then counts as "going backwards" for ever: **the site keeps the wrong short list** and Health stays red until a person steps in. *Proposed:* a
+   new session is held until three runs agree, so one bad reading never gets in.
+2. **Bills really removed while the list keeps growing** (`publish_breaker.py`). Acceptance needs three runs with the same total, and in session the total moves
+   every run, so the site stops updating until new bills outnumber the lost ones. *Proposed:* compare which bills are missing, not the total.
+3. **A real shorter bill list, accepted, whose columns stay red** (`shape_watch.py`). #207 and #210 fixed this for rosters only. *Proposed:* the same rule
+   inside a session, once the missing bills are the same three times.
+4. **A column that is emptier for good** because the source stopped sending it. Red on purpose today, so a person sees it.
+   *Proposed:* ask the source: if it is empty there too, say so and stop alarming.
+5. **An open vote mismatch when a session ends** (`reconcile_votes.py`). With nothing left to compare it stays open until the next session's votes. *Proposed:*
+   check the same rows again against that session's own minutes.
+**Not fixed yet:** each changes when an alarm sounds or when a site updates, so the owner agrees first. **Linked from** [[state/current_status]].
 
 ## How this page is kept current
 
