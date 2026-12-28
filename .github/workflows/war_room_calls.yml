@@ -10,7 +10,7 @@ run-name: "VA · War Room · Update ${{ (github.event_name == 'schedule' || inpu
 #   preview             the same, written to a tab no page reads.
 #   replay-2026         last session's test (serve_calls.py): every 2026 first vote, called without seeing it.
 #   replay-2026-dry     the same, printed only.
-#   backtest            live_calls.py as if it were 2026-01-25, scored against how members then voted. Writes nothing.
+#   backtest            live_calls.py as if it were the day given, scored against how members then voted. Writes nothing.
 # Model and call rule are pinned by tools/calibration/frozen/prereg_2027_venuefix.json; both scripts re-check the pinned
 # hashes and write NOTHING on a mismatch. No AI on this path (Standard #3).
 #
@@ -29,12 +29,16 @@ on:
         type: choice
         default: dry-run
         options: [dry-run, preview, backtest, replay-2026-dry, replay-2026, write]
+      day:
+        description: "The day a backtest pretends it is (2026 session)"
+        type: string
+        default: "2026-01-25"
 
 permissions:
   contents: read      # least-privilege: checkout only; the tab is written with GCP_CREDENTIALS
 
 concurrency:
-  group: war-room-calls
+  group: war-room-calls${{ inputs.run == 'backtest' && format('-{0}', inputs.day) || '' }}   # a backtest writes nothing, so they can run side by side
   cancel-in-progress: false
 
 jobs:
@@ -72,13 +76,14 @@ jobs:
         env:
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
           PYTHONUNBUFFERED: "1"
+          DAY: ${{ inputs.day }}
           RUN: ${{ github.event_name == 'schedule' && 'write' || inputs.run }}
         run: |
           case "$RUN" in
             write)           python3 -u tools/calibration/live_calls.py ;;
             preview)         python3 -u tools/calibration/live_calls.py --preview ;;
             dry-run)         python3 -u tools/calibration/live_calls.py --dry ;;
-            backtest)        python3 -u tools/calibration/live_calls.py --backtest 2026-01-25 ;;
+            backtest)        python3 -u tools/calibration/live_calls.py --backtest "$DAY" ;;
             replay-2026)     python3 -u tools/calibration/serve_calls.py ;;
             replay-2026-dry) python3 -u tools/calibration/serve_calls.py --dry ;;
             *)               echo "::error::unknown run '$RUN'"; exit 1 ;;

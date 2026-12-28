@@ -189,6 +189,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[failures/meeting_unsourced_regression]] — ✅ RESOLVED post-mortem: the 0→66 was an UnboundLocalError in the agenda-links block wearing an "LIS API failed" costume (audit #105); three wrong diagnoses, fixed+hardened in #214, §9 re-merged in #215.
 - [[failures/assumptions_audit]] — every busted assumption and its fix (source of truth for "why we did that"); numbered, append-only
 - [[failures/bug_trends]] — every state's bugs counted by kind, part, state and who found them, and what stops each kind
+- [[architecture/war_room_lists]] — how the War Room Members list fills itself during a Virginia session, when a bill has none, and how right the calls are
 - [[architecture/shared_and_tuned]] — which parts of the site are the same everywhere and which are tuned per state, by screen
 - [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist)
 - [[failures/pr22_post_mortem]] — framework-level lesson: we were measuring only the bugs we wanted to see

@@ -688,7 +688,7 @@ def main(argv):
     open_rows = [r for r in merged.values() if not r[3]]
     live.update({"lists_open": len(open_rows), "lists_finished": len(merged) - len(open_rows),
                  "members_listed": sum(r[4] for r in open_rows), "members_called": sum(r[6] + r[7] for r in open_rows),
-                 "lis_requests": inp["fetcher"].requests_made + 4, "fingerprint": mark,
+                 "lis_requests": inp["fetcher"].requests_made + 4, "seats_of_departed_members": inp["fetcher"].stats["seats_left"], "fingerprint": mark,
                  "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
     _print(live)
     wrong = alarms(live, len(prev))
