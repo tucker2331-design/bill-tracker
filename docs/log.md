@@ -8,6 +8,20 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] correction | The next redlines steps now match stage 1
+The two small steps proposed earlier were mostly stage 2 work, while the tougher tests put redlines at stage 1. Nothing was started.
+- **Decided:** none; new steps proposed, a try with ordinary tools and one real case, [[workflow/rnd_stages]]
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
+
+## [2026-12-28] review | What War Room work is waiting for the owner
+Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
+- **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]
+- **Learned:** what is live, waiting, agreed but unbuilt, and not ready, [[ideas/war_room_scoping]]; the legislator demo cuts off its key column on a phone, [[ideas/legislator_portfolio]]
+- **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
+- **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
+
 ## [2026-12-28] research | Virginia's second file settles the two contradicting rows, with nothing marked by hand
 Owner, on the first general rule: *"not sure explain better or find a better solution. if your asking me to compromise dont waste ur time."* Dropped it and
 tested a better one on 11,841 past rows: 0 planted real errors settled by mistake. Four public Virginia lookups, one at a time.
@@ -23,13 +37,6 @@ counted. The scheduled read now opens bill, member and Team pages too, and no lo
 - **Learned:** lately the commonest bug is an alarm that is wrong or cannot clear, [[failures/bug_trends]]; New York had 2025 typed in, [[ny/failures/assumptions_register]] #4, [[failures/assumptions_audit]] #217
 - **Ideas:** none new; the owner's four are being listed by the War Room thread
 - **Left over:** the owner's word on a general rule for the two Virginia lines, and proving that every alarm can clear, [[architecture/state_health]]
-
-## [2026-12-28] review | What War Room work is waiting for the owner
-Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
-- **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]
-- **Learned:** what is live, waiting, agreed but unbuilt, and not ready, [[ideas/war_room_scoping]]; the legislator demo cuts off its key column on a phone, [[ideas/legislator_portfolio]]
-- **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
-- **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
 
 ## [2026-12-28] decision | Six R&D stages, with real testing at every gate
 Owner: *"6 stages are good but i think non quality stuff could slip past it make it more robust like apple"*. Read how Apple, Google and SQLite test, and
