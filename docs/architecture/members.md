@@ -1,8 +1,8 @@
 ---
 tags: [architecture, multi-state, members, parity, pennsylvania, california, virginia]
-updated: 2026-12-19
+updated: 2026-12-28
 status: active
-answers: how are legislators matched to bills | how do we know which member a sponsor is
+answers: which party is a member in | a member has no party | how are legislators matched to bills | how do we know which member a sponsor is
 ---
 
 # Members: who a sponsor is, and the Legislators tab
@@ -15,6 +15,10 @@ measured)**: a sponsor was only a printed name. That gap blocks the legislator p
 the first parity item. Code: `states/members.py`; wiring: `pa_bill_tracker.py`, `ca_bill_tracker.py`,
 `va_legislators.py` (+ `.github/workflows/va_legislators.yml`); tests: `test_members.py` (38 checks, four reverts
 each fail it).
+
+## Which party a member is in (2026-12-28)
+One answer for every state, `states/member_party.py`: the member's id first, then the name among people seated in that chamber that day, with the party held on that date. A name that fits two parties gets no answer. Every miss is
+counted with its reason and the caller must raise it, never drop the member. `load_people` reads all four Open States folders, because a person moves folder when they change office ([[failures/assumptions_audit]] #221).
 
 ## What each state's id is
 | state | id the site uses | where it comes from |

@@ -102,11 +102,16 @@ def window(dates: Iterable[str], today: datetime.date) -> Tuple[str, str, int]:
 
 
 # ── people ────────────────────────────────────────────────────────────────────────────────────────────────────────
+def fold(text: str) -> str:
+    """Upper case with accents off ("Guzmán" -> "GUZMAN"): one source prints them, the other may not."""
+    t = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in t if not unicodedata.combining(ch)).upper()
+
+
 def surname(text: str) -> str:
     """'M. MACKENZIE' -> 'MACKENZIE'; 'Rouse, Aaron R.' -> 'ROUSE'; 'Arthur L Haywood III' -> 'HAYWOOD';
     'Arreguín' -> 'ARREGUIN' (accents folded: one source prints them, the other may not)."""
-    t = unicodedata.normalize("NFKD", text or "")
-    t = "".join(ch for ch in t if not unicodedata.combining(ch)).upper()
+    t = fold(text)
     if "," in t:
         t = t.split(",")[0]
     words = [w for w in re.split(r"[\s]+", t.replace(".", ". ").strip()) if w and w.rstrip(".") not in _SUFFIX]
@@ -124,6 +129,13 @@ class Person:
     offices: List[dict] = field(default_factory=list)
     page: str = ""
     email: str = ""
+    aliases: Tuple[str, ...] = ()                # every other spelling Open States lists for this person
+    parties: List[Tuple[str, str, str]] = field(default_factory=list)   # (party letter, start, end) — members switch
+
+
+def _parties(d: dict) -> List[Tuple[str, str, str]]:
+    return [(PARTY.get(str(p.get("name", "")), str(p.get("name", ""))[:1]), str(p.get("start_date") or ""),
+             str(p.get("end_date") or "")) for p in (d.get("party") or []) if isinstance(p, dict) and p.get("name")]
 
 
 def _party(d: dict) -> str:
@@ -149,7 +161,8 @@ def person(d: dict, key_fn: Callable[[dict], Set[str]]) -> Optional[Person]:
     email = d.get("email")
     return Person(ocd_id=d["id"], name=str(d["name"]), keys=key_fn(d), surnames={surname(n) for n in names} - {""},
                   party=_party(d), roles=roles, offices=offices, page=links[0] if links else "",
-                  email=str(email).strip() if isinstance(email, str) else "")
+                  email=str(email).strip() if isinstance(email, str) else "", aliases=tuple(names[1:]),
+                  parties=_parties(d))
 
 
 def chamber_since(roles: List[Tuple[str, str, str, str]], chamber: str, today: str) -> str:
@@ -182,14 +195,19 @@ def chamber_since(roles: List[Tuple[str, str, str, str]], chamber: str, today: s
 
 
 def load_people(state_dir: str, key_fn: Callable[[dict], Set[str]]) -> Tuple[List[Person], List[str]]:
-    """Every person in legislature/ and retired/, plus the files that could not be read (counted, never dropped
-    silently). A missing directory raises FileNotFoundError: no checkout is not "no members"."""
+    """Every person who holds or held a seat, plus the files that could not be read (counted, never dropped silently).
+    A missing directory raises FileNotFoundError: no checkout is not "no members".
+
+    Open States files a person under the office they hold TODAY: a senator who becomes Lieutenant Governor moves from
+    legislature/ to executive/, a delegate who becomes mayor to municipalities/. So every folder is read, and those two
+    give only the people with a seat on record (2026-12-28: VA's Ghazala Hashmi and Jay Jones, PA's Austin Davis and
+    four Californians were missing while only legislature/ and retired/ were read)."""
     import yaml
     if not os.path.isdir(os.path.join(state_dir, "legislature")):
         raise FileNotFoundError(f"no Open States checkout at {state_dir}")
     people, bad = [], []
-    for f in sorted(glob.glob(os.path.join(state_dir, "legislature", "*.yml"))
-                    + glob.glob(os.path.join(state_dir, "retired", "*.yml"))):
+    for f in sorted(g for folder in ("legislature", "retired", "executive", "municipalities")
+                    for g in glob.glob(os.path.join(state_dir, folder, "*.yml"))):
         try:
             with open(f, encoding="utf-8") as fh:
                 p = person(yaml.safe_load(fh), key_fn)
@@ -197,6 +215,8 @@ def load_people(state_dir: str, key_fn: Callable[[dict], Set[str]]) -> Tuple[Lis
             p = None
         if p is None:
             bad.append(os.path.basename(f))
+        elif not p.roles and os.path.basename(os.path.dirname(f)) in ("executive", "municipalities"):
+            continue                             # never a legislator
         else:
             people.append(p)
     return people, bad
@@ -313,6 +333,7 @@ def directory_gaps(rows: List[list]) -> dict:
     col = {h: i for i, h in enumerate(rows[0])} if rows else {}
     serving = [r for r in rows[1:] if r[col["Serving"]] == "yes"] if col else []
     return {"members_serving": len(serving),
+            "members_party_missing": sum(1 for r in serving if not r[col["Party"]]),
             "members_since_unknown": sum(1 for r in serving if not r[col["Chamber Since"]]),
             "members_email_missing": sum(1 for r in serving if not r[col["Email"]]),
             "members_capitol_phone_missing": sum(1 for r in serving if not any(
@@ -339,6 +360,22 @@ def write_tab(sheet, rows: List[list], tab: str = "Legislators") -> str:
     return "ok"
 
 
+def fill_parties(records: List[dict], people: List[Person], start: str, end: str) -> dict:
+    """A co-sponsor whose party the source left blank gets it from the directory, by member id or by a name that fits one
+    party's members (states/member_party.py). The ones still blank are counted, and Health rings above 0. Measured
+    2026-12-28: California printed 3 of 177 blank, all Blanca E. Rubio, whom its author table spells another way."""
+    from states.member_party import PartyBook
+    book, filled = PartyBook(people), 0
+    for r in records:
+        for c in r.get("copatrons") or []:
+            if "party" in c and not c["party"] and c.get("name"):
+                c["party"] = book.find(c.get("member_id", ""), c["name"], start=start, end=end)[0]
+                filled += bool(c["party"])
+    left = book.report()
+    return {"sponsor_party_filled": filled, "sponsor_party_unknown": left["votes_without_party"],
+            "sponsor_party_unknown_sample": left["members_without_party_sample"]}
+
+
 def link_state(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]], people_dir: Optional[str],
                key_fn: Callable[[dict], Set[str]], today: datetime.date, now_utc: str, out: dict,
                check: Optional[Callable[[str, str, str], str]] = None, label: str = "") -> dict:
@@ -362,6 +399,7 @@ def link_state(records: List[dict], seats: Dict[str, List[Tuple[str, str, str]]]
                                  today)
     directory = Directory(people, start, end)
     stats = link_records(records, seats, directory, check)
+    stats.update(fill_parties(records, people, start, end))
     linked = {r["patron_id"] for r in records if r.get("patron_id")} | \
              {c["member_id"] for r in records for c in (r.get("copatrons") or []) if c.get("member_id")}
     out["legislators"] = legislator_rows(directory, today, linked, now_utc)

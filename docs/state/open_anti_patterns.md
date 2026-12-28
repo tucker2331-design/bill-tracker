@@ -8,7 +8,7 @@ answers: what known problems are still in the code
 # Open Anti-Patterns in Code
 
 > **Open as of 2026-12-24:** #10 (theoretical), #21 (bill class for carried bills, partly fixed), #22 (same-day Virginia
-> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves), #26 (one sitting delegate missing from member vote calls). Everything else below is history.
+> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves), #26 (members with no party dropped from vote calls). Everything else below is history.
 
 > **BACKLOG AUDITED 2026-07-07 (owner asked to clear it): essentially PAID DOWN.** #1-#7 + #9 resolved
 > (PR#25 / PR-B / PR-C7.0.6); **#8 confirmed RESOLVED** by the C8 route-first admin classification; **#10 is
@@ -418,12 +418,12 @@ from every member page. Adding it to the list is not enough: finished sessions a
 missing actions from the saved per-bill events, as the bill job does.
 **Visible?** No. **Needed by:** November 2027. **Linked from** [[state/current_status]].
 
-## 26. Delegate Guzman's votes are dropped from the member vote calls (found 2026-12-28)
-The loader behind Virginia's member calls (`tools/calibration/content_votes.py`, read by `serve_calls.py`) drops any voter whose party it cannot find. In the 2026 file that is Elizabeth
-Guzman, 2,539 yes and no votes, and Ghazala Hashmi, 18 (of 418,895). The loader counts them, but nothing on the site or the Health tab says so. By the code, every room Guzman sits in is one
-member short, and the "yes votes needed" number can be one low. Checked in the loader and the code, not on the live page.
-**Fix:** `va_rolls.py` places Guzman correctly from voting company. The live calls come from a locked model that also checks its own counts, so adding Guzman changes what visitors see and needs the
-owner's yes. Best done with the 2027 run, before January 13.
+## 26. Members with no party are dropped from the member vote calls (found 2026-12-28)
+Cause and general fix: [[failures/assumptions_audit]] #221. Not only Guzman: Hashmi, Morrissey, Brewer, Ronnie Campbell, Jay Jones and bare surnames too. **Still open, two steps:**
+- **The calls on the site** come from the locked model with its old file, so they still leave Guzman out until the 2027 run goes live with `party_book.install()` ([[testing/first_vote]], last section). The 2027 run already
+  takes a sitting member's party from Virginia itself, so its lists are not short; what it lacks is the past votes.
+- **The alarm waits for the owner's yes,** because it changes when alarms sound: a Health line at limit 0 on Pennsylvania and California (`members_party_missing`, `sponsor_party_unknown`), and Virginia's daily
+  member job failing when a serving member has no party. The counts are already published and printed; all are 0 today (2026-12-28).
 
 ## How this page is kept current
 

@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | Every member gets a party, from a live list and not a saved copy
+One missing delegate turned out to be a fault that hits anyone who changes office, in every state. Fixed at the cause; the forecasts already locked for 2027 are untouched.
+- **Decided:** no hand-added members (owner's principle, *"theres nothing sustainable or consistent about doing that"*); the alarm waits for a yes, [[state/open_anti_patterns]] #26
+- **Learned:** a saved, name-matched list dropped 86,850 votes since 2017, and Open States moves people to a new folder when they change office, [[failures/assumptions_audit]] #221, [[architecture/members]]
+- **Ideas:** none
+- **Left over:** switching the 2027 member calls to the fuller data, and the alarm, [[state/open_anti_patterns]] #26
+
 ## [2026-12-28] research | Forecasts, second round: a better Pennsylvania one, a small Virginia one, and two faults in our own data
 Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. Fifteen ideas, about 50 versions. Nothing on any site changed.
 - **Decided:** none; both winners are locked for 2027 beside the older ones, [[testing/pa_replication]] and [[testing/next_party_vote]]
