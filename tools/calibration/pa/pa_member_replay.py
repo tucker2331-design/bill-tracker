@@ -2,7 +2,7 @@
 """The test of pa_member_model: each quarter's first committee votes, called from what was on record before the quarter
 began (each member's record: up to the day before the vote). Writes results_member_calls.json.
 
-  python3 tools/calibration/pa/pa_member_test.py
+  python3 tools/calibration/pa/pa_member_replay.py
 """
 import json
 import os

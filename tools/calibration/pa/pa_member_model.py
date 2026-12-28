@@ -12,7 +12,7 @@ title opens with, and how this member, this party and this room voted before. Re
 
 THE CALL. "yes" when the chance is at least YES_AT. Nothing is ever called "no": when the model leaned hard to no it was
 right only about two times in three on 2025-26 and less on 2023-24, so those members stay "can't call".
-Tested in pa_member_test.py (docs/testing/pa_member_calls.md).
+Tested in pa_member_replay.py (docs/testing/pa_member_calls.md).
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from pa_batch3 import norm, prior          # noqa: E402  the replay of a record,
 from pa_drafting import law_key            # noqa: E402
 from states.pa_roster import committee_key  # noqa: E402
 
-YES_AT = 0.81                               # Virginia's own line (|p - .5| >= .31); PA measured at it: pa_member_test.py
+YES_AT = 0.81                               # Virginia's own line (|p - .5| >= .31); PA measured at it: pa_member_replay.py
 # After a chamber changes hands: in 2023 the House's first 25 committee votes, calls on the other party's bills were right
 # 97 of 125 (78%); votes 26 to 150, 92%. So those calls wait. Refit weekly, House, 2023.
 NEW_HANDS_VOTES = 25
