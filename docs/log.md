@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | Committee lists leave out members who have left
+Virginia's committee source keeps former members in its lists. Nothing was wrong on the sites yet; the January reshuffle would have shown them.
+- **Decided:** none
+- **Learned:** LIS marks a former member only with a removal date, [[failures/assumptions_audit]] #218
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-28] build | Five team positions, approved and live
 The five words agreed on 2026-12-16, with the involved star, a question before each change and a history. Built for every state's War Room and opened in Virginia, Pennsylvania and California.
 - **Decided:** owner saw the picture and picked "Put it live", [[ideas/war_room_scoping]]
