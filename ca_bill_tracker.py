@@ -125,12 +125,14 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
     else:
         if why.startswith("accepted"):
             print(f"::warning::CA {TAB} published a lower bill count: {why}")
+        old_roster = publish_breaker.roster_outdated(comp, prior, roster is not None)
         # ONE request (audit #179): rows over A..V with blanks down to the last row (old rows past today's universe go),
         # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
         sheet_replace.replace_or_create(sheet, TAB, rows, width=22, cells={
             COMPLETENESS_CELL: json.dumps(comp, ensure_ascii=False)}, spare_rows=50)
     if not ok:
         calendar = where_grid = roster = None
+        old_roster = False
     if calendar is not None:
         # AA1 = the calendar's freshness clock. It is the EXPORT's publication time, not our check time: a source that
         # stops publishing must show its real age on the calendar too, as it does on the bills (Codex #275)
@@ -150,6 +152,8 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
     if roster is not None:
         rrows = ca_roster.roster_rows(roster)
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, rrows, width=8)   # ONE request (audit #179)
+    elif old_roster:   # another session's members: none is honest, theirs is wrong (assumptions_audit #222)
+        sheet_replace.replace_or_create(sheet, ROSTER_TAB, ca_roster.roster_rows([]), width=8)
     if legislators is not None:
         try:
             comp["legislators_status"] = members.write_tab(sheet, legislators, LEGISLATORS_TAB)

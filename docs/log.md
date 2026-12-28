@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | Every test also runs on later dates, and a new session drops the old committee members
+Two items from the ranked list for the 2027 sessions. No visible change today.
+- **Decided:** none
+- **Learned:** a saved list has to say which session it is from, [[failures/assumptions_audit]] #222; all 84 tests pass on five dates up to two years ahead, [[knowledge/session_rollover_2026_27]]
+- **Ideas:** none
+- **Left over:** member pages keeping 2027, on the ranked list, [[knowledge/session_rollover_2026_27]]
+
 ## [2026-12-28] fix | Every test is now run by a job, and what could break next is ranked
 Nine tests ran nowhere and one was failing; the new check caught a tenth within the hour. No site changes. The Virginia measurements behind two held changes are written down.
 - **Decided:** none; three held changes wait for the owner, [[state/current_status]]

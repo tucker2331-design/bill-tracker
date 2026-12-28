@@ -184,5 +184,12 @@ s2 = Sheet()
 J.write(r2, c2, s2, cal2, ro2)
 check("... and the previous roster tab is left alone (not cleared)", "Committee_Roster" not in s2.tabs)
 
+# The same rule as Pennsylvania's (assumptions_audit #222): a new session never shows the old one's members
+sn = Sheet()
+J.write(records, dict(comp), sn, calendar, roster, where_grid)
+J.publish_breaker.judge = lambda *a, **k: (True, "ok", None)
+J.write(records, {**c2, "session_code": "next"}, sn, None, None)
+check("a new session without a list clears the last one's", len(sn.tabs["Committee_Roster"].cells["A1"]) == 1)
+
 print(f"\n{FAILS} failed" if FAILS else "\nall passed")
 sys.exit(1 if FAILS else 0)

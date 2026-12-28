@@ -36,6 +36,7 @@ on:
       - 'structural_router.py'
       - 'tools/session_archive/**'
       - 'tools/votes/**'
+      - 'tools/future_dates.py'
       - 'tools/forward_calendar_test/**'
       - 'tools/calibration/**/*.py'
       - 'test_*.py'
@@ -68,6 +69,7 @@ on:
       - 'structural_router.py'
       - 'tools/session_archive/**'
       - 'tools/votes/**'
+      - 'tools/future_dates.py'
       - 'tools/forward_calendar_test/**'
       - 'tools/calibration/**/*.py'
       - 'test_*.py'
@@ -165,3 +167,21 @@ jobs:
           done
           if [ "$fail" -ne 0 ]; then echo "::error::one or more golden/logic tests failed"; fi
           exit $fail
+
+  # The same tests with the clock moved ahead (tools/future_dates.py), so a date that will break something is found
+  # months before it arrives. The spans count from today; no date is typed in.
+  future-dates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - name: Install worker deps and the clock mover
+        run: pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn libfaketime
+      - name: Every test on five later dates
+        run: python3 -u tools/future_dates.py

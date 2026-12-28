@@ -160,6 +160,38 @@ se = Sheet()
 J.write(re_, ce, se, roe)
 check("... and the previous roster tab is left alone (never replaced by an empty list)", "Committee_Roster" not in se.tabs)
 
+
+# A new session without a list yet: last session's members must not stand on its bills (assumptions_audit #222)
+def held_list(sh): return len(sh.tabs["Committee_Roster"].cells["A1"]) - 1
+def payload_of(sh): return json.loads(sh.tabs["Bill_Tracker"].cells[J.COMPLETENESS_CELL][0][0])
+def _lost(sh, tab, *a, **k):
+    if tab == "Committee_Roster":
+        raise OSError("lost")
+    return _replace(sh, tab, *a, **k)
+
+
+sn, new_session = Sheet(), {**ce, "session_code": "2027_0"}
+J.write(records, dict(comp), sn, roster, calendar, where_grid)
+J.write(re_, dict(ce), sn, None)
+check("an empty feed within the session keeps the list", held_list(sn) == 1026)
+_judge, _replace = J.publish_breaker.judge, J.sheet_replace.replace_or_create
+J.publish_breaker.judge = lambda *a, **k: (True, "ok", None)   # which session may publish is the breaker's own test
+J.sheet_replace.replace_or_create = _lost
+try:
+    J.write(re_, dict(new_session), sn, None)
+except OSError:
+    pass
+J.sheet_replace.replace_or_create = _replace
+check("clearing failed: the payload still says whose list is saved",
+      payload_of(sn)["roster_session"] == comp["session_code"] and held_list(sn) == 1026)
+J.write(re_, dict(new_session), sn, None)
+check("... and the next run clears it, and says so",
+      held_list(sn) == 0 and "not shown for 2027_0" in payload_of(sn)["roster_status"], payload_of(sn)["roster_status"])
+J.write(records, {**comp, "session_code": "2027_0"}, sn, roster)
+check("the new session's own list is shown and noted", held_list(sn) == 1026 and payload_of(sn)["roster_session"] == "2027_0")
+J.publish_breaker.judge = _judge
+
+
 r2, c2, ro2, cal2, _wg2 = J.build(RosterDown(), now=NOW)
 check("a broken roster feed never holds back the bills (published as roster_status)",
       len(r2) == 5269 and ro2 is None and c2["roster_status"] == "unavailable: URLError")

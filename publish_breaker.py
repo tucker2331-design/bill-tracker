@@ -76,6 +76,23 @@ def read_prior(ws, cell: str) -> Optional[Dict[str, Any]]:
     return v if isinstance(v, dict) else None
 
 
+def roster_outdated(comp: Dict[str, Any], prior: Optional[Dict[str, Any]], fresh: bool) -> bool:
+    """True when the saved committee list belongs to another session than the bills now published. Without a fresh list the old one is
+    kept, which is right within a session; across one it would show last session's members on the new bills. No members is the
+    honest answer then. `roster_session` in the payload says whose list is saved, so a failed clearing is tried again next run."""
+    now = comp.get("session_code")
+    if fresh:
+        comp["roster_session"] = now
+        return False
+    was = (prior or {}).get("roster_session") or (prior or {}).get("session_code")
+    if was:
+        comp["roster_session"] = was
+    if not was or not now or was == now:
+        return False
+    comp["roster_status"] = f"{comp.get('roster_status')}; the list from {was} is not shown for {now}"
+    return True
+
+
 def hold(ws, cell: str, prior: Dict[str, Any], held: Dict[str, Any], reason: str, now_utc: str) -> Dict[str, Any]:
     """Keep the rows on screen and stamp the refusal on the prior payload, in one single-cell write. Returns the payload
     written."""
