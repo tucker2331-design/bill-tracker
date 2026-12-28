@@ -1,8 +1,8 @@
 ---
 tags: [testing, calibration, prediction, party, committee]
-updated: 2026-12-26
+updated: 2026-12-28
 status: active
-answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote | does a member who voted no in committee vote no on the floor
+answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote | does a member who voted no in committee vote no on the floor | does learning from older sessions help | does updating the forecast during the session help
 open_loop: works, not on the site; demo waiting for the owner (tools/design_mocks/desktop/war_room_next_stop.html); going live needs it rebuilt on LIS codes, not action wording; and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
 ---
 
@@ -125,5 +125,33 @@ new style. Two changes from the approved list: the members we can't call come fi
 called by name voted yes 59% of the time, against 57% forecast (182 votes).
 
 **Locked for 2027:** `frozen/prereg_2027_next_party_vote.json` (party) and `frozen/prereg_2027_next_member_vote.json` (members, floor only: right 95% or more, and most calls wrong on no more than 3% of votes).
+
+## Second round: six new ideas (2026-12-28)
+Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. The locked versions are untouched. 26 versions of six
+ideas, all on the same 1,891 hard approvals (1,307 bills), each year forecast from what came before it. Gains are over the locked forecast.
+
+| Idea | Hard bills, side right | z | 2024 / 2025 / 2026 z | Verdict |
+|---|---|---|---|---|
+| **Learn again each week from this session's settled bills** | 73.8% to 74.7% | 4.5 | 4.9 / 0.5 / 0.9 | kept |
+| **Count the members the locked version misses** (below) | 73.8% to 74.4% | 1.8 | 2.0 / 0.4 / 0.4 | kept: it is a correction |
+| **Both** (`next_party_vote_weekly.py`) | **73.8% to 74.8%** | **5.1** | 5.3 / 0.5 / 1.7 | **locked as a candidate** |
+| Teach it 2019 to 2022 too, 12,000 more approvals (`va_rolls.py`) | 73.8% to 74.4% | -0.5 | 2.5 / -2.1 / -3.0 | dropped: old years mislead 2025 and 2026, also when they weigh less or 2021 is left out |
+| Place each bill by who has voted for it, every member on one map | 73.5% to 73.7% | 3.0 | 1.7 / 2.2 / 1.5 | dropped: z 1.3 once the weekly learning is in |
+| Average 12 smaller models | 73.5% to 73.3% | 0.1 | 1.7 / 0.9 / -1.9 | dropped |
+| Ask again the evening before the vote, with the twin bill's newest votes | 74.8% to 75.0% | -1.4 | none gains | dropped: what the twin does in between adds nothing |
+
+(The locked forecast reads 73.5% in the first table and 73.8% here because the true votes now include the missing members.)
+
+**Read it soberly.** Nearly all the gain is 2024, when the locked version had only one earlier year to learn from. In 2025 and 2026 it is too small to count. The clean test is
+2027: `frozen/prereg_2027_next_party_vote_weekly.json`, scored on the same bills as the locked version.
+
+**Members the locked version leaves out.** The shared name lookup has no party for Hashmi, R. Lee Ware, both Fowlers, Guzman, Brewer and Morrissey, so 31,835 of 972,250 member
+votes (3.3%) from 2023 to 2026 were missing from its party counts, and bills they sponsored could not be scored (261 more now can). `va_rolls.py` works out their party from whom
+they vote with; the same method gets 468 of 468 name spellings with a known party right. The locked files keep the gap so that their test stays the one we registered.
+
+**What still goes wrong** (hard bills, the kept candidate): votes that stop the bill, 30% right in committee; bills where today's other party split about evenly, 66%.
+Bills in the second chamber are easier (82%) than in the first (70%).
+
+**Not checked:** Virginia titles, like Pennsylvania's ([[testing/pa_replication]] round 4), may change when a bill is rewritten. Only the "similar bills" piece reads them.
 
 Related: [[testing/transcript_prediction]], [[testing/first_vote]], [[testing/second_chamber]].
