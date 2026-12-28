@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] correction | The next redlines steps now match stage 1
+The two small steps proposed earlier were mostly stage 2 work, while the tougher tests put redlines at stage 1. Nothing was started.
+- **Decided:** none; new steps proposed, a try with ordinary tools and one real case, [[workflow/rnd_stages]]
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
+
 ## [2026-12-28] decision | Six R&D stages, with real testing at every gate
 Owner: *"6 stages are good but i think non quality stuff could slip past it make it more robust like apple"*. Read how Apple, Google and SQLite test, and
 wrote set checks for each stage: what, who, what passes, what sends it back.
