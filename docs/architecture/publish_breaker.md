@@ -1,6 +1,6 @@
 ---
 tags: [architecture, trust, health, multi-state, breaker, virginia, pennsylvania, california, new-york]
-updated: 2026-12-19
+updated: 2026-12-28
 status: active
 answers: what stops a job from publishing a partial or smaller bill list
 ---
@@ -29,18 +29,24 @@ drops on record were all session changes:
 So a shrink within a session is a fault (truncated feed, partial download, a parse that dropped rows), and a session
 that goes backwards is a fault. A forward session change is the only legitimate drop.
 
-## The rule (`judge(prior, session, count)`)
+## The rule (`judge(prior, session, count, state, today, new_bills, published)`)
 The job reads the payload of the tab it is about to replace (its own completeness cell: VA/PA/CA `AA1`, NY `R1`).
 
 | Prior payload says | This run | Decision |
 |---|---|---|
 | nothing / unparsable / no session or count | anything | publish (reason says why there was no baseline) |
-| same session, count N | count ≥ N | publish (`ok`) |
+| same session, count N | count ≥ N | publish; if published bills are missing all the same, the reason names them + WARN |
 | same session, count N | count < N | **HOLD** `shrink` |
-| same session, already held at the same lower count `runs` times | same lower count, run 3 | publish, recorded as `accepted a lower count after 3 identical runs` + WARN |
-| session S | a later session of the same shape | publish (`new session`) |
-| session S | an earlier session of the same shape | **HOLD** `session_backwards`, never un-sticks |
-| session S | a session of a different shape | publish (`new session`; shapes are never guessed at) |
+| same session, already held | the **same bills** missing, run 3, whatever the total does | publish, recorded as `accepted …` and carried as `publish_removed` for the session + WARN |
+| session S | a session that cannot have begun (`session_gate.py`), or not a code of that state | **HOLD** `session_not_open` |
+| session S | a later session with no bill yet | **HOLD** `session_empty` |
+| session S that cannot have begun (a wrong reading) | a session that has | publish: the right one is back at once |
+| session S | a later session that has begun and holds a bill | publish (`new session`), on the first run |
+| session S | an earlier session | **HOLD** `session_backwards`, never un-sticks |
+
+**When a session can have begun** (each rule is early on purpose, so a real session is never late): Virginia January 1 of the year before
+(prefiling opened 2024-07-15, 2025-11-17, 2026-07-20); Pennsylvania December 1 before (first action of all nine sessions 2009-2025: January 1-7);
+California December 1 before (convenes the first Monday of December); New York January 1. A new state must write its own rule or its job stops.
 
 Session values compare as text only when the same length (VA `20271`, PA `2025_0`, CA `20272028`, NY year `2025`,
 which NY's payload stores as an int under `session_year`; `judge(..., session_key="session_year")`).

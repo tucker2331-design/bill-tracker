@@ -69,6 +69,8 @@ class WS:
         self.row_count, self.col_count, self.cells, self.appended = 10, 5, {}, []
 
     def resize(self, rows, cols): self.row_count, self.col_count = rows, cols
+    def col_values(self, n):   # ...and the bill numbers on the tab
+        return [r[n - 1] for r in self.cells.get("A1") or []]
     def acell(self, a1):   # the publish breaker reads the prior payload (publish_breaker.read_prior)
         v = self.cells.get(a1)
         return type("Cell", (), {"value": v[0][0] if v else None})()
