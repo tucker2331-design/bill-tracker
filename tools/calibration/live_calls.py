@@ -525,8 +525,8 @@ def live_inputs(sheet):
 
 
 def backtest_inputs(day):
-    """The 2026 session as it stood at the end of `day`, from committed files. Subcommittee seats are not in them, so a
-    subcommittee's members are everyone who voted in it that session: kinder than the live job, which has LIS's list."""
+    """The 2026 session as it stood at the end of `day`, from committed files. Those hold no dated seat lists, so a
+    room's members are whoever had been voting in it. The live job has LIS's own list."""
     year, code = 2026, "20261"
     cache = os.path.join(ROOT, "tools", "historical_cache")
 
@@ -548,20 +548,24 @@ def backtest_inputs(day):
         if b["session"] == str(year) and hist.get(k):
             bills[k] = {"title": b["title"], "chief": b["chief"] or "", "chief_id": num(b["chief"] or ""), "open": True,
                         "cops": [(num(c), c) for c in b["cops"]]}
-    rooms, roster = {}, collections.defaultdict(list)
+    # who sat in each room: whoever voted there in the two weeks up to `day` (all session when it had not met yet)
+    rooms, late, seen = {}, collections.defaultdict(set), collections.defaultdict(set)
     with gzip.open(os.path.join(cache, "va_rosters", f"{code}.json.gz"), "rt", encoding="utf-8") as fh:
         for r in json.load(fh)["rows"]:
             rooms[r["committee_no"]] = {"name": r["committee_name"], "subs": False}
-            roster[r["committee_no"]].append((r["member_no"], r["role"]))
-    seen = collections.defaultdict(set)
+    since = (datetime.date.fromisoformat(day) - datetime.timedelta(days=14)).isoformat()
+    when = {r["refid"]: r["date"] for rows in full.values() for r in rows if r["refid"] in votes}
     for vid, row in votes.items():
         m = ROOM_VOTE.match(vid)
-        if m and m[3]:
-            seen[m[1] + m[2].zfill(2) + m[3]].update(n.strip() for n, x in zip(row[::2], row[1::2]) if x.strip() in ("Y", "N"))
-    for code_, nums in seen.items():
-        roster[code_] = [(n, "") for n in sorted(nums)]
-        if code_[:3] in rooms:
-            rooms[code_[:3]]["subs"] = True
+        if not m or not when.get(vid, "").startswith(str(year)):
+            continue
+        room, there = m[1] + m[2].zfill(2) + (m[3] or ""), {n.strip() for n, x in zip(row[::2], row[1::2]) if x.strip() in ("Y", "N")}
+        late[room] |= there
+        if since <= when[vid] <= day:
+            seen[room] |= there
+        if m[3] and room[:3] in rooms:
+            rooms[room[:3]]["subs"] = True
+    roster = {room: [(n, "") for n in sorted(seen.get(room) or late[room])] for room in late}
     summaries = {k: v for k, v in SM.summaries().items() if k[0] == str(year)}
     return {"session": str(year), "year": year, "bills": bills, "hist": hist, "full": full, "votes": votes, "people": people,
             "summaries": summaries, "rooms": rooms, "roster_of": lambda c: roster.get(c, []), "stats": dict(pstats)}
@@ -617,6 +621,8 @@ def backtest(day):
         if not act:
             continue
         cast = {w: s for w, _pp, s in act[5]}
+        ahead = (datetime.date.fromisoformat(act[3]) - datetime.date.fromisoformat(day)).days
+        soon = "within 3 days" if ahead <= 3 else "within 7 days" if ahead <= 7 else "within 14 days" if ahead <= 14 else "later"
         n[ch, "bill voted, seats"] += 1
         if r["who"] not in cast:
             n[ch, "listed but did not vote"] += 1
@@ -625,8 +631,9 @@ def backtest(day):
         n[ch, "voted"] += 1
         n[ch, "right side of 50"] += (pr >= .5) == cast[r["who"]]
         if c != "cant_call":
-            n[ch, "called"] += 1
-            n[ch, "called right"] += (c == "yes") == cast[r["who"]]
+            for k in ("", f", vote {soon}"):
+                n[ch, "called" + k] += 1
+                n[ch, "called right" + k] += (c == "yes") == cast[r["who"]]
     for b in {r["bill"][1] for r in te if r["y"] < 0} & set(first):
         listed = {w for w, _p in chosen[b.replace(" ", "")]["members"]}
         n[b[0], "voters"] += len(first[b][5])

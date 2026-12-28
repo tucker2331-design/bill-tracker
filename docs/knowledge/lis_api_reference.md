@@ -183,7 +183,13 @@ War-Room "voted on bills in this category" column.
 - Returns committees for a given session.
 - Key fields: `CommitteeID`, `Name`, `CommitteeNumber` (H01-H24, S01-S13), `ChamberCode` (H/S), `ParentCommitteeID`.
 - `ParentCommitteeID` is null for top-level committees, integer for subcommittees.
-- Session 261: 25 top-level committees confirmed.
+- Session 261: 25 top-level committees confirmed. **The plain list holds only those 25; it never lists a subcommittee.**
+- **Subcommittees: add `&parentCommitteeID={CommitteeID}`** (found 2026-12-28 in the code of LIS's own committee page, then
+  checked). H18 returns 4 in both 20261 and 20271, numbered `H18001` to `H18004`. Their members come from the same
+  `MembersByCommittee/api/GetCommitteeMembersListAsync?committeeID=…&sessionCode=…`, with one more role, `Ex-Officio`:
+  that member did not vote in any of H18003's 12 recorded roll calls in 2026, and the other 8 are exactly who voted.
+- **A bill's subcommittee is a code, no reading needed:** the assignment row's refid (`003`) after the committee's (`H14`) is
+  `H14003`. Checked on 2026: right for 984 of the 1,009 assigned House bills' first subcommittee votes.
 
 ### Schedule API
 
