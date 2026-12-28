@@ -10,7 +10,7 @@ answers: how is the Claude project set up | what does the owner paste into proje
 Approved by the owner 2026-12-24 ("yes set it up"). Why: one conversation ran from Nov 22 to Dec 24 and 70.8% of its usage
 was re-reading itself ([[workflow/how_we_work_audit]]).
 
-## Owner's steps (project created 2026-12-28; steps 2 to 4 not confirmed yet)
+## Owner's steps (project created 2026-12-28; the owner says it is working; step 4 not confirmed)
 1. claude.ai/code, then Projects, then New project. Add the `bill-tracker` repo, turn the coordinator on, and pick the
    environment named `bill-tracker`.
 2. Paste the block at the bottom of this page into the project's instructions.

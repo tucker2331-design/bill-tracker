@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] handover | The project takes over from the one long conversation
+- **Decided:** new work happens in the project, [[state/current_status]]
+- **Learned:** two everyday searches missed the right page; both now answer them, [[ideas/drafting_war_room]] and [[architecture/state_health]]
+- **Ideas:** none
+- **Left over:** first thread confirms the filing lock; compare usage after a few jobs, [[workflow/project_setup]]
+
 ## [2026-12-28] setup | A look-alike environment that cannot reach the state sites
 - **Decided:** none
 - **Learned:** which environment the project needs, and how to tell, [[workflow/project_setup]]
