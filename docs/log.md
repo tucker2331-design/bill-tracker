@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] build | Pennsylvania's Members lists (built, not switched on)
+A job collects every member's vote, checks it, and calls how each committee member would vote. Run by hand only; the site shows none of it. A yes to Virginia's lists turns on nothing here.
+- **Decided:** none; the owner sees pictures and says yes or no
+- **Learned:** right 96.8% on last session's votes, never worth calling a "no", and shaky just after a chamber changes hands, [[testing/pa_member_calls]]; how far committee votes can be checked, [[knowledge/pa_votes_sources]]
+- **Ideas:** none
+- **Left over:** the owner's yes, then a schedule once the 2027 committees are named, [[state/current_status]]
+
 ## [2026-12-28] research | Pennsylvania's member votes: a source that works
 Pennsylvania publishes floor totals but not names, and no committee votes in bulk. Open States has all of it for free, and matched the state's own totals on all 418 floor votes we could compare. PA's two vote feeds were read three times each
 through our own polite reader; no page was read vote by vote.

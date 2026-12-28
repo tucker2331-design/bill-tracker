@@ -22,8 +22,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
   there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
-- **Pennsylvania member vote calls:** research done and the source of votes found and tested ([[knowledge/pa_votes_sources]]); its delay in session, the daily job and the live run are open
-  ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
+- **Pennsylvania member vote calls:** built and tested, no schedule, nothing on the site ([[testing/pa_member_calls]]). Open: the owner's yes, the 2027 committees being named, and how far the vote source runs behind in session ([[knowledge/pa_votes_sources]])
 
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
@@ -34,6 +33,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's 2027 member lists, blank today: the daily run is built and tested, not switched on (PR 396). Look at the result and say yes or no | Jan 13 | [[architecture/war_room_lists]] |
+| Pennsylvania's member lists: right 96.8% on last session's votes, says "yes" or "can't call". Pictures ready. Turn on once the 2027 committees are named? | none | [[testing/pa_member_calls]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
