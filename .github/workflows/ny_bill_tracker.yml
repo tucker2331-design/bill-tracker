@@ -1,4 +1,5 @@
 name: "NY · Bills · Update"
+run-name: "NY · Bills · Update ${{ (github.event_name == 'schedule' || (inputs.mode == 'write' && inputs.session_year == '2025' && inputs.max_pages == '')) && '· live write' || '· test run' }}"
 
 # Daily production run after full dry-run, first write, owner spot check, and
 # automated read-back validation passed on 2026-06-24. Manual dispatch remains

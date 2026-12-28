@@ -1,6 +1,6 @@
 ---
 tags: [architecture, multistate, standard-6, config]
-updated: 2026-10-31
+updated: 2026-12-28
 status: active
 open_loop: The bill pipeline and the SPA are split; the calendar worker (calendar_worker.py, ~8.8k lines) still carries its VA assumptions inline, and the Timeline's two-lane drawing is crossover-shaped (a state with no crossover needs its own drawing before its screens ship).
 answers: where are a state's settings | what files does a new state need
@@ -91,6 +91,10 @@ contract differs. Source facts: [[knowledge/pa_bill_history_xml]]. Scheduled job
   non-production branch builds (as on PA). Also seen: merges 929b8b2, 58b012f and 6f82762 got no CA main build at
   all, likely superseded in Cloudflare's build queue by the next main commit, which did deploy them. Harmless while a
   later merge follows; if the LAST merge of a day is skipped, that site lags until the next one.
+  **Checked again 2026-12-28,** after a thread read the red mark as "the California site is out of date": of the last 24
+  merges, 20 had a California build, all 20 `main` builds passed, and 10 also had a failed branch build. The live site ran main's
+  code (its stamp: c13f2a8, minutes old). Nothing is broken; the owner fix above only removes the false red mark. The same count
+  finds no branch builds for VA or PA.
 - **VA's branch builds DEPLOY (measured 2026-12-19).** `bill-tracker`'s non-main builds produce a production version: PR
   #320's code was live before merge. Owner fix and the guard row that now watches it: [[architecture/site_probe]] (case law #180).
 

@@ -1,4 +1,5 @@
 name: "VA · Votes · Check — committee votes match the minutes"
+run-name: "VA · Votes · Check — committee votes match the minutes ${{ (github.event_name == 'schedule' || inputs.max_drift == '1.0') && '· live write' || '· test run' }}"
 
 # Standard #2: periodically diff our output against an INDEPENDENT LIS source
 # (the official committee MinutesBook — NOT used by the worker pipeline). Catches
