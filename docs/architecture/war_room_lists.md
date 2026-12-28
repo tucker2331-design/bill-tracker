@@ -44,6 +44,18 @@ members, checked against our own committee and bill tabs. 313 of 720 members got
 
 The page's footer quotes a different test, the **2026 replay** (13,393 of 14,092, 95%), which knew the votes up to the evening before and who turned up. So the footer now says that, and that calls made further ahead are right less often.
 
+## Why the lists don't use the fuller member history (tested 2026-12-28)
+The model learns from a saved list that misses some members' past votes ([[state/open_anti_patterns]] #26). With those votes added, the calls were no more right, and the same 48 real 2027 bills got lists (309 members called instead of 313):
+
+| As if it were | Calls right, as it runs now | With the fuller history |
+|---|---|---|
+| Jan 20 | 7,147 of 7,947 (89.9%) | 7,409 of 8,231 (90.0%) |
+| Feb 2 | 4,061 of 4,268 (95.1%) | 4,430 of 4,655 (95.2%) |
+| Feb 9 | 1,529 of 1,612 (94.9%) | 1,708 of 1,798 (95.0%) |
+
+The extra calls in the test are lists the test itself had to leave out; the live run takes each member's party from Virginia, so it leaves nobody out. Only one sitting member has no past votes in the model, Delegate Guzman, who is called from party, bill and room alone. So the
+model stays exactly as it was locked. On the same votes the fuller history was slightly worse ([[testing/first_vote]]).
+
 ## Assumptions, and what would notice
 | Assumption | How it breaks | What notices |
 |---|---|---|

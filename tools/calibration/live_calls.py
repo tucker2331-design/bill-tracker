@@ -63,7 +63,6 @@ import booster_2027 as BC                          # noqa: E402
 import corpus as CORPUS                            # noqa: E402
 import summary_memory as SM                        # noqa: E402
 import bill_events_fill                            # noqa: E402
-import party_book                                  # noqa: E402  members the model's saved name list misses
 
 COMMITTEE = re.compile(r"^([HS])(\d{1,2})$")                      # referral: "H14", "S2"
 ROOM_VOTE = re.compile(r"^([HS])(\d{1,2})(\d{3})?V\d+$")          # a room's vote id: "H14V2610034", "H14003V2610048"
@@ -596,7 +595,7 @@ def run(inp, today):
 def fingerprint(inp):
     """Everything a list is made from, except the date. Same print = same lists, so the slow half can be skipped."""
     h = hashlib.sha256()
-    for f in ("live_calls.py", "serve_calls.py", "party_book.py", "corpus.py", "text_party.py", "subject_labels.json", "subject_label.py", "subjects.py"):
+    for f in ("live_calls.py", "serve_calls.py", "corpus.py", "text_party.py", "subject_labels.json", "subject_label.py", "subjects.py"):
         h.update(SC._sha(os.path.join(HERE, f)).encode())
     places = {b: place_of(inp["hist"].get(b, []), inp["year"]) for b, x in inp["bills"].items() if x["open"]}
     chosen, _w, _m = plan({b: p for b, p in places.items() if corpus_bill(b)}, sub_first_chambers(CVT.build()["rolls"], inp["year"]),
@@ -656,9 +655,6 @@ def main(argv):
     if not ok:
         print(f"❌ [CRITICAL/DATA_ANOMALY] [live_calls] pinned model code changed ({', '.join(bad)}); nothing written.")
         return 1
-    # Past votes the model learns from: every member with a party, from the live directory. Stops the run, and leaves the
-    # lists as they are, if anyone serving now has none (docs/failures/assumptions_audit.md #222).
-    party_book.check(party_book.install(), CVT.build())
     if "--backtest" in argv:
         return backtest(argv[argv.index("--backtest") + 1])
     out_file = argv[argv.index("--out") + 1] if "--out" in argv else None

@@ -35,8 +35,9 @@ Our members tab has the Senate at 26 Democrats and 24 Republicans for 2027, so t
 still have got through; the log's count of calls scored is what would show it.
 
 ## Members without an id
-Open States gives no id for some votes (375 of them, all Tom Jones, who moved from the House to the Senate in December). The rule, for anyone: use the id when there is one; otherwise the one name in the official
-directory that fits, in that chamber, on that day. No match, or two: the vote is kept, marked unmatched, counted, and an alarm rings. Tried on 1,793 votes with the id taken away: all found.
+Open States gives no id for some votes. In the test runs they were all by one member, Tom Jones, who moved from the House to the Senate in December. The rule, for anyone: use the id when there is one; otherwise the one person in the directory with that name who held a seat in that
+chamber on that day. A member who changes chamber can lose their old seat in that directory, so if nobody else has the name, their official Pennsylvania page for that chamber counts as the seat. No match, or two: the vote is kept, marked unmatched, counted, and an alarm rings.
+The first version of the rule failed on the real directory (905 votes unmatched, run 52407691446) after passing on a simulated one; the second finds them. With the id taken away, all 260 seats held in 2025-26 are matched by name.
 
 ## Assumptions, and what would notice
 | Assumption | What notices |
