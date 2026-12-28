@@ -15,12 +15,40 @@ Owner: *"constantly looint to improve the accuracy of our prediction modeling by
 - **Ideas:** the owner's standing goal of better forecasts, [[ideas/idea_list]]
 - **Left over:** Delegate Guzman is missing from the member vote calls, [[state/open_anti_patterns]] #25; whether AI may read bills for forecasts, [[state/current_status]]
 
+## [2026-12-28] fix | Committee lists leave out members who have left
+Virginia's committee source keeps former members in its lists. Nothing was wrong on the sites yet; the January reshuffle would have shown them.
+- **Decided:** none
+- **Learned:** LIS marks a former member only with a removal date, [[failures/assumptions_audit]] #218
+- **Ideas:** none
+- **Left over:** none
+
+## [2026-12-28] research | Redlines stage 1: real gutted bills, and an ordinary AI chat
+Found three documented cases, read one bill version by version, and asked three fresh Claudes which lines matter in it. No state website was used; HB 650 came from our stored copies.
+- **Decided:** the owner doesn't need to supply examples of gutted bills, [[workflow/rnd_stages]]
+- **Learned:** an ordinary AI chat found every core line three times out of three on one bill; large groups noticed all three guttings fast; the key sentence can survive while everything enforcing it goes. Gate 1 is not passed, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner; status of the two redlines halves updated, [[ideas/idea_list]]
+- **Left over:** two more bills in the chat test, first-hand cases from two people, a teammate's judgement and the case against, [[testing/redlines_stage1]]
+
+## [2026-12-28] build | Five team positions, approved and live
+The five words agreed on 2026-12-16, with the involved star, a question before each change and a history. Built for every state's War Room and opened in Virginia, Pennsylvania and California.
+- **Decided:** owner saw the picture and picked "Put it live", [[ideas/war_room_scoping]]
+- **Learned:** "Involved" can't be turned into a position, so those bills keep the star and read "No position set", [[ideas/war_room_scoping]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-28] correction | The next redlines steps now match stage 1
 The two small steps proposed earlier were mostly stage 2 work, while the tougher tests put redlines at stage 1. Nothing was started.
 - **Decided:** none; new steps proposed, a try with ordinary tools and one real case, [[workflow/rnd_stages]]
 - **Learned:** none
 - **Ideas:** none
 - **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
+
+## [2026-12-28] fix | Virginia's January rehearsed: withdrawn actions left out, vote numbers kept
+Compared the state's per-bill list with its frozen history file, row by row. About ten single requests to LIS by hand, one at a time, public data of 2026 and 2027 only (HB111, SB102, and the history and bills files).
+- **Decided:** owner wants auditing and future prep to go on without waiting, [[workflow/rules_register]]
+- **Learned:** the list keeps withdrawn actions and hides vote numbers, [[failures/assumptions_audit]] #219; the action code names the right committee every time, [[knowledge/lis_api_reference]]; the calendar would have had no bill actions in January, [[state/open_anti_patterns]] #22
+- **Ideas:** none
+- **Left over:** the calendar fix and the committee rule wait for the owner, [[state/current_status]]
 
 ## [2026-12-28] review | What War Room work is waiting for the owner
 Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.

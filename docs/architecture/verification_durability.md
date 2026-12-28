@@ -197,7 +197,7 @@ over public gviz, and the sheet id is in the public repo. A gate on the UI over 
 
 ## TEAM GATE 2026-09-28 — identity is not membership
 
-A verified Google token says who someone is. The org-private routes (`/positions`, `/interactions`) also need
+A verified Google token says who someone is. The org-private routes (`/bill-positions`, `/interactions`) also need
 to know they are on the team, so `worker/team.js` checks the email against the `TEAM_EMAILS` Worker secret.
 It fails closed, and the three answers stay distinct: *not set up yet* vs *not on this team* vs *member*. The
 UI shows a different sentence for each. `/me` is open to any signed-in person because it is their own row.

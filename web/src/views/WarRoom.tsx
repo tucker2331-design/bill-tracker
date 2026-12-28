@@ -19,7 +19,7 @@ import { PositionTag } from "../components/PositionControl";
 import { loadContacts, type ContactsResult } from "../state/contacts";
 import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
-import { STANCES, STANCE_LABEL, type Stance, type PositionsStatus } from "../state/positions";
+import { FILTER_LABEL, POSITION_FILTERS, type PositionFilter, type PositionsStatus } from "../state/positions";
 import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
 import { loadCalendar, type Meeting } from "../data/calendar";
 import { BillCardStart } from "../components/BillView";
@@ -46,7 +46,7 @@ const POS_WHY: Record<PositionsStatus, string> = {
 
 export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: string }) {
   const [calls, setCalls] = useState<CallsLoad | undefined>(undefined);
-  const [stance, setStance] = useState<Stance | "all">("all");
+  const [stance, setStance] = useState<PositionFilter>("all");
   const filter = useBillFilter(sessionCode, stance);
   const all = filter.scope === "full";
   const [shown, setShown] = useState<Record<string, number>>({});
@@ -104,13 +104,13 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
     <div className="wl">
       <div className="wl-head">
         <span className="seg" role="group" aria-label="Filter by your position">
-          {(["all", ...STANCES] as const).map((k) => {
+          {POSITION_FILTERS.map((k) => {
             // a position choice needs the team's positions; until they are read it can't filter, so it can't look chosen
             const off = k !== "all" && filter.positions !== "ready";
             const on = !off && filter.stance === k;
             return (
               <button key={k} type="button" className={on ? "on" : ""} aria-pressed={on} disabled={off}
-                onClick={() => setStance(k)}>{k === "all" ? "All" : STANCE_LABEL[k]}</button>
+                onClick={() => setStance(k)}>{FILTER_LABEL[k]}</button>
             );
           })}
         </span>

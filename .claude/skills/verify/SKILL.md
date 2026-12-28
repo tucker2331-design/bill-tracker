@@ -24,8 +24,8 @@ made-up person, reading the live sheet. It deploys nothing and writes nothing li
    ```js
    export default async ({ page, base, shot }) => {
      await page.goto(base + "/war-room", { waitUntil: "networkidle" });
-     await page.getByText("Supporting").first().click();
-     await shot("supporting");
+     await page.getByText("Support").first().click();
+     await shot("support");
    };
    ```
 4. **Look at the screenshots**, at desktop and phone width, against the approved demo if there is one. The script finds

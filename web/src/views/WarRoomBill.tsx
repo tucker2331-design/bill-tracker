@@ -18,7 +18,7 @@ import { BackLink } from "../components/common";
 import { BillBlock, BillFacts, BillHead } from "../components/BillView";
 import { MemberCalls } from "../components/MemberCalls";
 import { CommitteeMembers } from "../components/CommitteeMembers";
-import { PositionControl } from "../components/PositionControl";
+import { PositionControl, PositionTag } from "../components/PositionControl";
 import { ContactLog } from "../components/ContactLog";
 import { STATE } from "../states";
 import { SourcesFoot } from "../components/Sources";
@@ -47,7 +47,10 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
   return (
     <div className="wb bv">
       <BillHead bill={bill} back={back}
-        extra={!tracked && <p className="muted wb-untracked">Not tracked: star it to keep it in your War Room.</p>} />
+        extra={<>
+          <PositionTag bill={bill.bill} sessionCode={sessionCode} className="wr-pos bv-pos" />
+          {!tracked && <p className="muted wb-untracked">Not tracked: star it to keep it in your War Room.</p>}
+        </>} />
       <div className="bv-cols">
         <div>
           <BillFacts bill={bill} sessionCode={sessionCode} />

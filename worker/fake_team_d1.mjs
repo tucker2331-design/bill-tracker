@@ -23,6 +23,7 @@ export function fakeDb() {
         if (broken) throw new Error("D1_ERROR: database unavailable");
         if (failOn && failOn.test(q)) { failOn = null; throw new Error("D1_ERROR: injected write failure"); }
         if (/^CREATE TABLE/.test(q)) return { meta: {} };
+        if (/^(CREATE INDEX|INSERT( OR IGNORE)? INTO (position_history|bill_positions))/.test(q)) return { meta: {} };   // the SQL itself: test_positions.mjs
         if (/^DELETE FROM sessions WHERE expires_at/.test(q)) return { meta: {} };
         if (/^INSERT INTO sessions/.test(q)) { const [h, email, name, c, s, e] = a; sessions.set(h, { email, name, created_at: c, seen_at: s, expires_at: e }); return { meta: {} }; }
         if (/^UPDATE sessions/.test(q)) return { meta: {} };
@@ -87,7 +88,7 @@ export function fakeDb() {
       },
       async all() {
         if (broken) throw new Error("D1_ERROR: database unavailable");
-        if (/^SELECT p.bill_number, p.stance, p.updated_at, u.display_name AS updated_by_name FROM positions p/.test(q)) return { results: [] };
+        if (/^SELECT p.bill_number, p.stance, p.involved, p.updated_at, u.display_name AS updated_by_name FROM bill_positions p/.test(q)) return { results: [] };
         if (/FROM team_members m LEFT JOIN users u/.test(q)) {
           return { results: [...members.values()].filter((m) => m.state === a[0] && (m.status === "active" || m.status === "pending"))
             .map((m) => ({ ...m, ...(users.get(m.email) ?? {}) })) };
