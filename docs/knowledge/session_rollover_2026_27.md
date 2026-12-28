@@ -1,12 +1,28 @@
 ---
 tags: [knowledge, session, rollover, multi-state, watch]
-updated: 2026-12-15
+updated: 2026-12-28
 status: active
-answers: what happens when a new session begins | when does each state's 2027 session start | what to check in January
+answers: what happens when a new session begins | when does each state's 2027 session start | what to check in January | what could break when the 2027 sessions open
 ---
 
 # Session rollovers, Dec 2026 – Jan 2027: what each state's job does, and what to watch
 
+## Ranked: what could go wrong next (2026-12-28)
+Ordered by harm times likelihood. Every one of them is found, and the first three are built and tested, waiting for the owner's yes.
+
+| # | What a visitor would see | Likely? | By | Where |
+|---|---|---|---|---|
+| 1 | **Virginia:** meetings with no bill actions, and no alarm | certain unless LIS repairs its file | Jan 13 | [[state/open_anti_patterns]] #22 |
+| 2 | **Pennsylvania:** an empty bill list, if the state names the 2027 session before it has bills | likely for a few hours or days | Jan 5 | #24 |
+| 3 | **Virginia:** five bills shown in the wrong committee; more after each "Left in" day | happening now | none | #23 |
+| 4 | **Pennsylvania:** bills sit in committees whose member lists are still empty, until each chamber names its members | certain for some days or weeks | Jan 5 | [[architecture/state_health]] |
+| 5 | **Virginia:** the 2027 crossover day not marked on the calendar | certain until the date is published | mid-February | [[state/current_status]] READY 6 |
+| 6 | **Virginia:** 2027 missing from member pages | certain | Nov 2027 | #25 |
+| 7 | **Pennsylvania:** last session's members left on committees, because the saved list doesn't say which session it is from | not this time, the saved list is empty | Jan 2029 | `pa_bill_tracker.write`; no fix yet |
+
+California already changed sessions on December 7 and holds real 2027-28 data. New York changes over by itself on January 1, once its 2027 list has a bill. Every test also passes with the clock set to six future dates.
+
+## The plan, as first checked
 Checked 2026-11-20 (owner priority: session-critical bill tracking first). Dates follow each state's constitutional
 rule [asserted: CA Art. IV §3(a) — sine die Nov 30 of even years, convenes the first Monday in December; PA Art. II
 §4 — convenes the first Tuesday of January; VA Art. IV §6 — the second Wednesday of January; NY — the first

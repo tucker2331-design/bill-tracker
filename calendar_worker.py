@@ -2646,9 +2646,7 @@ def get_active_session_info(http_session, floor_code=None):
                 # jumped to late March when the API returned a PARTIAL event list,
                 # silently shrinking the window and dropping crossover week. Anchor
                 # the START instead to the STABLE `SessionYear` field — Nov 1 of the
-                # year BEFORE the session (before prefiling begins; the HISTORY blob
-                # is session-specific, so an early floor can't bleed in the prior
-                # session). END = the latest published session event (Adjournment/
+                # year BEFORE the session (before prefiling begins). END = the latest published session event (Adjournment/
                 # Reconvene); the caller extends it to >= today for a live session.
                 # This captures everything the old min/max did (and is a superset,
                 # so it can never silently shrink) with NO hardcoded year.
@@ -6993,8 +6991,8 @@ def run_calendar_update():
         # stable SessionYear (Nov 1 prior year), never the flaky min(events). So no
         # hardcoded INVESTIGATION_* floor is needed; the only guard is extending the
         # upper bound to today so an in-progress session captures recent rows.
-        # Session-specific HISTORY blob means the early floor can't bleed the prior
-        # session. Standard #2 (no silent shrink) + #5 (fully API-derived).
+        # A carried-over bill's 2026 actions ARE in the 2027 file (443 bills); this start date is what
+        # leaves them out. Standard #2 (no silent shrink) + #5 (fully API-derived).
         _eff_start = test_start_date
         _eff_end = max(test_end_date, _today_naive)
         # Count every row the window removes, by reason, BEFORE removing it (audit #172). An unparseable date

@@ -1,6 +1,9 @@
 """The bug labels, the list of parts tuned per state, and the typed-in session check. Run: python3 test_bug_checks.py"""
 import datetime
+import glob
 import os
+import re
+import subprocess
 import sys
 import tempfile
 
@@ -61,4 +64,19 @@ for why, record in (("missing", None), ("empty", {"H": L(), "S": L()}), ("older"
                     ("no committee", {"H": L(), "S": own._replace(committee="")})):
     assert C.settles(*row, record) == "", f"{why}: must alarm"
 assert C.replay("231")["real error MISSED"] == 0 < C.replay("231")["slip settled that night"], "a real past session"
+# A test no job runs goes stale unseen: nine did, one of them failing (assumptions_audit #221). A comment that names one doesn't count.
+NOT_TESTS = {"test_auto_calender.py"}   # an old Streamlit page, like those in pages/
+
+
+def unrun(tests, jobs):
+    code = re.sub(r"(^|\s)#.*", "", jobs, flags=re.M)
+    folders = [f for line in code.splitlines() if "pytest" in line for f in re.findall(r"(?<!\S)[\w./-]+/(?!\S)", line)]
+    return sorted(t for t in tests if not re.search(rf"(?<![\w/]){re.escape(t)}(?!\w)", code) and not any(t.startswith(f) for f in folders))
+
+
+jobs = "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.yml")))
+ours = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+tests = {p for p in ours if re.search(r"(^|/)(test_\w+|\w+_test)\.py$", p) and not p.startswith("pages/")}
+assert len(tests) > 60 and unrun(tests - NOT_TESTS, jobs) == [], f"no job runs: {unrun(tests - NOT_TESTS, jobs)}"
+assert unrun({"a/test_x.py", "b/test_y.py", "test_z.py", "c/test_w.py"}, "run: a/test_x.py\n# b/test_y.py\n  python3 -m pytest -q c/ -v\n") == ["b/test_y.py", "test_z.py"]
 print("ok: contradicting rows, bug labels, tuned parts, typed-in sessions")

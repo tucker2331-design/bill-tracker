@@ -180,6 +180,8 @@ def main(argv):
     if stats["bill_ids_without_legislator"]:
         print(f"::warning::{stats['bill_ids_without_legislator']} member id(s) on the bill tab have no Legislators "
               f"row: {stats['bill_ids_without_legislator_sample']} (Open States has not listed them yet)")
+    if stats["members_party_missing"]:      # the War Room counts votes by party: an unknown one is never quiet
+        print(f"::error::DATA_ANOMALY {stats['members_party_missing']} serving member(s) have no party on record")
     # The directory is written FIRST, so nothing in the roster step can hold it back (Gemini, PR #318: the roster step
     # then needs no broad except — only the errors it can expect are caught, and a code bug fails loudly, #105).
     status = "dry run"

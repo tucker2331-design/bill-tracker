@@ -208,7 +208,7 @@ class _Body(io.BytesIO):
 
 
 urllib.request.urlopen = lambda *a, **k: _Body(b"Bill,Last Committee\nHB1,House Rules\n")
-J.build = lambda values, d, t, n: (LEG, {"bill_ids_without_legislator": 0, "legislator_rows": 3})
+J.build = lambda values, d, t, n: (LEG, {"bill_ids_without_legislator": 0, "legislator_rows": 3, "members_party_missing": 0})
 J.fetch_member_stats = _STATS_OK
 try:
     J.fetch_roster = lambda rows, values: (None, {"roster_status": "kept: x", "roster_alarm": True})

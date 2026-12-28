@@ -29,7 +29,7 @@ WORDS = {"appName": "the site's name", "billUrl": "the link to the official bill
          "sourceLongName": "the source's full name", "rosterSourceName": "who publishes committee members", "legislatorPage": "the legislator page's wording",
          "outsideChecks": "which outside checks exist", "intakeChecks": "which counts the state's own job checks",
          "jobDaysUTC": "which days the data job runs", "features.calendar": "whether there is a calendar", "features.timeline": "whether there is a pipeline map",
-         "features.warroom": "whether there is a War Room", "features.predictions": "whether vote forecasts are shown",
+         "features.warroom": "whether there is a War Room", "features.predictions": "whether vote forecasts are shown", "memberCalls": "how member vote calls are worded",
          "features.committeeRoster": "whether committee members are listed", "features.summaries": "whether bill summaries are shown",
          "features.health": "how many Health checks the state has", "features.calendarWorker": "whether Virginia's calendar checks apply"}
 
