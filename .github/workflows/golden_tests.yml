@@ -37,6 +37,7 @@ on:
       - 'tools/session_archive/**'
       - 'tools/calibration/*transcript_*.py'
       - 'tools/calibration/content_votes.py'
+      - 'tools/calibration/*_calls.py'
       - 'test_*.py'
       - '**_test.py'
       - '.github/workflows/golden_tests.yml'
@@ -68,6 +69,7 @@ on:
       - 'tools/session_archive/**'
       - 'tools/calibration/*transcript_*.py'
       - 'tools/calibration/content_votes.py'
+      - 'tools/calibration/*_calls.py'
       - 'test_*.py'
       - '**_test.py'
   workflow_dispatch: {}
@@ -128,6 +130,7 @@ jobs:
             test_bill_summaries.py \
             test_copatrons_fetch.py \
             test_serve_calls.py \
+            test_live_calls.py \
             test_state_va_goldens.py \
             test_docket_ingest.py \
             test_bill_events_fill.py \

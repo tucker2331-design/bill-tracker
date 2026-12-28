@@ -94,6 +94,15 @@ def bill_rows(te, p):
     return out, tot
 
 
+def keep_others(old, rows, summary):
+    """The tab also holds this session's lists (live_calls.py), and a list made before a vote cannot be made again. So a
+    replay replaces only its own sessions' rows, and keeps the live run's note in the summary cell."""
+    mine = {r[1] for r in rows}
+    kept = [r[:len(HEADER)] for r in old[1:] if r and r[0] and r[1] not in mine]
+    was = json.loads(old[0][12]) if old and len(old[0]) > 12 and old[0][12] else {}
+    return [HEADER] + rows + kept, {**summary, **({"live": was["live"]} if "live" in was else {})}
+
+
 def write_tab(rows, summary):
     """Overwrite in place, blank the stale tail, THEN stamp the summary -- never clear first (the #240 lesson)."""
     import gspread
@@ -104,6 +113,7 @@ def write_tab(rows, summary):
     grid = [HEADER] + rows
     try:
         ws = sh.worksheet(TAB)
+        grid, summary = keep_others(ws.get_all_values(), rows, summary)
         if ws.row_count < len(grid) + 10 or ws.col_count < 13:
             ws.resize(rows=max(ws.row_count, len(grid) + 10), cols=max(ws.col_count, 13))
     except gspread.exceptions.WorksheetNotFound:
