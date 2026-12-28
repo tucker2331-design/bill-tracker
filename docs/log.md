@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | The causes that repeat, looked for in every state's code
+Read all 223 bugs, picked four causes that keep coming back, and searched every job for each. Also: Virginia's 2027 actions are kept when 2028 opens. Nothing looks different today.
+- **Decided:** none; one Health line for uncounted problems waits for the owner, [[state/current_status]]
+- **Learned:** 23 problem counts reach nobody, [[state/open_anti_patterns]] #27; two more lists could have shown the wrong session, [[failures/assumptions_audit]] #224; two other causes have no cases left, [[failures/bug_trends]]
+- **Ideas:** none
+- **Left over:** adding 2027 to the approved sessions by November 2027, [[state/open_anti_patterns]] #25
+
 ## [2026-12-28] fix | Every test also runs on later dates, and a new session drops the old committee members
 Two items from the ranked list for the 2027 sessions. No visible change today.
 - **Decided:** none

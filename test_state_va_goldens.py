@@ -44,6 +44,7 @@ from unittest import mock
 import pandas as pd
 
 import bill_tracker as bt
+from tools import unread_counts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "tools", "historical_cache", "va", "20261")
@@ -173,6 +174,9 @@ def main():
         ok = json.dumps(summary[k], sort_keys=True, default=str) == json.dumps(want[k], sort_keys=True, default=str)
         print(("PASS " if ok else "FAIL ") + f"VA {SESSION} {k} byte-identical to {os.path.relpath(GOLDEN, HERE)}")
         fails += 0 if ok else 1
+    for problem in unread_counts.unread("VA", "bill_tracker.py", out["completeness"]):   # every problem it counts is seen by somebody
+        print(f"FAIL {problem}")
+        fails += 1
     if summary["records"] < 3000:
         print(f"FAIL sample too small to mean anything: {summary['records']} records")
         fails += 1

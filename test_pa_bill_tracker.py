@@ -18,6 +18,7 @@ import gspread
 import bill_rows
 import pa_bill_tracker as J
 import test_pa_intake as S
+from tools import unread_counts
 
 FAILS = 0
 
@@ -68,6 +69,8 @@ NOW = datetime.datetime(2026, 10, 31, 23, 36, tzinfo=datetime.timezone.utc)
 records, comp, roster, calendar, where_grid = J.build(S.SampleFetcher(), now=NOW)
 sheet = Sheet()
 J.write(records, comp, sheet, roster, calendar, where_grid)
+problems = unread_counts.unread("PA", "pa_bill_tracker.py", comp)
+check("every problem the job counts is seen by somebody (tools/unread_counts.py)", problems == [], str(problems))
 # A side tab lost to the shared Sheets limit is tried once more at the end; lost again, the run says so (audit #212)
 class FlakyWS(WS):
     def __init__(self, fails): super().__init__(); self.fails, self.written = fails, False
@@ -180,9 +183,10 @@ for what, bills, payload, fresh in (("the new list", records, {**comp, "session_
     J.sheet_replace.replace_or_create = _lost
     try:
         J.write(bills, payload, sn, fresh)
-        check(f"{what}: a lost write is not swallowed", False)
+        lost = False
     except OSError:
-        pass
+        lost = True
+    check(f"{what}: a lost write is not swallowed", lost)
     J.sheet_replace.replace_or_create = _replace
     check(f"{what} not saved: the payload still says whose list is there",
           payload_of(sn)["roster_session"] == comp["session_code"] and held_list(sn) == 1026)

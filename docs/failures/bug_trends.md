@@ -16,44 +16,44 @@ labels. The words allowed are at the top of that tool. The first 216 were labell
 each; "Not written down" means the entry does not say who found it.
 
 <!-- COUNTS:START (written by tools/bug_trends.py) -->
-200 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
+201 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
 
-| Kind | Newest 40 | The 156 before |
+| Kind | Newest 40 | The 157 before |
 |---|---|---|
 | The check or alarm itself was wrong, or could not clear (`alarm`) | 10 | 17 |
 | The source was down, late or wrong (`source`) | 8 | 8 |
 | Plain coding or process mistake (`slip`) | 6 | 42 |
 | We assumed something about a source or a setting that was not true (`assumed`) | 6 | 31 |
 | Something failed and nobody was told (`silent`) | 3 | 10 |
-| One state's way of working was used for another (`state`) | 3 | 4 |
+| One state's way of working was used for another (`state`) | 2 | 5 |
 | The right data, shown in a confusing or faulty way (`look`) | 2 | 4 |
+| A new session or the off season broke it (`season`) | 2 | 3 |
 | A screen or copy kept showing something old (`stale`) | 1 | 7 |
-| A new session or the off season broke it (`season`) | 1 | 3 |
 | We read the wording of a text instead of a code (`words`) | 0 | 18 |
 | Saving cut off, overwrote or lost data (`lost`) | 0 | 12 |
 
-| Part of the system | Newest 40 | The 156 before |
+| Part of the system | Newest 40 | The 157 before |
 |---|---|---|
 | Health and its checks (`health`) | 11 | 28 |
-| Legislator pages (`people`) | 9 | 0 |
+| Bill data (`bills`) | 8 | 11 |
+| Legislator pages (`people`) | 8 | 1 |
 | Site screens (`site`) | 7 | 14 |
-| Bill data (`bills`) | 7 | 11 |
 | How we work (`process`) | 3 | 9 |
 | Sign-in, team and alerts (`team`) | 3 | 5 |
 | Calendar data (`calendar`) | 0 | 83 |
 | Research (`research`) | 0 | 6 |
 
-| State | Newest 40 | The 156 before |
+| State | Newest 40 | The 157 before |
 |---|---|---|
-| Shared by every state (`ALL`) | 18 | 20 |
-| VA (`VA`) | 14 | 127 |
+| Shared by every state (`ALL`) | 17 | 21 |
+| VA (`VA`) | 15 | 127 |
 | PA (`PA`) | 6 | 6 |
 | CA (`CA`) | 2 | 2 |
 | NY (`NY`) | 0 | 1 |
 
-| Found by | Newest 40 | The 156 before |
+| Found by | Newest 40 | The 157 before |
 |---|---|---|
-| Us, by checking on purpose (`looking`) | 21 | 51 |
+| Us, by checking on purpose (`looking`) | 21 | 52 |
 | The owner (`owner`) | 9 | 41 |
 | An alarm or automatic check (`alarm`) | 9 | 14 |
 | A reviewer, before or after merging (`review`) | 1 | 31 |
@@ -65,9 +65,10 @@ each; "Not written down" means the entry does not say who found it.
 - `source`: #223, #222, #220, #219, #218, #215, #206, #187
 - `slip`: #208, #203, #200, #199, #189, #185
 - `assumed`: #201, #197, #196, #192, #190, #188
-- `state`: #213, #194, #184
 - `silent`: #212, #198, #195
+- `season`: #224, #191
 - `look`: #202, #193
+- `state`: #213, #194
 <!-- COUNTS:END -->
 
 ## What stops each kind, in every state
@@ -79,13 +80,16 @@ Read on 2026-12-28. "Gap" is what is still open.
 | `slip` | undefined names, types, the approved-design pixel check, reviewers | none new |
 | `assumed` | every source's assumptions are registered ([[architecture/state_source_register]]) | a new setting inside our own code has only the reviewers |
 | `source` | retries, later tries the same day (#215), each source's own clock | an outage longer than a day still shows red, as it should |
-| `silent` | the pre-push check refuses a swallowed error; each job leaves a heartbeat | a field nobody reads (#212) |
+| `silent` | the pre-push check refuses a swallowed error; each job leaves a heartbeat | 23 counts nobody reads yet ([[state/open_anti_patterns]] #27); the jobs' tests refuse a new one (`tools/unread_counts.py`) |
 | `look` | every kind of page opened at two widths four times a day; approved pages pixel by pixel | a page that is right but confusing |
 | `state` | [[architecture/shared_and_tuned]]; every state's site is opened, not only Virginia's | wording tested with one state's names only |
 | `stale` | open tabs check for a new release and retry failed reads (#183, #211) | none known |
 | `lost` | one-step table replacement; the stop on a sudden shrink | none known |
-| `season` | a session typed into any job is refused (`tools/typed_sessions.py`, new) | the first weeks of each new session are still watched by eye |
+| `season` | a session typed into any job is refused (`tools/typed_sessions.py`); every kept list names its session (#223, #224); every test runs on dates up to two years ahead (`tools/future_dates.py`) | the first weeks of each new session are still watched by eye |
 | `words` | the rule against reading wording; none lately | older word lists remain |
+
+**Swept 2026-12-28, every state's code, for causes that repeat:** problems nobody sees (23 found, #27); saved data from the wrong session (2 found and fixed, #224); a source's list read only one page deep, as in #192 (none left: the
+one paged list in Virginia and both in New York read to the end; GitHub's list of our jobs is one page of 100 with 46 on it, and a job missing from it is still judged); "nothing to check" passed as 0%, as in #172 (none left that decides an alarm, and a test already refuses it there).
 
 **Caught before it happened, 2026-12-28:** New York's job had 2025 typed in and would have kept reading the finished session from January on
 ([[ny/failures/assumptions_register]] #4).
