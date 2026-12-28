@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] decision | Six R&D stages, with real testing at every gate
+Owner: *"6 stages are good but i think non quality stuff could slip past it make it more robust like apple"*. Read how Apple, Google and SQLite test, and
+wrote set checks for each stage: what, who, what passes, what sends it back.
+- **Decided:** six stages (owner); the checks are proposed, not yet agreed, [[workflow/rnd_stages]]
+- **Learned:** Apple does test in stages, by a former engineer's account; under the tougher checks redlines is at stage 1, not 2, [[workflow/rnd_stages]]
+- **Ideas:** both lines updated, [[ideas/idea_list]]
+- **Left over:** the owner's yes on the checks and on the two small steps, [[state/current_status]]
+
 ## [2026-12-28] fix | A good re-run now clears the check it repaired, in every state
 First pass of the site-checking job. Pennsylvania's outside check had passed on a re-run, but Health still showed it failing. All pages of
 the Virginia and Pennsylvania sites were opened at desktop and phone width: none failed.
