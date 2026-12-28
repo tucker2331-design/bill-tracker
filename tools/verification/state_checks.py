@@ -441,6 +441,20 @@ def unknown_rows(why: str, now: _dt.datetime, state: str = "") -> List[List[Any]
     return [[iso(now), c, "unknown", "", 0, why[:400]] for c in check_names(state)]
 
 
+RETRY_AFTER = _dt.timedelta(hours=24)   # a daily check: an answer older than a day means today's run never happened
+
+
+def answered(values: List[List[str]], now: _dt.datetime, state: str) -> bool:
+    """Does the results tab already hold a real answer (pass or fail) from the last day for every check? A later try runs
+    only when it does not, so a source that was down for an hour costs hours of "unknown", not a day. Pure."""
+    got = {r[1]: r for r in values[1:] if len(r) >= 3}
+    for c in check_names(state):
+        when = parse_iso(got[c][0]) if c in got else None
+        if when is None or got[c][2] not in ("pass", "fail") or not _dt.timedelta(0) <= now - when <= RETRY_AFTER:
+            return False
+    return True
+
+
 # ── I/O (CI) ───────────────────────────────────────────────────────────────────────────────────────────────────
 def _open(sheet_id: str):
     import sheets_retry
@@ -461,7 +475,7 @@ def write_results(sh, rows: List[List[Any]]) -> None:
     sheet_replace.replace_tab(ws, [RESULTS_HEADER] + rows)   # ONE request (audit #179)
 
 
-def run(state: str, dry: bool) -> int:
+def run(state: str, dry: bool, if_unknown: bool = False) -> int:
     cfg = STATES[state]
     now = _dt.datetime.now(_dt.timezone.utc)
     sid = sheet_id(state)
@@ -472,6 +486,16 @@ def run(state: str, dry: bool) -> int:
     sh = None
     try:
         sh = _open(sid)
+        if if_unknown:
+            import gspread
+            try:
+                before = sh.worksheet(RESULTS_TAB).get_all_values()
+            except gspread.exceptions.WorksheetNotFound:
+                before = []
+            if answered(before, now, state):
+                print(f"[state_checks] {state}: today's checks already have an answer; nothing to try again")
+                return 0
+            print(f"[state_checks] {state}: today's checks have no answer yet; trying again")
         ws = sh.worksheet(cfg["tab"])
         values = ws.get_all_values()
         header, pub, dups = read_published(values)
@@ -515,13 +539,13 @@ def run(state: str, dry: bool) -> int:
 
 def main(argv: List[str]) -> int:
     if "--state" not in argv or argv.index("--state") + 1 >= len(argv):
-        print("usage: state_checks.py --state PA|CA|NY [--dry]")
+        print("usage: state_checks.py --state PA|CA|NY [--dry] [--if-unknown]")
         return 2
     state = argv[argv.index("--state") + 1].upper()
     if state not in STATES:
         print(f"unknown state {state!r}; known: {', '.join(STATES)}")
         return 2
-    return run(state, "--dry" in argv)
+    return run(state, "--dry" in argv, "--if-unknown" in argv)
 
 
 if __name__ == "__main__":
