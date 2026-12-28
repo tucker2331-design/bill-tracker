@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] decision | Six R&D stages, with real testing at every gate
+Owner: *"6 stages are good but i think non quality stuff could slip past it make it more robust like apple"*. Read how Apple, Google and SQLite test, and
+wrote set checks for each stage: what, who, what passes, what sends it back.
+- **Decided:** six stages (owner); the checks are proposed, not yet agreed, [[workflow/rnd_stages]]
+- **Learned:** Apple does test in stages, by a former engineer's account; under the tougher checks redlines is at stage 1, not 2, [[workflow/rnd_stages]]
+- **Ideas:** both lines updated, [[ideas/idea_list]]
+- **Left over:** the owner's yes on the checks and on the two small steps, [[state/current_status]]
+
 ## [2026-12-28] research | How the best companies run R&D, and stages for us
 Owner: *"Read full sources. Then tell me what our stages should be, what each one has to prove, where redlines really is, and the next small
 step on both problems."* Nothing built, tested or downloaded from LIS; a word count on stored bills only.
