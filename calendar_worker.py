@@ -4789,7 +4789,8 @@ def session_follow_gate(active_code, http_session, worksheet=None):
         body = resp.json()
         _bills = body.get("Legislations", body) if isinstance(body, dict) else body   # an empty list inside is empty too
         nonempty = bool(_bills)
-    except Exception:
+    except ValueError as e:   # not JSON (requests raises a ValueError)
+        print(f"⚠️ [API_FAILURE] the session probe's answer is not JSON ({e}); judged by whether it holds any text")
         nonempty = bool((resp.text or "").strip())
     if not nonempty:
         return False, (f"probe for session {code} returned 200 but an EMPTY body — inconclusive; halting this "
