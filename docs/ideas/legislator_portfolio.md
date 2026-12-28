@@ -194,8 +194,9 @@ The question a volunteer brings to this page before a meeting: "has this member 
   feed shows "no recorded votes from <source>", not zero.
 - Needs a demo before it is built (a new section on an approved page).
 
-**Demo made 2026-12-26, waiting for the owner:** `tools/design_mocks/desktop/legislator_our_bills.html`: the approved v9 page with one new block at the top of "Our history" (the part of
+**Demo made 2026-12-26, waiting for the owner** (https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo, put at a link 2026-12-28): `tools/design_mocks/desktop/legislator_our_bills.html`: the approved v9 page with one new block at the top of "Our history" (the part of
 the page that is already team only). Real votes (Open States PA 2025-26 bulk file), made-up team positions. Two choices to confirm:
 - **A column for the member's party on the same votes.** This member crossed her party on 2 of 281 contested House final votes (10% or more voted no) in 2025-26, so "voted our way 9 of 9" says
   nothing about her unless you see that 99% of House Democrats did the same. Without the column the block would mislead.
+- **To fix in the build:** at phone width that party column is cut off at the right edge (seen at 390 px, 2026-12-28), so the number that keeps the block honest is the one a phone user misses.
 - **The majority decides what gets a floor vote,** so a majority member's "bills we oppose" row will nearly always be 0 our way. That is true, and the party column shows why.
