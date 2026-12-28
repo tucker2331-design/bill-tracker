@@ -2,7 +2,7 @@
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
 updated: 2026-12-28
 status: active
-open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision). Also: prove that every alarm can clear, not only the job watch ([[failures/bug_trends]]); the rule for the two Virginia lines is tested and waits for the owner.
+open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision). Also: five alarms that cannot clear by themselves ([[state/open_anti_patterns]] #24) wait for the owner; the rule for the two Virginia lines is tested and waits for the owner.
 answers: what does the Health page measure and how | how is each state's accuracy checked | is the site healthy or clean | how is Health checked on a schedule
 ---
 
