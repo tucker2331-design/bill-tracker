@@ -21,8 +21,7 @@ import json
 import os
 import re
 import sys
-
-import pytz
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(ROOT, "tools", "text_corpus"))
@@ -50,7 +49,7 @@ def os_session(code):
 
 def collect(client, pa, people, old_rows, state, now, first=""):
     """(code, all rows, summary). `state`: what the last run left ({} on the first)."""
-    today = now.astimezone(pytz.timezone(PA.timezone)).date()
+    today = now.astimezone(ZoneInfo(PA.timezone)).date()
     extras = {}
     records, comp, _export, _meetings = A.run_intake_full(pa, None, today, now.strftime("%Y-%m-%dT%H:%M:%SZ"), extras)
     code = comp["session_code"]
