@@ -1,6 +1,6 @@
 ---
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
-updated: 2026-12-19
+updated: 2026-12-28
 status: active
 open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision).
 answers: what does the Health page measure and how | how is each state's accuracy checked | is the site healthy or clean | how is Health checked on a schedule
@@ -90,3 +90,13 @@ calendar, and a failed read, none of which reach those tabs. Open it signed in: 
 | Virginia, 2 lines | rows where LIS's chamber and the committee disagree: 2, limit 0 (SB102, SB139, committee code H10) | one LIS mistake on two old rows, seen every run; we show LIS's own label, nothing published is wrong (audit #182) | a row a person has reviewed is listed as known and stops counting; any new row still alarms. This changes an alarm, so it needs the owner's yes |
 | Pennsylvania, 1 line | bills whose committee has no published member list: no result | the feeds moved to the 2027-2028 term and list nobody yet; the guard already calls this "not due yet" (audit #207) | the dashboard says "not due yet" too. New wording on screen, so it needs a picture and a yes |
 | Virginia, 3 "?" marks | upstream watchers: governor action codes, refid namespaces, reference types (seen 2026-12-27) | each needs new bill actions to read, and says "?" rather than a false tick when it had none; most likely because no session is on. The top of the page does not count them | nothing now. Still "?" once the 2027 session has actions: a real fault, look at `calendar_worker.py` `canary_*` |
+
+## Preventing the next one (proposed 2026-12-28, waits for the owner's go; nothing here is built)
+Owner: *"constantly logging bugs from different states in a central place trying to systematically make our system perfect by looking at
+trends of bugs anticipating them"*, with the goal of an alert on any Health page less than once a year.
+1. **One bug log.** Keep [[failures/assumptions_audit]] as the one list and bring New York's in. Each entry gets four short labels: state, part, kind of cause, and what caught it.
+2. **Trends.** A small tool counts those labels and names the kinds that keep coming back; each such kind gets one check covering every state.
+3. **Every page opened on a schedule.** `tools/verify_site/run.mjs` for VA, PA and CA once a day, inside the Health run that already exists, not a new job.
+4. **Shared and tuned parts.** A screen-by-screen list, on [[workflow/the_machine]].
+
+First reading, by hand, of the newest 13 bugs (#204 to #216): in 7 the alarm itself was wrong or could not clear (#204, #205, #207, #209, #210, #214, #216), and the data was fine.

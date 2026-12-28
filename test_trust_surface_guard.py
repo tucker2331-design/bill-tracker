@@ -97,11 +97,21 @@ bad = [main(ev(run(1, "failure"), "workflow_run")), ev(run(3, "success"), "sched
 ok(judge(bad, no_inputs=True) == "failing", "and its unscheduled failures count too")
 ok(T.takes_no_inputs("accuracy_sentinel.yml") and T.takes_no_inputs("completeness_tripwire.yml"), "read from the file: no inputs")
 ok(not T.takes_no_inputs("pa_bill_tracker.yml") and not T.takes_no_inputs("ny_bill_tracker.yml"), "read from the file: has a mode")
-for fn in sorted(os.listdir(os.path.join(T.ROOT, ".github", "workflows"))):
+# 2026-12-28 (#216): the rule above was checked only for jobs that spelled their choices one way, so four others never got
+# the name and a good re-run of theirs could not clear a failure. Now every watched job with a choice has to be decided.
+OFTEN = {"bill_tracker.yml", "calendar_worker.yml"}   # scheduled runs several times a day clear a failure themselves; and
+#                                                      counting the extra ticks would tighten their overdue clock
+watched = {fn for s in (None, *T.STATE_SURFACES) for fn, _n, _c, _w in T.scheduled_workflows(state=s)}
+for fn in sorted(watched):
+    if T.takes_no_inputs(fn) or fn in T.DISPATCH_IS_PRODUCTION or fn in OFTEN:
+        continue
     with open(os.path.join(T.ROOT, ".github", "workflows", fn), encoding="utf-8") as fh:
-        text = fh.read()
-    if "options: [dry-run, write]" in text and "schedule:" in text:
-        ok(f"'{T.LIVE_WRITE}'" in text and "run-name:" in text, f"{fn} names its live writes")
+        title = next((ln for ln in fh if ln.startswith("run-name:")), "")
+    ok(f"'{T.LIVE_WRITE}'" in title and "'· test run'" in title and "github.event_name == 'schedule'" in title,
+       f"{fn} names its live writes, so a good re-run can clear a failure")
+rerun = [main(hist[0], "ALL · Bills · Check — outside checks per state · live write"), hist[1], hist[2]]
+ok(T.judge_runs(T.production_runs(T.state_job_runs(rerun, "PA", lambda _id: []), "state_checks.yml"), day, NOW)["state"] == "ok",
+   "a good re-run of the shared outside check clears its failure")
 ok(T.cron_period("23 * * * 1-5") == (T.timedelta(days=3), "weekdays"), "hourly on weekdays is not weekly")
 ok(T.cron_period("23 * * * 1-5 | 23 12 * * 0,6")[1] == "daily", "weekdays plus weekends is daily")
 ok(T.cron_period("0 1 * * 1 | bad")[0] is None, "one unreadable cron of two is reported")

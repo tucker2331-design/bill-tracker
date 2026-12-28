@@ -16,6 +16,14 @@ wrote set checks for each stage: what, who, what passes, what sends it back.
 - **Ideas:** both lines updated, [[ideas/idea_list]]
 - **Left over:** the owner's yes on the checks and on the two small steps, [[state/current_status]]
 
+## [2026-12-28] fix | A good re-run now clears the check it repaired, in every state
+First pass of the site-checking job. Pennsylvania's outside check had passed on a re-run, but Health still showed it failing. All pages of
+the Virginia and Pennsylvania sites were opened at desktop and phone width: none failed.
+- **Decided:** none
+- **Learned:** four jobs could not clear a failure by a re-run, [[failures/assumptions_audit]] #216; California's red build mark is a second, unused build and its site is current, [[architecture/multi_state_config]]
+- **Ideas:** none new; the owner's four are being listed by the War Room thread
+- **Left over:** the plan for that bug log waits for the owner's go, [[state/current_status]]
+
 ## [2026-12-28] research | How the best companies run R&D, and stages for us
 Owner: *"Read full sources. Then tell me what our stages should be, what each one has to prove, where redlines really is, and the next small
 step on both problems."* Nothing built, tested or downloaded from LIS; a word count on stored bills only.

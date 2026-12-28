@@ -1,4 +1,5 @@
 name: "VA · Archive · Cleanup — compact old sessions"
+run-name: "VA · Archive · Cleanup — compact old sessions ${{ (github.event_name == 'schedule' || inputs.dry_run == 'false') && '· live write' || '· test run' }}"
 
 # Automated storage management for the session archive: trims each archive tab to its
 # real data width, reclaiming the empty column padding copy_to carries over (~halves
