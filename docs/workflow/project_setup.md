@@ -2,8 +2,7 @@
 tags: [workflow, process]
 updated: 2026-12-28
 status: active
-open_loop: check in a fresh project thread that the job skill now loads; the lock itself cannot run in project threads
-answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends
+answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread
 ---
 
 # One Claude project, one thread per job
@@ -61,9 +60,10 @@ skill is for that.
 - **What no lock can do:** stop someone closing a thread by hand, or read a thread's mind. `brain.py start` lists notes that
   other jobs pushed but never merged, so those are found by the next job.
 - **The hook came out of the `job` skill (2026-12-28, the owner's call).** Two project threads got "Unknown skill: job" while
-  the other four repo skills were listed, and `job` was the only one with a hook. That projects leave out skills with hooks
-  is still a guess: the docs don't say it. The thread that made the change still could not load it, which proves nothing
-  either way, because it started on the old copy. **A thread started after the merge has to check.**
+  the other four repo skills were listed, and `job` was the only one with a hook. **It worked:** the first thread started
+  after the merge (#378, same day) listed `job` and loaded it by name. So projects very likely leave out any skill that
+  carries a hook. That is one before-and-after, and the docs don't say it. Don't put a hook in a skill that project
+  threads need.
 - **What that cost:** nothing where `settings.json` is read; both entries ran the same script and gave the same answers when run
   side by side. A cloud session holding several repos had only the skill's copy, so it now has no lock.
 - **The lock does nothing in a project thread, whether or not the skill loads.** The docs say those threads never run

@@ -18,8 +18,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **Sheets:** VA·Live `1PQD…JGKM` · VA·Archive `1AA-d…QeA` · VA·Ops `1X7wa4b…`.
 
 ## NOW (at most 3)
-- **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The filing lock does
-  **not** run in project threads: file by hand. Left: check that a fresh thread can load the `job` skill. Compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+- **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
+  there; the filing lock does **not** run there, so file by hand. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines test:** plan written, waiting on the owner's pass mark. Can plain software catch the change that guts a bill? No screens until it passes
   ([[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
@@ -74,7 +74,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
 - **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/committee_behaviour]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
-- **Process:** [[workflow/project_setup]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
+- **Process:** [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
 - **2026-12-27:** every Health tab is read four times a day and new problems get fixed by one routine: the `health` skill ([[architecture/state_health]]). Look at the first days of runs.

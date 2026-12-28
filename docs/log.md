@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] check | The `job` skill loads in a fresh project thread
+The first thread started after #378 merged asked for the skill by name and got it. Before the change, two threads got "Unknown skill: job".
+- **Decided:** none
+- **Learned:** projects very likely leave out a skill that carries a hook, [[workflow/project_setup]]
+- **Ideas:** none
+- **Left over:** the lock still can't run in project threads, so filing there is by hand, [[state/current_status]]
+
 ## [2026-12-28] fix | The hook comes out of the `job` skill, so project threads may be able to load it
 Owner: "Try taking the hook out of the job skill first, so the skill loads here." The lock stays in `.claude/settings.json`.
 Not proven yet: it takes a thread started after the merge to see whether the skill loads.
