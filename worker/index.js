@@ -30,15 +30,13 @@ import { handleSheet } from "./sheets.js";
 import { CSRF_HEADER, clearCookie, createSession, endSession, lookupSession, readCookie } from "./session.js";
 import { validateContact } from "./contacts.js";
 import { runAlerts } from "./alerts.js";
+import { changePosition, listPositions, positionHistory, validateChange } from "./positions.js";
 import { offerTicks, TICK_STATE } from "./ticks.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
-
-/** Closed vocabularies. A value outside these is a 400, never a silent coercion. */
-const STANCES = new Set(["involved", "supporting", "watching", "opposing"]);
 
 /**
  * The signed-in user's verified email, or null.
@@ -194,16 +192,15 @@ async function handleApi(request, env, url) {
   // 400, not silently read or write Virginia's data (migrations/0001_init.sql).
   const state = url.searchParams.get("state");
 
-  if (request.method === "GET" && path === "/positions") {
+  // The path changed with the five positions (0006): a page still open from before must fail out loud ("couldn't load",
+  // "couldn't save"), not show a bill's new position as "no position set".
+  if (request.method === "GET" && (path === "/bill-positions" || path === "/bill-positions/history")) {
     const session = url.searchParams.get("session");
     if (!state || !session) return json({ error: "state and session are required" }, 400);
-    const { results } = await env.DB.prepare(
-      // The setter's NAME, from their profile (owner 2026-12-21: "set by Tucker W", never their email). A setter with
-      // no profile yet reads as null; the page then says "a teammate", never the address.
-      "SELECT p.bill_number, p.stance, p.updated_at, u.display_name AS updated_by_name FROM positions p " +
-      "LEFT JOIN users u ON u.email = p.updated_by WHERE p.state = ? AND p.session_code = ?",
-    ).bind(state, session).all();
-    return json({ positions: results ?? [] });
+    if (path === "/bill-positions") return json({ positions: await listPositions(env.DB, state, session) });
+    const bill = url.searchParams.get("bill_number");
+    if (!bill) return json({ error: "bill_number is required" }, 400);
+    return json(await positionHistory(env.DB, state, session, bill));
   }
 
   // Deploy order safety (Codex #243): Workers Builds deploys on merge, but migration 0002 (created_by) is applied
@@ -242,30 +239,13 @@ async function handleApi(request, env, url) {
   }
 
 
-  if (request.method === "PUT" && path === "/positions") {
+  if (request.method === "PUT" && path === "/bill-positions") {
     const body = await request.json().catch(() => null);
-    if (!body?.state || !body?.session_code || !body?.bill_number) {
-      return json({ error: "state, session_code and bill_number are required" }, 400);
-    }
-    if (!STANCES.has(body.stance)) return json({ error: `stance must be one of ${[...STANCES].join(", ")}` }, 400);
-    await env.DB.prepare(
-      `INSERT INTO positions (state, session_code, bill_number, stance, updated_at, updated_by)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-       ON CONFLICT(state, session_code, bill_number)
-       DO UPDATE SET stance = ?4, updated_at = ?5, updated_by = ?6`,
-    ).bind(body.state, body.session_code, body.bill_number, body.stance,
-           new Date().toISOString(), email).run();
-    return json({ ok: true });
-  }
-
-  if (request.method === "DELETE" && path === "/positions") {
-    const session = url.searchParams.get("session");
-    const bill = url.searchParams.get("bill_number");
-    if (!state || !session || !bill) return json({ error: "state, session and bill_number are required" }, 400);
-    await env.DB.prepare(
-      "DELETE FROM positions WHERE state = ? AND session_code = ? AND bill_number = ?",
-    ).bind(state, session, bill).run();
-    return json({ ok: true });
+    const v = validateChange(body);
+    if (v.error) return json({ error: v.error }, 400);
+    const r = await changePosition(env.DB, body, v.change, email);
+    if (r.conflict) return json({ error: "a teammate changed this bill at the same moment", reason: "conflict" }, 409);
+    return json({ ok: true, stance: r.stance, involved: r.involved });
   }
 
   if (request.method === "POST" && path === "/interactions") {

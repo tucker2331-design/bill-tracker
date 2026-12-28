@@ -28,15 +28,16 @@ function fakeDb() {
         if (/^DELETE FROM sessions WHERE id_hash/.test(sql)) { rows.delete(args[0]); return {}; }
         if (/^INSERT INTO sessions/.test(sql)) { const [id_hash, email, name, created_at, seen_at, expires_at] = args; rows.set(id_hash, { email, name, created_at, seen_at, expires_at }); return {}; }
         if (/^UPDATE sessions/.test(sql)) { const r = rows.get(args[2]); if (r) { r.seen_at = args[0]; r.expires_at = args[1]; } return {}; }
-        if (/^\s*INSERT INTO positions/.test(sql)) return {};
+        if (/^(CREATE|INSERT( OR IGNORE)? INTO (position_history|bill_positions))/.test(sql)) return { meta: { changes: 1 } };
         throw new Error("fake D1: unexpected " + sql);
       },
-      async first() { log.push("SELECT"); return rows.get(args[0]) ?? null; },
+      async first() { log.push("SELECT"); if (/FROM bill_positions/.test(sql)) return null; return rows.get(args[0]) ?? null; },
       async all() { return { results: [] }; },
     };
     return st;
   };
-  return { prepare, rows, log };
+  const batch = async (stmts) => { const out = []; for (const x of stmts) out.push(await x.run()); return out; };
+  return { prepare, batch, rows, log };
 }
 
 const DAY = 86_400_000;
@@ -84,28 +85,28 @@ const call = (env, path, { method = "GET", cookie, header, body } = {}) => {
   is("…names the person", (await r.json()).email, "tucker@example.org");
   r = await call(env, "/api/session");
   is("GET /api/session without cookie -> 401", r.status, 401);
-  r = await call(env, "/api/positions?state=PA&session=2025", { cookie: id });
+  r = await call(env, "/api/bill-positions?state=PA&session=2025", { cookie: id });
   is("org read with cookie -> 200", r.status, 200);
-  r = await call(env, "/api/positions", { method: "PUT", cookie: id, body: JSON.stringify({ state: "PA", session_code: "2025", bill_number: "HB 1", stance: "supporting" }) });
+  r = await call(env, "/api/bill-positions", { method: "PUT", cookie: id, body: JSON.stringify({ state: "PA", session_code: "2025", bill_number: "HB 1", stance: "support" }) });
   is("cookie write WITHOUT the client header -> 403 (CSRF)", r.status, 403);
-  r = await call(env, "/api/positions", { method: "PUT", cookie: id, header: true, body: JSON.stringify({ state: "PA", session_code: "2025", bill_number: "HB 1", stance: "supporting" }) });
+  r = await call(env, "/api/bill-positions", { method: "PUT", cookie: id, header: true, body: JSON.stringify({ state: "PA", session_code: "2025", bill_number: "HB 1", stance: "support" }) });
   is("cookie write WITH the client header -> 200", r.status, 200);
   r = await call(env, "/api/session", { method: "POST", cookie: id, header: true, body: "{}" });
   is("a cookie cannot mint a new session (needs a Google token)", r.status, 401);
   r = await call(env, "/api/session", { method: "POST", body: "{}" });
   is("POST /api/session without the client header -> 403", r.status, 403);
   const off = { ...env, TEAM_EMAILS: "someone-else@example.org" };
-  r = await call(off, "/api/positions?state=PA&session=2025", { cookie: id });
+  r = await call(off, "/api/bill-positions?state=PA&session=2025", { cookie: id });
   is("taken off the team list -> cut off at once, cookie or not", r.status, 403);
   r = await call(env, "/api/session", { method: "DELETE", cookie: id, header: true });
   is("sign out -> 200", r.status, 200);
   is("…clears the cookie", /Max-Age=0/.test(r.headers.get("set-cookie") || ""), true);
-  r = await call(env, "/api/positions?state=PA&session=2025", { cookie: id });
+  r = await call(env, "/api/bill-positions?state=PA&session=2025", { cookie: id });
   is("after sign out the old cookie is dead", r.status, 401);
   const broken = { ...env, DB: { prepare: () => { throw new Error("D1 down"); } } };
-  r = await call(broken, "/api/positions?state=PA&session=2025", { cookie: id });
+  r = await call(broken, "/api/bill-positions?state=PA&session=2025", { cookie: id });
   is("D1 down -> 401, never anonymous", r.status, 401);
-  r = await call({ ...env, GOOGLE_CLIENT_ID: "" }, "/api/positions?state=PA&session=2025", { cookie: id });
+  r = await call({ ...env, GOOGLE_CLIENT_ID: "" }, "/api/bill-positions?state=PA&session=2025", { cookie: id });
   is("auth unconfigured -> 401 even with a cookie", r.status, 401);
 }
 
@@ -137,7 +138,7 @@ const call = (env, path, { method = "GET", cookie, header, body } = {}) => {
   const sc = r.headers.get("set-cookie") || "";
   is("…with an HttpOnly cookie", /HttpOnly/.test(sc) && sc.startsWith(COOKIE + "="), true);
   is("…for the lowercased email", (await r.json()).email, "tucker@example.org");
-  r = await call(env, "/api/positions?state=PA&session=2025", { cookie: idFrom(sc) });
+  r = await call(env, "/api/bill-positions?state=PA&session=2025", { cookie: idFrom(sc) });
   is("that cookie alone reads org data (no token needed)", r.status, 200);
   r = await post(await mint({ ...claims, exp: now - 7200 }));
   is("expired Google token cannot start a session", r.status, 401);

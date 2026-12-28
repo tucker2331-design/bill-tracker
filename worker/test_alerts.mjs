@@ -1,5 +1,6 @@
 /** Slack digest tests (worker/alerts.js). Run: node worker/test_alerts.mjs — fetch and D1 are fakes. */
 import { runAlerts, changeLines, snapshotOf, digestText, sessionFromHeaderRow, parseCsv } from "./alerts.js";
+import { positionWords } from "./positions.js";
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -17,8 +18,10 @@ is("snapshot hearing text", snap.hearingText, "2027-01-20, Rules");
 is("no change -> no lines", changeLines(snap, snap), []);
 is("status change line", changeLines({ ...snap, status: "Prefiled" }, snap), ["status is now In Committee"]);
 is("hearing dropped line", changeLines(snap, { ...snap, hearing: "", hearingText: "" }), ["no hearing scheduled now"]);
-is("digest template", digestText([{ bill: "HB1515", lines: ["status is now X"] }], { HB1515: "supporting" }),
-   "Bill updates from LIS\n• *HB 1515* (supporting) — status is now X");
+is("digest template", digestText([{ bill: "HB1515", lines: ["status is now X"] }], { HB1515: "support" }),
+   "Bill updates from LIS\n• *HB 1515* (support) — status is now X");
+is("digest words: star and position", [positionWords({ involved: 1, stance: "support_if_amended" }), positionWords({ involved: 1, stance: null }), positionWords({ involved: 0, stance: "oppose" })],
+   ["involved · support if amended", "involved", "oppose"]);
 is("session found by content", sessionFromHeaderRow(["Bill", "Title", "", JSON.stringify({ universe_count: 3, session_code: "20261" })]), "20261");
 is("no payload -> null", sessionFromHeaderRow(["Bill", "Title"]), null);
 is("csv parser keeps JSON commas", parseCsv(csv([["a", '{"x":1,"y":"z"}']]))[0][1], '{"x":1,"y":"z"}');
@@ -31,15 +34,15 @@ function fakeDb(positions) {
     prepare(sql) {
       const st = { sql, args: [], bind(...a) { st.args = a; return st; },
         async all() {
-          if (sql.includes("FROM positions")) return { results: positions.filter((p) => p.state === st.args[0] && p.session_code === st.args[1]) };
+          if (sql.includes("FROM bill_positions p")) return { results: positions.filter((p) => p.state === st.args[0] && p.session_code === st.args[1]) };
           if (sql.includes("FROM alert_state")) return { results: [...alertState].filter(([k]) => k.startsWith(`${st.args[1]}|`)).map(([k, snapshot]) => ({ bill_number: k.split("|")[1], snapshot })) };
           return { results: [] };
         },
-        async run() { alertState.set(`${st.args[1]}|${st.args[2]}`, st.args[3]); } };
+        async run() { if (!/INTO alert_state/.test(sql)) return; alertState.set(`${st.args[1]}|${st.args[2]}`, st.args[3]); } };
       return st;
     },
     batches: [],
-    async batch(stmts) { if (stmts.length > 100) throw new Error("D1: too many statements in one batch"); this.batches.push(stmts.length); for (const s of stmts) await s.run(); },
+    async batch(stmts) { if (stmts.length > 100) throw new Error("D1: too many statements in one batch"); if (/INTO alert_state/.test(stmts[0].sql)) this.batches.push(stmts.length); for (const s of stmts) await s.run(); },
   };
 }
 
@@ -53,8 +56,8 @@ globalThis.fetch = async (url, init = {}) => {
   return new Response(body, { status: 200, headers: { "content-type": "text/csv" } });
 };
 const positions = [
-  { state: "VA", session_code: "20261", bill_number: "HB1515", stance: "supporting" },
-  { state: "VA", session_code: "20251", bill_number: "HB1", stance: "opposing" },   // an OLD session: must be ignored
+  { state: "VA", session_code: "20261", bill_number: "HB1515", stance: "support" },
+  { state: "VA", session_code: "20251", bill_number: "HB1", stance: "oppose" },   // an OLD session: must be ignored
 ];
 const env = { DB: fakeDb(positions), SLACK_WEBHOOK_URL: "https://hooks.slack.test/x", SPREADSHEET_ID: "S", BILL_TRACKER_STATE: "VA" };
 // the REAL Bill_Tracker row 1 shape: A..T data headers, metadata cells further right
@@ -72,7 +75,7 @@ is("nothing changed -> nothing sent", [r.alerted, slackPosts.length], [0, 0]);
 sheetRows = [["HB1515", "Reported from Rules", "1/20/2027", row[3], "[]"]];
 r = await runAlerts(env);
 is("a change sends ONE digest", [r.alerted, slackPosts.length], [1, 1]);
-is("digest text", slackPosts[0], "Bill updates from LIS\n• *HB 1515* (supporting) — status is now Reported from Rules · no hearing scheduled now");
+is("digest text", slackPosts[0], "Bill updates from LIS\n• *HB 1515* (support) — status is now Reported from Rules · no hearing scheduled now");
 sheetRows = [["HB1515", "Passed House", "1/25/2027", row[3], "[]"]];
 slackOk = false;
 let threw = false; try { await runAlerts(env); } catch { threw = true; }
@@ -82,7 +85,7 @@ slackOk = true;
 r = await runAlerts(env);
 is("retry succeeds next cycle", [r.alerted, JSON.parse(env.DB.alertState.get("20261|HB1515")).status], [1, "Passed House"]);
 // a NEW session reusing a bill number: first sighting again, never compared with last session's HB1515
-positions.push({ state: "VA", session_code: "20271", bill_number: "HB1515", stance: "supporting" });
+positions.push({ state: "VA", session_code: "20271", bill_number: "HB1515", stance: "support" });
 headerRow = [...REAL_HEADER, "", payload("20271")];
 sheetRows = [["HB1515", "Prefiled", "12/1/2026", "", "[]"]];
 slackPosts = [];

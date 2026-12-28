@@ -2,7 +2,7 @@
  * Slack alerts — free (owner, 2026-09-28: "the email thing we have figured out with slack instead to keep it free").
  *
  * A Cron Trigger (wrangler.toml [triggers]) runs `runAlerts` every 15 minutes. For every bill the team has a
- * position on (D1 `positions` — Watching counts, it IS the tracking tier), it reads four structural cells from the
+ * position on or is involved with (D1 `bill_positions` — Watching counts, it IS the tracking tier), it reads four structural cells from the
  * Bill_Tracker tab (LIS status, last-action date, latest vote, next hearing), compares them with what it saw last
  * time (D1 `alert_state`, migration 0003), and posts ONE digest to a Slack channel through an incoming webhook
  * (the `SLACK_WEBHOOK_URL` secret). Nothing is sent when nothing changed.
@@ -15,6 +15,7 @@
  *     lost; a failure is logged, never swallowed.
  *   - Reads the sheet through the same token path as /api/sheet, and only the columns it needs (small, cheap).
  */
+import { listPositions, positionWords } from "./positions.js";
 import { gvizUrl, serviceToken } from "./sheets.js";
 
 const TAB = "Bill_Tracker";
@@ -120,10 +121,9 @@ export async function runAlerts(env, now = new Date()) {
     throw new Error(`alerts: Bill_Tracker columns moved (got ${JSON.stringify(layout)}) — refusing to guess`);
   }
 
-  const { results: pos } = await env.DB.prepare(
-    "SELECT bill_number, stance FROM positions WHERE state = ? AND session_code = ?").bind(state, session).all();
-  if (!pos || pos.length === 0) return { skipped: "no_positions" };
-  const stanceOf = Object.fromEntries(pos.map((p) => [p.bill_number, p.stance]));
+  const pos = await listPositions(env.DB, state, session);
+  if (pos.length === 0) return { skipped: "no_positions" };
+  const stanceOf = Object.fromEntries(pos.map((p) => [p.bill_number, positionWords(p)]));
   const bills = [...new Set(pos.map((p) => p.bill_number).filter((b) => /^[A-Z]+\d+$/.test(b)))];
 
   // Read only the watched rows, in chunks so the query stays short.
