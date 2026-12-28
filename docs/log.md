@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] access | The owner added this repository to the scheduled Health check
+Seen in the owner's screenshot. The next run is the first that can fix what it finds. Pennsylvania's four checks pass again after a rerun; one job line stays red until the job's next scheduled run.
+- **Decided:** none
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** the owner is creating the project, [[state/current_status]]
+
 ## [2026-12-28] fix | The scheduled Health check's first catch: a missed Pennsylvania check now gets two more tries
 The check found and traced it but could not fix it: the scheduled task has no access to this repository yet (owner step, on the status page).
 - **Decided:** none
