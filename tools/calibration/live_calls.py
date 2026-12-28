@@ -667,12 +667,15 @@ def main(argv):
         print("ℹ️ [INFO] [live_calls] a special session is active; there are no lists for one. The tab stays as it is.")
         return 0
     grid = _tab(SC.TAB, sheet)
-    if [c.strip() for c in grid[0][:len(SC.HEADER)]] != SC.HEADER:
-        raise RuntimeError(f"DATA_ANOMALY: {SC.TAB} does not have the expected header; nothing written")
+    # An empty tab stops the run too: a read that came back empty looks the same, and going on would erase the season's
+    # finished lists, which cannot be made again. The same for a summary cell that is not JSON: the page quotes it.
+    if not grid or [c.strip() for c in grid[0][:len(SC.HEADER)]] != SC.HEADER:
+        raise RuntimeError(f"DATA_ANOMALY: {SC.TAB} is empty or does not have the expected header; nothing written")
     summary = json.loads(grid[0][12]) if len(grid[0]) > 12 and grid[0][12] else {}
     s, was = inp["session"], summary.get("live", {})
-    others = [r[:11] for r in grid[1:] if r and r[0] and r[1] != s]
-    prev = {r[0]: r[:11] for r in grid[1:] if r and r[0] and r[1] == s}
+    pad = lambda r: (r + [""] * 11)[:11]   # noqa: E731
+    others = [pad(r) for r in grid[1:] if r and r[0] and r[1] != s]
+    prev = {r[0]: pad(r) for r in grid[1:] if r and r[0] and r[1] == s}
     mark = fingerprint(inp)
     today = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     preview = "--preview" in argv
