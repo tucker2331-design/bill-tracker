@@ -20,8 +20,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NOW (at most 3)
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
   there; the filing lock does **not** run there, so file by hand. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
-- **Redlines test:** plan written, waiting on the owner's pass mark. Can plain software catch the change that guts a bill? No screens until it passes
-  ([[ideas/drafting_war_room]] §12).
+- **Redlines:** early R&D, no pass mark for now (owner). Two halves: finding the language to protect without expert knowledge, and noticing
+  a change that guts it. No screens yet ([[ideas/drafting_war_room]] §12, [[workflow/rnd_lane]]).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
   ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
 
@@ -33,7 +33,6 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| Redlines: the pass mark, and a yes to up to 500 downloads from Virginia's site | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |

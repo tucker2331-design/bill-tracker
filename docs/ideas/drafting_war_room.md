@@ -2,7 +2,7 @@
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
 updated: 2026-12-24
 status: active
-open_loop: v7 not approved; owner likes redlines (§12); the redlines test is planned (§12) and waits on the owner's pass mark
+open_loop: v7 not approved; owner likes redlines (§12); redlines is early R&D with no pass mark for now (§12)
 answers: what is the drafting room and is it approved | what are redlines | why no AI matching for drafts | what is the redlines test and its pass mark
 ---
 
@@ -314,7 +314,11 @@ only), so claims about them are secondary.
 - **Proposed test, not approved:** VA 2026 bills that were amended; compare whole versions with plain software; count harmful
   changes caught, missed, and false alarms against a hand-checked answer key.
 
-**Test plan, drafted 2026-12-28. The owner has not set the pass mark, and nothing has run.**
+**No pass mark for now (owner, 2026-12-28).** Asked to choose one, the owner declined: this is early R&D, *"one of those early stages of
+proving concept"*, about stage *"2-3"* of *"like 8"*, not a tool that is nearly ready. Early work is there to learn what works and what
+breaks, on both halves of the problem ([[workflow/rnd_lane]]). The plan below, its mark and its 500 downloads are **not approved**.
+
+**Test plan, drafted 2026-12-28 and set aside for a later stage. Nothing has run.**
 - **Bills:** 60 amended Virginia 2026 bills, none of them among the 24 in `.va_text_corpus/20261` (12 companion pairs), which are
   for building the software. In 30 the change gutted a chosen line, in 30 it did not. In at least 10 of the 30 the line is
   untouched and a change elsewhere guts it. The longest bills found are included and reported separately.
