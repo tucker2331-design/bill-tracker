@@ -18,8 +18,8 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **Sheets:** VA·Live `1PQD…JGKM` · VA·Archive `1AA-d…QeA` · VA·Ops `1X7wa4b…`.
 
 ## NOW (at most 3)
-- **How we work:** moving to one Claude project, one thread per job. In the first thread,
-  confirm the filing lock fires ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+- **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. In the first thread,
+  confirm the filing lock fires, then compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines test:** next job. Can plain software catch the change that guts a bill? No screens until it passes
   ([[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
@@ -28,7 +28,6 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
-| Create the Claude project and paste its instructions, then send the first message | the next job | [[workflow/project_setup]] "Owner's steps" |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
