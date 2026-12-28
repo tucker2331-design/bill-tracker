@@ -1,9 +1,9 @@
 ---
 tags: [testing, prediction, pa, replication, calibration]
-updated: 2026-11-18
+updated: 2026-12-28
 status: active
 open_loop: Batch 3 DONE 2026-11-18. Not runnable on PA data — money_and_vulnerability (needs PA campaign finance + election results) and subject_labels (Open States PA bills carry no subjects); vote-model boosts listed under 'Member votes — PA vs Virginia'.
-answers: do the Virginia findings hold in Pennsylvania
+answers: do the Virginia findings hold in Pennsylvania | will my Pennsylvania bill get out of committee | how good is the Pennsylvania bill forecast | does a Pennsylvania bill's title change after it is amended
 ---
 
 # Virginia's tests, re-run on Pennsylvania (2026-11-17)
@@ -153,6 +153,55 @@ included) give 0.809–0.843.
     already 87.5%. On contested votes PA is ahead (70.6–79.1% vs 66–68%).
   - Member × subject: PA has no subject labels; the statute stand-in gives r 0.135.
   - Attendance: PA members are almost never absent.
+
+## Bill fate, round 4 — a leak found, and a better forecast without it (2026-12-28)
+Will a bill get out of its first committee, asked the day it is filed. `pa_fate_v4.py` → `results_fate_v4.json`; test in `test_pa_fate_v4.py`.
+
+**The leak.** Pennsylvania's export carries each bill's latest title, not the one it was filed with. Titles of bills reported "as amended" average 376 characters, against 235 for bills
+never reported. Rounds 2 and 3 matched whole titles ("tried before", twins, place names), so a changed title could hint that the committee had acted. **Rounds 2 and 3 above are
+therefore a little flattering.** Round 4 reads only a title's opening words, the law and chapter it amends (114 against 110 characters).
+
+Eight ideas, about 25 versions, six sessions, each learned from earlier ones only. "Start" is round 3 with everything that reads a whole title removed. Ranking: 0.5 is a coin, 1 is perfect.
+
+| | 2015 | 2017 | 2019 | 2021 | 2023 | 2025 | z over start |
+|---|---|---|---|---|---|---|---|
+| Start | 0.775 | 0.798 | 0.808 | 0.839 | 0.783 | 0.784 | |
+| + what became of the same law and chapter before | 0.794 | 0.824 | 0.824 | 0.860 | 0.809 | 0.821 | 15.9 |
+| + most alike earlier bills | 0.804 | 0.825 | 0.827 | 0.851 | 0.786 | 0.798 | 11.3 |
+| + what this room, sponsor and side have done so far this session | 0.781 | 0.800 | 0.811 | 0.840 | 0.787 | 0.788 | 3.6 |
+| + last session alone, and whether the chamber changed hands | 0.775 | 0.799 | 0.810 | 0.842 | 0.786 | 0.788 | 2.2 (kept only with the rest) |
+| **All four** | **0.813** | **0.831** | **0.834** | **0.864** | **0.809** | **0.823** | **16.9; 5.4 or more every session** |
+| Round 3, with its leak | 0.801 | 0.822 | 0.830 | 0.861 | 0.791 | 0.820 | |
+
+It is level with or just ahead of round 3 (z 2.6, short of 3) without using the leak, and on bills never amended it gains in all six sessions (z 15.8 over the start).
+
+| What a person would notice | 2023-24, 3,862 bills | 2025-26, 4,184 bills |
+|---|---|---|
+| All bills that got out | 28% | 29% |
+| Of the tenth it calls likeliest, got out (start) | **77%** (71%) | **76%** (70%) |
+| Of the half it calls unlikeliest, got out (start) | 9.9% (11.8%) | 9.0% (11.4%) |
+| Bills it is 80% sure about (start) | **2,015** (1,685) | **2,240** (1,888) |
+| ... and right on (start) | 90% (90%) | 91% (90%) |
+
+It means what it says: in 2025-26, bills given 27% got out 29% of the time, 60% gave 59%, 79% gave 78%.
+
+**Dropped:** a model of single title words (z 2.8, and nothing once alike bills are in); the same title already filed this session (no steady gain).
+**Limits:** the 2025-26 file is dated 31 October 2026, a month before the session ended. 266 of 9,886 reported bills have no usable report date; "this session so far" counts them as not yet
+reported. These six sessions also chose the pieces, so the clean test is 2027-28: `frozen/prereg_2027_pa_fate.json`.
+
+### After filing: only the waiting counts (`pa_fate_waiting.py`, 2026-12-28)
+The same bills asked again while they sit in committee, six sessions, 68,320 times (one bill can count up to four times).
+
+| Days waited | Bills | Later got out | Ranking, filing-day chance alone | With the waiting time |
+|---|---|---|---|---|
+| 30 | 21,058 | 18.0% | 0.812 | 0.816 |
+| 90 | 18,411 | 10.9% | 0.787 | 0.798 |
+| 180 | 16,228 | 6.1% | 0.756 | 0.784 |
+| 365 | 12,623 | 2.6% | 0.737 | 0.762 |
+
+- **Lowering the chance as the days pass works, and stays honest:** at day 90, bills given 21% later got out 23% of the time, 38% gave 37%.
+- **What happened since filing adds nothing (z -0.9):** how fast the room, the side or the sponsor is moving, other bills on the same law, or later bills that went first. Dropped.
+- 266 bills reported on an unknown day are left out.
 
 ## Batch 3 — member votes (2026-11-18)
 Source: Open States PA session CSVs 2017–2026 (CC0; links from the owner; `MANIFEST.json`, zips not committed).
