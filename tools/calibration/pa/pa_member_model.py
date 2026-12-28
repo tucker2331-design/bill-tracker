@@ -33,6 +33,9 @@ from pa_drafting import law_key            # noqa: E402
 from states.pa_roster import committee_key  # noqa: E402
 
 YES_AT = 0.81                               # Virginia's own line (|p - .5| >= .31); PA measured at it: pa_member_test.py
+# After a chamber changes hands: in 2023 the House's first 25 committee votes, calls on the other party's bills were right
+# 97 of 125 (78%); votes 26 to 150, 92%. So those calls wait. Refit weekly, House, 2023.
+NEW_HANDS_VOTES = 25
 CONTESTED = 0.10                            # a roll call with at least one no in ten
 TITLE_WORDS = 45
 PARAMS = dict(max_iter=250, learning_rate=0.03, max_depth=4, min_samples_leaf=300, l2_regularization=20.0, max_features=0.3)

@@ -6,7 +6,7 @@ are two, are in legislators/pa_votes_feed.py.
 WHO A VOTER IS (one rule for everybody, nobody named here):
   1. Open States' person id -> that person's PA member id (their own palegis.us link, states/members.pa_keys).
   2. No id on the vote: the one person whose name in Open States' directory is the printed name and who held a seat in
-     that chamber on that day; and PA's own members feed must name the same person for that member id.
+     that chamber on that day. If PA's own members feed lists that member id, it must be the same person.
   3. Neither: the vote is KEPT under the printed name, counted, and the run fails its last step so Slack hears of it.
   A member already recorded on that roll call is never matched twice.
 
@@ -74,8 +74,8 @@ class Voters:
         mid = self.by_ocd.get(hits[0].ocd_id, "")
         if not mid:
             return "", "no_member_id"
-        there = self.feed.get(mid)
-        if there is None or there[0] != chamber or M.surname(there[1]) not in hits[0].surnames:
+        there = self.feed.get(mid)                 # PA lists only who serves now, in the chamber they serve in now
+        if there and M.surname(there[1]) not in hits[0].surnames:
             return "", "not_confirmed_by_pa"
         return mid, "name"
 

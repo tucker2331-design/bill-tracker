@@ -646,7 +646,7 @@
     "every vote carries PA's own roll-call link, which names the chamber, floor or committee, and the number",
     "the names under a vote add up to its yes and no counts",
     "asking for the bills changed since a day returns every one of them, oldest change first",
-    "a voter with no person id has the name in Open States' own directory, and PA's members feed confirms the member"
+    "a voter with no person id has the name in Open States' own directory, and where PA's members feed lists that member it is the same person"
    ],
    "breaks_when": "Open States stops reading palegis.us, or reads it late: votes are missing while every request succeeds.",
    "watched_by": [

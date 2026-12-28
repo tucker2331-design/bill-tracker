@@ -57,7 +57,8 @@ export function WarRoomBill({ id, bills, sessionCode }: { id: string; bills: Bil
         </div>
         <div className="bv-own">
           {STATE.features.predictions && (
-            <section className="bv-blk" aria-label="Members"><MemberCalls bill={bill.bill} sessionCode={sessionCode} /></section>
+            <section className="bv-blk" aria-label="Members"><MemberCalls bill={bill.bill} sessionCode={sessionCode}
+              without={STATE.memberCalls.readPerBill ? <CommitteeMembers lastCommittee={bill.lastCommittee} chamber={bill.chamber} /> : undefined} /></section>
           )}
           {showRoster && (
             <section className="bv-blk" aria-label="Committee"><CommitteeMembers lastCommittee={bill.lastCommittee} chamber={bill.chamber} /></section>

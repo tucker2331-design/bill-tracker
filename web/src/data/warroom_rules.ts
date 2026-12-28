@@ -23,7 +23,7 @@ export interface BillCalls {
 }
 
 export interface CallsSummary {
-  mode: string; testYear: number; callEdge: number;
+  mode: string; testYear: number; testLabel: string; callEdge: number;
   ballots: number; called: number; calledRight: number; cantCall: number; bills: number; generatedUtc: string;
 }
 
@@ -67,7 +67,7 @@ function summary(cell: string | undefined): CallsSummary | null {
   try {
     const s = JSON.parse(cell || "");
     if (!s || typeof s.called !== "number") return null;
-    return { mode: String(s.mode || ""), testYear: Number(s.test_year), callEdge: Number(s.call_edge),
+    return { mode: String(s.mode || ""), testYear: Number(s.test_year), testLabel: String(s.test_label || s.test_year), callEdge: Number(s.call_edge),
       ballots: s.ballots, called: s.called, calledRight: s.called_right, cantCall: s.cant_call, bills: s.bills,
       generatedUtc: String(s.generated_utc || "") };
   } catch {
@@ -77,7 +77,7 @@ function summary(cell: string | undefined): CallsSummary | null {
 
 /** How the calls did in the last whole session, in words, and what that test was. One template for both places that say it. */
 export const testWords = (s: CallsSummary): string =>
-  `Tested on ${s.testYear}, the evening before each vote: calls were right ${s.calledRight.toLocaleString()} of ${s.called.toLocaleString()}; `
+  `Tested on ${s.testLabel}, the evening before each vote: calls were right ${s.calledRight.toLocaleString()} of ${s.called.toLocaleString()}; `
   + `${s.cantCall.toLocaleString()} of ${s.ballots.toLocaleString()} votes were can't call. Calls made further ahead are right less often.`;
 
 /** Parse the whole tab. The header is CONFIRMED, cell for cell (gviz serves the first sheet for a missing tab). */
@@ -114,10 +114,32 @@ export function parseCallsGrid(rows: string[][]): CallsLoad {
   return { status: "ok", byBill, summary: summary(head[SUMMARY_COL]) };
 }
 
-/** The calls for one of the app's bills. The tab keys sessions the Open States way ("2026"); the app uses LIS's
- *  5-digit code ("20261" = 2026 regular). Only the REGULAR session maps; a special session never borrows its calls. */
+/** The list's reading of a tab too big to load whole: columns A to J and the summary, no members. The same count checks. */
+export const COUNTS_QUERY = "select A,B,C,D,E,F,G,H,I,J,M";
+export const billQuery = (bill: string) => `select * where A = '${bill.replace(/[^A-Z0-9]/g, "")}'`;
+export function parseCountsGrid(rows: string[][]): CallsLoad {
+  const head = rows[0];
+  if (!head) return { status: "unavailable", reason: "empty" };
+  if (!CALLS_HEADER.slice(0, 10).every((h, i) => (head[i] || "").trim() === h)) return { status: "unavailable", reason: "bad_header" };
+  const byBill = new Map<string, BillCalls>();
+  let unreadable = 0;
+  for (const r of rows.slice(1)) {
+    const bill = (r[0] || "").trim(), session = (r[1] || "").trim();
+    if (!bill) continue;                      // empty Sheets padding below the data, not a row
+    const [ballots, yesNeeded, calledYes, calledNo, cantCall, actualYes] = r.slice(4, 10).map(int);
+    const key = `${session}|${bill}`;
+    if (!session || byBill.has(key) || [ballots, yesNeeded, calledYes, calledNo, cantCall, actualYes].some((n) => !(n >= 0))
+      || yesNeeded < 1 || yesNeeded > ballots || calledYes + calledNo + cantCall !== ballots) { unreadable++; continue; }
+    byBill.set(key, { bill, session, room: (r[2] || "").trim(), voteDate: (r[3] || "").trim(), ballots, yesNeeded, calledYes, calledNo, cantCall, actualYes, members: [] });
+  }
+  if (unreadable) console.warn(`War_Room_Calls: ${unreadable} row(s) unreadable — those bills show "can't call".`);
+  return { status: "ok", byBill, summary: summary(head[10]) };
+}
+
+/** The calls for one of the app's bills. The tab keys sessions by their first year ("2026"); the app uses the source's
+ *  code: LIS's "20261", Pennsylvania's "2027_0". Only the REGULAR session maps; a special one never borrows its calls. */
 export function callsFor(byBill: Map<string, BillCalls>, bill: string, sessionCode: string): BillCalls | null {
-  const m = /^(\d{4})1$/.exec(sessionCode);
+  const m = /^(\d{4})(?:1|_0)$/.exec(sessionCode);
   return m ? byBill.get(`${m[1]}|${bill}`) ?? null : null;
 }
 

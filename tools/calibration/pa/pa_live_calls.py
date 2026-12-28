@@ -18,6 +18,8 @@ ASSUMPTIONS -> what notices (all in the tab's summary cell, under "live")
   * the model stays as right as it was tested (96.8% of calls in 2025-26, 94.9% in 2023-24, after a chamber changed
     hands) -> `calls_right` of `calls_scored`; under CALLS_FLOOR on 1,000+ fails the run
   * votes keep arriving (pa_member_votes.py) -> `waiting_for_votes`: reported by the committee, no votes stored
+  * a chamber that changed hands votes unlike its past -> no call on another party's bill there until that chamber has
+    MM.NEW_HANDS_VOTES committee votes this session (`other_party_calls_wait_in`)
   * the party in charge of a chamber is its committee chairs' party -> chairs of two parties stop the run
 
   python3 tools/calibration/pa/pa_live_calls.py --backtest 2026-02-01   # last session as it stood that day, scored
@@ -189,17 +191,25 @@ def row_of(bill, session, room, date, members):
             json.dumps(members, ensure_ascii=False, separators=(",", ":"))]
 
 
-def list_rows(te, ev, chosen, names, titles, session):
+def held(majority, rolls, D, code):
+    """Chambers that changed hands since last session and have not voted enough yet (MM.NEW_HANDS_VOTES)."""
+    before = max(s for s in D if s < code)
+    n = collections.Counter(r["chamber"] for r in rolls if r["session"] == code and r["room"])
+    return {c for c in CHAMBER if majority[code, c] != majority[before, c] and n[c] < MM.NEW_HANDS_VOTES}
+
+
+def list_rows(te, ev, chosen, names, titles, session, wait=()):
     """The tab's rows for the open lists. Empty facts are left out of the JSON; the page reads a missing one as none."""
     by = collections.defaultdict(list)
-    for i, (bill, who, p) in enumerate(zip(te.bill, te.who, te.p)):
-        by[bill.replace(" ", ""), who] = (round(float(p), 3), {k: [y[i], n[i]] for k, (y, n) in ev.items() if n[i]})
+    for i, (bill, who, p, ch, same) in enumerate(zip(te.bill, te.who, te.p, te.chamber, te.same_party)):
+        call = "cant_call" if ch in wait and not same else MM.call_of(p)
+        by[bill.replace(" ", ""), who] = (round(float(p), 3), call, {k: [y[i], n[i]] for k, (y, n) in ev.items() if n[i]})
     out = {}
     for bill, c in chosen.items():
         members = []
         for mid, who, party in c["members"]:
-            p, e = by[bill, who]
-            members.append({"id": mid, "who": names[mid], "party": party, "p": p, "call": MM.call_of(p), "ev": e})
+            p, call, e = by[bill, who]
+            members.append({"id": mid, "who": names[mid], "party": party, "p": p, "call": call, "ev": e})
         members.sort(key=lambda m: (m["who"].split()[-1], m["who"]))
         out[bill] = row_of(bill, session, titles[c["chamber"], c["room"]], "", members)
     return out
@@ -393,13 +403,15 @@ def run(D, code, directory, roster_rows, stored, tab_rows, today):
         votes.setdefault((r[2], r[1][2]), (r[3], {m: {"Y": "yes", "N": "no"}[x] for m, x in json.loads(r[8]).items() if x in "YN"}))
     places = {f"{b['body']}B{b['number']}": place_of(b["actions"]) for b in D[code]["bills"] if not (b["law"] or b["vetoed"])}
     chosen, why, lost = plan(places, set(votes), dict(roster), people)
-    te, ev, mstats = predict(D, pack + rolls, code, chosen, in_charge(roster_rows, D, code), today.isoformat())
-    fresh = list_rows(te, ev, chosen, names, titles, session) if te is not None else {}
+    majority = in_charge(roster_rows, D, code)
+    wait = held(majority, rolls, D, code)
+    te, ev, mstats = predict(D, pack + rolls, code, chosen, majority, today.isoformat())
+    fresh = list_rows(te, ev, chosen, names, titles, session, wait) if te is not None else {}
     prev = {r[0]: kept(r) for r in tab_rows if r and r[0] and r[1] == session}
     rows, past, n = merge(prev, fresh, places, votes, names, people)
     opened = [r for r in rows.values() if not r[3]]
     return rows, past, {
-        "session": session, "open_bills": len(places), "reasons": dict(why), "seats_not_in_directory": lost, **pstats, **vstats, **mstats,
+        "session": session, "open_bills": len(places), "reasons": dict(why), "other_party_calls_wait_in": sorted(wait), "seats_not_in_directory": lost, **pstats, **vstats, **mstats,
         "finished_now": n["finished_now"], "waiting_for_votes": n["waiting_for_votes"],
         "dropped_no_longer_in_committee": n["dropped_no_longer_in_committee"], "lists_open": len(opened),
         "lists_finished": len(rows) - len(opened), "members_listed": sum(r[4] for r in opened), "members_called": sum(r[6] for r in opened),

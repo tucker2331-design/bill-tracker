@@ -83,6 +83,14 @@ try:
     ok(False, "chairs of two parties must stop the run")
 except RuntimeError:
     ok(True, "chairs of two parties stop the run")
+maj = {("2025_0", "H"): "D", ("2025_0", "S"): "R", ("2027_0", "H"): "D", ("2027_0", "S"): "D"}
+vote = lambda k: [{"session": "2027_0", "chamber": "S", "room": "HEALTH"}] * k   # noqa: E731
+ok(L.held(maj, vote(24), D, "2027_0") == {"S"} and L.held(maj, vote(25), D, "2027_0") == set(), "a chamber that changed hands waits for its first votes")
+import types  # noqa: E402
+te = types.SimpleNamespace(bill=["SB 1", "SB 1"], who=["S|A", "S|B"], p=[.99, .99], chamber=["S", "S"], same_party=[1, 0])
+ch = {"SB1": {"chamber": "S", "room": "HEALTH", "members": [("1", "S|A", "D"), ("2", "S|B", "R")]}}
+calls = lambda w: [m["call"] for m in json.loads(L.list_rows(te, {}, ch, names, {("S", "HEALTH"): "Senate HEALTH"}, "2027", w)["SB1"][10])]   # noqa: E731
+ok(calls({"S"}) == ["yes", "cant_call"] and calls(()) == ["yes", "yes"], "only calls across the aisle wait")
 base = {"voters": 0, "voters_not_listed": 0, "calls_scored": 0, "calls_right": 0, "reasons": {}}
 ok(L.alarms(base) == [] and len(L.alarms({"voters": 300, "voters_not_listed": 40, "calls_scored": 1000, "calls_right": 890, "reasons": {
     "committee_not_in_feed": 1, "member_not_in_directory": 1}})) == 4, "each thing that can go wrong has its own alarm")

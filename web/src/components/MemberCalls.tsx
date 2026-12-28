@@ -2,23 +2,23 @@
 // Room page. A call is the frozen model's (yes / no only when the chance is at least 81 in 100 either way); the
 // evidence is the model's OWN inputs for that member, measured before the vote, as k-of-n (P26). Every line is
 // one fixed template over those fields (P25): no sentence is written per member.
-import { useEffect, useState } from "react";
-import { loadCalls, callsFor, testWords, type BillCalls, type CallsLoad, type MemberCall } from "../data/warroom";
+import { useEffect, useState, type ReactNode } from "react";
+import { STATE } from "../states";
+import { loadBillCalls, callsFor, testWords, type BillCalls, type CallsLoad, type MemberCall } from "../data/warroom";
 import { useFeedOrAway } from "../state/live";
 
-const EVIDENCE: [string, string][] = [
-  ["mpat", "this patron's bills"], ["mroom", "this room"], ["sim", "similar bills"], ["msubj", "this subject"],
-];
+const EVIDENCE = STATE.memberCalls.evidence;
 const CALL_LABEL = { yes: "yes", no: "no", cant_call: "can't call" } as const;
 
-export function MemberCalls({ bill, sessionCode }: { bill: string; sessionCode: string }) {
+// `without`: what a state shows for a bill that has no list (Pennsylvania: who sits on the committee).
+export function MemberCalls({ bill, sessionCode, without }: { bill: string; sessionCode: string; without?: ReactNode }) {
   const [res, setRes] = useState<CallsLoad | undefined>(undefined);
   const feed = useFeedOrAway();
-  useEffect(() => { let alive = true; loadCalls(feed).then((r) => { if (alive) setRes(r); }); return () => { alive = false; }; }, [feed]);
+  useEffect(() => { let alive = true; loadBillCalls(bill, feed).then((r) => { if (alive) setRes(r); }); return () => { alive = false; }; }, [bill, feed]);
   if (!res) return null;
   const c: BillCalls | null = res.status === "ok" ? callsFor(res.byBill, bill, sessionCode) : null;
   if (!c) {
-    return (
+    return without ?? (
       <><h3 className="h">Members</h3><p className="muted bv-p">Can't call: no member calls for this bill.</p></>
     );
   }
@@ -27,7 +27,8 @@ export function MemberCalls({ bill, sessionCode }: { bill: string; sessionCode: 
   return (
     <div className="mc">
       <h3 className="h">Members · {c.room}</h3>
-      <p className="mc-sum">{c.calledYes} yes · {c.calledNo} no · {c.cantCall} can't call · needs {c.yesNeeded} of {c.ballots}
+      {STATE.memberCalls.note && !c.voteDate && <p className="muted bv-p">{STATE.memberCalls.note}</p>}
+      <p className="mc-sum">{c.calledYes} yes · {STATE.memberCalls.callsNo && <>{c.calledNo} no · </>} {c.cantCall} can't call · needs {c.yesNeeded} of {c.ballots}
         {c.voteDate && <> · first vote {c.voteDate}</>}</p>
       {[["Called", called], ["Can't call", cant]].map(([label, list]) => (list as MemberCall[]).length > 0 && (
         <div key={label as string}>

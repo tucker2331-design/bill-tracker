@@ -35,6 +35,8 @@ ok(who.find("", "Bob Sample", "H", DAY) == ("2", "name"), "no id: the directory'
 ok(who.find("", "Cy Same", "H", DAY) == ("", "two_people"), "two people of one name are never guessed between")
 ok(who.find("", "Dee Gone", "H", DAY) == ("", "not_in_directory"), "nobody is matched to a seat they had left")
 ok(who.find("", "Eve New", "H", DAY) == ("", "not_confirmed_by_pa"), "PA's feed names somebody else for that id")
+ok(V.Voters(PEOPLE, {**FEED, "2": ("S", "BOB SAMPLE")}).find("", "Bob Sample", "H", DAY) == ("2", "name"), "a member who has since moved to the Senate keeps their House votes")
+ok(V.Voters(PEOPLE, {}).find("", "Bob Sample", "H", DAY) == ("2", "name"), "so does one who has left")
 ok(who.find("", "Flo Senator", "H", DAY) == ("", "not_in_directory"), "a senator does not vote in the House")
 ok(who.find("ocd-person/zzz", "Nobody", "H", DAY)[0] == "", "an id we don't know is not a match")
 

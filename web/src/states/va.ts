@@ -81,6 +81,11 @@ export const VA: StateConfig = {
   // 5-digit session code (never hardcode 20261).
   billUrl: (sessionCode, bill) => `https://lis.virginia.gov/bill-details/${sessionCode}/${bill}`,
   features: { calendar: true, timeline: true, warroom: true, predictions: true, committeeRoster: true, summaries: true, health: "full", calendarWorker: true },
+  memberCalls: {
+    evidence: [["mpat", "this patron's bills"], ["mroom", "this room"], ["sim", "similar bills"], ["msubj", "this subject"]],
+    rule: "yes or no only when the chance is at least 81 in 100 either way, otherwise can't call.",
+    note: "", cardNote: "", callsNo: true, readPerBill: false,
+  },
   outsideChecks: [
     { cat: "Completeness", check: "workflow:completeness_tripwire.yml", label: "Completeness",
       proves: "no hidden meeting — every meeting on LIS's own calendar appears in our data" },
