@@ -422,7 +422,8 @@ missing actions from the saved per-bill events, as the bill job does.
 ## 26. Members with no party are dropped from the member vote calls (found 2026-12-28)
 Cause and general fix: [[failures/assumptions_audit]] #222. Not only Guzman: Hashmi, Morrissey, Brewer, Ronnie Campbell, Jay Jones and bare surnames too. **Still open, two steps:**
 - **The calls on the site** come from the locked model with its old file, so they still leave Guzman out until the 2027 run goes live with `party_book.install()` ([[testing/first_vote]], last section). The 2027 run already
-  takes a sitting member's party from Virginia itself, so its lists are not short; what it lacks is the past votes.
+  takes a sitting member's party from Virginia itself, so its lists are not short; what it lacks is the past votes. Measured: keep the locked answer where there is one and use the fuller
+  data only for who and what it cannot call.
 - **The alarm waits for the owner's yes,** because it changes when alarms sound: a Health line at limit 0 on Pennsylvania and California (`members_party_missing`, `sponsor_party_unknown`), and Virginia's daily
   member job failing when a serving member has no party. The counts are already published and printed; all are 0 today (2026-12-28).
 

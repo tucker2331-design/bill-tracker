@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | Virginia forecasts checked: scores stand, percentages honest, no better "can't call" line
+The replay with the recovered votes, a check of stated chances, eight other "can't call" rules and nine ideas for hard votes. Nothing on any site changed.
+- **Decided:** none
+- **Learned:** recovered votes add coverage, not accuracy; members in a room move together, so adding up chances overstates how sure a yes count is; no new rule or idea held in every year, [[testing/first_vote]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-28] research | Pennsylvania forecast, one more small step, locked for 2027
 Bills a sponsor files alone get out of committee twice as often as those filed in a stack of five to nine. Nothing on any site changed.
 - **Decided:** none; round 5 is locked beside round 4, [[testing/pa_replication]]
