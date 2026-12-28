@@ -32,8 +32,8 @@ In the Claude project it is one thread per step, started by the owner saying "R&
 proving concept."* The owner puts redlines at *"2-3"* of *"like 8 stages"*, perhaps further along than the drafting room *"bc we know what we want in many respects"*.
 - **So:** an early result is judged as an early result. Say which stage a thing is at, what has been shown and what has not.
 - **To do, asked for by the owner:** read how the best companies run it, in full sources, then propose our stages and what each must prove. The owner decides; nothing is a rule yet.
-- **Redlines has two halves.** (1) Noticing that a change guts a line: planned, **not yet tested**. (2) Finding the line to protect: *"identifying that langauge in a way that doesnt require intensive knowlesge by the lobbyist
-  and is consistent"*: not started. The test covers only (1) ([[ideas/drafting_war_room]] §12).
+- **Redlines has two halves.** (1) Noticing that a change guts a line: **not yet tested**; a 60-bill test was planned and the owner called it off. (2) Finding the line to protect: *"identifying that langauge in a way that doesnt require intensive knowlesge by the lobbyist
+  and is consistent"*: not started ([[ideas/drafting_war_room]] §12).
 
 ## The list, in order
 | Item | Question | Next small step | Stop if |

@@ -15,7 +15,8 @@ was re-reading itself ([[workflow/how_we_work_audit]]).
    environment named `bill-tracker`.
 2. Paste the block at the bottom of this page into the project's instructions.
 3. Send this as the first message: *"Start the redlines test. First confirm the filing lock works in this project. Then post
-   the brief and help me set the pass mark before anything runs."*
+   the brief and help me set the pass mark before anything runs."* Sent 2026-12-28; don't send it again, that test is called off
+   ([[ideas/drafting_war_room]] §12).
 4. In Cloudflare, set `OWNER_EMAILS` on each site ([[ideas/state_admin_role]]). The tester then refreshes and signs in.
 5. After the first few jobs, Claude compares usage with the old thread ([[workflow/how_we_work_audit]]). Expected saving:
    25 to 40%, a guess; 50% only if threads average under about 70,000 tokens.
