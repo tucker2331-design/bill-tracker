@@ -189,6 +189,20 @@ It means what it says: in 2025-26, bills given 27% got out 29% of the time, 60% 
 **Limits:** the 2025-26 file is dated 31 October 2026, a month before the session ended. 266 of 9,886 reported bills have no usable report date; "this session so far" counts them as not yet
 reported. These six sessions also chose the pieces, so the clean test is 2027-28: `frozen/prereg_2027_pa_fate.json`.
 
+### After filing: only the waiting counts (`pa_fate_waiting.py`, 2026-12-28)
+The same bills asked again while they sit in committee, six sessions, 68,320 times (one bill can count up to four times).
+
+| Days waited | Bills | Later got out | Ranking, filing-day chance alone | With the waiting time |
+|---|---|---|---|---|
+| 30 | 21,058 | 18.0% | 0.812 | 0.816 |
+| 90 | 18,411 | 10.9% | 0.787 | 0.798 |
+| 180 | 16,228 | 6.1% | 0.756 | 0.784 |
+| 365 | 12,623 | 2.6% | 0.737 | 0.762 |
+
+- **Lowering the chance as the days pass works, and stays honest:** at day 90, bills given 21% later got out 23% of the time, 38% gave 37%.
+- **What happened since filing adds nothing (z -0.9):** how fast the room, the side or the sponsor is moving, other bills on the same law, or later bills that went first. Dropped.
+- 266 bills reported on an unknown day are left out.
+
 ## Batch 3 — member votes (2026-11-18)
 Source: Open States PA session CSVs 2017–2026 (CC0; links from the owner; `MANIFEST.json`, zips not committed).
 22,885 roll calls, 2.1 M ballots; 0.19% of ballots unresolved (counted, kept out of party statistics). PA's committee

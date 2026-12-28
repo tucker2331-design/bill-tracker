@@ -3,7 +3,7 @@
  "rule": "learn every session to 2025-26, score every 2027-28 House and Senate bill on what was known the day it was filed, once the session is over",
  "pass": "z of 3 or more over 'start' (the same model without the four new inputs), one value per title",
  "code_sha256": {
-  "opening": "6c8ad67eca5f5fe56f4e5836e029160adab935fc5cdef6eff04763acf3cbe1e9",
+  "opening": "8f34da557692a55e6da225d7f7b79c2d14a8864034c3c9fd3355d45796bdb2ea",
   "reported_on": "ca505365fb1b956303b51dd4f9f9392180138cf22bd8c4edb770cf9bf2c45dac",
   "days": "b452d4ae2ccee7c4147b231c017ded0d2311247bbaf0c5c043be2ec0f06a042f",
   "this_session": "c7de48c6a5fd062befa399ba335a08bcc5582aa1ad1409c80c0ae7f65d578737",

@@ -9,7 +9,7 @@ status: active
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
 ## [2026-12-28] research | Forecasts, second round: a better Pennsylvania one, a small Virginia one, and two faults in our own data
-Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. Fourteen ideas, about 50 versions. Nothing on any site changed.
+Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. Fifteen ideas, about 50 versions. Nothing on any site changed.
 - **Decided:** none; both winners are locked for 2027 beside the older ones, [[testing/pa_replication]] and [[testing/next_party_vote]]
 - **Learned:** Pennsylvania's file shows a bill's latest title, so earlier scores were a little flattering, [[knowledge/pa_bill_history_xml]]; older Virginia sessions make 2025 and 2026 worse, [[testing/next_party_vote]]
 - **Ideas:** the owner's standing goal of better forecasts, [[ideas/idea_list]]

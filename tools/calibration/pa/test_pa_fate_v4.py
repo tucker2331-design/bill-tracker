@@ -11,6 +11,7 @@ import pa_fate_v4 as A  # noqa: E402
 filed = "An Act amending the act of April 12, 1951 (P.L.90, No.21), known as the Liquor Code, further providing for sales."
 amended = "An Act amending the act of April 12, 1951 (P.L.90, No.21), known as the Liquor Code, further providing for definitions, for sales and for penalties; and making an editorial change."
 assert A.opening(filed) == A.opening(amended) and "Liquor Code" in A.opening(filed)
+assert A.opening(float("nan")) == A.opening(None) == ""
 
 F = pd.DataFrame({"session": ["2025_0"] * 4, "cmte": ["LAW"] * 4})
 day, reported = np.array([0., 10., 100., 100.]), np.array([20., 150., np.nan, np.nan])      # bill 2 is reported only on day 150

@@ -47,7 +47,7 @@ PLAIN = re.compile(r"an act amending|of the pennsylvania consolidated statutes|a
 
 def opening(title: str) -> str:
     """The law and chapter an amending bill names, or a new act's first words. Later amendments add to the end, not here."""
-    t = title or ""
+    t = title if isinstance(title, str) else ""
     if re.match(r"an act amending", t, re.I):
         return CUT.split(t, maxsplit=1)[0]
     return " ".join(re.split(r"[;,]", t)[0].split()[:14])
@@ -227,7 +227,7 @@ def main() -> None:
     for t in SCORED[-2:]:
         c, p = ses == t, got["all"]
         rank = np.argsort(-p[c])
-        bins = [(round(float(p[z].mean()), 2), round(float(y[z].mean()), 2), int(z.sum())) for lo, hi in ((0, .1), (.1, .2), (.2, .35), (.35, .5), (.5, .7), (.7, 1.01)) for z in [c & (p >= lo) & (p < hi)]]
+        bins = [(round(float(p[z].mean()), 2), round(float(y[z].mean()), 2), int(z.sum())) for lo, hi in ((0, .1), (.1, .2), (.2, .35), (.35, .5), (.5, .7), (.7, 1.01)) for z in [c & (p >= lo) & (p < hi)] if z.any()]
         res[f"{t} said, happened, bills"] = bins
         res[f"{t} got out: likeliest tenth, unlikeliest half"] = [round(float(y[c][rank[:c.sum() // 10]].mean()), 3), round(float(y[c][rank[c.sum() // 2:]].mean()), 3)]
         print(t, bins, res[f"{t} got out: likeliest tenth, unlikeliest half"])
