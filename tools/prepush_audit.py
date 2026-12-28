@@ -372,6 +372,20 @@ def check_source_register(fails):
                      f"      {(r.stderr or r.stdout).strip()[-600:]}")
 
 
+def check_generated_lists(fails):
+    """The bug counts, the list of parts tuned per state, and sessions typed into a job (one tool each; owner 2026-12-28).
+    On every push: a bug nobody labelled and a year nobody will remember are both invisible later."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for tool in ("bug_trends.py", "shared_and_tuned.py", "typed_sessions.py"):
+        try:
+            r = subprocess.run([sys.executable, os.path.join(here, tool), "--check"], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            fails.append(f"tools/{tool} did not finish within 30s (filesystem stall?).")
+            continue
+        if r.returncode != 0:
+            fails.append(f"tools/{tool}: " + ((r.stdout.strip() or r.stderr.strip()[-600:]).replace("\n", "\n      ")))
+
+
 def check_caselaw_index(fails):
     """Point B-2 — an audit entry must actually reach the generated `## Index`.
 
@@ -508,6 +522,7 @@ def main():
     check_workflow_names(fails)
     check_source_register(fails)
     check_caselaw_index(fails)
+    check_generated_lists(fails)
     check_claude_md_cadence(fails)
     check_brain(fails, ns)
     warn_lines = warns(files)

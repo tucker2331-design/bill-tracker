@@ -54,6 +54,7 @@ LIS_API_KEY = _key_from_env("LIS_API_KEY", "81D70A54-FCDC-4023-A00B-A3FD114D5984
 LIS_PUBLIC_API_KEY = _key_from_env("LIS_PUBLIC_API_KEY", "FCE351B6-9BD8-46E0-B18F-5572F4CCA5B9")
 
 # 5-digit MVC session codes. Regular sessions: "20" + YY + "1" (2025 -> 20251, 2026 -> 20261).
+# typed-in session: LIS's own terms name these; newer ones are followed while running, so this list never needs a new one.
 # FROZEN human-curated allowlist of KNOWN-authorized past sessions. Widen ONLY with an explicit owner edit
 # (the anti-replay guard). The LIVE workers additionally auto-follow the active session via the probe gate;
 # they do NOT edit this set. Historical sessions authorized off-portal would be added here by hand.

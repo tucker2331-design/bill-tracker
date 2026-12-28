@@ -69,6 +69,8 @@ def read(state: str, out: str, build: bool) -> dict:
     with open(lines, encoding="utf-8") as fh:
         got = json.load(fh)
     pages = [x.strip() for x in r.stdout.splitlines() if x.startswith("       ")]
+    got["opened"] = len(re.findall(r"^(?:ok  |FAIL) (?:desktop|phone) ", r.stdout, re.M))
+    got["notes"] = sorted({re.sub(r"^note \S+\s+", "", x) for x in r.stdout.splitlines() if x.startswith("note ")})
     if r.returncode and not pages:
         pages = [(r.stdout + r.stderr)[-300:]]
     got["lines"] += [{"where": "pages", "name": "Page check", "status": "failed", "detail": p} for p in pages]
@@ -104,7 +106,9 @@ def main(argv: list[str]) -> int:
             continue
         v = judge(got[s]["lines"], known.get(s, []), today)
         new += len(v["new"])
-        print(f"{s}: {got[s]['verdict']} · {len(v['new'])} new · {len(v['known'])} known")
+        print(f"{s}: {got[s]['verdict']} · {len(v['new'])} new · {len(v['known'])} known · {got[s]['opened']} page views opened")
+        for n in got[s]["notes"]:
+            print(f"   note  {n}")
         for x in v["new"]:
             print(f"   NEW   [{x['where']}] {x['name']} · {x['status']} · {x['detail'][:300]}" + (f" · {x['recheck']}" if "recheck" in x else ""))
         for x in v["known"]:

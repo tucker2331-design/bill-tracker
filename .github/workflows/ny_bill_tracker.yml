@@ -1,5 +1,5 @@
 name: "NY · Bills · Update"
-run-name: "NY · Bills · Update ${{ (github.event_name == 'schedule' || (inputs.mode == 'write' && inputs.session_year == '2025' && inputs.max_pages == '')) && '· live write' || '· test run' }}"
+run-name: "NY · Bills · Update ${{ (github.event_name == 'schedule' || (inputs.mode == 'write' && inputs.session_year == '' && inputs.max_pages == '')) && '· live write' || '· test run' }}"
 
 # Daily production run after full dry-run, first write, owner spot check, and
 # automated read-back validation passed on 2026-06-24. Manual dispatch remains
@@ -22,9 +22,9 @@ on:
           - dry-run
           - write
       session_year:
-        description: "NY OpenLeg session year, e.g. 2025 for 2025-2026"
-        required: true
-        default: "2025"
+        description: "Leave blank for the current session, or an odd first year to read an older one"
+        required: false
+        default: ""
       max_pages:
         description: "Optional page cap for probes; leave blank for full session"
         required: false
@@ -103,7 +103,7 @@ jobs:
           NY_OPENLEG_API_KEY: ${{ secrets.NY_OPENLEG_API_KEY }}
           NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
-          NY_OPENLEG_SESSION_YEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.session_year || '2025' }}
+          NY_OPENLEG_SESSION_YEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.session_year || '' }}
           NY_OPENLEG_MAX_PAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.max_pages || '' }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           NY_CACHE_DIR: .ny_cache
