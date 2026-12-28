@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | Redlines stage 1: the other side argued, and changes hidden in other bills
+Nine more fresh tries and one count on Pennsylvania's session, all from files already held. No downloads and no state website used.
+- **Decided:** none; the final recommendation waits for the owner, [[state/current_status]]
+- **Learned:** six fixed questions fixed the chat's one repeated miss in 3 of 3 tries; a chat finds a hidden override when handed the other bill, so the gap is the looking; half of the Pennsylvania bills that change a named section share it with another bill, so alerts would be noisy, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner
+- **Left over:** teammates' own tries, a case against by someone else, whether either state gives sections as a field, [[testing/redlines_stage1]]
+
 ## [2026-12-28] research | Forecasts, second round: a better Pennsylvania one, a small Virginia one, and two faults in our own data
 Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. Fifteen ideas, about 50 versions. Nothing on any site changed.
 - **Decided:** none; both winners are locked for 2027 beside the older ones, [[testing/pa_replication]] and [[testing/next_party_vote]]

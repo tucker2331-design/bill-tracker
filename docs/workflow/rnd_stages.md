@@ -138,7 +138,8 @@ not checked. That can be complete. A promise that "this bill was not gutted" is 
 
 ## The next small step on each (both done 2026-12-28)
 **Results: [[testing/redlines_stage1]].** An ordinary AI chat found nearly every core line on three bills, and spotted a gutting when handed both
-versions. The recommendation, for the owner to decide: drop problem 1, and narrow problem 2 to what a chat can't do alone. Gate 1 is not passed. The plan as written follows.
+versions. Six fixed questions fixed its one repeated miss. The recommendation, for the owner to decide:
+don't build a tool for problem 1, and narrow problem 2 to watching for changes, in the bill and in other bills touching the same section. Gate 1 is not passed. The plan as written follows.
 
 Corrected 2026-12-28: the first version proposed stage 2 work. Redlines is at stage 1, so gate 1's own proof comes first.
 
