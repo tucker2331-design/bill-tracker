@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] setup | The Claude project exists; what its screens really do
+- **Decided:** none
+- **Learned:** it starts itself, and on the wrong environment, [[workflow/project_setup]]
+- **Ideas:** none
+- **Left over:** the owner's instructions, environment and first message are not confirmed yet, [[workflow/project_setup]]
+
 ## [2026-12-28] access | The owner added this repository to the scheduled Health check
 Seen in the owner's screenshot. The next run is the first that can fix what it finds. Pennsylvania's four checks pass again after a rerun; one job line stays red until the job's next scheduled run.
 - **Decided:** none
