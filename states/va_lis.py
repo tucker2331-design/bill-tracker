@@ -20,6 +20,7 @@ from calendar_worker import (  # noqa: F401  (re-exported — the adapter contra
 )
 from lis_authorization import normalize_session_code  # noqa: F401  (5-digit LIS session code, e.g. "20261")
 import datetime
+import re
 
 import calendar_worker as _cw
 
@@ -69,7 +70,7 @@ def fetch_bill_events(http_session, legislation_id, session_code):
         if not refid:
             numbers = _vote_numbers(ev)
             unclear += len(numbers) > 1
-            refid = numbers.pop() if len(numbers) == 1 else ""
+            refid = next(iter(numbers)) if len(numbers) == 1 else ""
         dated.append((day, str(ev.get("EventDate")), i, {
             "action": str(ev.get("Description") or "").strip(),
             "date": f"{day.month}/{day.day}/{day.year}",
@@ -82,12 +83,16 @@ def fetch_bill_events(http_session, legislation_id, session_code):
     return rows
 
 
+# .../vote-details/<bill>/<session>/<number>. A link of any other shape gives no number (gemini_review_patterns #96).
+_VOTE_LINK = re.compile(r"/vote-details/[^/]+/[^/]+/([A-Za-z0-9]+)/?$")
+
+
 def _vote_numbers(event):
     """The roll-call numbers an event links to, by LIS's own link type (`VoteItem`): {"H18V2613128"}, {"SV699"}..."""
     refs = event.get("BillHistoryReferences")
-    links = [str(r.get("BillHistoryLink") or "") for r in (refs if isinstance(refs, list) else [])
+    links = [_VOTE_LINK.search(str(r.get("BillHistoryLink") or "")) for r in (refs if isinstance(refs, list) else [])
              if isinstance(r, dict) and r.get("ActionReferenceType") == "VoteItem"]
-    return {n for n in (x.rstrip("/").rsplit("/", 1)[-1].strip().upper() for x in links if "/vote-details/" in x) if n}
+    return {m.group(1).upper() for m in links if m}
 
 
 class _EventRows(list):

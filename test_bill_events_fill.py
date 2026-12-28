@@ -213,7 +213,8 @@ rows = _read([{**_hb111[1], "BillHistoryReferences": [_vote, _link("VoteItem", "
 check("two numbers on one event: blank and counted, not guessed", (rows[0]["refid"], rows.vote_number_unclear), ("", 1))
 rows = _read([{**_hb111[1], "ReferenceNumber": "S08"}])
 check("LIS's own reference number still comes first", rows[0]["refid"], "S08")
-for odd in (None, "x", [None, 3, {"ActionReferenceType": "VoteItem"}]):
+for odd in (None, "x", [None, 3, {"ActionReferenceType": "VoteItem"}],
+            [_link("VoteItem", "vote-details/")], [_link("VoteItem", "vote-details/HB111/20261")]):
     check(f"odd link list {odd!r} is just no number", _read([{**_hb111[1], "BillHistoryReferences": odd}])[0]["refid"], "")
 got = F.fetch(["HB9"], IDS, SOURCE, {}, lambda lid: _read(_hb111))
 check("the count reaches the job's report", got["events_skipped_withdrawn"], 1)
