@@ -362,7 +362,7 @@ def write_tab(sheet, rows: List[list], tab: str = "Legislators") -> str:
 
 def fill_parties(records: List[dict], people: List[Person], start: str, end: str) -> dict:
     """A co-sponsor whose party the source left blank gets it from the directory, by member id or by a name that fits one
-    party's members (states/member_party.py). The ones still blank are counted, and Health rings above 0. Measured
+    party's members (states/member_party.py). The ones still blank are counted and published. Measured
     2026-12-28: California printed 3 of 177 blank, all Blanca E. Rubio, whom its author table spells another way."""
     from states.member_party import PartyBook
     book, filled = PartyBook(people), 0

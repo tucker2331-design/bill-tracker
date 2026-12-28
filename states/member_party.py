@@ -57,7 +57,7 @@ class PartyBook:
         self.people: List[Person] = [p for p in people if p.roles]
         self.by_id: Dict[str, Person] = {}
         for p in self.people:
-            for k in {p.ocd_id, *p.keys}:
+            for k in {k.strip() for k in (p.ocd_id, *p.keys) if k and k.strip()}:      # a blank id is nobody
                 self.by_id.setdefault(k, p)
         self.by_surname: Dict[str, List[Person]] = collections.defaultdict(list)
         self.names: Dict[str, Set[Tuple[str, ...]]] = {}
@@ -99,7 +99,8 @@ class PartyBook:
         no_name, two_people (the name fits people of different parties), no_party_on_record."""
         start = start or "0000"
         end = end or (start if start != "0000" else "9999")
-        p = self.by_id.get((member_id or "").strip())
+        member_id = (member_id or "").strip()
+        p = self.by_id.get(member_id)
         why = ""
         party = ""
         if p is not None:

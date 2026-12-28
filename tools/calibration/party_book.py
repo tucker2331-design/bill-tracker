@@ -23,6 +23,7 @@ import collections
 import datetime
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -83,7 +84,12 @@ def install(people_dir: str = ""):
         return look.party, look.person
 
     def load(*a, **k):
-        return _fill(_load(*a, **k), look)
+        # corpus writes its own shared cache, which the locked models read too: any rebuild must use its own lookup
+        corpus._party_lookup = _lookup
+        try:
+            return _fill(_load(*a, **k), look)
+        finally:
+            corpus._party_lookup = lookup
     for m in list(sys.modules.values()):            # modules that did `from corpus import ...` hold their own name for it
         for attr, was, now in (("_party_lookup", _lookup, lookup), ("load", _load, load)):
             if getattr(m, "__dict__", {}).get(attr) is was and m is not sys.modules[__name__]:
@@ -101,7 +107,7 @@ def check(book, data=None, today: str = "") -> dict:
     """The alarm. Every serving member must get a party under every spelling on record that is more than a surname, or
     the run stops. `data` = content_votes.build(): the old votes still without one are counted out of all votes. Those
     are 2017 to 2019 files that print a surname two members share, and no date reaches this lookup to choose by."""
-    today = today or datetime.date.today().isoformat()
+    today = today or datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()      # Virginia's day
     lost = []
     for p in book.people:
         if any((s or "0000") <= today <= (e or "9999") for _c, _d, s, e in p.roles):
@@ -132,16 +138,20 @@ def main() -> int:
     people, unreadable = members.load_people(PEOPLE_DIR, members.va_keys)
     total = collections.Counter()
     for f in sorted(glob.glob(os.path.join(CV.ZIPS, "VA_*.zip"))):
-        z = zipfile.ZipFile(f)
-
-        def read(end, z=z):
-            hit = [x for x in z.namelist() if x.endswith(end)]
-            return csv.DictReader(io.TextIOWrapper(z.open(hit[0]), "utf-8")) if hit else ()
         house = {"lower": "House", "upper": "Senate"}
-        org = {r["id"]: house.get(r["classification"], "") for r in read("_organizations.csv")}
-        roll = {r["id"]: (r["start_date"][:10], org.get(r["organization_id"], "")) for r in read("_votes.csv")}
-        asks = collections.Counter((r["voter_id"], r["voter_name"], *roll[r["vote_event_id"]])
-                                   for r in read("_vote_people.csv") if r["option"] in ("yes", "no"))
+        with zipfile.ZipFile(f) as z:
+            def read(end, z=z):
+                hit = [x for x in z.namelist() if x.endswith(end)]
+                if not hit:              # 2017 to 2020 ship no chamber list, 2021's second special session no votes: said out loud
+                    print(f"::warning::{os.path.basename(f)} has no file ending {end}")
+                    return ()
+                if len(hit) > 1:
+                    raise RuntimeError(f"DATA_ANOMALY: {os.path.basename(f)} holds {len(hit)} files ending {end}")
+                return csv.DictReader(io.TextIOWrapper(z.open(hit[0]), "utf-8"))
+            org = {r["id"]: house.get(r["classification"], "") for r in read("_organizations.csv")}
+            roll = {r["id"]: (r["start_date"][:10], org.get(r["organization_id"], "")) for r in read("_votes.csv")}
+            asks = collections.Counter((r["voter_id"], r["voter_name"], *roll[r["vote_event_id"]])
+                                       for r in read("_vote_people.csv") if r["option"] in ("yes", "no"))
         book, missed, differ = member_party.PartyBook(people), collections.Counter(), 0
         for (i, name, day, chamber), n in asks.items():
             letter, _who, _why = book.find(i, name, chamber, day, votes=n)
