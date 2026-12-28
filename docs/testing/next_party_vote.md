@@ -118,7 +118,7 @@ must also be counted by vote. Giving the member model the money committee's chan
 votes (4.4%). Sound, so nothing changes there; the count is now in every run. The replay is 26 calls off its locked numbers (14,096), 4 off in October. The locked code is the same; the likely
 cause is the numpy version fixed this month (not proven).
 
-**Demo waiting for the owner:** `tools/design_mocks/desktop/war_room_next_stop.html`, the live War Room bill page with a "Next stop" row and the floor's member calls. Adds no
+**Demo waiting for the owner** (https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr, put at a link 2026-12-28): `tools/design_mocks/desktop/war_room_next_stop.html`, the live War Room bill page with a "Next stop" row and the floor's member calls. Adds no
 new style. Two changes from the approved list: the members we can't call come first, because those are the ones to phone, and money committees name nobody.
 
 **Does being called on by name in the hearing say how a member will vote?** No (z -1.2 on 20,661 member votes with captions). Members of the other party

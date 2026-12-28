@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] review | What War Room work is waiting for the owner
+Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
+- **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]
+- **Learned:** what is live, waiting, agreed but unbuilt, and not ready, [[ideas/war_room_scoping]]; the legislator demo cuts off its key column on a phone, [[ideas/legislator_portfolio]]
+- **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
+- **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
+
 ## [2026-12-28] check | The filing lock stops an unfiled project thread
 A fresh thread tried to finish without filing and was stopped; it filed and finished. The owner uploaded the plugin.
 - **Decided:** none
