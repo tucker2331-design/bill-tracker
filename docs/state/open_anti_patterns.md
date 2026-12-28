@@ -8,7 +8,7 @@ answers: what known problems are still in the code
 # Open Anti-Patterns in Code
 
 > **Open as of 2026-12-24:** #10 (theoretical), #21 (bill class for carried bills, partly fixed), #22 (same-day Virginia
-> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves). Everything else below is history.
+> actions, decide before Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves), #25 (one sitting delegate missing from member vote calls). Everything else below is history.
 
 > **BACKLOG AUDITED 2026-07-07 (owner asked to clear it): essentially PAID DOWN.** #1-#7 + #9 resolved
 > (PR#25 / PR-B / PR-C7.0.6); **#8 confirmed RESOLVED** by the C8 route-first admin classification; **#10 is
@@ -406,6 +406,13 @@ yet on a live site. Numbers 1 to 3 are simulated and pinned in the test, so a fi
 5. **An open vote mismatch when a session ends** (`reconcile_votes.py`). With nothing left to compare it stays open until the next session's votes. *Proposed:*
    check the same rows again against that session's own minutes.
 **Not fixed yet:** each changes when an alarm sounds or when a site updates, so the owner agrees first. **Linked from** [[state/current_status]].
+
+## 25. Delegate Guzman's votes are dropped from the member vote calls (found 2026-12-28)
+The loader behind Virginia's member calls (`tools/calibration/content_votes.py`, read by `serve_calls.py`) drops any voter whose party it cannot find. In the 2026 file that is Elizabeth
+Guzman, 2,539 yes and no votes, and Ghazala Hashmi, 18 (of 418,895). The loader counts them, but nothing on the site or the Health tab says so. By the code, every room Guzman sits in is one
+member short, and the "yes votes needed" number can be one low. Checked in the loader and the code, not on the live page.
+**Fix:** `va_rolls.py` places her correctly from whom she votes with. The live calls come from a locked model that also checks its own counts, so adding her changes what visitors see and needs the
+owner's yes. Best done with the 2027 run, before January 13.
 
 ## How this page is kept current
 
