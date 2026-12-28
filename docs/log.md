@@ -36,6 +36,13 @@ The two small steps proposed earlier were mostly stage 2 work, while the tougher
 - **Ideas:** none
 - **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
 
+## [2026-12-28] fix | Virginia's January rehearsed: withdrawn actions left out, vote numbers kept
+Compared the state's per-bill list with its frozen history file, row by row. About ten single requests to LIS by hand, one at a time, public data of 2026 and 2027 only (HB111, SB102, and the history and bills files).
+- **Decided:** owner wants auditing and future prep to go on without waiting, [[workflow/rules_register]]
+- **Learned:** the list keeps withdrawn actions and hides vote numbers, [[failures/assumptions_audit]] #219; the action code names the right committee every time, [[knowledge/lis_api_reference]]; the calendar would have had no bill actions in January, [[state/open_anti_patterns]] #22
+- **Ideas:** none
+- **Left over:** the calendar fix and the committee rule wait for the owner, [[state/current_status]]
+
 ## [2026-12-28] review | What War Room work is waiting for the owner
 Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
 - **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]

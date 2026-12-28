@@ -769,7 +769,7 @@ def _fill_history_from_events(http_session, blob_code, universe, bills_meta, his
         b = _clean_bill(item.get("LegislationNumber", ""))
         if b:
             ids[b] = item.get("LegislationID")
-    source = {b: {"latest": m.get("latest_action_date"), "sig": m.get("latest_action_sig", "")}
+    source = {b: {"latest": m.get("latest_action_date"), "sig": f"{bill_events_fill.READING}|{m.get('latest_action_sig', '')}"}
               for b, m in bills_meta.items() if b in ids}
     stats = {"events_due": 0, "events_backlog": 0, "events_no_id": 0, "events_fetched": 0,
              "events_fetch_failed": 0, "events_fetch_failed_sample": [], "events_skipped_no_date": 0,

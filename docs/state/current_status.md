@@ -30,13 +30,13 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
 | Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list | Jan 13 | [[state/open_anti_patterns]] #24 |
-| Health: settle rows where Virginia's own chamber and committee disagree from its second file (tested, no gap found; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
+| Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right every time in 1,714; better than the second-file rule; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
+| **Virginia calendar would show no bill actions from January 13:** let it use the actions the bill job already has? Same-day speed is a second question | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |
 | Pennsylvania bill summaries: AI reading or memo title | none | [[ideas/state_baseline_parity]] |
