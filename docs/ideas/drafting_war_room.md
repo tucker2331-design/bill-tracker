@@ -1,9 +1,9 @@
 ---
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
-updated: 2026-12-24
+updated: 2026-12-28
 status: active
-open_loop: v7 not approved; owner likes redlines (§12); redlines is early R&D with no pass mark for now (§12)
-answers: what is the drafting room and is it approved | what are redlines | why no AI matching for drafts | what is the redlines test and its pass mark
+open_loop: v7 not approved; owner likes redlines (§12); redlines is early R&D; the 60-bill test is called off (§12)
+answers: what is the drafting room and is it approved | what are redlines | why no AI matching for drafts | is the redlines test still on
 ---
 
 # The drafting room — a War Room for a bill before it has a number
@@ -311,25 +311,21 @@ only), so claims about them are secondary.
 - **Liked: redlines.** A group records what it won't give up, and the site tracks whether a supported bill still keeps it.
 - **Must be solved objectively first (owner):** a change elsewhere that guts a line left untouched; bills of hundreds of
   pages where nobody highlights the right part.
-- **Proposed test, not approved:** VA 2026 bills that were amended; compare whole versions with plain software; count harmful
-  changes caught, missed, and false alarms against a hand-checked answer key.
 
-**No pass mark for now (owner, 2026-12-28).** Asked to choose one, the owner declined: this is early R&D, *"one of those early stages of
-proving concept"*, about stage *"2-3"* of *"like 8"*, not a tool that is nearly ready. Early work is there to learn what works and what
-breaks, on both halves of the problem ([[workflow/rnd_lane]]). The plan below, its mark and its 500 downloads are **not approved**.
-
-**Test plan, drafted 2026-12-28 and set aside for a later stage. Nothing has run.**
-- **Bills:** 60 amended Virginia 2026 bills, none of them among the 24 in `.va_text_corpus/20261` (12 companion pairs), which are
-  for building the software. In 30 the change gutted a chosen line, in 30 it did not. In at least 10 of the 30 the line is
-  untouched and a change elsewhere guts it. The longest bills found are included and reported separately.
-- **Answer key first:** the line and the answer are written down before the software sees the bill. The same agent writes the
-  key and the software, so the owner is asked to look at 10 answers.
-- **A catch** counts only if it points to the right passage. Too few bills found means "not proven", not a pass.
-- **Recommended mark:** at most 1 of 30 gutted bills missed, and at most 6 of 30 false alarms. The second limit is there because
-  software that flags every bill misses nothing. What 30 bills can show (one-sided 95% floor on the true catch rate, exact
-  binomial): 30 of 30 caught, 90%; 29, 85%; 27, 76%.
-- **Downloads:** up to 500 bill files, which is over the limit of a dozen hand lookups per job, so the owner's yes is asked for
-  on the same card.
+**The 60-bill test is called off (owner, 2026-12-28). Do not run it, and do not ask for a pass mark.** *"I'm not choosing a pass mark,
+because that's the wrong question for where we are. Don't run the 60-bill test or the 500 downloads."*
+- **Why:** redlines is early R&D, at stage *"2 or 3"* of *"about 8"*, *"still proving the concept. Judge it as that, not as a tool
+  that's ready now or very soon."*
+- **The two problems to solve instead (owner):** (1) *"Identifying the language that matters, in a way that's consistent and doesn't
+  need intensive knowledge from the lobbyist. Nobody should have to highlight a whole bill."* (2) *"Noticing when a change guts that
+  language. We want this side to be perfect eventually."*
+- **What comes next** is not this test. The owner asked for a study of how the best companies run R&D, then our stages, what each
+  must prove, and the next small step on both problems: [[workflow/rnd_lane]].
+- **What was called off, so it is recognised if it comes back:** an agent's plan, never approved and never run, to score plain software on
+  60 amended Virginia 2026 bills against an agent-written answer key, with a limit on misses and false alarms and up to 500
+  downloads from Virginia's site.
+- **Worth remembering from it:** software that flags every bill misses nothing, so misses alone say little; and a small sample proves
+  little (30 of 30 caught still only shows about 90% or better, one-sided 95%, exact binomial).
 
 ## §13 The real bar (owner, 2026-12-26)
 *"specificallly optomizing it in a sustainable way that will actually add to the user experience of generating a bill, assuming
@@ -340,4 +336,4 @@ methedology."*
 - **The rival is a chat window, a shared document and a search engine,** not another bill tracker. Anything those already do
   well is not worth building.
 - **Sustainable** means it keeps working without anyone tending it, and costs nothing per use that we can't cover.
-- Second in the [[workflow/rnd_lane]]. The redlines test (§12) stays where it is, as the next normal job; its result feeds this.
+- Second in the [[workflow/rnd_lane]]. Redlines (§12) is early R&D too; its 60-bill test was called off on 2026-12-28.

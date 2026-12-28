@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] decision | The 60-bill redlines test is called off
+Owner: *"I'm not choosing a pass mark, because that's the wrong question for where we are. Don't run the 60-bill test or the 500
+downloads."* The question was withdrawn. Nothing was run or downloaded.
+- **Decided:** no test, no downloads, no pass mark; redlines is early R&D with two problems to solve, [[ideas/drafting_war_room]]
+- **Learned:** none
+- **Ideas:** redlines lines no longer wait on that test, [[ideas/idea_list]]
+- **Left over:** the R&D study and the next small step on both problems, [[workflow/rnd_lane]]
+
 ## [2026-12-28] correction | Redlines is early R&D: no pass mark for now
 An agent kept steering the owner to a pass mark after they had said how they see R&D, and drafted a message choosing one for them.
 - **Decided:** no pass mark for now; the 60-bill plan is set aside, not approved, [[ideas/drafting_war_room]]
