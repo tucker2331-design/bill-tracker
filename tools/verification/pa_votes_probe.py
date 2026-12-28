@@ -28,6 +28,7 @@ def main(session, since):
     print("bills by the day Open States last changed them:", sorted(collections.Counter(b["updated_at"][:10] for b in bills).items())[-15:])
     for kind in ("floor", "committee"):
         print(kind, "votes by day:", sorted(collections.Counter(r["date"][:10] for (k, _b), r in rolls.items() if k[0] == kind).items())[-10:])
+    print("voters with no Open States id:", collections.Counter(who for r in rolls.values() for i, who, _o in r["ballots"] if not i).most_common(12))
     official = {}
     for ch in ("house", "senate"):
         official.update(F.official_floor(pa.get(F.RSS.format(chamber=ch))))

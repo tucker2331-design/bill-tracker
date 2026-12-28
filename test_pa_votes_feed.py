@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Pennsylvania member votes from Open States, checked against PA's own feed (legislators/pa_votes_feed.py)."""
+import re
+
 from legislators import pa_votes_feed as F
 
 n = 0
@@ -63,4 +65,6 @@ def raises(exc, f):
 ok(raises(RuntimeError, lambda: F.changed_bills(Client([[{"id": "a"}], [{"id": "a"}]], 2), "s", "d")), "a page that shifted is caught")
 big = Client([[{"id": str(i)}] for i in range(F.MAX_PAGES + 1)], F.MAX_PAGES + 1)
 ok(raises(F.TooMuch, lambda: F.changed_bills(big, "s", "d")) and big.calls == F.MAX_PAGES, "a runaway read stops, with nothing partial")
+with open("tools/text_corpus/openstates.py", encoding="utf-8") as fh:
+    ok(re.search(r'^BASE = "(.+?)"', fh.read(), re.M)[1] == F.API, "the register names the address the client really asks")
 print(f"pa_votes_feed: {n} checks passed")

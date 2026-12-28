@@ -1,7 +1,7 @@
 """Pennsylvania's member votes while a session runs: committee and floor, one record per roll call.
 
 WHY TWO SOURCES (researched 2026-12-28, docs/knowledge/pa_votes_sources.md). Pennsylvania's bulk feeds give floor TALLIES
-only, minutes after the vote, and no committee votes. Who voted which way is on one web page per roll call, and we don't
+only, and no committee votes. Who voted which way is on one web page per roll call, and we don't
 read page by page (owner). Open States reads those pages and gives them back in bulk through its API, with PA's own
 roll-call link on every vote. So:
   * who voted how:  Open States API v3, only bills changed since the last run (key and daily cap: tools/text_corpus).
@@ -25,6 +25,7 @@ from xml.etree import ElementTree
 
 PER_PAGE = 20                       # the API's most when votes are included
 MAX_PAGES = 60                      # one run's own ceiling; the day's cap lives in tools/text_corpus/budget.py
+API = "https://v3.openstates.org"     # the client's own address (tools/text_corpus/openstates.py), named here for the source register
 RSS = "https://www.palegis.us/{chamber}/rss/session/votes"
 _FLOOR = re.compile(r"^/(house|senate)/roll-calls/summary$")
 _COMMITTEE = re.compile(r"^/(house|senate)/committees/roll-call-votes/")

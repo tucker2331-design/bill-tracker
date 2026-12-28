@@ -639,6 +639,52 @@
    ]
   },
   {
+   "id": "PA.openstates_api_votes",
+   "state": "PA",
+   "source": "Open States API v3 (public domain, free key): every Pennsylvania roll call, committee and floor, with each member's vote. Tested by hand, read by no scheduled job yet",
+   "assumes": [
+    "every vote carries PA's own roll-call link, which names the chamber, floor or committee, and the number",
+    "the names under a vote add up to its yes and no counts",
+    "asking for the bills changed since a day returns every one of them"
+   ],
+   "breaks_when": "Open States stops reading palegis.us, or reads it late: votes are missing while every request succeeds.",
+   "watched_by": [
+    {
+     "by": "legislators/pa_votes_feed.py",
+     "what": "counts votes with no PA link, votes whose names do not add up, voters with no id, and stops on a short read; check_floor names every floor vote PA lists that is missing or has a different tally"
+    }
+   ],
+   "unwatched": "Committee votes have no official feed to compare with. A late committee vote looks like no vote.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "v3.openstates.org"
+   ]
+  },
+  {
+   "id": "PA.rss_votes",
+   "state": "PA",
+   "source": "palegis.us session votes RSS, one per chamber: floor roll calls with their totals, no names",
+   "assumes": [
+    "the link carries the roll-call number (rcNum)",
+    "the description keeps the form '115 YEAS *** 87 NAYS *** ...'",
+    "it keeps about the last four months (305 House and 160 Senate roll calls on 2026-12-28, back to July 12 and June 29)"
+   ],
+   "breaks_when": "A changed link or total format makes the comparison with Open States empty.",
+   "watched_by": [
+    {
+     "by": "legislators/pa_votes_feed.py",
+     "what": "stops when a link has no number; a total it cannot read is unknown and shows as different"
+    }
+   ],
+   "unwatched": "No scheduled job reads it yet, so nothing notices a frozen feed.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "www.palegis.us/{chamber}/rss/session/votes"
+   ]
+  },
+  {
    "id": "PA.rss_schedule",
    "state": "PA",
    "source": "palegis.us committee schedule RSS",
