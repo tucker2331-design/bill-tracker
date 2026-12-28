@@ -161,7 +161,7 @@ J.write(re_, ce, se, roe)
 check("... and the previous roster tab is left alone (never replaced by an empty list)", "Committee_Roster" not in se.tabs)
 
 
-# A new session without a list yet: last session's members must not stand on its bills (assumptions_audit #222)
+# A new session without a list yet: last session's members must not stand on its bills (assumptions_audit #223)
 def held_list(sh): return len(sh.tabs["Committee_Roster"].cells["A1"]) - 1
 def payload_of(sh): return json.loads(sh.tabs["Bill_Tracker"].cells[J.COMPLETENESS_CELL][0][0])
 def _lost(sh, tab, *a, **k):

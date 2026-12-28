@@ -11,9 +11,16 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-28] fix | Every test also runs on later dates, and a new session drops the old committee members
 Two items from the ranked list for the 2027 sessions. No visible change today.
 - **Decided:** none
-- **Learned:** a saved list has to say which session it is from, [[failures/assumptions_audit]] #222; all 84 tests pass on five dates up to two years ahead, [[knowledge/session_rollover_2026_27]]
+- **Learned:** a saved list has to say which session it is from, [[failures/assumptions_audit]] #223; all 84 tests pass on five dates up to two years ahead, [[knowledge/session_rollover_2026_27]]
 - **Ideas:** none
 - **Left over:** member pages keeping 2027, on the ranked list, [[knowledge/session_rollover_2026_27]]
+
+## [2026-12-28] fix | Every member gets a party, from a live list and not a saved copy
+One missing delegate turned out to be a fault that hits anyone who changes office, in every state. Fixed at the cause; the forecasts already locked for 2027 are untouched.
+- **Decided:** no hand-added members (owner's principle, *"theres nothing sustainable or consistent about doing that"*); the alarm waits for a yes, [[state/open_anti_patterns]] #26
+- **Learned:** a saved, name-matched list dropped 86,850 votes since 2017, and Open States moves people to a new folder when they change office, [[failures/assumptions_audit]] #222, [[architecture/members]]
+- **Ideas:** none
+- **Left over:** switching the 2027 member calls to the fuller data, and the alarm, [[state/open_anti_patterns]] #26
 
 ## [2026-12-28] fix | Every test is now run by a job, and what could break next is ranked
 Nine tests ran nowhere and one was failing; the new check caught a tenth within the hour. No site changes. The Virginia measurements behind two held changes are written down.
