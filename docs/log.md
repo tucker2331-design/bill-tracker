@@ -43,6 +43,13 @@ The two small steps proposed earlier were mostly stage 2 work, while the tougher
 - **Ideas:** none
 - **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
 
+## [2026-12-28] fix | Virginia's same-day actions keep the state's own order
+Replayed 2026 days through the calendar engine from the frozen file and from the per-bill list, and found a second fault in how we read that list. The bill job was started by hand to re-read its 538 bills.
+- **Decided:** none
+- **Learned:** LIS's clock times can't order a day's actions, [[failures/assumptions_audit]] #220; after a session closes, member pages need its history from somewhere other than the frozen file, [[state/open_anti_patterns]] #25
+- **Ideas:** none
+- **Left over:** the calendar fix, the committee rule and the alarm fixes wait for the owner, [[state/current_status]]
+
 ## [2026-12-28] fix | Virginia's January rehearsed: withdrawn actions left out, vote numbers kept
 Compared the state's per-bill list with its frozen history file, row by row. About ten single requests to LIS by hand, one at a time, public data of 2026 and 2027 only (HB111, SB102, and the history and bills files).
 - **Decided:** owner wants auditing and future prep to go on without waiting, [[workflow/rules_register]]

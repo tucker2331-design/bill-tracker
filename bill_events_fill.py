@@ -40,7 +40,7 @@ FETCHES_PER_RUN = 150
 CELL_LIMIT = 49_000
 # Part of every bill's signature. Raise it when the state adapter starts reading the events differently, so bills
 # already in the cache are read once more instead of keeping what the old reading gave them.
-READING = "2"   # 2 (2026-12-28): withdrawn events left out, roll-call numbers kept
+READING = "3"   # 2: withdrawn events left out, roll-call numbers kept. 3: same-day actions in the state's own order
 
 
 def _newest(rows, parse_date):

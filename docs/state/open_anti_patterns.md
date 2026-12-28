@@ -411,6 +411,13 @@ yet on a live site. Numbers 1 to 3 are simulated and pinned in the test, so a fi
    check the same rows again against that session's own minutes.
 **Not fixed yet:** each changes when an alarm sounds or when a site updates, so the owner agrees first. **Linked from** [[state/current_status]].
 
+## 25. Virginia's member pages lose 2027 once the 2028 session opens (found 2026-12-28)
+**Where:** `legislators/va_job.closed_codes` and `legislators/va_history.closed_session`.
+**What:** a finished session is read only if it is on the approved list in `lis_authorization.py`, which holds 2025 and 2026. When 2028 becomes the active session (about November 2027), 2027 is on neither side and silently disappears
+from every member page. Adding it to the list is not enough: finished sessions are read from `HISTORY.CSV`, and 2027's copy is frozen at July 2026. **Fix plan:** the owner adds 2027 to the list, and finished sessions take
+missing actions from the saved per-bill events, as the bill job does.
+**Visible?** No. **Needed by:** November 2027. **Linked from** [[state/current_status]].
+
 ## How this page is kept current
 
 - Every new silent-fallback discovered: add here with location + fix plan + severity.
