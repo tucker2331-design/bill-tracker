@@ -2,7 +2,7 @@
 tags: [workflow, process, research, redlines]
 updated: 2026-12-28
 status: active
-open_loop: six stages agreed; the tests at each gate and two next steps wait for the owner
+open_loop: six stages agreed; the tests at each gate wait for the owner; both stage 1 steps are done and gate 1 is not passed ([[testing/redlines_stage1]])
 answers: what are our R&D stages | what must each stage prove | what stage is redlines at | what stage is the drafting room at | how do we test before moving a stage | who tests our work | how does Apple test its software | how do the best companies run R&D | how does Apple do R&D | what is the next step on redlines
 ---
 
@@ -136,7 +136,10 @@ at random, and about half are the House and Senate twins of the others, so the n
 **What "perfect" can honestly mean for problem 2:** show every change to a line, and to everything that line relies on, and say what was
 not checked. That can be complete. A promise that "this bill was not gutted" is a judgement and can't be.
 
-## The next small step on each (not started, not yet approved)
+## The next small step on each (both done 2026-12-28)
+**Results: [[testing/redlines_stage1]].** An ordinary AI chat found every core line three times out of three on one bill, so problem 1 may be dropped if two more
+bills agree. Three real cases were found, but large groups noticed each one fast. Gate 1 is not passed. The plan as written follows.
+
 Corrected 2026-12-28: the first version proposed stage 2 work. Redlines is at stage 1, so gate 1's own proof comes first.
 
 **Problem 1, finding the language: try the ordinary tools.** Take one bill the team knows well. A fresh Claude, told only what the group cares about in
@@ -151,7 +154,7 @@ relies on (a definition, an exception, a cited section, an amount, a date, a pen
 - *Teaches:* whether this really hurts people, and what "everything a line relies on" includes.
 - *Stop:* nobody can name a case, or it was noticed in time without trouble. Then the problem may not be worth solving.
 
-**What the owner gives, once, for both:** one to three bills where wording the team cared about was changed or weakened, and a sentence on what happened. The same bill can serve
+**No longer needed from the owner** (2026-12-28: *"i don't need to give u examples of a bill getting gutted you can find that"*)**:** one to three bills where wording the team cared about was changed or weakened, and a sentence on what happened. The same bill can serve
 both steps. The gate still needs three cases from at least two people, so a teammate is asked later. If a bill isn't one of the 24 we hold, its
 versions are read from the state's public pages within the usual limit. The team's picks and positions are strategy and stay out of this public repo.
 
