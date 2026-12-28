@@ -76,6 +76,28 @@ def read_prior(ws, cell: str) -> Optional[Dict[str, Any]]:
     return v if isinstance(v, dict) else None
 
 
+def roster_outdated(comp: Dict[str, Any], prior: Optional[Dict[str, Any]], fresh: bool) -> bool:
+    """True when the saved committee list belongs to another session than the bills now published. Without a fresh list the old one is
+    kept, which is right within a session; across one it would show last session's members on the new bills. No members is the
+    honest answer then. `roster_session` in the payload says whose list is SAVED, "" when unknown
+    (a first run, or a payload that did not read), and an unknown one is kept. The payload is written before the
+    list, so it keeps the old answer here and `roster_saved` corrects it: a write that fails is then made good by the next run."""
+    now, prior = comp.get("session_code"), prior or {}
+    was = prior["roster_session"] if "roster_session" in prior else prior.get("session_code") or ""
+    comp["roster_session"] = was
+    if fresh or not now or not was or was == now:
+        return False
+    comp["roster_status"] = f"{comp.get('roster_status')}; the list from {was} is not shown for {now}"
+    return True
+
+
+def roster_saved(sheet, tab: str, cell: str, comp: Dict[str, Any]) -> None:
+    """After a fresh committee list is saved: say it is this session's. One write, and only when the answer changes."""
+    if comp.get("roster_session") != comp.get("session_code"):
+        comp["roster_session"] = comp.get("session_code")
+        sheet.worksheet(tab).update(values=[[json.dumps(comp, ensure_ascii=False)]], range_name=cell, value_input_option="RAW")
+
+
 def hold(ws, cell: str, prior: Dict[str, Any], held: Dict[str, Any], reason: str, now_utc: str) -> Dict[str, Any]:
     """Keep the rows on screen and stamp the refusal on the prior payload, in one single-cell write. Returns the payload
     written."""

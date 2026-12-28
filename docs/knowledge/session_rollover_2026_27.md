@@ -18,9 +18,9 @@ Ordered by harm times likelihood. Every one of them is found, and the first thre
 | 4 | **Pennsylvania:** bills sit in committees whose member lists are still empty, until each chamber names its members | certain for some days or weeks | Jan 5 | [[architecture/state_health]] |
 | 5 | **Virginia:** the 2027 crossover day not marked on the calendar | certain until the date is published | mid-February | [[state/current_status]] READY 6 |
 | 6 | **Virginia:** 2027 missing from member pages | certain | Nov 2027 | #25 |
-| 7 | **Pennsylvania:** last session's members left on committees, because the saved list doesn't say which session it is from | not this time, the saved list is empty | Jan 2029 | `pa_bill_tracker.write`; no fix yet |
+| 7 | **Pennsylvania:** last session's members left on committees, because the saved list doesn't say which session it is from | fixed 2026-12-28 for Pennsylvania and California | Jan 2029 | [[failures/assumptions_audit]] #223 |
 
-California already changed sessions on December 7 and holds real 2027-28 data. New York changes over by itself on January 1, once its 2027 list has a bill. Every test also passes with the clock set to six future dates.
+California already changed sessions on December 7 and holds real 2027-28 data. New York changes over by itself on January 1, once its 2027 list has a bill. Every test runs on five later dates, up to two years ahead, each time code changes (`tools/future_dates.py`).
 
 ## The plan, as first checked
 Checked 2026-11-20 (owner priority: session-critical bill tracking first). Dates follow each state's constitutional

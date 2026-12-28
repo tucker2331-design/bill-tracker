@@ -15,6 +15,13 @@ The replay with the recovered votes, a check of stated chances, eight other "can
 - **Ideas:** none
 - **Left over:** none
 
+## [2026-12-28] fix | Every test also runs on later dates, and a new session drops the old committee members
+Two items from the ranked list for the 2027 sessions. No visible change today.
+- **Decided:** none
+- **Learned:** a saved list has to say which session it is from, [[failures/assumptions_audit]] #223; all 84 tests pass on five dates up to two years ahead, [[knowledge/session_rollover_2026_27]]
+- **Ideas:** none
+- **Left over:** member pages keeping 2027, on the ranked list, [[knowledge/session_rollover_2026_27]]
+
 ## [2026-12-28] research | Pennsylvania forecast, one more small step, locked for 2027
 Bills a sponsor files alone get out of committee twice as often as those filed in a stack of five to nine. Nothing on any site changed.
 - **Decided:** none; round 5 is locked beside round 4, [[testing/pa_replication]]
