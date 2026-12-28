@@ -1,4 +1,5 @@
 name: "ALL · Bills · Check — outside checks per state"
+run-name: "ALL · Bills · Check — outside checks per state ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
 # The outside checks of every state but Virginia (owner 2026-12-15: "full health checks for all states … at least up to
 # VA standards"). A job that is NOT the bill job re-reads each state's source on its own and compares it with what that

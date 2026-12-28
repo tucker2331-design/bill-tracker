@@ -15,6 +15,22 @@ Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo
 - **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
 - **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
 
+## [2026-12-28] fix | A good re-run now clears the check it repaired, in every state
+First pass of the site-checking job. Pennsylvania's outside check had passed on a re-run, but Health still showed it failing. All pages of
+the Virginia and Pennsylvania sites were opened at desktop and phone width: none failed.
+- **Decided:** none
+- **Learned:** four jobs could not clear a failure by a re-run, [[failures/assumptions_audit]] #216; California's red build mark is a second, unused build and its site is current, [[architecture/multi_state_config]]
+- **Ideas:** none new; the owner's four are being listed by the War Room thread
+- **Left over:** the plan for that bug log waits for the owner's go, [[state/current_status]]
+
+## [2026-12-28] research | How the best companies run R&D, and stages for us
+Owner: *"Read full sources. Then tell me what our stages should be, what each one has to prove, where redlines really is, and the next small
+step on both problems."* Nothing built, tested or downloaded from LIS; a word count on stored bills only.
+- **Decided:** none; six stages and two small steps are proposed to the owner, [[workflow/rnd_stages]]
+- **Learned:** redlines is at about stage 2, ahead of the drafting room; Virginia marks new and struck words itself, [[workflow/rnd_stages]]
+- **Ideas:** the study and both redlines problems moved on, [[ideas/idea_list]]
+- **Left over:** the owner's answer; the Harvard article on Apple and two books were not obtained, [[workflow/rnd_stages]]
+
 ## [2026-12-28] check | The filing lock stops an unfiled project thread
 A fresh thread tried to finish without filing and was stopped; it filed and finished. The owner uploaded the plugin.
 - **Decided:** none

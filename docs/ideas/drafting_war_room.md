@@ -319,8 +319,8 @@ because that's the wrong question for where we are. Don't run the 60-bill test o
 - **The two problems to solve instead (owner):** (1) *"Identifying the language that matters, in a way that's consistent and doesn't
   need intensive knowledge from the lobbyist. Nobody should have to highlight a whole bill."* (2) *"Noticing when a change guts that
   language. We want this side to be perfect eventually."*
-- **What comes next** is not this test. The owner asked for a study of how the best companies run R&D, then our stages, what each
-  must prove, and the next small step on both problems: [[workflow/rnd_lane]].
+- **What comes next** is not this test. The study the owner asked for is done: proposed stages, where each problem stands, and a
+  next small step on both, none of it started: [[workflow/rnd_stages]].
 - **What was called off, so it is recognised if it comes back:** an agent's plan, never approved and never run, to score plain software on
   60 amended Virginia 2026 bills against an agent-written answer key, with a limit on misses and false alarms and up to 500
   downloads from Virginia's site.
