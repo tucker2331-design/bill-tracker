@@ -24,6 +24,8 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | An R&D lane: long-term work that moves only on spare time and usage | Live | in use; transcripts first, drafting room second | [[workflow/rnd_lane]] |
 | A lock so a thread can't close until everything worth keeping is filed | Live | does not turn on in project threads (2026-12-28); needs a fix | [[workflow/project_setup]] |
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
+| Run R&D the way the best companies do: study them in depth, then set our own stages | Approved | research job, full sources; then propose the stages to the owner | [[workflow/rnd_lane]] |
+| Redlines: help a lobbyist find the language to protect, consistently and without deep knowledge | Talking | the second half of redlines; after the first test | [[workflow/rnd_lane]] |
 | Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |
 | Compare whole versions so nobody has to highlight a long bill | Testing | part of the redlines test | [[ideas/drafting_war_room]] §12 |
 | Who weakened the line: votes on the version that cut it | Talking | after the redlines test | [[ideas/drafting_war_room]] §12 |
