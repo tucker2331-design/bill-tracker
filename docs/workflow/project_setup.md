@@ -2,7 +2,7 @@
 tags: [workflow, process]
 updated: 2026-12-28
 status: active
-answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread | how does the filing lock run in project threads | what is the filing lock plugin | the filing lock stopped working
+answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends | does the job skill load in a project thread | why is a skill unknown in a project thread | how does the filing lock run in project threads | what is the filing lock plugin | what if the filing lock stopped working
 ---
 
 # One Claude project, one thread per job
