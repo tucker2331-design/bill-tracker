@@ -76,7 +76,7 @@ Read on 2026-12-28. "Gap" is what is still open.
 
 | Kind | What catches it now | Gap |
 |---|---|---|
-| `alarm` | every watched job must be able to clear by a good re-run (#216); the scheduled read traces each new red line | nothing proves that every other alarm can clear. The biggest kind lately, so it is next |
+| `alarm` | every alarm with a memory is broken and repaired in a test, and must clear (`test_alarms_clear.py`); the scheduled read traces each new red line | five cases that cannot clear, none seen live yet ([[state/open_anti_patterns]] #24) |
 | `slip` | undefined names, types, the approved-design pixel check, reviewers | none new |
 | `assumed` | every source's assumptions are registered ([[architecture/state_source_register]]) | a new setting inside our own code has only the reviewers |
 | `source` | retries, later tries the same day (#215), each source's own clock | an outage longer than a day still shows red, as it should |

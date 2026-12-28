@@ -183,6 +183,7 @@ jobs:
             test_evidence.py \
             test_brain.py \
             test_bug_checks.py \
+            test_alarms_clear.py \
             test_team_sql.py; do
             echo "::group::$t"
             if python3 -u "$t"; then echo "PASS  $t"; else echo "FAIL  $t"; fail=1; fi
