@@ -377,7 +377,8 @@ session, an action posted at 2 pm reaches the bill card the next night, not the 
 Tier-B refresh keys on a HISTORY.CSV hash that can no longer change (its 6-hour TTL still refetches).
 **Worse than first written (measured 2026-12-28):** the calendar takes every bill action from this file and nothing else, and only counts what the file holds. The file has 0 rows after 2026-07-30, so from January 13 the
 calendar would show meetings with no bill actions on them, and no alarm would ring. 594 actions since November 1 are missing from it now. **Fix built, waiting for the owner's yes:** the calendar adds the missing actions from the
-`Bill_Events` tab the bill job already keeps, with no extra request to LIS.
+`Bill_Events` tab the bill job already keeps, with no extra request to LIS, and rings when recent floor days have no bill action at all ([[testing/va_two_sources]]).
+**Also needed before a finished session or a retired file:** the bill job stops loudly if the file is ever empty.
 **Visible?** Yes, partly: `history_behind_lis` on Health catches anything `BILLS.CSV` has seen; same-day lag is not
 counted. **Fix options (decide before Jan 13):** (a) during a meeting window, also fetch events for bills on that day's
 dockets (the calendar knows them); (b) key the calendar's Tier B on `BILLS.CSV`'s `Last_actid`; (c) confirm with LIS
@@ -392,7 +393,7 @@ drive output. Today they can change a bill's "where it is" to the refid's commit
 **Visible?** No. **Fix options:** (a) an internal text cross-check that only COUNTS these on Health; (b) ask LIS which
 field is right; (c) prefer the committee from HISTORY.CSV-era rows when an event's refid differs and the bill has no
 referral event between them; (d) **best, found 2026-12-28:** the event's own `EventCode` names the committee and was right in every
-case where the two differ ([[knowledge/lis_api_reference]]). It also settles SB102 and SB139 at once, with no second file and no reading of words. Needs the owner's yes. **Linked from** [[state/current_status]].
+case where the two differ ([[knowledge/lis_api_reference]]). It also settles SB102 and SB139 at once, with no second file and no reading of words. Measured on every action of all 538 bills: 5 wrong places on the site today, HB49, SB145 and SB468 among them ([[testing/va_two_sources]]). Needs the owner's yes. **Linked from** [[state/current_status]].
 
 ## 24. Alarms that cannot switch themselves off (found 2026-12-28 by breaking and repairing every one)
 **Measured** (`test_alarms_clear.py`): every alarm with a memory fires on a fault and clears once the fault is repaired, except these. None has happened

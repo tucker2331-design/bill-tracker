@@ -179,6 +179,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Testing & Metrics
 - [[ny/testing/validation_plan]] — New York fixture, dry-run, and live-write validation plan
 - [[ny/testing/quality_audit]] — New York structural indicators, time coverage, health counters, and open audit items
+- [[testing/va_two_sources]] — Virginia's per-bill events against its frozen history file, and the action code against the committee field: every number behind the two held Virginia changes.
 - [[testing/va_data_quality_audit]] — **ACTIVE (owner 2026-06-25): "clean sustainable data" optimization — the live Health-tab edges to smooth (invariant_violations=1, gap-classification, unknown_refid cohort, Ledger-collapse volume, legevent recovery). Section 9 still 0.**
 - [[testing/crossover_week_baseline]] — Feb 9-13, 2026 as the benchmark; PR-by-PR bug count ledger
 - [[testing/crossover_audit]] — full-window tier-A audit of Sheet1 vs LIS website (ground truth)

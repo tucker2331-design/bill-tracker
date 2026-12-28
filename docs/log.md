@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | Every test is now run by a job, and what could break next is ranked
+Nine tests ran nowhere and one was failing. No site changes. The Virginia measurements behind two held changes are written down.
+- **Decided:** none; three held changes wait for the owner, [[state/current_status]]
+- **Learned:** a typed list of tests had gaps, [[failures/assumptions_audit]] #221; Virginia's action code and per-bill events, measured on every bill, [[testing/va_two_sources]]
+- **Ideas:** none
+- **Left over:** the ranked list of what could go wrong as the 2027 sessions open, [[knowledge/session_rollover_2026_27]]
+
 ## [2026-12-28] research | Redlines stage 1: harder chat tests, and a change nobody noticed
 Nine more fresh tries: two little-known bills with a vague request, and one gutted bill with both versions handed over. Texts came from our stored copies; no state website was used.
 - **Decided:** none; dropping one half and narrowing the other is recommended and waits for the owner, [[state/current_status]]
