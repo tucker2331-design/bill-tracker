@@ -71,6 +71,11 @@ ok([(g[0], g[1]) for g in grid[1:]] == [("HB1515", "2026"), ("HB1", "2027")] and
    "2026 replaced, 2027 kept")
 ok(summ == {"called": 2, "live": {"session": "2027"}} and S.keep_others([], rows, {"called": 2})[1] == {"called": 2}, "the live note stays")
 
+text = ["SB9", "2026", "S:Rules", "", "15", "8", "6", "0", "9", "0", "[]"]        # as the sheet gives a row back
+ok(S.kept_row(text)[4:10] == [15, 8, 6, 0, 9, 0] and S.kept_row(text)[1] == "2026", "counts go back as numbers, codes stay text")
+ok(S.kept_row(["SB9", "2026"]) == ["SB9", "2026"] + [""] * 9 and S.kept_row(text[:4] + ["x"])[4] == "x", "short rows are padded, a bad count is left to be reported")
+ok(all(isinstance(c, int) for g in S.keep_others([S.HEADER, text], [], {})[0][1:] for c in g[4:10]), "a replay keeps them as numbers too")
+
 # a changed pinned file serves nothing
 real = S.SPEC
 tmp = ""

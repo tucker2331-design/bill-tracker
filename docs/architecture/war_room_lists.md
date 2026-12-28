@@ -26,16 +26,23 @@ It runs daily (cadence: [[knowledge/lis_api_safety]]) and stops early when nothi
 Each reason is counted in the run's log.
 
 ## How right it is
-As if it were **January 25, 2026**, against how members then voted (backtest run 52390569230): 1,091 of 2,353 open bills had a list, 803 were waiting for a subcommittee.
+Run on the 2026 session as if it were an earlier day, then compared with how members voted. **Calls made within 3 days of the vote were right 5,033 of 5,308 times (95%); calls made more than a week ahead, 5,942 of 6,670 (89%)** (Jan 20, Feb 2 and Feb 9 together; the same
+bill can count on more than one of those days). The
+lists are redone daily, so what a team reads just before a vote is the first kind.
 
-| Chamber | Bills later voted on | Calls right | Voters who were not on the list |
-|---|---|---|---|
-| House | 368 | 1,810 of 1,971 (91.8%) | 86 of 3,149 |
-| Senate | 601 | 5,190 of 5,796 (89.5%) | 467 of 8,565 |
+| As if it were | Bills with a list | Calls right | of those, vote within 3 days | Voters not on the list |
+|---|---|---|---|---|
+| Jan 20 (run 52395055067) | 979 of 2,134 open | 7,147 of 7,947 (89.9%) | 1,525 of 1,634 (93.3%) | 533 of 11,188 |
+| Jan 25 (run 52390569230) | 1,091 of 2,353 | 7,000 of 7,767 (90.1%) | not split out | 553 of 11,714 |
+| Feb 2 (run 52395058404) | 817 of 2,362 | 4,061 of 4,268 (95.1%) | 2,077 of 2,172 (95.6%) | 297 of 7,519 |
+| Feb 9 (run 52395061741) | 444 of 2,362 | 1,529 of 1,612 (94.9%) | 1,431 of 1,502 (95.3%) | 160 of 2,827 |
 
-The backtest guesses each room's members from who voted there, because no dated list from January 2026 was kept; the live run has LIS's own list.
+These tests guess each room's members from who had been voting there, because no dated list from January 2026 was kept; the live run has LIS's own list.
 
-The page's footer quotes a different test, the **2026 replay** (13,393 of 14,092, 95%), which knew the votes up to the evening before and who turned up. The live lists face the harder case.
+**On real 2027 bills (preview run 52395051482, Dec 28):** 48 lists out of 84 open bills; 35 have no committee yet and 1 waits for a subcommittee. All 48 name the committee the bill is in and its 15 voting
+members, checked against our own committee and bill tabs. 313 of 720 members got a call; the rest say "can't call". The run asked LIS 15 questions.
+
+The page's footer quotes a different test, the **2026 replay** (13,393 of 14,092, 95%), which knew the votes up to the evening before and who turned up. So the footer now says that, and that calls made further ahead are right less often.
 
 ## Assumptions, and what would notice
 | Assumption | How it breaks | What notices |
@@ -43,3 +50,4 @@ The page's footer quotes a different test, the **2026 replay** (13,393 of 14,092
 | A vote's code names its room (`H14003V12`: committee 14, subcommittee 3) | LIS changes the pattern | committees not recognised are counted and alarmed |
 | The roster is current | LIS is late after a reshuffle | voters not on the list are counted for every finished bill (`voters_not_listed`) |
 | `HISTORY.CSV` joins votes to bills | It is frozen, as it has been for 2027 since July 30, 2026 | `votes_without_ballots`: lists stay, the recorded votes stay blank |
+| Google's CSV of the tab starts with our header | A tab holding only text: Google folds rows into the header and the page finds no lists (seen on the preview tab, 2026-12-28) | counts are written as numbers (`test_serve_calls.py`) and the page now says the header is one row; a header that doesn't match reads "can't call" |

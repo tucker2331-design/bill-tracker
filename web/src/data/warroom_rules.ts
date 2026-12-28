@@ -75,6 +75,11 @@ function summary(cell: string | undefined): CallsSummary | null {
   }
 }
 
+/** How the calls did in the last whole session, in words, and what that test was. One template for both places that say it. */
+export const testWords = (s: CallsSummary): string =>
+  `Tested on ${s.testYear}, the evening before each vote: calls were right ${s.calledRight.toLocaleString()} of ${s.called.toLocaleString()}; `
+  + `${s.cantCall.toLocaleString()} of ${s.ballots.toLocaleString()} votes were can't call. Calls made further ahead are right less often.`;
+
 /** Parse the whole tab. The header is CONFIRMED, cell for cell (gviz serves the first sheet for a missing tab). */
 export function parseCallsGrid(rows: string[][]): CallsLoad {
   const head = rows[0];

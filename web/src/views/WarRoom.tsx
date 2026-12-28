@@ -29,6 +29,7 @@ import { SOURCE } from "../config";
 import { STATE, chamberLabel, billLabel } from "../states";
 import {
   loadCalls, callsFor, laneBills, dayCount, daySlots, dateKeyOf, type BillCalls, type CallsLoad,
+  testWords,
 } from "../data/warroom";
 
 const shortDate = (key: string) => formatDate(key, "date", STATE.timezone);
@@ -183,8 +184,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
         The week: the meeting schedule, each meeting with the bills it lists. Members: the vote model's calls for the
         room's first vote — yes or no only when the chance is at least 81 in 100 either way, otherwise can't call.
-        {sum ? <> In the {sum.testYear} replay, calls were right {sum.calledRight.toLocaleString()} of {sum.called.toLocaleString()};
-          {" "}{sum.cantCall.toLocaleString()} of {sum.ballots.toLocaleString()} votes were can't call.</>
+        {sum ? <> {testWords(sum)}</>
           : <> No calls are served right now, so every member reads can't call.</>}
         {" "}Position and contacts: your team's own entries.
       </div>

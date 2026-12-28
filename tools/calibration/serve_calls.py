@@ -94,11 +94,19 @@ def bill_rows(te, p):
     return out, tot
 
 
+def kept_row(r):
+    """A row read back from the tab, as it was first written. The sheet answers in text; the six counts go back as numbers,
+    because in a tab of nothing but text Google's CSV folds rows into the header, and the page then finds no lists
+    (seen on the preview tab, 2026-12-28). A count that is not a number stays as it is: the page skips and reports the row."""
+    r = (list(r) + [""] * len(HEADER))[:len(HEADER)]
+    return [int(c) if 4 <= i <= 9 and str(c).strip().isdigit() else c for i, c in enumerate(r)]
+
+
 def keep_others(old, rows, summary):
     """The tab also holds this session's lists (live_calls.py), and a list made before a vote cannot be made again. So a
     replay replaces only its own sessions' rows, and keeps the live run's note in the summary cell."""
     mine = {r[1] for r in rows}
-    kept = [r[:len(HEADER)] for r in old[1:] if r and r[0] and r[1] not in mine]
+    kept = [kept_row(r) for r in old[1:] if r and r[0] and r[1] not in mine]
     was = json.loads(old[0][12]) if old and len(old[0]) > 12 and old[0][12] else {}
     return [HEADER] + rows + kept, {**summary, **({"live": was["live"]} if "live" in was else {})}
 

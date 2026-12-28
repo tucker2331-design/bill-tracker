@@ -498,7 +498,7 @@ def live_inputs(sheet):
 
     def children(com):
         if com not in subs:
-            subs[com] = {c["number"]: c["committee_id"] for c in fetcher.subcommittees(by_code[com]["committee_id"])}
+            subs[com] = {c["number"]: c for c in fetcher.subcommittees(by_code[com]["committee_id"])}
         return subs[com]
     memo: dict = {}
 
@@ -507,9 +507,14 @@ def live_inputs(sheet):
             if len(room) == 3:
                 memo[room] = by_key.get(va_roster.committee_key(room[0], by_code[room]["name"]), [])
             else:
-                cid = children(room[:3]).get(room)
+                cid = children(room[:3]).get(room, {}).get("committee_id")
                 memo[room] = [(m["member_number"], m["role"]) for m in fetcher.roster_for(cid)] if cid else []
         return memo[room]
+
+    def title_of(room):
+        """The room as the page names it: the bill page's own words for the committee, then LIS's name for the subcommittee."""
+        whole = va_roster.committee_key(room[0], by_code[room[:3]]["name"])
+        return whole if len(room) == 3 else f"{whole} · {children(room[:3])[room]['name']}"
 
     class Rooms(dict):
         """{'H14': {'name', 'subs'}}; whether it has subcommittees is asked of LIS only when a bill needs it."""
@@ -520,7 +525,8 @@ def live_inputs(sheet):
         def __contains__(self, com):
             return com in by_code
     return {"session": str(year), "year": year, "bills": bills, "hist": _dated(hist), "votes": votes, "people": people,
-            "summaries": summaries, "rooms": Rooms(), "roster_of": roster_of, "stats": {**pstats, "events_unreadable": unreadable},
+            "summaries": summaries, "rooms": Rooms(), "roster_of": roster_of, "title_of": title_of,
+            "stats": {**pstats, "events_unreadable": unreadable},
             "fetcher": fetcher}
 
 
@@ -673,17 +679,19 @@ def main(argv):
         raise RuntimeError(f"DATA_ANOMALY: {SC.TAB} is empty or does not have the expected header; nothing written")
     summary = json.loads(grid[0][12]) if len(grid[0]) > 12 and grid[0][12] else {}
     s, was = inp["session"], summary.get("live", {})
-    pad = lambda r: (r + [""] * 11)[:11]   # noqa: E731
-    others = [pad(r) for r in grid[1:] if r and r[0] and r[1] != s]
-    prev = {r[0]: pad(r) for r in grid[1:] if r and r[0] and r[1] == s}
+    others = [SC.kept_row(r) for r in grid[1:] if r and r[0] and r[1] != s]
+    prev = {r[0]: SC.kept_row(r) for r in grid[1:] if r and r[0] and r[1] == s}
     mark = fingerprint(inp)
     today = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     preview = "--preview" in argv
     if was.get("fingerprint") == mark and not dry and not preview:
         print(f"✅ [live_calls] nothing the lists are made from has changed since {was.get('generated_utc')}; {len(prev)} lists stay.")
         return 0
-    te, p, _chosen, live = run(inp, today)
+    te, p, chosen, live = run(inp, today)
     rows, _tot = SC.bill_rows(te, p)
+    for r in rows:
+        if r[0] in chosen:
+            r[2] = inp["title_of"](chosen[r[0]]["code"])
     voted = [b for b, x in inp["bills"].items() if corpus_bill(b) and place_of(inp["hist"].get(b, []), inp["year"])["voted"]]
     merged, counts = merge(prev, {r[0]: r for r in rows}, voted, s)
     live.update({k: counts[k] for k in ("voted_before_listed", "waiting_for_ballots", "finished_now", "voters", "voters_not_listed",

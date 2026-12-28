@@ -3,7 +3,7 @@
 // evidence is the model's OWN inputs for that member, measured before the vote, as k-of-n (P26). Every line is
 // one fixed template over those fields (P25): no sentence is written per member.
 import { useEffect, useState } from "react";
-import { loadCalls, callsFor, type BillCalls, type CallsLoad, type MemberCall } from "../data/warroom";
+import { loadCalls, callsFor, testWords, type BillCalls, type CallsLoad, type MemberCall } from "../data/warroom";
 import { useFeedOrAway } from "../state/live";
 
 const EVIDENCE: [string, string][] = [
@@ -35,8 +35,7 @@ export function MemberCalls({ bill, sessionCode }: { bill: string; sessionCode: 
           {(list as MemberCall[]).map((m) => <Member key={m.who} m={m} />)}
         </div>
       ))}
-      {s && <p className="mc-foot">{s.mode === "replay" ? `${s.testYear} replay: ` : ""}calls were right {s.calledRight.toLocaleString()} of
-        {" "}{s.called.toLocaleString()}; {s.cantCall.toLocaleString()} of {s.ballots.toLocaleString()} votes were can't call.</p>}
+      {s && <p className="mc-foot">{testWords(s)}</p>}
     </div>
   );
 }

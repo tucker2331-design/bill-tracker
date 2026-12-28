@@ -18,7 +18,8 @@ let lastOk: CallsLoad | null = null;
 
 export function loadCalls(epoch = 0): Promise<CallsLoad> {
   if (cached && cached.epoch === epoch) return cached.p;
-  const p: Promise<CallsLoad> = readSheet(sheetUrl(TAB))
+  const p: Promise<CallsLoad> = readSheet(sheetUrl(TAB, { headers: "1" }))   // said, not guessed: Google may fold rows into the header
+   
     .then((res) => (res.ok ? parseCallsGrid(parseCsv(res.text)) : { status: "unavailable", reason: "no_tab" } as CallsLoad))
     .catch((e) => {
       console.warn("War Room calls: read failed", e);

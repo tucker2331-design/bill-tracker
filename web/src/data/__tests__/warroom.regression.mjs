@@ -4,7 +4,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs \
  *         && node web/src/data/__tests__/warroom.regression.mjs
  */
-import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount, daySlots } from "/tmp/warroom_rules.mjs";
+import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount, daySlots, testWords } from "/tmp/warroom_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -102,6 +102,12 @@ is("timeline: unresolved first, then morning first; no-bill meetings left out",
 is("timeline: same hour, opposite chambers side by side", [slots[2].House.length, slots[2].Senate.length], [2, 1]);
 is("timeline: same chamber, same hour stack (option B), by name", slots[2].House.map((m) => m.committee), ["House Courts of Justice", "House Education"]);
 is("timeline: a joint meeting is kept, across both", slots[1].both.map((m) => m.committee), ["Joint Rules"]);
+
+is("the test line says what was tested, and that earlier calls do worse",
+  testWords({ mode: "replay", testYear: 2026, callEdge: 0.31, ballots: 22163, called: 14092, calledRight: 13393, cantCall: 8071, bills: 1989, generatedUtc: "" }),
+  "Tested on 2026, the evening before each vote: calls were right 13,393 of 14,092; 8,071 of 22,163 votes were can't call. Calls made further ahead are right less often.");
+is("a header with rows folded into it (gviz, all-text tab) is refused, not half read",
+  parseCallsGrid([CALLS_HEADER.map((h) => `${h} HB1 HB2`)]).status, "unavailable");
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);
