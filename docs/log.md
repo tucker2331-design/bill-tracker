@@ -8,6 +8,20 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] fix | Committee lists leave out members who have left
+Virginia's committee source keeps former members in its lists. Nothing was wrong on the sites yet; the January reshuffle would have shown them.
+- **Decided:** none
+- **Learned:** LIS marks a former member only with a removal date, [[failures/assumptions_audit]] #218
+- **Ideas:** none
+- **Left over:** none
+
+## [2026-12-28] research | Redlines stage 1: real gutted bills, and an ordinary AI chat
+Found three documented cases, read one bill version by version, and asked three fresh Claudes which lines matter in it. No state website was used; HB 650 came from our stored copies.
+- **Decided:** the owner doesn't need to supply examples of gutted bills, [[workflow/rnd_stages]]
+- **Learned:** an ordinary AI chat found every core line three times out of three on one bill; large groups noticed all three guttings fast; the key sentence can survive while everything enforcing it goes. Gate 1 is not passed, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner; status of the two redlines halves updated, [[ideas/idea_list]]
+- **Left over:** two more bills in the chat test, first-hand cases from two people, a teammate's judgement and the case against, [[testing/redlines_stage1]]
+
 ## [2026-12-28] build | Five team positions, approved and live
 The five words agreed on 2026-12-16, with the involved star, a question before each change and a history. Built for every state's War Room and opened in Virginia, Pennsylvania and California.
 - **Decided:** owner saw the picture and picked "Put it live", [[ideas/war_room_scoping]]

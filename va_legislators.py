@@ -107,7 +107,8 @@ def fetch_roster(legislator_rows, values):
     lc = head.index("Last Committee")
     stats.update(va_roster.coverage((r[lc].strip() for r in values[1:] if len(r) > lc), rows))
     stats.update({"roster_session": code, "roster_requests": fetcher.requests_made,
-                  "roster_committee_miss": fetcher.stats["committee_miss"]})
+                  "roster_committee_miss": fetcher.stats["committee_miss"],
+                  "roster_seats_left": fetcher.stats["seats_left"]})   # people LIS still lists after they left (#218)
     if not committees or fetcher.stats["committee_miss"]:
         stats["roster_status"] = (f"kept: LIS answered {len(committees)} standing committees with "
                                   f"{fetcher.stats['committee_miss']} miss(es); a partial roster is never written")
