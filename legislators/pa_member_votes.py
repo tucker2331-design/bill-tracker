@@ -7,6 +7,9 @@ WHO A VOTER IS (one rule for everybody, nobody named here):
   1. Open States' person id -> that person's PA member id (their own palegis.us link, states/members.pa_keys).
   2. No id on the vote: the one person whose name in Open States' directory is the printed name and who held a seat in
      that chamber on that day. If PA's own members feed lists that member id, it must be the same person.
+     When somebody changes chamber, Open States can drop their old seat (seen Dec 2026: a representative sworn in as a
+     senator). So when the directory has only one person of that name, and no seat of theirs in that chamber on
+     record, their official PA member page for that chamber counts as the seat ("former_page").
   3. Neither: the vote is KEPT under the printed name, counted, and the run fails its last step so Slack hears of it.
   A member already recorded on that roll call is never matched twice.
 
@@ -37,6 +40,7 @@ OVERLAP_DAYS = 2                        # asked again each run: the reader may s
 REPAIRS_A_RUN = 15                      # bills asked for by number because PA lists a vote we lack
 LATE_DAYS, GIVE_UP_DAYS = 3, 14         # a missing vote is asked for again between these ages
 SIDE = {"yes": "Y", "no": "N"}
+_PAGE = re.compile(r"palegis\.us/(house|senate)/members/bio/(\d+)")
 _ROOM = re.compile(r"^Committee vote \(([^)]+)\)")     # the room's name as Open States prints it; checked against the export
 # Alarm limits, each beside what it was measured at (2025-26 unless said).
 MAX_NO_TRACE = 0.02                     # 3 of 3,863 committee votes
@@ -63,12 +67,17 @@ class Voters:
             self.by_name[fold(p.name)].append(p)
 
     def find(self, ocd_id: str, printed: str, chamber: str, day: str) -> Tuple[str, str]:
-        """(member id, how) — how is "id", "name" or, when there is no id, why not."""
+        """(member id, how) — how is "id", "name", "former_page" or, when there is no id, why not."""
         if ocd_id in self.by_ocd:
             return self.by_ocd[ocd_id], "id"
         body = {"H": "House", "S": "Senate"}[chamber]
         hits = [p for p in self.by_name.get(fold(printed), []) if any(
             c == body and (s or "0000") <= day <= (e or "9999") for c, _d, s, e in p.roles)]
+        how, named = "name", self.by_name.get(fold(printed), [])
+        if not hits and len(named) == 1 and not any(c == body for c, _d, _s, _e in named[0].roles):
+            page = {(c, i) for c, i in _PAGE.findall(" ".join(named[0].links))}
+            if (body.lower(), self.by_ocd.get(named[0].ocd_id)) in page:
+                hits, how = named, "former_page"
         if len(hits) != 1:
             return "", "not_in_directory" if not hits else "two_people"
         mid = self.by_ocd.get(hits[0].ocd_id, "")
@@ -77,7 +86,7 @@ class Voters:
         there = self.feed.get(mid)                 # PA lists only who serves now, in the chamber they serve in now
         if there and M.surname(there[1]) not in hits[0].surnames:
             return "", "not_confirmed_by_pa"
-        return mid, "name"
+        return mid, how
 
 
 def official_moves(action_parts: Dict[str, List[dict]], histories: Dict[str, List[dict]], verb_class: Dict[str, str]) -> Official:

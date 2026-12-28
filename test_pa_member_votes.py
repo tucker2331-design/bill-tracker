@@ -19,9 +19,9 @@ def ok(c, what):
     n += 1
 
 
-def person(i, name, mid, chamber="lower", start="2023-01-03", end=""):
+def person(i, name, mid, chamber="lower", start="2023-01-03", end="", pages=None):
     return M.person({"id": f"ocd-person/{i}", "name": name, "family_name": name.split()[-1], "party": [{"name": "Republican"}],
-                     "links": [{"url": f"https://www.palegis.us/house/members/bio/{mid}/x"}] if mid else [],
+                     "links": [{"url": f"https://www.palegis.us/{c}/members/bio/{mid}/x"} for c in pages or [{"lower": "house", "upper": "senate"}[chamber]]] if mid else [],
                      "roles": [{"type": chamber, "district": str(mid or 1), "start_date": start, "end_date": end}]}, M.pa_keys)
 
 
@@ -38,6 +38,12 @@ ok(who.find("", "Eve New", "H", DAY) == ("", "not_confirmed_by_pa"), "PA's feed 
 ok(V.Voters(PEOPLE, {**FEED, "2": ("S", "BOB SAMPLE")}).find("", "Bob Sample", "H", DAY) == ("2", "name"), "a member who has since moved to the Senate keeps their House votes")
 ok(V.Voters(PEOPLE, {}).find("", "Bob Sample", "H", DAY) == ("2", "name"), "so does one who has left")
 ok(who.find("", "Flo Senator", "H", DAY) == ("", "not_in_directory"), "a senator does not vote in the House")
+# A representative sworn in as a senator: Open States dropped the old seat and kept the old page (Dec 2026).
+moved = person("h", "Gus Moved", "8", "upper", "2026-12-01", pages=["house", "senate"])
+ok(V.Voters([moved], {"8": ("S", "MOVED")}).find("", "Gus Moved", "H", "2026-05-01") == ("8", "former_page"), "a lost seat is read from PA's own page for that chamber")
+ok(V.Voters([moved, person("i", "Gus Moved", "9", "upper")], {}).find("", "Gus Moved", "H", "2026-05-01")[0] == "", "never when two people have the name")
+left = person("j", "Hal Left", "10", end="2025-06-01", pages=["house"])
+ok(V.Voters([left], {}).find("", "Hal Left", "H", DAY) == ("", "not_in_directory"), "never past the end of a seat on record")
 ok(who.find("ocd-person/zzz", "Nobody", "H", DAY)[0] == "", "an id we don't know is not a match")
 
 off = V.official_moves(
