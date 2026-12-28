@@ -177,4 +177,14 @@ ok(not S.answered(_tab(names=("accuracy",)), LATER, "PA"), "a check with no row:
 ok(not S.answered(_tab(), T0 + dt.timedelta(hours=27), "PA"), "the daily run never happened: try again")
 ok(not S.answered([], LATER, "PA") and not S.answered(_tab(when=LATER), T0, "PA"), "no tab, or a time in the future: try again")
 
+# January in Pennsylvania: the new session is listed before it holds a bill, and the site keeps the old one until then
+_L = ["2025_0", "2027_0"]
+_d = dt.date
+ok(S.pa_session_to_check(_L, "2025_0", lambda s: None, _d(2027, 1, 5)) == "2025_0", "listed, no action yet: compare what we hold")
+ok(S.pa_session_to_check(_L, "2025_0", lambda s: _d(2027, 1, 8), _d(2027, 1, 9)) == "2025_0", "first actions today: the job still has time")
+ok(S.pa_session_to_check(_L, "2025_0", lambda s: _d(2027, 1, 8), _d(2027, 1, 11)) == "2027_0", "three days on: the site is stuck, so fail")
+ok(S.pa_session_to_check(_L, "2027_0", lambda s: 1 / 0, _d(2027, 1, 9)) == "2027_0", "already on the newest: nothing else is read")
+ok(S.pa_session_to_check(_L, "", lambda s: 1 / 0, _d(2027, 1, 9)) == "2027_0", "the sheet names no session: the newest, as before")
+ok(S.pa_session_to_check(_L, "2023_0", lambda s: 1 / 0, _d(2027, 1, 9)) == "2027_0", "a session no longer listed: the newest")
+
 print(f"test_state_checks: {_checks} checks passed")
