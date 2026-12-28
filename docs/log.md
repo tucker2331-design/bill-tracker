@@ -31,6 +31,13 @@ calls. Tested on 2026 as if it were four different days, then on real 2027 bills
 - **Ideas:** none
 - **Left over:** the owner's yes or no, [[state/current_status]]
 
+## [2026-12-28] research | Pennsylvania forecast, one more small step, locked for 2027
+Bills a sponsor files alone get out of committee twice as often as those filed in a stack of five to nine. Nothing on any site changed.
+- **Decided:** none; round 5 is locked beside round 4, [[testing/pa_replication]]
+- **Learned:** six other ideas added nothing; stated chances are honest on average but a little too sure at the top, [[testing/pa_replication]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-28] fix | Every member gets a party, from a live list and not a saved copy
 One missing delegate turned out to be a fault that hits anyone who changes office, in every state. Fixed at the cause; the forecasts already locked for 2027 are untouched.
 - **Decided:** no hand-added members (owner's principle, *"theres nothing sustainable or consistent about doing that"*); the alarm waits for a yes, [[state/open_anti_patterns]] #26
