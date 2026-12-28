@@ -35,6 +35,9 @@ for typed in ("20261", "2025_0", "20252026", "2025"):
 assert T.in_python("x = 2027") == [1] and T.in_python('"""In 2026 it broke."""\ny = 3645  # 2026') == [], "notes are not code"
 job = "on:\n  schedule:\n    - cron: '1 1 * * *'\nenv:\n  YEAR: ${{ inputs.y || '2025' }}   # was '2023'\n"
 assert T.in_workflow(job) == [5] and T.in_workflow(job.replace("  schedule:", "  push:")) == [], "only jobs that start by themselves"
+for form in ("YEAR: 2027", "YEAR: '2027'", "run: python3 job.py --year 2027", "run: YEAR=2027 python3 job.py", "years: [2027]"):
+    assert T.in_workflow("on:\n  schedule:\n    - cron: '1 1 * * *'\n" + form + "\n") == [4], f"{form}: a year counts with or without quotes"
+assert T.in_workflow("on:\n  schedule:\n    - cron: '1 1 * * *'\n# since 2026\nname: x   # 2026\n") == [], "a comment is not code"
 with tempfile.TemporaryDirectory() as d:
     path = os.path.join(d, "job.py")
     for body, n in (("S = '20261'\n", 1), ("# typed-in session: why, and what notices\nS = '20261'\n", 0)):

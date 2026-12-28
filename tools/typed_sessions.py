@@ -38,7 +38,8 @@ def in_workflow(text: str) -> list[int]:
     code = [ln.split(" #")[0] if not ln.lstrip().startswith("#") else "" for ln in text.splitlines()]
     if not any(re.match(r"\s*schedule:\s*$", ln) for ln in code):
         return []
-    return [i for i, ln in enumerate(code, 1) if any(SESSION.fullmatch(q) for q in re.findall(r"[\"']([^\"']*)[\"']", ln))]
+    # Quotes are optional in YAML and in shell, so every value on the line is read, quoted or not (PR 388 review).
+    return [i for i, ln in enumerate(code, 1) if any(SESSION.fullmatch(w) for w in re.split(r"[\s\"'=,:|()\[\]{}]+", ln))]
 
 
 def scan(root: str = ROOT) -> tuple[list[str], int]:
