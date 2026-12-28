@@ -622,9 +622,9 @@ a.hl-vverify:hover { text-decoration: underline; }
 .pos-opt:hover:not(:disabled):not([aria-checked="true"]) b, .pos-inv:hover:not(:disabled) b { text-decoration: underline; }
 .pos-opt:disabled, .pos-inv:disabled { cursor: progress; }
 .pos-opt:focus-visible, .pos-inv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.pos-check { width: 20px; text-align: center; color: var(--accent); font-weight: 700; }
+.pos-check { width: 20px; text-align: center; color: var(--ink); font-weight: 700; }
 .pos-star { color: var(--ink-faint); }
-.pos-star.on { color: var(--accent); }
+.pos-star.on { color: var(--ink); }
 .pos-inv .pos-star { font-size: 18px; line-height: 1; }
 .pos-ask { background: var(--fill); border-radius: 8px; padding: 12px; font-size: 13px; }
 .pos-ask p { margin: 4px 0 0; color: var(--ink-soft); }
