@@ -22,7 +22,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | What transcripts show about how each committee behaves: bipartisanship, who gets time to speak, whether opponents get cut short, whose voices are favored, and more | Idea | after the prediction tries; must beat what competitors offer | [[testing/committee_transcripts]] |
 | Use the transcripts to improve predictions, since they hold how people feel about a bill | Testing | no gain on average; a lead on hard bills. Next: score "will Senate Finance shelve it" on its own | [[testing/transcript_prediction]] |
 | An R&D lane: long-term work that moves only on spare time and usage | Live | in use; transcripts first, drafting room second | [[workflow/rnd_lane]] |
-| A lock so a thread can't close until everything worth keeping is filed | Live | does not run in project threads (2026-12-28); file by hand there | [[workflow/project_setup]] |
+| A lock so a thread can't close until everything worth keeping is filed | Live | a plugin for project threads is built (2026-12-28), not proven there yet; file by hand until it is | [[workflow/project_setup]] |
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Run R&D the way the best companies do: study them in depth, then set our own stages | Approved | research job, full sources; then propose the stages to the owner | [[workflow/rnd_lane]] |
 | Redlines: help a lobbyist find the language to protect, consistently and without deep knowledge | Talking | the second half of redlines; after the first test | [[workflow/rnd_lane]] |

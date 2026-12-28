@@ -1,0 +1,6 @@
+{
+  "name": "bill-tracker-filing-lock",
+  "version": "1.0.0",
+  "description": "Stops a Bill Tracker thread from finishing until its notes are saved. Does nothing in any other work.",
+  "author": { "name": "Bill Tracker" }
+}

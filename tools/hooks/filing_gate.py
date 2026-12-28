@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
 """The lock inside a thread: it may not stop until what it learned is filed.
 
-Runs on Claude Code's Stop event. The merge rule on GitHub only sees threads that push code; a thread that researched,
-talked or decided never reaches it. This one runs whenever a thread tries to end its turn and refuses unless
-`tools/brain.py filed` ran after the last message it was sent, and nothing is left unsaved on this machine.
+The merge rule on GitHub only sees threads that push code; a thread that researched, talked or decided never reaches it.
+This one runs on two of Claude Code's events:
+  UserPromptSubmit  a message arrived: note the time, in a file beside the filing record.
+  Stop              the thread wants to end its turn: refuse unless `tools/brain.py filed` ran after that time and nothing
+                    is left unsaved on this machine.
+The conversation file is read too when there is one, because a message sent while Claude is working may reach only that.
+Project threads were seen without one (2026-12-28), so nothing depends on it.
 
-It is wired in `.claude/settings.json`, which a session started on this one repo reads. Project cloud threads, and sessions
-holding several repos, don't run that file's hooks, so nothing checks them here (docs/workflow/project_setup.md).
+This is the only copy of the lock. Two things can call it:
+  `settings`  `.claude/settings.json`, read by a session started on this one repo.
+  `plugin`    `tools/filing_lock_plugin/`, turned on for the owner's Claude account, which reaches what settings.json
+              can't: project threads and sessions holding several repos (docs/workflow/project_setup.md).
+Where both run, the plugin's call sees that settings.json noted the same message and stays silent.
 
 What it can't do: judge whether the notes are complete, or stop a person pressing Stop or closing the thread by hand.
 After MAX_BLOCKS refusals it lets go with a warning the owner sees, because a thread stuck in a loop burns the plan.
 """
+import contextlib
 import datetime
+import glob
 import json
 import os
 import re
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -26,6 +36,8 @@ MAX_BLOCKS = 3
 # decisions are often this short ("yes", "no AI"), so length says nothing (gemini_review_patterns #79).
 THANKS = {"thanks", "thank you", "thx", "ty", "ok thanks", "ok thank you", "great thanks", "perfect thanks"}
 MACHINE = {"task-notification"}
+CALLERS = ("settings", "plugin")
+KEEP_NOTES = 30 * 86400
 
 
 def _epoch(stamp):
@@ -66,21 +78,61 @@ def last_message(path):
     return found
 
 
+def _note_file(session, caller):
+    return f"{brain._state_file()}.{re.sub(r'[^A-Za-z0-9-]', '_', session)}.{caller}"
+
+
+def note_message(event, caller):
+    """Remember when a message arrived. One file per caller, because both callers run at the same moment."""
+    if event.get("prompt", "").lstrip().startswith(tuple(f"<{m}" for m in MACHINE)):
+        return
+    path = _note_file(event["session_id"], caller)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"at": time.time(), "prompt_id": event.get("prompt_id")}, fh)
+    for old in glob.glob(glob.escape(brain._state_file()) + ".*"):
+        with contextlib.suppress(FileNotFoundError):     # the other caller is tidying at the same moment
+            if os.path.getmtime(old) < time.time() - KEEP_NOTES:
+                os.remove(old)
+
+
+def read_note(event, caller):
+    try:
+        with open(_note_file(event.get("session_id", ""), caller), encoding="utf-8") as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return {}
+
+
+def settings_has_it(event):
+    """True when settings.json's copy of the call saw this same message, so it is live in this session and will check."""
+    mine, theirs = read_note(event, "plugin"), read_note(event, "settings")
+    return bool(mine.get("prompt_id")) and mine["prompt_id"] == theirs.get("prompt_id")
+
+
 def problems(event):
     if event.get("background_tasks"):
         return [], 0                # paused, not finished: it will be woken and asked again
-    msg = last_message(event["transcript_path"])
+    path = event.get("transcript_path") or ""
+    msg = last_message(path) if os.path.isfile(path) else None
+    noted = max(read_note(event, c).get("at", 0) for c in CALLERS)
+    # No trace of any message still means one was sent, so this thread must have filed at least once.
+    when = max(noted, msg[0] if msg else 0) or 1
     bad = brain.unsaved()
-    if msg:
-        thanks = not msg[2] and re.sub(r"[^a-z ]", "", msg[1].lower()).strip() in THANKS
-        if not thanks and brain.read_state().get("at", 0) < msg[0]:
-            bad.append("nothing was filed since the last message you were sent")
-    return bad, msg[0] if msg else 0
+    thanks = msg and not msg[2] and re.sub(r"[^a-z ]", "", msg[1].lower()).strip() in THANKS
+    if not thanks and brain.read_state().get("at", 0) < when:
+        bad.append("nothing was filed since the last message you were sent")
+    return bad, when
 
 
 def main():
+    caller = sys.argv[1] if len(sys.argv) > 1 else CALLERS[0]
     try:
         event = json.load(sys.stdin)
+        if event.get("hook_event_name") == "UserPromptSubmit":
+            note_message(event, caller)
+            return 0
+        if caller == "plugin" and settings_has_it(event):
+            return 0
         bad, when = problems(event)
         if not bad:
             return 0

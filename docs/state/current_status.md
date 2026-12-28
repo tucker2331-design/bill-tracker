@@ -19,7 +19,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 
 ## NOW (at most 3)
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
-  there; the filing lock does **not** run there, so file by hand. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+  there. The filing lock is now a plugin: the owner turns it on, then a fresh thread must be refused; file by hand until then. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D, no pass mark for now (owner). Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet ([[ideas/drafting_war_room]] §12, [[workflow/rnd_lane]]).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open

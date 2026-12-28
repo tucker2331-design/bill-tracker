@@ -42,6 +42,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/tools/hooks/proposal_gate.py\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/tools/hooks/filing_gate.py\" settings",
+            "timeout": 10
           }
         ]
       }
@@ -51,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/tools/hooks/filing_gate.py\"",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/tools/hooks/filing_gate.py\" settings",
             "timeout": 60,
             "statusMessage": "Filing lock"
           }
