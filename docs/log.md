@@ -11,9 +11,23 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-28] fix | Every member gets a party, from a live list and not a saved copy
 One missing delegate turned out to be a fault that hits anyone who changes office, in every state. Fixed at the cause; the forecasts already locked for 2027 are untouched.
 - **Decided:** no hand-added members (owner's principle, *"theres nothing sustainable or consistent about doing that"*); the alarm waits for a yes, [[state/open_anti_patterns]] #26
-- **Learned:** a saved, name-matched list dropped 86,850 votes since 2017, and Open States moves people to a new folder when they change office, [[failures/assumptions_audit]] #221, [[architecture/members]]
+- **Learned:** a saved, name-matched list dropped 86,850 votes since 2017, and Open States moves people to a new folder when they change office, [[failures/assumptions_audit]] #222, [[architecture/members]]
 - **Ideas:** none
 - **Left over:** switching the 2027 member calls to the fuller data, and the alarm, [[state/open_anti_patterns]] #26
+
+## [2026-12-28] fix | Every test is now run by a job, and what could break next is ranked
+Nine tests ran nowhere and one was failing; the new check caught a tenth within the hour. No site changes. The Virginia measurements behind two held changes are written down.
+- **Decided:** none; three held changes wait for the owner, [[state/current_status]]
+- **Learned:** a typed list of tests had gaps, [[failures/assumptions_audit]] #221; Virginia's action code and per-bill events, measured on every bill, [[testing/va_two_sources]]
+- **Ideas:** none
+- **Left over:** the ranked list of what could go wrong as the 2027 sessions open, [[knowledge/session_rollover_2026_27]]
+
+## [2026-12-28] research | Redlines stage 1: the other side argued, and changes hidden in other bills
+Nine more fresh tries and one count on Pennsylvania's session, all from files already held. No downloads and no state website used.
+- **Decided:** none; the final recommendation waits for the owner, [[state/current_status]]
+- **Learned:** six fixed questions fixed the chat's one repeated miss in 3 of 3 tries; a chat finds a hidden override when handed the other bill, so the gap is the looking; half of the Pennsylvania bills that change a named section share it with another bill, so alerts would be noisy, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner
+- **Left over:** teammates' own tries, a case against by someone else, whether either state gives sections as a field, [[testing/redlines_stage1]]
 
 ## [2026-12-28] research | Forecasts, second round: a better Pennsylvania one, a small Virginia one, and two faults in our own data
 Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. Fifteen ideas, about 50 versions. Nothing on any site changed.

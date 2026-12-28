@@ -28,10 +28,10 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
-| Redlines: drop our own tool for finding the language, and narrow the other half to changes a chat can't see? Recommended yes | none | [[testing/redlines_stage1]] |
+| Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
-| Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list | Jan 13 | [[state/open_anti_patterns]] #24 |
-| Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; better than the second-file rule; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
+| Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list, or show Pennsylvania's as empty | **Jan 5** | [[state/open_anti_patterns]] #24 |
+| Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
@@ -39,7 +39,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| **Virginia calendar would show no bill actions from January 13:** let it use the actions the bill job already has? Same-day speed is a second question | Jan 13 | [[state/open_anti_patterns]] #22 |
+| **Virginia calendar would show no bill actions from January 13:** let it use the actions the bill job already has, and ring when floor days have none? Same-day speed is a second question | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |
 | Allow the finished 2027 Virginia session to be read, or member pages lose it when 2028 opens | Nov 2027 | [[state/open_anti_patterns]] #25 |
