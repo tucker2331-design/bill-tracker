@@ -1,9 +1,9 @@
 ---
 tags: [workflow, ideas, process]
-updated: 2026-12-26
+updated: 2026-12-28
 status: active
 open_loop: two items open; one step at a time, transcripts first
-answers: what is the R&D lane | what should a thread do with spare usage | how do long-term ideas keep moving
+answers: what is the R&D lane | what should a thread do with spare usage | how do long-term ideas keep moving | how does the owner see R&D stages
 ---
 
 # R&D lane
@@ -26,6 +26,14 @@ list becomes a second backlog that eats usage and never finishes. Five limits pr
 5. **Every step ends in the notes,** so the next spare hour starts where the last one stopped.
 
 In the Claude project it is one thread per step, started by the owner saying "R&D".
+
+## How the owner sees R&D (2026-12-28)
+*"look at how some of the best comapnies in the world do R and D in depth, then look at great software companies too like apple. the product pipeline is long and rigurous right? i think we are still in one of those early stages of
+proving concept."* The owner puts redlines at *"2-3"* of *"like 8 stages"*, perhaps further along than the drafting room *"bc we know what we want in many respects"*.
+- **So:** an early result is judged as an early result. Say which stage a thing is at, what has been shown and what has not.
+- **To do, asked for by the owner:** read how the best companies run it, in full sources, then propose our stages and what each must prove. The owner decides; nothing is a rule yet.
+- **Redlines has two halves.** (1) Noticing that a change guts a line: planned, **not yet tested**. (2) Finding the line to protect: *"identifying that langauge in a way that doesnt require intensive knowlesge by the lobbyist
+  and is consistent"*: not started. The test covers only (1) ([[ideas/drafting_war_room]] §12).
 
 ## The list, in order
 | Item | Question | Next small step | Stop if |

@@ -8,6 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] decision | How the owner sees R&D, and the second half of redlines
+- **Decided:** study how the best companies run R&D, then propose our stages, [[workflow/rnd_lane]]
+- **Learned:** redlines is two problems; the coming test covers one, [[workflow/rnd_lane]]
+- **Ideas:** both added, [[ideas/idea_list]]
+- **Left over:** the research, [[workflow/rnd_lane]]
+
 ## [2026-12-28] research | First project thread: the filing lock does not turn on, and the redlines test is planned
 The `job` skill is unknown to a project thread, and the repo's own hooks stay silent (an edit that should have shown the code
 gate showed nothing). One request to LIS: the header of `lisfiles/20261/HISTORY.CSV`, to see that the host answers. No part of
