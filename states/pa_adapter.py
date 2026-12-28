@@ -29,6 +29,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from typing import Any, Dict, List, Optional, Tuple
 
+import session_gate
+
 from .pa import PA
 
 # PA's verb vocabulary (exact <verb> values on the 2025_0 export, 2026-10-31) -> structural class.
@@ -142,12 +144,16 @@ def sessions_from_index(html: str) -> List[str]:
     return sorted(found)
 
 
-def current_regular_session(html: str) -> str:
-    """The newest REGULAR session (index 0) listed on the data page; special sessions are `_1`, `_2`."""
-    regular = [s for s in sessions_from_index(html) if s.endswith("_0")]
+def regular_sessions(html: str, today: datetime.date) -> List[str]:
+    """The REGULAR sessions (index 0; special ones are `_1`, `_2`) the data page lists and that can have begun, newest first."""
+    listed = [s for s in sessions_from_index(html) if s.endswith("_0")]
+    regular = [s for s in reversed(listed) if session_gate.begun("PA", s, today)]
+    if len(regular) < len(listed):
+        print(f"::warning::[DATA_ANOMALY] PA's data page lists session(s) that cannot have begun by {today}: "
+              f"{', '.join(s for s in listed if s not in regular)}; not followed")
     if not regular:
         raise ValueError("PA data page lists no regular session export — the page changed shape; halting")
-    return regular[-1]
+    return regular
 
 
 def sponsor_district(s: ET.Element, extras: Optional[dict] = None) -> str:
@@ -485,8 +491,17 @@ def run_intake(fetcher, session: Optional[str], today: datetime.date, now_utc: s
 def run_intake_full(fetcher, session: Optional[str], today: datetime.date, now_utc: str, extras: Optional[dict] = None):
     """run_intake, also handing back the parsed export and schedule (the calendar job reuses them: no new request)."""
     if session is None:
-        session = current_regular_session(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"))
-    export = read_export(fetcher.get(PA.urls["bill_history"].format(session=session)))
+        # The newest session that holds a bill: one listed before its first bill never replaces the finished session.
+        listed = regular_sessions(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"), today)[:2]
+        for session in listed:
+            export = read_export(fetcher.get(PA.urls["bill_history"].format(session=session)))
+            if next(export.iter("bill"), None) is not None:
+                break
+            print(f"::warning::[TIMING_LAG] PA lists session {session} with no bills yet; reading the one before it")
+        else:
+            raise ValueError(f"PA's newest sessions ({', '.join(listed)}) hold no bills; nothing written")
+    else:
+        export = read_export(fetcher.get(PA.urls["bill_history"].format(session=session)))
     meetings = []
     for ch in ("house", "senate"):
         meetings += parse_schedule(fetcher.get(PA.urls["committee_schedule"].format(chamber=ch)), ch)

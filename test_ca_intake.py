@@ -193,13 +193,14 @@ check("every record's where-codes line up with its history (one per row), from H
 
 # Committee rosters (need PyYAML) are tested in test_ca_roster.py and test_ca_bill_tracker.py (golden CI job).
 
+_NOW = datetime.date(2026, 12, 14)
 # --- session rollover (2026-11-20): newest session wins; an export with no regular-session bill is said plainly ----
-check("one session in the file -> that session", ca_adapter.current_session([{"SESSION_YEAR": "20252026"}] * 3) ==
+check("one session in the file -> that session", ca_adapter.current_session([{"SESSION_YEAR": "20252026"}] * 3, _NOW) ==
       ("20252026", ["20252026"]))
 check("two sessions (rollover) -> the newer one, both reported",
-      ca_adapter.current_session([{"SESSION_YEAR": "20252026"}] * 5000 + [{"SESSION_YEAR": "20272028"}] * 3) ==
+      ca_adapter.current_session([{"SESSION_YEAR": "20252026"}] * 5000 + [{"SESSION_YEAR": "20272028"}] * 3, _NOW) ==
       ("20272028", ["20252026", "20272028"]))
-check("no bills -> no session", ca_adapter.current_session([]) == ("", []))
+check("no bills -> no session", ca_adapter.current_session([], _NOW) == ("", []))
 
 
 class _EmptyExport:
