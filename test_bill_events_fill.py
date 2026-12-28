@@ -180,7 +180,7 @@ class _S:
 
 rows = VL.fetch_bill_events(_S(), 102469, "20271")
 check("null event skipped, real one kept", ([dict(r) for r in rows], rows.skipped_no_date),
-      ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "event_code": "", "code": " "}], 1))
+      ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "event_code": "", "to": ":", "code": " "}], 1))
 
 print("Withdrawn events stay out and roll calls keep their number (audit #219, real HB111 events)")
 
@@ -212,6 +212,8 @@ check("the roll call carries the number HISTORY.CSV gives it", [r["refid"] for r
 rows = _read([{**_hb111[1], "BillHistoryReferences": [_vote, _link("VoteItem", "vote-details/HB111/20261/SV700")]}])
 check("two numbers on one event: blank and counted, not guessed", (rows[0]["refid"], rows.vote_number_unclear), ("", 1))
 check("LIS's action code is kept with the action", _read([{**_hb111[1], "EventCode": "S4145"}])[0]["event_code"], "S4145")
+check("and so is what the action points at (26 is LIS's own number for Senate Finance)",
+      _read([{**_hb111[1], "ReferenceType": "Vote", "ReferenceID": "26"}])[0]["to"], "Vote:26")
 rows = _read([{**_hb111[1], "ReferenceNumber": "S08"}])
 check("LIS's own reference number still comes first", rows[0]["refid"], "S08")
 for odd in (None, "x", [None, 3, {"ActionReferenceType": "VoteItem"}],

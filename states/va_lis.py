@@ -76,7 +76,8 @@ def fetch_bill_events(http_session, legislation_id, session_code):
             "action": str(ev.get("Description") or "").strip(),
             "date": f"{day.month}/{day.day}/{day.year}",
             "refid": refid,
-            "event_code": str(ev.get("EventCode") or "").strip().upper(),   # kept for checking, shown nowhere
+            "event_code": str(ev.get("EventCode") or "").strip().upper(),   # this and "to": kept for checking, shown nowhere
+            "to": f"{ev.get('ReferenceType') or ''}:{ev.get('ReferenceID') or ''}",   # what the action points at
             "code": chamber if chamber in ("H", "S") else (" " if not chamber else "?"),
         }))
     # By day, then in LIS's OWN order, never by the clock time: LIS stamps many actions 00:00, so sorting by time put a
