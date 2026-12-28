@@ -4,7 +4,7 @@ A bill tracker for advocacy groups that lobby for themselves, staffed by volunte
 Virginia, Pennsylvania, California. New York collects data only. The owner, Tucker Ward, is not a programmer.
 
 **First, in every thread, even one that is only a question: run the `job` skill.** It is how a thread's notes get saved
-before it ends (a lock enforces that, but not in project threads). Then read `docs/state/current_status.md`. For anything else, ask the notes before you
+before it ends (a lock enforces that). Then read `docs/state/current_status.md`. For anything else, ask the notes before you
 research or ask the owner: `python3 tools/brain.py find "<plain words>"`, then `map` if that misses. Open only the lines it
 gives.
 
