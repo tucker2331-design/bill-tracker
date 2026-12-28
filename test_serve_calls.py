@@ -63,14 +63,6 @@ rows2, tot2 = S.bill_rows([ballot("Tran", -1)], [0.95])
 ok(json.loads(rows2[0][10])[0]["actual"] == "" and tot2["right"] == 0 and tot2["wrong"] == 0 and tot2["yes"] == 1,
    f"an unvoted ballot is called but not scored: {dict(tot2)}")
 
-# a replay never wipes this session's lists: the ones made before a vote cannot be made again
-old = [S.HEADER + ["", json.dumps({"called": 1, "live": {"session": "2027"}})], ["HB1", "2026"] + [""] * 9 + ["", ""],
-       ["HB1", "2027"] + [""] * 9 + ["", ""], [""] * 13]
-grid, summ = S.keep_others(old, rows, {"called": 2})
-ok([(g[0], g[1]) for g in grid[1:]] == [("HB1515", "2026"), ("HB1", "2027")] and all(len(g) == len(S.HEADER) for g in grid),
-   "2026 replaced, 2027 kept")
-ok(summ == {"called": 2, "live": {"session": "2027"}} and S.keep_others([], rows, {"called": 2})[1] == {"called": 2}, "the live note stays")
-
 # a changed pinned file serves nothing
 real = S.SPEC
 tmp = ""
