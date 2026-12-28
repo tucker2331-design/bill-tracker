@@ -31,8 +31,9 @@ In the Claude project it is one thread per step, started by the owner saying "R&
 *"look at how some of the best comapnies in the world do R and D in depth, then look at great software companies too like apple. the product pipeline is long and rigurous right? i think we are still in one of those early stages of
 proving concept."* The owner puts redlines at *"2-3"* of *"like 8 stages"*, perhaps further along than the drafting room *"bc we know what we want in many respects"*.
 - **So:** an early result is judged as an early result. Say which stage a thing is at, what has been shown and what has not.
-- **The study is done (2026-12-28):** six stages proposed, with what each must prove: [[workflow/rnd_stages]]. The owner decides; nothing is a rule yet.
-- **Redlines has two halves,** and is at about stage 2 of those six. (1) Finding the line to protect: *"identifying that langauge in a way that doesnt require
+- **The study is done (2026-12-28):** six stages, which the owner called *"good"* the same day while asking for tougher testing. Set tests at each
+  stage are proposed and wait for the owner: [[workflow/rnd_stages]].
+- **Redlines has two halves,** and is at stage 1 of those six under the tougher tests. (1) Finding the line to protect: *"identifying that langauge in a way that doesnt require
   intensive knowlesge by the lobbyist and is consistent"*: no method tried yet. (2) Noticing that a change guts it: seeing changed words works; a change elsewhere
   that guts an untouched line has no method yet. The 60-bill test stays off. Next small steps, not started: [[workflow/rnd_stages]].
 
