@@ -2,7 +2,7 @@
 tags: [workflow, process]
 updated: 2026-12-28
 status: active
-open_loop: the filing lock does not turn on in project threads; needs a fix
+open_loop: check in a fresh project thread that the job skill now loads; the lock itself cannot run in project threads
 answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends
 ---
 
@@ -51,23 +51,27 @@ skill is for that.
 
 | Lock | When | What it refuses |
 |---|---|---|
-| Inside the thread (`tools/hooks/filing_gate.py`) | every time it tries to stop | nothing filed since the last message, or notes not yet pushed |
+| Inside the thread (`tools/hooks/filing_gate.py`), **not in project threads** | every time it tries to stop | nothing filed since the last message, or notes not yet pushed |
 | GitHub (`prepush-audit`) | every merge | no log receipt, an answer that names a page the job didn't change, a page nobody lists, a dead link, a new page that doesn't say what it answers |
 
-- **Why the inside lock lives in a skill:** project threads ignore `.claude/settings.json` hooks but do load skills, and a
-  skill can carry its own hook (Claude Code docs, hooks page, read 2026-12-24). So the lock is off until the `job` skill
-  runs. `CLAUDE.md` and the project instructions both say to run it first.
+- **Where the inside lock runs:** `.claude/settings.json`, so in a session started on this one repo, without running a skill
+  first. It is not read by a project's cloud threads, or by a cloud session holding several repos (Claude Code docs,
+  settings and projects pages, read 2026-12-28).
 - **After three refusals it lets go** and shows "NOT FILED", so a stuck thread can't burn the plan.
 - **What no lock can do:** stop someone closing a thread by hand, or read a thread's mind. `brain.py start` lists notes that
   other jobs pushed but never merged, so those are found by the next job.
-- **The inside lock does NOT turn on in a project thread (first one, 2026-12-28).** Asked for the `job` skill twice, once
-  after the thread had moved into the repo folder: "Unknown skill". The other four repo skills were listed; `job` is the
-  only one that carries a hook, so our best guess is that projects leave out skills with hooks. Not proven.
-  Second problem: no conversation file was found on the thread's machine, and the lock reads one. Without it the lock says
-  "could not run" and lets the thread stop. Run by hand on a made-up conversation, it refuses correctly.
-  Live check the same day: the thread ended a turn on purpose with nothing filed, and nothing stopped it.
-- **Until that is fixed,** a project thread reads `.claude/skills/job/SKILL.md` itself and files by habit, and the
-  coordinator checks for "Filed". The GitHub lock is on (read from GitHub the same day: all four checks required).
+- **The hook came out of the `job` skill (2026-12-28, the owner's call).** Two project threads got "Unknown skill: job" while
+  the other four repo skills were listed, and `job` was the only one with a hook. That projects leave out skills with hooks
+  is still a guess: the docs don't say it. The thread that made the change still could not load it, which proves nothing
+  either way, because it started on the old copy. **A thread started after the merge has to check.**
+- **What that cost:** nothing where `settings.json` is read; both entries ran the same script and gave the same answers when run
+  side by side. A cloud session holding several repos had only the skill's copy, so it now has no lock.
+- **The lock does nothing in a project thread, whether or not the skill loads.** The docs say those threads never run
+  `settings.json` hooks. A second obstacle: the lock reads the conversation file, and neither thread's machine had one, so
+  it would say "could not run" and let the thread stop. The docs say plugins turned on for the owner's claude.ai account
+  do load in threads; whether a plugin's lock would run, or find that file, is untested.
+- **So in a project thread** filing is by habit, and the coordinator checks for "Filed". The GitHub lock is on (read from
+  GitHub 2026-12-28: all four checks required).
 
 ## Project instructions (pasted once into the project's settings)
 The working rules are in `CLAUDE.md`, which every thread reads. This block holds only what the main conversation needs, so

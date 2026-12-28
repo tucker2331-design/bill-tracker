@@ -1,12 +1,20 @@
 ---
 tags: [log, meta]
-updated: 2026-12-26
+updated: 2026-12-28
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-28] fix | The hook comes out of the `job` skill, so project threads may be able to load it
+Owner: "Try taking the hook out of the job skill first, so the skill loads here." The lock stays in `.claude/settings.json`.
+Not proven yet: it takes a thread started after the merge to see whether the skill loads.
+- **Decided:** the lock is wired once, in settings, [[workflow/project_setup]]
+- **Learned:** project threads never run the repo's hooks, so the lock can't work there even if the skill loads, [[workflow/project_setup]]
+- **Ideas:** none new; the lock's line is corrected, [[ideas/idea_list]]
+- **Left over:** a fresh thread checks the skill, [[state/current_status]]
 
 ## [2026-12-28] decision | How the owner sees R&D, and the second half of redlines
 - **Decided:** study how the best companies run R&D, then propose our stages, [[workflow/rnd_lane]]

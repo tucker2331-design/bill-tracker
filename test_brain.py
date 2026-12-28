@@ -118,8 +118,9 @@ with tempfile.NamedTemporaryFile("w", suffix=".jsonl", encoding="utf-8") as bad:
 with open(os.path.join(ROOT, ".claude", "skills", "job", "SKILL.md"), encoding="utf-8") as fh:
     skill = fh.read()
 with open(os.path.join(ROOT, ".claude", "settings.json"), encoding="utf-8") as fh:
-    ok("the lock is wired in both places", "filing_gate.py" in skill.split("\n---", 1)[0]
-       and "filing_gate.py" in json.dumps(json.load(fh)["hooks"].get("Stop", "")))
+    ok("the lock is wired in settings.json", "filing_gate.py" in json.dumps(json.load(fh)["hooks"].get("Stop", "")))
+# `job` was the one repo skill with a hook and the one project threads could not find (project_setup.md)
+ok("the job skill carries no hook", "\nhooks:" not in skill.split("\n---", 1)[0])
 
 # --- only the owner makes a standing rule
 import prepush_audit  # noqa: E402

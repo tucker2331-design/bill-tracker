@@ -1,12 +1,6 @@
 ---
 name: job
-description: Start and finish any piece of work in this repo. Invoke it FIRST in every thread, before reading or answering, even for research, a question or a discussion with no code, and again if the thread is reopened later. It turns on the lock that stops a thread ending before its notes are saved.
-hooks:
-  Stop:
-    - hooks:
-        - type: command
-          command: 'for d in "$CLAUDE_PROJECT_DIR" "$CLAUDE_PROJECT_DIR/bill-tracker" "$HOME/bill-tracker" /home/user/bill-tracker; do [ -f "$d/tools/hooks/filing_gate.py" ] && exec python3 "$d/tools/hooks/filing_gate.py"; done; echo "{\"systemMessage\": \"Filing lock not found, so this thread was NOT checked.\"}"'
-          timeout: 60
+description: Start and finish any piece of work in this repo. Invoke it FIRST in every thread, before reading or answering, even for research, a question or a discussion with no code, and again if the thread is reopened later. It is how a thread's notes get saved before it ends.
 ---
 
 # Start
@@ -21,7 +15,7 @@ hooks:
 
 # While working
 
-The lock asks once per message, so file as you go. A thread's own memory disappears; only `docs/` lasts.
+File as you go. Outside a project a lock refuses to stop an unfiled thread; in a project thread nothing does, so it is on you. A thread's own memory disappears; only `docs/` lasts.
 
 - Something was said, decided, learned or ruled out: save it on its page (the table in `CLAUDE.md`), commit, push, then
   `python3 tools/brain.py filed "<what and where>"`.
