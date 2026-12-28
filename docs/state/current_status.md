@@ -29,7 +29,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Decision or step | Needed by | Where |
 |---|---|---|
 | R&D: yes or changes to the tests at each of the six stages, and to one small step on each redlines problem | none | [[workflow/rnd_stages]] |
-| Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list | Jan 13 | [[state/open_anti_patterns]] #24 |
+| Health: put the tested fixes for four alarms that could get stuck on live (none has yet; the fifth should keep ringing) | Jan 13 | [[state/open_anti_patterns]] #24 |
 | Health: settle rows where Virginia's own chamber and committee disagree from its second file (tested, no gap found; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |

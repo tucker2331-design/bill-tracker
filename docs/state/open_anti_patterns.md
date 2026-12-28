@@ -391,21 +391,24 @@ field is right; (c) prefer the committee from HISTORY.CSV-era rows when an event
 referral event between them. **Linked from** [[state/current_status]].
 
 ## 24. Alarms that cannot switch themselves off (found 2026-12-28 by breaking and repairing every one)
-**Measured** (`test_alarms_clear.py`): every alarm with a memory fires on a fault and clears once the fault is repaired, except these. None has happened
-yet on a live site. Numbers 1 to 3 are simulated and pinned in the test, so a fix shows there; 4 is simulated, 5 is read from the code.
-1. **A later session read once by mistake** (`publish_breaker.py`, `shape_watch.py`). A single reading of "2028" is published at once as a new session.
-   The right session then counts as "going backwards" for ever: **the site keeps the wrong short list** and Health stays red until a person steps in. *Proposed:* the
-   source's own dates decide: a session whose window has not opened yet is refused at once, with an alarm, and the site keeps the right list. A real new session
-   still appears on its first run. (Waiting for three runs instead was rejected: up to three days late where the job runs daily.) Still open: a wrong special session of the same year.
-2. **Bills really removed while the list keeps growing** (`publish_breaker.py`). Acceptance needs three runs with the same total, and in session the total moves
-   every run, so the site stops updating until new bills outnumber the lost ones. *Proposed:* compare which bills are missing, not the total.
-3. **A real shorter bill list, accepted, whose columns stay red** (`shape_watch.py`). #207 and #210 fixed this for rosters only. *Proposed:* the same rule
-   inside a session, once the missing bills are the same three times.
-4. **A column that is emptier for good** because the source stopped sending it. Red on purpose today, so a person sees it.
-   *Proposed:* ask the source: if it is empty there too, say so and stop alarming.
-5. **An open vote mismatch when a session ends** (`reconcile_votes.py`). With nothing left to compare it stays open until the next session's votes. *Proposed:*
-   check the same rows again against that session's own minutes.
-**Not fixed yet:** each changes when an alarm sounds or when a site updates, so the owner agrees first. **Linked from** [[state/current_status]].
+**Status:** four fixed and tested, **not live until the owner agrees** (each changes when an alarm sounds or a site updates); the fifth should keep ringing.
+None had happened on a live site. Proof: `test_alarms_clear.py`, `test_session_gate.py`, `test_publish_breaker.py`, `test_reconcile_votes.py`, all simulated.
+1. **A later session read once by mistake** would have been published, and the right one then refused for ever. *Now:* a session replaces another only when its
+   time can have come and it holds a bill; a wrong one already published is left on the next good run (`session_gate.py`, `lis_session.py`, `publish_breaker.py`,
+   every state's session reader, `shape_watch.py`). A real session still shows on its first run: the 2026-12-15 change replays unchanged.
+   *Can't catch:* a session whose time has come, really holding bills, named by mistake. A real Virginia special session with bills also still replaces the
+   regular one on the site, as before (newest wins).
+2. **Bills really removed while the list keeps growing** would have frozen the site. *Now:* the missing bills are compared, not the total; the same ones
+   missing three runs in a row are taken as gone. *Can't catch:* a source that leaves out the same bills three times by mistake; they return when it lists them.
+   Also new: bills lost on a run where the list still grew are named in a WARN (before, silence).
+3. **A real shorter bill list whose columns stayed red.** *Now:* each column may fall by as many cells as bills left. *Can't catch:* a column that
+   breaks in the same publish by less than that number.
+4. **A vote mismatch still open when its session ends.** The same rows are rechecked every week until the next session holds a bill, so one still open then is real.
+   *Now:* it ends marked "NOT repaired", with its session named (before, the next session's pass would have closed it as repaired). Rechecking later would need
+   LIS requests for a finished session, which `lis_authorization.py` rules out.
+5. **A column the source stopped filling** keeps ringing, on purpose: every visitor sees it blank, and only a person can find another source. It ends when
+   the column fills again. *Can't catch:* a column already empty on a session's first day, because there is nothing to compare it with.
+**Linked from** [[state/current_status]].
 
 ## How this page is kept current
 

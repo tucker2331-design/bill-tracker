@@ -52,6 +52,35 @@ check("a thin index early in session is not", R.books_floor_broken(12, 40), Fals
 check("under 50 books for 100+ meetings is broken", R.books_floor_broken(30, 120), True)
 check("hundreds of books is fine", R.books_floor_broken(600, 900), False)
 
+print("a mismatch still open when its session ends (open_anti_patterns #24)")
+OPEN = "session 20271: vote mis-attribution drift 2.00% exceeds 1.00% vs the MinutesBook oracle (60 row(s))"
+check("the same session: still open, still judged every week", R.ended_unrepaired(OPEN, "20271"), "")
+check("nothing open, or an older row that names no session: untouched",
+      (R.ended_unrepaired(None, "20281"), R.ended_unrepaired("vote mis-attribution drift", "20281")), ("", ""))
+from tools.incident_log import log as L  # noqa: E402
+
+
+class Tab:
+    def __init__(self):
+        self.rows = [L.HEADER, ["2027-02-01T00:00:00Z", "", "accuracy", OPEN, "reconcile_votes"]]
+
+    def get_all_values(self):
+        return [list(r) for r in self.rows]
+
+    def update_cell(self, row, col, value):
+        self.rows[row - 1][col - 1] = value
+
+
+tab = Tab()
+L._open_tab = lambda create=True: tab
+R._end_last_session("20271")
+check("the ledger row stays open in its own session", tab.rows[1][1], "")
+R._end_last_session("20281")
+check("the next session ends it", bool(tab.rows[1][1]), True)
+check("...as not repaired, with its first words kept", tab.rows[1][3].startswith(OPEN) and "NOT repaired: session 20271" in tab.rows[1][3], True)
+check("...and nothing is left open", L.open_summary("accuracy", "reconcile_votes"), None)
+check("no ledger error was counted", R._LEDGER_ERRORS, [])
+
 if FAILURES:
     print(f"\nFAILED {len(FAILURES)}: {FAILURES}")
     sys.exit(1)
