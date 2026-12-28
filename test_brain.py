@@ -167,6 +167,9 @@ with tempfile.TemporaryDirectory() as top:
     ok("plugin: filed after the message may stop", call("plugin", "Stop", above) == "")
     call("plugin", "UserPromptSubmit", above, prompt="<task-notification>done")
     ok("plugin: a finished background task is not a message", call("plugin", "Stop", above) == "")
+    open(os.path.join(repo, ".git", "brain_filed.json.s1.plugin"), "w").close()
+    file_it(repo, time.time() - 5)
+    ok("lock: a half-written note is refused, not waved through", refused(call("plugin", "Stop", above)))
     file_it(repo, 0)
     out = [call("plugin", "Stop", above, session="s2") for _ in range(4)]
     ok("plugin: lets go after three refusals, and says so",

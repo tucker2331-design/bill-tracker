@@ -102,8 +102,8 @@ def read_note(event, caller):
     try:
         with open(_note_file(event.get("session_id", ""), caller), encoding="utf-8") as fh:
             return json.load(fh)
-    except FileNotFoundError:
-        return {}
+    except (OSError, ValueError):
+        return {}                   # missing or half-written: treated as an unknown time, which asks for a new filing
 
 
 def settings_has_it(event):

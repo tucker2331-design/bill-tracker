@@ -1299,5 +1299,6 @@ that holds a number is matched from its start, and never up to a digit. Same rev
 ## 94. With no time to compare against, any old filing counted as this one
 
 **Codex, PR 382, 2026-12-28.** When the filing lock had no record of when a message arrived, it accepted any earlier filing, even another
-thread's. **Rule:** when the time of an event is unknown, take now, not the beginning of time: ask again, never wave it through. **Rejected** in the same round: "a session
+thread's. **Rule:** when the time of an event is unknown, take now, not the beginning of time: ask again, never wave it through. Same round (Gemini): a half-written record made the lock report
+"not checked" and let go; it now counts as no record, so it asks again. **Rejected**: "a session
 in one repo could be locked by a neighbouring checkout". In a cloud machine every checkout was put there for that session, and covering several repos is the point.
