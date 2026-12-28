@@ -14,6 +14,8 @@ stationary regardless and be very conciouss about it."
 **Owner, 2026-12-18 (voice note, verbatim):** "just don't ever simplify anything." (Recorded here because it was missing
 from the vault; it sits beside [[workflow/hardening_is_non_negotiable]] and [[workflow/research_full_sources]].)
 
+The site's own list, part by part: [[architecture/shared_and_tuned]].
+
 ## How to read it
 
 **Stationary (the same in every state, never tuned per state):**

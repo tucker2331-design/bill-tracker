@@ -32,6 +32,7 @@ SHOWN_TERMS = 2
 # sponsor rows without a member id: 2021_0 0.7%, 2019_0 0.8%, 2017_0 3.2% — 1,939 "ambiguous", two people of one
 # surname on a seat), and a benchmark keyed on party standing needs the sponsor's party.
 BENCHMARK_TERMS = 2
+# typed-in session: Open States puts an id in each link that we cannot derive. A session with no link shows no votes and says so.
 OPENSTATES_FILES = {
     "2023_0": "https://data.openstates.org/csv/latest/PA_2023-2024_csv_3JyWQ6VzjiKwGqHXux6EyY.zip",
     "2025_0": "https://data.openstates.org/csv/latest/PA_2025-2026_csv_1NfvBd9nhhuuKYmA37pIc7.zip",

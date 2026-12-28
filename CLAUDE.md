@@ -94,7 +94,7 @@ other threads only see `main`. Before a job ends, write down:
 |---|---|
 | A reviewer found a real problem | **before** writing the fix: `docs/failures/gemini_review_patterns.md` as `## N. Title` |
 | A bug that had shipped is fixed | `docs/failures/assumptions_audit.md` as `## N. Title` |
-| Either of those two | then run `python3 tools/reindex_caselaw.py` |
+| Either of those two | then run `python3 tools/reindex_caselaw.py`; a shipped bug also gets a `Labels:` line, then `python3 tools/bug_trends.py` |
 | New silent failure in the code | `docs/state/open_anti_patterns.md` |
 | Source quirk, structure change, test result | `docs/knowledge/`, `docs/architecture/`, `docs/testing/` |
 | Decision or pull request | `docs/log.md`, newest first |

@@ -8,13 +8,21 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] build | One bug log for every state with trends, a list of tuned parts, and New York's January problem fixed early
+Owner: "everythinh approved except the reading the 2 bills or marking them as such". All 216 bugs, and New York's 4, carry four labels and are
+counted. The scheduled read now opens bill, member and Team pages too.
+- **Decided:** no row is ever excused by hand, [[workflow/rules_register]]
+- **Learned:** lately the commonest bug is an alarm that is wrong or cannot clear, [[failures/bug_trends]]; New York had 2025 typed in, [[ny/failures/assumptions_register]] #4
+- **Ideas:** none new; the owner's four are being listed by the War Room thread
+- **Left over:** the owner's word on a general rule for the two Virginia lines, and proving that every alarm can clear, [[architecture/state_health]]
+
 ## [2026-12-28] fix | A good re-run now clears the check it repaired, in every state
 First pass of the site-checking job. Pennsylvania's outside check had passed on a re-run, but Health still showed it failing. All pages of
 the Virginia and Pennsylvania sites were opened at desktop and phone width: none failed.
 - **Decided:** none
 - **Learned:** four jobs could not clear a failure by a re-run, [[failures/assumptions_audit]] #216; California's red build mark is a second, unused build and its site is current, [[architecture/multi_state_config]]
 - **Ideas:** none new; the owner's four are being listed by the War Room thread
-- **Left over:** the plan for that bug log waits for the owner's go, [[state/current_status]]
+- **Left over:** the plan for that bug log waited for the owner's go, given the same day, [[state/current_status]]
 
 ## [2026-12-28] research | How the best companies run R&D, and stages for us
 Owner: *"Read full sources. Then tell me what our stages should be, what each one has to prove, where redlines really is, and the next small

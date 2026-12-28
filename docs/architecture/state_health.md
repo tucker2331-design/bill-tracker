@@ -2,7 +2,7 @@
 tags: [architecture, trust, health, multi-state, parity, pennsylvania, california, new-york]
 updated: 2026-12-28
 status: active
-open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision).
+open_loop: Shipped (#285, #286) and live-verified 2026-12-15; publish breaker built 2026-12-19 for all four bill jobs. Left — read the breaker back after VA's first in-session weeks (from 2027-01-13), measure the new jobs' Actions minutes, and NY's site (owner decision). Also: prove that every alarm can clear, not only the job watch ([[failures/bug_trends]]); the general rule for the two Virginia lines waits for the owner.
 answers: what does the Health page measure and how | how is each state's accuracy checked | is the site healthy or clean | how is Health checked on a schedule
 ---
 
@@ -87,16 +87,27 @@ calendar, and a failed read, none of which reach those tabs. Open it signed in: 
 
 | Site | Line | What it is | To decide |
 |---|---|---|---|
-| Virginia, 2 lines | rows where LIS's chamber and the committee disagree: 2, limit 0 (SB102, SB139, committee code H10) | one LIS mistake on two old rows, seen every run; we show LIS's own label, nothing published is wrong (audit #182) | a row a person has reviewed is listed as known and stops counting; any new row still alarms. This changes an alarm, so it needs the owner's yes |
+| Virginia, 2 lines | rows where LIS's chamber and the committee disagree: 2, limit 0 (SB102, SB139, committee code H10) | one LIS mistake on two old rows, seen every run; we show LIS's own label, nothing published is wrong (audit #182) | marking rows by hand was refused by the owner 2026-12-28; a general rule is proposed below |
 | Pennsylvania, 1 line | bills whose committee has no published member list: no result | the feeds moved to the 2027-2028 term and list nobody yet; the guard already calls this "not due yet" (audit #207) | the dashboard says "not due yet" too. New wording on screen, so it needs a picture and a yes |
 | Virginia, 3 "?" marks | upstream watchers: governor action codes, refid namespaces, reference types (seen 2026-12-27) | each needs new bill actions to read, and says "?" rather than a false tick when it had none; most likely because no session is on. The top of the page does not count them | nothing now. Still "?" once the 2027 session has actions: a real fault, look at `calendar_worker.py` `canary_*` |
 
-## Preventing the next one (proposed 2026-12-28, waits for the owner's go; nothing here is built)
+## Preventing the next one (approved by the owner 2026-12-28)
 Owner: *"constantly logging bugs from different states in a central place trying to systematically make our system perfect by looking at
 trends of bugs anticipating them"*, with the goal of an alert on any Health page less than once a year.
-1. **One bug log.** Keep [[failures/assumptions_audit]] as the one list and bring New York's in. Each entry gets four short labels: state, part, kind of cause, and what caught it.
-2. **Trends.** A small tool counts those labels and names the kinds that keep coming back; each such kind gets one check covering every state.
-3. **Every page opened on a schedule.** `tools/verify_site/run.mjs` for VA, PA and CA once a day, inside the Health run that already exists, not a new job.
-4. **Shared and tuned parts.** A screen-by-screen list, on [[workflow/the_machine]].
+1. **One bug log with trends:** [[failures/bug_trends]]. New York's own list is counted in it.
+2. **Every kind of page is opened on every scheduled read** (four times a day): the main pages, Team, one real bill in the War Room and in Search,
+   and one real member page, at computer and phone width, for every site (`tools/verify_site/run.mjs`). An earlier note said opening pages was
+   by hand; the scheduled read already opened the six main ones.
+3. **Shared and tuned parts:** [[architecture/shared_and_tuned]].
 
-First reading, by hand, of the newest 13 bugs (#204 to #216): in 7 the alarm itself was wrong or could not clear (#204, #205, #207, #209, #210, #214, #216), and the data was fine.
+## The two Virginia lines: a general rule, proposed 2026-12-28 (not built; it changes when an alarm sounds, so the owner decides)
+The owner refused to have SB102 and SB139 marked by hand ([[workflow/rules_register]]). Measured on the published `Bill_Events` tab, 538 bills:
+5,321 actions, 1,515 name a committee, 2 name a committee of the other chamber. In both, every other action of the bill is in the Senate.
+All 115 bills that did change chambers show a different first step there (83 a first reading, 32 "Placed on Calendar", neither with a committee code).
+- **Rule:** when a row's chamber and its committee disagree, look at the rest of that bill. If the bill has no action at all in the committee's
+  chamber, the committee code is the source's slip: count it on Health, without an alarm. If it has any action there, or no other action to
+  compare, alarm as now. It is judged again on every run, so if the bill later acts in that chamber the alarm comes back by itself.
+- **It uses codes only,** no wording and no bill numbers, so it holds for any state whose source gives both a chamber and a committee.
+- **Its weak spot:** if many rows slip at once, the source has changed. So slips above 1 in 100 committee rows (today 2 of 1,515) alarm too.
+- **Hand-kept lists found in the same search, none removed:** `states/health_known.json` (8 lines, 2 about these bills). It changes nothing on
+  the site; it only stops the scheduled read from chasing the same line four times a day, and each entry expires.

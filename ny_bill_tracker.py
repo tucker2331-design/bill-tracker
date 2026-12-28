@@ -17,7 +17,7 @@ Required env:
   NY_OPENLEG_API_KEY - free OpenLeg API key, passed as `key=` query param.
 
 Optional env:
-  NY_OPENLEG_SESSION_YEAR - odd-numbered NY session year, e.g. 2025.
+  NY_OPENLEG_SESSION_YEAR - optional: read this session instead of the current one (odd year).
   NY_OPENLEG_LIMIT - page size, max 1000 per docs; default 1000.
   NY_OPENLEG_MAX_PAGES - local/testing cap; unset means all pages.
   NY_BILL_TRACKER_TAB - destination tab; default NY_Bill_Tracker.
@@ -35,6 +35,7 @@ import re
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+from zoneinfo import ZoneInfo
 
 import gspread
 import requests
@@ -1089,12 +1090,34 @@ def publish_to_worksheet(ws: Any, rows: List[List[Any]], records: List[Dict[str,
     return _verify_written_sheet(ws, records, completeness, clear_rows=clear_rows)
 
 
+def current_session_year(client: "NYOpenLegClient", today: Optional[_dt.date] = None) -> int:
+    """The session to read, asked of OpenLeg on every run; never typed in (New York register #4: a fixed 2025 would have kept
+    collecting the finished session from January 2027 on, with every check green).
+
+    Assumption: a New York session is two calendar years, named by its odd first year. The newest such session that has
+    begun is used once OpenLeg lists a bill in it; until then the one before it, so a slow start never empties the tab.
+    How it breaks: OpenLeg lists nothing in the new session for weeks. Noticed by: the WARN below, on every such run.
+    NY_OPENLEG_SESSION_YEAR overrides it for a manual test."""
+    fixed = os.environ.get("NY_OPENLEG_SESSION_YEAR", "").strip()
+    if fixed:
+        return int(fixed)
+    today = today or _dt.datetime.now(ZoneInfo("America/New_York")).date()
+    newest = today.year if today.year % 2 else today.year - 1
+    total = client.get_json(f"/bills/{newest}", limit=1, offset=1).get("total")
+    if total is None:
+        raise NYOpenLegError(f"OpenLeg's {newest} listing gives no total; the current session is unknown")
+    if int(total) > 0:
+        return newest
+    _alert("WARN", "TIMING_LAG", f"OpenLeg lists no bills in the {newest} session yet; still reading {newest - 2}")
+    return newest - 2
+
+
 def run_ny_bill_tracker(*, write: bool = True) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    session_year = int(os.environ.get("NY_OPENLEG_SESSION_YEAR", "2025"))
     limit = int(os.environ.get("NY_OPENLEG_LIMIT", "1000"))
     raw_max_pages = os.environ.get("NY_OPENLEG_MAX_PAGES", "").strip()
     max_pages = int(raw_max_pages) if raw_max_pages else None
     client = NYOpenLegClient(api_key=os.environ.get("NY_OPENLEG_API_KEY", ""))
+    session_year = current_session_year(client)
     cache = NYDetailCache(NY_CACHE_DIR, session_year)
     records, completeness = build_ny_bill_records(
         client,
@@ -1183,7 +1206,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.probe_contract:
         client = NYOpenLegClient(api_key=os.environ.get("NY_OPENLEG_API_KEY", ""))
-        year = int(os.environ.get("NY_OPENLEG_SESSION_YEAR", "2025"))
+        year = current_session_year(client)
         print(json.dumps(probe_contract(client, year), indent=1, default=str))
         return
     if args.check_config:
