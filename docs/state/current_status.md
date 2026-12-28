@@ -28,7 +28,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
-| Redlines: drop our own tool for finding the language, and narrow the other half to changes a chat can't see? Recommended yes | none | [[testing/redlines_stage1]] |
+| Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
 | Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list | Jan 13 | [[state/open_anti_patterns]] #24 |
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right every time in 1,714; better than the second-file rule; never by hand), and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
