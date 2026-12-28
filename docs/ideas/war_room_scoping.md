@@ -12,9 +12,13 @@ answers: how was the War Room decided | what war room changes are waiting for ap
 Owner: *"there was some stuff about new war room stuff you wanted approved"*. No open pull request or branch holds a War Room change; what waits is a demo.
 - **Waiting for a yes or no:** next-stop forecasts on the bill page, Virginia only (https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr, [[testing/next_party_vote]]). Beside it, not a
   War Room page: how a legislator voted on our bills, Pennsylvania example (https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo, [[ideas/legislator_portfolio]] §8).
+- **Owner, same day:** *"what is this replacing or adding dont we alr have some similar?"* Checked on the current builds: the demo's floor member list nearly repeats the
+  live Members list (which covers a bill's first vote only); the money committee box is new. Recommendation cut to that box alone. No legislator page shows votes on the team's bills.
+- **Found while checking:** the live Members list is blank for every 2027 bill. `war_room_calls.yml` is started by hand and `serve_calls.py` replays 2026 only, so it stays
+  blank in session until a 2027 run is built. Either forecast needs the same live data. The live legislator page's contact log still shows `[date]` and `[name]` placeholders.
 - **Approved and live since 2026-12-21:** House and Senate lanes, and click a day for its timeline (shared code, so Pennsylvania has them too).
 - **Agreed 2026-12-16, never built:** five position words (Support, Support if amended, Watching, Oppose unless amended, Oppose), a confirm step and a
-  history, with the star kept separate. The site still has the four of 2026-07-27 (`web/src/state/positions.ts`). The two decisions conflict, so ask before building.
+  history, with the star kept separate. The site still has the four of 2026-07-27 (`web/src/state/positions.ts`). No later decision goes back to four (notes searched 2026-12-28); being prepared, not published. A saved "Involved" says nothing about support, so it must not be turned into one.
 - **Not ready to approve:** the HB 1515 draft's committee record, similar bills and factor list (below) have no live data feed; Pennsylvania member vote calls still need one.
 
 ## DRAFT REVISION — owner change list 2026-12-15 (HB 1515 draft, before it goes to every state)
