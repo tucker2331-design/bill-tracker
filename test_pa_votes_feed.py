@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Pennsylvania member votes from Open States, checked against PA's own feed (legislators/pa_votes_feed.py)."""
+from legislators import pa_votes_feed as F
+
+n = 0
+
+
+def ok(c, what):
+    global n
+    assert c, what
+    n += 1
+
+
+FL = "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1625"
+CO = "https://www.palegis.us/senate/committees/roll-call-votes/vote-list/vote-summary?committeecode=19&rollcallid=616&sessYr=2025&sessInd=0"
+ok(F.key_of([FL]) == ("floor", "H", "1625") and F.key_of(["x", CO]) == ("committee", "S", "19", "616"), "PA's link says what the vote was")
+ok(F.key_of(["https://example.org/house/x", ""]) is None, "no link, no guess")
+
+
+def vote(url, yes, no, ballots):
+    return {"sources": [{"url": url}], "counts": [{"option": "yes", "value": yes}, {"option": "no", "value": no}], "start_date": "2026-11-10",
+            "motion_text": "m", "votes": [{"voter": {"id": i} if i else None, "voter_name": "A", "option": o} for i, o in ballots]}
+
+
+bills = [{"id": "1", "identifier": "HR 654", "updated_at": "2026-11-11", "votes": [
+    vote(FL, 2, 1, [("p1", "yes"), ("p2", "yes"), ("", "no")]), vote(CO, 2, 0, [("p1", "yes")]), vote("", 1, 0, [("p1", "yes")])]}]
+rolls, c = F.roll_calls(bills)
+ok(c["roll_calls"] == 3 and c["no_pa_link"] == 1 and c["floor"] == 1 and c["committee"] == 1, "every vote is counted, one has no link")
+ok(c["ballots_do_not_add_up"] == 1 and c["voters_without_id"] == 1, "names that don't add up, and a voter with no id")
+ok(not rolls[("committee", "S", "19", "616"), "HR654"]["whole"], "the short vote is marked")
+
+rss = f"""<rss><channel><item><title>t - HR 654 PN 1</title><link>{FL.replace('&', '&amp;')}</link>
+<description>2 YEAS *** 1 NAYS *** 1 LVE *** 0 N/V</description></item><item><title>t2</title><link>{FL.replace('&', '&amp;').replace('1625', '1626')}</link>
+<description>soon</description></item></channel></rss>""".encode()
+off = F.official_floor(rss)
+ok(off["H", "1625"]["tally"] == (2, 1) and off["H", "1626"]["tally"] is None, "an unreadable tally is unknown, not zero")
+r = F.check_floor(rolls, off, [("H", "1625"), ("H", "1626")])
+ok(r["matched"] == 1 and r["different"] == [] and r["missing"] == [("H", "1626")], "a vote Open States lacks is named")
+off["H", "1625"]["tally"] = (3, 0)
+ok(F.check_floor(rolls, off, [])["different"] == [("H", "1625")], "a different tally is named")
+
+
+class Client:
+    def __init__(self, pages, total):
+        self.pages, self.total, self.calls = pages, total, 0
+
+    def get(self, _path, **p):
+        self.calls += 1
+        return {"results": self.pages[min(p["page"], len(self.pages)) - 1], "pagination": {"max_page": len(self.pages), "total_items": self.total}}
+
+
+ok(len(F.changed_bills(Client([[{"id": "a"}], [{"id": "b"}]], 2), "s", "d")) == 2, "all pages are read")
+
+
+def raises(exc, f):
+    try:
+        f()
+    except exc:
+        return True
+    return False
+
+
+ok(raises(RuntimeError, lambda: F.changed_bills(Client([[{"id": "a"}], [{"id": "a"}]], 2), "s", "d")), "a page that shifted is caught")
+big = Client([[{"id": str(i)}] for i in range(F.MAX_PAGES + 1)], F.MAX_PAGES + 1)
+ok(raises(F.TooMuch, lambda: F.changed_bills(big, "s", "d")) and big.calls == F.MAX_PAGES, "a runaway read stops, with nothing partial")
+print(f"pa_votes_feed: {n} checks passed")
