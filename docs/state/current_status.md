@@ -21,13 +21,14 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
   there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
-  a change that guts it. No screens yet ([[ideas/drafting_war_room]] §12, [[workflow/rnd_lane]]).
+  a change that guts it. No screens yet. The R&D study is done; its next steps wait on the owner ([[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
   ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
 
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
 |---|---|---|
+| R&D: yes or changes to six stages, and to one small step on each redlines problem | none | [[workflow/rnd_stages]] |
 | Health: how to show 2 Virginia rows where LIS contradicts itself, and a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: next-stop forecasts on the War Room bill page; how a legislator voted on our bills | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
@@ -73,7 +74,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
 - **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/committee_behaviour]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
-- **Process:** [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
+- **Process:** [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]] · [[workflow/rnd_stages]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
 - **2026-12-27:** every Health tab is read four times a day and new problems get fixed by one routine: the `health` skill ([[architecture/state_health]]). Look at the first days of runs.

@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | How the best companies run R&D, and stages for us
+Owner: *"Read full sources. Then tell me what our stages should be, what each one has to prove, where redlines really is, and the next small
+step on both problems."* Nothing built, tested or downloaded from LIS; a word count on stored bills only.
+- **Decided:** none; six stages and two small steps are proposed to the owner, [[workflow/rnd_stages]]
+- **Learned:** redlines is at about stage 2, ahead of the drafting room; Virginia marks new and struck words itself, [[workflow/rnd_stages]]
+- **Ideas:** the study and both redlines problems moved on, [[ideas/idea_list]]
+- **Left over:** the owner's answer; the Harvard article on Apple and two books were not obtained, [[workflow/rnd_stages]]
+
 ## [2026-12-28] check | The filing lock stops an unfiled project thread
 A fresh thread tried to finish without filing and was stopped; it filed and finished. The owner uploaded the plugin.
 - **Decided:** none
