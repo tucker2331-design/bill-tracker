@@ -38,6 +38,9 @@ FETCHES_PER_RUN = 150
 # A Google Sheets cell holds at most 50,000 characters. A bill whose events would not fit is fetched and used this
 # run but not cached, and counted (`events_cache_oversize`), so it can never break the tab write.
 CELL_LIMIT = 49_000
+# Part of every bill's signature. Raise it when the state adapter starts reading the events differently, so bills
+# already in the cache are read once more instead of keeping what the old reading gave them.
+READING = "3"   # 2: withdrawn events left out, roll-call numbers kept. 3: same-day actions in the state's own order
 
 
 def _newest(rows, parse_date):
@@ -107,7 +110,8 @@ def fetch(to_fetch: List[str], ids: Dict[str, Any], source: Dict[str, Dict[str, 
           cache: Dict[str, Dict[str, Any]], fetch_events: Callable[[Any], List[dict]]):
     """Fetch each bill's events into `cache` (in place). One failure never stops the rest; every failure is counted
     with a sample, and the bill keeps whatever was cached before. Returns stats."""
-    fetched, failed, sample, skipped_no_date = 0, 0, [], 0
+    fetched, failed, sample = 0, 0, []
+    left_out = {"skipped_no_date": 0, "skipped_withdrawn": 0, "vote_number_unclear": 0}
     for bill in to_fetch:
         try:
             events = fetch_events(ids[bill])
@@ -117,11 +121,12 @@ def fetch(to_fetch: List[str], ids: Dict[str, Any], source: Dict[str, Dict[str, 
             if len(sample) < 5:
                 sample.append(f"{bill}: {type(err).__name__}: {err}"[:200])
             continue
-        skipped_no_date += getattr(events, "skipped_no_date", 0)   # events the source sent with no readable date
+        for k in left_out:   # what the adapter left out of the list it returned
+            left_out[k] += getattr(events, k, 0)
         cache[bill] = {"sig": source[bill].get("sig", ""), "events": list(events), "fresh": True}
         fetched += 1
     return {"events_fetched": fetched, "events_fetch_failed": failed, "events_fetch_failed_sample": sample,
-            "events_skipped_no_date": skipped_no_date}
+            **{f"events_{k}": n for k, n in left_out.items()}}
 
 
 def merge(hist_by_bill: Dict[str, list], cache: Dict[str, Dict[str, Any]], universe: set, parse_date: Callable):

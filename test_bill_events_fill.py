@@ -180,7 +180,53 @@ class _S:
 
 rows = VL.fetch_bill_events(_S(), 102469, "20271")
 check("null event skipped, real one kept", ([dict(r) for r in rows], rows.skipped_no_date),
-      ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "code": " "}], 1))
+      ([{"action": "Committee Referral Pending", "date": "9/23/2026", "refid": "", "event_code": "", "to": ":", "code": " "}], 1))
+
+print("Withdrawn events stay out and roll calls keep their number (audit #219, real HB111 events)")
+
+
+def _link(kind, tail):
+    return {"ActionReferenceType": kind, "BillHistoryLink": f"https://lis.virginia.gov/{tail}"}
+
+
+_vote = _link("VoteItem", "vote-details/HB111/20261/SV699")
+_hb111 = [   # trimmed from LIS's answer of 2026-12-28; HISTORY.CSV has the three kept rows, with refid SV699 on the vote
+    {"EventDate": "2026-02-26T00:00:00", "ChamberCode": "S", "Description": "Rules suspended"},
+    {"EventDate": "2026-02-26T13:36:40", "ChamberCode": "S", "VoteTally": "(40-Y 0-N 0-A)",
+     "Description": "Constitutional reading dispensed  Block Vote (on 2nd reading) (40-Y 0-N 0-A)",
+     "BillHistoryReferences": [_vote, _link("Committee", "20261/committee-information/S08/committee-details")]},
+    {"EventDate": "2026-02-26T00:00:00", "ChamberCode": "S", "Description": "Rules suspended",
+     "DeletionDate": "2026-02-27T00:29:18.24"},
+    {"EventDate": "2026-02-27T11:30:00", "ChamberCode": "S", "Description": "Read third time"}]
+
+
+def _read(events):
+    _R.json = lambda self: {"LegislationEvents": events}
+    return VL.fetch_bill_events(_S(), 98749, "20261")
+
+
+rows = _read(_hb111)
+check("the withdrawn copy is left out and counted",
+      ([r["action"][:15] for r in rows], rows.skipped_withdrawn), (["Rules suspended", "Constitutional ", "Read third time"], 1))
+check("the roll call carries the number HISTORY.CSV gives it", [r["refid"] for r in rows], ["", "SV699", ""])
+rows = _read([{**_hb111[1], "BillHistoryReferences": [_vote, _link("VoteItem", "vote-details/HB111/20261/SV700")]}])
+check("two numbers on one event: blank and counted, not guessed", (rows[0]["refid"], rows.vote_number_unclear), ("", 1))
+check("LIS's action code is kept with the action", _read([{**_hb111[1], "EventCode": "S4145"}])[0]["event_code"], "S4145")
+check("and so is what the action points at (26 is LIS's own number for Senate Finance)",
+      _read([{**_hb111[1], "ReferenceType": "Vote", "ReferenceID": "26"}])[0]["to"], "Vote:26")
+rows = _read([{**_hb111[1], "ReferenceNumber": "S08"}])
+check("LIS's own reference number still comes first", rows[0]["refid"], "S08")
+for odd in (None, "x", [None, 3, {"ActionReferenceType": "VoteItem"}],
+            [_link("VoteItem", "vote-details/")], [_link("VoteItem", "vote-details/HB111/20261")]):
+    check(f"odd link list {odd!r} is just no number", _read([{**_hb111[1], "BillHistoryReferences": odd}])[0]["refid"], "")
+# A day like SB102's 1/22/2026: LIS lists the actions in one order and its clock times say another.
+_day = [{"EventDate": f"2026-01-22T{t}:00", "ChamberCode": "S", "Description": d} for t, d in (
+    ("10:00", "Reported from Education and Health"), ("00:00", "Assigned sub"), ("09:00", "Senate committee offered"))]
+check("same-day actions keep LIS's order, whatever their clock times", [r["action"] for r in _read(_day)],
+      ["Reported from Education and Health", "Assigned sub", "Senate committee offered"])
+check("days still run oldest first", [r["date"] for r in _read([_hb111[3], _hb111[0]])], ["2/26/2026", "2/27/2026"])
+got = F.fetch(["HB9"], IDS, SOURCE, {}, lambda lid: _read(_hb111))
+check("the count reaches the job's report", got["events_skipped_withdrawn"], 1)
 
 print("A refid that contradicts its own row's chamber places nothing (audit #182, real SB102 rows)")
 # LIS's event list, 2026-12-19: SB102 "Left in Finance and Appropriations", chamber code S, ReferenceNumber H10

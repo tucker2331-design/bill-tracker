@@ -231,6 +231,14 @@ War-Room "voted on bills in this category" column.
 >
 > **`ReferenceType` is NOT a clean binary router** (measured, do not over-trust): `Vote` includes non-votes ("Read first time", referrals) and only 262/473 carry a `VoteTally`; `<blank>` mixes floor meetings ("Read third time") with admin ("Enrolled", "Governor's Action Deadline"). **What routes cleanly:** `VoteTally` present → meeting; `LegislationText` + `LegislationFile` → documents/admin (201 events); `Committee`/`Subcommittee` ReferenceType → referral/assignment = admin. **Hard middle:** the `<blank>` + Vote-without-tally bucket needs the full-dataset measurement. Confirmed false-positive codes: H5601/S5601 = `LegislationText`, **G7210 = `<blank>`** (not "Communication"), none with a `VoteTally`. **`Description` is the plain-English meaning to DISPLAY (identical to LIS's site); the structural fields are for internal calendar-vs-ledger ROUTING. Never show a raw code to a lobbyist; never derive what LIS already labels.**
   - `BillHistoryReferences[]` — child array of supporting documents (PDFs, fiscal impact statements).
+- **How this list differs from HISTORY.CSV** (measured 2026-12-28 on 4,973 file rows of 443 carried-over bills, and HB111 and SB102 in full; [[failures/assumptions_audit]] #219):
+  - Withdrawn events stay in it with a `DeletionDate`. The file leaves them out. In December 2026 LIS was still withdrawing entries from March, real ones such as "Signed by Speaker".
+  - `ReferenceNumber` is blank on every recorded vote. The number the file gives (`H18V2613128`, `SV699`, `26110367`) is the last part of the event's `VoteItem` link in `BillHistoryReferences`. Voice votes have no link.
+  - "Placed on ... Agenda" rows (694 here) are only in the file. So are "Bill text as passed" and "Governor's Veto Received by House".
+  - "Continued to next session" in the file reads "Continued to 2027" here. Never match the two by their words.
+- **`EventCode` names the committee, and is right when `ReferenceNumber` is wrong.** `S0594` is Senate committee 05, action 94. Measured on the last actions in `BILLS.CSV`, 2026 and 2027 sessions: of 1,714 whose code starts with a committee
+  number, the code matched the action's own wording in 1,671, the committee field in 1,633, and the field was never right where the code was wrong. The other 43 name no committee in words (39 are "Committee Referral Pending", code `H2201`). SB102's odd row is code
+  `S0594` with `ReferenceNumber` H10: the code has it right.
 - **EventDate is the actual recorded action time.** Verified for the 4 Class-1 bugs:
   - HB111 (Feb 12 P&E): `2026-02-12T21:02:00`
   - HB505 (Feb 12 P&E): `2026-02-12T21:02:00`

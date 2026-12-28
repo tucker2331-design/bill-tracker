@@ -16,6 +16,13 @@ calls. Tested on 2026 as if it were four different days, then on real 2027 bills
 - **Ideas:** none
 - **Left over:** the owner's yes or no, [[state/current_status]]
 
+## [2026-12-28] research | Redlines stage 1: harder chat tests, and a change nobody noticed
+Nine more fresh tries: two little-known bills with a vague request, and one gutted bill with both versions handed over. Texts came from our stored copies; no state website was used.
+- **Decided:** none; dropping one half and narrowing the other is recommended and waits for the owner, [[state/current_status]]
+- **Learned:** an ordinary chat finds nearly all core lines and flags 10% to 26% of a bill, but a vague request made it skip which benefits are owed; it spots a gutting yet opens too reassuringly; in 2004 a deleted list broke a second Virginia law and nobody noticed, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner; status of the two redlines halves updated, [[ideas/idea_list]]
+- **Left over:** first-hand cases from two people, a teammate's judgement, the case against, and a test on a change made in another bill, [[testing/redlines_stage1]]
+
 ## [2026-12-28] fix | Committee lists leave out members who have left
 Virginia's committee source keeps former members in its lists. Nothing was wrong on the sites yet; the January reshuffle would have shown them.
 - **Decided:** none
@@ -43,6 +50,20 @@ The two small steps proposed earlier were mostly stage 2 work, while the tougher
 - **Learned:** none
 - **Ideas:** none
 - **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
+
+## [2026-12-28] fix | Virginia's same-day actions keep the state's own order
+Replayed 2026 days through the calendar engine from the frozen file and from the per-bill list, and found a second fault in how we read that list. The bill job was started by hand to re-read its 538 bills.
+- **Decided:** none
+- **Learned:** LIS's clock times can't order a day's actions, [[failures/assumptions_audit]] #220; after a session closes, member pages need its history from somewhere other than the frozen file, [[state/open_anti_patterns]] #25
+- **Ideas:** none
+- **Left over:** the calendar fix, the committee rule and the alarm fixes wait for the owner, [[state/current_status]]
+
+## [2026-12-28] fix | Virginia's January rehearsed: withdrawn actions left out, vote numbers kept
+Compared the state's per-bill list with its frozen history file, row by row. About ten single requests to LIS by hand, one at a time, public data of 2026 and 2027 only (HB111, SB102, and the history and bills files).
+- **Decided:** owner wants auditing and future prep to go on without waiting, [[workflow/rules_register]]
+- **Learned:** the list keeps withdrawn actions and hides vote numbers, [[failures/assumptions_audit]] #219; the action code names the right committee every time, [[knowledge/lis_api_reference]]; the calendar would have had no bill actions in January, [[state/open_anti_patterns]] #22
+- **Ideas:** none
+- **Left over:** the calendar fix and the committee rule wait for the owner, [[state/current_status]]
 
 ## [2026-12-28] review | What War Room work is waiting for the owner
 Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
