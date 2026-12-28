@@ -2,8 +2,8 @@
 tags: [testing, redlines, research]
 updated: 2026-12-28
 status: active
-open_loop: the owner decides whether to drop finding the language and narrow the gutting half; gate 1 is not passed and still needs first-hand cases from two people, a teammate's judgement and the case against
-answers: does a normal AI chat already find the lines that matter | real examples of a bill being gutted | how does a bill get gutted | what are the ways a bill loses strength | did anyone notice when a bill was gutted | has a change ever slipped past everyone | can an AI chat tell if a bill was gutted | should we keep building redlines | has redlines passed stage 1 | what happened to the courthouse arrest bill HB650
+open_loop: the owner decides whether to drop finding the language and narrow the gutting half; gate 1 is not passed and still needs first-hand cases from two people, a teammate's judgement and a case against written by someone else
+answers: does a normal AI chat already find the lines that matter | real examples of a bill being gutted | how does a bill get gutted | what are the ways a bill loses strength | did anyone notice when a bill was gutted | has a change ever slipped past everyone | can an AI chat tell if a bill was gutted | should we keep building redlines | how often do two bills change the same section | what should a volunteer ask an AI chat about a bill | what would our own tool add over a chat | has redlines passed stage 1 | what happened to the courthouse arrest bill HB650
 ---
 
 # Redlines, stage 1: is the problem real?
@@ -15,13 +15,16 @@ Owner, 2026-12-28: *"i don't need to give u examples of a bill getting gutted yo
 - **Bills really are gutted.** Four documented cases, below.
 - **In three, large staffed groups noticed fast,** within days or before the vote. **In the fourth, nobody did** until the law took effect: not the legislature,
   the governor who signed it, or the state Chamber of Commerce. The harm came from another law that relied on the deleted words.
-- **An ordinary AI chat does problem 1 well,** on three bills, two of them little known and asked about in one vague sentence. Its one repeated miss is below.
-- **It also spots a gutting when handed both versions.** All three tries said the rule survived but its enforcement was gone.
-- **What a chat has no way to do by itself:** know that a new version exists, get both versions, or know that a different bill touched the law. We
-  expect this from how a chat works; we haven't tested it.
+- **An ordinary AI chat does problem 1 well,** on three bills, two of them little known and asked about in one vague sentence. Its one repeated miss went away
+  in all three tries once six fixed questions were added to the message.
+- **It also spots a gutting when handed both versions,** and finds a harmful sentence buried in another bill when handed that bill.
+- **What it can't do is the looking:** know that a new version exists, or go through every other bill each week. Asked about unchanged wording, it told the
+  volunteer to do that search by hand.
 
-**Recommendation (the owner decides).** Drop problem 1 as a tool of our own. Narrow problem 2 to what a chat can't do alone: say at once that the words changed,
-put the two versions side by side, and warn when another bill touches the same section of law. That last one can use the state's own section numbers, never wording.
+**Final recommendation (the owner decides).**
+1. **Finding the language: don't build a tool.** Keep the six questions, which cost nothing, as the way to ask any chat. Reopen it only if teammates' own tries come back wrong.
+2. **Noticing the gutting: keep going, narrowed to the looking.** Say when a bill's words changed and show both versions; warn when another bill touches the same section.
+   Its next proof is about noise and sources, not cleverness: half of the bills we could check share a section with another bill.
 
 ## Four real cases
 
@@ -120,11 +123,66 @@ Three fresh Claudes got HB 650 as passed and the governor's rewrite, with no nam
 
 **The catch is the tone.** Two of the three opened with "Mostly, yes" or "Mostly yes". The ACLU called the same rewrite gutting. Someone who reads only the first line would be reassured.
 
+## Chat test 4: the same vague request plus six fixed questions
+Would a fixed checklist have caught the miss? Same bill (HB 1007), same sentence, three fresh Claudes, with this added: *"Who is covered? What must be done or
+paid for? How much? By when? What happens if they don't? Who or what is left out?"* The questions ask what words do, not what a group should care about.
+
+| | Without the questions | With them |
+|---|---|---|
+| New benefits (housing, vehicle, counselling, funeral) | 1 of 3, in a closing note | **3 of 3** |
+| The $500,000 award when a baby dies | 0 of 3 | **3 of 3** |
+| How much of the bill it marked | 10% to 11% | 18% to 22% |
+
+So yes, it would have caught it, and it needed no tool: a longer message was enough. The price is about twice as many lines to watch, 25 to 29 passages.
+
+## Chat test 5: a change hidden in another bill
+The only harmful pair whose exact words we hold is the 2020 sentence credit law and the 2022 budget item that overrode it. The 2004 text and
+Pennsylvania's bill texts aren't in our files, and none were fetched. Among our 24 stored Virginia bills, the only ones sharing a section are House and Senate twins.
+
+| What the chat was given | Result |
+|---|---|
+| The law, the harmful sentence buried in a long bill (11,400 words), and "anything in it we should worry about?" | **Found, 2 of 2**, with the right people named and what to do |
+| Only the law, "nothing in it has changed, are we okay?" | **Warned, 2 of 2**, that the budget could override it, and said to search for the section number by hand |
+| Only a little-known law (HB 931), same question | 2 of 2 said "not necessarily", but pointed to state rules and new bills. **Neither said another law could override it with its words unchanged** |
+
+- The long bill is **assembled by us**: three real 2026 bills with the real budget sentence placed inside. It isn't a real bill, and a real budget is far longer.
+- The chats may remember the 2022 fight, though told not to use it. That is why the little-known law was tried, and there the warning was weaker.
+- So the untested claim was half wrong. A chat doesn't miss a hidden change once someone hands it the right bill. Nobody hands it over, because nobody knows to.
+
+## How often do two bills touch the same section?
+Counted on Pennsylvania's whole 2025-26 session, from the history file we already hold (4,184 bills; `tools/calibration/pa/same_section.py`).
+
+| | Out of | Share a section with another bill | With five or more | With one that passed a chamber |
+|---|---|---|---|---|
+| All bills that change an existing named section | 2,123 | 1,069 (50%) | 324 (15%) | 521 (25%) |
+| Those that passed a chamber | 411 | 194 (47%) | 46 (11%) | 99 (24%) |
+
+- **It is common, so a plain "someone touched your section" alert would be noisy.** Waiting until the other bill passes a chamber halves it, but may be late.
+- Touching the same section is not the same as weakening it. How many of these do harm is unknown.
+- Word-for-word twins and headings nearly every law has, such as "definitions", are left out. Sections are matched by the name in the bill's title, so some are missed.
+  Another 140 bills name several titles of law at once without saying which section is in which, so they are left out.
+- No count for Virginia: we don't hold the session's bill texts. That needs its own approved look.
+- **An open problem for a real feature.** Neither state is known to give the section as its own field: Virginia names it only inside the bill text, Pennsylvania in the title. Our rule is codes,
+  never wording, for anything a visitor sees. An earlier version of this page said section numbers settle that. They don't yet.
+
+## The case against, and what our own tool would have to add
+Written by the same Claude that ran the tests. Gate 1 wants someone else to write it, so this is a draft.
+
+| Argument against building | Best answer | Who wins |
+|---|---|---|
+| A chat already finds the lines | A tool could give every teammate the same list, always ask the six questions, and keep the list. But the questions work in a chat, and tries already agree on most lines | **Against** |
+| Consistency is the bar, and a chat varies | True: its three plain tries on HB 1007 agreed on 554 of the 798 words any of them picked. With the questions it was 1,105 of 1,450. A fixed rule would agree every time, but nobody has shown one that finds the right lines | **Against, for now** |
+| Big groups notice guttings within days | They have staff. Our users are volunteers. But we have no volunteer's story yet | **Open** |
+| A chat reads the change once it has it | It has to be handed the change, every week, for every bill | **For** the watching half |
+| Same-section alerts would flood people | Half of bills share a section, so it must rank or limit them or it fails | **Open: the next thing to prove** |
+
+**What would change the first recommendation:** teammates trying the six questions on bills they know and finding real misses or invented lines.
+
 ## Why these tests aren't proof
 - One Claude picked the bills, wrote the sentences and the keys, and did the marking. No teammate or expert has judged it.
 - These helpers can run checks on their own quotes, so they may be a little better than a plain chat window.
 - The model may have seen HB 650 in the news. HB 931 and HB 1007 are less likely, but can't be ruled out.
-- Three bills, all from Virginia, and one gutting. Nothing here tested a change hidden in another bill.
+- Three bills, all from Virginia, one gutting, and one real override. Two or three tries each is a small number.
 
 ## Gate 1, check by check
 
@@ -132,10 +190,10 @@ Three fresh Claudes got HB 650 as passed and the governor's rewrite, with no nam
 |---|---|---|
 | Real cases | **No** | The gate needs three cases from at least two people it happened to, with what it cost them. These are published accounts, mostly from large groups |
 | Ordinary tools | **No for problem 1:** they do it well. **Open for the narrower problem 2** | A teammate's own try, and a judge who isn't the builder |
-| Case against | **No** | A fresh Claude's best argument, written and answered. The first point it should make: big groups already notice, and a chat tool already finds the lines and reads the change |
+| Case against | **Draft only** | Someone other than the builder writes it and answers it |
 
-**Suggested next, not started:** see whether an ordinary chat, given only the 2022 budget item or the 2004 repeal, can say which other law it weakens. Then ask a
-teammate for a time a change got past them.
+**Suggested next, not started:** two teammates try the six questions on a bill they know, and each is asked for a time a change got past them. Then, with approval, find
+out whether either state gives sections as a field, and how many same-section pairs really weaken something.
 
 ## Sources
 **Read in full:** ACLU of Virginia on the [rejected rewrite](https://www.acluva.org/press-releases/lawmakers-reject-gov-spanbergers-attempt-to-gut-legislation-that-would-protect-virginias-courthouses-from-ices-warrantless-arrests/),

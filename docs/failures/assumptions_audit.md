@@ -3803,4 +3803,4 @@ Labels: ALL · process · alarm · looking
 
 **Found 2026-12-28** by listing every test file and looking for the job that runs it. Nine ran nowhere, among them the ones for the daily request cap and for the Virginia calendar's reuse of unchanged bills. That last one failed: a column added in July
 was never added to it. The calendar itself was right. **How it hid:** the tests to run are typed into a list, and nothing noticed a file missing from it. New York's and the text tools' had gone the same way before. **Fix:** all nine run now, and
-`test_bug_checks.py` fails when a test file is run by no job; naming one in a comment doesn't count. **Pattern:** a typed list of checks needs a check that it is complete.
+`test_bug_checks.py` fails when a test file is run by no job; naming one in a comment doesn't count. It caught a tenth the same hour, in work merged meanwhile. **Pattern:** a typed list of checks needs a check that it is complete.

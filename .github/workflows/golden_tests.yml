@@ -37,8 +37,7 @@ on:
       - 'tools/session_archive/**'
       - 'tools/votes/**'
       - 'tools/forward_calendar_test/**'
-      - 'tools/calibration/*transcript_*.py'
-      - 'tools/calibration/content_votes.py'
+      - 'tools/calibration/**/*.py'
       - 'test_*.py'
       - '**_test.py'
       - '.github/workflows/golden_tests.yml'
@@ -70,8 +69,7 @@ on:
       - 'tools/session_archive/**'
       - 'tools/votes/**'
       - 'tools/forward_calendar_test/**'
-      - 'tools/calibration/*transcript_*.py'
-      - 'tools/calibration/content_votes.py'
+      - 'tools/calibration/**/*.py'
       - 'test_*.py'
       - '**_test.py'
   workflow_dispatch: {}
@@ -94,7 +92,7 @@ jobs:
       - name: Install worker deps
         run: |
           python -m pip install --upgrade pip
-          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml
+          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn
       - name: Run golden + pure-logic tests
         env:
           PYTHONUNBUFFERED: "1"
@@ -141,6 +139,7 @@ jobs:
             test_pa_bill_tracker.py \
             tools/calibration/test_transcript_party.py \
             tools/calibration/test_committee_hearings.py \
+            tools/calibration/pa/test_pa_fate_v4.py \
             test_ca_bill_tracker.py \
             test_ca_roster.py \
             test_pa_roster.py \

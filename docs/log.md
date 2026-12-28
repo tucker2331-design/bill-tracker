@@ -9,11 +9,25 @@ status: active
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
 ## [2026-12-28] fix | Every test is now run by a job, and what could break next is ranked
-Nine tests ran nowhere and one was failing. No site changes. The Virginia measurements behind two held changes are written down.
+Nine tests ran nowhere and one was failing; the new check caught a tenth within the hour. No site changes. The Virginia measurements behind two held changes are written down.
 - **Decided:** none; three held changes wait for the owner, [[state/current_status]]
 - **Learned:** a typed list of tests had gaps, [[failures/assumptions_audit]] #221; Virginia's action code and per-bill events, measured on every bill, [[testing/va_two_sources]]
 - **Ideas:** none
 - **Left over:** the ranked list of what could go wrong as the 2027 sessions open, [[knowledge/session_rollover_2026_27]]
+
+## [2026-12-28] research | Redlines stage 1: the other side argued, and changes hidden in other bills
+Nine more fresh tries and one count on Pennsylvania's session, all from files already held. No downloads and no state website used.
+- **Decided:** none; the final recommendation waits for the owner, [[state/current_status]]
+- **Learned:** six fixed questions fixed the chat's one repeated miss in 3 of 3 tries; a chat finds a hidden override when handed the other bill, so the gap is the looking; half of the Pennsylvania bills that change a named section share it with another bill, so alerts would be noisy, [[testing/redlines_stage1]]
+- **Ideas:** none from the owner
+- **Left over:** teammates' own tries, a case against by someone else, whether either state gives sections as a field, [[testing/redlines_stage1]]
+
+## [2026-12-28] research | Forecasts, second round: a better Pennsylvania one, a small Virginia one, and two faults in our own data
+Owner: *"constantly looint to improve the accuracy of our prediction modeling by any means necessary"*. Fifteen ideas, about 50 versions. Nothing on any site changed.
+- **Decided:** none; both winners are locked for 2027 beside the older ones, [[testing/pa_replication]] and [[testing/next_party_vote]]
+- **Learned:** Pennsylvania's file shows a bill's latest title, so earlier scores were a little flattering, [[knowledge/pa_bill_history_xml]]; older Virginia sessions make 2025 and 2026 worse, [[testing/next_party_vote]]
+- **Ideas:** the owner's standing goal of better forecasts, [[ideas/idea_list]]
+- **Left over:** Delegate Guzman is missing from the member vote calls, [[state/open_anti_patterns]] #26; whether AI may read bills for forecasts, [[state/current_status]]
 
 ## [2026-12-28] research | Redlines stage 1: harder chat tests, and a change nobody noticed
 Nine more fresh tries: two little-known bills with a vague request, and one gutted bill with both versions handed over. Texts came from our stored copies; no state website was used.
