@@ -8,6 +8,15 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] research | First project thread: the filing lock does not turn on, and the redlines test is planned
+The `job` skill is unknown to a project thread, and the repo's own hooks stay silent (an edit that should have shown the code
+gate showed nothing). One request to LIS: the header of `lisfiles/20261/HISTORY.CSV`, to see that the host answers. No part of
+the redlines test has run.
+- **Decided:** none
+- **Learned:** what fails, what still protects us, [[workflow/project_setup]]
+- **Ideas:** none new; the lock's line is corrected, [[ideas/idea_list]]
+- **Left over:** the owner sets the pass mark, [[ideas/drafting_war_room]]; the lock needs a fix, [[state/current_status]]
+
 ## [2026-12-28] handover | The project takes over from the one long conversation
 - **Decided:** new work happens in the project, [[state/current_status]]
 - **Learned:** two everyday searches missed the right page; both now answer them, [[ideas/drafting_war_room]] and [[architecture/state_health]]

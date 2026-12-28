@@ -18,9 +18,9 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **Sheets:** VA·Live `1PQD…JGKM` · VA·Archive `1AA-d…QeA` · VA·Ops `1X7wa4b…`.
 
 ## NOW (at most 3)
-- **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. In the first thread,
-  confirm the filing lock fires, then compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
-- **Redlines test:** next job. Can plain software catch the change that guts a bill? No screens until it passes
+- **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The filing lock does
+  **not** turn on in project threads: file by hand until it is fixed. Compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+- **Redlines test:** plan written, waiting on the owner's pass mark. Can plain software catch the change that guts a bill? No screens until it passes
   ([[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
   ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
@@ -33,7 +33,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| Redlines: the pass mark, before the test is run | the test | [[ideas/drafting_war_room]] §12 |
+| Redlines: the pass mark, and a yes to up to 500 downloads from Virginia's site | the test | [[ideas/drafting_war_room]] §12 |
 | How same-day actions reach the bill card in session | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |
@@ -74,7 +74,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
 - **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/committee_behaviour]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
-- **Process:** [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
+- **Process:** [[workflow/project_setup]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
 - **2026-12-27:** every Health tab is read four times a day and new problems get fixed by one routine: the `health` skill ([[architecture/state_health]]). Look at the first days of runs.

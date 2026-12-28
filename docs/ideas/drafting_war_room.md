@@ -2,7 +2,7 @@
 tags: [ideas, product, war-room, drafting, owner-idea, design-research]
 updated: 2026-12-24
 status: active
-open_loop: v7 not approved; owner likes redlines (§12); a test on real amended bills is proposed before any screen
+open_loop: v7 not approved; owner likes redlines (§12); the redlines test is planned (§12) and waits on the owner's pass mark
 answers: what is the drafting room and is it approved | what are redlines | why no AI matching for drafts | what is the redlines test and its pass mark
 ---
 
@@ -313,6 +313,19 @@ only), so claims about them are secondary.
   pages where nobody highlights the right part.
 - **Proposed test, not approved:** VA 2026 bills that were amended; compare whole versions with plain software; count harmful
   changes caught, missed, and false alarms against a hand-checked answer key.
+
+**Test plan, drafted 2026-12-28. The owner has not set the pass mark, and nothing has run.**
+- **Bills:** 60 amended Virginia 2026 bills, none of them among the 24 in `.va_text_corpus/20261` (12 companion pairs), which are
+  for building the software. In 30 the change gutted a chosen line, in 30 it did not. In at least 10 of the 30 the line is
+  untouched and a change elsewhere guts it. The longest bills found are included and reported separately.
+- **Answer key first:** the line and the answer are written down before the software sees the bill. The same agent writes the
+  key and the software, so the owner is asked to look at 10 answers.
+- **A catch** counts only if it points to the right passage. Too few bills found means "not proven", not a pass.
+- **Recommended mark:** at most 1 of 30 gutted bills missed, and at most 6 of 30 false alarms. The second limit is there because
+  software that flags every bill misses nothing. What 30 bills can show (one-sided 95% floor on the true catch rate, exact
+  binomial): 30 of 30 caught, 90%; 29, 85%; 27, 76%.
+- **Downloads:** up to 500 bill files, which is over the limit of a dozen hand lookups per job, so the owner's yes is asked for
+  on the same card.
 
 ## §13 The real bar (owner, 2026-12-26)
 *"specificallly optomizing it in a sustainable way that will actually add to the user experience of generating a bill, assuming

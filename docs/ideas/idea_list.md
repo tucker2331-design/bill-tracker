@@ -22,7 +22,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | What transcripts show about how each committee behaves: bipartisanship, who gets time to speak, whether opponents get cut short, whose voices are favored, and more | Idea | after the prediction tries; must beat what competitors offer | [[testing/committee_transcripts]] |
 | Use the transcripts to improve predictions, since they hold how people feel about a bill | Testing | no gain on average; a lead on hard bills. Next: score "will Senate Finance shelve it" on its own | [[testing/transcript_prediction]] |
 | An R&D lane: long-term work that moves only on spare time and usage | Live | in use; transcripts first, drafting room second | [[workflow/rnd_lane]] |
-| A lock so a thread can't close until everything worth keeping is filed | Live | confirm it fires in the first project thread | [[workflow/project_setup]] |
+| A lock so a thread can't close until everything worth keeping is filed | Live | does not turn on in project threads (2026-12-28); needs a fix | [[workflow/project_setup]] |
 | Notes organised so any new thread finds things on its own | Live | add a page's `answers:` whenever a search misses | [[workflow/project_setup]] |
 | Redlines: a group's non-negotiables, tracked through every version of a bill | Testing | test on amended 2026 Virginia bills, pass mark first | [[ideas/drafting_war_room]] §12 |
 | Compare whole versions so nobody has to highlight a long bill | Testing | part of the redlines test | [[ideas/drafting_war_room]] §12 |

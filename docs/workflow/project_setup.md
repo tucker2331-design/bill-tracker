@@ -2,6 +2,7 @@
 tags: [workflow, process]
 updated: 2026-12-28
 status: active
+open_loop: the filing lock does not turn on in project threads; needs a fix
 answers: how is the Claude project set up | what does the owner paste into project settings | what are the owner's next steps to start the project | how do threads work here | how are notes saved before a thread ends
 ---
 
@@ -59,8 +60,14 @@ skill is for that.
 - **After three refusals it lets go** and shows "NOT FILED", so a stuck thread can't burn the plan.
 - **What no lock can do:** stop someone closing a thread by hand, or read a thread's mind. `brain.py start` lists notes that
   other jobs pushed but never merged, so those are found by the next job.
-- **Checked in real sessions with the repo's hooks removed, not yet inside a project.** First project thread: confirm the
-  lock fires, then delete this line.
+- **The inside lock does NOT turn on in a project thread (first one, 2026-12-28).** Asked for the `job` skill twice, once
+  after the thread had moved into the repo folder: "Unknown skill". The other four repo skills were listed; `job` is the
+  only one that carries a hook, so our best guess is that projects leave out skills with hooks. Not proven.
+  Second problem: no conversation file was found on the thread's machine, and the lock reads one. Without it the lock says
+  "could not run" and lets the thread stop. Run by hand on a made-up conversation, it refuses correctly.
+  Live check the same day: the thread ended a turn on purpose with nothing filed, and nothing stopped it.
+- **Until that is fixed,** a project thread reads `.claude/skills/job/SKILL.md` itself and files by habit, and the
+  coordinator checks for "Filed". The GitHub lock is on (read from GitHub the same day: all four checks required).
 
 ## Project instructions (pasted once into the project's settings)
 The working rules are in `CLAUDE.md`, which every thread reads. This block holds only what the main conversation needs, so
