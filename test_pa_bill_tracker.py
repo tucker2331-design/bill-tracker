@@ -176,14 +176,16 @@ J.write(re_, dict(ce), sn, None)
 check("an empty feed within the session keeps the list", held_list(sn) == 1026)
 _judge, _replace = J.publish_breaker.judge, J.sheet_replace.replace_or_create
 J.publish_breaker.judge = lambda *a, **k: (True, "ok", None)   # which session may publish is the breaker's own test
-J.sheet_replace.replace_or_create = _lost
-try:
-    J.write(re_, dict(new_session), sn, None)
-except OSError:
-    pass
-J.sheet_replace.replace_or_create = _replace
-check("clearing failed: the payload still says whose list is saved",
-      payload_of(sn)["roster_session"] == comp["session_code"] and held_list(sn) == 1026)
+for what, bills, payload, fresh in (("the new list", records, {**comp, "session_code": "2027_0"}, roster), ("clearing", re_, dict(new_session), None)):
+    J.sheet_replace.replace_or_create = _lost
+    try:
+        J.write(bills, payload, sn, fresh)
+        check(f"{what}: a lost write is not swallowed", False)
+    except OSError:
+        pass
+    J.sheet_replace.replace_or_create = _replace
+    check(f"{what} not saved: the payload still says whose list is there",
+          payload_of(sn)["roster_session"] == comp["session_code"] and held_list(sn) == 1026)
 J.write(re_, dict(new_session), sn, None)
 check("... and the next run clears it, and says so",
       held_list(sn) == 0 and "not shown for 2027_0" in payload_of(sn)["roster_status"], payload_of(sn)["roster_status"])

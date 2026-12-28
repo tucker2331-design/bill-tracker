@@ -152,6 +152,7 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
     if roster is not None:
         rrows = ca_roster.roster_rows(roster)
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, rrows, width=8)   # ONE request (audit #179)
+        publish_breaker.roster_saved(sheet, TAB, COMPLETENESS_CELL, comp)
     elif old_roster:   # another session's members: none is honest, theirs is wrong (assumptions_audit #223)
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, ca_roster.roster_rows([]), width=8)
     if legislators is not None:
