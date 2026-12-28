@@ -149,33 +149,6 @@ def _ledger_close(cls):
         _LEDGER_ERRORS.append(f"close: {e}")
 
 
-def ended_unrepaired(summary, session):
-    """The note that ends an incident whose session is over, or "" when it is this session's (or names none: the older form).
-
-    Sheet1 keeps a finished session, and this check re-reads the same rows every week, until the next session holds a bill. So
-    an incident still open when the session changes is a real mismatch nobody repaired, and those rows have left the site. No
-    later run can judge it: this check reads one session's minutes, and LIS sessions outside our approved list are off limits
-    once they are over (lis_authorization.py). It must neither stay open for ever nor be closed as "recovered" by the NEXT
-    session's pass (open_anti_patterns #24), so it ends here and says how."""
-    m = re.match(r"session (\d{5}): ", summary or "")
-    if not m or m[1] == session:
-        return ""
-    return f"NOT repaired: session {m[1]} ended with it; its rows are kept in the archive tab Session_{m[1]}"
-
-
-def _end_last_session(session):
-    try:
-        _ledger_api()
-        from tools.incident_log.log import close_incident, open_summary
-        note = ended_unrepaired(open_summary("accuracy", _LEDGER_DETECTOR), session)
-        if note:
-            print(f"::warning::[DATA_ANOMALY] vote mismatch {note}")
-            close_incident("accuracy", _LEDGER_DETECTOR, note=note)
-    except Exception as e:
-        print(f"⚠️ [reconcile_votes] could not end last session's incident (non-fatal): {e}")
-        _LEDGER_ERRORS.append(f"end last session: {e}")
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-drift", type=float, default=1.0)
@@ -199,7 +172,6 @@ def main():
         return 0
     args.session = session
     print(f"Sheet1 holds session {session} (Sheet1!{SESSION_CELL}, written by the calendar worker after its LIS probe).")
-    _end_last_session(session)
     ci = {c: i for i, c in enumerate(rows[0])}
     g = lambda r, c: (r[ci[c]] if c in ci and ci[c] < len(r) else "")
     targets = []
@@ -340,7 +312,7 @@ def main():
     if ok:
         _ledger_close("accuracy")
     else:
-        _ledger("accuracy", f"session {session}: vote mis-attribution drift {verdict.describe()} exceeds {args.max_drift:.2f}% "
+        _ledger("accuracy", f"vote mis-attribution drift {verdict.describe()} exceeds {args.max_drift:.2f}% "
                             f"vs the MinutesBook oracle ({drift} row(s))")
     return 0 if ok else 1
 

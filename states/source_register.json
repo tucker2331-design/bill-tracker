@@ -270,18 +270,13 @@
    "state": "VA",
    "source": "LIS session lists (which session is active)",
    "assumes": [
-    "LIS flags the active session; the newest flagged session is the one to follow",
-    "a session cannot start before January 1 of the year before it, and holds a bill once it is live (session_gate.py)"
+    "LIS flags the active session; the newest flagged session is the one to follow"
    ],
-   "breaks_when": "A special session flagged by mistake that really holds bills would be followed. VA rolled over to 2027 four weeks before the date the plan assumed (2026-12-15); following LIS's flag handled it.",
+   "breaks_when": "VA rolled over to 2027 four weeks before the date the plan assumed (2026-12-15); following LIS's flag handled it.",
    "watched_by": [
     {
      "by": "tools/verification/shape_watch.py",
      "what": "the published session never goes backwards"
-    },
-    {
-     "by": "publish_breaker.py",
-     "what": "a session that cannot have begun, or holds no bill, is refused"
     }
    ],
    "kind": "reference",

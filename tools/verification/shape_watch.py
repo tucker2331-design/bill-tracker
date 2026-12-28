@@ -208,8 +208,6 @@ def profile(values: List[List[str]], unique_key: bool = True) -> dict:
     prof = {"key": (header[0] if header else "").strip(), "rows": len(rows),
             "blank_keys": sum(1 for k in keys if not k), "dup_keys": dups,
             "session": session, "asof": asof, "cols": cols, "site_vals": _site_vals(header, rows)}
-    if isinstance(pay.get("publish_removed"), dict):   # bills the publish breaker accepted as gone (publish_breaker.note)
-        prof["removed"] = {k: pay["publish_removed"].get(k) for k in ("at", "bills")}
     _fit(prof)
     return prof
 
@@ -390,11 +388,9 @@ def _publishes(history: List[dict], session: str) -> List[dict]:
 
 
 def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None,
-          has_site: bool = True, begun: Optional[Callable[[str], bool]] = None) -> Tuple[List[str], List[str]]:
+          has_site: bool = True) -> Tuple[List[str], List[str]]:
     """(failures, notes) — failures fail the check; notes are reported with it (INFO). Unit-tested. Its one side
-    effect: it sets cur["flags"] (the columns it failed), which the history row carries forward. `begun` says whether a session
-    can have started (session_gate.py): one that cannot was a wrong reading, so it is a failure while it shows and no
-    baseline afterwards (#24)."""
+    effect: it sets cur["flags"] (the columns it failed), which the history row carries forward."""
     fails: List[str] = []
     notes: List[str] = []
     # The baseline is the last HEALTHY profile, never simply the last one: a run that failed an invariant is saved
@@ -432,13 +428,8 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         if new:
             notes.append(f"new column(s): {', '.join(new)}")
         b = _session_key(cur.get("session", ""))
-        keys = [(k, p.get("session", "")) for p in healthy for k in [_session_key(p.get("session", ""))]
-                if k is not None and (begun is None or begun(p["session"]))]
-        early = b is not None and begun is not None and not begun(cur["session"])
-        if early:
-            fails.append(f"session {cur['session']} cannot have begun yet")
-            bad.append("session")
-        if b is not None and keys and not early:
+        keys = [(k, p.get("session", "")) for p in healthy for k in [_session_key(p.get("session", ""))] if k is not None]
+        if b is not None and keys:
             top_key, top = max(keys)
             if b < top_key:
                 # No un-stick: a session code never legitimately goes back (#163). It fails until the bill job
@@ -482,19 +473,13 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     # never shrink within a session. The high-water mark starts again at the last publish that ACCEPTED a lower
     # count: once 95 is taken as the real size, 96 is growth, not "down from 100".
     pubs = _publishes(history + [cur], cur.get("session", ""))
-    # The publish breaker compares the very bills that are missing, so a removal it accepted is one here too, on the first check
-    # that sees it: in session the total keeps moving, and "the same lower count three times" may never come (#24).
-    gone = cur.get("removed") or {}
-    if cur.get("session") and len(pubs) >= 2 and gone.get("at") and gone["at"] != (pubs[-2].get("removed") or {}).get("at"):
-        cur["rows_accepted"], cur["lost"] = True, int(gone.get("bills") or 0)
-        notes.append(f"{cur['lost']:,} bill(s) left the source's list for good (accepted by the bill job)")
-    elif cur.get("session") and len(pubs) >= 2:
+    if cur.get("session") and len(pubs) >= 2:
         since = max((i for i, p in enumerate(pubs[:-1]) if p.get("rows_accepted")), default=0)
         high = max(p["rows"] for p in pubs[since:-1])
         if cur["rows"] < high:
             tail = pubs[-UNSTICK:]
             if len(tail) == UNSTICK and all(p["rows"] == cur["rows"] for p in tail):
-                cur["rows_accepted"], cur["lost"] = True, high - cur["rows"]
+                cur["rows_accepted"] = True
                 notes.append(f"the bill list is {cur['rows']:,} (was {high:,}) for {UNSTICK} publishes in a row: "
                              f"taken as a real change in the source")
             else:
@@ -523,9 +508,6 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     # transitions INTO a failure are never later learned as "this column drops sometimes" — otherwise a real break
     # would fail for one publish and then excuse itself.
     base = pubs[:-1]
-    # Inside a session, bills accepted as gone took at most their own number of filled cells out of each column: that much of a
-    # fall is theirs, and one cell more is still a break. shed[i] = bills accepted as gone after publish i.
-    shed = [sum(p.get("lost", 0) for p in pubs[i + 1:]) for i in range(len(base))]
     learned = len(base) >= LEARN_MIN
     held: List[str] = []
     flags: List[str] = []
@@ -533,7 +515,6 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         series = [(p["cols"][name]["filled"], name in p.get("flags", []), bool(p["cols"][name].get("future")))
                   for p in base if name in p["cols"]]
         sizes = [p["rows"] for p in base if name in p["cols"]]
-        lost = [p.get("lost", 0) for p in base if name in p["cols"]]
         if not series:
             continue
         if any(f for _, _, f in series[-1:]):
@@ -553,10 +534,10 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
             continue
         # the reference skips publishes where this column failed (the rule the joins follow): after LEARN_MIN broken
         # publishes the broken level would otherwise become the reference and the break would pass while still there
-        okpubs = [(p, n) for p, n in zip(base, shed) if name in p["cols"] and name not in p.get("flags", [])][-LEARN_MIN:]
+        okpubs = [p for p in base if name in p["cols"] and name not in p.get("flags", [])][-LEARN_MIN:]
         # with no session, a shorter list is judged above, so here a column is held to the share it used to fill
-        ref = max((p["cols"][name]["filled"] - n if cur.get("session") or p["rows"] <= cur["rows"]
-                   else p["cols"][name]["filled"] * cur["rows"] // p["rows"] for p, n in okpubs), default=0)
+        ref = max((p["cols"][name]["filled"] if cur.get("session") or p["rows"] <= cur["rows"]
+                   else p["cols"][name]["filled"] * cur["rows"] // p["rows"] for p in okpubs), default=0)
         # An accepted shorter list is a different set of people, so its columns are measured against that list, not the
         # old one (CA, 2026-12-26: the departed held 29 of 113 titles, and Role failed for ever at 84). Only a column
         # that stood still for the same UNSTICK checks is taken, and a later fall from that level still fails.
@@ -572,8 +553,8 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         if drop >= DROP_MIN and drop * 100 > ref * DROP_PCT:
             # learned volatility: earlier falls this session that were NOT themselves a flagged failure
             # with no session, a fall that only follows the list getting shorter is not this column's volatility
-            falls = sum(1 for (x, _, _), (y, fy, _), a, b, n in zip(series, series[1:], sizes, sizes[1:], lost[1:])
-                        if y < (x - n if cur.get("session") or b >= a else x * b // a) and not fy)
+            falls = sum(1 for (x, _, _), (y, fy, _), a, b in zip(series, series[1:], sizes, sizes[1:])
+                        if y < (x if cur.get("session") or b >= a else x * b // a) and not fy)
             msg = f"{name} filled in {c['filled']:,} rows, down from {ref:,} in the last {len(okpubs)} publishes"
             if falls >= VOLATILE_DROPS:
                 notes.append(msg + f" (it has fallen {falls}x before this session: watched, not failed)")
@@ -665,8 +646,7 @@ def unknown_row(why: str, tab: str = "", bill_tab: bool = True) -> dict:
 
 # ── I/O (CI): one read of the bill tab, one of the history, one append ─────────────────────────────────────────────
 def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write: bool = True,
-        has_site: bool = True, bill_tab: bool = True, why_empty: Optional[Callable[[], str]] = None,
-        begun: Optional[Callable[[str], bool]] = None) -> dict:
+        has_site: bool = True, bill_tab: bool = True, why_empty: Optional[Callable[[], str]] = None) -> dict:
     """Read, judge, append (write=False: read and judge only — the guard's --dry). Returns the Guard_Status row. Only
     the reads and writes a Sheets call can EXPECT to fail are caught (io_errors), and they make the row unknown — never
     a pass; a bug in the pure code fails loudly (#105). bill_tab=False: another tab the site reads (a roster) — no
@@ -707,7 +687,7 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
                 targets[t] = None
                 join_notes.append(f"joins to {t} not judged: unreadable ({type(e).__name__})")
         prof["joins"] = join_stats(values, targets)
-    fails, notes = judge(prof, history, enums, has_site, begun)
+    fails, notes = judge(prof, history, enums, has_site)
     notes = notes + join_notes
     waiting = why_empty() if why_empty and prof["rows"] == 0 else ""
     if waiting and fails == ["the tab has no rows"]:

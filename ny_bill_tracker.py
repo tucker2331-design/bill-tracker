@@ -1058,20 +1058,16 @@ def publish_to_worksheet(ws: Any, rows: List[List[Any]], records: List[Dict[str,
                          prior: Optional[Dict[str, Any]], need_rows: int) -> Dict[str, Any]:
     """The breaker, then the one-batch replace and its read-back. A shrink inside the session (or a session read
     backwards) writes NO rows: the published list stays, R1 gets the prior payload plus the refusal, and a CRITICAL
-    alert goes out (publish_breaker.py; the same bills missing on 3 runs in a row are accepted as gone)."""
+    alert goes out (publish_breaker.py; the same lower count on 3 runs in a row is accepted)."""
     ok, why, held = publish_breaker.judge(prior, completeness.get("session_year"), len(records),
-                                          session_key="session_year", state="NY",
-                                          today=_dt.datetime.now(ZoneInfo("America/New_York")).date(),
-                                          new_bills=[r[0] for r in rows[1:]], published=lambda: ws.col_values(1)[1:])
-    publish_breaker.note(completeness, prior, why, held if ok else None, completeness.get("checked_at_utc", ""), "session_year")
+                                          session_key="session_year")
+    completeness["publish_breaker"] = why
     if not ok and prior is not None and held is not None:
         publish_breaker.hold(ws, NY_COMPLETENESS_CELL, prior, held, why, completeness.get("checked_at_utc", ""))
         _alert("CRITICAL", "DATA_ANOMALY", f"NY publish held: {why}. The published list stays as it was.")
         return {"held": why}
     if why.startswith("accepted"):
         _alert("WARN", "DATA_ANOMALY", f"NY publish breaker {why}.")
-    elif why.startswith("ok, but"):
-        _alert("WARN", "DATA_ANOMALY", f"NY published: {why[4:]}.")
     completeness_cell = NY_COMPLETENESS_CELL
     clear_rows = max(ws.row_count, need_rows)
     tail_rows = max(0, clear_rows - len(rows))

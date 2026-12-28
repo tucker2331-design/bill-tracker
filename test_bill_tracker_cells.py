@@ -105,8 +105,6 @@ def main():
         def acell(self, a1):
             self.read.append(a1)
             return mock.Mock(value=self.prior if a1 == comp_cell else None)
-        def col_values(self, n):
-            return ["Bill"] + [f"HB{i}" for i in range(9999)]
         def update(self, values, range_name, value_input_option=None):
             self.updates.append((range_name, values))
     hws, hgate = HeldWS(json.dumps({"session_code": "20271", "records_written": 9999, "universe_count": 9999})), FakeWS()

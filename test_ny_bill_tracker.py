@@ -737,13 +737,10 @@ def test_a_full_run_drops_pending_bills_that_left_the_universe(tmp_path):
 
 class _BreakerSheet:
     def __init__(self):
-        self.batches, self.cells, self.row_count, self.col_count, self.bills = [], {}, 60, 18, []
+        self.batches, self.cells, self.row_count, self.col_count = [], {}, 60, 18
 
     def batch_update(self, updates):
         self.batches.append(updates)
-
-    def col_values(self, n):
-        return ["Bill"] + self.bills
 
     def update(self, values, range_name, value_input_option=None):
         self.cells[range_name] = values[0][0]
@@ -760,7 +757,6 @@ def _breaker_run(monkeypatch, prior, n_records=2):
     monkeypatch.setattr(ny, "_verify_written_sheet", lambda *a, **k: {"verified": True})
     records, completeness = ny.build_ny_bill_records(FakeClient(), 2025)
     ws = _BreakerSheet()
-    ws.bills = [f"S{i + 1}" for i in range((prior or {}).get("records_written", 0))]
     result = ny.publish_to_worksheet(ws, ny._sheet_rows(records), records, completeness, prior, len(records) + 50)
     return ws, result, completeness, alerts
 
@@ -781,27 +777,18 @@ def test_breaker_publishes_a_list_that_did_not_shrink(monkeypatch):
     assert completeness["publish_breaker"] == "ok" and alerts == []
 
 
-def test_breaker_accepts_the_same_missing_bills_on_the_third_run(monkeypatch):
-    prior = {"session_year": 2025, "records_written": 3}
-    for run in (1, 2):
-        ws, result, _, alerts = _breaker_run(monkeypatch, prior)
-        assert ws.batches == [], run
-        prior = ny.json.loads(ws.cells[ny.NY_COMPLETENESS_CELL])
+def test_breaker_accepts_the_same_lower_count_on_the_third_run(monkeypatch):
+    prior = {"session_year": 2025, "records_written": 3,
+             "publish_held": {"kind": "shrink", "session": "2025", "from": 3, "count": 2, "runs": 2}}
     ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
     assert len(ws.batches) == 1
-    assert completeness["publish_breaker"].startswith("accepted") and completeness["publish_removed"]["sample"] == ["S3"]
+    assert completeness["publish_breaker"].startswith("accepted")
     assert alerts[0][0] == "WARN"
 
 
 def test_breaker_holds_a_session_read_backwards(monkeypatch):
-    monkeypatch.setitem(ny.publish_breaker.session_gate.RULES, "NY", lambda code: ny._dt.date(2025, 1, 1))   # both have begun
     ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2027, "records_written": 1})
     assert ws.batches == [] and "backwards" in result["held"]
-
-
-def test_breaker_leaves_a_session_that_cannot_have_begun(monkeypatch):
-    ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2999, "records_written": 1})
-    assert len(ws.batches) == 1 and "cannot have begun" in completeness["publish_breaker"]
 
 
 def test_breaker_publishes_a_first_run_and_a_new_session(monkeypatch):

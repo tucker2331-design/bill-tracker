@@ -149,11 +149,8 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
         prior = publish_breaker.read_prior(_bt, COMPLETENESS_CELL)
     except gspread.exceptions.WorksheetNotFound:
         _bt, prior = None, None
-    ok, why, held = publish_breaker.judge(prior, comp.get("session_code"), comp.get("records_written", len(records)),
-                                          state="PA", today=datetime.datetime.now(pytz.timezone(PA.timezone)).date(),
-                                          new_bills=[r[0] for r in rows[1:]],
-                                          published=(lambda: _bt.col_values(1)[1:]) if _bt is not None else None)
-    publish_breaker.note(comp, prior, why, held if ok else None, comp["checked_at_utc"])
+    ok, why, held = publish_breaker.judge(prior, comp.get("session_code"), comp.get("records_written", len(records)))
+    comp["publish_breaker"], comp["publish_held_runs"] = why, 0
     if not ok:
         publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
         comp["publish_held_runs"] = held["runs"]
@@ -161,8 +158,6 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
     else:
         if why.startswith("accepted"):
             print(f"::warning::PA {TAB} published a lower bill count: {why}")
-        elif why.startswith("ok, but"):
-            print(f"::warning::PA {TAB} published: {why[4:]}")
         # ONE request (audit #179): rows over A..W with blanks down to the last row (old rows past today's universe go),
         # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.
         sheet_replace.replace_or_create(sheet, TAB, rows, width=23, cells={

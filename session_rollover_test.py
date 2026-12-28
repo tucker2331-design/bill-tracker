@@ -52,7 +52,7 @@ for args in [(5, 5, 5, 5), (5, 5, 4, 5), (5, 5, 5, 4), (0, 0, 0, 0), (10, 26, 10
 # lands on an older session (failed early V1 read, offline fallback) archives Sheet1 under the wrong name first.
 import inspect
 _src = inspect.getsource(cw.run_calendar_update)
-_guard = _src.find("is_backwards(ACTIVE_SESSION, _sheet_session, ")
+_guard = _src.find("is_backwards(ACTIVE_SESSION, _sheet_session)")
 _archive = _src.find("_archive_completed_session(sheet, worksheet, _sheet_session)")
 ok(_guard != -1, "run_calendar_update has the backwards-switch backstop (is_backwards on Sheet1!V1)")
 ok(_archive != -1, "run_calendar_update still archives on a rollover")
@@ -61,8 +61,7 @@ _after_guard = _src[_guard:_archive]
 ok("raise" in _after_guard, "the backstop fails the cycle (raise) instead of continuing to the archive")
 # The session choice passes through lis_session (order-independent), not a first-flagged-row loop.
 _gas = inspect.getsource(cw.get_active_session_info)
-ok("follow_session(" in _gas and "choose_session(" in inspect.getsource(cw.follow_session),
-   "get_active_session_info decides through lis_session.choose_session")
+ok("choose_session(" in _gas, "get_active_session_info decides through lis_session.choose_session")
 ok("for s in sessions:" not in _gas, "no first-match loop over the session list remains (order-dependent)")
 
 # ── Archive quality gate (open_anti_patterns #19) ─────────────────────────────────────────────────────────────────

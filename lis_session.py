@@ -23,8 +23,6 @@ from __future__ import annotations
 import datetime as _dt
 from typing import Iterable, List, Optional, Tuple
 
-import session_gate
-
 
 def _widen(raw) -> str:
     """A 5-digit session code, or "" when `raw` is not one. Legacy 3-digit codes ("261") are widened the same way
@@ -51,30 +49,23 @@ def _newest(rows: Iterable[dict]) -> Optional[dict]:
     return best
 
 
-def choose_session(sessions, floor_code="", current_year=None, *, today: _dt.date, without=()) -> dict:
+def choose_session(sessions, floor_code="", current_year=None) -> dict:
     """Pick the session to follow. Returns a dict:
       session         the chosen Session API row, or None (caller treats None as "no session derivable")
       reason          one line saying which rule decided, for the cycle log
       flagged         codes LIS flagged IsActive/IsDefault, newest first (logged every cycle)
       held_back_from  the code LIS pointed at when it was OLDER than the floor (so we did not follow it); else None
       skipped         rows dropped for having no usable 5-digit SessionCode (counted, not silent)
-      too_early       flagged codes ignored because they cannot have begun by `today` (session_gate; the caller alerts)
-    `without` = codes the caller has just found empty at the source. A floor that cannot have begun is a wrong reading, not a floor.
     """
     rows = [s for s in (sessions or []) if isinstance(s, dict)]
-    coded = [s for s in rows if session_code(s)]
-    early = {session_code(s) for s in coded if not session_gate.begun("VA", session_code(s), today)}
-    usable = [s for s in coded if session_code(s) not in early and session_code(s) not in without]
-    skipped = len(rows) - len(coded) + sum(1 for s in (sessions or []) if not isinstance(s, dict))
+    usable = [s for s in rows if session_code(s)]
+    skipped = len(rows) - len(usable) + sum(1 for s in (sessions or []) if not isinstance(s, dict))
     flagged_rows = [s for s in usable if s.get("IsActive") or s.get("IsDefault")]
     flagged = sorted({session_code(s) for s in flagged_rows}, key=int, reverse=True)
 
     floor = _widen(floor_code)
-    if floor and not session_gate.begun("VA", floor, today):
-        floor = ""
 
-    too_early = sorted(session_code(s) for s in coded if session_code(s) in early and (s.get("IsActive") or s.get("IsDefault")))
-    out = {"session": None, "reason": "", "flagged": flagged, "held_back_from": None, "skipped": skipped, "too_early": too_early}
+    out = {"session": None, "reason": "", "flagged": flagged, "held_back_from": None, "skipped": skipped}
 
     if flagged_rows:
         pick, rule = _newest(flagged_rows), "newest session LIS flags active/default"
@@ -104,12 +95,11 @@ def choose_session(sessions, floor_code="", current_year=None, *, today: _dt.dat
     return out
 
 
-def is_backwards(new_code, sheet_code, today: _dt.date) -> bool:
+def is_backwards(new_code, sheet_code) -> bool:
     """True iff switching the live sheet from `sheet_code` to `new_code` would move to an OLDER session.
-    A sheet session that cannot have begun yet was a wrong reading, so leaving it is not backwards.
     Unparseable codes are never 'backwards' (the caller's other guards handle a malformed marker)."""
     a, b = _widen(new_code), _widen(sheet_code)
-    if not (a and b) or not session_gate.begun("VA", b, today):
+    if not (a and b):
         return False
     return int(a) < int(b)
 

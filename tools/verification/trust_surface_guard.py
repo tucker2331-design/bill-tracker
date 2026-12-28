@@ -718,17 +718,13 @@ def ledger(rows, sheet=None):
             _LEDGER_ERRORS.append(f"retire {det}: {e}")
 
 
-def check_shape(now, sheet, tab, write, has_site=True, others=(), state="VA"):
+def check_shape(now, sheet, tab, write, has_site=True, others=()):
     """The forward-looking check (shape_watch.py): does each published tab the site reads still look like itself?
     One row for the bill tab, one per other watched tab (a roster). Needs the service account (it reads each whole
     tab and keeps its history in the state's own sheet)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    if ROOT not in sys.path:
-        sys.path.insert(0, ROOT)
-    import session_gate
     import shape_watch
-    rows = [shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site,
-                            begun=lambda code: session_gate.begun(state, code, now.date()))]   # UTC: never behind a state
+    rows = [shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site)]
     for other in others:
         why = (lambda: roster_waiting(sheet, tab)) if other == "Committee_Roster" else None
         rows.append(shape_watch.run(_open_sheet, sheet, other, now, _sheet_io_errors(), write=write, bill_tab=False,
@@ -804,7 +800,7 @@ def main(argv):
         rows += check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
                             write="--dry" not in argv,
                             has_site=STATE_SURFACES[state].get("site", True) if state else True,
-                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else VA_WATCH_TABS, state=state or "VA")
+                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else VA_WATCH_TABS)
     else:
         print("⚠️ [trust_surface] GCP_CREDENTIALS unset — shape watch not run (the write below refuses anyway)")
     bad = [r for r in rows if r["state"] not in STATES_OK]

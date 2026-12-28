@@ -294,29 +294,11 @@ def record_incident(cls, summary, detected_by, *, start=None, end=None):
         return False
 
 
-def open_summary(cls, detected_by):
-    """The summary of this guard's own open incident, or None when nothing is open. Fail-open and counted like the writers: an
-    unreadable ledger is None, and the exit code turns the run red."""
-    try:
-        ws = _open_tab(create=False)
-        if ws is None:
-            if not os.environ.get("GCP_CREDENTIALS") and os.environ.get("GITHUB_ACTIONS") == "true":
-                _write_failed(f"read {cls} from {detected_by}: GCP_CREDENTIALS not set")
-            return None
-        rows = _data_rows(ws)
-        return next((_cell(rows[i], 3) for c, d, _s, i in open_incidents(rows) if c == cls and d == str(detected_by)[:80]), None)
-    except Exception as e:
-        print(f"⚠️ [incident_log] read failed (non-fatal, counted): {e}")
-        _write_failed(f"read {cls} from {detected_by}: {e}")
-        return None
-
-
-def close_incident(cls, detected_by, *, end=None, note=""):
+def close_incident(cls, detected_by, *, end=None):
     """Close this guard's own open incident (fills EndUTC). Called when the guard next PASSES — which is why
     recovery detection needs no extra machinery: whoever detects the failure declares its end.
 
-    Append-only in spirit is preserved: rows are never deleted, a blank cell is filled. `note` is added to the summary, for
-    an incident that ended without being repaired. FAIL-OPEN.
+    Append-only in spirit is preserved: rows are never deleted, a blank cell is filled. FAIL-OPEN.
     """
     try:
         ws = _open_tab(create=False)
@@ -327,13 +309,10 @@ def close_incident(cls, detected_by, *, end=None, note=""):
                 _write_failed(f"close {cls} from {detected_by}: GCP_CREDENTIALS not set")
             return False
         detected_by = str(detected_by)[:80]
-        rows = _data_rows(ws)
-        for c, d, _s, i in open_incidents(rows):
+        for c, d, _s, i in open_incidents(_data_rows(ws)):
             if c == cls and d == detected_by:
-                if note:                          # the note first: a failure here leaves the incident open, never ended without it
-                    ws.update_cell(i + 2, 4, f"{_cell(rows[i], 3)} | {note}"[:500])
                 ws.update_cell(i + 2, 2, end or _now())   # +2: 1-based rows, and row 1 is the header
-                print(f"✅ [incident_log] closed {cls} from {detected_by} ({note or 'recovered'}).")
+                print(f"✅ [incident_log] closed {cls} from {detected_by} (recovered).")
                 return True
         return False
     except Exception as e:

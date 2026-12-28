@@ -22,14 +22,6 @@ Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo
 - **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
 - **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
 
-## [2026-12-28] build | Four stuck-alarm fixes built and tested, waiting for the owner's yes
-Worst first: a wrongly read session, bills removed while the list grows, a shorter list's columns, and a mismatch left at a session's end. Tested on
-simulated faults and on the real 2026 session changes; nothing is live. Two more public Virginia lookups (session list; a session that does not exist): six this job.
-- **Decided:** none
-- **Learned:** what each fix still cannot catch, and why an emptied column should keep ringing, [[state/open_anti_patterns]] #24; when each state's session can begin, [[architecture/publish_breaker]]
-- **Ideas:** none
-- **Left over:** the owner's yes to put them live, best before January 13, [[state/open_anti_patterns]] #24
-
 ## [2026-12-28] test | Every alarm broken and repaired: all clear, except five cases
 `test_alarms_clear.py` breaks and repairs every alarm that remembers something. Nothing on any site or alarm changed.
 - **Decided:** none

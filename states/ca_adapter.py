@@ -20,8 +20,6 @@ import collections
 import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
-import session_gate
-
 from .ca import CA
 from .ca_committees import Committees, agenda_index, hearing_rows, slot_time
 from .ca_pubinfo import Export, bill_id_parts
@@ -94,15 +92,13 @@ def committee_names(ex: Export) -> Dict[str, str]:
     return out
 
 
-def current_session(bill_rows, today: datetime.date) -> Tuple[str, List[str]]:
+def current_session(bill_rows) -> Tuple[str, List[str]]:
     """The session the export is about: the NEWEST `SESSION_YEAR` on any bill, plus every year seen (sorted).
     Every export measured so far holds one session (2019, 2021, 2023, 2025 files; checked 2026-11-20), where newest
     and most-common agree. If a file ever carried two (e.g. at the December rollover), the newer session is the live
-    one; the old session is over. A year that cannot have begun by `today` (one mistyped row would otherwise make the whole
-    list that row) is never the session; build_records counts its bills. Pure."""
+    one; the old session is over. Pure."""
     years = sorted({str(b.get("SESSION_YEAR", "")) for b in bill_rows if b.get("SESSION_YEAR")})
-    begun = [y for y in years if session_gate.begun("CA", y, today)]
-    return (begun[-1] if begun else ""), years
+    return (years[-1] if years else ""), years
 
 
 def build_records(ex: Export, today: datetime.date, now_utc: str,
@@ -116,10 +112,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     bill_name: Dict[str, str] = {}
     names = committee_names(ex)
     bills = {r["BILL_ID"]: r for r in ex.rows("BILL_TBL")}
-    session, years_seen = current_session(bills.values(), today)
-    not_begun = sum(1 for v in bills.values() if v.get("SESSION_YEAR") and not session_gate.begun("CA", v["SESSION_YEAR"], today))
-    if not_begun:
-        print(f"::warning::[DATA_ANOMALY] {not_begun} CA bill row(s) name a session that cannot have begun by {today}; left out")
+    session, years_seen = current_session(bills.values())
     bills = {k: v for k, v in bills.items() if v["SESSION_YEAR"] == session and v["SESSION_NUM"] == "0"}
     if not bills:
         # Between sessions (2026-11-20 rollover check): the 2025-26 session ends Nov 30 and the 2027-28 session's
@@ -315,7 +308,6 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     completeness = {
         "state": CA.code,
         "session_code": session,
-        "bills_of_a_session_not_begun": not_begun,   # rows left out because their session cannot have begun (session_gate)
         "universe_declared": len(bills),
         # the key the site's header + Health read for every state (web/src/data/gviz.ts findCompleteness)
         "universe_count": len(bills),

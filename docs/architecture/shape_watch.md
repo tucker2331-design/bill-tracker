@@ -39,7 +39,7 @@ draws Guard_Status rows generically, so no front-end code changed.
 | Invariant | every Outcome, Chamber and floor value is one the site can show. The allowed lists are read at run time from the site's own `web/src/data/types.ts`, not copied. The values are recorded in their own `site_vals` field (up to 50 distinct, any more counted), apart from the INFO vocab, so no vocab cap can hide one | yes |
 | Invariant | no blank Outcome or Chamber (the site would show "In progress", or guess a chamber) | yes |
 | Invariant | the yes/no flag holds only yes or no | yes |
-| Never shrink | fewer rows than this session's high mark | yes, until the same lower count is **published** 3 times, or the publish breaker accepted the very bills as gone (`publish_removed`); then it is noted and becomes the new high mark. Each column may then fall by as many cells as bills left, no more |
+| Never shrink | fewer rows than this session's high mark | yes, until the same lower count is **published** 3 times; then it is a real upstream change, is noted, and becomes the new high mark |
 | Learned | a column that had values in ≥3 publishes this session is now empty in every row | yes, and it keeps failing while the column stays empty |
 | Learned | a column's filled count falls >5% and ≥5 cells below its high in the last 8 publishes where it did not fail | yes, after 8 publishes this session; earlier it only reports "would flag". It keeps failing until the column recovers: a failed publish never becomes the reference |
 | Learned | the same fall in a column that has fallen before this session (without being flagged) | no, noted as "watched" |
