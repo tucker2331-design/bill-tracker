@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] correction | The next redlines steps now match stage 1
+The two small steps proposed earlier were mostly stage 2 work, while the tougher tests put redlines at stage 1. Nothing was started.
+- **Decided:** none; new steps proposed, a try with ordinary tools and one real case, [[workflow/rnd_stages]]
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** the owner names one to three bills whose wording was weakened, [[workflow/rnd_stages]]
+
 ## [2026-12-28] review | What War Room work is waiting for the owner
 Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
 - **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]

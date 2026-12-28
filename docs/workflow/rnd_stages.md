@@ -137,24 +137,29 @@ at random, and about half are the House and Senate twins of the others, so the n
 not checked. That can be complete. A promise that "this bill was not gutted" is a judgement and can't be.
 
 ## The next small step on each (not started, not yet approved)
-Against the stricter gates, the second step also gives a first real case for gate 1. The first is a gate 2 check, so trying ordinary tools on the
-same bill should come before it.
+Corrected 2026-12-28: the first version proposed stage 2 work. Redlines is at stage 1, so gate 1's own proof comes first.
 
-**Problem 1: does the method work without expert knowledge?** Take one bill the team knows. One person who knows it and one who
-doesn't each read only the words the state marked, and answer the same plain questions: who does this cover, what must they do, how
-much, by when, what if they don't, who is excused. Each picks the lines that must survive. Then compare the two lists.
-- *Teaches:* whether a newcomer lands where the expert does, and what the marked words leave out.
-- *Stop:* the newcomer misses the main line even with the questions. Then this method is wrong and we try another.
-- The questions ask what words do, not what a group should care about: the owner ruled out built-in pillars. The team's picks are strategy
-  and stay out of this public repo; only what we learned about the method is filed.
+**Problem 1, finding the language: try the ordinary tools.** Take one bill the team knows well. A fresh Claude, told only what the group cares about in
+one plain sentence, is asked three separate times which lines matter, the way a newcomer would ask any chat tool. Someone who knows the bill then says what it
+got right, missed or made up.
+- *Teaches:* whether a chat tool already does this job, and whether it gives the same answer each time.
+- *Stop:* all three answers agree and catch what matters. Then repeat on two more bills, and if it holds, drop problem 1.
 
-**Problem 2: in what ways does a bill get gutted?** Take one bill that was weakened, from the 24 we hold. Read it version by version, by hand, and
-write down each way it lost strength: did the line itself change, or something it relies on (a definition, an exception, a cited section, an
-amount, a date, a penalty)?
-- *Teaches:* what "everything a line relies on" really includes, which is what any tool would have to watch.
-- *Stop:* the damage can't be traced to particular words, even by hand.
+**Problem 2, noticing the gutting: write down one real case.** Take one bill where wording the team cared about was weakened. Record what
+happened, when someone noticed and what it cost. Then read its versions in order, by hand, and list each way it lost strength: the line itself, or something it
+relies on (a definition, an exception, a cited section, an amount, a date, a penalty).
+- *Teaches:* whether this really hurts people, and what "everything a line relies on" includes.
+- *Stop:* nobody can name a case, or it was noticed in time without trouble. Then the problem may not be worth solving.
 
-Neither has a score, an answer key, a pass mark or a download. One bill can't prove a method; it can show what to try next.
+**What the owner gives, once, for both:** one to three bills where wording the team cared about was changed or weakened, and a sentence on what happened. The same bill can serve
+both steps. The gate still needs three cases from at least two people, so a teammate is asked later. If a bill isn't one of the 24 we hold, its
+versions are read from the state's public pages within the usual limit. The team's picks and positions are strategy and stay out of this public repo.
+
+**Kept for gate 2:** two people working apart, one who knows the bill and one who doesn't, read only the words the state marked, answer the same plain questions (who
+does this cover, what must they do, how much, by when, what if they don't, who is excused) and pick the lines that must survive. The questions
+ask what words do, not what a group should care about: the owner ruled out built-in pillars.
+
+None of these has a score, a pass mark or a bulk download. One bill can't prove a method.
 
 ## What the companies do, and what we took
 | Source | What it says | What we took |
