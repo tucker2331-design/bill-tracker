@@ -51,11 +51,13 @@ const DB = { prepare(sql) { let a = []; const st = { bind: (...x) => { a = x; re
     if (/^INSERT INTO sessions/.test(sql)) sessions.set(a[0], { email: a[1], name: a[2], created_at: a[3], seen_at: a[4], expires_at: a[5] });
     if (/^DELETE FROM sessions WHERE id_hash/.test(sql)) sessions.delete(a[0]);
     if (/^UPDATE sessions/.test(sql)) { const r = sessions.get(a[a.length - 1]); if (r) { r.seen_at = a[0]; r.expires_at = a[1]; } }
-    if (/INSERT INTO positions/.test(sql)) positions.set(a[2], { bill_number: a[2], stance: a[3], updated_at: a[4], updated_by: a[5] });
-    return {}; },
+    if (/INSERT INTO bill_positions/.test(sql)) positions.set(a[2], { bill_number: a[2], stance: a[3], involved: a[4], updated_at: a[5], updated_by: a[6] });
+    return { meta: { changes: 1 } }; },
   async first() { if (/FROM sessions/.test(sql)) return sessions.get(a[0]) ?? null;
-    if (/FROM users/.test(sql)) return { email: a[0], display_name: "Tester" }; return null; },
-  async all() { if (/FROM positions/.test(sql)) return { results: [...positions.values()] }; return { results: [] }; } }; return st; } };
+    if (/FROM bill_positions/.test(sql)) return positions.get(a[2]) ?? null;
+    if (/FROM users/.test(sql)) return { email: a[0], display_name: "Test Person", home_state: "VA", district_house: "1", district_senate: "1", districts_confirmed_at: "2026-12-01" }; return null; },
+  async all() { if (/FROM bill_positions/.test(sql)) return { results: [...positions.values()] }; return { results: [] }; } }; return st; },
+  async batch(list) { const out = []; for (const x of list) out.push(await x.run()); return out; } };
 
 const DIST = ROOT + "/web/dist";
 const ASSETS = { fetch: async (req) => { const u = new URL(req.url); let f = path.join(DIST, u.pathname);
@@ -71,7 +73,7 @@ const srv = http.createServer(async (req, res) => {
   const buf = Buffer.from(await out.arrayBuffer());
   // Stall a positions READ mid-body: headers and half the body now, the rest when the test releases it
   // (Codex #299: a save that completes while a background read's body is still streaming).
-  if (stallPositions && req.method === "GET" && req.url.startsWith("/api/positions")) {
+  if (stallPositions && req.method === "GET" && req.url.startsWith("/api/bill-positions")) {
     stallPositions = false;
     res.writeHead(out.status, h); res.write(buf.subarray(0, buf.length >> 1));
     await new Promise((r) => { releaseStall = r; }); stalledReads++;
@@ -107,8 +109,8 @@ try {
   let t = await body();
   check("signed in on load", !/Sign in with Google|Checking your sign-in/.test(t), t.slice(0, 100));
   check("first data shown", t.includes("Alpha water bill"), "");
-  const chosen = async () => (await p.evaluate(() => document.querySelector('[role=radio][aria-checked="true"]')?.textContent || "")).trim();
-  check("no position set at load", (await chosen()) === "", await chosen());
+  const chosen = async () => (await p.evaluate(() => document.querySelector(".pos-now b")?.textContent || "")).trim();
+  check("no position set at load", (await chosen()) === "No position set", await chosen());
 
   // --- away for 2 hours; meanwhile a worker cycle lands, and the first full re-read is a stale copy ---
   await p.evaluate(() => window.__setVis("hidden"));
@@ -116,7 +118,7 @@ try {
   sheet.v = 2; sheet.stamp = "2026-12-16T09:00:00Z"; sheet.titles = ["Beta water bill", "Beta school bill"];
   lagReads = 1;
   // a teammate sets a position while we are away
-  positions.set("HB1", { bill_number: "HB1", stance: "supporting", updated_at: new Date().toISOString(), updated_by: "teammate@example.org" });
+  positions.set("HB1", { bill_number: "HB1", stance: "support", involved: 0, updated_at: new Date().toISOString(), updated_by: "teammate@example.org" });
   await p.clock.fastForward(2 * 3600e3);
   const fullBefore = reads.full;
   await p.evaluate(() => window.__setVis("visible"));
@@ -124,7 +126,7 @@ try {
   t = await body();
   check("still signed in after 2 hours away", !/Sign in with Google|Checking your sign-in/.test(t), t.slice(0, 80));
   check("stale first re-read not adopted (still old, will retry)", t.includes("Alpha water bill") && reads.full === fullBefore + 1, `full reads +${reads.full - fullBefore}`);
-  check("teammate's position shows after coming back", (await chosen()) === "Supporting", await chosen());
+  check("teammate's position shows after coming back", (await chosen()) === "Support", await chosen());
   await advance(91_000);   // next poll
   t = await body();
   check("new bill data shows on the next poll, no reload", t.includes("Beta water bill") && !t.includes("Alpha water bill"), `full reads +${reads.full - fullBefore}`);
@@ -139,7 +141,7 @@ try {
   check("cycle while watching shows within one poll", t.includes("Gamma water bill"), "");
   // --- a cycle lands but the full read FAILS: the next poll must still pick it up ---
   sheet.stamp = "2026-12-16T15:00:00Z"; sheet.titles = ["Delta water bill", "Delta school bill"];
-  failReads = 1;
+  failReads = 2;             // the read and its one retry (web/src/data/retry.ts READ_WAITS_S) both fail
   await advance(91_000);
   t = await body();
   check("failed full read leaves the old data on screen", t.includes("Gamma water bill"), "");
@@ -147,21 +149,23 @@ try {
   t = await body();
   check("... and the next poll picks the cycle up", t.includes("Delta water bill"), "");
   // --- teammate changes a position while we watch ---
-  positions.set("HB1", { bill_number: "HB1", stance: "opposing", updated_at: new Date().toISOString(), updated_by: "teammate@example.org" });
+  positions.set("HB1", { bill_number: "HB1", stance: "oppose", involved: 0, updated_at: new Date().toISOString(), updated_by: "teammate@example.org" });
   await advance(121_000);
   t = await body();
-  check("teammate's change shows within the team interval, no reload", (await chosen()) === "Opposing", await chosen());
+  check("teammate's change shows within the team interval, no reload", (await chosen()) === "Oppose", await chosen());
   // --- a background positions read is mid-body when we save: the older read must not undo the save ---
   stallPositions = true;
   await advance(121_000);                      // team tick: quiet re-read starts, body stalls (says "opposing")
   const stalledAtSave = releaseStall !== null;
-  await p.click('[role=radio]:has-text("Supporting")');
+  await p.click(".pos-now .gtoggle");
+  await p.click('[role=radio]:has-text("passed as written")');
+  await p.click('.pos-ask button:has-text("Change position")');
   await advance(3000);                         // the save completes (server now says "supporting")
   const savedShown = await chosen();
   releaseStall?.(); releaseStall = null;
   await advance(3000);                         // the stale body finishes arriving
   check("a background read was mid-body when we saved", stalledAtSave && stalledReads === 1, `stalled=${stalledAtSave} finished=${stalledReads}`);
-  check("our confirmed save is not undone by the older read", savedShown === "Supporting" && (await chosen()) === "Supporting", `after save: ${savedShown}; after stale body: ${await chosen()}`);
+  check("our confirmed save is not undone by the older read", savedShown === "Support" && (await chosen()) === "Support", `after save: ${savedShown}; after stale body: ${await chosen()}`);
   check("no page errors", errs.length === 0, errs.join(" | "));
   console.log("logs:", logs.join(" || "));
   await p.screenshot({ path: path.join(os.tmpdir(), "live_refresh_end.png") });

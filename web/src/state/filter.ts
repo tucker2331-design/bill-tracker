@@ -5,10 +5,11 @@
 import { useMemo } from "react";
 import type { Meeting } from "../data/agenda";
 import { filterActive, inView, type ViewFilter } from "../data/derive";
-import { usePositions, type PositionsStatus } from "./positions";
+import { FILTER_LABEL, matchesPosition, usePositions, type PositionFilter, type PositionsStatus } from "./positions";
 import { useScope, useStarred } from "./tracking";
 
 export interface BillFilter extends ViewFilter {
+  stance: PositionFilter;
   active: boolean;
   keep: (bill: string) => boolean;
   /** with a sub-filter set, the positions must be READY; anything else is shown as a state, never as "no bills" */
@@ -16,7 +17,7 @@ export interface BillFilter extends ViewFilter {
 }
 
 /** `chosen`: a page's own position filter (the War Room's); every other page passes none. */
-export function useBillFilter(sessionCode: string, chosen: string = "all"): BillFilter {
+export function useBillFilter(sessionCode: string, chosen: PositionFilter = "all"): BillFilter {
   const [scope] = useScope();
   const starred = useStarred();
   const pos = usePositions(sessionCode);
@@ -24,15 +25,15 @@ export function useBillFilter(sessionCode: string, chosen: string = "all"): Bill
   // "your team has no such bills"
   const stance = pos.status === "ready" ? chosen : "all";
   return useMemo(() => {
-    const f: ViewFilter = { scope, starred, stance, stanceOf: (b) => pos.byBill.get(b)?.stance ?? "" };
+    const f = { scope, starred, stance, inStance: (b: string, s: string) => matchesPosition(pos.byBill.get(b), s) };
     return { ...f, active: filterActive(f), keep: (b: string) => inView(b, f), positions: pos.status };
   }, [scope, stance, starred, pos.byBill, pos.status]);
 }
 
 /** The words for what the filter shows, for headings ("all bills", "your bills", "watching"). */
-export function filterWords(f: Pick<ViewFilter, "scope" | "stance">): string {
+export function filterWords(f: Pick<BillFilter, "scope" | "stance">): string {
   const who = f.scope === "full" ? "all bills" : "your bills";
-  return f.stance === "all" ? who : `${who} · ${f.stance}`;
+  return f.stance === "all" ? who : `${who} · ${FILTER_LABEL[f.stance].toLowerCase()}`;
 }
 
 /** Meetings by day as the filter shows them (shared with Today's strip and the War Room week). */
