@@ -39,7 +39,7 @@ lists are redone daily, so what a team reads just before a vote is the first kin
 
 These tests guess each room's members from who had been voting there, because no dated list from January 2026 was kept; the live run has LIS's own list.
 
-**On real 2027 bills (preview run 52395051482, Dec 28):** 48 lists out of 84 open bills; 35 have no committee yet and 1 waits for a subcommittee. All 48 name the committee the bill is in and its 15 voting
+**On real 2027 bills (preview runs 52395051482 and 52397989781, Dec 28):** 48 lists out of 84 open bills; 35 have no committee yet and 1 waits for a subcommittee. All 48 name the committee the bill is in and its 15 voting
 members, checked against our own committee and bill tabs. 313 of 720 members got a call; the rest say "can't call". The run asked LIS 15 questions.
 
 The page's footer quotes a different test, the **2026 replay** (13,393 of 14,092, 95%), which knew the votes up to the evening before and who turned up. So the footer now says that, and that calls made further ahead are right less often.
