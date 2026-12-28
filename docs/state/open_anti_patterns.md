@@ -422,7 +422,8 @@ None had happened on a live site. Proof: `test_alarms_clear.py`, `test_session_g
 **Where:** `legislators/va_job.closed_codes` and `legislators/va_history.closed_session`.
 **What:** a finished session is read only if it is on the approved list in `lis_authorization.py`, which holds 2025 and 2026. When 2028 becomes the active session (about November 2027), 2027 is on neither side and silently disappears
 from every member page. Adding it to the list is not enough: finished sessions are read from `HISTORY.CSV`, and 2027's copy is frozen at July 2026. **Fix plan:** the owner adds 2027 to the list, and finished sessions take
-missing actions from the saved per-bill events, as the bill job does.
+missing actions from the saved per-bill events, as the bill job does. **Those saved events don't outlive the session:** the bill job writes the `Bill_Events` tab for the active session only (`bill_events_fill.cache_rows`), so 2027's rows go the day 2028 opens. They must be kept
+somewhere first, before November 2027, or be fetched again.
 **Visible?** No. **Needed by:** November 2027. **Linked from** [[state/current_status]].
 
 ## 26. Members with no party are dropped from the member vote calls (found 2026-12-28)
