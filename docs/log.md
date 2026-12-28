@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] build | Five team positions, ready to look at, not live
+The five words agreed on 2026-12-16, with the involved star, a question before each change and a history. Built for every state's War Room and opened in Virginia, Pennsylvania and California.
+- **Decided:** none new; it ships only after the owner has seen it, [[ideas/war_room_scoping]]
+- **Learned:** "Involved" can't be turned into a position, so those bills keep the star and read "No position set", [[ideas/war_room_scoping]]
+- **Ideas:** none
+- **Left over:** the owner's look, [[state/current_status]]
+
 ## [2026-12-28] review | What War Room work is waiting for the owner
 Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo and one legislator demo, neither ever sent as a link; both now have one. Nothing on any site changed.
 - **Decided:** none; two yes or no questions are with the owner, [[state/current_status]]

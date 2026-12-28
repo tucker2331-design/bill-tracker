@@ -29,20 +29,20 @@ is("owner list only -> owner is member",  membership("boss@example.org", { OWNER
 is("owner list only -> stranger not",     membership("eve@example.org", { OWNER_EMAILS: "boss@example.org" }), "not_member");
 // The gate the Worker applies, on the membership resolved for the caller (owner list first; no DB needed for it).
 const gate = async (path, email, e) => teamGateFor(path, await resolveMember(email, e));
-is("positions: stranger -> 403",         (await gate("/positions", "eve@example.org", env))?.status, 403);
-is("positions: no DB -> unavailable",    (await gate("/positions", "eve@example.org", env))?.body.reason, "unavailable");
+is("positions: stranger -> 403",         (await gate("/bill-positions", "eve@example.org", env))?.status, 403);
+is("positions: no DB -> unavailable",    (await gate("/bill-positions", "eve@example.org", env))?.body.reason, "unavailable");
 is("interactions: unconfigured -> 403",  (await gate("/interactions", "tucker@example.org", {}))?.body.reason, "not_configured");
-is("positions: owner -> proceed",        await gate("/positions", "tucker@example.org", env), null);
+is("positions: owner -> proceed",        await gate("/bill-positions", "tucker@example.org", env), null);
 is("/me: open to any signed-in user",    await gate("/me", "eve@example.org", {}), null);
 is("/team/join: open to any signed-in user", await gate("/team/join", "eve@example.org", env), null);
 is("/team (admin screen): gated",        (await gate("/team", "eve@example.org", env))?.status, 403);
 is("unknown route: still gated",         (await gate("/anything-new", "eve@example.org", env))?.status, 403);
-is("garbage membership: refused",        teamGateFor("/positions", { membership: "maybe" })?.status, 403);
-is("no membership at all: refused",      teamGateFor("/positions", null)?.body.reason, "unavailable");
+is("garbage membership: refused",        teamGateFor("/bill-positions", { membership: "maybe" })?.status, 403);
+is("no membership at all: refused",      teamGateFor("/bill-positions", null)?.body.reason, "unavailable");
 // The handler must apply the gate BEFORE the first route that touches org data.
 const src = readFileSync(new URL("./index.js", import.meta.url), "utf8");
 const gateAt = src.indexOf("teamGateFor(path, me)");
-const firstOrgRoute = src.indexOf('path === "/positions"');
+const firstOrgRoute = src.indexOf('path === "/bill-positions"');
 is("gate precedes the first org route in index.js", gateAt > 0 && gateAt < firstOrgRoute, true);
 is("gate follows authentication",        src.indexOf("await authenticate(request, env)") > 0 && src.indexOf("await authenticate(request, env)") < gateAt, true);
 
