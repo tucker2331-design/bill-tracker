@@ -11,7 +11,7 @@ def _event(agenda_order):
     return {"Date": "2026-02-09", "Time": "10:00", "SortTime": "10:00", "Status": "Reported",
             "Committee": "H01 Courts", "Bill": "HB1", "Outcome": "Reported with amendments",
             "AgendaOrder": agenda_order, "Source": "DOCKET", "Origin": "api_schedule",
-            "DiagnosticHint": "", "LegEventRoute": "meeting", "RefidClass": "", "ScheduleClass": "meeting"}
+            "DiagnosticHint": "", "LegEventRoute": "meeting", "RefidClass": "", "ScheduleClass": "meeting", "TimeClass": "concrete"}
 
 
 def main():
@@ -33,10 +33,10 @@ def main():
     if cw._reconstruct_stm_event(key_as_list) != ev:
         fails.append("2: reconstruction from a list key must equal the original")
 
-    # 3) all 14 fields are present after reconstruction
+    # 3) all the fields are present after reconstruction
     recon = cw._reconstruct_stm_event(cw._stm_event_key(_event(1)))
     if set(recon.keys()) != set(cw._STM_EVENT_KEY_FIELDS):
-        fails.append(f"3: reconstructed keys != the 14 fields: {set(recon.keys())}")
+        fails.append(f"3: reconstructed keys != the key fields: {set(recon.keys())}")
 
     # 4) a non-numeric AgendaOrder (e.g. an I1-filled "") is left as-is, matching the full run
     ev_blank = _event("")

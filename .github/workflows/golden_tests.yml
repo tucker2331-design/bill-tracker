@@ -35,8 +35,9 @@ on:
       - 'tools/incident_log/**'
       - 'structural_router.py'
       - 'tools/session_archive/**'
-      - 'tools/calibration/*transcript_*.py'
-      - 'tools/calibration/content_votes.py'
+      - 'tools/votes/**'
+      - 'tools/forward_calendar_test/**'
+      - 'tools/calibration/**/*.py'
       - 'test_*.py'
       - '**_test.py'
       - '.github/workflows/golden_tests.yml'
@@ -66,8 +67,9 @@ on:
       - 'tools/incident_log/**'
       - 'structural_router.py'
       - 'tools/session_archive/**'
-      - 'tools/calibration/*transcript_*.py'
-      - 'tools/calibration/content_votes.py'
+      - 'tools/votes/**'
+      - 'tools/forward_calendar_test/**'
+      - 'tools/calibration/**/*.py'
       - 'test_*.py'
       - '**_test.py'
   workflow_dispatch: {}
@@ -90,7 +92,7 @@ jobs:
       - name: Install worker deps
         run: |
           python -m pip install --upgrade pip
-          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml
+          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn
       - name: Run golden + pure-logic tests
         env:
           PYTHONUNBUFFERED: "1"
@@ -137,6 +139,7 @@ jobs:
             test_pa_bill_tracker.py \
             tools/calibration/test_transcript_party.py \
             tools/calibration/test_committee_hearings.py \
+            tools/calibration/pa/test_pa_fate_v4.py \
             test_ca_bill_tracker.py \
             test_ca_roster.py \
             test_pa_roster.py \
@@ -146,7 +149,16 @@ jobs:
             test_elections.py \
             test_members.py \
             test_pa_calendar.py \
-            test_action_where.py; do
+            test_action_where.py \
+            tools/verification/test_blob_cache.py \
+            tools/verification/test_incremental_flip.py \
+            tools/verification/test_request_cap.py \
+            tools/roster/test_composition.py \
+            tools/session_archive/test_capacity.py \
+            tools/session_archive/test_registry.py \
+            tools/votes/test_coverage.py \
+            tools/votes/test_vote_history.py \
+            tools/forward_calendar_test/synthetic_flow_test.py; do
             echo "::group::$t"
             if python3 -u "$t"; then echo "PASS  $t"; else echo "FAIL  $t"; fail=1; fi
             echo "::endgroup::"
