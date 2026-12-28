@@ -142,6 +142,7 @@ jobs:
             tools/calibration/test_transcript_party.py \
             tools/calibration/test_committee_hearings.py \
             tools/calibration/pa/test_pa_fate_v4.py \
+            tools/calibration/pa/test_pa_fate_v5.py \
             test_ca_bill_tracker.py \
             test_ca_roster.py \
             test_pa_roster.py \

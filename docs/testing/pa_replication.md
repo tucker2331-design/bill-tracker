@@ -189,6 +189,31 @@ It means what it says: in 2025-26, bills given 27% got out 29% of the time, 60% 
 **Limits:** the 2025-26 file is dated 31 October 2026, a month before the session ended. 266 of 9,886 reported bills have no usable report date; "this session so far" counts them as not yet
 reported. These six sessions also chose the pieces, so the clean test is 2027-28: `frozen/prereg_2027_pa_fate.json`.
 
+## Bill fate, round 5 — a bill filed alone does better (2026-12-28)
+Same question, same six sessions, scored against round 4, which stays locked. `pa_fate_v5.py` → `results_fate_v5.json`; locked for 2027-28 in `frozen/prereg_2027_pa_fate_v5.json` beside round 4.
+
+**What is new:** how many bills the sponsor filed that day, and a second kind of tree model given a third of the weight.
+
+| Bills the sponsor filed that day | Bills | Got out |
+|---|---|---|
+| 1 | 11,792 | 34% |
+| 2 to 4 | 7,127 | 24% |
+| 5 to 9 | 2,882 | 16% |
+| 10 or more | 2,150 | 19% |
+
+- **It gains in all six sessions** (z 8.8 together; 4.5, 1.7, 7.1, 3.6, 2.7, 2.3), and on hard bills, 20% to 80% chance, z 7.7. **The step is small:** hard bills called right 64.4% to 64.9%.
+- **Fewer calls, a little better:** at least 80% sure on 2,070 bills in 2025-26 (was 2,240), right 91.8% (was 90.5%). It is less often too sure, not surer.
+- Not a trick of missing dates: only 119 of 36,652 bills have none, and without them the gain is the same.
+- **Seven ideas, about 15 versions.** Dropped: bill number (z 2.4), the chamber's whole day of filings (2.5, adds nothing beside the sponsor's), kind of bill (-2.9), weekday and month (0.6, 0.9), what the sponsor and
+  room got passed last session (-0.1), correcting in mid-session for a side or room running fast or slow (0.8 at best, -1.3 by room). Three gentler copies of the first tree model also added nothing (0.1).
+- The same six sessions chose the pieces, so only 2027-28 is a clean test.
+
+### Does a stated chance mean what it says? (round 4, 2026-12-28)
+- **Yes on average:** in tenths, the gap between chance given and share that got out is 1.0 to 3.1 points in each of the six sessions. In 2025-26 it said 28.5% overall and 29.0% got out.
+- **A little too sure at the top:** bills given 80% or more averaged about 85%, and about 81% got out (794 bills).
+- **It drifts by side:** over the last two sessions House majority bills were given 32.8% and 37.6% got out; Senate majority bills 49.0% and 44.0%. 4 of 47 rooms were off by more than 10 points. Correcting for it in mid-session
+  did not help (above), so it is a known limit.
+
 ### After filing: only the waiting counts (`pa_fate_waiting.py`, 2026-12-28)
 The same bills asked again while they sit in committee, six sessions, 68,320 times (one bill can count up to four times).
 

@@ -3814,7 +3814,7 @@ Labels: VA · people · source · looking
 office when it was saved, so when they came back their votes had no party and were dropped. From 2017 to 2026 it dropped 86,850 of 2,691,187 yes and no votes, and 973 bills had no sponsor party, so no forecast at all (now 86, all but 4 of them from 2023, which prints surnames alone). (b) Open States files a person
 under the office they hold today. `states/members.py` read only `legislature/` and `retired/`, so Ghazala Hashmi (now Lieutenant Governor) and Jay Jones (Attorney General) were in neither. The same gap hid Pennsylvania's Austin Davis and
 four Californians. **How it hid:** the loader counted the lost names and printed them where nobody looks. **Fix:** every folder is read (`load_people`); party is found by the member's id, then by name among those seated that day
-(`states/member_party.py`), and what is left is counted, never dropped quietly. The locked forecasts keep their file; `tools/calibration/party_book.py` gives any job the full answers. **Checked:** 4,426 votes are still
+(`states/member_party.py`), and what is left is counted, never dropped quietly. The locked forecasts keep their file; `tools/calibration/party_book.py` gives any job the full answers. **Checked:** 5,806 votes are still
 without a party, all in 2017 to 2019 (a surname two members shared, or "Mr. Speaker"); no answer the old file gave changed; id and name agreed wherever a file had both, except surnames alone in 2019, which stay unknown. **On the sites:** one row returns, Hashmi's in
 Virginia's member list; three blank California co-author parties fill in. **Test:** `test_member_party.py`. **Pattern:** a list of people goes out of date the day it is saved. Join by id to the live list, and treat "not found" as an alarm.
 
