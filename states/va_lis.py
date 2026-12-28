@@ -30,7 +30,8 @@ BILL_EVENTS_URL = "https://lis.virginia.gov/LegislationEvent/api/GetPublicLegisl
 
 
 def fetch_bill_events(http_session, legislation_id, session_code):
-    """One bill's dated events from LIS, as history rows: [{action, date "M/D/YYYY", refid, code}] oldest first.
+    """One bill's dated events from LIS, as history rows: [{action, date "M/D/YYYY", refid, code}] oldest day first,
+    LIS's own order within a day.
 
     Structural fields only (Standard #3): `EventDate` (date), `ReferenceNumber` (the committee code the history file
     calls the refid, e.g. "H20"), `ChamberCode` (H/S; blank = the event names no chamber, like the history file's
@@ -71,15 +72,19 @@ def fetch_bill_events(http_session, legislation_id, session_code):
             numbers = _vote_numbers(ev)
             unclear += len(numbers) > 1
             refid = next(iter(numbers)) if len(numbers) == 1 else ""
-        dated.append((day, str(ev.get("EventDate")), i, {
+        dated.append((day, i, {
             "action": str(ev.get("Description") or "").strip(),
             "date": f"{day.month}/{day.day}/{day.year}",
             "refid": refid,
-            "event_code": str(ev.get("EventCode") or "").strip().upper(),   # kept for checking, shown nowhere
+            "event_code": str(ev.get("EventCode") or "").strip().upper(),   # this and "to": kept for checking, shown nowhere
+            "to": f"{ev.get('ReferenceType') or ''}:{ev.get('ReferenceID') or ''}",   # what the action points at
             "code": chamber if chamber in ("H", "S") else (" " if not chamber else "?"),
         }))
-    dated.sort(key=lambda t: (t[1], t[2]))   # LIS's own timestamp, then LIS's order for same-minute events
-    rows = _EventRows(r for _d, _t, _i, r in dated if r["action"])
+    # By day, then in LIS's OWN order, never by the clock time: LIS stamps many actions 00:00, so sorting by time put a
+    # committee's assignment before the referral that sent the bill there (assumptions_audit #220). LIS's order is the
+    # order its history file has: 49 of 49 shared actions on HB111 and SB102, checked 2026-12-28.
+    dated.sort(key=lambda t: (t[0], t[1]))
+    rows = _EventRows(r for _d, _i, r in dated if r["action"])
     rows.skipped_no_date, rows.skipped_withdrawn, rows.vote_number_unclear = skipped, withdrawn, unclear
     return rows
 
