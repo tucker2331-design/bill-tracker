@@ -17,14 +17,15 @@ Owner: *"there was some stuff about new war room stuff you wanted approved"*. No
 - **Found while checking:** the live Members list is blank for every 2027 bill. `war_room_calls.yml` is started by hand and `serve_calls.py` replays 2026 only, so it stays
   blank in session until a 2027 run is built. Either forecast needs the same live data. The live legislator page's contact log still shows `[date]` and `[name]` placeholders.
 - **Approved and live since 2026-12-21:** House and Senate lanes, and click a day for its timeline (shared code, so Pennsylvania has them too).
-- **Agreed 2026-12-16, built 2026-12-28, not live until the owner has seen it:** five position words (Support, Support if amended, Watching, Oppose unless amended,
+- **Agreed 2026-12-16, built and approved 2026-12-28 (the owner picked "Put it live" on the picture):** five position words (Support, Support if amended, Watching, Oppose unless amended,
   Oppose), a question before each change, a history, and the star kept separate. No later decision goes back to four (notes searched 2026-12-28).
   - **Saved entries:** Supporting becomes Support, Opposing becomes Oppose, Watching stays. "Involved" keeps the star with **no position set**: it says nothing about
     support, so nothing is guessed. The old table is only read; the entries are copied beside it (`migrations/0006_five_positions.sql`, `worker/positions.js`).
   - **Different from the demo, and why:** the list opens in the page, not in a sheet from the bottom, because the site has no such sheet. The question leaves out "it changes how often members
     count as voting with you", because no live page counts that yet. "Stop tracking" is "Remove position", because the yellow star is still each person's own and
     the demo's "for everyone on your team" would be untrue. The filter bar gains "★ Involved".
-  - **Two stars:** yellow, top right = you track it, on this browser only. Blue, always with the word = the team is involved.
+  - **Two stars:** yellow, top right = you track it, on this browser only. White, always with the word = the team is involved. The first picture
+    showed it blue; blue is kept for things you can click (`contrast.regression.mjs`), so it ships white and the owner was told.
   - Check it with `tools/verify_site/steps/positions.mjs` (any state) and `worker/test_positions.mjs` (the copy, the history, two people saving at once).
 - **Not ready to approve:** the HB 1515 draft's committee record, similar bills and factor list (below) have no live data feed; Pennsylvania member vote calls still need one.
 

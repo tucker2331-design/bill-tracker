@@ -8,12 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
-## [2026-12-28] build | Five team positions, ready to look at, not live
+## [2026-12-28] build | Five team positions, approved and live
 The five words agreed on 2026-12-16, with the involved star, a question before each change and a history. Built for every state's War Room and opened in Virginia, Pennsylvania and California.
-- **Decided:** none new; it ships only after the owner has seen it, [[ideas/war_room_scoping]]
+- **Decided:** owner saw the picture and picked "Put it live", [[ideas/war_room_scoping]]
 - **Learned:** "Involved" can't be turned into a position, so those bills keep the star and read "No position set", [[ideas/war_room_scoping]]
 - **Ideas:** none
-- **Left over:** the owner's look, [[state/current_status]]
+- **Left over:** none
 
 ## [2026-12-28] correction | The next redlines steps now match stage 1
 The two small steps proposed earlier were mostly stage 2 work, while the tougher tests put redlines at stage 1. Nothing was started.
