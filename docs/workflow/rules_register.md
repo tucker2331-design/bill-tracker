@@ -78,7 +78,7 @@ The old file is kept whole: [[workflow/claude_md_archive_2026-12-24]].
 | Batch small fixes | Fewer rounds, fewer tokens | Owner, 2026-12-21 | C | judgment |
 | Answer reviewers with a commit | They don't read replies | [[workflow/bot_review_fold_in]] | C | judgment |
 | Save lessons in `docs/`, lesson before fix | One memory, nothing lost | [[workflow/persistent_memory]] | C table | index and links by machine |
-| Run the `job` skill first; file before stopping | "we need some kind of internal lock bc not every thread will end with a github push" (2026-12-24) | Notes from talk and research threads would vanish | C top, `job` skill | machine: `tools/hooks/filing_gate.py`, once the skill has run |
+| Run the `job` skill first; file before stopping | "we need some kind of internal lock bc not every thread will end with a github push" (2026-12-24) | Notes from talk and research threads would vanish | C top, `job` skill | machine: `tools/hooks/filing_gate.py`, in sessions on this one repo; judgment in project threads |
 | Every job's log entry answers Decided, Learned, Ideas, Left over | A thread can't end with things unsaved | One written answer per kind of loss | C save, `job` skill | machine: `prepush-audit` (that it was answered, not that it is complete) |
 | Search the notes before researching or asking | "any new agent or thread could easily find that info on its own even if its not directnly retold" (2026-12-24) | Settled answers were being redone | C top, `job` skill | judgment; findability tested by `test_brain.py` |
 | Every page is listed, linked and says what it answers | Same | A page nobody can find is lost | C save | machine: `prepush-audit` |

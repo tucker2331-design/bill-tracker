@@ -5,8 +5,8 @@ Runs on Claude Code's Stop event. The merge rule on GitHub only sees threads tha
 talked or decided never reaches it. This one runs whenever a thread tries to end its turn and refuses unless
 `tools/brain.py filed` ran after the last message it was sent, and nothing is left unsaved on this machine.
 
-It is wired twice: `.claude/skills/job/SKILL.md` (project threads load skills but not the repo's settings.json hooks) and
-`.claude/settings.json` (every other session).
+It is wired in `.claude/settings.json`, which a session started on this one repo reads. Project cloud threads, and sessions
+holding several repos, don't run that file's hooks, so nothing checks them here (docs/workflow/project_setup.md).
 
 What it can't do: judge whether the notes are complete, or stop a person pressing Stop or closing the thread by hand.
 After MAX_BLOCKS refusals it lets go with a warning the owner sees, because a thread stuck in a loop burns the plan.
