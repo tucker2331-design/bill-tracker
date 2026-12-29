@@ -63,7 +63,7 @@ def virginia(dry: bool) -> int:
         lists, first = new_lists(entries, sheet.worksheet(LC.SC.TAB).get_all_values(), year)
         got, counts = VL.forecast(year, records, votes)
         return ([(run.FIRST, lists)] + [(s, only_new(entries, s, rows)) for s, rows in got.items()],
-                {"session": year, **counts, "first-vote lists new or changed": len(lists)}, VL.answers(year, records, votes) | {run.FIRST: first})
+                {"session": year, **counts, "first-vote lists new or changed": len(lists)}, VL.answers(year, records, votes) | {run.FIRST: first}, {})
     return run.keep("va", sheet, dry, make)
 
 

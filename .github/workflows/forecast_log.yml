@@ -3,8 +3,8 @@ name: "PA · Votes · Update — forecast record"
 run-name: "PA · Votes · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write' || inputs.mode == 'scheduled') && '· live write' || '· test run' }}"
 
 # Saves what each locked 2027 forecast says about Pennsylvania's bills before anything happens to them, seals it, and scores it once it is settled
-# (docs/testing/forecast_log.md; owner 2026-12-29). Until the state lists its 2027 session, a run ends without saving anything.
-# Not in this job: Pennsylvania's co-sponsor lists (SAVE_LISTS in run.py) and Virginia. Neither has a yes yet.
+# (docs/testing/forecast_log.md; owner 2026-12-29). Every run saves a `day` entry saying what was read, what changed and what is wrong, also before
+# the state lists its 2027 session. Co-sponsor lists are saved whenever they change (owner 2026-12-29). Not in this job: Virginia, which has no yes yet.
 # Source: Pennsylvania's one bulk export, through the hourly fetch cache the bill job uses. Internal: no page shows any of it, and the logs print counts only.
 on:
   schedule:
@@ -62,6 +62,8 @@ jobs:
           PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
           GITHUB_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}      # run.py tells it what is new and wrong in a day that was saved
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
         run: |
           case "$MODE" in
@@ -75,9 +77,16 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        # no `|| true` here: if Slack doesn't take it, this step fails and forecast_watch.yml sends it instead
         run: |
-          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
-          python3 -c 'import json, os, urllib.request
-          body = json.dumps({"text": "WARN [FORECAST_LOG/DATA_ANOMALY] PA · Votes · Update stopped: a forecast is doing worse than in testing, or the record could not be saved. No site is affected. " + os.environ["RUN_URL"]}).encode()
-          req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
-          urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"
+          python3 -c 'import json, os, time, urllib.request
+          body = json.dumps({"text": "WARN [FORECAST_LOG/DATA_ANOMALY] PA · Votes · Update failed: today is not saved, or a message about it did not get through. GitHub tries once more later today. No site is affected. " + os.environ["RUN_URL"]}).encode()
+          for wait in (10, 30, None):
+              try:
+                  urllib.request.urlopen(urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"}), timeout=10).close()
+                  break
+              except Exception as e:
+                  print("::warning::Slack post failed:", type(e).__name__)
+                  if wait is None:
+                      raise SystemExit(1)
+                  time.sleep(wait)'
