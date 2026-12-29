@@ -318,6 +318,7 @@ import prepush_audit  # noqa: E402
 half: list = []
 prepush_audit.check_half_merged(half)
 ok("no file in the repo is half merged", half == [])
+half = []
 with tempfile.TemporaryDirectory() as _d:      # one planted in a small repo of its own
     _here = os.getcwd()
     os.chdir(_d)

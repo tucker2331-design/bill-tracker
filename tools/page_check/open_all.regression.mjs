@@ -12,7 +12,7 @@ const main = document.querySelector("main"), plant = JSON.parse(sessionStorage.p
 function draw() {
   const [, kind, id] = location.pathname.split("/").map(decodeURIComponent), how = plant[location.pathname] ?? "fine";
   if (!id) { main.textContent = "Search"; return; }
-  const names = { M1: "Ann O'Neil", M2: "José Ruiz", "ocd/3": "Kim Lee" };
+  const names = { M1: "Ann O'Neil", M2: "José Ruiz", "ocd/3": "Kim Lee", OLD1: "Ann O'Neil" };
   const good = kind === "legislators" ? "<h1>" + names[id] + "</h1><a href='/bills/HB1'>HB1</a>" : "<h1>" + id.replace(/(\\D+)/, "$1 ") + "</h1><a href='/legislators/M1'>Ann O'Neil</a>";
   const html = { fine: good, late: "Loading…", empty: "", stuck: good + "<p>Loading…</p>", crash: "Something went wrong rendering this view.", lost: "HB7 is not in this session's bill list.",
     other: "<h1>HB 99</h1>", hole: good + "<p>Sponsor: undefined</p>", script: good, warns: good, request: good, after: good, cut: good, nowhere: good + "<a href='https://'>site</a>", part: good, silent: good, link: good + "<a href='/bills/HB404'>HB404</a>", near: good + "<a href='HB404'>HB404</a><svg><a href='/bills/HB406'><text>HB406</text></a></svg><a href='https://example.org/bills/HB405'>elsewhere</a>" }[how];
@@ -67,6 +67,8 @@ is("a link without its folder and one inside a drawing are followed too, and ano
 is("a link that is no address is reported", (await run({ "/bills/HB7": "nowhere" })).found, [["/bills/HB7", "a link that is no address: https://"]]);
 is("a part that loads late, with no Loading, is waited for", (await run({ "/bills/HB7": "part" })).found, [["/bills/HB7", "a value is missing its text: undefined"]]);
 is("a request nobody answers is reported", (await run({ "/bills/HB7": "silent" })).found, [["/bills/HB7", "no answer from /api/never after 3 seconds"]]);
+const twice = [...Array(5)].flatMap(() => [["M1", "Ann O'Neil"], ["OLD1", "Ann O'Neil"]]);
+is("the same member under an earlier id, opened next: not a fault", (await run({}, book(bills(1), twice))).found, []);
 is("a request cut off on the way is reported", (await run({ "/bills/HB7": "cut" })).found, [["/bills/HB7", "net::ERR_EMPTY_RESPONSE asking for /api/cut"]]);
 is("an error after the very last page is still reported", (await run({ "/legislators/M1": "after" }, book(bills(1), [["M1", "Ann O'Neil"]]))).found, [["after the last page", "script error: planted late"]]);
 r = await run(Object.fromEntries(bills(60).map((b) => [`/bills/${b}`, "empty"])), book(bills(60)), { giveUp: 8, wait: 200 });

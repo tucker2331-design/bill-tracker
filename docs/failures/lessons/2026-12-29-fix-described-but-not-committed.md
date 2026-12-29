@@ -4,3 +4,4 @@
 Also in the page check (Gemini): one member's unreadable list of earlier ids would have stopped the whole state's run, so now that member is reported and the rest are opened; and a link written without its folder was not followed.
 A request cut off on the way (Codex) was taken off the waiting list and never reported; it is now.
 Then a leftover of the version that did list the page check would have stopped the Health watcher in every state. I had committed without the pre-push audit, which names it in a second; GitHub's run of the audit caught it. **Rule:** the audit comes before every commit, the small ones too.
+A member's earlier id opens the same text as their own page, and the check waited for the text to change (Codex): it now leaves the page first. It had never gone wrong only because four pages are opened side by side.

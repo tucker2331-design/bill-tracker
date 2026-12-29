@@ -70,7 +70,12 @@ const visit = async ({ path, shows, broken, wait, stay }) => {
   const read = () => { const p = part(); return p instanceof ShadowRoot ? [...p.children].filter((e) => e.tagName !== "STYLE").map((e) => e.innerText || "").join("\n") : p.innerText || ""; };
   // read from the attribute: a link inside a drawing (SVG) has no plain a.href
   const goesTo = (a) => { const h = a.getAttribute("href"); return URL.canParse(h, document.baseURI) ? new URL(h, document.baseURI).href : h; };
-  const before = stay ? null : read(), err = new RegExp(broken);
+  let before = stay ? null : read(); const err = new RegExp(broken);
+  if (!stay && shows.name && plain(before).includes(plain(shows.name))) {   // the same member under another id is the same text: leave the page first
+    history.pushState({}, "", "/search"); dispatchEvent(new PopStateEvent("popstate"));
+    for (let i = 0, last = before, calm = 0; i < wait / 25 && calm < 4; i++) { await new Promise((r) => setTimeout(r, 25)); const now = read(); calm = now !== before && now === last ? calm + 1 : 0; last = now; }
+    before = read();
+  }
   if (!stay) { history.pushState({ from: "/search" }, "", path); dispatchEvent(new PopStateEvent("popstate")); }
   const t0 = performance.now(); let text = "", same = 0, right = false;
   while (performance.now() - t0 < wait) {
