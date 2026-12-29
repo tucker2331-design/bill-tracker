@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] research | Redlines: getting the AI's lines into the site without a chore
+The owner asked how the lines an AI picks reach our system without burdening people. Checked on the nine saved chat answers; nothing built.
+- **Decided:** none
+- **Learned:** all 190 quoted lines matched the bill word for word, so one pasted answer could be read without tagging; after the governor's changes, one or two lines per answer changed, [[testing/redlines_stage1]]
+- **Ideas:** the owner's question and the suggested answer, [[ideas/idea_list]]
+- **Left over:** two teammates trying it on a bill each, [[testing/redlines_stage1]]
+
 ## [2026-12-28] fix | The causes that repeat, looked for in every state's code
 Read all 223 bugs, picked four causes that keep coming back, and searched every job for each. Also: Virginia's 2027 actions are kept when 2028 opens. Nothing looks different today.
 - **Decided:** none; one Health line for uncounted problems waits for the owner, [[state/current_status]]
