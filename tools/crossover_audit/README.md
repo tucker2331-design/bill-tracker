@@ -10,7 +10,7 @@ Scraping technique: [[knowledge/lis_dom_scraping]].
 | File | Purpose |
 |---|---|
 | `build_universe.py` | Enumerate all bills with Feb 9-13 activity from HISTORY.CSV. Output: `to_fetch.txt` |
-| `fetch_bills.sh` | Headless Chrome fetch of LIS bill-details pages, 8x parallel, with retry for undersized dumps |
+| `fetch_bills.sh` | Headless Chrome fetch of LIS bill-details pages, one at a time and at most 5 per job, since each may be tried twice (our limit since the audit), with retry for undersized dumps |
 | `extract_truth.py` | Parse DOM dumps → structured JSON of {date, chamber, committee, action, refid} per bill |
 | `diff_sheet1.py` | Join Sheet1 rows against LIS truth + Schedule API; emit categorized discrepancy list |
 
@@ -39,7 +39,7 @@ python3 tools/crossover_audit/diff_sheet1.py \
 ## Data
 
 - **Canonical truth** — `docs/testing/crossover_lis_truth.json` (checked in; source of record).
-- **Raw DOM dumps** — `/tmp/lis_audit/*.html` (not checked in; regenerate via `fetch_bills.sh` if needed).
+- **Raw DOM dumps** — `/tmp/lis_audit/*.html` (not checked in; the full set can't be fetched again under today's limit, so use the canonical truth).
 - **Schedule API cache** — `/tmp/lis_audit/sched.json` (worker-equivalent; not checked in).
 - **Findings** — `docs/testing/crossover_audit_findings.json` (checked in; input to future PR-C fix work).
 

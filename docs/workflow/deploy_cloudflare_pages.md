@@ -1,11 +1,29 @@
 ---
 tags: [workflow, deploy, hosting, cloudflare, va]
-updated: 2026-07-04
+updated: 2026-12-29
 status: active
-answers: how does the site get published | what are the Cloudflare build settings
+answers: how does the site get published | how is the site deployed to Cloudflare | what are the Cloudflare build settings
 ---
 
-# Deploy the web app to Cloudflare Pages (the decided host)
+# How the sites get published (Cloudflare Workers, not Pages)
+
+**Today.** Each live site is its own Cloudflare Worker, and Cloudflare rebuilds it from the repo root after every merge to `main`.
+
+| Site | Worker | Build | Deploy | Settings file |
+|---|---|---|---|---|
+| Virginia | `bill-tracker` | `npm run build` | `npx wrangler deploy` | `wrangler.toml` |
+| Pennsylvania | `bill-tracker-pa` | `npm run build:pa` | `npx wrangler deploy --config wrangler.pa.toml` | `wrangler.pa.toml` |
+| California | `bill-tracker-ca` | `npm run build:ca` | `npx wrangler deploy --config wrangler.ca.toml` | `wrangler.ca.toml` |
+
+Virginia's two commands are read from the repo (`package.json`, `wrangler.toml`), not from its Cloudflare settings page, which the repo can't see. Pennsylvania's and California's were noted when the owner set them.
+- Each site's own pieces: [[architecture/multi_state_config]]; California's steps, the model for a new state: [[knowledge/ca_pubinfo]].
+- Whether a site runs reviewed, current code is checked by itself: [[architecture/site_probe]].
+- Never accept Cloudflare's offer to rename `wrangler.toml` for another state: that file is Virginia's.
+
+**Everything below is history:** the first setup, June and July 2026, written for Cloudflare Pages. Don't follow its steps. "Root directory = `web`" would now skip the sign-in and team code in `worker/`.
+The `_redirects` lesson still holds.
+
+## First setup (June and July 2026)
 
 Platform decided 2026-06-18 ([[log]]): **React + Vite on Cloudflare Pages** — chosen over Streamlit for
 the rich crossover-timeline interactivity, $0, never-sleeps CDN. The app reads live data client-side from
