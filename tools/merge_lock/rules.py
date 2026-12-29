@@ -19,7 +19,7 @@ JUDGES = re.compile(r"""^(\.github/workflows/(structural_tests|golden_tests|desi
     |\.semgrep/.*|mypy\.ini)$""", re.X)
 TEST = re.compile(r"(^|/)(test_[\w.]+\.(py|mjs)|\w+_test\.py|[\w.]+\.regression\.mjs)$|^goldens/")
 RESEARCH = re.compile(r"^(tools/calibration/|attic/|historical_cache/)")
-CODE = re.compile(r"\.(py|ts|tsx|js|mjs|mts|sql|json|toml)$")
+CODE = re.compile(r"\.(py|ts|tsx|js|mjs|mts)$")      # settings, saved data and database files are reviewed, but no test can prove them
 LOOK = re.compile(r"^web/(approved_designs/|.*\.(css|html|svg|png)$)")
 # a path to watch, a test in a run list, or a website test with the line that prepares it
 LIST_LINE = re.compile(r"^\s+(- '[\w./*-]+'|[\w./-]+\.py( \\|; do)|node [\w./-]+\.regression\.mjs(\s+# .*)?"
@@ -52,15 +52,42 @@ def only_adds_tests(f: dict) -> bool:
     return bool(f["plus"]) and all(LIST_LINE.match(x) for x in plus) and not f.get("ignores")
 
 
+def only_adds_checks(old: dict, new: dict) -> bool:
+    """A workflow edit that leaves every job, step and setting there was as it was, and only adds. `on` may only watch more paths."""
+    def rest(d, *skip):
+        return {k: v for k, v in d.items() if k not in skip}
+    if rest(old, "on", True, "jobs") != rest(new, "on", True, "jobs"):
+        return False
+    a, b = (d.get("on", d.get(True)) for d in (old, new))
+    if a != b:
+        if not (isinstance(a, dict) and isinstance(b, dict) and list(a) == list(b)):
+            return False
+        for k in a:
+            x, y = a[k] or {}, b[k] or {}
+            if x != y and not (rest(x, "paths") == rest(y, "paths") and set(x.get("paths", [])) <= set(y.get("paths", ())) and "paths" in x
+                               and not any(p.startswith("!") for p in set(y["paths"]) - set(x["paths"]))):
+                return False
+    for name, was in old["jobs"].items():
+        now = new["jobs"].get(name)
+        if now is None or rest(was, "steps") != rest(now, "steps"):
+            return False
+        later = iter(now.get("steps", []))
+        if not all(any(step == s for s in later) for step in was.get("steps", [])):
+            return False
+    return True
+
+
 def loosened(files: list[dict]) -> list[str]:
     """Changes to what judges us that could let more through. Adding a test or a watched path to a list is the one kind that can't."""
     out = []
     for f in files:
         if TEST.search(f["path"]) and f["status"] == "removed":
-            out.append(f"{f['path']} (a test) is deleted")
+            out.append(f"it deletes a test ({f['path']})")
         for p in {f["path"], f.get("was") or f["path"]}:
-            if JUDGES.search(p) and not (f["status"] == "modified" and p.startswith(".github/") and only_adds_tests(f)):
-                out.append(f"{p} judges our changes")
+            a_list = f["status"] == "modified" and p.startswith(".github/") and (only_adds_tests(f) or f.get("only_adds"))
+            brand_new = f["status"] == "added" and not p.startswith("tools/merge_lock/")       # a new check can't loosen an old one
+            if JUDGES.search(p) and not a_list and not brand_new:
+                out.append(f"it changes a check that guards our work ({p})")
     return sorted(set(out))
 
 
@@ -98,17 +125,18 @@ def decide(facts: dict) -> dict:
         no.append("The list of changed files could not be read, or is empty.")
     notes = bool(files) and all(is_notes(f["path"]) and is_notes(f.get("was") or f["path"]) for f in files)
     need = set(REQUIRED) | (set() if notes else {"proof", "words"})
-    yes_able = {"proof", "words"}
     for name in sorted(need - set(checks)):
         wait.append(f"{name} has not run on the final version")
     for name, c in sorted(checks.items()):
         if c["status"] != "completed":
             wait.append(f"{name} is still running")
         elif c["conclusion"] not in ("success", "skipped", "neutral") or (name in need and c["conclusion"] != "success"):
-            if name in yes_able and c["conclusion"] == "failure":
-                if name in need:
-                    ask.append({"proof": "no test in it fails on the old code, so nothing shows the change works; adding one settles this",
-                                "words": "it puts new or changed words on screen"}[name] + f" ({c['summary'] or 'see the check'})")
+            if name == "words" and c["conclusion"] == "failure":
+                if not notes:
+                    ask.append("it puts new or changed words on screen (the `words` check lists them)")
+            elif name == "proof":
+                if not notes:
+                    no.append("No test in it fails on the old code and passes on the new, so nothing shows the change works. Add one.")
             else:
                 no.append(f"The check {name} ended as {c['conclusion']}.")
     if notes:

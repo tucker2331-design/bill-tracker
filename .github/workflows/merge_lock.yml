@@ -58,6 +58,7 @@ jobs:
         id: look
         env:
           GH_TOKEN: ${{ github.token }}
+          COMMENT: ${{ github.event.comment.body }}
           NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
         shell: bash           # so a crash isn't hidden behind `tee`
         run: |

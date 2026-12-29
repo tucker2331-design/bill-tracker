@@ -97,6 +97,7 @@ def files(main: str, head: str) -> list[dict]:
             text = run("git", "show", f"{head}:{path}")
             f["ignores"] = bool(re.search(r"paths-ignore|branches-ignore", text))
             f["jobs"], f["powers"] = workflow(text)
+            f["only_adds"] = kind == "M" and only_adds(run("git", "show", f"{base}:{path}"), text)
         out.append(f)
     return out
 
@@ -124,6 +125,24 @@ def workflow(text: str) -> tuple[list[str], list[str]]:
         return names, sorted(set(powers))
     except (yaml.YAMLError, KeyError, TypeError, AttributeError):
         return ["(unreadable)"], []
+
+
+def only_adds(old: str, new: str) -> bool:
+    import yaml
+    try:
+        return rules.only_adds_checks(yaml.safe_load(old), yaml.safe_load(new))
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def shown(asks: list[str], comment: str) -> str:
+    """"" when `/ask-owner` tells the owner what the yes covers: a sentence, and a picture when it is something they would see."""
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)|<img[^>]*>|/ask-owner", "", comment).strip()
+    if len(text) < 25:
+        return "write one plain sentence after `/ask-owner` saying what the yes covers"
+    if any("on screen" in a or "looks" in a for a in asks) and not re.search(r"!\[[^\]]*\]\(https://|<img[^>]*src=\"https://", comment):
+        return "add a picture to the `/ask-owner` comment"
+    return ""
 
 
 def edited_by(node: str) -> str | None:
@@ -242,7 +261,7 @@ def say(v: dict) -> tuple[str, str, str]:
     if not lines:
         return "success", "Notes only: checks passed" if v["notes"] else "Reviewed, answered and proven", "Every rule passed."
     title = "Refused" if v["no"] else "Needs the owner's yes" if v["ask"] else "Waiting for checks"
-    return "failure", f"{title}: {len(lines)} thing(s) to settle", "\n".join(lines) + ("" if v["no"] or v["wait"] else "\n\nShow the owner what changes first. Then comment `/ask-owner`.")
+    return "failure", f"{title}: {len(lines)} thing(s) to settle", "\n".join(lines) + ("" if v["no"] or v["wait"] else "\n\nTo ask, comment `/ask-owner`, one plain sentence saying what the yes covers, and a picture if it shows on a page.")
 
 
 def write_check(name: str, head: str, conclusion: str, title: str, text: str) -> None:
@@ -273,8 +292,8 @@ def main(argv: list[str]) -> int:
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
             only_yes = v["ask"] and not v["no"] and not v["wait"]
-            if only_yes and (why := owner_step_ready()):
-                print(f"The owner can't be asked: {why}")
+            if only_yes and (why := shown(v["ask"], os.environ.get("COMMENT", "")) or owner_step_ready()):
+                print(f"The owner is not asked yet: {why}")
                 only_yes = False
             fh.write(f"head={head}\npatch={facts['patch']}\nask={'yes' if only_yes else 'no'}\n")
     return 0 if conclusion == "success" or "--post" in argv or "--yes" in argv else 1      # once the check is written, a "no" is not this job failing

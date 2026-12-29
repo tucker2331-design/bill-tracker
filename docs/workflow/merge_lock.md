@@ -20,8 +20,8 @@ GitHub refuses a merge to `main` unless the check `merge-lock` is green on the p
 | The final version was reviewed | Codex or Gemini finished a review of exactly this change. Only two things may follow without a new review: notes, and a merge of main that git makes by itself. A skipped, failed or out-of-quota bot is no review, and neither is a bot comment somebody else edited |
 | Every finding is answered | Each has a reply from us of at least a short sentence. The lock can't tell a good answer from a bad one |
 | Every check is green | The four required ones must have passed; any other that ran must not be red, Semgrep included |
-| It is proven (`proof`) | When code behind a page, alarm or saved data changes, a test in the change must fail on the old code and pass on the new. The lock runs both itself |
-| The owner said yes | Needed when it puts new or changed words on screen (`words`), changes a stylesheet, picture or approved design, edits or removes something that judges our changes, deletes a test, or has no proof |
+| It is proven (`proof`) | When code behind a page, alarm or saved data changes, a test in the change must fail on the old code and pass on the new. The lock runs both itself. Settings, saved data and database files are reviewed but need no test |
+| The owner said yes | Only for new or changed words on screen (`words`), a changed stylesheet, picture or approved design, or a change to the lock or another check that guards our work, a deleted test included. Adding a check, a job or a test needs none |
 
 Notes-only changes (`.md`, and pictures in `docs/`) need the four checks and nothing else. That is read from the files; there is no label. `CLAUDE.md`, `REVIEW.md` and
 the skills are not notes. An exact undo of one of the last 50 merges needs no review, so a bad change can come out fast.
@@ -29,10 +29,11 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 ## Using it
 - **Refused?** Open the `merge-lock` check: it lists what is missing. It looks again by itself when a check ends, a review arrives, a finding is answered or a commit lands.
 - **Codex doesn't look again by itself** after a later push. Comment `@codex review` once the last code commit is in. Over 51 pull requests the median wait was under a minute, the longest 34.
-- **The owner's yes:** show them the pictures or words first. When nothing else is missing, comment `/ask-owner`. GitHub then waits for the owner to press Approve. The yes
+- **The owner's yes:** kept rare and plain. Put all of a pull request's wording into one ask. When nothing else is missing, comment `/ask-owner`, one plain sentence saying
+  what the yes covers, and a picture if it shows on a page; without them nobody is asked. Send the owner the same sentence, picture and link in their thread. GitHub then waits for the owner to press Approve. The yes
   covers that exact change; one more changed character needs a new one, a notes commit doesn't.
 - **Urgent fix:** the same path. Undo first if that stops the harm; otherwise a small fix with its test and one `@codex review`.
-- **Both bots out:** the merge waits. There is no switch to skip it.
+- **Both bots out of quota:** the merge waits, which is free (the coordinator's choice, 2026-12-29). There is no switch to skip it.
 - **A bug that got past the lock:** its fix adds an automatic check for that kind of mistake, not only a test for the one case.
 
 ## What it can't do
