@@ -68,6 +68,8 @@ const visit = async ({ path, shows, broken, wait, stay }) => {
     return document.querySelector(".lg-v6")?.shadowRoot ?? document.querySelector("main") ?? document.body;
   };
   const read = () => { const p = part(); return p instanceof ShadowRoot ? [...p.children].filter((e) => e.tagName !== "STYLE").map((e) => e.innerText || "").join("\n") : p.innerText || ""; };
+  // read from the attribute: a link inside a drawing (SVG) has no plain a.href
+  const goesTo = (a) => { const h = a.getAttribute("href"); return URL.canParse(h, document.baseURI) ? new URL(h, document.baseURI).href : h; };
   const before = stay ? null : read(), err = new RegExp(broken);
   if (!stay) { history.pushState({ from: "/search" }, "", path); dispatchEvent(new PopStateEvent("popstate")); }
   const t0 = performance.now(); let text = "", same = 0, right = false;
@@ -76,7 +78,7 @@ const visit = async ({ path, shows, broken, wait, stay }) => {
     const now = read();
     same = now === text ? same + 1 : 0; text = now;
     right = now !== before && (is ? is.test(now) : plain(now).includes(plain(shows.name)));
-    if (right && !/Loading/.test(now) && same >= (shows.bill ? 2 : 8)) return { text, links: [...part().querySelectorAll("a[href]")].map((a) => a.href) };
+    if (right && !/Loading/.test(now) && same >= (shows.bill ? 2 : 8)) return { text, links: [...part().querySelectorAll("a[href]")].map(goesTo) };
     if (err.test(now) && same >= 80) break;                    // two seconds of the same error: it is not going to fill in
   }
   return { text, right, late: true, links: [] };
@@ -91,7 +93,8 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
     await Promise.all(Array.from({ length: WORKERS }, async () => {
       const p = await page.context().newPage(); let seen = [];
       const asked = new Set(), settled = (r) => asked.delete(r);        // requests still waiting for their answer
-      p.on("request", (r) => asked.add(r)); p.on("requestfinished", settled); p.on("requestfailed", settled);
+      p.on("request", (r) => asked.add(r)); p.on("requestfinished", settled);
+      p.on("requestfailed", (r) => { settled(r); seen.push(`${r.failure()?.errorText ?? "no reason given"} asking for ${new URL(r.url()).pathname}`); });
       p.on("pageerror", (e) => seen.push(`script error: ${e.message}`));
       p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/Failed to load resource/.test(m.text())) seen.push(`console ${m.type()}: ${m.text().slice(0, 200)}`); });
       p.on("response", (r) => { if (r.status() >= 400) seen.push(`${r.status()} from ${new URL(r.url()).pathname}`); });
@@ -129,6 +132,7 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
   }
   const have = new Set(KINDS.flatMap((k) => todo[k].map((x) => decodeURIComponent(x.path))));
   for (const [href, from] of links) {
+    if (!URL.canParse(href)) { problem(from, `a link that is no address: ${href.slice(0, 120)}`); continue; }
     const url = new URL(href), to = decodeURIComponent(url.pathname);
     if (url.origin === new URL(base).origin && KINDS.some((k) => to.startsWith(`/${k}/`)) && !have.has(to)) problem(from, `links to a page that does not exist: ${to}`);
   }
