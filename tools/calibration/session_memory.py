@@ -85,6 +85,8 @@ class Setup:
 
     def __init__(self, rows, session, half=False, lag=LAG_DAYS):
         now = [r for r in rows if r["session"] == session]
+        if not now:
+            raise ValueError(f"no votes or forecasts for {session}: nothing to move")
         old = [r for r in rows if r["session"] < session and r["y"] is not None]
         name = (lambda r: r["title"].split(";")[0]) if half else (lambda r: r["title"])
         text = {}

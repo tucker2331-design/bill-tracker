@@ -57,8 +57,13 @@ class Memory(unittest.TestCase):
             G[s.n0:, s.n0:] += w * s.keys[k] * np.where(s.side[s.n0:, s.n0:], 1, share)
         for i, r in enumerate(s.now):
             j = [q for q, x in enumerate(s.rows) if q < s.n0 or x["date"] < r["date"]]
-            slow = G[s.n0 + i, j] @ np.linalg.solve(G[np.ix_(j, j)] + np.diag(1 / s.v[j]), s.z[j]) if j else 0.
+            slow = G[s.n0 + i, j] @ np.linalg.solve(G[np.ix_(j, j)] + np.diag(s.v[j] ** -1), s.z[j]) if j else 0.
             self.assertAlmostEqual(fast[i], slow, places=6)
+
+    def test_a_session_with_no_votes_says_so(self):
+        votes, bills = made_up()
+        with self.assertRaisesRegex(ValueError, "2031"):
+            SM.Setup(SM.blocks(votes, bills), "2031")
 
     def test_nothing_seen_moves_nothing(self):
         votes, bills = made_up()

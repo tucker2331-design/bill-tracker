@@ -1425,10 +1425,14 @@ forecast and changes nothing in it. Weights were chosen on 2022 and 2024.
 | 2024 | 2.6 | 66.7% to 67.6% | 10,594 (969) to 11,175 (1,050) | chosen on |
 | 2025 | 5.4 | 69.6% to 70.5% | 10,501 (666) to 11,006 (681) | checked |
 | 2026 | 4.2 | 66.6% to 67.2% | 14,425 (688) to 14,592 (686) | checked |
-| **2023** | **3.7** | **62.3% to 66.3%** | 11,825 (1,431) to 10,552 (1,069) | **set aside, run once** |
+| 2023 | 3.7 | 62.3% to 66.3% (see below) | 11,825 (1,431) to 10,552 (1,069) | set aside, run once |
 
-- **It passed on 2023**, the session kept aside for exactly this (needed 2, got 3.7; rule and result in [[testing/outside_sources]]). 2023 is the locked forecast's worst year, probably because we hold no summaries
-  for it, so there was more to learn from surprises. Its titles are the latest ones, not the filed ones, which we do not hold for 2023. Expect 2027 nearer 2025 and 2026: about 1 more hard vote in 100 called right. That is a small, steady gain, not a breakthrough.
+- **What to expect in 2027: about half a point to one point more of the hard votes called right.** The four ordinary sessions gave 0.4, 0.9, 0.9 and 0.6 points. Resampling bills puts any one session between about -0.3 and 1.7
+  (90% range), so a single session could show nothing. This is small and steady, not a breakthrough.
+- **It passed on 2023**, the session kept aside for this (needed 2, got 3.7; [[testing/outside_sources]]), but **its 4 points are not the size to expect.** The locked forecast leaned too far to yes all through 2023: on hard votes it said
+  60% and got 52% (2025: 57% and 58%). It was not few votes (7,137 hard votes), one bad week (both main halves of the session gained) or a handful of bills (166 helped, 105 hurt), though Senate Education and Health gave 125 of the 281 net votes.
+  One correction per chamber, chosen with hindsight, would have given 3 or more of the 4 points by itself (67.1%). On top of that correction the layer adds 1.3 points in 2023 (z 3.1), and 0.5, 0.8, 1.2 and 0.4 in 2022, 2024, 2025 and 2026.
+  Why 2023 leaned is not proven. Our guess is its inputs: we hold no bill summaries for 2023, and its votes come from a different source (Virginia's older files). Its titles are also the latest ones, not the filed ones.
 - **Locked for 2027:** `frozen/prereg_2027_session_memory.json` and its history file. `session_memory_2027.py score` was rehearsed on a simulated 2027 (2026's votes with the year changed).
 - **It is not luck, and not a leak.** Shuffling titles between bills loses half the gain or more in every year. Leaving out the other chamber's twin barely changes it. In 2022 and 2024, where we hold every title as filed, filed titles gain as much as the latest ones
   (hard z 4.0 and 2.9, against 4.6 and 2.5 with the weights then in use). A test changes one day's votes and checks that no forecast for that day or an earlier one moves.

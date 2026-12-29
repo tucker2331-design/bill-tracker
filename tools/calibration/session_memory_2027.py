@@ -15,7 +15,6 @@ import hashlib
 import json
 import os
 import pickle
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +27,8 @@ FIELDS = ("session", "bill", "party", "date", "room", "p", "y", "title", "sponso
 
 
 def sha(path) -> str:
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
 
 
 def votes(rows, chances, rc, corpus_bills):
@@ -40,37 +40,43 @@ def votes(rows, chances, rc, corpus_bills):
         out.append((b[0], b[1], r["who"], r["party"], day, r["room"], float(p), None if r["y"] < 0 else int(r["y"])))
         x = corpus_bills.get(b)
         if x and b not in bills:
-            sent = [a[1] for a in x["actions"] if a[0] <= day and re.search(r"^Assigned|sub:", a[1])]
-            bills[b] = {"title": x["title"], "sponsor": x["chief_key"], "subcommittee": sent[-1][9:] if sent else ""}
+            sent = [a[1] for a in x["actions"] if a[0] <= day and a[1].startswith("Assigned ")]
+            name = sent[-1].removeprefix("Assigned ").strip() if sent else ""     # "HCL sub: Subcommittee #1"; only ever compared with itself
+            bills[b] = {"title": x["title"], "sponsor": x["chief_key"], "subcommittee": name}
     return out, bills
 
 
 def history() -> list:
-    return [dict(zip(FIELDS, r)) for r in json.load(gzip.open(HISTORY, "rt"))]
+    with gzip.open(HISTORY, "rt", encoding="utf-8") as f:
+        return [dict(zip(FIELDS, r)) for r in json.load(f)]
 
 
 def freeze(path) -> None:
     if os.path.exists(SPEC):
         raise SystemExit(f"{SPEC} is already locked")
-    raw = gzip.open(path, "rb").read()
+    with gzip.open(path, "rb") as f:
+        raw = f.read()
     with open(HISTORY, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as z:
         z.write(raw)
-    json.dump({"test_year": 2027, "frozen_on": datetime.date.today().isoformat(),
-               "against": "arm C (booster_2027.predict_boosted) on VENUE_FIX rows with full member records, same votes",
-               "primary": "log-loss z on hard votes (arm C within .31 of a half), each bill counted once; pass = 2 or more",
-               "also_report": "hard votes called right; calls at 81% sure and how many were wrong",
-               "weights": {"keys": SM.KEYS, "title": SM.TITLE, "alike": SM.ALIKE, "lag_days": SM.LAG_DAYS},
-               "sha256": {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(HISTORY)}},
-              open(SPEC, "w"), indent=1, sort_keys=True)
+    spec = {"test_year": 2027, "frozen_on": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+            "against": "arm C (booster_2027.predict_boosted) on VENUE_FIX rows with full member records, same votes",
+            "primary": "log-loss z on hard votes (arm C within .31 of a half), each bill counted once; pass = 2 or more",
+            "also_report": "hard votes called right; calls at 81% sure and how many were wrong",
+            "weights": {"keys": SM.KEYS, "title": SM.TITLE, "alike": SM.ALIKE, "lag_days": SM.LAG_DAYS},
+            "sha256": {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(HISTORY)}}
+    with open(SPEC, "w", encoding="utf-8") as f:
+        json.dump(spec, f, indent=1, sort_keys=True)
     print("locked", SPEC)
 
 
 def score(path) -> dict:
-    spec = json.load(open(SPEC))
+    with open(SPEC, encoding="utf-8") as f:
+        spec = json.load(f)
     now = {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(HISTORY)}
     if now != spec["sha256"]:
         raise SystemExit("the locked code or history changed; score with the locked copy from git")
-    v, bills = pickle.load(open(path, "rb"))
+    with open(path, "rb") as f:
+        v, bills = pickle.load(f)
     s = SM.Setup(history() + SM.blocks(v, bills), str(spec["test_year"]))
     done = [x for x in v if x[7] is not None]
     r = SM.score(done, SM.adjust(done, s.now, s.shift()))
