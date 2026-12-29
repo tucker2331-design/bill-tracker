@@ -78,8 +78,8 @@ def only_adds_checks(old: dict, new: dict) -> bool:
         now = new["jobs"].get(name)
         if now is None or rest(was, "steps") != rest(now, "steps"):
             return False
-        later = iter(now.get("steps", []))
-        if not all(any(step == s for s in later) for step in was.get("steps", [])):
+        before = was.get("steps", [])
+        if now.get("steps", [])[:len(before)] != before:        # a new step goes last: one put earlier can change what the old ones do
             return False
     return True
 

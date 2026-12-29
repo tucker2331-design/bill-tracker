@@ -230,6 +230,7 @@ h = good({".github/workflows/structural_tests.yml": STEPS.replace(" \\\n        
 allowed("a test was added to the list", good({".github/workflows/structural_tests.yml": STEPS.replace("test_a.py \\\n", "test_a.py \\\n            test_c.py \\\n")}))
 allowed("a new job and a new step beside the old ones", good({".github/workflows/structural_tests.yml": STEPS.replace("  web-build: {}", "      - run: python3 more.py\n  extra: {}\n  web-build: {}")}))
 allowed("a brand new check", good({"tools/future_dates.py": "x = 1\n"}))
+h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:\n", "    steps:\n      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV\n")}); refused("a step put first, which switches the tests' checks off", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:", "    continue-on-error: true\n    steps:")}); refused("a check told not to count", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("      - run: |", "      - if: false\n        run: |")}); refused("a step switched off by adding a line", h, "a check that guards our work")
 h = good({"tools/merge_lock/yaml.py": "x = 1\n"}); refused("a file slipped in beside the lock", h, "a check that guards our work")
