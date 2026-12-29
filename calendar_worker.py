@@ -2798,17 +2798,28 @@ def _read_blob_cache(url):
             return None, None
         etag = meta.get("etag")
         length = meta.get("length")
-        if not etag:
+        if not etag or "stamp" not in meta:   # an entry saved before the file's own date was kept: one full download learns it
             return None, None
         with open(bin_path, "rb") as f:
             body = f.read()
         if length is not None and len(body) != int(length):  # integrity: bytes match recorded length
             return None, None
         return etag, body
-    except Exception:
+    except Exception as e:
+        print(f"⚠️ blob cache unreadable for {url} ({type(e).__name__}: {e}); downloading it in full")
         return None, None  # any cache fault → behave as a miss (fail-safe)
 
-def _write_blob_cache(url, etag, body):
+def _cached_stamp(url):
+    """The file's own date, saved with its bytes. An unchanged answer (304) leaves the date out, so without this a file that stopped
+    moving read "can't be judged", never "old": the one case the freshness check is for (audit #231). Same bytes, same date."""
+    try:
+        with open(_blob_cache_paths(url)[1], "r") as f:
+            return json.load(f).get("stamp")
+    except (OSError, ValueError, AttributeError) as e:
+        print(f"⚠️ [DATA_ANOMALY] no saved date for {url} ({type(e).__name__}); its freshness reads as unknown this run")
+        return None
+
+def _write_blob_cache(url, etag, body, stamp=None):
     """Persist bytes + ETag. Bytes first (temp+fsync+rename), meta LAST, so a present meta
     implies complete bytes. Best-effort: a write failure never breaks the fetch."""
     if not (_BLOB_CACHE_ENABLED and etag):
@@ -2830,7 +2841,7 @@ def _write_blob_cache(url, etag, body):
             pass
         os.replace(bin_tmp, bin_path)
         with open(meta_tmp, "w") as f:         # meta write is atomic too (Gemini #153): a partial
-            json.dump({"etag": etag, "length": len(body)}, f)   # meta reads as a miss anyway, but
+            json.dump({"etag": etag, "length": len(body), "stamp": stamp}, f)   # meta reads as a miss anyway, but
             f.flush()                          # temp+replace avoids leaving a corrupt meta on disk
             os.fsync(f.fileno())
         os.replace(meta_tmp, meta_path)
@@ -2885,6 +2896,7 @@ def safe_fetch_csv(url, attempts=3, markers=(b'BillNumber', b'HistoryDate', b'Co
             _lm = res.headers.get("Last-Modified")
             if res.status_code == 304 and cached_body is not None:
                 body, from_cache = cached_body, True
+                _lm = _lm or _cached_stamp(url)
             elif res.status_code == 200:
                 body, from_cache = res.content, False
                 # Completeness check: a short body == truncated download.
@@ -2936,7 +2948,7 @@ def safe_fetch_csv(url, attempts=3, markers=(b'BillNumber', b'HistoryDate', b'Co
                 print(f"♻️  blob cache HIT — 304, reused {len(body)//1024} KB (no re-download): {url}")
             else:
                 blob_cache_stats["download_200"] += 1
-                _write_blob_cache(url, res.headers.get("ETag"), body)
+                _write_blob_cache(url, res.headers.get("ETag"), body, _lm)
             return df.rename(columns=lambda x: x.strip())
         except Exception as e:
             if from_cache:                     # decode/parse blew up on the CACHED body (Gemini #153 r3):
@@ -6979,8 +6991,8 @@ def run_calendar_update():
             _vr.raise_for_status()   # non-200 (404/500) -> except below, a DISTINCT "fetch failed" alert
             _v_bytes = _vr.content
             blob_cache_stats["download_200"] += 1
-            _write_blob_cache(_vote_url, _vr.headers.get("ETag"), _v_bytes)
-        _vote_last_modified = _vr.headers.get("Last-Modified")
+            _write_blob_cache(_vote_url, _vr.headers.get("ETag"), _v_bytes, _vr.headers.get("Last-Modified"))
+        _vote_last_modified = _vr.headers.get("Last-Modified") or _cached_stamp(_vote_url)
         for _vrow in csv.reader(io.StringIO(_v_bytes.decode("utf-8", "replace"))):
             if _vrow and _vrow[0].strip().isdigit():
                 _vote_id_set.add(_vrow[0].strip())

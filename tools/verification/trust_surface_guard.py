@@ -759,8 +759,39 @@ def check_shape(now, sheet, tab, write, has_site=True, others=(), state="VA"):
     for other in others:
         why = (lambda: roster_waiting(sheet, tab)) if other == "Committee_Roster" else None
         rows.append(shape_watch.run(_open_sheet, sheet, other, now, _sheet_io_errors(), write=write, bill_tab=False,
-                                    why_empty=why))
+                                    why_empty=why, people=lambda: serving_people(sheet, tab, state)))
     return rows
+
+
+def serving_people(sheet, bill_tab, state):
+    """Who has a seat today, how many seats there are, and which session the committee list is for; None when it can't be read
+    (a shorter list then stays a failure: nothing explains it)."""
+    from states import get_state
+    try:
+        book = _open_sheet(sheet)
+        rows = book.worksheet("Legislators").get_all_values()
+        payload = header_payload(book.worksheet(bill_tab).row_values(1)) or {}
+    except _sheet_io_errors() as e:
+        print(f"⚠️ [API_FAILURE] [trust_surface] the member list is unreadable ({type(e).__name__}: {e}); a shorter list can't be explained")
+        return None
+    col = {h.strip(): i for i, h in enumerate(rows[0])} if rows else {}
+    if not {"Member ID", "Serving", "Other IDs (JSON)"} <= set(col):
+        print("⚠️ [DATA_ANOMALY] [trust_surface] the member list has no Serving or id column; a shorter list can't be explained")
+        return None
+    serving = [r for r in rows[1:] if r[col["Serving"]] == "yes"]
+    ids = {r[col["Member ID"]].strip(): r for r in serving}
+    return {"serving": _with_other_ids(ids, col["Other IDs (JSON)"]), "people": len(ids), "seats": sum(get_state(state).seats.values()),
+            "list_session": payload.get("roster_session") or ""}
+
+
+def _with_other_ids(ids, other):
+    out = set(ids)
+    for r in ids.values():
+        try:
+            out |= {str(x) for x in json.loads(r[other] or "[]")}
+        except (ValueError, TypeError) as e:   # the shape watch also fails on this cell
+            print(f"⚠️ [DATA_ANOMALY] [trust_surface] a member's other ids are not readable ({e}): {r[other][:60]!r}")
+    return out - {""}
 
 
 def roster_waiting(sheet, bill_tab):
