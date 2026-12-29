@@ -30,7 +30,7 @@ Audited 2026-06-02 (owner ask: "look at those, see why they are bad").
 |---|---|
 | `app.py`, `shadow_v2.py`, `xray.py`, `test_auto_calender.py` | any of them could be the start file of an app on the owner's Streamlit account, which the repo doesn't record. `.devcontainer/devcontainer.json` also starts `app.py`; `shadow_v2.py` and `pages/test_api.py` are identical |
 | `pages/test_api.py`, `pages/v2_shadow_test.py` | Streamlit shows every file in `pages/` beside the X-Ray (`pages/ray2.py`), which is in use |
-| `backend_worker.py` | `update_database.yml` runs it. That job is switched off on GitHub; deleting it is an owner decision ([[ideas/naming_standardization]], Phase 3) |
+| `backend_worker.py` | `update_database.yml` runs it, and a button on `pages/v2_shadow_test.py` can start that job. The job is switched off on GitHub; deleting it is an owner decision ([[ideas/naming_standardization]], Phase 3) |
 
 **To settle the first two rows:** the owner's Streamlit dashboard lists each app and its start file. Everything not named there can move to `attic/`.
 

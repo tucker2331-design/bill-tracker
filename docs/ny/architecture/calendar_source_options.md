@@ -2,6 +2,7 @@
 tags: [ny, architecture, calendar, sources]
 updated: 2026-06-25
 status: active
+answers: where could a New York calendar come from
 ---
 
 # New York Calendar Source Options
