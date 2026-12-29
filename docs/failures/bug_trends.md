@@ -16,57 +16,57 @@ labels. The words allowed are at the top of that tool. The first 216 were labell
 each; "Not written down" means the entry does not say who found it.
 
 <!-- COUNTS:START (written by tools/bug_trends.py) -->
-201 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
+203 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
 
-| Kind | Newest 40 | The 157 before |
+| Kind | Newest 40 | The 159 before |
 |---|---|---|
-| The check or alarm itself was wrong, or could not clear (`alarm`) | 10 | 17 |
-| The source was down, late or wrong (`source`) | 8 | 8 |
-| Plain coding or process mistake (`slip`) | 6 | 42 |
+| The check or alarm itself was wrong, or could not clear (`alarm`) | 9 | 18 |
+| The source was down, late or wrong (`source`) | 9 | 8 |
 | We assumed something about a source or a setting that was not true (`assumed`) | 6 | 31 |
+| Plain coding or process mistake (`slip`) | 5 | 43 |
 | Something failed and nobody was told (`silent`) | 3 | 10 |
+| A new session or the off season broke it (`season`) | 3 | 3 |
 | One state's way of working was used for another (`state`) | 2 | 5 |
 | The right data, shown in a confusing or faulty way (`look`) | 2 | 4 |
-| A new session or the off season broke it (`season`) | 2 | 3 |
 | A screen or copy kept showing something old (`stale`) | 1 | 7 |
 | We read the wording of a text instead of a code (`words`) | 0 | 18 |
 | Saving cut off, overwrote or lost data (`lost`) | 0 | 12 |
 
-| Part of the system | Newest 40 | The 157 before |
+| Part of the system | Newest 40 | The 159 before |
 |---|---|---|
 | Health and its checks (`health`) | 11 | 28 |
+| Legislator pages (`people`) | 9 | 2 |
 | Bill data (`bills`) | 8 | 11 |
-| Legislator pages (`people`) | 8 | 1 |
 | Site screens (`site`) | 7 | 14 |
-| How we work (`process`) | 3 | 9 |
 | Sign-in, team and alerts (`team`) | 3 | 5 |
+| How we work (`process`) | 2 | 10 |
 | Calendar data (`calendar`) | 0 | 83 |
 | Research (`research`) | 0 | 6 |
 
-| State | Newest 40 | The 157 before |
+| State | Newest 40 | The 159 before |
 |---|---|---|
-| Shared by every state (`ALL`) | 17 | 21 |
+| Shared by every state (`ALL`) | 18 | 22 |
 | VA (`VA`) | 15 | 127 |
-| PA (`PA`) | 6 | 6 |
+| PA (`PA`) | 5 | 7 |
 | CA (`CA`) | 2 | 2 |
 | NY (`NY`) | 0 | 1 |
 
-| Found by | Newest 40 | The 157 before |
+| Found by | Newest 40 | The 159 before |
 |---|---|---|
-| Us, by checking on purpose (`looking`) | 21 | 52 |
-| The owner (`owner`) | 9 | 41 |
-| An alarm or automatic check (`alarm`) | 9 | 14 |
+| Us, by checking on purpose (`looking`) | 23 | 52 |
+| The owner (`owner`) | 8 | 42 |
+| An alarm or automatic check (`alarm`) | 8 | 15 |
 | A reviewer, before or after merging (`review`) | 1 | 31 |
 | Not written down (`unknown`) | 0 | 19 |
 
 **The newest of each kind that came up more than once lately:**
 
-- `alarm`: #221, #217, #216, #214, #210, #209, #207, #205, #204, #186
-- `source`: #223, #222, #220, #219, #218, #215, #206, #187
-- `slip`: #208, #203, #200, #199, #189, #185
+- `source`: #226, #223, #222, #220, #219, #218, #215, #206, #187
+- `alarm`: #221, #217, #216, #214, #210, #209, #207, #205, #204
 - `assumed`: #201, #197, #196, #192, #190, #188
+- `slip`: #208, #203, #200, #199, #189
+- `season`: #225, #224, #191
 - `silent`: #212, #198, #195
-- `season`: #224, #191
 - `look`: #202, #193
 - `state`: #213, #194
 <!-- COUNTS:END -->

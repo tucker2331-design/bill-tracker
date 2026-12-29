@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
+The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.
+- **Decided:** yes, once it meets the standards ("yk my expectations and standards apply them and get it done"), [[ideas/legislator_portfolio]]
+- **Learned:** 61 members' pages were an error today, and failed reads were hidden, [[failures/assumptions_audit]] #225 and #226
+- **Ideas:** none
+- **Left over:** a real "Our history" (a contact log on the member's page) needs its own yes, [[ideas/legislator_portfolio]]
+
 ## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
 Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
 - **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]
