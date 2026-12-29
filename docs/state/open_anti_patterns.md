@@ -121,6 +121,10 @@ Health check with a limit of 0, and is not one. **Today's values:** all 0 in Vir
 **Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
 the owner's yes first. **Linked from** [[state/current_status]].
 
+## 30. Nothing opens every page (found 2026-12-29)
+61 legislator pages showed an error and no alarm rang ([[failures/assumptions_audit]] #226). Opening every bill and member page took about a minute for Virginia, one for California and several for Pennsylvania. A daily run that catches this is being built, for January 5.
+Health's bad-data stop switch also read "armed" when its cell could not be read; it says "no answer" since 2026-12-29.
+
 ## 28. "The same three times, so it must be real" still settles two checks (found 2026-12-29)
 **Where:** `tools/verification/shape_watch.py`: a column missing from the site's table, and a shorter roster or member list, stop failing after 3 identical checks. **What:** a real loss that stays the same goes quiet (#24, points 1 and 2, fixed
 for bills only). **Fix plan:** compare the columns with the list in the code, and name the people who left and check them against the source. **Visible?** Only as a note. **Linked from** [[state/current_status]].

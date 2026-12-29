@@ -21,7 +21,10 @@ import { useLive, useFeedOrAway } from "../state/live";
 import { formatDate, legislativeDay } from "../data/dates";
 import { FILTER_LABEL, POSITION_FILTERS, type PositionFilter, type PositionsStatus } from "../state/positions";
 import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
-import { loadCalendar, type Meeting } from "../data/calendar";
+import type { Meeting } from "../data/calendar";
+import { useCalendar } from "../state/useCalendar";
+import { nextUpcoming } from "../data/bill_rules";
+import { CalendarStale } from "../components/common";
 import { BillCardStart } from "../components/BillView";
 import { SourcesFoot } from "../components/Sources";
 import { SOURCES } from "../data/sources";
@@ -59,22 +62,16 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
     let alive = true; loadCalls(feed).then((r) => { if (alive) setCalls(r); }); return () => { alive = false; };
   }, [predictions, feed]);
   // the week strip and a day's meetings: the same schedule the Calendar reads, through the same filter
-  const [cal, setCal] = useState<{ byDay: Map<string, Meeting[]> } | { error: string } | null>(null);
-  useEffect(() => {
-    if (!STATE.features.calendar) return;
-    let alive = true;
-    loadCalendar().then((d) => { if (alive) setCal({ byDay: d.byDay }); }).catch((e) => { if (alive) setCal({ error: String(e?.message || e) }); });
-    return () => { alive = false; };
-  }, [feed]);
+  const { cal, error: calError } = useCalendar(feed);
 
   const today = legislativeDay(new Date(), STATE.timezone);
   const ours = useMemo(() => (filter.active ? bills.filter((b) => filter.keep(b.bill)) : bills), [bills, filter]);
   const byBill = calls?.status === "ok" ? calls.byBill : null;
-  const lanes = useMemo(() => laneBills(ours.map((b) => ({ bill: b.bill, chamber: b.chamber, outcome: b.outcome, next: b.upcoming[0]?.date ?? "",
+  const lanes = useMemo(() => laneBills(ours.map((b) => ({ bill: b.bill, chamber: b.chamber, outcome: b.outcome, next: nextUpcoming(b.upcoming, today, dateKeyOf)?.date ?? "",
     calls: byBill ? callsFor(byBill, b.bill, sessionCode) : null })), today), [ours, byBill, sessionCode, today]);
   const billOf = useMemo(() => new Map(bills.map((b) => [b.bill, b])), [bills]);
   const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
-  const shownDays = useMemo(() => (cal && "byDay" in cal ? filterMeetings(cal.byDay, filter) : null), [cal, filter]);
+  const shownDays = useMemo(() => (cal ? filterMeetings(cal.byDay, filter) : null), [cal, filter]);
 
   if (filter.scope === "tracking" && !bills.some((b) => filter.starred.has(b.bill))) {
     return <p className="center-msg">No bills tracked yet. Star a bill in Search or Today and it appears here,
@@ -121,7 +118,8 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
       <div className="wl-grp"><span>This week · {filterWords(filter)}</span>
         <span className="n">{shownDays ? (() => { const t = dayCount(week.flatMap((k) => shownDays.get(k) ?? []));
           return `${t.bills.length.toLocaleString()} bill${t.bills.length === 1 ? "" : "s"} in ${t.meetings} meeting${t.meetings === 1 ? "" : "s"}`; })() : ""}</span></div>
-      {cal && "error" in cal ? <p className="wl-cal-err">The schedule could not be read ({cal.error}); the Calendar tab says more.</p> : (
+      {calError && cal && <CalendarStale why={calError} />}
+      {calError && !cal ? <p className="wl-cal-err">The schedule could not be read ({calError}); the Calendar tab says more.</p> : (
       <div className="wl-week">
         {week.map((k) => {
           const ms = shownDays?.get(k) ?? [];
@@ -201,7 +199,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
 }
 
 function Card({ b, calls, sessionCode, predictions, contacts }: { b: Bill; calls: BillCalls | null; sessionCode: string; predictions: boolean; contacts: boolean }) {
-  const next = b.upcoming[0];
+  const next = nextUpcoming(b.upcoming, legislativeDay(new Date(), STATE.timezone), dateKeyOf);
   return (
     <a className="wl-card" {...linkProps(warRoomBillPath(b.bill))}>
       <div className="lc"><BillCardStart bill={b} inLink /></div>

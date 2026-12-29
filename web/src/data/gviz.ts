@@ -2,6 +2,7 @@ import { sourceSessionCode } from "./session_rules";
 import { STATE, originChamber } from "../states";
 import { sheetUrl, BILL_TRACKER_TAB } from "../config";
 import { readSheetText } from "./sheet_read";
+import { readCell, isObject } from "./bill_rules";
 import type { Bill, BillData, BillLink, Completeness, Copatron, FloorEvent, HistoryRow, LatestVote, Meeting, Outcome, Chamber } from "./types";
 
 // --- CSV (RFC4180) parser ----------------------------------------------------------------------
@@ -134,6 +135,12 @@ function toBill(r: string[]): Bill | null {
   const chamber: Chamber = chamberRaw === "Senate" || chamberRaw === "House"
     ? chamberRaw
     : (originChamber(bill) ?? "House");
+  const history = readCell<HistoryRow[]>(r[COL.history], [], Array.isArray);
+  const upcoming = readCell<Meeting[]>(r[COL.upcoming], [], Array.isArray);
+  const vote = readCell<LatestVote>(r[COL.latestVote], { tally: "", location: "", date: "" }, isObject);
+  const unreadable = [history.bad && "history", upcoming.bad && "upcoming", vote.bad && "latestVote"]
+    .filter((x): x is Bill["unreadable"][number] => !!x);
+  if (unreadable.length) console.warn(`${bill}: could not read ${unreadable.join(", ")}`);
   return {
     bill,
     title: (r[COL.title] || "").trim(),
@@ -147,10 +154,10 @@ function toBill(r: string[]): Bill | null {
     floorSenate: floorEvent(r[COL.floorSenate]),
     lastCommittee: (r[COL.lastCommittee] || "").trim(),
     referrals: parseInt(r[COL.referrals] || "0", 10) || 0,
-    latestVote: jsonOr<LatestVote>(r[COL.latestVote], { tally: "", location: "", date: "" }),
-    upcoming: jsonOr<Meeting[]>(r[COL.upcoming], []),
+    latestVote: vote.value,
+    upcoming: upcoming.value,
     lastAction: (r[COL.lastAction] || "").trim(),
-    history: jsonOr<HistoryRow[]>(r[COL.history], []),
+    history: history.value,
     dataAsOf: (r[COL.dataAsOf] || "").trim(),
     legislationClass: (r[COL.legislationClass] || "").trim(),
     copatrons: copatrons(r[COL.copatrons]),
@@ -159,6 +166,7 @@ function toBill(r: string[]): Bill | null {
     // Only meaningful with outcome "dead": a carried bill LIS has not failed stays "carried_over" (bill_tracker.py).
     carriedFailed: (r[COL.outcomeOrigin] || "").trim() === "structural_flag_carried" && outcomeRaw === "dead",
     source: (r[COL.source] || STATE.sourceName).trim(),
+    unreadable,
   };
 }
 

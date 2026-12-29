@@ -31,7 +31,7 @@ import { LegislatorV6 } from "./views/LegislatorV6";
 import { Team } from "./views/Team";
 import { APP_NAME } from "./config";
 import { STATE } from "./states";
-import { useRoute, navigate, tabPath, linkProps, detailPath, tabOf, type TabId } from "./state/router";
+import { useRoute, navigate, backTarget, BILL_PARENT, tabPath, linkProps, detailPath, tabOf, type TabId } from "./state/router";
 
 // Freshness-gate cadence: poll the two ~22-byte stamp cells this often (and on window-focus). Well under any
 // worker cadence, and cheap enough that an idle off-season tab costs a few bytes a minute. (auto_refresh doc)
@@ -61,6 +61,9 @@ export default function App() {
   return <SignInGate><TeamGate><AppMain /></TeamGate></SignInGate>;
 }
 
+/** A typed or shared address may say "hb 1"; bill ids are written HB1. */
+const asBillId = (raw: string) => raw.replace(/\s+/g, "").toUpperCase();
+
 function AppMain() {
   const [data, setData] = useState<BillData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,17 +77,18 @@ function AppMain() {
   const role = useTeamRole();
   const tabs = TABS.filter((t) => t.id !== "team" || role === "owner" || role === "admin");
   const tab: TabId = tabs.some((t) => t.id === routeTab) ? routeTab : "today";
-  const warRoomBill = route.kind === "warroom_bill" && STATE.features.warroom ? route.id : null;
+  const warRoomBill = route.kind === "warroom_bill" && STATE.features.warroom ? asBillId(route.id) : null;
   // A legislator page (/legislators/X) or the member directory (/legislators). Both light the War Room tab (tabOf) but
   // replace its list, the way a War Room bill page does.
   const member = route.kind === "detail" && route.entity === "legislators" ? route.id : null;
   const memberList = route.kind === "list" && route.entity === "legislators";
+  const billId = route.kind === "detail" && route.entity === "bills" ? asBillId(route.id) : null;
   // `selected` is DERIVED from the route, not stored. Two sources of truth for "which bill is open" would
   // drift the moment someone used Back, and the card would outlive its URL.
   const selected: Bill | null =
-    route.kind === "detail" && route.entity === "bills" && data
-      ? data.bills.find((b) => b.bill === route.id) ?? null
-      : null;
+    billId && data ? data.bills.find((b) => b.bill === billId) ?? null : null;
+  // Closing the bill does what its back link says: back to the page it was opened from, or Search for a shared link.
+  const closeBill = () => { const t = backTarget(BILL_PARENT); if (t.history) window.history.back(); else navigate(t.href); };
   // The calendar subsystem's own freshness (Sheet1!AA1) — undefined until loaded, null when unreadable.
   // Surfaced in the top trust header next to the bill clock so the two feeds' cadences read cohesively.
   const [calendarAsOf, setCalendarAsOf] = useState<Date | null | undefined>(undefined);
@@ -290,6 +294,7 @@ function AppMain() {
             {/* Calendar reads the calendar subsystem (Sheet1) and scopes itself via the global switch,
                 so it gets the FULL bill set for the agenda→card lookup, not the pre-scoped `visible`. */}
             {tab === "calendar" && <Calendar bills={data.bills} sessionCode={data.sessionCode} onOpen={open} calRefresh={calRefresh} />}
+            {billId && !selected && <p className="center-msg">{billId} is not in this session's bill list.</p>}
             {tab === "search" && <Search bills={visible} onOpen={open} />}
             {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} sessionCode={data.sessionCode} />}
             {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
@@ -305,7 +310,7 @@ function AppMain() {
       )}
 
       {selected && data && (
-        <BillCard bill={selected} sessionCode={data.sessionCode} onClose={() => window.history.back()} />
+        <BillCard bill={selected} sessionCode={data.sessionCode} onClose={closeBill} />
       )}
 
       {/* Transient "why did this just change" cue after a background refresh — self-dismisses.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { formatDate, legislativeDay } from '/tmp/dates.mjs';
+import { formatDate, legislativeDay, legislativeInstant } from '/tmp/dates.mjs';
 const east = 'America/New_York', west = 'America/Los_Angeles';
 const instant = new Date('2027-01-01T05:30:00Z');
 assert.equal(legislativeDay(instant, east), '2027-01-01');
@@ -20,4 +20,10 @@ assert.equal(formatDate(new Date(120000), 'relative', east, 0), 'in 2 min');
 assert.equal(formatDate(new Date(0), 'relative', east, 1000), 'just now');
 // DST changes the offset, never the legislative calendar's date-only interpretation.
 assert.equal(legislativeDay(new Date('2026-03-08T07:01:00Z'), east), '2026-03-08');
-console.log('17 date/legislative-clock regressions passed');
+// A meeting's clock is the legislature's wherever the viewer is (CI runs this file under Honolulu and Tokyo clocks).
+assert.equal(legislativeInstant('2027-01-14', 9 * 60 + 30, east).toISOString(), '2027-01-14T14:30:00.000Z');
+assert.equal(legislativeInstant('2027-01-14', 9 * 60 + 30, west).toISOString(), '2027-01-14T17:30:00.000Z');
+assert.equal(legislativeInstant('2027-03-14', 9 * 60, east).toISOString(), '2027-03-14T13:00:00.000Z');  // clocks moved that morning
+assert.equal(legislativeInstant('2027-03-13', 23 * 60, east).toISOString(), '2027-03-14T04:00:00.000Z');  // and not yet the night before
+assert.equal(legislativeInstant('2027-02-31', 60, east), null);
+console.log('22 date/legislative-clock regressions passed');

@@ -3,6 +3,7 @@
 // health from Sheet1 — but LIGHTWEIGHT: a gviz `tq WHERE` grabs only the two SYSTEM rows (~2 KB, not the
 // ~5 MB full sheet) plus `range=` reads for the AA1 freshness + W1 breaker-trip cells. Auth-free gviz, no
 // new backend. These are operational metrics the worker already emits (Standard #4 self-describing errors).
+import { stopSwitch, type StopSwitch } from "./health_rules";
 import { parseCsv } from "./gviz";
 import { sheetUrl } from "../config";
 import { readSheetText } from "./sheet_read";
@@ -24,7 +25,7 @@ export interface HealthData {
   metrics: Record<string, number>;          // SYSTEM_METRICS numeric counters (meeting_unsourced, …)
   alerts: HealthAlert[];                     // SYSTEM_ALERT rows (the operator's "needs a human" feed)
   calendarFreshness: Date | null;            // Sheet1!AA1 — the CALENDAR worker's own last-good cycle (≠ bill backend)
-  breakerTrip: Record<string, unknown> | null; // Sheet1!W1 — null when healthy; the trip JSON when the breaker fired
+  stopSwitch: StopSwitch;                     // Sheet1!W1 (health_rules.ts)
   sessionActive: boolean | null;             // Sheet1!S1 — "ACTIVE"/"PREFILING"/"ADJOURNED"; null = unreadable (never assume)
 }
 
@@ -79,7 +80,7 @@ async function _loadHealth(): Promise<HealthData> {
     // The freshness + breaker + session cells are optional: a failed read must not blank the whole tab.
     // Surface a console warning (Standard #4: optional ≠ silent) and fall back to "unknown"/healthy.
     fetchText(gvizUrl({ range: "AA1", headers: "0" })).catch((e) => { console.warn("Health: AA1 freshness read failed", e); return ""; }),
-    fetchText(gvizUrl({ range: "W1", headers: "0" })).catch((e) => { console.warn("Health: W1 breaker read failed", e); return ""; }),
+    fetchText(gvizUrl({ range: "W1", headers: "0" })).catch((e) => { console.warn("Health: W1 breaker read failed", e); return null; }),
     fetchText(gvizUrl({ range: "S1", headers: "0" })).catch((e) => { console.warn("Health: S1 session read failed", e); return ""; }),
   ]);
 
@@ -118,16 +119,13 @@ async function _loadHealth(): Promise<HealthData> {
   const aa1 = firstCell(aa1Txt);
   const calendarFreshness = aa1 && !isNaN(Date.parse(aa1)) ? new Date(aa1) : null;
 
-  const w1 = firstCell(w1Txt);
-  let breakerTrip: Record<string, unknown> | null = null;
-  if (w1.startsWith("{")) {
-    try { breakerTrip = JSON.parse(w1); } catch { console.warn("Health: W1 present but not JSON", w1.slice(0, 80)); }
-  }
+  // an error page answered instead of the cell is no answer, like a failed read
+  const breaker = stopSwitch(w1Txt === null || w1Txt.trimStart().startsWith("<") ? null : firstCell(w1Txt));
 
   // Sheet1!S1 is the worker's session flag. Map ONLY the two known values; anything else (blank, unreadable,
   // a future value) → null so the UI treats session state as UNKNOWN and never false-alarms ("never pretend").
   const s1 = firstCell(s1Txt).toUpperCase();
   const sessionActive = s1 === "ACTIVE" ? true : s1 === "ADJOURNED" || s1 === "PREFILING" ? false : null;
 
-  return { metrics, alerts, calendarFreshness, breakerTrip, sessionActive };
+  return { metrics, alerts, calendarFreshness, stopSwitch: breaker, sessionActive };
 }
