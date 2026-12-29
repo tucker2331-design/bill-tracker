@@ -3,7 +3,7 @@ import type { Bill } from "../data/types";
 import { furthestStage } from "../data/derive";
 import { BillBox } from "../components/BillBox";
 import { isCeremonial, splitByClass, ceremonialLabel } from "../data/billclass";
-import { STATE } from "../states";
+import { STATE, chamberLabel } from "../states";
 import { countPipeline } from "../data/pipeline_rules";
 import { ChamberSubway } from "../components/ChamberSubway";
 import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
@@ -68,7 +68,7 @@ export function Timeline({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) =
     const day = (s: string | undefined) => { const d = parseLisDate(s); return d ? dayKey(d) : null; };
     const rows = drillBills.map((b) => ({
       item: b, id: b.bill,
-      committee: b.lastCommittee || `${b.chamber} · not yet in committee`,
+      committee: b.lastCommittee || `${chamberLabel(b.chamber)} · not yet in committee`,
       latest: day(b.lastAction),
       meets: b.upcoming.map((m) => day(m.date)).filter((d): d is string => !!d && d >= today).sort()[0] ?? null,
     }));

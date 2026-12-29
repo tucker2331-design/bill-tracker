@@ -30,6 +30,7 @@ import http.client
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -319,6 +320,13 @@ def main():
     check(f"co-sponsors in NUMERIC order past 99 ({rb['bill']}, {max(nums)} sponsors)",
           max(nums) > 99 and [rb["patron"]] + [c["name"] for c in rb["copatrons"]] == want)
     check("history keeps every action", sum(len(r["history"]) for r in recs) == comp["actions_total"] == 19915)
+    notes = [h for r in recs for h in r["history"] if h.get("filed_later")]
+    check("journal page notes, and only those, are marked as filed later",
+          len(notes) == comp["actions_filed_later"] == sum(acts.count(v) for v in A.FILED_LATER_VERBS) > 1000
+          and all(h["action"].startswith("(Remarks see") for h in notes))
+    shown = [r["title"] for r in recs] + [x["label"] for r in recs for x in r["links"]]
+    check("no title or document name shows a web code", not [t for t in shown if re.search(r"&#?\w+;", t)],
+          str([t for t in shown if re.search(r"&#?\w+;", t)][:3]))
     check("contract keys match VA's record + stage + pipeline + links", set(recs[0]) == {
         "bill", "title", "status_lis", "stage", "outcome", "outcome_origin", "patron", "patron_id", "chamber",
         "crossed_over", "floor_house", "floor_senate", "last_committee", "referral_count", "latest_vote", "upcoming",

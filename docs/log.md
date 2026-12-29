@@ -1,12 +1,19 @@
 ---
 tags: [log, meta]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 ---
 
 # Project Log (each new job files its own page in `docs/log/`; older entries are below)
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-29] fix | Bug hunt, round 1: every live page opened, and the site's code read for false "nothing here"
+Opened every bill, War Room and list page in all three states (over 12,000; none broken), checked the stored rows, and read the site's code for places that hide a failure. The owner: "the sites always need to be audited for the future bc they are constantly bugging".
+- **Decided:** none
+- **Learned:** what was wrong and how each hid, [[failures/assumptions_audit]] #228, #229 and #230. Three more website tests ran in no job; they run now, and the check that finds such tests covers the website's too, [[failures/assumptions_audit]] #221
+- **Ideas:** none
+- **Left over:** a daily job that opens every page, [[state/open_anti_patterns]] #30
 
 ## [2026-12-29] fix | Alarms rebuilt so none goes quiet on a real problem
 The owner sent back the 2026-12-28 alarm fixes: they accepted what is usually harmless. Each was tested by planting the real failure that looks the same. A bill once published now stays until its session ends, and a site left on an old session rings the day after the new one convenes.

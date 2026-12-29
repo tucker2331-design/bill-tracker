@@ -6,7 +6,7 @@ import { buildFeed, tallyOutcomes } from "../data/derive";
 import { parseLisDate, dateSort, dayKey } from "../data/dates";
 import { OutcomeChip } from "../components/common";
 import { CalendarSliver } from "../components/CalendarSliver";
-import { loadCalendar } from "../data/calendar";
+import { useCalendar } from "../state/useCalendar";
 import { loadActionWhere, feedLines, whereLabels, type BillWhere } from "../data/action_where";
 import { Timeline } from "./Timeline";
 import { Info, SourcesFoot } from "../components/Sources";
@@ -68,24 +68,19 @@ export function Landing({ bills, onOpen, calRefresh = 0, sessionCode }: { bills:
   const [feedRef, feedHasMore] = useScrollCue<HTMLDivElement>();   // drives the "more below" cue on the What's-new panel
 
   // Build the (day, bill, action) → meeting-time index from the calendar (cached load, shared with the sliver).
-  const [times, setTimes] = useState<TimeIndex | null>(null);
-  useEffect(() => {
-    let alive = true;
-    if (!STATE.features.calendar) return;   // this state's site has no calendar: no meeting times to join
-    loadCalendar().then((cal) => {
-      if (!alive) return;
-      const exact: TimeIndex = new Map();
-      for (const [dk, meetings] of cal.byDay) {
-        for (const mt of meetings) {
-          if (!mt.time || mt.tba || mt.unresolved) continue;  // no concrete clock → nothing honest to show
-          const entry: TimeEntry = { time: mt.time, minutes: mt.minutes };
-          for (const a of mt.bills) exact.set(`${dk}|${a.bill}|${normAction(a.action)}`, entry);
-        }
+  const { cal } = useCalendar(calRefresh);
+  const times = useMemo<TimeIndex | null>(() => {
+    if (!cal) return null;   // not read, or this state's site has no calendar: no meeting times to join
+    const exact: TimeIndex = new Map();
+    for (const [dk, meetings] of cal.byDay) {
+      for (const mt of meetings) {
+        if (!mt.time || mt.tba || mt.unresolved) continue;  // no concrete clock → nothing honest to show
+        const entry: TimeEntry = { time: mt.time, minutes: mt.minutes };
+        for (const a of mt.bills) exact.set(`${dk}|${a.bill}|${normAction(a.action)}`, entry);
       }
-      setTimes(exact);
-    }).catch(() => { if (alive) setTimes(new Map()); });
-    return () => { alive = false; };
-  }, [calRefresh]); // re-run when the freshness-gate invalidated the calendar cache (App bumps calRefresh)
+    }
+    return exact;
+  }, [cal]);
 
   const timeFor = (day: string, bill: string, action: string): TimeEntry | null =>
     times?.get(`${day}|${bill}|${normAction(action)}`) ?? null;
