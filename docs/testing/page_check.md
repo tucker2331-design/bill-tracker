@@ -3,6 +3,7 @@ tags: [testing, health, alarm, multi-state]
 updated: 2026-12-29
 status: active
 answers: does anything open every page of the sites | how would we know a page is broken | what does the page check message in Slack mean | what if the page check does not run | what does the page check not cover
+open_loop: ask the owner whether Health should show this job for each state
 ---
 
 # The daily page check: every page of every site, opened
@@ -19,7 +20,7 @@ Once a day (`page_check.yml`) it builds each state's site from `main`, signs in 
 ## What it says
 - One Slack message for each problem, not for each page, with the number of pages and three examples. The run lists every page. It repeats each day until the problem is gone.
 - A state with no result, a short count, or a kind of page nobody opened is a problem of its own. None of them can read as "all fine".
-- Health shows the job for each state, by that state's own result.
+- Health does not show this job yet: a line there is new words on screen, which waits for the owner's yes.
 - **The check itself didn't happen:** `page_watch.yml` starts whenever Virginia's calendar job ends, so it doesn't depend on GitHub's schedule. It tells Slack when no check has finished for 36 hours, or when one finished without managing to say what it found.
 
 ## Proof (2026-12-29)

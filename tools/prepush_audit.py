@@ -134,6 +134,15 @@ def check_ray2_backup(files, fails):
                          f"mirror the change into {XRAY_BACKUP}.")
 
 
+def check_half_merged(fails):
+    """No tracked file may still hold the lines git writes when two versions clash (PR 426: one reached a pull request)."""
+    out = subprocess.run(["git", "grep", "-nIE", "^(<{7}|>{7}|[|]{7}) "], capture_output=True, text=True)
+    if out.returncode not in (0, 1):      # 1 = none found
+        fails.append(f"could not look for half-merged files: {out.stderr.strip()[:200]}")
+    for ln in out.stdout.splitlines():
+        fails.append(f"half-merged file, both versions are still in it: {ln[:120]}")
+
+
 def check_forbidden(files, fails):
     for fd in files.values():
         if _basename(fd.path) not in WORKER_FILES:
@@ -517,6 +526,7 @@ def main():
     # commits are already pushed produced an empty diff and the old early-return skipped all three. The
     # failure modes they exist for (a page that stopped being linked, an entry that never reached the
     # Index) are states of the repo, not lines in a diff — they are exactly the things a diff cannot see.
+    check_half_merged(fails)
     check_open_loops(fails)
     # The commits this audit covers: the same range the diff uses (none for --cached, which is not yet a commit).
     check_secrets(fails, ns.range or (None if ns.cached else f"{ns.base}..HEAD"))

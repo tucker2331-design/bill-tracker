@@ -3,7 +3,7 @@ run-name: "ALL · Health · Check — every page opens ${{ (github.event_name ==
 
 # Opens every bill page, War Room bill page, member page and main page of every state that has a site, with the code on main and the live sheets, and sends one
 # Slack message for each problem (docs/testing/page_check.md). The list of pages comes from the sheets, so a page the site lost is a problem too.
-# Each state's Health watches its own job here ("open every page (XX)"); page_watch.yml tells Slack when a day is missed. Reads our own sheets only, never a state's site.
+# page_watch.yml tells Slack when a day is missed. Reads our own sheets only, never a state's site.
 on:
   schedule:
     - cron: "37 6 * * *"        # GitHub starts daily jobs hours late, so this lands in the morning Eastern

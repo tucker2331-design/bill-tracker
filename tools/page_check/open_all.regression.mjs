@@ -15,12 +15,13 @@ function draw() {
   const names = { M1: "Ann O'Neil", M2: "José Ruiz", "ocd/3": "Kim Lee" };
   const good = kind === "legislators" ? "<h1>" + names[id] + "</h1><a href='/bills/HB1'>HB1</a>" : "<h1>" + id.replace(/(\\D+)/, "$1 ") + "</h1><a href='/legislators/M1'>Ann O'Neil</a>";
   const html = { fine: good, late: "Loading…", empty: "", stuck: good + "<p>Loading…</p>", crash: "Something went wrong rendering this view.", lost: "HB7 is not in this session's bill list.",
-    other: "<h1>HB 99</h1>", hole: good + "<p>Sponsor: undefined</p>", script: good, warns: good, request: good, link: good + "<a href='/bills/HB404'>HB404</a>" }[how];
+    other: "<h1>HB 99</h1>", hole: good + "<p>Sponsor: undefined</p>", script: good, warns: good, request: good, after: good, link: good + "<a href='/bills/HB404'>HB404</a>" }[how];
   if (kind === "bills") main.innerHTML = "<div class='card bv-pop'>" + html + "</div>";
   else if (kind === "legislators") { main.innerHTML = "<div class='lg-v6'></div>"; main.firstChild.attachShadow({ mode: "open" }).innerHTML = "<div>" + html + "</div>"; }
   else main.innerHTML = html;
   if (how === "late") setTimeout(() => { main.querySelector(".bv-pop").innerHTML = good; }, 300);
   if (how === "script") setTimeout(() => { throw new Error("planted"); });
+  if (how === "after") setTimeout(() => { throw new Error("planted late"); }, 400);
   if (how === "warns") console.warn("Legislators: read failed");
   if (how === "request") fetch("/api/gone");
 }
@@ -55,15 +56,16 @@ for (const [how, want] of Object.entries({ empty: "the page is empty", stuck: "t
   script: "script error: planted", warns: "console warning: Legislators: read failed", request: "500 from /api/gone", link: "links to a page that does not exist: /bills/HB404" })) {
   for (const path of ["/bills/HB7", "/war-room/HB7", "/legislators/M2"]) is(`planted on ${path}: ${how}`, (await run({ [path]: how })).found.map(([w, s]) => [s === "script error: planted" || s.startsWith("console") || s.startsWith("500") ? path : w, s]), [[path, want]]);
 }
+is("an error after the very last page is still reported", (await run({ "/legislators/M1": "after" }, book(bills(1), [["M1", "Ann O'Neil"]]))).found, [["after the last page", "script error: planted late"]]);
 r = await run(Object.fromEntries(bills(60).map((b) => [`/bills/${b}`, "empty"])), book(bills(60)), { giveUp: 8, wait: 200 });
 is("everything broken: it stops early and the count says so", [r.opened.bills < 20, r.expected.bills, r.opened["war-room"], r.found.some(([, s]) => s.startsWith("opening stopped"))], [true, 60, 60, true]);
 
 is("a quoted cell keeps its commas, quotes and line breaks", csvRows('"a","b"\n"x, ""y""\nz","2"\n'), [["a", "b"], ['x, "y"\nz', "2"]]);
-const page = await (await browser.newContext()).newPage(); await page.goto(base); page.waitForTimeout = async () => {};
+const page = await (await browser.newContext()).newPage(); await page.goto(base);
 const whole = { "Bill_Tracker|rows": '"Bill"\n"HB1"\n"SB 2"', "Bill_Tracker|count": '"count"\n"2"', "Legislators|rows": '"Member ID","Name","Other"\n"S1","Ann O\'Neil","[""H9""]"', "Legislators|count": '"count"\n"1"' };
-sheet = whole; const l = await lists(page);
+sheet = whole; const l = await lists(page, 0);
 is("the list comes from the sheet, earlier member ids included", [l.bills.map((x) => x.path), l.legislators.map((x) => x.path)], [["/bills/HB1", "/bills/SB2"], ["/legislators/S1", "/legislators/H9"]]);
-const why = async (s) => { sheet = s; try { await lists(page); return "no complaint"; } catch (e) { return e.message; } };
+const why = async (s) => { sheet = s; try { await lists(page, 0); return "no complaint"; } catch (e) { return e.message; } };
 is("a list cut short is refused", await why({ ...whole, "Bill_Tracker|count": '"count"\n"3"' }), "the Bill_Tracker tab gave 2 rows and says it holds 3");
 is("an empty list is refused", await why({ ...whole, "Legislators|rows": '"Member ID","Name","Other"', "Legislators|count": '"count"\n"0"' }), "the Legislators tab gave 0 rows and says it holds 0");
 is("a sheet that can't be read is refused", await why({}), "the Bill_Tracker tab could not be read (502)");

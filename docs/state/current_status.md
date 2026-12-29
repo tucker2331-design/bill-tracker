@@ -30,6 +30,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
+| Health: a line per state for the daily check that opens every page (it tells Slack already)? | none | [[testing/page_check]] |
 | Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |

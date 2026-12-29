@@ -41,7 +41,7 @@ def run(results, hook="x"):
     sent.clear()
     with tempfile.TemporaryDirectory() as d:
         for st, got in results.items():
-            with open(os.path.join(d, f"{st}.json"), "w") as f:
+            with open(os.path.join(d, f"{st}.json"), "w", encoding="utf-8") as f:
                 f.write(got if isinstance(got, str) else json.dumps(got))
         with contextlib.redirect_stdout(io.StringIO()):
             return R.tell(d, "RUN", hook), list(sent)
@@ -113,7 +113,7 @@ with open(os.path.join(ROOT, ".github", "workflows", R.JOB), encoding="utf-8") a
     wf = yaml.safe_load(f)
 ok(sorted(wf["jobs"]["open"]["strategy"]["matrix"]["state"]) == ALL, "the job opens every state that has a site")
 ok(any(s.get("name") == R.TELLS for s in wf["jobs"]["tell"]["steps"]), "the watcher looks for the step the job really has")
-ok(wf["jobs"]["tell"]["if"] == "always()" and wf["jobs"]["open"]["name"].endswith("(${{ matrix.state }})"), "it tells even when a state's job died, and Health can find each state's job")
+ok(wf["jobs"]["tell"]["if"] == "always()" and wf["jobs"]["open"]["name"].endswith("(${{ matrix.state }})"), "it tells even when a state's job died, and each job names its state")
 with open(os.path.join(ROOT, "tools", "page_check", "open_all.mjs"), encoding="utf-8") as f:
     kinds = re.search(r"KINDS = (\[.*?\])", f.read())
 ok(kinds and json.loads(kinds.group(1)) == list(R.KINDS), "both halves know the same kinds of page")

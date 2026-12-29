@@ -30,7 +30,7 @@ export function csvRows(text) {
 }
 
 /** The columns `cols` of a tab, A first; checked against the sheet's own count. Throws when they still differ on the third look: a job may be writing the tab. */
-async function column(page, tab, cols) {
+async function column(page, tab, cols, pause) {
   const ask = async (tq) => {
     const [status, text] = await page.evaluate(async (u) => { const r = await fetch(u); return [r.status, await r.text()]; }, `/api/sheet?tab=${tab}&tq=${encodeURIComponent(tq)}`);
     if (status !== 200) throw new Error(`the ${tab} tab could not be read (${status})`);
@@ -43,15 +43,15 @@ async function column(page, tab, cols) {
     const got = rows.filter((r) => r[0].trim()).map((r) => r.map((c) => c.trim())), want = count.at(-1)?.[0] ?? "none";
     if (got.length && got.length === Number(want)) return got;
     if (look === 3) throw new Error(`the ${tab} tab gave ${got.length} rows and says it holds ${want}`);
-    await page.waitForTimeout(20000);
+    await new Promise((r) => setTimeout(r, pause));
   }
 }
 
 /** Everything the state should have a page for: { kind: [{ path, shows }] }. `shows` = what the page must say to be that page. */
-export async function lists(page) {
-  const bills = [...new Set((await column(page, "Bill_Tracker", "A")).map((r) => r[0].replace(/\s+/g, "")))];
+export async function lists(page, pause = 20000) {
+  const bills = [...new Set((await column(page, "Bill_Tracker", "A", pause)).map((r) => r[0].replace(/\s+/g, "")))];
   // a member who changed chambers keeps the pages of their earlier ids too: bills still name those (the tab's Other IDs)
-  const members = [...new Map((await column(page, "Legislators", "A,B,I")).flatMap(([id, name, other]) => [id, ...JSON.parse(other || "[]")].map((x) => [x, name])))];
+  const members = [...new Map((await column(page, "Legislators", "A,B,I", pause)).flatMap(([id, name, other]) => [id, ...JSON.parse(other || "[]")].map((x) => [x, name])))];
   const bill = (kind) => bills.map((id) => ({ path: `/${kind}/${encodeURIComponent(id)}`, shows: { bill: id } }));
   return { bills: bill("bills"), "war-room": bill("war-room"), legislators: members.map(([id, name]) => ({ path: `/legislators/${encodeURIComponent(id)}`, shows: { name } })) };
 }
@@ -109,6 +109,8 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
         for (const w of wrong) problem(path, w);
         row = wrong.length ? row + 1 : 0;
       }
+      await new Promise((r) => setTimeout(r, 1000));                // what the last page still had to say
+      for (const s of new Set(seen.splice(0))) problem("after the last page", s);
       await p.close();
     }));
     if (left.length) problem(left[0].path, `opening stopped after ${giveUp} broken pages in a row`);
