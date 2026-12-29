@@ -13,15 +13,15 @@ Rehearsed 2026-12-29 in a copy, on `main` at `63e198ed`. Nothing here is live. A
 | Order | Change | By | Where it is | Undo |
 |---|---|---|---|---|
 | 1 | Alarm fixes (Pennsylvania cannot publish an empty 2027 list) | Jan 5 | PR 411 | revert the merge |
-| 2 | Virginia calendar takes missing bill actions from our own saved copy | Jan 13 | project files `audit/held-2026-12-29/held-calendar` | revert its **second** commit only, never the "Shared" one |
-| 3 | Virginia committee from LIS's action code | Jan 13 | `held-committee`: only its second commit, on top of 2 | revert that commit |
+| 2 | Virginia calendar takes missing bill actions from our own saved copy | Jan 13 | project files `audit/held-2026-12-29b/` (`held-calendar`) | revert commit `46ab95f7` only, never the merge |
+| 3 | Virginia committee from LIS's action code | Jan 13 | same folder (`held-committee`) | revert commit `4efecc96` only, never the merge |
 | 4 | Virginia Members lists | Jan 13 | PR 396; after merging, run "VA · War Room · Update" with `write` | revert the merge, then run the old job once so the tab holds last session's replay again; no 2027 bill then shows a list |
 | any time | Unfinished parts of the pages | none | project files `unfinished-pages/` | revert the merge |
 | last | Pennsylvania Members lists | after its 2027 committees are named | in PR 396, off | set `features.predictions` back to false in `web/src/states/pa.ts` and remove the schedule |
 
 Turning Pennsylvania's lists on is a separate small change (that setting, plus a daily schedule). A yes to Virginia does not do it.
 
-**Why this order.** The alarm fixes have the first date and touch every state's bill job, so they go alone and get a day of runs. 3 needs code that arrives with 2. 4 follows 3 so that a bill's page and its Members list name the same committee:
+**Why this order.** The alarm fixes have the first date and touch every state's bill job, so they go alone and get a day of runs. 2 and 3 share one commit and merge in either order; the calendar goes first because without it the session opens with no bill actions. Use merge commits, never a squash. 4 follows 3 so that a bill's page and its Members list name the same committee:
 with both on they agreed on all 2,177 bill-days before a first vote that we hold. Let each of 1 to 4 finish a full day of runs, with Health read, before the next.
 **After an undo** the bill and calendar tabs correct themselves on the job's next full run; the site rebuilds itself on a merge.
 
@@ -33,7 +33,7 @@ with both on they agreed on all 2,177 bill-days before a first vote that we hold
 
 ## What it turned up
 - **Our Members lists read only LIS's committee field**, which is sometimes blank or wrong. 9 of 513 bills would have shown the wrong committee's members for some days. Fixed in PR 396 ([[architecture/war_room_lists]]).
-- **2 and 3 each carry the same "Shared" commit.** Merged as they are, they conflict in `bill_events_fill.py`, and undoing all of 2 breaks the bill job's committee lookup. Hence the notes in the table.
+- **2 and 3 each carried their own copy of a shared commit,** so they conflicted, and undoing all of 2 broke the bill job's committee lookup. Repackaged the same day on one shared commit; the full set built from the new packages is identical, file for file, to the one tested.
 
 ## Not checked
 - The jobs were not run against the live sources: the calendar and committee changes were tested on saved rows. The first live run of each is the real check.
