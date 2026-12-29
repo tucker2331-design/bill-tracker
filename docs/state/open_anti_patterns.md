@@ -395,27 +395,21 @@ field is right; (c) prefer the committee from HISTORY.CSV-era rows when an event
 referral event between them; (d) **best, found 2026-12-28:** the event's own `EventCode` names the committee and was right in every
 case where the two differ ([[knowledge/lis_api_reference]]). It also settles SB102 and SB139 at once, with no second file and no reading of words. Measured on every action of all 538 bills: 5 wrong places on the site today, HB49, SB145 and SB468 among them ([[testing/va_two_sources]]). Needs the owner's yes. **Linked from** [[state/current_status]].
 
-## 24. Alarms that cannot switch themselves off (found 2026-12-28 by breaking and repairing every one)
-**Status:** four fixed and tested, **not live until the owner agrees** (each changes when an alarm sounds or a site updates); the fifth should keep ringing.
-None had happened on a live site. Proof: `test_alarms_clear.py`, `test_session_gate.py`, `test_publish_breaker.py`, `test_reconcile_votes.py`, all simulated.
-1. **A later session read once by mistake** would have been published, and the right one then refused for ever. *Now:* a session replaces another only when its
-   time can have come and it holds a bill; a wrong one already published is left on the next good run (`session_gate.py`, `lis_session.py`, `publish_breaker.py`,
-   every state's session reader, `shape_watch.py`). A real session still shows on its first run: the 2026-12-15 change replays unchanged.
-   *Can't catch:* a session whose time has come, really holding bills, named by mistake. A real Virginia special session with bills also still replaces the
-   regular one on the site, as before (newest wins).
-2. **Bills really removed while the list keeps growing** would have frozen the site. *Now:* the missing bills are compared, not the total; the same ones
-   missing three runs in a row are taken as gone. *Can't catch:* a source that leaves out the same bills three times by mistake; they return when it lists them.
-   Also new: bills lost on a run where the list still grew are named in a WARN (before, silence).
-3. **A real shorter bill list whose columns stayed red.** *Now:* each column may fall by as many cells as bills left. *Can't catch:* a column that
-   breaks in the same publish by less than that number.
-4. **A vote mismatch still open when its session ends.** The same rows are rechecked every week until the next session holds a bill, so one still open then is real.
-   *Now:* it ends marked "NOT repaired", with its session named (before, the next session's pass would have closed it as repaired). Rechecking later would need
-   LIS requests for a finished session, which `lis_authorization.py` rules out.
-5. **A column the source stopped filling** keeps ringing, on purpose: every visitor sees it blank, and only a person can find another source. It ends when
-   the column fills again. *Can't catch:* a column already empty on a session's first day, because there is nothing to compare it with.
-6. **Pennsylvania's outside check in January.** It always read the newest session the state lists, so once 2027 is listed without a bill, all 5,290 bills on the site would have read as "not in the source". *Now:* it compares the
-   session the site says it holds, and turns to the newer one two days after that one's first action, so a site stuck on the old session still fails (`state_checks.pa_session_to_check`).
-**Needed by January 5 for Pennsylvania:** on `main`, a 2027 file listed with no bills would publish an empty site (rehearsed 2026-12-28 with 2025's real first weeks).
+## 24. Alarms that could not switch themselves off, or could have gone quiet on a real problem (found 2026-12-28, rebuilt 2026-12-29)
+**The owner's test, 2026-12-29:** "are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution". The first fix (2026-12-28) stopped stuck alarms by accepting what is
+*usually* harmless, so a real failure of the same shape went quiet. For each, the case it would have hidden and what replaced it. Every "planted" failure is a test: `test_publish_breaker.py`, `test_session_gate.py`, `test_alarms_clear.py`,
+`test_reconcile_votes.py`, `test_state_checks.py`, `test_pa_bill_tracker.py`.
+1. **Bills missing from the source's list.** *Would have hidden:* a source that wrongly leaves out the same bills three times; they came off the site. *Now:* a published bill is never dropped inside its session. Its last row stays, the
+   rest keeps updating, and Health stays red until the source lists it again. Nobody can tell a removal from a mistake in the feed, so the site doesn't decide.
+2. **Columns after a shorter list.** *Would have hidden:* a column that broke by fewer cells than bills left. *Now:* bills no longer leave, so the allowance is gone, and so is "accept a shorter bill list after 3 publishes" in `shape_watch.py`.
+3. **A site left on the old session.** *Would have hidden:* a new session never listed, listed but unreadable, or empty for good; only a job log said so. *Now:* each state's constitution gives the day its session convenes. From
+   the day after, a site on the older session fails (`session_gate.due`), whatever the source says. All nine Pennsylvania sessions 2009-2025 had a first action by that day. Before it, "0 bills" counts as waiting only when the state's own file declares 0.
+4. **A session wrongly named that has begun and holds bills.** Pennsylvania, California and New York have one regular session at a time by law, so a begun one is the current one. Virginia can have several (LIS opened special session 20262 on 2026-03-20,
+   mid-session). *Now:* no other session replaces the regular one until its bills are finished (reconvened session + the governor's 30 days), and Health says the other is open and not shown.
+5. **A vote mismatch open when its session ends.** *Would have hidden:* it was ended with a note. *Now:* each session has its own incident, which only a pass on that session closes.
+6. **Pennsylvania's outside check** waited two days before calling the site stuck. *Now:* it fails once the bill job has looked on a later day than the new session's first action.
+7. **A column the source stopped filling** keeps ringing, as before.
+**Still can't do, and says so:** show two Virginia sessions at once; after the regular one is finished a special one still replaces it. A column already empty on a session's first day has nothing to be compared with.
 **Linked from** [[state/current_status]].
 
 ## 25. Virginia's member pages lose 2027 once the 2028 session opens (found 2026-12-28)
@@ -440,6 +434,10 @@ Cause and general fix: [[failures/assumptions_audit]] #222. Not only Guzman: Has
 Health check with a limit of 0, and is not one. **Today's values:** all 0 in Virginia's live numbers. In the saved samples of the other two, only California has any: 2 floor votes with no session listed and 1 sponsor with no party.
 **Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
 the owner's yes first. **Linked from** [[state/current_status]].
+
+## 28. "The same three times, so it must be real" still settles two checks (found 2026-12-29)
+**Where:** `tools/verification/shape_watch.py`: a column missing from the site's table, and a shorter roster or member list, stop failing after 3 identical checks. **What:** a real loss that stays the same goes quiet (#24, points 1 and 2, fixed
+for bills only). **Fix plan:** compare the columns with the list in the code, and name the people who left and check them against the source. **Visible?** Only as a note. **Linked from** [[state/current_status]].
 
 ## How this page is kept current
 

@@ -64,7 +64,7 @@ def regular_ends(row: dict) -> Optional[_dt.date]:
         try:
             days.append(_dt.date.fromisoformat(str(e.get("ActualDate") or e.get("ProjectedDate") or "")[:10]))
         except ValueError:
-            continue                                      # an unread date only leaves the longer, lawful calendar in force
+            print(f"⚠️ [DATA_ANOMALY] session {code}: LIS's event {e.get('EventName')!r} has no readable date; the longest lawful calendar is used")
     last = sitting_window(year, "regular", days)[1]
     return (last or second_wednesday_of_january(year) + _dt.timedelta(days=60 + 42)) + _dt.timedelta(days=30)
 

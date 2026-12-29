@@ -133,6 +133,16 @@ check("... and the heartbeat still carries the hold",
       json.loads(held_sheet.tabs["Metrics_History"].appended[0][3]).get("publish_held_runs") == 1)
 check("the same run, not held, does publish those tabs",
       {J.CALENDAR_TAB, J.ROSTER_TAB, J.action_where.ACTION_WHERE_TAB} <= set(sheet.tabs), sorted(sheet.tabs))
+# PLANTED, on the real list: the state's file stops listing 40 bills. They stay on the site, Health's count climbs, and it ends when they are back.
+gone_sheet, seen = Sheet(), []
+full_n = len(records)
+for run, recs in enumerate([records] + [records[40:]] * 5 + [records]):
+    c = dict(comp, records_written=len(recs), universe_count=len(recs))
+    J.write(recs, c, gone_sheet, roster, calendar, where_grid)
+    tab = gone_sheet.tabs["Bill_Tracker"].cells
+    seen.append((len(tab["A1"]) - 1, json.loads(tab["AA1"][0][0])["publish_held_runs"]))
+check("40 real bills vanish at the source: none leaves the site, the alarm lasts exactly as long",
+      seen == [(full_n, n) for n in (0, 1, 2, 3, 4, 5, 0)], str(seen))
 # Committee roster (the PA War Room's member list)
 rt = sheet.tabs.get("Committee_Roster")
 check("Committee_Roster tab created with its header", rt is not None and rt.cells["A1"][0] == J.pa_roster.ROSTER_HEADER)

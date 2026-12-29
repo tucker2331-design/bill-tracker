@@ -21,6 +21,7 @@ def ok(cond, msg):
     assert cond, msg
 
 
+PAGE_ALL = "".join(f"documentType=BillHistoryData&session={s} " for s in ("1969_0", "1999_0", "2001_0", "2025_0"))
 # ── on time: the first real sign of each session, measured in the state's own files (first action or prefiling day) ──
 REAL = {"VA": {"20251": D(2024, 7, 15), "20261": D(2025, 11, 17), "20262": D(2026, 3, 20), "20271": D(2026, 7, 20)},   # LIS's session list, 2026-12-28
         "PA": {"2009_0": D(2009, 1, 6), "2011_0": D(2011, 1, 3), "2013_0": D(2013, 1, 1), "2015_0": D(2015, 1, 6), "2017_0": D(2017, 1, 3),
@@ -37,6 +38,9 @@ for y in range(2026, 2060):                      # California convenes on the fi
 ok(set(registered()) <= set(G.RULES), "every registered state has its own rule")
 for state, bad in (("VA", "2027"), ("PA", "2028_0"), ("CA", "20272029"), ("CA", "20282029"), ("NY", "2026"), ("VA", ""), ("VA", None)):
     ok(G.opens(state, bad) is None, f"{state} {bad!r} is not a session of that state")
+
+
+ok(pa_adapter.regular_sessions(PAGE_ALL, D(2026, 12, 29)) == (["2025_0", "2001_0", "1999_0", "1969_0"], []), "PA lists sessions back to 1969: all have begun, none is a problem")
 
 
 # ── Virginia: LIS's list + LIS's bill list → the session followed ────────────────────────────────────────────────

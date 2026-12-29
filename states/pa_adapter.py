@@ -158,7 +158,8 @@ def newest_with_bills(sessions: List[str], read) -> Tuple[str, ET.Element, str, 
     """(session, its export, waiting, problems): the newest session that holds a bill, so one listed before its first bill never
     replaces the finished one. `waiting` = the newer file itself DECLARES 0 bills (its own totalDocuments). An empty file that
     declares anything else is unreadable, not empty, and goes to `problems`. session_gate.verdict shows both."""
-    waiting, problems = [], []
+    waiting: List[str] = []
+    problems: List[str] = []
     for session in sessions[:2]:
         export = read(session)
         if next(export.iter("bill"), None) is not None:

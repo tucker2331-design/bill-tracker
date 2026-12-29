@@ -26,22 +26,22 @@ def _odd(first: int) -> Optional[int]:
 
 
 def _virginia(code: str) -> Optional[datetime.date]:
-    m = re.fullmatch(r"(20\d\d)[1-9]", code)
+    m = re.fullmatch(r"(\d{4})[1-9]", code)
     return datetime.date(int(m[1]) - 1, 1, 1) if m else None
 
 
 def _pennsylvania(code: str) -> Optional[datetime.date]:
-    m = re.fullmatch(r"(20\d\d)_\d", code)
+    m = re.fullmatch(r"(\d{4})_\d", code)
     return datetime.date(int(m[1]) - 1, 12, 1) if m and _odd(int(m[1])) else None
 
 
 def _california(code: str) -> Optional[datetime.date]:
-    m = re.fullmatch(r"(20\d\d)(20\d\d)", code)
+    m = re.fullmatch(r"(\d{4})(\d{4})", code)
     return datetime.date(int(m[1]) - 1, 12, 1) if m and _odd(int(m[1])) and int(m[2]) == int(m[1]) + 1 else None
 
 
 def _new_york(code: str) -> Optional[datetime.date]:
-    m = re.fullmatch(r"20\d\d", code)
+    m = re.fullmatch(r"\d{4}", code)
     return datetime.date(int(code), 1, 1) if m and _odd(int(code)) else None
 
 

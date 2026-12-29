@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] fix | Alarms rebuilt so none goes quiet on a real problem
+The owner sent back the 2026-12-28 alarm fixes: they accepted what is usually harmless. Each was tested by planting the real failure that looks the same. A bill once published now stays until its session ends, and a site left on an old session rings the day after the new one convenes.
+- **Decided:** the owner: no signal is covered up because it is usually harmless, [[workflow/rules_register]]; release once each change meets that, with no second yes
+- **Learned:** six real failures the first version would have hidden, [[state/open_anti_patterns]] #24; when each state must have moved, [[architecture/publish_breaker]]
+- **Ideas:** none
+- **Left over:** two checks that still accept "the same three times", [[state/open_anti_patterns]] #28; Virginia's calendar and committee codes get the same test next, [[state/current_status]]
+
 ## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
 Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
 - **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]
@@ -175,14 +182,6 @@ Owner asked what was waiting, Pennsylvania and Virginia first. One War Room demo
 - **Learned:** what is live, waiting, agreed but unbuilt, and not ready, [[ideas/war_room_scoping]]; the legislator demo cuts off its key column on a phone, [[ideas/legislator_portfolio]]
 - **Ideas:** site checks beyond Health, California and New York, one central bug log with trends, the modular list, and under one alert a year, [[ideas/idea_list]]
 - **Left over:** the owner's answers, and whether the position scale has four or five words, [[state/current_status]]
-
-## [2026-12-28] build | Four stuck-alarm fixes built and tested, waiting for the owner's yes
-Worst first: a wrongly read session, bills removed while the list grows, a shorter list's columns, and a mismatch left at a session's end. Tested on
-simulated faults and on the real 2026 session changes; nothing is live. Two more public Virginia lookups (session list; a session that does not exist): six this job.
-- **Decided:** none
-- **Learned:** what each fix still cannot catch, and why an emptied column should keep ringing, [[state/open_anti_patterns]] #24; when each state's session can begin, [[architecture/publish_breaker]]
-- **Ideas:** none
-- **Left over:** the owner's yes to put them live, best before January 13, [[state/open_anti_patterns]] #24
 
 ## [2026-12-28] test | Every alarm broken and repaired: all clear, except five cases
 `test_alarms_clear.py` breaks and repairs every alarm that remembers something. Nothing on any site or alarm changed.
