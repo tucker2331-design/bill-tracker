@@ -156,6 +156,53 @@ live, archive, ops = world()
 ops.add(C.LIST_TAB, [])
 ok("no header" in ring(live)[1] and len(archive.tabs) == 1, "a wiped list: refused before anything is copied")
 
+# Google fails at every single call in turn, then comes back: one good copy of each tab, all listed, nothing left lying about
+class Outage(Exception):
+    pass
+
+
+CALLS = {Tab: ("get_values", "copy_to", "append_row"), Book: ("batch_update", "get_worksheet_by_id", "worksheets")}
+real = {(cls, name): getattr(cls, name) for cls, names in CALLS.items() for name in names}
+count = {"left": 0, "down": 1}
+
+
+def failing(fn, after):
+    def call(self, *a, **k):
+        count["left"] -= 1
+        down = -count["down"] < count["left"] <= 0
+        if down and not after:
+            raise Outage("Google is down")
+        out = fn(self, *a, **k)
+        if down:
+            raise Outage("Google did it, and the answer was lost")
+        return out
+    return call
+
+
+points = 0
+for after in (False, True):
+    for down in (1, 2, 5):                        # one lost call, or a stretch of them (the clean-up fails as well)
+        at = 0
+        while True:
+            at += 1
+            live, archive, ops = world()
+            count.update(left=at, down=down)
+            for (cls, name), fn in real.items():
+                setattr(cls, name, failing(fn, after))
+            Tab.get_all_values = Tab.get_values
+            first = ring(live)
+            for (cls, name), fn in real.items():
+                setattr(cls, name, fn)
+            Tab.get_all_values = Tab.get_values
+            reached = count["left"] <= 0
+            points += reached
+            ok(ring(live) == OK and C.check(live) == [], f"call {at}, {down} lost: the next run saves everything")
+            extra = [t.title for t in archive.tabs[1:] if t.title not in {r["CopyTab"] for r in C.listed(ops.tabs[0].grid)}]
+            ok(len(archive.tabs) == 5 and not extra, f"call {at}, {down} lost, after={after}: {extra}")
+            if not reached:
+                break
+ok(points > 100, f"the outage was tried at every call ({points})")
+
 # As the job runs it: each refusal is stamped on the bill tab's summary, and the next run must still know that tab is saved
 live, archive, ops = world()
 prior, tab = dict(PRIOR), live.tabs[0]

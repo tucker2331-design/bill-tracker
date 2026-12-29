@@ -144,24 +144,48 @@ def _copy_matches(archive, rec: Dict[str, str], want: str) -> bool:
         return False
 
 
-def _copy_one(ws, archive, name: str) -> Tuple[str, int]:
-    """Copy one tab and prove it. (fingerprint, rows). The copy takes its name only after it matched, so a tab with a proper name is a
-    proved one. The original may be rewritten by its own job meanwhile, so the copy must equal the reading before or after it."""
+def _keep(archive, ident: int, name: str) -> None:
+    """Give a proved copy its name and lock it."""
+    archive.batch_update({"requests": [
+        {"updateSheetProperties": {"properties": {"sheetId": ident, "title": name}, "fields": "title"}},
+        {"addProtectedRange": {"protectedRange": {"range": {"sheetId": ident}, "warningOnly": False,
+                                                  "description": "A finished session, saved. Do not change."}}}]})
+
+
+def _discard(archive, ident: int) -> None:
+    """Remove the unproved copy we just made, nothing else. If Google fails here too, the next run finds it (`leftovers`)."""
+    try:
+        archive.batch_update({"requests": [{"deleteSheet": {"sheetId": ident}}]})
+    except Exception as e:   # the failure that brought us here is the one to report
+        print(f"::warning::an unfinished copy (tab id {ident}) is still in the archive workbook ({type(e).__name__}: {e})")
+
+
+def _copy_one(ws, archive, name: str, leftovers: Sequence[Any]) -> Tuple[str, int]:
+    """Copy one tab and prove it. (fingerprint, rows). The copy takes its name only after it matched. The original may be rewritten by
+    its own job meanwhile, so the copy must equal the reading before or after it. `leftovers` are unlisted tabs from a run that died
+    half way: one that matches is used instead of making another, so an outage can't fill the archive with copies."""
     problem = ""
-    for _ in range(TRIES):
+    if leftovers:
         before = read(ws)
+        for old in leftovers:
+            if not difference(before, read(old)):
+                _keep(archive, int(old.id), name)
+                return fingerprint(before), len(before)
+    for _ in range(TRIES):
+        before, proved = read(ws), False
         new_id = int(ws.copy_to(archive.id)["sheetId"])
-        got = read(archive.get_worksheet_by_id(new_id))
-        problem = difference(before, got)
-        if problem and not difference(read(ws), got):
-            problem = ""
-        if not problem:
-            archive.batch_update({"requests": [
-                {"updateSheetProperties": {"properties": {"sheetId": new_id, "title": name}, "fields": "title"}},
-                {"addProtectedRange": {"protectedRange": {"range": {"sheetId": new_id}, "warningOnly": False,
-                                                          "description": "A finished session, saved. Do not change."}}}]})
-            return fingerprint(got), len(got)
-        archive.batch_update({"requests": [{"deleteSheet": {"sheetId": new_id}}]})   # the failed copy we just made, nothing else
+        try:
+            got = read(archive.get_worksheet_by_id(new_id))
+            problem = difference(before, got)
+            if problem and not difference(read(ws), got):
+                problem = ""
+            if not problem:
+                _keep(archive, new_id, name)
+                proved = True
+                return fingerprint(got), len(got)
+        finally:
+            if not proved:
+                _discard(archive, new_id)
     raise NotSaved(f"the copy of {ws.title} does not match the original after {TRIES} tries ({problem})")
 
 
@@ -175,7 +199,9 @@ def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence
     list_grid = list_ws.get_all_values()
     if not list_grid or not any(list_grid[0]):
         raise NotSaved(f"{LIST_TAB} has no header row")
-    mine = [r for r in listed(list_grid) if r["State"] == state and r["Session"] == session]
+    everything = listed(list_grid)
+    known = {r["CopyTab"] for r in everything}
+    mine = [r for r in everything if r["State"] == state and r["Session"] == session]
     tabs = [w for w in sheet.worksheets() if w.title not in LOGS and w.title not in skip]
     if not tabs:
         raise NotSaved(f"{state}'s sheet has no tab to save")
@@ -197,7 +223,8 @@ def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence
         name, n = base, 2
         while name in names:
             name, n = f"{base} {n}", n + 1
-        fp, rows = _copy_one(ws, archive, name)
+        left = [w for w in held if w.title not in known and w.title.startswith((f"Copy of {ws.title}", f"{state} {session} {ws.title} "))]
+        fp, rows = _copy_one(ws, archive, name, left)
         used, names = used + size, names | {name}
         line = dict(zip(LIST_HEADER, [state, session, ws.title, ARCHIVE_ID, name, f"{now:%Y-%m-%dT%H:%M:%SZ}", rows, fp]))
         list_ws.append_row([line.get(str(h).strip(), "") for h in list_grid[0]], value_input_option="RAW")   # in the list's own column order
@@ -320,7 +347,10 @@ def main(argv: List[str]) -> int:
         for b in bad:
             print(f"::error::{b}")
         return 1 if bad else 0
-    summary = json.loads(sheet.worksheet(tab).acell(cell).value or "{}")
+    try:
+        summary = json.loads(sheet.worksheet(tab).acell(cell).value or "{}")
+    except ValueError:
+        summary = {}   # then `save` refuses: it can't name the session
     session = str(summary.get(key) or "")
     skip: Sequence[str] = ()
     if state != "NY":   # New York is kept apart until it is proven shared (docs/ny/project_standards.md); it has no settings here
