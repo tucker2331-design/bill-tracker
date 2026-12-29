@@ -1,7 +1,7 @@
 ---
 tags: [audit, fable, multistate, pennsylvania, architecture, ingestion, lambda]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: shipped
 answers: how fresh can Pennsylvania's data be | what does Pennsylvania publish without an API
 ---
 
@@ -11,6 +11,8 @@ answers: how fresh can Pennsylvania's data be | what does Pennsylvania publish w
 > join router of Part 3 is not needed for the bill contract. Results: [[knowledge/pa_bill_history_xml]].
 
 # FABLE 3 — The non-API state class: Pennsylvania, the lambda architecture, and decade-grade text handling
+
+> **Built, checked 2026-12-29.** Pennsylvania's site is live. How it really works: [[architecture/multi_state_config]] and `states/pa_*.py`. This page is the July research.
 
 The owner's framing: *"not every state has the extent of public data via codable input that Virginia
 does… PA publishes bulk data hourly without an API… are there any solutions that aren't text parsing? If

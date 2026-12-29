@@ -25,11 +25,23 @@ Many boxes below were never ticked after the work was done. **This table wins ov
 | Send serious alerts somewhere people look | Built: Slack ([[architecture/alerting]]) and the incident record ([[architecture/incident_counter]]) |
 | Write calendar alerts to the `Bug_Logs` tab | Not built that way; the two above do the job |
 | Find sessions and committees at run time; alert levels; a weekly check against LIS; settings per state | Built |
-| Alarm when a floor day has no actions | Written, waiting for a yes ([[state/open_anti_patterns]] #22) |
+| Alarm when a floor day has no actions | Built, goes live with the calendar change on or after December 31 ([[state/current_status]]) |
 | Similar bills in other states | A report started by hand exists ([[architecture/text_similarity]]) |
 | Replay a session day by day | Built: `stm_replay_sim.yml` |
 | Which review bots to use | Decided in [[workflow/reviewer_strategy]] |
 | Trend charts over sessions; one name for each kind of committee across states; the four performance ideas | Not built, nobody has asked again |
+
+## Left open by the July 2026 audits (checked against the code, 2026-12-29)
+The July audit pages ([[audits/fable_2026-07/README]], [[audits/build_wave_2026-07/README]]) are closed. This is all that was left. None is urgent, and none is approved to build.
+
+| Left over | Why it could matter | When |
+|---|---|---|
+| Say so when one of Virginia's outcome columns (vetoed, approved, failed and so on) is renamed | Outcomes would quietly come from words. Today only the whole file missing, or a bill called finished with no flag, gives a warning | worth doing before many 2027 bills are decided |
+| Split the calendar job's one very large file into parts | Hard to change safely | after the 2027 session, behind the replay test |
+| Clear old sessions out of the saved agendas and committee events | They grow each session. The weekly storage check watches the total | when that check warns |
+| Publish ready-made files for the sites, so they don't read Google Sheets | Fewer outside parts between a visitor and the data | an idea only, [[audits/fable_2026-07/50_state_scaling_architecture]] |
+| Count meetings outside the hours we accept (7 am to 11 pm), and give the "assumed time" count an "out of how many" | A real late-night meeting could lose its time without being counted | small; with the next calendar change |
+| Move Virginia's wording for "after the Senate adjourns" into its settings | Another state would need code, not settings | when another state needs it |
 
 ## ⏱️ Worker speed audit — get under ~15 min (queued 2026-06-15, prerequisite for in-session 15-min cadence)
 - [x] **Step 1 — phase instrumentation (DONE, #139):** `⏱️ PHASE` marks via `time.perf_counter()` at the 5 heavy stages. Caveat: GitHub's buffered stdout collapses the lines, so the profile was hard to read from the log alone.

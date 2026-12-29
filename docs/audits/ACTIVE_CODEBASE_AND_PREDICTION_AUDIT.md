@@ -1,11 +1,14 @@
 ---
 tags: [audits, active, reliability, coverage, predictions, multistate]
-updated: 2026-12-20
-status: active
+updated: 2026-12-29
+status: archived
 answers: what did the December 2026 code review by the other agent find | what has been checked in Pennsylvania's data feed
 ---
 
 # ACTIVE — current codebase, modularity, and prediction audit
+
+> **Closed 2026-12-29.** PR #336, which carried its fixes, merged December 20. Its open work lives elsewhere now: Pennsylvania's member calls ([[ideas/state_baseline_parity]]), Virginia's same-day actions ([[state/open_anti_patterns]] #22), the
+> 2027 forecasts ([[testing/forecast_log]]). The word ACTIVE in the title is the December one.
 
 **Current baseline:** remote main `9c557a6` (December 20, 2026), fetched into an isolated clone. Shared local checkout is an older research branch with pre-existing edits; it is untouched by this implementation. Other-agent PR #334 subsequently merged as `3d6a8a5`; this branch was rebased over it, preserving its implementation and log entry.
 
