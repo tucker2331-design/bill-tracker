@@ -102,6 +102,10 @@
     {
      "by": "calendar_worker.py",
      "what": "feed_liveness.vote_stamp judges this run's Last-Modified even when HISTORY is empty; >2 days warns, absent/future is unknown; source age is published in SYSTEM_METRICS"
+    },
+    {
+     "by": "tools/calibration/live_calls.py",
+     "what": "votes a bill's history shows but this file cannot be joined to are counted every run (votes_without_ballots)"
     }
    ],
    "unwatched": "Content progression: a file restamped nightly with frozen vote rows still passes publication-stamp liveness. Compare vote actions/independent event records before claiming semantic freshness.",
@@ -290,13 +294,18 @@
    "state": "VA",
    "source": "LIS committee list (codes H##/S##)",
    "assumes": [
-    "committee codes are stable keys for the session"
+    "committee codes are stable keys for the session",
+    "asked with parentCommitteeID it returns that committee's subcommittees, numbered <committee><3 digits> like the assignment code in a bill's history"
    ],
    "breaks_when": "Joins by code fail; meetings and actions lose their committee.",
    "watched_by": [
     {
      "by": "tools/verification/completeness_tripwire.py",
      "what": "both sides of the meeting join resolve through this list"
+    },
+    {
+     "by": "tools/calibration/live_calls.py",
+     "what": "a bill assigned to a subcommittee LIS does not list gets no list and is counted (room_without_members)"
     }
    ],
    "kind": "reference",
@@ -431,10 +440,16 @@
     "lis.virginia.gov/MembersByCommittee/api/GetCommitteeMembersListAsync"
    ],
    "assumes": [
-    "it returns every seat on each committee with its role for the session"
+    "it returns every seat on each committee with its role for the session",
+    "a subcommittee's list is current, and its Ex-Officio members do not vote (0 votes in 12 roll calls on H18003 in 2026)"
    ],
    "breaks_when": "Committee seats on the legislator page go empty or stale.",
-   "watched_by": [],
+   "watched_by": [
+    {
+     "by": "tools/calibration/live_calls.py",
+     "what": "who voted in a room is compared with who LIS lists there; over 10% strangers on 200 or more ballots fails the War Room job"
+    }
+   ],
    "freshness_watched": false,
    "kind": "feed",
    "unwatched": "Nothing compares seats with CommitteeMembers.csv or checks them after a reshuffle yet."
@@ -510,6 +525,36 @@
    "hosts": [
     "lis.blob.core.windows.net",
     "legacylis.virginia.gov"
+   ]
+  },
+  {
+   "id": "VA.elect_reports",
+   "state": "VA",
+   "source": "Virginia Department of Elections campaign finance reports, October 2023 and January 2024 (which district each member holds, for the vote model)",
+   "assumes": [
+    "the two monthly files are closed and do not change",
+    "a member elected after those reports has no district here and is called without one, never given a guess"
+   ],
+   "breaks_when": "The host is unreachable and no kept copy exists: the War Room job stops before it writes. A new map or a new election leaves more members without a district and the calls a little weaker.",
+   "watched_by": [
+    {
+     "by": ".github/workflows/war_room_calls.yml",
+     "what": "a failed download fails the job, Slack is told, and the last lists stay"
+    }
+   ],
+   "unwatched": "How many members have no district is not watched yet.",
+   "kind": "reference",
+   "files": [
+    "Report.csv",
+    "ScheduleA.csv",
+    "ScheduleH.csv"
+   ],
+   "hosts": [
+    "apps.elections.virginia.gov"
+   ],
+   "urls": [
+    "apps.elections.virginia.gov/SBE_CSV/CF",
+    "apps.elections.virginia.gov/SBE_CSV/CF/"
    ]
   },
   {
@@ -591,6 +636,57 @@
    "urls": [
     "data.openstates.org/csv/latest/PA_2023-2024_csv_3JyWQ6VzjiKwGqHXux6EyY.zip",
     "data.openstates.org/csv/latest/PA_2025-2026_csv_1NfvBd9nhhuuKYmA37pIc7.zip"
+   ]
+  },
+  {
+   "id": "PA.openstates_api_votes",
+   "state": "PA",
+   "source": "Open States API v3 (public domain, free key): every Pennsylvania roll call, committee and floor, with each member's vote. Collected by pa_member_votes.py, run by hand until the owner turns it on",
+   "assumes": [
+    "every vote carries PA's own roll-call link, which names the chamber, floor or committee, and the number",
+    "the names under a vote add up to its yes and no counts",
+    "asking for the bills changed since a day returns every one of them, oldest change first",
+    "a voter with no person id has the name in Open States' own directory, and where PA's members feed lists that member it is the same person"
+   ],
+   "breaks_when": "Open States stops reading palegis.us, or reads it late: votes are missing while every request succeeds.",
+   "watched_by": [
+    {
+     "by": "legislators/pa_votes_feed.py",
+     "what": "counts votes with no PA link, votes whose names do not add up and voters with no id, and stops when bills are not answered oldest change first; check_floor names every floor vote PA lists that is missing or has a different tally"
+    },
+    {
+     "by": "legislators/pa_member_votes.py",
+     "what": "alarms: a voter nobody recognises, a floor total that differs, a floor vote missing after 3 days, committee votes with no trace in PA's export, committee reports with no vote"
+    }
+   ],
+   "unwatched": "Whether one member's committee vote was read as a yes instead of a no: PA publishes no committee votes in bulk, so only the room, the bill, the day and the totals can be checked.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "v3.openstates.org"
+   ]
+  },
+  {
+   "id": "PA.rss_votes",
+   "state": "PA",
+   "source": "palegis.us session votes RSS, one per chamber: floor roll calls with their totals, no names",
+   "assumes": [
+    "the link carries the roll-call number (rcNum)",
+    "the description keeps the form '115 YEAS *** 87 NAYS *** ...'",
+    "it keeps about the last four months (305 House and 160 Senate roll calls on 2026-12-28, back to July 12 and June 29)"
+   ],
+   "breaks_when": "A changed link or total format makes the comparison with Open States empty.",
+   "watched_by": [
+    {
+     "by": "legislators/pa_votes_feed.py",
+     "what": "stops when a link has no number; a total it cannot read is unknown and shows as different"
+    }
+   ],
+   "unwatched": "No scheduled job reads it yet, so nothing notices a frozen feed.",
+   "freshness_watched": false,
+   "kind": "feed",
+   "urls": [
+    "www.palegis.us/{chamber}/rss/session/votes"
    ]
   },
   {

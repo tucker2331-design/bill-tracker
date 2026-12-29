@@ -27,6 +27,7 @@ from __future__ import annotations
 import collections
 import datetime
 import glob
+import io
 import os
 import pickle
 import re
@@ -79,10 +80,16 @@ def _export_path(session):
 
 
 def parse_session(session):
-    z = zipfile.ZipFile(_export_path(session))
+    with open(_export_path(session), "rb") as f:
+        return parse_export(f.read(), session)
+
+
+def parse_export(blob, session):
+    """One export ZIP's bytes (a committed one, or the live session's from PA) -> the session's bills."""
+    z = zipfile.ZipFile(io.BytesIO(blob))
     x = ET.fromstring(z.read(z.namelist()[0]))
     year = int(session.split("_")[0])
-    bills, resolutions = [], 0
+    bills, resolutions = [], []
     roll = collections.defaultdict(set)          # body -> {(party, district)} who sponsored anything this session
     raw = []
     for b in x.iter("bill"):
@@ -92,7 +99,7 @@ def parse_session(session):
             if s["body"] and s["party"] and s["district"]:
                 roll[s["body"]].add((s["party"], s["district"]))
         if typ != "B":
-            resolutions += 1
+            resolutions.append(f"{body}{typ}{int(num)}" if num.isdigit() else f"{body}{typ}{num}")
             continue
         raw.append((b, body, num, sps))
     majority = {}
@@ -139,7 +146,7 @@ def parse_session(session):
             "vetoed": any(a[2].startswith("Vetoed by the Governor") for a in acts),
             "first_tally": pass_o[5] if pass_o else None,
         })
-    return {"bills": bills, "resolutions": resolutions, "majority": majority,
+    return {"bills": bills, "resolutions": len(resolutions), "resolution_ids": resolutions, "majority": majority,
             "members": {k: len(v) for k, v in roll.items()}}
 
 

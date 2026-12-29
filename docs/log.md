@@ -1,12 +1,19 @@
 ---
 tags: [log, meta]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-29] build | Members lists held to the standards: every gap says why, and a forecast never passes for a vote
+The owner's yes covers these lists once they truly meet the standards. They fell short in nine ways; each is fixed and was planted in a real browser. Virginia's wait only for the calendar and committee-code changes; Pennsylvania's stay off until the 2027 committees are named.
+- **Decided:** yes, on condition: "are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution", [[state/current_status]]
+- **Learned:** the 36 Virginia bills with no list were 35 without a committee and 1 without a subcommittee, but the page gave the same words for those as for a breakdown; Virginia's per-bill list does carry vote numbers, so who voted how can be joined again, [[architecture/war_room_lists]]
+- **Ideas:** none
+- **Left over:** release in order by Jan 13, then watch the first real vote, [[state/release_order_2027]]
 
 ## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
 The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.
@@ -57,6 +64,36 @@ The owner said yes to saving, sealing and scoring the 2027 forecasts every day. 
 - **Learned:** none
 - **Ideas:** none
 - **Left over:** Virginia's half after the War Room's 2027 job, and the co-sponsor lists, [[testing/forecast_log]]
+
+## [2026-12-29] test | Every change waiting on the owner, released and undone in a copy
+All of them were applied in order, one at a time and together, tested, looked at, and each undone again. Nothing went live.
+- **Decided:** none; the order is a recommendation, [[state/release_order_2027]]
+- **Learned:** the changes work together in that order, and one undo needs care, [[state/release_order_2027]]; our Members lists put 9 of 513 bills in the wrong committee for some days, fixed, [[architecture/war_room_lists]]
+- **Ideas:** none
+- **Left over:** the owner's yes to each, [[state/current_status]]
+
+## [2026-12-28] build | Pennsylvania's Members lists (built, not switched on)
+A job collects every member's vote, checks it, and calls how each committee member would vote. Run by hand only; the site shows none of it. A yes to Virginia's lists turns on nothing here.
+- **Decided:** none; the owner sees pictures and says yes or no
+- **Learned:** right 96.8% on last session's votes, never worth calling a "no", and shaky just after a chamber changes hands, [[testing/pa_member_calls]]; the fuller member history makes Virginia's lists no more right, [[architecture/war_room_lists]]; how far committee votes can be checked, [[knowledge/pa_votes_sources]]
+- **Ideas:** none
+- **Left over:** the owner's yes, then a schedule once the 2027 committees are named, [[state/current_status]]
+
+## [2026-12-28] research | Pennsylvania's member votes: a source that works
+Pennsylvania publishes floor totals but not names, and no committee votes in bulk. Open States has all of it for free, and matched the state's own totals on all 418 floor votes we could compare. PA's two vote feeds were read three times each
+through our own polite reader; no page was read vote by vote.
+- **Decided:** none
+- **Learned:** the sources, what each lacks, and how the check went, [[knowledge/pa_votes_sources]]
+- **Ideas:** none
+- **Left over:** measure the delay in January, then a daily job and the live run, [[knowledge/pa_votes_sources]]
+
+## [2026-12-28] build | Virginia's 2027 Members lists fill themselves (built, not switched on)
+The War Room's Members list was blank for every 2027 bill, because its job only replayed last session. The new daily run finds the room that takes a bill's first vote, reads who sits there and makes the
+calls. Tested on 2026 as if it were four different days, then on real 2027 bills in a tab no page reads. LIS pages looked at by hand: 11 (committee and subcommittee lists, two rosters, two developer pages, the site's code file, two bulk files).
+- **Decided:** none; the owner sees the result before it goes live
+- **Learned:** when lists can be made, how right they are weeks and days ahead, and what each run assumes, [[architecture/war_room_lists]]; subcommittee lists come from the committee endpoint, [[knowledge/lis_api_reference]]
+- **Ideas:** none
+- **Left over:** the owner's yes or no, [[state/current_status]]
 
 ## [2026-12-29] build | A record of every 2027 forecast, sealed before the vote (switched off)
 Saves, seals, scores and watches the locked forecasts in Virginia and Pennsylvania, and keeps Pennsylvania's co-sponsor lists as they change. Rehearsed on past sessions. Nothing runs and nothing on any site changed.

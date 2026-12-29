@@ -91,6 +91,14 @@ export const PA: StateConfig = {
   // robots.txt protects /legislation/bills/* and no page URL is verified, so no per-bill link is guessed.
   billUrl: () => "",
   features: { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false },
+  // Written for when the owner turns predictions on; nothing reads it while features.predictions is false.
+  memberCalls: {
+    evidence: [["mpat", "this sponsor's bills"], ["mroom", "this committee"], ["msubj", "changes to this law"]],
+    note: "How each member would vote if this committee takes the bill up. Most bills never get a committee vote.",
+    rule: "yes only when the chance is at least 81 in 100, otherwise can't call. It never calls a no: on past votes those calls were wrong too often.",
+    cardNote: ", if the committee votes",
+    callsNo: false, readPerBill: true, leavesOutNone: true,
+  },
   legislatorPage: PA_LEGISLATOR_PAGE,   // the approved legislator page's words (Member_Stats job, 2026-12-20)
   // Outside checks (2026-12-15): a job that is not the bill job re-reads the source and compares the published sheet.
   outsideChecks: [

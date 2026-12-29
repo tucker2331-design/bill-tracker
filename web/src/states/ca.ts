@@ -35,6 +35,11 @@ export const CA: StateConfig = {
   // leginfo bill pages sit behind a bot challenge and are never fetched; no per-bill link is guessed.
   billUrl: () => "",
   features: { calendar: true, timeline: true, warroom: true, predictions: false, committeeRoster: true, summaries: false, health: "full", calendarWorker: false },
+  memberCalls: {
+    evidence: [["mpat", "this author's bills"], ["mroom", "this room"], ["sim", "similar bills"], ["msubj", "this subject"]],
+    rule: "yes or no only when the chance is at least 81 in 100 either way, otherwise can't call.",
+    note: "", cardNote: "", callsNo: true, readPerBill: false, leavesOutNone: false,
+  },
   // Outside checks (2026-12-15): a job that is not the bill job re-reads the source and compares the published sheet.
   outsideChecks: [
     { cat: "Accuracy", check: "check:accuracy", label: "Accuracy check", proves: "every published title, sponsor and action is in the source" },

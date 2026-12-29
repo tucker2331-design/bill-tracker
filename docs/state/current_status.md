@@ -22,8 +22,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
   there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
-- **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
-  ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
+- **Pennsylvania member vote calls:** built and tested, no schedule, nothing on the site ([[testing/pa_member_calls]]). Approved 2026-12-29 once it meets the standards. Open: the 2027 committees being named, and how far the vote source runs behind in session ([[knowledge/pa_votes_sources]])
 
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
@@ -34,7 +33,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
-| Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
+| Before releasing any change that is waiting here: the order, and how to undo each one | Jan 5, then Jan 13 | [[state/release_order_2027]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
@@ -54,6 +53,7 @@ Smaller owner steps (Slack webhook, sheet access, database updates, deleting a b
 before asking: [[state/status_archive_2026H2]].
 
 ## READY (approved, in order; anything visible still gets its demo first)
+0. Virginia's Members lists: approved 2026-12-29 on condition they meet the standards. Go live after the calendar and committee-code changes, by January 13 ([[architecture/war_room_lists]], [[state/release_order_2027]]).
 1. Legislator page: how a member voted on bills the team supports or opposes. Demo made, waiting for the owner ([[ideas/legislator_portfolio]] §8).
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
