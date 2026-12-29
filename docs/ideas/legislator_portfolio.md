@@ -116,7 +116,7 @@ page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and p
    demo's law list is title-parsed, which has the same problem and needs the same answer).
 
 ## Unfinished parts (live since 2026-12-29)
-The page's design file is v10. Owner's yes, 2026-12-29, answering the list this was item 4 of: "yk my expectations and standards apply them and get it done." Held to those standards it first fell short, and these came with it: every member's page opens ([[failures/assumptions_audit]] #225), and a failed read is said in red (#226).
+The page's design file is v10. Owner's yes, 2026-12-29, answering the list this was item 4 of: "yk my expectations and standards apply them and get it done." Held to those standards it first fell short, and these came with it: every member's page opens ([[failures/assumptions_audit]] #226), and a failed read is said in red (#227).
 
 | Seen today | After |
 |---|---|
