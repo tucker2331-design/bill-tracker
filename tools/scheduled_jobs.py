@@ -20,6 +20,7 @@ from workflow_names import run_triggers, title_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "architecture", "scheduled_jobs.md")
+UNREADABLE = "written in a way this tool can't read"
 ROW = re.compile(r"^\| \*\*(?P<title>[^*]+)\*\* `(?P<file>[\w.-]+\.ya?ml)` \|(?P<cells>.*)\|\s*$")
 
 
@@ -33,7 +34,12 @@ def jobs(folder: str = "") -> Dict[str, Tuple[str, List[str], List[str]]]:
         with open(os.path.join(folder, fn), encoding="utf-8") as f:
             text = "\n".join(ln for ln in f.read().splitlines() if not ln.lstrip().startswith("#"))
         crons = re.findall(r"^\s*-\s*cron\s*:\s*['\"]?([^'\"#\n]+?)['\"]?\s*(?:#.*)?$", text, re.M)
-        after = run_triggers(text) if re.search(r"^\s*workflow_run\s*:", text, re.M) else []
+        after = list(run_triggers(text)) if re.search(r"\bworkflow_run\b", text) else []
+        # A trigger that is there but can't be read still counts as a job, marked, so it is never quietly missed.
+        if re.search(r"^\s*[\"']?schedule[\"']?\s*:|\bcron[\"']?\s*:", text, re.M) and not crons:
+            crons = [UNREADABLE]
+        if re.search(r"\bworkflow_run[\"']?\s*:", text) and not after:
+            after = [UNREADABLE]
         if crons or after:
             out[fn] = (title_of(text) or fn, crons, after)
     return out
@@ -41,6 +47,7 @@ def jobs(folder: str = "") -> Dict[str, Tuple[str, List[str], List[str]]]:
 
 def problems(found: Dict[str, Tuple[str, List[str], List[str]]], page: str) -> List[str]:
     out, seen = [], []
+    out += [f"{fn}: its schedule is {UNREADABLE}" for fn, (_, crons, after) in found.items() if UNREADABLE in crons + after]
     for line in page.splitlines():
         m = ROW.match(line)
         if not m:

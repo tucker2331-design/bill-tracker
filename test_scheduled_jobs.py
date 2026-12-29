@@ -38,6 +38,12 @@ for page, word in ((A, "doesn't explain"), (A + B + A, "2 times"), (A.replace("U
                    (A + B + B.replace("b.yml", "gone.yml"), "no job of that name"),
                    (A + B.replace("**", ""), "can't be read")):
     ok(any(word in p for p in problems(found, page)), f"{word}: {problems(found, page)}")
+for text in ("on: {schedule: [{cron: '1 2 * * *'}]}\n", "on:\n  schedule:\n    - {cron: '1 2 * * *'}\n", "on:\n  schedule: *times\n",
+             "on: {workflow_run: {workflows: [x], types: [completed]}}\n"):
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "a.yml"), "w", encoding="utf-8") as f:
+            f.write('name: "VA · Bills · Update"\n' + text)
+        ok(any("can't read" in p for p in problems(jobs(d), A)), f"a trigger written another way is reported, not missed: {text}")
 r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "scheduled_jobs.py"), "--check"], capture_output=True, text=True)
 ok(r.returncode == 0, f"the real page explains every real job:\n{r.stdout}{r.stderr}")
 ok("cron" in subprocess.run([sys.executable, os.path.join(ROOT, "tools", "scheduled_jobs.py")], capture_output=True, text=True).stdout,
