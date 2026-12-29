@@ -209,6 +209,8 @@ look here when the short page or [[ideas/idea_list]] does not say enough.
   top, list-card start, heading levels, no boxes, back links, bill numbers, empty states, controls and sources.
   #10 on hold. Same day: a team position counts as tracked; "set by" shows the name; sign-up requires name and
   districts; invite links survive sign-in. [[design/ui_standardization_audit]]
+- **2026-12-24 — The site check, a one-page status, one idea list, and short instructions with a register of every rule**
+  ([[workflow/rules_register]]).
 - **2026-12-21 — Each state keeps its own session ID and its own clock; War Room refuses inconsistent calls (#336);
   feed liveness live on PA/CA (#332); legislator page v7 live (#334).** PR #336 came from the other agent; PA member
   calls are research only so far (READY item stays open).

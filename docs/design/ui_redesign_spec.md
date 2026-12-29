@@ -1,11 +1,13 @@
 ---
 tags: [design, ui, redesign, web, owner-feedback]
-updated: 2026-07-10
-status: active
+updated: 2026-12-29
+status: archived
 answers: what did the owner ask for in the June 2026 redesign
 ---
 
 # UI Redesign Spec — owner feedback (2026-06-22)
+
+> **Closed 2026-12-29.** The June redesign shipped, and every later look was approved on its own: [[workflow/approved_designs]]. Not checked one by one: the leftover June 29 notes. Raise one with the owner before building it; a site-wide redesign is paused.
 
 > **PROGRESS (2026-06-22, branch `claude/ui-redesign`):** ✅ items **1, 2, 3, 5, 8** done + a full visual
 > system overhaul grounded in the reading. Calendar sliver (Today planner column w/ empty state) replaces

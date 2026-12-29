@@ -1,11 +1,13 @@
 ---
 tags: [audit, fable, brain, workflow, meta]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: shipped
 answers: what was wrong with how our notes worked in July 2026
 ---
 
 # FABLE 1 — Brain audit: what works, what to change so Opus performs closer to Fable
+
+> **All six built, checked 2026-12-29.** How the notes work today: [[workflow/persistent_memory]].
 
 Auditor's basis: I (Fable) ran an entire multi-PR session (#188–#193) on this brain cold — routed by
 [[index]] → [[state/current_status]] → task pages — plus the full vault inventory below. This page is
