@@ -4,7 +4,7 @@ updated: 2026-12-29
 status: active
 ---
 
-# Project Log
+# Project Log (each new job files its own page in `docs/log/`; older entries are below)
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 

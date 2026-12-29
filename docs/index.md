@@ -13,7 +13,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Meta
 - [[README]] — vault entry; how this brain is structured and how to maintain it
 - [[index]] — this file
-- [[log]] — chronological, append-only record of ingests / decisions / PRs / lint passes
+- [[log]] — what happened, newest first, up to 2026-12-29. Each job since has its own page in `docs/log/`, named by date and subject; those need no line here
 - [[ny/README]] — **New York START HERE**; separate NY brain entry while the NY engine is being retuned
 - [[ny/index]] — catalog of the New York brain section
 
@@ -192,10 +192,10 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Failures / Post-Mortems
 - [[ny/failures/assumptions_register]] — New York-local assumptions and failures ledger
 - [[failures/meeting_unsourced_regression]] — ✅ RESOLVED post-mortem: the 0→66 was an UnboundLocalError in the agenda-links block wearing an "LIS API failed" costume (audit #105); three wrong diagnoses, fixed+hardened in #214, §9 re-merged in #215.
-- [[failures/assumptions_audit]] — every busted assumption and its fix (source of truth for "why we did that"); numbered, append-only
+- [[failures/assumptions_audit]] — every busted assumption and its fix (source of truth for "why we did that"), numbered. Newer bugs each have a file in `docs/failures/bugs/`, which needs no line here
 - [[failures/bug_trends]] — every state's bugs counted by kind, part, state and who found them, and what stops each kind
 - [[architecture/shared_and_tuned]] — which parts of the site are the same everywhere and which are tuned per state, by screen
-- [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist)
+- [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist), numbered. Newer ones each have a file in `docs/failures/lessons/`, which needs no line here
 - [[failures/pr22_post_mortem]] — framework-level lesson: we were measuring only the bugs we wanted to see
 - [[failures/legacy_calendar_versions]] — why the old app versions were replaced, which old files are still in the repo and what keeps them there
 

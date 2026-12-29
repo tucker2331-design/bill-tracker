@@ -74,6 +74,125 @@ ok("receipt: an answer with no page fails", "names no page" in str(brain.receipt
 ok("a new page must say what it answers", len(brain.unanswered({"a/one"}, P)) == 1
    and brain.unanswered({"a/one"}, {"a/one": H.replace("status", "answers: q\nstatus")}) == [])
 
+# --- one log file per job (docs/log/), beside the older log.md
+FILE = "\n".join(x[1:] for x in ENTRY.splitlines()) + "\n"
+NEW = "log/2026-12-24-a-subject"
+ok("log file: complete, with no header and no index line, passes", brain.check({**good, NEW: FILE}) == [], brain.check({**good, NEW: FILE}))
+for name, page, text, want in (
+        ("a half-written one fails", NEW, FILE.replace("- **Ideas:** none\n", ""), "Ideas"),
+        ("an empty answer fails", NEW, FILE.replace("**Ideas:** none", "**Ideas:**"), "Ideas"),
+        ("one with no heading fails", NEW, FILE.replace("## ", ""), "exactly one"),
+        ("two entries in one file fail", NEW, FILE + FILE, "exactly one"),
+        ("a date that isn't the name's fails", "log/2026-12-25-a-subject", FILE, "exactly one"),
+        ("a name with no date fails", "log/a-subject", FILE, "name it"),
+        ("a folder inside docs/log fails", "log/2026/2026-12-24-a-subject", FILE, "name it"),
+        ("a dead link fails", NEW, FILE + "[[gone]]", "doesn't exist")):
+    got = brain.check({**good, page: text})
+    ok(f"log file: {name}", any(want in x for x in got), got)
+for folder in ("failures/bugs", "failures/lessons"):
+    bug = f"{folder}/2026-12-24-a-subject"
+    ok(f"{folder}: a titled file passes with no header or index line", brain.check({**good, bug: "## [2026-12-24] T\ntext\n"}) == [])
+    ok(f"{folder}: no title fails", brain.check({**good, bug: "text\n"}) != [])
+    ok(f"{folder}: a numbered name fails", brain.check({**good, f"{folder}/228": "## [2026-12-24] T\n"}) != [])
+D = "diff --git a/x b/x\n+++ b/x\n"
+half = ENTRY.replace("+- **Ideas:** none\n", "")
+ok("receipt: a half-written entry can't borrow answers from another file",
+   "Ideas" in str(brain.receipt(D + ENTRY + D + half, {"docs/a/one.md"}, P)))
+R = {**P, NEW: FILE.replace("[[a/one]]", "[[../a/one]]")}
+ok("receipt: a link written relative to the log file is read from there", brain.check(R | {"index": H + "[[a/one]] [[log]] [[ideas/idea_list]]"}) == [] and brain.receipt(
+    f"diff --git a/docs/{NEW}.md b/docs/{NEW}.md\n" + ENTRY.replace("[[a/one]]", "[[../a/one]]"), {"docs/a/one.md"}, R) == [])
+ok("receipt: a log file needs no `answers:` line", brain.unanswered({NEW}, {NEW: FILE}) == [])
+
+
+def on_branch(write):
+    """What the merge check says about a real branch of a small repo, after `write` puts files in it."""
+    keep = brain.ROOT, brain.DOCS
+    with tempfile.TemporaryDirectory() as top:
+        def git(*a):
+            subprocess.run(["git", "-C", top, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a],
+                           check=True, capture_output=True)
+
+        def put(files):
+            for path, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(top, path)) or top, exist_ok=True)
+                with open(os.path.join(top, path), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            git("add", "-A")
+        git("init", "-q")
+        put({"docs/index.md": H + "- [[a/one]] [[log]]\n", "docs/a/one.md": H, "docs/log.md": H + "\nold entries\n"})
+        git("commit", "-qm", "x")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        put(write)
+        brain.ROOT, brain.DOCS = top, os.path.join(top, "docs")
+        try:
+            staged = brain.check() + brain.receipt_for(cached=True)
+            git("commit", "-qm", "y")
+            pushed = brain.check() + brain.receipt_for()
+        finally:
+            brain.ROOT, brain.DOCS = keep
+    return staged, pushed
+
+
+page = {"docs/a/one.md": H + "learned x\n", "x.py": "1\n"}
+for name, files, want in (
+        ("the new way passes", {f"docs/{NEW}.md": FILE}, None),
+        ("the old way still passes, for a branch started before", {"docs/log.md": H + "\n" + FILE + "\nold entries\n"}, None),
+        ("no notes is refused", {}, "no log entry"),
+        ("a half-written file is refused", {f"docs/{NEW}.md": FILE.replace("- **Ideas:** none\n", "")}, "Ideas"),
+        ("a file that isn't .md is refused, search would never see it", {f"docs/{NEW}.txt": FILE}, "no log entry"),
+        ("a misnamed file is refused", {"docs/log/Notes.md": FILE}, "name it"),
+        ("a bug file that isn't .md is refused", {f"docs/{NEW}.md": FILE, "docs/failures/bugs/2026-12-24-x.txt": "x"}, "end in .md")):
+    for when, got in zip(("before a commit", "on GitHub"), on_branch({**page, **files})):
+        ok(f"merge check, {when}: {name}", got == [] if want is None else any(want in x for x in got), got)
+
+# The thread lock, on a real repo with a real place to push to: a docs/log/ page satisfies it, and nothing less does.
+with tempfile.TemporaryDirectory() as top:
+    work, keep = os.path.join(top, "w"), (brain.ROOT, brain.DOCS)
+
+    def git(*a):
+        subprocess.run(["git", "-C", work, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a],
+                       check=True, capture_output=True)
+    subprocess.run(["git", "init", "-q", "--bare", os.path.join(top, "o")], check=True)
+    os.makedirs(os.path.join(work, "docs", "log"))
+    git("init", "-q", "-b", "main")
+    git("remote", "add", "origin", os.path.join(top, "o"))
+    with open(os.path.join(work, "docs", "log.md"), "w", encoding="utf-8") as fh:
+        fh.write(H)
+    git("add", "-A")
+    git("commit", "-qm", "x")
+    git("push", "-q", "origin", "main")
+    brain.ROOT, brain.DOCS = work, os.path.join(work, "docs")
+    try:
+        brain.start()
+        note = "talked about budgets, docs/log"
+        ok("lock: a thread that saved nothing can't say it filed", brain.filed(note) == 1 and brain.read_state()["at"] == 0)
+        with open(os.path.join(work, "docs", f"{NEW}.md"), "w", encoding="utf-8") as fh:
+            fh.write(FILE)
+        ok("lock: a log page not committed is refused", brain.unsaved() != [] and brain.filed(note) == 1)
+        git("add", "-A")
+        git("commit", "-qm", "y")
+        ok("lock: a log page not pushed is refused", brain.unsaved() != [] and brain.filed(note) == 1)
+        git("push", "-q", "origin", "main")
+        ok("lock: a log page saved and pushed is enough", brain.unsaved() == [] and brain.filed(note) == 0 and brain.read_state()["at"] > 0)
+        ok("lock: the same page can't be filed twice", brain.filed(note) == 1)
+    finally:
+        brain.ROOT, brain.DOCS = keep
+
+# Moving an entry out of log.md must not change what a search finds: same places, same order, same score.
+older = {"index": H, "a/one": H + "## Budget rules\nhow much can be spent\n",
+         "log": H + "\n".join(f"## [2026-12-{d}] job | Budget talk {d}\nWhat was spent on helpers, part {d}.\n" for d in range(10, 16))}
+split = {**{k: v for k, v in older.items() if k != "log"}, "log": H}
+for d in range(10, 16):
+    split[f"log/2026-12-{d}-budget"] = f"## [2026-12-{d}] job | Budget talk {d}\nWhat was spent on helpers, part {d}.\n"
+keep, seen = brain.load, []
+for pages in (older, split):
+    brain.load = lambda pages=pages: dict(pages)
+    seen.append([(round(h[0], 6), brain.shelf(h[1]), h[4]) for h in brain.find("budget spent on helpers")])
+    dates = [h[5] for h in brain.find("budget spent on helpers") if h[1].startswith("log/")]
+brain.load = keep
+ok("find: an entry ranks the same in its own file as inside log.md", seen[0] == seen[1] and [h[1] for h in seen[0]].count("log") == 2, seen)
+ok("find: a log file shows the date in its name", dates and all(x.startswith("2026-12-1") for x in dates), dates)
+
 
 # --- the lock inside a thread
 def stamp(t):
