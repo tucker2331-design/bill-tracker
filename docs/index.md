@@ -19,6 +19,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 
 ## State (live trackers — read these to know what's happening NOW)
 - [[state/current_status]] — **▶️ START HERE: the one-page live status — NOW / waiting on the owner / READY / RECENTLY LANDED (MOVE-only)**
+- [[state/release_order_2027]] — the order the changes waiting on the owner go live in, how to undo each, what was rehearsed
 - [[state/status_archive_2026H2]] — the long status page as it stood 2026-12-24; reference only
 - [[state/status_archive_2026H1]] — frozen pre-B-1 history (accuracy + product narrative through 2026-07-06); reference only
 - [[state/next_session]] — ⚠️ ARCHIVED (S-6): stale duplicate "what's next"; superseded by current_status
