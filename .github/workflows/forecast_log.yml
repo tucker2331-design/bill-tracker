@@ -1,6 +1,6 @@
 name: "PA · Votes · Update — forecast record"
 # Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
-run-name: "PA · Votes · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
+run-name: "PA · Votes · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write' || inputs.mode == 'scheduled') && '· live write' || '· test run' }}"
 
 # Saves what each locked 2027 forecast says about Pennsylvania's bills before anything happens to them, seals it, and scores it once it is settled
 # (docs/testing/forecast_log.md; owner 2026-12-29). Until the state lists its 2027 session, a run ends without saving anything.
@@ -8,16 +8,17 @@ run-name: "PA · Votes · Update ${{ (github.event_name == 'schedule' || inputs.
 # Source: Pennsylvania's one bulk export, through the hourly fetch cache the bill job uses. Internal: no page shows any of it, and the logs print counts only.
 on:
   schedule:
-    - cron: "47 10 * * *"         # GitHub starts it hours late (docs/knowledge/lis_api_safety.md): a bill filed yesterday is forecast today
+    - cron: "47 10 * * *"         # the backup, hours late: Cloudflare's clock starts it on time (worker/daily.js), and once.py lets only the first do the work
   workflow_dispatch:
     inputs:
       mode:
-        description: "write = save and seal; trial = the same, in tabs and seals of its own; dry-run = print counts only"
+        description: "write = save and seal now; scheduled = the same unless today's run is done (Cloudflare's clock uses it); trial = the same, in tabs and seals of its own; dry-run = print counts only"
         type: choice
         default: dry-run
-        options: [dry-run, trial, write]
+        options: [dry-run, trial, write, scheduled]
 
 permissions:
+  actions: read       # to see whether today's run is already done
   contents: write     # only to add seals (fingerprints, no forecasts) under refs/seals/; it never writes to a branch
 
 concurrency:
@@ -32,18 +33,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Was today's run already done?
+        id: once
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'scheduled' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/forecast_log/once.py
       - uses: actions/setup-python@v5
+        if: ${{ steps.once.outputs.go != 'no' }}
         with:
           python-version: "3.12"      # the locked forecasts' own version of scikit-learn needs it
       - name: Install
+        if: ${{ steps.once.outputs.go != 'no' }}
         run: pip install --quiet -c constraints.txt numpy pandas scikit-learn gspread google-auth requests pytz beautifulsoup4 pdfplumber pyyaml
       - name: Restore Pennsylvania's fetch cache (keeps the hourly cap across jobs)
+        if: ${{ steps.once.outputs.go != 'no' }}
         uses: actions/cache@v4
         with:
           path: .pa_cache
           key: pa-fetch-${{ github.run_id }}
           restore-keys: pa-fetch-
       - name: Save, seal and score
+        if: ${{ steps.once.outputs.go != 'no' }}
         env:
           PYTHONUNBUFFERED: "1"
           OMP_NUM_THREADS: "1"        # same answers on every machine
@@ -54,13 +65,13 @@ jobs:
           MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
         run: |
           case "$MODE" in
-            write)   python3 -u tools/forecast_log/run.py ;;
+            write|scheduled) python3 -u tools/forecast_log/run.py ;;
             trial)   python3 -u tools/forecast_log/run.py --trial ;;
             dry-run) python3 -u tools/forecast_log/run.py --dry ;;
             *)       echo "::error::unknown mode '$MODE'"; exit 1 ;;
           esac
       - name: Tell Slack the job failed
-        if: ${{ failure() && (github.event_name == 'schedule' || inputs.mode == 'write') && github.ref == 'refs/heads/main' }}
+        if: ${{ failure() && (github.event_name == 'schedule' || inputs.mode == 'write' || inputs.mode == 'scheduled') && github.ref == 'refs/heads/main' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

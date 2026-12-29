@@ -61,7 +61,7 @@ Pennsylvania 2025-26 and Virginia 2026, each cut back to what was known on the d
 ## Run it at night, not in the morning
 Virginia often votes on a bill the day after approving it. A run after the day's votes and before midnight would have been in time for all 3,857 next votes in 2026 (2,868 in 2025); a next-morning run for 93% (92%). Money committee: 98% against 93%
 in 2026. **GitHub's own schedule can't promise that:** it starts daily jobs 4.5 to 9 hours late as a rule ([[knowledge/lis_api_safety]]), so Virginia's half needs Cloudflare's clock.
-Pennsylvania's job, set for 5:47 in the morning Eastern, will usually start around midday or in the afternoon. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2025-26 did so within a day of filing.
+So Cloudflare's clock starts the jobs (below). Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2025-26 did so within a day of filing.
 
 ## The early warnings
 - **Worse than testing.** Each answer is held against how often past forecasts that sure came true (`expected.json`, every number year-ahead), one value per bill. It rings at 3 standard errors beyond a normal session's drift, on 60 bills or more.
@@ -80,10 +80,21 @@ Pennsylvania's job, set for 5:47 in the morning Eastern, will usually start arou
 - Pennsylvania's forecasts read 400 MB of past vote files for one fact, who sat on each committee. That is now a 17 KB file (`pa_seats.json.gz`), checked to give the same answers.
 - Virginia's own action file and the source the forecasts learned from agree on 609 of 610 money-committee bills in 2026.
 
+## Started on time, and only once a day
+The owner said yes to this and to the missed-day message on 2026-12-29.
+- **Two clocks.** Cloudflare's starts the job at 5:45 in the morning Eastern (`worker/daily.js`, with the key it already uses for Virginia's jobs). GitHub's own schedule stays as the backup, hours later.
+- **Before starting it,** Cloudflare asks GitHub whether today's run was already started. It asks every 15 minutes until 9:00, so a lost start, or one cancelled in line, is made good.
+- **Before working,** the job asks again (`once.py`): if a real run already succeeded today, it stops. Only one can work at a time, so two starts in the same second can't both save. If GitHub's list can't be read it goes ahead, because a second run only adds new bills and a skipped day is lost.
+- **A failed run** has told Slack; the later clock gives it one more try. A person's own `write` run always runs.
+- **Virginia's** needs its own workflow and one line in `DAILY_JOBS`, for example 22:30 to 23:45 Eastern. The window must end before midnight.
+- **Checked:** whole simulated days, winter and summer time, and both checks against GitHub's real run list. The real start itself can only be seen once this is on `main`.
+
 ## What is on and what isn't
 - **On:** Pennsylvania's daily job (`forecast_log.yml`; its time is in [[knowledge/lis_api_safety]]). It reads the export through the bill job's hourly cache. Until the state lists 2027-28 it ends without saving.
 - **Off:** Pennsylvania's co-sponsor lists. The yes was to saving and scoring forecasts, and the question didn't mention these. Signing dates missed can't be had later.
 - **Off:** Virginia. Its run is in `run_va.py`, which no job starts. It reads what the War Room's 2027 job reads (PR 396), which has no yes yet.
 - **A trial run** (`trial` in the job's menu) does everything for real on whatever session is current, in tabs ending `_Trial` and seals named `pa-trial`, so the record itself stays clean.
 - **Why Virginia has a file of its own:** the source check follows every import of a scheduled job, and one shared file made Pennsylvania's job look as if it read Virginia's files. It still sees one false link (a function named `features` in a locked Pennsylvania file, taken for the Virginia file of that name), so `VA.closed_session_files` is in the source register. The job itself reads none of those.
-- **Not watched yet:** a failed run tells Slack, but if GitHub never starts the job, nothing says so. A watch for that is built and tested on a branch, and waits for a yes. It is kept off the sites' Health pages, because those are for what visitors see.
+- **Watched from outside** (`forecast_watch.yml`, `watch.py`): when Virginia's calendar job finishes, which Cloudflare's clock starts, it looks up when this job last ran. After 36 hours without a finished run it tells Slack, at most once a day.
+  Rehearsed on GitHub's real run list with the clock set 41 hours ahead and a stand-in for Slack: one message, and none on a slow day. **Limits:** it hears of a missed day some 12 hours into the next one, not the same evening. It tells, but doesn't restart the job. A repeat start that finds the day already done still counts as a run, so it can put the message off by some hours. Off Cloudflare's and GitHub's clocks both, it is silent too.
+  It is kept off the sites' Health pages, because those are for what visitors see.
