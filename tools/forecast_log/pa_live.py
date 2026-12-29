@@ -81,7 +81,7 @@ def with_session(session: str, export: str, seats=()):
 
 
 def forecast(session: str, export: str, today: str, done=frozenset(), seats=()) -> tuple:
-    """([{bill, filed, committee, late, p: {version: chance}, cosponsors}], counts) for every bill not in `done`. Bills filed today wait a day,
+    """([{bill, filed, committee, late, p: {version: chance}}], counts) for every bill not in `done`. Bills filed today wait a day,
     because round 5 counts how many bills their sponsor files that day."""
     import pandas as pd
     with with_session(session, export, seats) as data:
@@ -100,7 +100,7 @@ def forecast(session: str, export: str, today: str, done=frozenset(), seats=()) 
         p = {"round 4": p4, "round 5": p5, "round 6": V6.ahead(F, G, [V6.signers_in_room(F, V6.room_seats(F), names)], (session,))}
     day = pd.Timestamp(today)
     return [{"bill": F.sid[i], "filed": filed[i], "committee": F.cmte[i], "late": int((day - F.intro[i]).days), "hard": bool(.2 <= p5[i] < .8),
-             "p": {k: round(float(v[i]), 4) for k, v in p.items()}, "cosponsors": len(names[i])} for i in np.flatnonzero(ready)], counts
+             "p": {k: round(float(v[i]), 4) for k, v in p.items()}} for i in np.flatnonzero(ready)], counts
 
 
 def cosigners(session: str, export: str) -> dict:

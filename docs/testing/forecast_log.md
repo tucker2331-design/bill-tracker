@@ -3,17 +3,17 @@ tags: [testing, prediction, virginia, pennsylvania]
 updated: 2026-12-29
 status: active
 answers: how do we know a forecast was made before the vote | how will the 2027 forecasts be scored | can someone change a forecast afterwards | how will we notice a forecast getting worse | when do Pennsylvania co-sponsors sign on
-open_loop: the daily job is built but switched off; it waits for the owner's yes, and Virginia's half also waits for the War Room's 2027 job (PR 396)
+open_loop: Pennsylvania's daily job starts saving when the state lists its 2027 session; co-sponsor lists and Virginia's half each still wait for the owner's yes, and Virginia's also for PR 396
 ---
 
 # The forecast record: saved before the vote, sealed, scored by itself
 
-The forecasts locked for 2027 were written to be run once, after the session. Nothing would have shown that an answer came before the vote. This record does (`tools/forecast_log/`). **No page shows it, and nothing runs until the owner says so.**
+The forecasts locked for 2027 were written to be run once, after the session. Nothing would have shown that an answer came before the vote. This record does (`tools/forecast_log/`). **No page shows it.** The owner said yes to the daily job on 2026-12-29 ("yes"); it starts with Pennsylvania.
 
 ## What a daily run does
 1. Stops if any locked file has changed, or if the saved record or its public seals don't agree.
 2. Asks the locked forecasts about what is still open. Each question is asked once, the first run after it comes up. The War Room's first-vote lists are saved again whenever they change, and the last one before the vote counts.
-3. Pennsylvania: also saves each bill's co-sponsor list when it changes. The state's file has no signing dates, so this is the only way to learn them, and they can't be had later.
+3. **Off, waiting for a yes** (`SAVE_LISTS` in `run.py`): Pennsylvania's co-sponsor lists, saved when they change. The state's file has no signing dates, so this is the only way to learn them, and they can't be had later.
 4. Adds the forecasts to the `Forecast_Log` tab, reads them back, then sends one line per entry to this repo: its number, time and seal, no forecast. The seal is a fingerprint of that entry and of the one before it.
 5. Scores every question that has been answered into `Forecast_Score`, and fails (Slack) if a warning below rings.
 
@@ -74,6 +74,9 @@ in 2026. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2
 - Pennsylvania's forecasts read 400 MB of past vote files for one fact, who sat on each committee. That is now a 17 KB file (`pa_seats.json.gz`), checked to give the same answers.
 - Virginia's own action file and the source the forecasts learned from agree on 609 of 610 money-committee bills in 2026.
 
-## To switch it on
-The owner says yes to: a daily job per state, permission for that job to write seals to this repo, one more daily read of files other jobs already read, and Slack messages when a warning rings. The job file waits in a draft pull request (`forecast_log.yml`: started by hand only, and even then it only prints counts unless told to write). Turning it on means adding its schedule there and its line in [[knowledge/lis_api_safety]]. Virginia's half needs PR 396 merged first.
-**What waiting costs:** Pennsylvania's bills start being filed in January. A forecast or a signing date missed then can't be made up.
+## What is on and what isn't
+- **On:** Pennsylvania's daily job (`forecast_log.yml`; its time is in [[knowledge/lis_api_safety]]). It reads the export through the bill job's hourly cache. Until the state lists 2027-28 it ends without saving.
+- **Off:** Pennsylvania's co-sponsor lists. The yes was to saving and scoring forecasts, and the question didn't mention these. Signing dates missed can't be had later.
+- **Off:** Virginia. It reads what the War Room's 2027 job reads (PR 396), which has no yes yet.
+- **A trial run** (`trial` in the job's menu) does everything for real on whatever session is current, in tabs ending `_Trial` and seals named `pa-trial`, so the record itself stays clean.
+- **Not watched:** a failed run tells Slack, but if GitHub never starts the job, nothing says so. It is kept off the sites' Health pages, because those are for what visitors see.

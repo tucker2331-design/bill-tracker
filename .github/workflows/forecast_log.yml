@@ -1,31 +1,27 @@
-name: "ALL · Votes · Update — forecast record"
+name: "PA · Votes · Update — forecast record"
 # Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
-run-name: "ALL · Votes · Update ${{ inputs.mode == 'write' && '· live write' || '· test run' }}"
+run-name: "PA · Votes · Update ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
 
-# SWITCHED OFF: no schedule. It runs only when someone starts it, and only "write" saves anything. The owner decides whether it runs daily.
-# What it does: saves what each locked 2027 forecast says before the vote, seals it, and scores it once the vote happens (docs/testing/forecast_log.md).
-# Also saves Pennsylvania's co-sponsor lists whenever they change, so signing dates are known from 2027 on.
-# Sources: Pennsylvania's one bulk export through the shared hourly fetch cache; Virginia's two bulk files, as the War Room job reads them. Nothing new is contacted.
-# Internal: no page shows any of it. The logs print counts only.
+# Saves what each locked 2027 forecast says about Pennsylvania's bills before anything happens to them, seals it, and scores it once it is settled
+# (docs/testing/forecast_log.md; owner 2026-12-29). Until the state lists its 2027 session, a run ends without saving anything.
+# Not in this job: Pennsylvania's co-sponsor lists (SAVE_LISTS in run.py) and Virginia. Neither has a yes yet.
+# Source: Pennsylvania's one bulk export, through the hourly fetch cache the bill job uses. Internal: no page shows any of it, and the logs print counts only.
 on:
+  schedule:
+    - cron: "47 10 * * *"         # early morning in Harrisburg: a bill filed yesterday is forecast today
   workflow_dispatch:
     inputs:
-      state:
-        description: "Which state's forecasts"
-        type: choice
-        default: pa
-        options: [pa, va]
       mode:
-        description: "write = save and seal; dry-run = forecast and print counts only"
+        description: "write = save and seal; trial = the same, in tabs and seals of its own; dry-run = print counts only"
         type: choice
         default: dry-run
-        options: [dry-run, write]
+        options: [dry-run, trial, write]
 
 permissions:
   contents: write     # only to add seals (fingerprints, no forecasts) under refs/seals/; it never writes to a branch
 
 concurrency:
-  group: ${{ inputs.state == 'pa' && 'pa-bill-tracker' || 'war-room-calls' }}      # one request at a time to each state's site, shared with the job that reads it
+  group: pa-bill-tracker      # one request at a time to www.palegis.us, shared with the bill job
   cancel-in-progress: false
 
 jobs:
@@ -42,21 +38,11 @@ jobs:
       - name: Install
         run: pip install --quiet -c constraints.txt numpy pandas scikit-learn gspread google-auth requests pytz beautifulsoup4 pdfplumber pyyaml
       - name: Restore Pennsylvania's fetch cache (keeps the hourly cap across jobs)
-        if: ${{ inputs.state == 'pa' }}
         uses: actions/cache@v4
         with:
           path: .pa_cache
           key: pa-fetch-${{ github.run_id }}
           restore-keys: pa-fetch-
-      - name: Restore Virginia's past sessions (pinned bytes)
-        if: ${{ inputs.state == 'va' }}
-        uses: actions/cache@v4
-        with:
-          path: tools/historical_cache/openstates_va/*.zip
-          key: openstates-va-${{ hashFiles('tools/historical_cache/openstates_va/manifest.json') }}
-      - name: Fetch any missing Virginia session, refusing bytes that differ from the manifest
-        if: ${{ inputs.state == 'va' }}
-        run: python3 tools/historical_cache/fetch.py fetch-openstates
       - name: Save, seal and score
         env:
           PYTHONUNBUFFERED: "1"
@@ -65,18 +51,22 @@ jobs:
           PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
           GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
           GITHUB_TOKEN: ${{ github.token }}
-          STATE: ${{ inputs.state }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
         run: |
-          if [ "$MODE" = "write" ]; then python3 -u tools/forecast_log/run.py "$STATE"; else python3 -u tools/forecast_log/run.py "$STATE" --dry; fi
+          case "$MODE" in
+            write)   python3 -u tools/forecast_log/run.py pa ;;
+            trial)   python3 -u tools/forecast_log/run.py pa --trial ;;
+            dry-run) python3 -u tools/forecast_log/run.py pa --dry ;;
+            *)       echo "::error::unknown mode '$MODE'"; exit 1 ;;
+          esac
       - name: Tell Slack the job failed
-        if: ${{ failure() && inputs.mode == 'write' && github.ref == 'refs/heads/main' }}
+        if: ${{ failure() && (github.event_name == 'schedule' || inputs.mode == 'write') && github.ref == 'refs/heads/main' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
           python3 -c 'import json, os, urllib.request
-          body = json.dumps({"text": "WARN [FORECAST_LOG/DATA_ANOMALY] ALL · Votes · Update stopped: a forecast is doing worse than in testing, or the record could not be saved. No site is affected. " + os.environ["RUN_URL"]}).encode()
+          body = json.dumps({"text": "WARN [FORECAST_LOG/DATA_ANOMALY] PA · Votes · Update stopped: a forecast is doing worse than in testing, or the record could not be saved. No site is affected. " + os.environ["RUN_URL"]}).encode()
           req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
           urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"

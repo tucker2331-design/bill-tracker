@@ -175,6 +175,7 @@ ok("state_checks.yml" not in va, "the other states' outside checks are not on Vi
 ok({"bill_tracker.yml", "calendar_worker.yml", "trust_surface_guard.yml", "incident_ledger.yml"} <= va,
    "Virginia keeps its own jobs and the shared guard + ledger")
 ok(not (va & {"pa_bill_tracker.yml", "ca_bill_tracker.yml", "ny_bill_tracker.yml"}), "no other state's bill job on VA")
+ok("forecast_log.yml" not in va, "Pennsylvania's forecast record is not on VA's surface")
 for st, own in (("PA", "pa_bill_tracker.yml"), ("CA", "ca_bill_tracker.yml"), ("NY", "ny_bill_tracker.yml")):
     got = {fn for fn, *_ in T.scheduled_workflows(state=st)}
     ok(got == {own, "state_checks.yml", "state_guard.yml", "state_incident_ledger.yml"}, f"{st} surface: {sorted(got)}")

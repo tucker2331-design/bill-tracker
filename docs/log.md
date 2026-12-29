@@ -8,12 +8,12 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
-## [2026-12-29] build | The job that would save the forecasts, no schedule
-Its own pull request, so a yes is one merge.
-- **Decided:** none; waits for the owner, [[testing/forecast_log]]
+## [2026-12-29] build | The forecast record runs daily for Pennsylvania
+The owner said yes to saving, sealing and scoring the 2027 forecasts every day. Nothing on any site changed.
+- **Decided:** yes to the daily job; Pennsylvania first, co-sponsor lists and Virginia off until each has its own yes, [[testing/forecast_log]]
 - **Learned:** none
 - **Ideas:** none
-- **Left over:** a schedule, and Virginia's half after the War Room's 2027 job, [[testing/forecast_log]]
+- **Left over:** Virginia's half after the War Room's 2027 job, and the co-sponsor lists, [[testing/forecast_log]]
 
 ## [2026-12-29] build | A record of every 2027 forecast, sealed before the vote (switched off)
 Saves, seals, scores and watches the locked forecasts in Virginia and Pennsylvania, and keeps Pennsylvania's co-sponsor lists as they change. Rehearsed on past sessions. Nothing runs and nothing on any site changed.
