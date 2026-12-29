@@ -262,6 +262,19 @@ check("days still run oldest first", [r["date"] for r in _read([_hb111[3], _hb11
 got = F.fetch(["HB9"], IDS, SOURCE, {}, lambda lid: _read(_hb111))
 check("the count reaches the job's report", got["events_skipped_withdrawn"], 1)
 
+print("where an action sent the bill")
+NUMBERS = {"26": "S05", "7": "H07", "10": "H10", "1": "S01"}
+SAID = [("SB102 reported and rereferred", "S04V475", "S0408", "Vote:26", "S05"), ("the same with the short vote number", "S4V475", "S0408", "Vote:26", "S05"),
+        ("HB1238 referred on by voice vote", "", "H0114", "Vote:7", "H07"),
+        ("SB228 failed motion points onward but moved nothing", "", "S1308", "Vote:26", ""),
+        ("SB102 'Left in', LIS's slip", "H10", "S0594", "Vote:10", ""), ("HB49 'Left in', a slip in the same chamber", "S01", "S0594", "Vote:1", ""),
+        ("continued: points at its own committee", "S5V985", "S0540", "Vote:26", ""),
+        ("points at a vote, not a committee", "H01V2612696", "H0105", "Vote:297483", ""),
+        ("a floor action", "SV768", "S5000", "Vote:26", ""), ("nothing at all", "", "", "", "")]
+for label, refid, code, to, want in SAID:
+    check(label, F.onward_code({"refid": refid, "event_code": code, "to": to}, lambda n: NUMBERS.get(n, "")), want)
+check("no live committee list: unknown, not guessed", F.onward_code({"refid": "S4V475", "event_code": "S0408", "to": "Vote:26"}, lambda n: ""), "")
+
 print("A refid that contradicts its own row's chamber places nothing (audit #182, real SB102 rows)")
 # LIS's event list, 2026-12-19: SB102 "Left in Finance and Appropriations", chamber code S, ReferenceNumber H10
 # (House Finance). Trusting the refid drew SB102 as crossed over into House Finance.

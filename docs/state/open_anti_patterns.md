@@ -62,8 +62,8 @@ now fills from LIS's per-bill events, but it picks WHICH bills to fetch from `BI
 session, an action posted at 2 pm reaches the bill card the next night, not the next 15-minute run. The calendar's
 Tier-B refresh keys on a HISTORY.CSV hash that can no longer change (its 6-hour TTL still refetches).
 **Worse than first written (measured 2026-12-28):** the calendar takes every bill action from this file and nothing else, and only counts what the file holds. The file has 0 rows after 2026-07-30, so from January 13 the
-calendar would show meetings with no bill actions on them, and no alarm would ring. 594 actions since November 1 are missing from it now. **Fix built, waiting for the owner's yes:** the calendar adds the missing actions from the
-`Bill_Events` tab the bill job already keeps, with no extra request to LIS, and rings when recent floor days have no bill action at all ([[testing/va_two_sources]]).
+calendar would show meetings with no bill actions on them, and no alarm would ring. 594 actions since November 1 are missing from it now. **Fixed for the calendar 2026-12-29:** it adds the missing actions from the
+`Bill_Events` tab the bill job already keeps, with no extra request to LIS, and rings when a chamber met and has no action, or a bill's own page is newer ([[testing/va_two_sources]]).
 **Also needed before a finished session or a retired file:** the bill job stops loudly if the file is ever empty.
 **Visible?** Yes, partly: `history_behind_lis` on Health catches anything `BILLS.CSV` has seen; same-day lag is not
 counted. **Fix options (decide before Jan 13):** (a) during a meeting window, also fetch events for bills on that day's
@@ -130,3 +130,10 @@ Health's bad-data stop switch also read "armed" when its cell could not be read;
 - Every new silent-fallback discovered: add here with location + fix plan + severity.
 - Every fix that lands: **do not delete the entry**. Mark it `status: resolved-in-<PR#>`, move it whole to [[state/resolved_anti_patterns]] and keep its number, because code comments and other pages point to it. This page's value is partly the ledger of debt paid down.
 - Link every entry to: the commit that introduced it (if known), the commit that fixes it (when landed), and the [[log]] entry for the fix PR.
+
+## 29. House committee agendas are read as empty, and nothing said so (found 2026-12-29)
+**Where:** `calendar_worker.extract_rogue_agenda`, tab `Agenda_Cache`.
+**What:** between January 14 and March 14, 2026 the calendar read 341 House agenda pages (`house.vga.virginia.gov/committees/<code>/agendas/<n>`) and found a bill on 1. LIS's docket file covers the Senate only, so of 1,701 House committee votes in 2026 none had been
+listed for the meeting beforehand (Senate: 2,281 of 2,303). The history file's "Placed on ... Agenda" lines were the only other sign, and it stopped in July. A visitor sees the meeting and its agenda link, never the bills.
+**Visible?** From 2026-12-29 yes: once a chamber's committees have voted on 20 bills in two weeks and we had listed under 90%, the calendar job warns; any meeting with none listed is named. **Being fixed** in the thread "Hunt bugs in code and pages", before
+January 13. **Linked from** [[state/current_status]].

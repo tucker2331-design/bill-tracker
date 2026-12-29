@@ -7,6 +7,13 @@ answers: how does the calendar get built | how does the calendar pick a meeting 
 
 # Calendar Worker Pipeline Architecture
 
+
+## Where bill actions come from while HISTORY.CSV is frozen
+HISTORY.CSV stopped on 2026-07-30 ([[state/open_anti_patterns]] #22). `fill_history_from_bill_events` adds the actions it lacks from the `Bill_Events` tab the bill job keeps, with no request to LIS. If the file moves again its rows win.
+On those rows LIS's action code names the committee, and what the action points at names where the bill went. Alarms: bills whose newest action on
+their own page is missing here (`calendar_actions_behind`), a recent day a chamber met with no action by it (`calendar_floor_days_silent`), bills LIS's fields don't place (`bills_place_unknown`), and committee votes on bills we never
+listed for that meeting (`meetings_unlisted`). Evidence: [[testing/va_two_sources]].
+
 ## Data Flow
 
 ```

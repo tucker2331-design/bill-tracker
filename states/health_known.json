@@ -19,6 +19,22 @@
     "recheck_by": "2027-01-27"
    },
    {
+    "name": "LIS files that stopped updating",
+    "status": "over limit",
+    "detail_starts": "1",
+    "why": "LIS stopped updating its history file on 2026-07-30 (assumptions_audit #181). The bill list takes newer actions from LIS's per-bill records instead; the calendar will too from its planned December 31 release (open_anti_patterns #22). The check could not see the file until 2026-12-29 (#231).",
+    "clears_when": "LIS updates HISTORY.CSV again",
+    "recheck_by": "2027-01-20"
+   },
+   {
+    "name": "Alert · bill job · Upstream data quirk",
+    "status": "heads up",
+    "detail_starts": "LIS files that stopped updating: HISTORY.CSV",
+    "why": "The same frozen history file as the line above.",
+    "clears_when": "with the line above",
+    "recheck_by": "2027-01-20"
+   },
+   {
     "name": "Governor action codes",
     "status": "?",
     "detail_starts": "",
