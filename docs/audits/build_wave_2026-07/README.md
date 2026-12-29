@@ -1,11 +1,14 @@
 ---
 tags: [audit, plan, execution-spec, product, frontend, worker]
-updated: 2026-07-13
-status: active
+updated: 2026-12-29
+status: archived
 answers: what was planned to be built in July 2026
 ---
 
 # BUILD WAVE 2026-07 — the priority-ordered execution queue for Opus
+
+> **Closed 2026-12-29. Don't work from this queue.** Built: the card bundle, the incident counter, the weekly look for new state feeds, the War Room and the docket-hour tool. Still open: the **Changes tab**, waiting for 2027 activity
+> ([[architecture/change_ledger]]), and the look at sample LIS pages, cut down for our limits ([[architecture/incident_counter]] §1b).
 
 > **What this is (read first):** the owner ran a multi-round product-ideation + design cycle with Fable
 > (2026-07-13, [[ideas/lobbyist_jtbd_ideation]] §8–8d) and asked Fable to bank a meticulous execution spec
