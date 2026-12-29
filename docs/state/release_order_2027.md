@@ -28,6 +28,7 @@ with both on they agreed on all 2,177 bill-days before a first vote that we hold
 ## What was checked
 - After each step, and with each of 1 to 4 undone from the full set: every offline test in the two test workflows passed, except `test_brain.py`, which fails in this container on plain `main` too and passes on GitHub.
 - The pages, with everything on, Pennsylvania's lists included: signed out (Virginia, Pennsylvania, California), signed in (Virginia, Pennsylvania), 1440 and 390 pixels wide. No script errors signed in, no sideways scrolling, no broken words. Signed out shows only the sign-in page and every data request is refused.
+- Everything together, on five later dates from January 12, 2027 to January 2029: 465 of 465 test runs passed.
 - The legislator page still matches its design file exactly (0 pixels).
 
 ## What it turned up
