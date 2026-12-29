@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] test | The forecast record's first real runs
+A trial on last session's bills, then a real run, which correctly saved nothing because the 2027 session isn't listed yet.
+- **Decided:** none
+- **Learned:** the real sheet and the real GitHub seal both work; a second day's entry and a real score are still unproven, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** look at the first run that saves 2027 bills, [[testing/forecast_log]]
+
 ## [2026-12-29] build | The forecast record runs daily for Pennsylvania
 The owner said yes to saving, sealing and scoring the 2027 forecasts every day. A trial on the real sheet saved, read back and sealed 2,981 forecasts. Nothing on any site changed.
 - **Decided:** yes to the daily job; Pennsylvania first, co-sponsor lists and Virginia off until each has its own yes, [[testing/forecast_log]]
