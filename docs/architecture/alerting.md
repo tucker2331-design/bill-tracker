@@ -82,6 +82,11 @@ email **and** Slack.
 - **Slack (sentinel):** `🚨 *Accuracy Sentinel FAILED* (calendar) — N invariant(s): STALENESS: …`
 - **GitHub email:** standard Actions "run failed" email linking the failed run.
 
+## Which Slack the messages go to
+Our own **Bill-Tracking** workspace, never Voters of Tomorrow's (owner, 2026-12-29: "make sure it's going to our slack server though not voters of tomorrows"). Every job uses the one
+`SLACK_WEBHOOK_URL` secret, and a webhook can post only to the channel it was made for. It was made in Bill-Tracking on 2026-06-16. The secret can't be read back, so the check is to run
+`slack_webhook_test.yml` and see where its message lands. Do that after any change of the secret.
+
 ## Wiring Slack (one-time, owner action)
 1. Create a Slack **Incoming Webhook** (Slack → app → Incoming Webhooks → Add to a channel) and copy the webhook URL.
 2. Add it as a **repo secret** named `SLACK_WEBHOOK_URL` (Settings → Secrets and variables → Actions → New repository secret).

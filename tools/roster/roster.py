@@ -138,15 +138,8 @@ class RosterFetcher:
                 self.stats["member_detail_miss"] += 1
         return members
 
-    def subcommittees(self, committee_id):
-        """One committee's subcommittees, same shape as `committees`. LIS's plain list holds standing committees only;
-        its own committee page asks for the children with `parentCommitteeID` (read from the site's code, then checked
-        on H18 in 20261 and 20271: 4 each, numbered H18001 to H18004, 2026-12-28)."""
-        return [c for c in self.committees(parent=committee_id) if c["parent_id"] == committee_id]
-
-    def committees(self, parent=None):
-        r = self._request(COMMITTEE_LIST_URL, {"sessionCode": self.session_code,
-                                               **({"parentCommitteeID": parent} if parent is not None else {})})
+    def committees(self):
+        r = self._request(COMMITTEE_LIST_URL, {"sessionCode": self.session_code})
         if getattr(r, "status_code", 0) != 200:
             self.stats["committee_miss"] += 1
             return []

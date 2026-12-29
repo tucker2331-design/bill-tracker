@@ -1,9 +1,9 @@
 ---
 tags: [ideas, product, legislators, portfolio, owner-idea, design-research]
-updated: 2026-12-29
+updated: 2026-12-20
 status: active
-open_loop: VA and PA are live (both 2026-12-20; PA via #331, first write 15:16 UTC, 288 members). Owner calls left: empty-section wording (a fix is ready with pictures, see "Unfinished parts"); "Laws they work on" has no structural source in either state; PA 2023–24 votes withheld (Open States left 35 voter ids blank). CA when its stats resume.
-answers: what is on a legislator page and why | which parts of the pages are unfinished | why does Our history show [date] and [name] | what is the smallest useful Our history
+open_loop: VA and PA are live (both 2026-12-20; PA via #331, first write 15:16 UTC, 288 members). Owner calls left: empty-section wording (incl. PA's committee column between sessions: today the reason is only in the (i) note); "Laws they work on" has no structural source in either state; PA 2023–24 votes withheld (Open States left 35 voter ids blank). CA when its stats resume.
+answers: what is on a legislator page and why
 ---
 
 # The legislator portfolio — a member as a whole
@@ -114,25 +114,6 @@ page says so. Previewed on PA live data (Joe Webster, 98 bills) at desktop and p
 3. Owner calls: what an empty section says (a member with no co-signing pattern shows an empty table today), and VA
    "Laws they work on" — LIS names Code sections only in bill text, which is internal-only under Standard #3 (the PA
    demo's law list is title-parsed, which has the same problem and needs the same answer).
-
-## Unfinished parts (checked 2026-12-29; fixes ready, NOT live, waiting for the owner)
-The patch and pictures are in the project's files under `unfinished-pages/` (applies on main at `47cb80f5`). It makes the page's design file v10, marked "waiting for the owner" in its manifest, so record the approval there before merging. Design match 0 pixels; site tests pass.
-
-| Seen today | After |
-|---|---|
-| "Our history": two rows of [date] [meeting] [name] [note], VA and PA, every member | section gone until it is real |
-| "Our members here: [count from your member list…]" | row gone; it would need members' addresses |
-| "Laws they work on", always empty | row shows only when there is something in it |
-| "Registered voters: not in the source yet" | row gone until there is a source |
-| Virginia elections: "not loaded yet" about 8 times | said once; the section stays (owner 2026-12-20) |
-| Nobody meets the co-signing rule: headings over nothing | "No one meets the rule: 10 or more bills, at 1.5 times their usual rate." |
-| No committee seats (PA between sessions): blank, reason hidden in the (i) | the reason is shown |
-| Bills from an earlier session look clickable and do nothing | plain rows, and the list says how many have no page |
-| Blank screen for 1 to 3 seconds | "Loading…" |
-| California bills: "Principal_Coauthor", "House" for the Assembly | "Principal Coauthor", "Assembly" |
-| Health "1 open problems", three jobs all named "Shape watch"; Team page setting names; calendar note jargon | plain words |
-
-**Smallest useful "Our history" (not built):** put the bill page's "Log a contact" form on the legislator page, with the list of past contacts under it. The saved contact already has a place for the member (`interactions.member_number`, `worker/contacts.js`), so no database change. Leave out "their position" and "asked to sponsor" at first: nothing saves those today.
 
 ## 1. Why a whole-member page, and what exists
 - The drafting room's hardest question — *who carries it?* — is a question about a person, not a bill. So is "who do we

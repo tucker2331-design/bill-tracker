@@ -14,7 +14,7 @@ Owner: *"there was some stuff about new war room stuff you wanted approved"*. No
   War Room page: how a legislator voted on our bills, Pennsylvania example (https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo, [[ideas/legislator_portfolio]] §8).
 - **Owner, same day:** *"what is this replacing or adding dont we alr have some similar?"* Checked on the current builds: the demo's floor member list nearly repeats the
   live Members list (which covers a bill's first vote only); the money committee box is new. Recommendation cut to that box alone. No legislator page shows votes on the team's bills.
-- **Found while checking (now built, waiting for the owner's look: [[architecture/war_room_lists]]):** the live Members list is blank for every 2027 bill. `war_room_calls.yml` is started by hand and `serve_calls.py` replays 2026 only, so it stays
+- **Found while checking:** the live Members list is blank for every 2027 bill. `war_room_calls.yml` is started by hand and `serve_calls.py` replays 2026 only, so it stays
   blank in session until a 2027 run is built. Either forecast needs the same live data. The live legislator page's contact log still shows `[date]` and `[name]` placeholders.
 - **Approved and live since 2026-12-21:** House and Senate lanes, and click a day for its timeline (shared code, so Pennsylvania has them too).
 - **Agreed 2026-12-16, built and approved 2026-12-28 (the owner picked "Put it live" on the picture):** five position words (Support, Support if amended, Watching, Oppose unless amended,

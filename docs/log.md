@@ -1,6 +1,6 @@
 ---
 tags: [log, meta]
-updated: 2026-12-29
+updated: 2026-12-28
 status: active
 ---
 
@@ -8,49 +8,33 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
+Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
+- **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]
+- **Learned:** how both were rehearsed, and what they can't catch, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** none
+
+## [2026-12-29] test | How late GitHub starts a daily job
+Asked while building a warning for a day the forecast record never runs. Earlier notes said daily jobs arrive on time; they don't.
+- **Decided:** none
+- **Learned:** daily jobs run every day but typically 4.5 to 9 hours late, and never more than 32.9 hours apart, [[knowledge/lis_api_safety]]; Virginia's night run can't rely on GitHub's schedule, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** the missed-day warning waits for a yes, [[testing/forecast_log]]
+
+## [2026-12-29] test | The forecast record's first real runs
+A trial on last session's bills, then a real run, which correctly saved nothing because the 2027 session isn't listed yet.
+- **Decided:** none
+- **Learned:** the real sheet and the real GitHub seal both work; a second day's entry and a real score are still unproven, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** look at the first run that saves 2027 bills, [[testing/forecast_log]]
+
 ## [2026-12-29] build | The forecast record runs daily for Pennsylvania
-The owner said yes to saving, sealing and scoring the 2027 forecasts every day. Nothing on any site changed.
+The owner said yes to saving, sealing and scoring the 2027 forecasts every day. A trial on the real sheet saved, read back and sealed 2,981 forecasts. Nothing on any site changed.
 - **Decided:** yes to the daily job; Pennsylvania first, co-sponsor lists and Virginia off until each has its own yes, [[testing/forecast_log]]
 - **Learned:** none
 - **Ideas:** none
 - **Left over:** Virginia's half after the War Room's 2027 job, and the co-sponsor lists, [[testing/forecast_log]]
-
-## [2026-12-29] test | Every change waiting on the owner, released and undone in a copy
-All of them were applied in order, one at a time and together, tested, looked at, and each undone again. Nothing went live.
-- **Decided:** none; the order is a recommendation, [[state/release_order_2027]]
-- **Learned:** the changes work together in that order, and one undo needs care, [[state/release_order_2027]]; our Members lists put 9 of 513 bills in the wrong committee for some days, fixed, [[architecture/war_room_lists]]
-- **Ideas:** none
-- **Left over:** the owner's yes to each, [[state/current_status]]
-
-## [2026-12-29] design | Unfinished parts of the pages: fixes ready, not live
-Every page in Virginia, Pennsylvania and California was opened and its buttons pressed. The unfinished parts are nearly all on the legislator page. The fixes are a saved patch with before and after pictures, not merged, because they change what visitors see.
-- **Decided:** none; the owner sees the pictures and says yes or no
-- **Learned:** what was unfinished, what each fix does, and the smallest useful "Our history", [[ideas/legislator_portfolio]]
-- **Ideas:** none
-- **Left over:** the owner's yes, then apply the patch, [[state/current_status]]
-
-## [2026-12-28] build | Pennsylvania's Members lists (built, not switched on)
-A job collects every member's vote, checks it, and calls how each committee member would vote. Run by hand only; the site shows none of it. A yes to Virginia's lists turns on nothing here.
-- **Decided:** none; the owner sees pictures and says yes or no
-- **Learned:** right 96.8% on last session's votes, never worth calling a "no", and shaky just after a chamber changes hands, [[testing/pa_member_calls]]; the fuller member history makes Virginia's lists no more right, [[architecture/war_room_lists]]; how far committee votes can be checked, [[knowledge/pa_votes_sources]]
-- **Ideas:** none
-- **Left over:** the owner's yes, then a schedule once the 2027 committees are named, [[state/current_status]]
-
-## [2026-12-28] research | Pennsylvania's member votes: a source that works
-Pennsylvania publishes floor totals but not names, and no committee votes in bulk. Open States has all of it for free, and matched the state's own totals on all 418 floor votes we could compare. PA's two vote feeds were read three times each
-through our own polite reader; no page was read vote by vote.
-- **Decided:** none
-- **Learned:** the sources, what each lacks, and how the check went, [[knowledge/pa_votes_sources]]
-- **Ideas:** none
-- **Left over:** measure the delay in January, then a daily job and the live run, [[knowledge/pa_votes_sources]]
-
-## [2026-12-28] build | Virginia's 2027 Members lists fill themselves (built, not switched on)
-The War Room's Members list was blank for every 2027 bill, because its job only replayed last session. The new daily run finds the room that takes a bill's first vote, reads who sits there and makes the
-calls. Tested on 2026 as if it were four different days, then on real 2027 bills in a tab no page reads. LIS pages looked at by hand: 11 (committee and subcommittee lists, two rosters, two developer pages, the site's code file, two bulk files).
-- **Decided:** none; the owner sees the result before it goes live
-- **Learned:** when lists can be made, how right they are weeks and days ahead, and what each run assumes, [[architecture/war_room_lists]]; subcommittee lists come from the committee endpoint, [[knowledge/lis_api_reference]]
-- **Ideas:** none
-- **Left over:** the owner's yes or no, [[state/current_status]]
 
 ## [2026-12-29] build | A record of every 2027 forecast, sealed before the vote (switched off)
 Saves, seals, scores and watches the locked forecasts in Virginia and Pennsylvania, and keeps Pennsylvania's co-sponsor lists as they change. Rehearsed on past sessions. Nothing runs and nothing on any site changed.

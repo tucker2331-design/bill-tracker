@@ -86,21 +86,6 @@ export interface StateConfig {
      *  classes. A state whose calendar comes from its bill export has none of these, so they are not read or drawn. */
     calendarWorker: boolean;
   };
-  /** How this state's member calls read (used only when features.predictions is on; data/warroom.ts). */
-  memberCalls: {
-    /** The counts beside each member, in the words this state uses: the tab's key and its label. */
-    evidence: [string, string][];
-    /** One line under the heading, "" for none. */
-    note: string;
-    /** The same warning in a few words, after "needs N yes of M" on a War Room card, "" for none. */
-    cardNote: string;
-    /** When the model makes a call, in one plain sentence (the War Room list's footnote). */
-    rule: string;
-    /** False where the model never calls a member "no": the "no" count is then left out instead of always reading 0. */
-    callsNo: boolean;
-    /** True where the tab is too big to read whole: the list reads the counts, a bill page reads its own row. */
-    readPerBill: boolean;
-  };
   /** Health's outside checks: the Guard_Status row that independently checks each category, and what it proves.
    *  Virginia: its guard workflows; PA/CA: tools/verification/state_checks.py ("check:accuracy" …). */
   outsideChecks: { cat: "Accuracy" | "Completeness" | "Stability" | "Freshness"; check: string; label: string; proves: string }[];

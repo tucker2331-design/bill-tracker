@@ -44,7 +44,6 @@ table is shared: the same in every state.**
 | Whether there is a pipeline map | Today |
 | Whether there is a War Room | Today; Today: the pipeline map; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page |
 | Whether vote forecasts are shown | War Room list; War Room bill page |
-| How member vote calls are worded | War Room list; War Room bill page |
 | Whether committee members are listed | Search; War Room bill page; Legislator list and the older member page; Legislator page |
 | Whether bill summaries are shown | Today; Today: the pipeline map; Search; War Room list; War Room bill page |
 | How many Health checks the state has | Health |

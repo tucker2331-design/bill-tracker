@@ -27,7 +27,6 @@ from __future__ import annotations
 import collections
 import datetime
 import glob
-import io
 import os
 import pickle
 import re
@@ -80,13 +79,7 @@ def _export_path(session):
 
 
 def parse_session(session):
-    with open(_export_path(session), "rb") as f:
-        return parse_export(f.read(), session)
-
-
-def parse_export(blob, session):
-    """One export ZIP's bytes (a committed one, or the live session's from PA) -> the session's bills."""
-    z = zipfile.ZipFile(io.BytesIO(blob))
+    z = zipfile.ZipFile(_export_path(session))
     x = ET.fromstring(z.read(z.namelist()[0]))
     year = int(session.split("_")[0])
     bills, resolutions = [], 0

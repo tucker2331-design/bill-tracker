@@ -138,23 +138,6 @@ CONTROL = {
     2027: ("Democratic", "Democratic"),
 }
 
-def pair_companions(titles, ids):
-    """{bill: its twin in the other chamber}: exact title, else same subject half + >=0.6 title token overlap."""
-    bys = collections.defaultdict(list)
-    for i in ids: bys[subj(titles[i])].append(i)
-    comp = {}
-    for sj, same in bys.items():
-        if not sj: continue
-        for h in same:
-            for s in same:
-                if h[0] == s[0] or h >= s: continue
-                ok = norm(titles[h]) == norm(titles[s])
-                if not ok:
-                    A, B = toks(titles[h]), toks(titles[s])
-                    ok = A and B and len(A & B) / len(A | B) >= 0.6
-                if ok: comp[h] = s; comp[s] = h
-    return comp
-
 def build():
     party, person = _party_lookup()
     sessions, bills = {}, []
@@ -190,7 +173,20 @@ def build():
             first_seen.setdefault(key, year)
             first_seen[key] = min(first_seen[key], year)
         real = [x for x in b if re.match(r"^[HS]B ", x["identifier"])]
-        comp = pair_companions(titles, [x["identifier"] for x in real])
+        # companion pairing: exact title, else same subject-half + >=0.6 title token overlap
+        bys = collections.defaultdict(list)
+        for x in real: bys[subj(x["title"])].append(x["identifier"])
+        comp = {}
+        for sj, ids in bys.items():
+            if not sj: continue
+            for h in ids:
+                for s in ids:
+                    if h[0] == s[0] or h >= s: continue
+                    ok = norm(titles[h]) == norm(titles[s])
+                    if not ok:
+                        A, B = toks(titles[h]), toks(titles[s])
+                        ok = A and B and len(A & B) / len(A | B) >= 0.6
+                    if ok: comp[h] = s; comp[s] = h
         sessions[code] = {"year": year, "majority": maj, "n_bills": len(b)}
         for x in real:
             bid = x["identifier"]; nm = chief.get(bid)

@@ -139,7 +139,7 @@ jobs:
           node web/src/states/__tests__/ca.regression.mjs
       # The Worker's auth + team gate had tests but no runner. Stdlib node only, no network.
       - name: Worker tests (auth, team gate)
-        run: node worker/test_auth.mjs && node worker/test_session.mjs && node worker/test_team.mjs && node worker/test_teamdb.mjs && node worker/test_positions.mjs && node worker/test_sheets.mjs && node worker/test_contacts.mjs && node worker/test_alerts.mjs && node worker/test_ticks.mjs && node worker/test_headers.mjs && node worker/test_districts.mjs
+        run: node worker/test_auth.mjs && node worker/test_session.mjs && node worker/test_team.mjs && node worker/test_teamdb.mjs && node worker/test_positions.mjs && node worker/test_sheets.mjs && node worker/test_contacts.mjs && node worker/test_alerts.mjs && node worker/test_ticks.mjs && node worker/test_daily.mjs && node worker/test_headers.mjs && node worker/test_districts.mjs
 
   structural-tests:
     runs-on: ubuntu-latest
@@ -173,8 +173,6 @@ jobs:
             test_governor_eventcode_drift.py \
             test_states.py \
             test_pa_intake.py \
-            test_pa_votes_feed.py \
-            test_pa_member_votes.py \
             test_ca_intake.py \
             test_secret_scan.py \
             test_workflow_permissions.py \
