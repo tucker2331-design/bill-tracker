@@ -1,24 +1,25 @@
 name: "ALL · Archive · Update — save a session before it ends"
 
 # Copies every tab of one state's sheet that holds the current session into the archive workbook, reads each copy back and
-# compares it cell for cell. Nothing is ever replaced or deleted. The bill jobs do the same by themselves in the moment
+# compares it cell for cell, and keeps the bill list where the state's site can read it. No good copy is ever replaced. The bill jobs do the same by themselves in the moment
 # before a new session replaces the old one, and refuse to replace it if the copy fails (session_copy.py `gate`).
-# `check` reads every listed copy back. `history` lists Google's own saved versions of a sheet; both write nothing.
+# `check` reads every copy back. `history` lists Google's own saved versions of a sheet; both write nothing. `recover` saves the
+# finished session one of those versions holds, in the same places and with the same proof.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "save | check | history"
+        description: "save | check | history | recover"
         type: choice
         default: save
-        options: [save, check, history]
+        options: [save, check, history, recover]
       state:
         description: "which state's sheet"
         type: choice
         default: PA
         options: [PA, NY, CA, VA]
       revision:
-        description: "history only: a version id, to see what that version holds"
+        description: "history: a version id, to see what it holds; recover: the version to save"
         type: string
         default: ""
 

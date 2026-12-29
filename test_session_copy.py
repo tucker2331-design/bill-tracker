@@ -102,18 +102,18 @@ def ring(live, prior=PRIOR, session="2027_0", today=TODAY, verdict=OK):
 
 live, archive = world()
 lines = C.save(live, "PA", "2025_0", NOW)
-ok(len(archive.tabs) == 7 and all(len(copies(archive, t.title)) == 1 for t in live.tabs[:6]) and not copies(archive, "Metrics_History"),
+ok(len(archive.tabs) == 7 and all(len(copies(archive, t.title)) == 1 for t in live.tabs[:6]) and len(live.tabs) == 8 and not copies(archive, "Metrics_History"),
    f"every tab but the logs, a tab nobody listed included: {[t.title for t in archive.tabs]}")
 ok(all(C.read(copies(archive, t.title)[0]) == C.read(t) for t in live.tabs[:6]), "row for row")
 ok(all(t.locked for t in archive.tabs[1:]) and not archive.tabs[0].locked, "the copies are locked, nothing else is touched")
-ok("HOLDS NO ROWS" in lines[3] and "HOLDS NO ROWS" not in lines[0], "an empty list is saved and said to be empty")
-ok(all("already saved" in x for x in C.save(live, "PA", "2025_0", NOW + datetime.timedelta(9))) and len(archive.tabs) == 7,
+ok("HOLDS NO ROWS" in lines[4] and "HOLDS NO ROWS" not in lines[0], "an empty list is saved and said to be empty")
+ok(all("already" in x for x in C.save(live, "PA", "2025_0", NOW + datetime.timedelta(9))) and len(archive.tabs) == 7,
    "a later run copies nothing")
 ok(C.check(live) == [], "every copy reads back")
 
 live.tabs[1].grid = [["Date", "Bill"]]                                   # emptied before the rollover (open_anti_patterns #19)
 out = C.save(live, "PA", "2025_0", NOW)
-ok([len(t.grid) for t in copies(archive, "Sheet1")] == [4, 1] and "changed since" in out[1], "an emptied tab is saved beside the good copy, never over it")
+ok([len(t.grid) for t in copies(archive, "Sheet1")] == [4, 1] and "changed since" in out[2], "an emptied tab is saved beside the good copy, never over it")
 
 copies(archive, "Bill_Tracker")[0].grid[7][1] = "changed"
 ok(len(C.check(live)) == 1, "a copy changed afterwards is named")
@@ -191,12 +191,56 @@ for after in (False, True):
                 live.tabs[0].grid[0] = ["Bill", "Title", json.dumps(prior)]
             points += reached
             ok(ring(live, prior=prior) == OK and C.check(live) == [], f"call {at}, {down} lost: the next good run saves everything")
+            ok(C.fingerprint(C.read(live.worksheet("Bill_Tracker 2025_0"))) == C.fingerprint(C.read(live.tabs[0])), "and the pages' copy is whole")
+            ok(len(live.tabs) == 8, "one pages' copy")
             ok(len(archive.tabs) == 7 and all(t.locked for t in archive.tabs[1:]), f"call {at}, {down} lost, after={after}: one locked copy of each tab")
             if not reached:
                 break
 ok(points > 60, f"the outage was tried at every call ({points})")
 live.tabs[0].grid[3][1] = "a new title"
 ok("changed since" in C.save(live, "PA", "2025_0", NOW)[0], "a real change is still copied")
+
+# The pages' copy: the finished bill list in the state's own sheet, where an old star or link finds its bill
+live, archive = world()
+live.tabs[0].grid[0].append(json.dumps(PRIOR))
+C.save(live, "PA", "2025_0", NOW)
+page = live.worksheet("Bill_Tracker 2025_0")
+ok(C.read(page) == C.read(live.tabs[0]) and page.locked and C.session_in(page.grid, "session_code") == "2025_0", "whole, locked, and it names its session")
+ok(not [t for t in archive.tabs if "Bill_Tracker 2025_0 " in t.title], "a pages' copy is not archived as a tab of its own")
+whole = copy.deepcopy(live.tabs[0].grid)
+live.tabs[0].grid = whole[:200]                                          # the list lost half its bills before the rollover
+ok(ring(live) == OK and len(C.read(page)) == 400 and any("kept as it is, it has 200 bill(s)" in x for x in C.save(live, "PA", "2025_0", NOW)),
+   "never replaced by a list that lacks one of its bills")
+live.tabs[0].grid = whole + [["HB400", "one more"]]
+ok(ring(live) == OK and len(C.read(page)) == 401, "a fuller list does replace it")
+page.grid[5] = ["HB_BAD", "x"]                                           # damaged: it matches nothing the archive holds
+ok(ring(live) == OK and C.read(page) == C.read(live.tabs[0]), "a damaged one is written again, whatever bills it seems to have")
+live, archive = world()
+live.damage = lambda g: g[:-1]
+ok(ring(live)[0] is False, "it can't be made whole: the new session waits")
+live.damage = lambda g: g
+ok(ring(live) == OK and len(live.tabs) == 8 and len(live.worksheet("Bill_Tracker 2025_0").grid) == 400, "and is finished by the next run")
+live, archive = world()
+live.tabs[0].title = "NY_Bill_Tracker"
+C.save(live, "NY", "2025", NOW)
+ok(len(live.tabs) == 7, "New York has no site, so it gets no pages' copy")
+ok(not C._is_pages_copy("PA", "Bill_Tracker old") and C._is_pages_copy("PA", "Bill_Tracker 2025_0"), "only a real session's name is left out of the archive")
+
+# A finished session taken from an older version of the sheet
+live, archive = world()
+old = {"Bill_Tracker": [["Bill", "", json.dumps(PRIOR)], ["HB1", None, 3.0], ["HB2", True, 1.5]], "Metrics_History": [["log"]]}
+now_on_tab = copy.deepcopy(live.tabs[0].grid)
+got = C.save(live, "PA", "2025_0", NOW, (), {t: C.exact(g) for t, g in old.items()})
+ok(len(archive.tabs) == 2 and C.read(archive.tabs[1])[1:] == [["HB1", "", 3], ["HB2", True, 1.5]] and C.check(live) == [], f"saved from the old version: {got}")
+ok(live.tabs[0].grid == now_on_tab and len(live.worksheet("Bill_Tracker 2025_0").grid) == 3, "the live list is untouched, the pages get the old one")
+for bad in (datetime.datetime(2026, 1, 1), "x" * C.XLSX_CELL):
+    try:
+        C.exact([["a"], [bad]])
+        refused = False
+    except C.NotSaved:
+        refused = True
+    ok(refused, "a cell the old version can't give back exactly is refused, never guessed")
+ok(C.session_in([["Bill", "{not json}"]], "session_code") == "" and C.session_in([], "session_code") == "", "no session is named")
 
 live, archive = world()
 ok(ring(live, prior={"session_code": "2031_0", "records_written": 3}) == OK and len(archive.tabs) == 1, "a session wrongly read has nothing to save")
