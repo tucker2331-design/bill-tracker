@@ -2,6 +2,7 @@
 tags: [workflow, feedback, doctrine]
 updated: 2026-07-15
 status: active
+answers: may I leave work half finished for a new idea
 ---
 
 # Hardening is non-negotiable — a new direction never leaves in-flight work unhardened

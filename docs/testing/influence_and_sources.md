@@ -2,6 +2,7 @@
 tags: [testing, calibration, sources, compliance, fate, influence]
 updated: 2026-10-14
 status: active
+answers: does testimony change votes | do bills that cost money fail more | does the chair's support matter
 open_loop: 38 of 1,578 2026 fiscal statements still unfetched (repeated connection drops); rerun fiscal_statements.py fetch 2026, then parse + fiscal_effect.py to confirm nothing moves.
 ---
 

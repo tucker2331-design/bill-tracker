@@ -2,6 +2,7 @@
 tags: [research, literature, prediction]
 updated: 2026-10-25
 status: active
+answers: what does published research say about predicting votes
 ---
 
 # Legislator vote prediction: literature survey and ideas for the "hard third"

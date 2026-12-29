@@ -2,6 +2,7 @@
 tags: [meta, vault]
 updated: 2026-05-11
 status: active
+answers: how is the notes folder organised | where do I start in the notes
 ---
 
 # Project Brain — Vault Entry

@@ -2,6 +2,7 @@
 tags: [architecture, audit, scalability, standards]
 updated: 2026-07-10
 status: active
+answers: does the calendar meet our eight standards | what debt is left in the calendar engine
 ---
 
 # Scalability & Sustainability Audit — Standards Compliance

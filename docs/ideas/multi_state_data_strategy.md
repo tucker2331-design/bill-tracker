@@ -2,6 +2,7 @@
 tags: [ideas, architecture, multi-state, strategy, data, trust]
 updated: 2026-06-24
 status: vision
+answers: what do we do for a state without a good data feed | bulk files or web pages
 ---
 
 # Multi-State Data Strategy — bulk-as-truth + provisional speed layer

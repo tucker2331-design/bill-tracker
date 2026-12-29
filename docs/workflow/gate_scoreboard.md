@@ -2,6 +2,7 @@
 tags: [workflow, process, audit, metrics]
 updated: 2026-12-19
 status: active
+answers: do our own checks catch mistakes
 ---
 
 # Gate scoreboard — is the self-check actually working?

@@ -2,6 +2,7 @@
 tags: [testing, prediction, pa, votes, party-position]
 updated: 2026-11-18
 status: active
+answers: can we predict how a party will vote in Pennsylvania
 open_loop: Contested votes still lack a strong input. Memo TITLES are in bulk (2025-26 export + memo RSS) and were tested (small gain for reading, none for contested). Memo TEXT and co-signer dates are per-document pages — outside the PA bulk-only rule, so not fetched (owner: 'if it follows our rules').
 ---
 

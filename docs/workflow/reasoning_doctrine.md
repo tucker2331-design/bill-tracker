@@ -2,6 +2,7 @@
 tags: [workflow, doctrine, meta, process]
 updated: 2026-07-06
 status: active
+answers: how should I think through a problem here
 ---
 
 # Reasoning doctrine — how we work (read at session start)

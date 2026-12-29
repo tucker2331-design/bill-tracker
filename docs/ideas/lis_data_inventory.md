@@ -2,6 +2,7 @@
 tags: [ideas, product, lis, data, b2]
 updated: 2026-06-22
 status: active
+answers: what data does Virginia publish that we don't use | does LIS give the crossover date
 ---
 
 # LIS Data Inventory & Gap Analysis (B2)

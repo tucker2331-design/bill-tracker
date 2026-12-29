@@ -2,6 +2,7 @@
 tags: [design, ui, redesign, web, owner-feedback]
 updated: 2026-07-10
 status: active
+answers: what did the owner ask for in the June 2026 redesign
 ---
 
 # UI Redesign Spec — owner feedback (2026-06-22)

@@ -2,6 +2,7 @@
 tags: [ideas, product, strategy, commercial, jtbd]
 updated: 2026-07-13
 status: active
+answers: what jobs does a lobbyist need done | which feature ideas did we brainstorm for lobbyists
 ---
 
 # Zoom-out: the lobbyist's jobs, the feature space, and the commercial moat (2026-07-13)

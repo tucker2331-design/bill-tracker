@@ -20,7 +20,7 @@ JOB_FOLDERS = ("", "states", "legislators", "tools/incident_log", "tools/metrics
                "tools/session_archive", "tools/verification", "tools/witness_retention")
 # Virginia 20261 · Pennsylvania 2025_0 · California 20252026 · New York 2025 (2024 on: older years are history, not "now")
 SESSION = re.compile(r"(20(2[4-9]|[3-9]\d)[1-9]|20(2[4-9]|[3-9]\d)_\d|20(2[4-9]|[3-9]\d)20\d\d|20(2[4-9]|[3-9]\d))")
-UNUSED = {"app.py", "xray.py", "shadow_v2.py", "backend_worker.py", "backend_worker_3col_backup.py"}      # CLAUDE.md: old, run by nothing
+UNUSED = {"app.py", "xray.py", "shadow_v2.py", "backend_worker.py"}      # CLAUDE.md: old, run by nothing
 REASON = "typed-in session:"
 
 

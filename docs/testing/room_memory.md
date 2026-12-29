@@ -2,6 +2,7 @@
 tags: [testing, calibration, war-room, committee, history, lever]
 updated: 2026-09-23
 status: active
+answers: does a committee kill the same idea again
 open_loop: CONTENT VERSION SUPERSEDES TITLES (2026-09-24, tools/calibration/summary_memory.py). Before the War Room, (1) re-measure on FULL bill text once fetched (summaries are a proxy), (2) calibrate display thresholds on the summary-similarity scale (not the VA-companion text scale).
 ---
 

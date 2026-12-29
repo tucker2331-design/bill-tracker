@@ -2,6 +2,7 @@
 tags: [workflow, protocol]
 updated: 2026-12-24
 status: active
+answers: what are the pre-push audit questions and the bugs behind them
 ---
 
 # 3-Phase Operating Protocol

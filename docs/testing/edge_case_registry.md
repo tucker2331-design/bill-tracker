@@ -2,6 +2,7 @@
 tags: [testing, edge-cases, future-proofing, registry]
 updated: 2026-06-07
 status: active
+answers: which odd calendar cases have we tested
 ---
 
 # Edge-Case Registry (living)
