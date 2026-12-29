@@ -22,8 +22,9 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[state/status_archive_2026H2]] — the long status page as it stood 2026-12-24; reference only
 - [[state/status_archive_2026H1]] — frozen pre-B-1 history (accuracy + product narrative through 2026-07-06); reference only
 - [[state/next_session]] — ⚠️ ARCHIVED (S-6): stale duplicate "what's next"; superseded by current_status
-- [[state/open_anti_patterns]] — known silent fallbacks still living in the code (worker.py line debt)
-- [[state/health_gauge_calibration_plan]] — **ACTIVE plan + live checklist: the 3 `/code-review` findings on PR #181 (feed-skew bands, source-feed session-awareness, Metrics_History change-feed [deferred]); persisted so it survives compaction**
+- [[state/open_anti_patterns]] — known silent failures still in the code
+- [[state/resolved_anti_patterns]] — the fixed ones, numbers unchanged; reference only
+- [[state/health_gauge_calibration_plan]] — ⚠️ ARCHIVED: the June 2026 plan for the Health gauges; reference only
 - [[ny/state/current_status]] — New York-specific live status and next steps
 
 ## Audits (point-in-time expert reviews — execution specs for the implementing model)
@@ -53,8 +54,8 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[workflow/proposal_audit]] — the 7-point gate BEFORE any mockup/proposal is shown (the pre-push audit only gates commits)
 - [[workflow/approved_designs]] — **approved demos ship 1:1, by machine (owner 2026-12-19): the site runs the locked approved file; `design-match` CI fails on ONE differing pixel; a hook refuses merges without it green. The only allowed differences (lifts, amendments, click behaviour) are written down.**
 - [[workflow/gate_scoreboard]] — is the self-check working? caught vs missed, including the misses
-- [[state/va_todo_2026-07-30]] — the current VA to-do, ordered by what unblocks what
-- [[state/va_build_queue]] — ordered VA backlog from the War Room design block (mockups → probes → foundations)
+- [[state/va_todo_2026-07-30]] — ⚠️ ARCHIVED: the July 2026 Virginia to-do; what was left moved to [[state/va_build_queue]]
+- [[state/va_build_queue]] — the July 2026 War Room design record, and the short list of pieces never built
 - [[knowledge/district_lookup]] — address→district (Census, no key) + the redistricting signal from the layer vintage
 - [[knowledge/ca_pubinfo]] — **California (2026-11-18): pubinfo bulk database** — public domain by statute (Gov. Code §10248.5), bulk host has no robots rules, the interactive site is bot-challenged (never fetched); schema-driven reader + structural adapter (END_STATUS) + goldens; owner steps to go live.
 - [[knowledge/district_profiles]] — every PA/VA district: 16 census measures as count + share (with margins), schools / nursing homes / hospitals, municipalities, school districts, ZIP areas, Senate overlap, who holds the seat; bulk federal files, validated 5,107 of 5,108 schools
@@ -196,7 +197,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[architecture/shared_and_tuned]] — which parts of the site are the same everywhere and which are tuned per state, by screen
 - [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist)
 - [[failures/pr22_post_mortem]] — framework-level lesson: we were measuring only the bugs we wanted to see
-- [[failures/legacy_calendar_versions]] — why the old app.py / shadow_v2 / v2_shadow_test / backend_worker / xray versions are relative failures (text-driven, hardcoded session, silent excepts, unthrottled polling) — the "before" picture that justifies the current architecture
+- [[failures/legacy_calendar_versions]] — why the old app versions were replaced, which old files are still in the repo and what keeps them there
 
 ## Design (how the front end should look + behave)
 - [[design/information_display]] — **the design north-star: principles → actionable rules mapped to each screen + a punch-list for `web/`. Living.**

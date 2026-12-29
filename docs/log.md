@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
+First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
+- **Decided:** none
+- **Learned:** which other old files can't be proven unused from the repo, and what would settle each, [[failures/legacy_calendar_versions]]
+- **Ideas:** none
+- **Left over:** seven small Virginia pieces from July were never built and sat on a list nobody read, [[state/va_build_queue]]
+
 ## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
 Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
 - **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]

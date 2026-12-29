@@ -219,7 +219,7 @@ rules:
       # PAUSED legacy (CLAUDE.md: the old v2 shadow path is not the product); not run by any workflow.
       exclude:
         - backend_worker.py
-        - backend_worker_3col_backup.py
+        - attic/
     patterns:
       # the WRITE is the finding, in its gspread shapes only (dict.update(x) and set.update(x) are not writes)
       - pattern-either:
