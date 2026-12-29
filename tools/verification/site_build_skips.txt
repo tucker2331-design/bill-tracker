@@ -1,0 +1,12 @@
+docs/*
+attic/*
+goldens/*
+states/*
+.github/*
+.claude/*
+.semgrep/*
+CLAUDE.md
+constraints.txt
+*.py
+tools/calibration/*
+tools/forecast_log/*
