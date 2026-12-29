@@ -222,7 +222,13 @@ check("the committee list is part of what saved rows depend on", sig() != before
 
 _key = cw._place_key("H18V1", "H0805", "sub")
 check("PLANTED: LIS corrects the number, the code or the destination alone: each counts as a change",
-      [cw._place_key(*k) != _key for k in (("H18V2", "H0805", "sub"), ("H18V1", "H0806", "sub"), ("H18V1", "H0805", "H14"))], [True] * 3)
+      [cw._place_key(*k) != _key for k in (("H18V2", "H0805", "sub"), ("H18V1", "H0806", "sub"), ("H18V1", "H0805", "H14"), ("H18V1", "H0805", "sub", "Vote"))],
+      [True] * 4)
+check("a new bill's paperwork has a class before LIS's full record is fetched",
+      [cw._route_from_own_fields(*x) for x in (("H4020", "LegislationText"), ("S0201", "Committee"), ("S5660", "LegislationFile"))], ["admin"] * 3)
+check("PLANTED: anything that could be a vote or a meeting stays unclassed and counted",
+      [cw._route_from_own_fields("H0143", k) for k in ("Subcommittee", "Vote", "", None, float("nan"), "Something new")], [""] * 6)
+check("a governor's action is never called paperwork", cw._route_from_own_fields("G7900", "LegislationText"), "executive")
 check("a row of LIS's own file keeps its old fingerprint", [cw._place_key("H18V1", c, float("nan")) for c in ("", None, float("nan"))], ["H18V1"] * 3)
 check("dates read in both of LIS's shapes; an unreadable one is None, which the fill counts",
       [str(cw._event_date(d)) for d in ("1/30/2026", " 2026-01-30 ", "2/30/2026", "soon", "", None)], ["2026-01-30"] * 2 + ["None"] * 4)

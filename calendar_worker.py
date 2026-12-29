@@ -1818,7 +1818,18 @@ def _workbook_cell_headroom(spreadsheet, col_count):
 
 # Two columns only the rows taken from the per-bill list have (HISTORY.CSV has neither): LIS's action code, and where the
 # action sent the bill ("H02" on to a committee, "sub" = to a subcommittee of the committee in the code, or blank).
-ACTION_CODE_COL, SENT_TO_COL = "EventCode", "SentTo"
+ACTION_CODE_COL, SENT_TO_COL, POINTS_AT_COL = "EventCode", "SentTo", "PointsAt"
+# What LIS says an action points at, where that alone makes it paperwork (structural_router rules 2 and 3), never a meeting. Not "Subcommittee": 2 of
+# 549 such actions carry a recorded vote (2026-12-29), so those wait for LIS's full record; of 1,764 of these three kinds, none does.
+PAPERWORK_KINDS = ("Committee", "LegislationText", "LegislationFile")
+
+
+def _route_from_own_fields(action_code, points_at):
+    """The router's verdict from the action's own LIS fields, for a bill whose full record is not fetched yet (500 a run). "" when they don't settle
+    it. Without it a rush of new bills reads as rows LIS gave no class."""
+    if not isinstance(points_at, str) or points_at not in PAPERWORK_KINDS:
+        return ""
+    return _route_event({"EventCode": action_code, "ReferenceType": points_at}).route
 
 
 def committee_of_action_code(code):
@@ -1828,14 +1839,14 @@ def committee_of_action_code(code):
     return COMMITTEE_CODE_MAP.get(m.group(1)) if m else None
 
 
-def _place_key(refid, action_code, sent_to):
+def _place_key(refid, action_code, sent_to, points_at=""):
     """Everything that decides which committee an action is shown in, for the per-bill fingerprint: LIS correcting any one of them alone must count
     as a change. A row with no action code (LIS's own history file) keeps the bare refid, as before."""
     code = str(action_code or "")
     if not re.fullmatch(r"[A-Z]\w+", code):     # blank, or pandas' "nan"
         return refid
-    to = "" if pd.isna(sent_to) else str(sent_to or "")
-    return f"{refid}|{code}|{to}"
+    to, kind = ("" if pd.isna(v) else str(v or "") for v in (sent_to, points_at))
+    return f"{refid}|{code}|{to}|{kind}"
 
 
 def _event_date(text):
@@ -1880,8 +1891,9 @@ def fill_history_from_bill_events(df_past, grid, session_code):
     added = pd.DataFrame([{bill_col: b, date_col: d, desc_col: t, ACTION_CODE_COL: e.get("event_code", ""),
                            SENT_TO_COL: "sub" if str(e.get("to")).startswith("Subcommittee:") else
                            bill_events_fill.onward_code(e, lambda n: COMMITTEE_ID_TO_CODE.get(n, "")),
+                           POINTS_AT_COL: str(e.get("to") or "").partition(":")[0],
                            **({refid_col: r} if refid_col else {})}
-                          for b, d, t, r, e in rows], columns=[*cols, ACTION_CODE_COL, SENT_TO_COL])
+                          for b, d, t, r, e in rows], columns=[*cols, ACTION_CODE_COL, SENT_TO_COL, POINTS_AT_COL])
     out = pd.concat([df_past, added], ignore_index=True) if len(df_past) else added
     out.attrs["filled_events"] = [(b, e) for b, _d, _t, _r, e in rows]
     return out, len(rows), unreadable
@@ -4880,7 +4892,7 @@ def run_sequential_turing_machine(df_past, *,
             legislation_event_cache=_legislation_event_cache,
             ministerial_codes=_ministerial_codes,
             admin_recovery_index=_admin_recovery_index,
-        )
+        ) or _route_from_own_fields(row.get(ACTION_CODE_COL), row.get(POINTS_AT_COL))
         if legevent_route == "meeting":
             source_miss_counts["legevent_route_meeting"] += 1
         elif legevent_route == "admin":
@@ -7105,8 +7117,8 @@ def run_calendar_update():
 
     _date_col = next((c for c in df_past.columns if 'date' in c.lower()), None)
     _text_col = next((c for c in df_past.columns if 'desc' in c.lower() or 'action' in c.lower()), None)
-    _met = {(_event_date(d), ch) for d, chs in convene_times.items() for ch, v in chs.items() if _event_date(d)
-            and (api_schedule_map.get(f"{d}_{v.get('Name', '')}") or {}).get("Status") != "CANCELLED"}
+    _met = {(day, ch) for d, chs in convene_times.items() if (day := _event_date(d)) for ch, v in chs.items()
+            if (api_schedule_map.get(f"{d}_{v.get('Name', '')}") or {}).get("Status") != "CANCELLED"}
     _acted = {(_event_date(d), {"H ": "House", "S ": "Senate"}.get(str(t)[:2])) for d, t in
               (zip(df_past[_date_col], df_past[_text_col]) if _date_col and _text_col else ())}
     _silent, _judged = floor_days_without_actions(_met, _acted, _today_naive.date(), (session_data or {}).get("convenes"),
@@ -7630,7 +7642,7 @@ def run_calendar_update():
                     d = hr["ParsedDate"].strftime("%Y-%m-%d") if pd.notna(hr.get("ParsedDate")) else ""
                     o = str(hr.get(desc_col, "") or "")
                     r = str(hr.get(refid_col, "") or "") if refid_col else ""
-                    rows_tuple.append((d, o, _place_key(r, hr.get(ACTION_CODE_COL), hr.get(SENT_TO_COL))))
+                    rows_tuple.append((d, o, _place_key(r, hr.get(ACTION_CODE_COL), hr.get(SENT_TO_COL), hr.get(POINTS_AT_COL))))
                 legevent_history_hashes[bill_str] = _hash_history_rows_for_bill(rows_tuple)
 
         legevent_queue, legevent_tiers = _build_legevent_refresh_queue(

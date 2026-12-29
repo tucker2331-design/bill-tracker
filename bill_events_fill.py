@@ -211,7 +211,7 @@ def places_unknown(events: List[Tuple[str, Dict[str, Any]]], name_for_code: Call
             continue
         if not name_for_code(m.group(1)):
             out[bill] = f"unknown committee number {m.group(1)}"
-        sub_vote = re.match(r"[HS]\d+?\d{3}V", str(e.get("refid") or ""))
+        sub_vote = re.match(r"[HS]\d{4,}V", str(e.get("refid") or ""))
         said = re.search(r"referred to ", str(e.get("action") or ""), re.I) and not to.startswith("Committee:") and not sub_vote
         onward[bill] = bool(said) and not onward_code(e, code_for_id)
     out.update({b: "sent on, committee not given" for b, lost in onward.items() if lost and b not in out})
