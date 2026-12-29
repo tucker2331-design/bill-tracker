@@ -25,6 +25,8 @@ export interface Meeting {
 export interface HistoryRow {
   action: string;
   date: string;
+  /** The state filed this row after the fact, so `date` is the filing day (states/pa_adapter.py). Absent = false. */
+  filed_later?: boolean;
 }
 
 export interface Bill {
@@ -59,6 +61,8 @@ export interface Bill {
    *  the bill was carried over from the last session. From the Outcome Origin column (S), never the status text. */
   carriedFailed: boolean;
   source: string;          // "LIS"
+  /** Cells that held something this site could not read. Shown as "could not be read", never as "none". */
+  unreadable: readonly ("history" | "latestVote" | "upcoming")[];
 }
 
 export interface BillLink { label: string; url: string; kind: string }

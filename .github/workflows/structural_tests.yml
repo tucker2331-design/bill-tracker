@@ -88,6 +88,16 @@ jobs:
           TZ=Asia/Tokyo node web/src/data/__tests__/dates.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/retry.ts /tmp/retry.mjs
           node web/src/data/__tests__/retry.regression.mjs   # one failed read never leaves a screen stuck
+          node web/tools/ts2mjs.mjs web/src/data/bill_rules.ts /tmp/bill_rules.mjs
+          node web/src/data/__tests__/bill_rules.regression.mjs   # next meeting, rows filed later, unreadable cells
+          node web/tools/ts2mjs.mjs web/src/data/billclass.ts /tmp/billclass.mjs
+          node web/src/data/__tests__/billclass.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/frequency.ts /tmp/freq.mjs
+          node web/src/data/__tests__/frequency.regression.mjs
+          npm exec --prefix web -- vite build web --ssr src/data/incidents.ts --outDir node_modules/.tmp/ssr --emptyOutDir --logLevel warn
+          echo "export * from '$PWD/web/node_modules/.tmp/ssr/incidents.js'" > /tmp/incidents.mjs   # it reads through the site's own modules, so it is built, not transpiled
+          node web/src/data/__tests__/incidents.regression.mjs   # another tab's rows are never read as incidents
+          node tools/design_match/port.regression.mjs   # a changed approved page stops the build
           node web/tools/ts2mjs.mjs web/src/data/session_rules.ts /tmp/session_rules.mjs
           node web/src/data/__tests__/session.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs

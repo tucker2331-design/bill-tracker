@@ -2811,7 +2811,7 @@ def _read_blob_cache(url):
 
 def _cached_stamp(url):
     """The file's own date, saved with its bytes. An unchanged answer (304) leaves the date out, so without this a file that stopped
-    moving read "can't be judged", never "old": the one case the freshness check is for (audit #228). Same bytes, same date."""
+    moving read "can't be judged", never "old": the one case the freshness check is for (audit #231). Same bytes, same date."""
     try:
         with open(_blob_cache_paths(url)[1], "r") as f:
             return json.load(f).get("stamp")

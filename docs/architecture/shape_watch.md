@@ -34,7 +34,7 @@ draws Guard_Status rows generically, so no front-end code changed.
 |---|---|---|
 | Invariant | every row has a bill number, and no number repeats | yes |
 | Invariant | every JSON cell parses | yes |
-| Invariant | every column the last **healthy** run saw is still there | yes, for as long as any job's code still names that column. One we took out of the code is noted (2026-12-29, [[failures/assumptions_audit]] #229) |
+| Invariant | every column the last **healthy** run saw is still there | yes, for as long as any job's code still names that column. One we took out of the code is noted (2026-12-29, [[failures/assumptions_audit]] #232) |
 | Invariant | the session never goes below the highest session of any healthy run | yes, with no un-stick |
 | Invariant | every Outcome, Chamber and floor value is one the site can show. The allowed lists are read at run time from the site's own `web/src/data/types.ts`, not copied. The values are recorded in their own `site_vals` field (up to 50 distinct, any more counted), apart from the INFO vocab, so no vocab cap can hide one | yes |
 | Invariant | no blank Outcome or Chamber (the site would show "In progress", or guess a chamber) | yes |

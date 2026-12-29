@@ -2,6 +2,7 @@ import type { Bill, Chamber } from "./types";
 import { originChamber } from "../states";
 import type { Scope } from "../state/tracking";
 import { dateSort } from "./dates";
+import { happenedOnItsDate } from "./bill_rules";
 
 // Structural derivations for the views — all from the fields bill_tracker already emits, no guessing.
 
@@ -102,6 +103,7 @@ export function buildFeed(bills: Bill[]): FeedItem[] {
   const items: FeedItem[] = [];
   for (const b of bills) {
     b.history.forEach((h, idx) => {
+      if (!happenedOnItsDate(h)) return;   // idx and n still count every row: Action_Where lines up with the full history
       items.push({ bill: b.bill, title: b.title, action: h.action, date: h.date, sortKey: dateSort(h.date), idx, n: b.history.length });
     });
   }
