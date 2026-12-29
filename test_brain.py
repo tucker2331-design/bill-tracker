@@ -136,6 +136,39 @@ for name, files, want in (
     for when, got in zip(("before a commit", "on GitHub"), on_branch({**page, **files})):
         ok(f"merge check, {when}: {name}", got == [] if want is None else any(want in x for x in got), got)
 
+# The thread lock, on a real repo with a real place to push to: a docs/log/ page satisfies it, and nothing less does.
+with tempfile.TemporaryDirectory() as top:
+    work, keep = os.path.join(top, "w"), (brain.ROOT, brain.DOCS)
+
+    def git(*a):
+        subprocess.run(["git", "-C", work, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a],
+                       check=True, capture_output=True)
+    subprocess.run(["git", "init", "-q", "--bare", os.path.join(top, "o")], check=True)
+    os.makedirs(os.path.join(work, "docs", "log"))
+    git("init", "-q", "-b", "main")
+    git("remote", "add", "origin", os.path.join(top, "o"))
+    with open(os.path.join(work, "docs", "log.md"), "w", encoding="utf-8") as fh:
+        fh.write(H)
+    git("add", "-A")
+    git("commit", "-qm", "x")
+    git("push", "-q", "origin", "main")
+    brain.ROOT, brain.DOCS = work, os.path.join(work, "docs")
+    try:
+        brain.start()
+        note = "talked about budgets, docs/log"
+        ok("lock: a thread that saved nothing can't say it filed", brain.filed(note) == 1 and brain.read_state()["at"] == 0)
+        with open(os.path.join(work, "docs", f"{NEW}.md"), "w", encoding="utf-8") as fh:
+            fh.write(FILE)
+        ok("lock: a log page not committed is refused", brain.unsaved() != [] and brain.filed(note) == 1)
+        git("add", "-A")
+        git("commit", "-qm", "y")
+        ok("lock: a log page not pushed is refused", brain.unsaved() != [] and brain.filed(note) == 1)
+        git("push", "-q", "origin", "main")
+        ok("lock: a log page saved and pushed is enough", brain.unsaved() == [] and brain.filed(note) == 0 and brain.read_state()["at"] > 0)
+        ok("lock: the same page can't be filed twice", brain.filed(note) == 1)
+    finally:
+        brain.ROOT, brain.DOCS = keep
+
 # Moving an entry out of log.md must not change what a search finds: same places, same order, same score.
 older = {"index": H, "a/one": H + "## Budget rules\nhow much can be spent\n",
          "log": H + "\n".join(f"## [2026-12-{d}] job | Budget talk {d}\nWhat was spent on helpers, part {d}.\n" for d in range(10, 16))}
