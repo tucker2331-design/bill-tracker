@@ -89,6 +89,8 @@ const visit = async ({ path, shows, broken, wait, stay }) => {
   return { text, right, late: true, links: [] };
 };
 
+const decodes = (s) => { try { decodeURIComponent(new URL(s).pathname); return true; } catch { return false; } };
+
 /** Opens every page in `todo`; problem(path, what) for each broken one. Returns { expected, opened } by kind. `opened` counts the pages that were looked at. */
 export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveUp = GIVE_UP }) {
   const expected = {}, opened = {}, links = new Map();
@@ -98,11 +100,12 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
     await Promise.all(Array.from({ length: WORKERS }, async () => {
       const p = await page.context().newPage(); let seen = [];
       const asked = new Set(), settled = (r) => asked.delete(r);        // requests still waiting for their answer
+      const told = new WeakSet();                              // answered with an error already: its unread body being dropped is the same fault
       p.on("request", (r) => asked.add(r)); p.on("requestfinished", settled);
-      p.on("requestfailed", (r) => { settled(r); seen.push(`${r.failure()?.errorText ?? "no reason given"} asking for ${new URL(r.url()).pathname}`); });
+      p.on("requestfailed", (r) => { settled(r); if (!told.has(r)) seen.push(`${r.failure()?.errorText ?? "no reason given"} asking for ${new URL(r.url()).pathname}`); });
       p.on("pageerror", (e) => seen.push(`script error: ${e.message}`));
       p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/Failed to load resource/.test(m.text())) seen.push(`console ${m.type()}: ${m.text().slice(0, 200)}`); });
-      p.on("response", (r) => { if (r.status() >= 400) seen.push(`${r.status()} from ${new URL(r.url()).pathname}`); });
+      p.on("response", (r) => { if (r.status() >= 400) { told.add(r.request()); seen.push(`${r.status()} from ${new URL(r.url()).pathname}`); } });
       await p.goto(`${base}/search`, { waitUntil: "networkidle" });
       while (left.length && row < giveUp) {
         const { path, shows } = left.shift(); const wrong = []; const loose = seen.splice(0);
@@ -137,7 +140,7 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
   }
   const have = new Set(KINDS.flatMap((k) => todo[k].map((x) => decodeURIComponent(x.path))));
   for (const [href, from] of links) {
-    if (!URL.canParse(href)) { problem(from, `a link that is no address: ${href.slice(0, 120)}`); continue; }
+    if (!URL.canParse(href) || !decodes(href)) { problem(from, `a link that is no address: ${href.slice(0, 120)}`); continue; }
     const url = new URL(href), to = decodeURIComponent(url.pathname);
     if (url.origin === new URL(base).origin && KINDS.some((k) => to.startsWith(`/${k}/`)) && !have.has(to)) problem(from, `links to a page that does not exist: ${to}`);
   }
