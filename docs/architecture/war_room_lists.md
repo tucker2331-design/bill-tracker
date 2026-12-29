@@ -17,6 +17,8 @@ making a call are the pinned ones (`tools/calibration/frozen/prereg_2027_venuefi
 3. Calls each member of that room, from votes before today. No call is made between 19% and 81%: it says "can't call".
 4. When the bill is voted on, the list stops changing and the real votes are added beside the calls.
 
+**Which committee (rehearsal, 2026-12-29).** The field LIS uses for the committee is sometimes blank on a referral and sometimes wrong. Read alone, it put 9 of 513 bills in the wrong room for some days before their first vote, and those would have shown the wrong committee's members. The action code and LIS's own number settle it: all 307 subcommittee assignments we hold now land in the right room (47 were wrong).
+
 It runs daily (cadence: [[knowledge/lis_api_safety]]) and stops early when nothing it reads has changed. If a source fails, or an alarm trips, the last good lists stay and Slack is told.
 
 ## When a bill has no list
@@ -60,6 +62,7 @@ model stays exactly as it was locked. On the same votes the fuller history was s
 | Assumption | How it breaks | What notices |
 |---|---|---|
 | A vote's code names its room (`H14003V12`: committee 14, subcommittee 3) | LIS changes the pattern | committees not recognised are counted and alarmed |
+| LIS's action code names the committee where its committee field is blank or wrong (`committee_ref`) | LIS renumbers its codes | a code not on LIS's own committee list is ignored, and the field is used as before |
 | The roster is current | LIS is late after a reshuffle | voters not on the list are counted for every finished bill (`voters_not_listed`) |
 | `HISTORY.CSV` joins votes to bills | It is frozen, as it has been for 2027 since July 30, 2026 | `votes_without_ballots`: lists stay, the recorded votes stay blank |
 | Google's CSV of the tab starts with our header | A tab holding only text: Google folds rows into the header and the page finds no lists (seen on the preview tab, 2026-12-28) | counts are written as numbers (`test_serve_calls.py`) and the page now says the header is one row; a header that doesn't match reads "can't call" |

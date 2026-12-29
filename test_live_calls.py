@@ -43,6 +43,23 @@ ok(L.place_of([ref, asg, h("Subcommittee recommends reporting (5-Y 2-N)", "2027-
 ok(not L.place_of([ref, h("Continued to 2027 (15-Y 0-N)", "2026-02-10", "H14V2610001")], 2027)["voted"],
    "last year's vote on a carried-over bill is not this session's first vote")
 
+# LIS's per-bill list also carries an action code and LIS's number for the committee: they settle a blank or wrong field
+codes = {"5": "S02", "26": "S05", "22": "S01", "7": "H07", "1": "H01"}
+ev = lambda action, date, refid, code, to: {**h(action, date, refid), "event_code": code, "to": to, "code": code[0]}   # noqa: E731
+first = ev("Referred to Committee on Commerce", "2027-01-10", "S02", "S0201", "Committee:5")
+blank = ev("Rereferred to Finance and Appropriations", "2027-01-20", "", "S0502", "Committee:26")
+ok(L.place_of([first, blank], 2027, codes)["committee"] == "S05", "a referral with a blank field: LIS's committee number says where (SB642)")
+ok(L.place_of([first, blank], 2027)["committee"] == "S02", "without LIS's committee list it stays where it was")
+ok(L.place_of([ev("Left in Finance", "2027-01-20", "S01", "S0594", "Vote:22")], 2027, codes)["committee"] == "S05",
+   "a wrong field: LIS's action code wins (HB49)")
+ok(L.place_of([ev("Referred from Agriculture and referred to Counties (Voice Vote)", "2027-01-20", "", "H0114", "Vote:7")], 2027, codes)["committee"]
+   == "H07", "sent on by voice vote: the number says where (HB1238)")
+ok(L.place_of([first, ev("Offered", "2027-01-20", "", "S0508", "Vote:26")], 2027, codes)["committee"] == "S02", "any other action with a blank field moves nothing")
+ok(L.place_of([h("Referred", "2027-01-10", "H01"), ev("Assigned HCCT sub: #1", "2027-01-21", "001", "H0712", "Subcommittee:40")], 2027, codes)["sub"]
+   == "H07001", "a subcommittee assignment names its own committee")
+ok(L.place_of([ev("Left in", "2027-01-20", "S01", "S9994", "Vote:22")], 2027, codes)["committee"] == "S01", "a code LIS does not list changes nothing")
+ok(L.place_of([{**ev("Left in", "2027-01-20", "S01", "H0794", "Vote:22"), "code": "S"}], 2027, codes)["committee"] == "S01", "nor one of the other chamber")
+
 # which chambers hear bills in subcommittee first is measured, on the latest full year
 two = [(who, "Democratic", True) for who in "abcde"]
 rolls = [("2026", f"HB {i}", f"v{i}", "2026-01-20", "sub", two) for i in range(9)] + \

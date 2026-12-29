@@ -67,6 +67,8 @@ import bill_events_fill                            # noqa: E402
 COMMITTEE = re.compile(r"^([HS])(\d{1,2})$")                      # referral: "H14", "S2"
 ROOM_VOTE = re.compile(r"^([HS])(\d{1,2})(\d{3})?V\d+$")          # a room's vote id: "H14V2610034", "H14003V2610048"
 ASSIGNED = re.compile(r"^\d{3}$")                                 # the subcommittee's number inside its committee
+ACTION_CODE = re.compile(r"^([HS]\d\d)(\d\d)$")                  # LIS's action code: "S0594" = Senate committee 05, action 94
+REFER_ONWARD = "14"                                # its action number for "referred from one committee to another"
 TALLY = re.compile(r"\(\d+-Y \d+-N")                              # LIS prints the count on every recorded vote
 VOTING_ROLES = {"Chair", "Vice-Chair", "Vice Chair", "Member", ""}   # "" = a plain member on the Committee_Roster tab
 NOT_VOTING = {"Ex-Officio"}
@@ -95,19 +97,41 @@ def corpus_bill(b):
     return f"{m[1]} {m[2]}" if m else None
 
 
-def place_of(rows, year):
+def action_committee(r, codes):
+    """The committee LIS's action code names ("S05"), or "" when LIS does not list it or it is the other chamber's."""
+    m = ACTION_CODE.match(str(r.get("event_code") or ""))
+    return m[1] if m and m[1] in codes.values() and m[1][0] == r.get("code") else ""
+
+
+def committee_ref(r, codes):
+    """The row's committee reference. LIS's committee field, unless LIS's own action code or number says otherwise.
+
+    Rows from LIS's per-bill list carry both. The field is sometimes blank on a referral ("Rereferred to Finance": the row
+    points at LIS's number for the committee instead) and sometimes wrong, where the action code was right in all
+    1,671 rows we could check (knowledge/lis_api_reference). Measured 2026-12-28 on the 513 carried and new 2027 bills: the field
+    alone put 9 in the wrong room for some days before their first vote. codes: {LIS's committee number: "S05"}, from
+    LIS's list. A code not on that list, or of the other chamber, changes nothing; HISTORY.CSV rows have neither."""
+    ref, to = r["refid"], str(r.get("to") or "")
+    code = ACTION_CODE.match(str(r.get("event_code") or ""))
+    if not ref and (to.startswith("Committee:") or (code and code[2] == REFER_ONWARD)):
+        return codes.get(to.rpartition(":")[2], "")
+    return action_committee(r, codes) or ref if COMMITTEE.match(ref) else ref
+
+
+def place_of(rows, year, codes=None):
     """A bill's history rows (oldest first) -> where it is. Codes only; no wording decides anything here."""
     com = sub = None
     voted = False
     for r in rows:
-        ref = r["refid"]
+        ref = committee_ref(r, codes or {})
         m = COMMITTEE.match(ref)
         v = ROOM_VOTE.match(ref)
         if m or v:
             now = (m or v)[1] + (m or v)[2].zfill(2)
             if now != com or m:                    # a new referral clears the old assignment
                 com, sub = now, None
-        elif ASSIGNED.match(ref) and com:
+        elif ASSIGNED.match(ref) and (com or action_committee(r, codes or {})):
+            com = action_committee(r, codes or {}) or com      # the assignment's own code names its committee
             sub = com + ref
         if r["date"][:4] == str(year) and (v or TALLY.search(r["action"])):
             voted = True
@@ -526,6 +550,7 @@ def live_inputs(sheet):
             return com in by_code
     return {"session": str(year), "year": year, "bills": bills, "hist": _dated(hist), "votes": votes, "people": people,
             "summaries": summaries, "rooms": Rooms(), "roster_of": roster_of, "title_of": title_of,
+            "codes": {str(c["committee_id"]): c["number"] for c in standing},
             "stats": {**pstats, "events_unreadable": unreadable},
             "fetcher": fetcher}
 
@@ -582,7 +607,7 @@ def run(inp, today):
     """Inputs -> (te rows, p, chosen, live counts)."""
     s, y = inp["session"], inp["year"]
     rolls, rstats = rolls_of(s, y, inp["hist"], inp["votes"], inp["people"])
-    places = {b: place_of(inp["hist"].get(b, []), y) for b, x in inp["bills"].items() if x["open"] and corpus_bill(b)}
+    places = {b: place_of(inp["hist"].get(b, []), y, inp.get("codes")) for b, x in inp["bills"].items() if x["open"] and corpus_bill(b)}
     sub_first = sub_first_chambers(CVT.build()["rolls"], y)
     chosen, why, missing = plan(places, sub_first, inp["rooms"], inp["roster_of"], inp["people"])
     recs = records(s, y, inp["bills"], inp["hist"], inp["people"], CORPUS.load())
@@ -597,7 +622,7 @@ def fingerprint(inp):
     h = hashlib.sha256()
     for f in ("live_calls.py", "serve_calls.py", "corpus.py", "text_party.py", "subject_labels.json", "subject_label.py", "subjects.py"):
         h.update(SC._sha(os.path.join(HERE, f)).encode())
-    places = {b: place_of(inp["hist"].get(b, []), inp["year"]) for b, x in inp["bills"].items() if x["open"]}
+    places = {b: place_of(inp["hist"].get(b, []), inp["year"], inp.get("codes")) for b, x in inp["bills"].items() if x["open"]}
     chosen, _w, _m = plan({b: p for b, p in places.items() if corpus_bill(b)}, sub_first_chambers(CVT.build()["rolls"], inp["year"]),
                           inp["rooms"], inp["roster_of"], inp["people"])
     h.update(json.dumps([inp["bills"], inp["hist"], sorted(inp["votes"].items()), sorted((k[1], v) for k, v in inp["summaries"].items()),
@@ -692,7 +717,7 @@ def main(argv):
     for r in rows:
         if r[0] in chosen:
             r[2] = inp["title_of"](chosen[r[0]]["code"])
-    voted = [b for b, x in inp["bills"].items() if corpus_bill(b) and place_of(inp["hist"].get(b, []), inp["year"])["voted"]]
+    voted = [b for b, x in inp["bills"].items() if corpus_bill(b) and place_of(inp["hist"].get(b, []), inp["year"], inp.get("codes"))["voted"]]
     merged, counts = merge(prev, {r[0]: r for r in rows}, voted, s)
     live.update({k: counts[k] for k in ("voted_before_listed", "waiting_for_ballots", "finished_now", "voters", "voters_not_listed",
                                         "calls_scored", "calls_right", "dropped_no_longer_open")})
