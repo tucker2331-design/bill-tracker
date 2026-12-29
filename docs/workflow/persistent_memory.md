@@ -2,7 +2,7 @@
 tags: [workflow, meta]
 updated: 2026-12-29
 status: active
-open_loop: log entries no longer collide; bug and review lists still can, and entries in log.md are still accepted (last section)
+open_loop: new entries are still accepted in the three old lists; close that once no open pull request adds one (last section)
 answers: where do I save what I learned | does Claude have its own memory | why do merges collide on the log | how could threads file notes at the same time
 ---
 
@@ -38,7 +38,7 @@ The old global files are left in place (the Claude auto-memory harness may re-wr
 
 If a future session auto-writes a memory to `~/.claude/.../memory/MEMORY.md` (because the harness does so automatically on certain triggers), treat that as a drift. On the next session, migrate the entry into the appropriate `docs/` page and update [[index]] and `docs/log/`.
 
-## Filing at the same time without collisions (the log: built 2026-12-29)
+## Filing at the same time without collisions (built 2026-12-29)
 **The problem, measured.** All of the last 40 merged pull requests changed `docs/log.md` at the same spot, and at least 19 had to
 merge `main` in again first. Ten real log entries replayed as if filed at once:
 
@@ -55,9 +55,10 @@ merge `main` in again first. Ten real log entries replayed as if filed at once:
 - `find` treats every page in `docs/log/` as part of the log. Tested on all 519 old entries (493 here, 26 New York), searching each by its own title: every one found
   before and after, and the same results in the same order when the 493 were split into their own pages on a copy.
 
-**Left to do**
-1. Stop accepting new entries in `log.md` once no open pull request adds one there (411 and 396 are the last known).
-2. Each new bug or review lesson in its own file too, not the next number, because two threads can take the same number. Existing numbers stay: code cites them.
-3. The index and counts at the top of those lists printed on request, not saved, because they change with every bug and so always collide.
+**Built: one page per bug and per review lesson (2026-12-29).** `docs/failures/bugs/<date>-<subject>.md` and `docs/failures/lessons/<date>-<subject>.md`, opening with
+`## [date] Title`; a bug's next line is its `Labels:`. Cite one by its page name. The numbered entries (#1 to #227, #1 to #104) stay where they are, because code cites them.
+- The counts by kind, and the list of all titles, are printed on request (`tools/bug_trends.py`, `tools/reindex_caselaw.py --list`), not saved, because they changed with every bug.
+- Refused before a commit and on GitHub: a bug with no labels, a badly named file, a missing title, a file search can't see. A numbered entry added the old way still counts.
 
-The status page, idea list and index stay shared; jobs mostly change different lines there. Parts 2 and 3 are not built or tested.
+**Left to do:** stop accepting new entries in the three old lists once no open pull request adds one there. New York's own log and register are unchanged.
+The status page, idea list and index stay shared; jobs mostly change different lines there.

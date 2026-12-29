@@ -33,11 +33,12 @@ DOCS = os.path.join(ROOT, "docs")
 INDEXES = ("index", "ny/index")          # catalogs; ny/ keeps its own
 RULES = ("CLAUDE.md", ".claude/skills/")  # searched too: the hard limits and how-to steps live there
 HISTORY = ("log", "ny/log")              # what happened, not what is true now; ranked below standing pages
-# Each job files its own docs/log/ page, because everyone adding to the top of log.md collided on nearly every merge
-# (docs/workflow/persistent_memory.md). log.md keeps the older entries, and an entry added there still counts, so a branch
-# started before the change isn't refused.
-ENTRIES = "log/"
-ENTRY_NAME = re.compile(r"log/(\d{4}-\d\d-\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*")
+# One file per entry, because everyone adding to the same spot of one list collided on nearly every merge
+# (docs/workflow/persistent_memory.md). The lists on the right keep their older entries, and an entry added there still
+# counts, so a branch started before the change isn't refused.
+SHELVES = {"log/": "log", "failures/bugs/": "failures/assumptions_audit", "failures/lessons/": "failures/gemini_review_patterns"}
+ENTRIES = tuple(SHELVES)
+ENTRY_NAME = re.compile(r"(?:log|failures/bugs|failures/lessons)/(\d{4}-\d\d-\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*")
 ENTRY_HEAD = re.compile(r"^## \[(\d{4}-\d\d-\d\d)\] ", re.M)
 MAX_SECTION_LINES, MAX_SECTION_CHARS = 40, 3000   # longer sections are cut so a hit points at something readable
 RECEIPT_FIELDS = ("Decided", "Learned", "Ideas", "Left over")
@@ -103,8 +104,8 @@ def sections(text):
 
 
 def shelf(page):
-    """The page a search treats this one as part of: every docs/log/ entry ranks as if it were still inside log.md."""
-    return "log" if page.startswith(ENTRIES) else page
+    """The page a search treats this one as part of: an entry ranks as if it were still inside its list."""
+    return next((old for folder, old in SHELVES.items() if page.startswith(folder)), page)
 
 
 def entry_date(page):
@@ -206,8 +207,11 @@ def links(text):
 
 
 def check(pages=None):
+    bad = [] if pages else [f"docs/{folder}{f}: entries end in .md, or search never sees them." for folder in ENTRIES
+                            if os.path.isdir(os.path.join(DOCS, folder))
+                            for f in sorted(os.listdir(os.path.join(DOCS, folder))) if not f.endswith(".md")]
     pages = pages or load()
-    resolve, bad, listed = resolver(pages), [], set()
+    resolve, listed = resolver(pages), set()
     for i in INDEXES:
         listed |= {resolve(x, i) for x in links(pages.get(i, ""))}
     for p, text in sorted(pages.items()):
@@ -231,11 +235,13 @@ def answer(text, name):
 
 
 def entry_problems(page, text):
-    """What is wrong with one docs/log/ page. A misnamed or half-written one would be a job's notes quietly lost."""
+    """What is wrong with one entry's file. A misnamed or half-written one would be notes quietly lost."""
     if not entry_date(page):
-        return ["name it by date and subject, like docs/log/2026-12-29-short-subject.md (small letters, numbers, dashes)."]
+        return ["name it by date and subject, like 2026-12-29-short-subject.md (small letters, numbers, dashes), straight in its folder."]
     if ENTRY_HEAD.findall(text) != [entry_date(page)]:
-        return [f"needs exactly one '## [{entry_date(page)}] <type> | <title>' heading, with the date in its name."]
+        return [f"needs exactly one '## [{entry_date(page)}] <title>' heading, with the date in its name."]
+    if not page.startswith("log/"):       # a bug's labels are checked by tools/bug_trends.py
+        return []
     return [f"doesn't answer '- **{f}:**'." for f in RECEIPT_FIELDS if not answer(text, f)]
 
 

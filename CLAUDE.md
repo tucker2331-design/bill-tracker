@@ -92,9 +92,9 @@ other threads only see `main`. Before a job ends, write down:
 
 | What | Where |
 |---|---|
-| A reviewer found a real problem | **before** writing the fix: `docs/failures/gemini_review_patterns.md` as `## N. Title` |
-| A bug that had shipped is fixed | `docs/failures/assumptions_audit.md` as `## N. Title` |
-| Either of those two | then run `python3 tools/reindex_caselaw.py`; a shipped bug also gets a `Labels:` line, then `python3 tools/bug_trends.py` |
+| A reviewer found a real problem | **before** writing the fix: `docs/failures/lessons/<date>-<subject>.md`, opening `## [date] Title` |
+| A bug that had shipped is fixed | `docs/failures/bugs/<date>-<subject>.md`, opening `## [date] Title` |
+| Its next line | `Labels:`, with the words in `tools/bug_trends.py`, which also prints the counts |
 | New silent failure in the code | `docs/state/open_anti_patterns.md` |
 | Source quirk, structure change, test result | `docs/knowledge/`, `docs/architecture/`, `docs/testing/` |
 | Decision or pull request | `docs/log/<date>-<subject>.md`, new file |

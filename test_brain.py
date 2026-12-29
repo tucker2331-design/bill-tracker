@@ -89,6 +89,11 @@ for name, page, text, want in (
         ("a dead link fails", NEW, FILE + "[[gone]]", "doesn't exist")):
     got = brain.check({**good, page: text})
     ok(f"log file: {name}", any(want in x for x in got), got)
+for folder in ("failures/bugs", "failures/lessons"):
+    bug = f"{folder}/2026-12-24-a-subject"
+    ok(f"{folder}: a titled file passes with no header or index line", brain.check({**good, bug: "## [2026-12-24] T\ntext\n"}) == [])
+    ok(f"{folder}: no title fails", brain.check({**good, bug: "text\n"}) != [])
+    ok(f"{folder}: a numbered name fails", brain.check({**good, f"{folder}/228": "## [2026-12-24] T\n"}) != [])
 D = "diff --git a/x b/x\n+++ b/x\n"
 half = ENTRY.replace("+- **Ideas:** none\n", "")
 ok("receipt: a half-written entry can't borrow answers from another file",
@@ -132,7 +137,8 @@ for name, files, want in (
         ("no notes is refused", {}, "no log entry"),
         ("a half-written file is refused", {f"docs/{NEW}.md": FILE.replace("- **Ideas:** none\n", "")}, "Ideas"),
         ("a file that isn't .md is refused, search would never see it", {f"docs/{NEW}.txt": FILE}, "no log entry"),
-        ("a misnamed file is refused", {"docs/log/Notes.md": FILE}, "name it")):
+        ("a misnamed file is refused", {"docs/log/Notes.md": FILE}, "name it"),
+        ("a bug file that isn't .md is refused", {f"docs/{NEW}.md": FILE, "docs/failures/bugs/2026-12-24-x.txt": "x"}, "end in .md")):
     for when, got in zip(("before a commit", "on GitHub"), on_branch({**page, **files})):
         ok(f"merge check, {when}: {name}", got == [] if want is None else any(want in x for x in got), got)
 
