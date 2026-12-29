@@ -24,7 +24,7 @@ The pattern is the **LLM-Wiki** approach (a general convention for persistent, L
 
 1. [[state/current_status]] — start here; then `python3 tools/brain.py find "<plain words>"` or `map`; [[index]] is the full catalog.
 2. [[state/open_anti_patterns]] — known silent-fallback debt in the code.
-3. [[log]] — chronological record of ingests / decisions / PRs.
+3. `docs/log/` — one page per job, named by date; [[log]] holds the older entries.
 
 For New York work, start at [[ny/README]] after this page. The NY section is
 intentionally separate while the New York engine is being scoped and validated.
@@ -44,7 +44,8 @@ The operating lifecycle is in [[workflow/three_phase_protocol]]:
 docs/
 ├── README.md                          # this file — vault entry
 ├── index.md                           # catalog
-├── log.md                             # chronological record
+├── log.md                             # older log entries
+├── log/                               # one page per job since 2026-12-29
 ├── state/                             # live trackers
 │   ├── current_status.md
 │   └── open_anti_patterns.md
@@ -83,7 +84,7 @@ docs/
 - **One concept per page.** Split if a page covers two things.
 - **Cross-reference, don't duplicate.** If a fact belongs on page A, link to it from B rather than copy.
 - **Update on touch:** bump the `updated:` field when revisiting a page.
-- **Log every structural change:** append an entry to [[log]] using the `## [YYYY-MM-DD] <kind> | <title>` prefix.
+- **Log every structural change:** add a page in `docs/log/` (`<date>-<subject>.md`, no header needed) that opens with the `## [YYYY-MM-DD] <kind> | <title>` prefix.
 
 ## Obsidian settings recommendations (optional)
 

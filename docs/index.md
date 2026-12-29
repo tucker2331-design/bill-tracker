@@ -13,7 +13,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Meta
 - [[README]] — vault entry; how this brain is structured and how to maintain it
 - [[index]] — this file
-- [[log]] — chronological, append-only record of ingests / decisions / PRs / lint passes
+- [[log]] — what happened, newest first, up to 2026-12-29. Each job since has its own page in `docs/log/`, named by date and subject; those need no line here
 - [[ny/README]] — **New York START HERE**; separate NY brain entry while the NY engine is being retuned
 - [[ny/index]] — catalog of the New York brain section
 
