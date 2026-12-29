@@ -1,7 +1,8 @@
-"""The forecast record: a changed entry is caught, a late forecast is never scored, a worse season rings and a normal one doesn't. No network, no scikit-learn."""
+"""The forecast record: a changed entry is caught, a late forecast is never scored, a worse season rings and a normal one doesn't. No network."""
 import os
 import sys
 import unittest
+import unittest.mock
 import urllib.error
 
 import numpy as np
@@ -133,6 +134,22 @@ class Scoring(unittest.TestCase):
         asked = lambda c: {(f"HB {i}", "v", ""): [("2027-02-01T10:00:00Z", c)] for i in range(80)}  # noqa: E731
         self.assertTrue(score.judge(asked(.6), {}, self.TABLE, 0, .5)["vague"])
         self.assertFalse(score.judge(asked(.9), {}, self.TABLE, 0, .5)["vague"])
+
+    def test_everything_wrong_rings(self):
+        asked = {(f"HB {i}", "v", ""): [("2027-02-01T10:00:00Z", .9)] for i in range(80)}
+        got = score.judge(asked, {k: (0, "2027-02-03") for k in asked}, self.TABLE, 0, 0, .05)
+        self.assertTrue(got["warn"], got)
+        self.assertFalse(score.judge(asked, {k: (1, "2027-02-03") for k in asked}, self.TABLE, 0, 0, .05)["warn"])
+
+    def test_a_dry_run_checks_what_it_just_made(self):
+        import contextlib
+        import io
+        import run
+        rows = [{"bill": f"B{i}", "filed": "2027-01-05", "p": {k: .6 for k in ("round 4", "round 5", "round 6")}} for i in range(80)]
+        with unittest.mock.patch.dict(os.environ, clear=True), contextlib.redirect_stdout(io.StringIO()) as said:
+            code = run.keep("pa", None, True, lambda _entries, _day: ([(S, rows)], {}, {S: {}}))
+        self.assertEqual(code, 1)                   # 80 forecasts, none of them sure
+        self.assertIn('"asked": 80', said.getvalue())
 
     def test_pennsylvania_waits_until_a_bill_is_old_enough(self):
         filed = {b: "2027-01-10" for b in ("fast", "slow", "never", "odd")} | {"young": "2027-04-01"}

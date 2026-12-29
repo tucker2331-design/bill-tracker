@@ -42,9 +42,10 @@ def worse(p, y, group, table: list, drift: float) -> tuple:
     cost = -(y * np.log(e) + (1 - y) * np.log(1 - e)) + (e * np.log(e) + (1 - e) * np.log(1 - e))
     u = np.unique(np.asarray(group), return_inverse=True)[1]
     d = np.bincount(u, cost) / np.bincount(u)
-    if len(d) < 2 or d.std() == 0:
+    if len(d) < 2:
         return 0.0, len(d)
-    return float((d.mean() - drift) / (d.std(ddof=1) / math.sqrt(len(d)))), len(d)
+    spread = max(float(d.std(ddof=1)), .05)         # bills all wrong by the same amount have no spread, and must ring the loudest
+    return float((d.mean() - drift) / (spread / math.sqrt(len(d)))), len(d)
 
 
 def questions(entries: list, latest=()) -> dict:

@@ -119,7 +119,10 @@ def keep(name: str, sheet, dry: bool, make) -> int:
         for i in range(0, len(unsent), 200):
             head = seals.add(name, unsent[i:i + 200], head)
         public = seals.read(name)[1]
-    board = scoreboard(ledger.read(old, public), answers)
+    counted = ledger.read(old, public)
+    if dry:
+        counted += ledger.read(new)                 # as if they had just been sealed, so a rehearsal checks what it made
+    board = scoreboard(counted, answers)
     # counts only: this repo's logs are public, and no single forecast belongs in them
     print(json.dumps({"day": at, **counts, "entries": len(old), "added": len(new), "seals sent": 0 if dry else len(unsent), "score": board}, indent=1, ensure_ascii=False))
     if not dry:
