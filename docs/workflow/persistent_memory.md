@@ -2,7 +2,7 @@
 tags: [workflow, meta]
 updated: 2026-12-29
 status: active
-open_loop: a way to file notes without collisions is proposed, not agreed or built (last section)
+open_loop: log entries no longer collide; bug and review lists still can, and entries in log.md are still accepted (last section)
 answers: where do I save what I learned | does Claude have its own memory | why do merges collide on the log | how could threads file notes at the same time
 ---
 
@@ -36,9 +36,9 @@ The old global files are left in place (the Claude auto-memory harness may re-wr
 
 ## If the auto-memory system writes to global memory anyway
 
-If a future session auto-writes a memory to `~/.claude/.../memory/MEMORY.md` (because the harness does so automatically on certain triggers), treat that as a drift. On the next session, migrate the entry into the appropriate `docs/` page and update [[index]] + [[log]].
+If a future session auto-writes a memory to `~/.claude/.../memory/MEMORY.md` (because the harness does so automatically on certain triggers), treat that as a drift. On the next session, migrate the entry into the appropriate `docs/` page and update [[index]] and `docs/log/`.
 
-## Filing at the same time without collisions (proposed 2026-12-29, not built)
+## Filing at the same time without collisions (the log: built 2026-12-29)
 **The problem, measured.** All of the last 40 merged pull requests changed `docs/log.md` at the same spot, and at least 19 had to
 merge `main` in again first. Ten real log entries replayed as if filed at once:
 
@@ -48,11 +48,16 @@ merge `main` in again first. Ten real log entries replayed as if filed at once:
 | git's "keep both sides" setting on the log | 0 of 10 | 10 of 10 (tested on a copy; not tested whether GitHub's own merge button obeys it) |
 | one small file per job | 0 of 10 | 10 of 10 |
 
-**The proposal.**
-1. Each job adds its own file in `docs/log/`, named by date and subject. `log.md` stays as the older history. `brain.py` and the merge check read both.
-2. Each new bug or review lesson gets its own file too, not the next number, because two threads can take the same number. Existing numbers stay: code cites them.
-3. The index and counts at the top of those lists are printed on request, not saved, because they change with every bug and so always collide.
-4. The status page, idea list and index stay shared; jobs mostly change different lines there.
+**Built: one page per job.** Each job adds `docs/log/<date>-<subject>.md`: the same receipt, no header, no index line. [[log]] keeps the older entries, unmoved.
+- The merge check refuses a job with no entry, a half-written one, or a page named so that search would miss it.
+- An entry added to `log.md` still counts, so a branch started before the change isn't refused.
+- The thread lock needed no change: it looks for saved and pushed notes anywhere in `docs/`.
+- `find` treats every page in `docs/log/` as part of the log. Tested on all 519 old entries (493 here, 26 New York), searching each by its own title: every one found
+  before and after, and the same results in the same order when the 493 were split into their own pages on a copy.
 
-**Not tested:** parts 2 and 3, and how search ranks the new files. **Next:** the coordinator thread asked to see this before filing changes; build it on
-a branch, prove nothing in the old lists is lost, and switch when no other pull request with notes is open.
+**Left to do**
+1. Stop accepting new entries in `log.md` once no open pull request adds one there (411 and 396 are the last known).
+2. Each new bug or review lesson in its own file too, not the next number, because two threads can take the same number. Existing numbers stay: code cites them.
+3. The index and counts at the top of those lists printed on request, not saved, because they change with every bug and so always collide.
+
+The status page, idea list and index stay shared; jobs mostly change different lines there. Parts 2 and 3 are not built or tested.

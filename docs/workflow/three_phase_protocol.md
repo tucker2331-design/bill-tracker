@@ -91,7 +91,7 @@ Before committing, walk this checklist. **Points 1-9** are the original audit; *
 | Test result / metric delta | [[testing/crossover_week_baseline]] progress tracker table |
 | Idea from the owner | [[ideas/idea_list]], the same turn |
 | Engineering note or trade-off | [[ideas/future_improvements]] |
-| PR event (opened/merged/closed) | [[log]] — newest at top, `## [YYYY-MM-DD] pr | <title>` |
+| PR event (opened/merged/closed) | `docs/log/<date>-<subject>.md`, one per job, opening with `## [YYYY-MM-DD] pr | <title>` |
 | Change in active focus | [[state/current_status]] |
 | New silent-fallback anti-pattern found in code | [[state/open_anti_patterns]] |
 | User feedback / preference change | New page in `docs/workflow/` or update to an existing one |

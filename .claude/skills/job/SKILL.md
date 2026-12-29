@@ -34,7 +34,7 @@ Before the last message of a job, read back through the whole thread, not your m
 | Anything unfinished, or waiting on someone | `open_loop:` on its page, linked from the status page |
 
 Update the page that is already there; don't start a second one on the same subject, and fix any older line that is now
-wrong. A new page gets a line in `docs/index.md`. Then add the receipt to `docs/log.md`:
+wrong. A new page gets a line in `docs/index.md`. Then add the receipt as `docs/log/<date>-<subject>.md`:
 
 ```
 ## [YYYY-MM-DD] <type> | <title>
