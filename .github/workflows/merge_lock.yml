@@ -1,0 +1,130 @@
+name: "ALL · Code · Check — merge lock"
+
+# Decides whether a pull request may merge, and says so as the check `merge-lock` on its last commit (docs/workflow/merge_lock.md).
+# Every trigger here runs main's copy of this file and of tools/merge_lock/, so a pull request can't change its own judge. The pull request is
+# fetched as data and none of it is ever run: this job can write checks.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main]
+  issue_comment:              # a bot's review record arrives here, and so do `/check` and `/ask-owner`
+    types: [created, edited]
+  workflow_run:
+    workflows:
+      - "ALL · Code · Test — structure and drift"
+      - "ALL · Code · Test — worker results unchanged"
+      - "ALL · Code · Test — security and type scan"
+      - "ALL · Code · Test — site matches the approved designs"
+      - "ALL · Code · Test — proof and new words"
+      - "ALL · Code · Watch — a review was answered"
+    types: [completed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    if: >-
+      github.event_name == 'pull_request_target'
+      || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open'
+          && (github.event.comment.user.type == 'Bot' || github.event.comment.author_association == 'OWNER'))
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0].number)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:              # one at a time for each pull request, and the newest waiting one looks last, so an old answer can't land on top
+      group: merge-lock-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      checks: write
+    outputs:
+      number: ${{ steps.look.outputs.number }}
+      head: ${{ steps.look.outputs.head }}
+      patch: ${{ steps.look.outputs.patch }}
+      ask: ${{ steps.look.outputs.ask }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - run: pip install --quiet pyyaml==6.0.2
+      - name: Look at the pull request and say yes or no
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+        shell: bash           # so a crash isn't hidden behind `tee`
+        run: |
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+          python3 -u tools/merge_lock/gather.py "$NUMBER" --post | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The owner's yes. GitHub holds this job until the owner, and nobody else, presses Approve; `judge` has already made sure the step is theirs alone.
+  ask:
+    needs: judge
+    if: github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/ask-owner') && needs.judge.outputs.ask == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: tucker-yes
+    concurrency:
+      group: merge-lock-ask-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - run: pip install --quiet pyyaml==6.0.2
+      - name: Record the yes for this exact change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.judge.outputs.number }}
+          ASKED_HEAD: ${{ needs.judge.outputs.head }}
+          ASKED_PATCH: ${{ needs.judge.outputs.patch }}
+        run: python3 -u tools/merge_lock/gather.py "$NUMBER" --yes
+
+  # After a merge: did it really pass, and is the lock still on?
+  watch:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: pip install --quiet pyyaml==6.0.2
+      - name: Judge what just merged again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAY: ${{ runner.temp }}/say.txt
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          echo "CRITICAL [MERGE_LOCK/API_FAILURE] The last merge could not be checked. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$SAY"
+          python3 -u tools/merge_lock/watch.py "$BEFORE" "$AFTER" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Tell Slack
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SAY: ${{ runner.temp }}/say.txt
+        run: python3 -u tools/forecast_log/watch.py say     # three tries; if Slack never takes it, GitHub's own email about the failed run is the backstop
