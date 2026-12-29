@@ -6,7 +6,7 @@
   python3 tools/brain.py check                every page listed, every link alive, every header present
   python3 tools/brain.py start                first step of a job: notes other threads saved but never merged
   python3 tools/brain.py filed "<what>"       this turn's notes are saved and pushed (or "none: <why>")
-  python3 tools/brain.py receipt [--base R | --cached | --range A..B]   the job's filing receipt (log.md)
+  python3 tools/brain.py receipt [--base R | --cached | --range A..B]   the job's filing receipt (its docs/log/ entry)
 
 WHY: docs/ holds about 3 MB. Reading it is what made sessions expensive, and guessing which page to open is how a
 settled answer gets re-researched. `find` returns about twenty lines and says which lines to open. `check` and
@@ -33,6 +33,12 @@ DOCS = os.path.join(ROOT, "docs")
 INDEXES = ("index", "ny/index")          # catalogs; ny/ keeps its own
 RULES = ("CLAUDE.md", ".claude/skills/")  # searched too: the hard limits and how-to steps live there
 HISTORY = ("log", "ny/log")              # what happened, not what is true now; ranked below standing pages
+# Each job files its own docs/log/ page, because everyone adding to the top of log.md collided on nearly every merge
+# (docs/workflow/persistent_memory.md). log.md keeps the older entries, and an entry added there still counts, so a branch
+# started before the change isn't refused.
+ENTRIES = "log/"
+ENTRY_NAME = re.compile(r"log/(\d{4}-\d\d-\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*")
+ENTRY_HEAD = re.compile(r"^## \[(\d{4}-\d\d-\d\d)\] ", re.M)
 MAX_SECTION_LINES, MAX_SECTION_CHARS = 40, 3000   # longer sections are cut so a hit points at something readable
 RECEIPT_FIELDS = ("Decided", "Learned", "Ideas", "Left over")
 RECEIPT_FROM = "2026-12-24"              # the rule's first day; older log entries are not rewritten
@@ -96,6 +102,16 @@ def sections(text):
     return out
 
 
+def shelf(page):
+    """The page a search treats this one as part of: every docs/log/ entry ranks as if it were still inside log.md."""
+    return "log" if page.startswith(ENTRIES) else page
+
+
+def entry_date(page):
+    m = ENTRY_NAME.fullmatch(page)
+    return m.group(1) if m else ""
+
+
 def find(query, top=8):
     q = list(dict.fromkeys(words(query)))
     docs, df, spots, pages = [], collections.Counter(), set(), load()
@@ -126,8 +142,8 @@ def find(query, top=8):
             parts.append((1, min(len(text.splitlines()), MAX_SECTION_LINES), one, one))
         for a, b, head, body in parts:
             tf = collections.Counter(words(body))
-            title = set(words(head)) | set(words(page))
-            docs.append((page, a, b, head, tf, sum(tf.values()), title, old, field(text, "updated")))
+            title = set(words(head)) | set(words(shelf(page)))
+            docs.append((page, a, b, head, tf, sum(tf.values()), title, old, field(text, "updated") or entry_date(page)))
             df.update(set(tf) | title)
     if not docs or not q:
         return []
@@ -141,7 +157,7 @@ def find(query, top=8):
             idf = math.log(1 + (n - df[w] + .5) / (df[w] + .5))
             score += idf * (tf[w] * 2.2 / (tf[w] + 1.2 * (.25 + .75 * size / avg)) + (1.2 if w in title else 0))
         if matched:
-            hits.append((score * (matched / len(q)) * (.6 if old else .75 if page in HISTORY else 1), page, a, b, head, upd, old))
+            hits.append((score * (matched / len(q)) * (.6 if old else .75 if shelf(page) in HISTORY else 1), page, a, b, head, upd, old))
     hits.sort(key=lambda h: (-h[0], h[1], h[2]))
     # A hit on a page's catalog line or `answers:` proves the page, not the place: point at its best real section.
     # Those pointers are recognised by their heading, which is no real heading on the page.
@@ -153,9 +169,9 @@ def find(query, top=8):
             else (h[0], h[1], real[h[1]][2], real[h[1]][3], f"{h[4]} > {real[h[1]][4]}", h[5], h[6]) for h in hits]
     out, per, seen = [], collections.Counter(), set()
     for h in hits:                        # at most two sections of one page, so one long page can't fill the list
-        if per[h[1]] < 2 and h[1:4] not in seen:
+        if per[shelf(h[1])] < 2 and h[1:4] not in seen:
             seen.add(h[1:4])
-            per[h[1]] += 1
+            per[shelf(h[1])] += 1
             out.append(h)
         if len(out) == top:
             break
@@ -195,31 +211,52 @@ def check(pages=None):
     for i in INDEXES:
         listed |= {resolve(x, i) for x in links(pages.get(i, ""))}
     for p, text in sorted(pages.items()):
-        if p not in INDEXES and p not in listed:
+        if p.startswith(ENTRIES):         # found by search and by date, so it needs no index line and no header
+            bad += [f"docs/{p}.md: {b}" for b in entry_problems(p, text)]
+        elif p not in INDEXES and p not in listed:
             bad.append(f"{p}: not listed in docs/index.md, so nobody will know it exists. Add one line.")
         for x in sorted(links(text)):
             if resolve(x, p) is None:
                 bad.append(f"{p}: links to [[{x}]], which doesn't exist (moved, renamed or mistyped).")
         missing = [f for f in ("tags", "updated", "status") if not re.match(r"---\n", text) or
                    not re.search(rf"^{f}:", text.split("\n---", 1)[0], re.M)]
-        if missing:
+        if missing and not p.startswith(ENTRIES):
             bad.append(f"{p}: header is missing {', '.join(missing)}.")
     return bad
+
+
+def answer(text, name):
+    m = re.search(rf"^- \*\*{name}:\*\*[ \t]*(.*(?:\n[ \t]+\S.*)*)", text, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def entry_problems(page, text):
+    """What is wrong with one docs/log/ page. A misnamed or half-written one would be a job's notes quietly lost."""
+    if not entry_date(page):
+        return ["name it by date and subject, like docs/log/2026-12-29-short-subject.md (small letters, numbers, dashes)."]
+    if ENTRY_HEAD.findall(text) != [entry_date(page)]:
+        return [f"needs exactly one '## [{entry_date(page)}] <type> | <title>' heading, with the date in its name."]
+    return [f"doesn't answer '- **{f}:**'." for f in RECEIPT_FIELDS if not answer(text, f)]
 
 
 def receipt(log_diff, changed, pages=None):
     """Problems with this job's filing. `changed` is every path the job touched."""
     if not changed:
         return []
-    added = [x[1:] for x in log_diff.splitlines() if x.startswith("+") and not x.startswith("+++")]
-    text = "\n".join(added)
-    if not re.search(r"^## \[\d{4}-\d\d-\d\d\] ", text, re.M):
-        return ["this job has no entry in docs/log.md. Follow the close-out skill, then add one."]
+    texts = ["\n".join(x[1:] for x in part.splitlines() if x.startswith("+") and not x.startswith("+++"))
+             for part in re.split(r"^diff --git .*$", log_diff, flags=re.M)]
+    texts = [t for t in texts if ENTRY_HEAD.search(t)]
+    if not texts:
+        return ["this job has no log entry. Follow the close-out skill, then add docs/log/<date>-<subject>.md."]
     pages = pages or load()
+    # One file at a time, so a half-written entry can't borrow its missing answers from another.
+    return [b for t in texts for b in _receipt(t, changed, pages)]
+
+
+def _receipt(text, changed, pages):
     resolve, bad = resolver(pages), []
     for f in RECEIPT_FIELDS:
-        m = re.search(rf"^- \*\*{f}:\*\*[ \t]*(.*(?:\n[ \t]+\S.*)*)", text, re.M)
-        value = m.group(1).strip() if m else ""
+        value = answer(text, f)
         if not value:
             bad.append(f"the log entry doesn't answer '- **{f}:**'. Say where it was filed, or 'none'.")
             continue
@@ -245,7 +282,7 @@ def unanswered(new_pages, pages=None):
     """New pages with no `answers:` line. A page nobody can find by asking is a page nobody will read."""
     pages = pages or load()
     return [f"docs/{p}.md is new and has no `answers:` line in its header. Write the questions it settles, in plain "
-            "words, separated by |." for p in sorted(new_pages) if p in pages and not field(pages[p], "answers")]
+            "words, separated by |." for p in sorted(new_pages) if p in pages and not p.startswith(ENTRIES) and not field(pages[p], "answers")]
 
 
 def receipt_for(base=None, cached=False, rng=None):
@@ -254,7 +291,8 @@ def receipt_for(base=None, cached=False, rng=None):
     changed = set(_git("diff", "--name-only", *scope).split("\n")) - {""}
     new = {x[5:-3] for x in _git("diff", "--name-only", "--diff-filter=A", *scope, "--", "docs").split("\n")
            if x.endswith(".md")}
-    return receipt(_git("diff", "-U0", *scope, "--", "docs/log.md"), changed) + unanswered(new)
+    # --no-renames: an entry that resembles a deleted one must still show as added.
+    return receipt(_git("diff", "-U0", "--no-renames", *scope, "--", "docs/log.md", "docs/log/*.md"), changed) + unanswered(new)
 
 
 def _state_file():
