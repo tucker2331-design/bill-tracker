@@ -15,6 +15,13 @@ The owner sent back the 2026-12-28 alarm fixes: they accepted what is usually ha
 - **Ideas:** none
 - **Left over:** two checks that still accept "the same three times", [[state/open_anti_patterns]] #28; Virginia's calendar and committee codes get the same test next, [[state/current_status]]
 
+## [2026-12-29] cleanup | New York's notes brought up to date, and finished one-time jobs put away
+Second pass of the "organizing" job. New York's status page described June; its June probe results were stuck in an unmerged pull request (#175). California's settings file still said "not live yet". No site, scheduled job or alarm changed.
+- **Decided:** none
+- **Learned:** what New York's job does now, [[ny/state/current_status]]; pull requests #175 and #257 hold nothing that `main` lacks now, [[ny/log]]
+- **Ideas:** none
+- **Left over:** six finished one-time jobs moved to `attic/jobs/`; the paused old bills job stays, because an old page can still start it, [[ideas/naming_standardization]]; a way for threads to file notes without colliding is proposed, not built, [[workflow/persistent_memory]]
+
 ## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
 The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.
 - **Decided:** yes, once it meets the standards ("yk my expectations and standards apply them and get it done"), [[ideas/legislator_portfolio]]

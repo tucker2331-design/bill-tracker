@@ -2,6 +2,7 @@
 tags: [ny, architecture, bill-pipeline]
 updated: 2026-12-14
 status: active
+answers: how does the New York bill job work | how often does New York update
 ---
 
 # New York Bill Pipeline

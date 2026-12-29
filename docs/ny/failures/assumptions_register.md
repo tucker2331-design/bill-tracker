@@ -2,6 +2,7 @@
 tags: [ny, failures, assumptions]
 updated: 2026-12-28
 status: active
+answers: what have we got wrong about New York
 ---
 
 # New York Assumptions Register

@@ -2,6 +2,7 @@
 tags: [ny, standards]
 updated: 2026-06-24
 status: active
+answers: what rules apply to New York work
 ---
 
 # New York Project Standards

@@ -2,6 +2,7 @@
 tags: [ny, workflow, scoping]
 updated: 2026-06-24
 status: active
+answers: how do we check a new New York source
 ---
 
 # New York Source Scoping Protocol
