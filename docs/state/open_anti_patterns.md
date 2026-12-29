@@ -416,7 +416,8 @@ yet on a live site. Numbers 1 to 3 are simulated and pinned in the test, so a fi
 **Where:** `legislators/va_job.closed_codes` and `legislators/va_history.closed_session`.
 **What:** a finished session is read only if it is on the approved list in `lis_authorization.py`, which holds 2025 and 2026. When 2028 becomes the active session (about November 2027), 2027 is on neither side and silently disappears
 from every member page. Adding it to the list is not enough: finished sessions are read from `HISTORY.CSV`, and 2027's copy is frozen at July 2026. **Fix plan:** the owner adds 2027 to the list, and finished sessions take
-missing actions from the saved per-bill events, as the bill job does.
+missing actions from the saved per-bill events, as the bill job does. **Those saved events don't outlive the session:** the bill job writes the `Bill_Events` tab for the active session only (`bill_events_fill.cache_rows`), so 2027's rows go the day 2028 opens. **Kept since 2026-12-28:** at a change of
+session the job first copies them to a tab of their own (`Bill_Events_20271`), reads the copy back, and only then starts the new session's.
 **Visible?** No. **Needed by:** November 2027. **Linked from** [[state/current_status]].
 
 ## 26. Members with no party are dropped from the member vote calls (found 2026-12-28)
@@ -426,6 +427,13 @@ Cause and general fix: [[failures/assumptions_audit]] #222. Not only Guzman: Has
   answer where there is one and use the fuller votes only for who and what it cannot call. Until then Guzman is called without a voting record of their own.
 - **The alarm waits for the owner's yes,** because it changes when alarms sound: a Health line at limit 0 on Pennsylvania and California (`members_party_missing`, `sponsor_party_unknown`), and Virginia's daily
   member job failing when a serving member has no party. The counts are already published and printed; all are 0 today (2026-12-28).
+
+## 27. Counts of problems that reach nobody (found 2026-12-28)
+**Where:** the numbers each bill job saves; the list is `UNSEEN` in `tools/unread_counts.py`.
+**What:** 23 counts across Virginia (6), Pennsylvania (5) and California (12) say how many rows a job could not read or match, and no alarm and no Health line reads them. One, California's `calendar_floor_code_unknown`, is described in the code as a
+Health check with a limit of 0, and is not one. **Today's values:** all 0 in Virginia's live numbers. In the saved samples of the other two, only California has any: 2 floor votes with no session listed and 1 sponsor with no party.
+**Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
+the owner's yes first. **Linked from** [[state/current_status]].
 
 ## How this page is kept current
 

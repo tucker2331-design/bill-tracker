@@ -37,6 +37,26 @@ calls. Tested on 2026 as if it were four different days, then on real 2027 bills
 - **Learned:** when lists can be made, how right they are weeks and days ahead, and what each run assumes, [[architecture/war_room_lists]]; subcommittee lists come from the committee endpoint, [[knowledge/lis_api_reference]]
 - **Ideas:** none
 - **Left over:** the owner's yes or no, [[state/current_status]]
+## [2026-12-29] research | Can the site use the AI a customer already pays for?
+The owner's R&D question. Anthropic's page was read in full; OpenAI's and Google's only through search extracts, because those sites are blocked from here.
+- **Decided:** none
+- **Learned:** Claude and Gemini don't allow it; ChatGPT does only for apps it accepts, [[knowledge/customers_own_ai]]
+- **Ideas:** the owner's sign-in idea, and turning it round so their AI connects to us, [[ideas/idea_list]]
+- **Left over:** read OpenAI's pages in full before applying, [[knowledge/customers_own_ai]]
+
+## [2026-12-29] research | Redlines: getting the AI's lines into the site without a chore
+The owner asked how the lines an AI picks reach our system without burdening people. Checked on the nine saved chat answers; nothing built.
+- **Decided:** none
+- **Learned:** all 190 quoted lines matched the bill word for word, so one pasted answer could be read without tagging; after the governor's changes, one or two lines per answer changed, [[testing/redlines_stage1]]
+- **Ideas:** the owner's question and the suggested answer, [[ideas/idea_list]]
+- **Left over:** two teammates trying it on a bill each, [[testing/redlines_stage1]]
+
+## [2026-12-28] fix | The causes that repeat, looked for in every state's code
+Read all 223 bugs, picked four causes that keep coming back, and searched every job for each. Also: Virginia's 2027 actions are kept when 2028 opens. Nothing looks different today.
+- **Decided:** none; one Health line for uncounted problems waits for the owner, [[state/current_status]]
+- **Learned:** 23 problem counts reach nobody, [[state/open_anti_patterns]] #27; two more lists could have shown the wrong session, [[failures/assumptions_audit]] #224; two other causes have no cases left, [[failures/bug_trends]]
+- **Ideas:** none
+- **Left over:** adding 2027 to the approved sessions by November 2027, [[state/open_anti_patterns]] #25
 
 ## [2026-12-28] research | Outside facts for the forecasts: one works for Pennsylvania, none yet for Virginia
 Eleven outside sources listed with their timing and terms; six ideas tested. One session was set aside in each state first. Nothing on any site changed.

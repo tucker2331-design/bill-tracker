@@ -169,3 +169,29 @@ def cache_rows(cache: Dict[str, Dict[str, Any]], session: str, universe: set,
         at = now_utc if entry.get("fresh") else entry.get("at", "")
         grid.append([bill, session, entry.get("sig", ""), at, text])
     return grid, oversize
+
+
+def keep_finished(sheet, grid: List[List[str]], session: str) -> Dict[str, int]:
+    """Before the tab is written for `session`, copy any OTHER session's rows to a tab of their own (`Bill_Events_20271`), so a
+    finished session's actions outlive it (open_anti_patterns #25). Returns {session: bills kept}. Bills already in that tab and not in
+    `grid` stay. The copy is read back; a copy that differs raises, and the caller must not write over the rows."""
+    import gspread
+
+    import sheet_replace
+    width, done = len(EVENTS_HEADER), {}
+    old = [[str(c) for c in (list(r) + [""] * width)[:width]] for r in grid[1:] if len(r) > 1 and r[0] and r[1] and r[1] != session]
+    for code in sorted({r[1] for r in old}):
+        tab = f"{EVENTS_TAB}_{code}"
+        try:
+            saved = sheet.worksheet(tab).get_all_values()[1:]
+        except gspread.exceptions.WorksheetNotFound:
+            saved = []
+        rows = {r[0]: list(r)[:width] for r in saved if r and r[0]}
+        rows.update({r[0]: r for r in old if r[1] == code})
+        want = [EVENTS_HEADER] + [rows[b] for b in sorted(rows)]
+        sheet_replace.replace_or_create(sheet, tab, want, width=width)
+        back = [list(r)[:width] for r in sheet.worksheet(tab).get_all_values() if r and r[0]]
+        if back != want:
+            raise ValueError(f"{tab}: the copy read back differs ({len(back) - 1} of {len(want) - 1} bills); {EVENTS_TAB} is left as it was")
+        done[code] = len(rows)
+    return done

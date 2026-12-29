@@ -21,7 +21,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
   there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
-  a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
+  a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** built and tested, no schedule, nothing on the site ([[testing/pa_member_calls]]). Open: the owner's yes, the 2027 committees being named, and how far the vote source runs behind in session ([[knowledge/pa_votes_sources]])
 
 ## NEXT: waiting on the owner
@@ -30,6 +30,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
 | Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list, or show Pennsylvania's as empty | **Jan 5** | [[state/open_anti_patterns]] #24 |
+| Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Unfinished parts of the pages, such as [date] and [name] under "Our history" on every legislator: fixes are ready with pictures, not live. Say yes or no | none | [[ideas/legislator_portfolio]] |
