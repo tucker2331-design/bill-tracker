@@ -13,7 +13,7 @@ Second pass of the "organizing" job. New York's status page described June; its 
 - **Decided:** none
 - **Learned:** what New York's job does now, [[ny/state/current_status]]; pull requests #175 and #257 hold nothing that `main` lacks now, [[ny/log]]
 - **Ideas:** none
-- **Left over:** six finished one-time jobs and the paused old bills job wait for the owner's yes before they are deleted, [[ideas/naming_standardization]]
+- **Left over:** six finished one-time jobs and the paused old bills job wait for the owner's yes before they are deleted, [[ideas/naming_standardization]]; a way for threads to file notes without colliding is proposed, not built, [[workflow/persistent_memory]]
 
 ## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
 First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
