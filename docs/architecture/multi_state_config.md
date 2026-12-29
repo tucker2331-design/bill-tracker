@@ -94,7 +94,7 @@ contract differs. Source facts: [[knowledge/pa_bill_history_xml]]. Scheduled job
   **Checked again 2026-12-28,** after a thread read the red mark as "the California site is out of date": of the last 24
   merges, 20 had a California build, all 20 `main` builds passed, and 10 also had a failed branch build. The live site ran main's
   code (its stamp: c13f2a8, minutes old). Nothing is broken; the owner fix above only removes the false red mark. The same count
-  finds no branch builds for VA or PA.
+  finds no branch builds for VA or PA. **Done 2026-12-29:** California's branch builds are off ([[workflow/deploy_cloudflare_pages]]).
 - **VA's branch builds DEPLOY (measured 2026-12-19).** `bill-tracker`'s non-main builds produce a production version: PR
   #320's code was live before merge. Owner fix and the guard row that now watches it: [[architecture/site_probe]] (case law #180).
 

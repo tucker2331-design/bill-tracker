@@ -8,7 +8,7 @@ answers: what will need fixing for the code to last for years
 # FABLE 2 — Codebase longevity audit (VA + NY running code)
 
 > **Closed 2026-12-29.** C-1, C-2, C-7, C-9 and C-10 are done or replaced (a new session is followed and the old one saved; carried bills keep their history). New York's outside check (C-8) is built without LegiScan
-> ([[architecture/state_health]]). Parts of C-3, C-4, C-5 and C-6 are open: [[ideas/future_improvements]].
+> ([[architecture/state_health]]). C-6 was already built. Parts of C-3, C-4 and C-5 are open: [[ideas/future_improvements]].
 
 **Scope (the live system only):** `calendar_worker.py` (7,780 LOC, 3h cron) · `bill_tracker.py` (640,
 6h cron) · `ny_bill_tracker.py` (835, daily) · `ny_calendar_probe.py` (731, manual) ·
