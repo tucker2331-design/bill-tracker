@@ -1,11 +1,13 @@
 ---
 tags: [design, ui, feedback, health, cadence, freshness, va]
 updated: 2026-07-04
-status: planned
+status: archived
 answers: why are there two freshness clocks at the top of the page
 ---
 
 # UI + cadence feedback (owner, 2026-07-04) — for the next UI session
+
+> **Done.** F-1, F-2 and F-3 shipped in July 2026 (#197, #198, #200); F-4 was one honest flag about a blank row from Virginia, left alone on purpose. Kept for the reasons. Current rules: [[design/health_operator_tab]], [[knowledge/lis_api_safety]].
 
 Owner notes captured while the Cloudflare deploy was being fixed. All "for later" (UI is Opus+owner
 territory). Each item has the diagnosis + the recommended fix so Opus executes without re-deriving.

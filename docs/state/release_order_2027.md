@@ -2,7 +2,7 @@
 tags: [state, release, plan]
 updated: 2026-12-29
 status: active
-open_loop: approved 2026-12-29, each to go live only once it meets the owner's standards; the alarm fixes are needed by January 5, the Virginia calendar by January 13
+open_loop: approved 2026-12-29, each to go live only once it meets the owner's standards; the dates are on the status page
 answers: what order do the waiting changes go live in | how do we turn a change off again | do the waiting changes work together | what was rehearsed before the 2027 session
 ---
 
@@ -12,8 +12,8 @@ Rehearsed 2026-12-29 in a copy, on `main` at `63e198ed`. The owner's yes covers 
 
 | Order | Change | By | Where it is | Undo |
 |---|---|---|---|---|
-| 1 | Alarm fixes (Pennsylvania cannot publish an empty 2027 list) | Jan 5 | PR 411 | revert the merge |
-| 2 | Virginia calendar takes missing bill actions from our own saved copy | Jan 13 | project files `audit/held-2026-12-29b/` (`held-calendar`) | revert commit `46ab95f7` only, never the merge |
+| done | Alarm fixes (Pennsylvania cannot publish an empty 2027 list) | Jan 5 | live 2026-12-29 (PRs 411 and 424) | revert the merge |
+| 2 | Virginia calendar takes missing bill actions from our own saved copy | Jan 8 | PR 428; rehearsed as project files `audit/held-2026-12-29b/` (`held-calendar`) | revert commit `46ab95f7` only, never the merge |
 | 3 | Virginia committee from LIS's action code | Jan 13 | same folder (`held-committee`) | revert commit `4efecc96` only, never the merge |
 | 4 | Virginia Members lists | Jan 13 | draft pull request on branch `claude/project-thread-x9d87v`; after merging, run "VA · War Room · Update" with `write` | revert the merge, then run the old job once so the tab holds last session's replay again; no 2027 bill then shows a list |
 | done | Unfinished parts of the pages | none | live 2026-12-29 (PR 418) | revert the merge |

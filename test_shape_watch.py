@@ -125,12 +125,12 @@ _, f, _ = verdict(tab(n=60, asof="2026-12-19T10:00:00Z"), h)
 ok(any("shrank" in x for x in f), f"in-session shrink: {f}")
 _, f, _ = verdict([HEADER + ["", json.dumps({"session_code": "20271", "universe_count": 0})]], h)
 ok(any("has no rows" in x for x in f), f"an empty publish: {f}")
-# ...un-sticks after the same lower count is PUBLISHED three times (a real upstream change)
+# ...and it never un-sticks: the bill job keeps every bill it published, so a shorter list is our loss, not the source's
 hs = list(h)
 for j, stamp in enumerate(["2026-12-19T10:00:00Z", "2026-12-19T11:00:00Z", "2026-12-19T12:00:00Z"]):
     p, f, n = verdict(tab(n=95, asof=stamp), hs)
     hs.append(p)
-ok(f == [] and any("real change" in x for x in n), f"same lower count x3 publishes -> accepted: {f} {n}")
+ok(any("shrank" in x for x in f), f"PLANTED: the same lower count x3 publishes still fails: {f} {n}")
 # a partial fill drop on a column that never fell (learned) — and it persists across publishes
 half = [r[:] for r in tab(asof="2026-12-19T10:00:00Z")]
 for r in half[1:51]:
@@ -155,7 +155,7 @@ ok(any("Last Committee filled in 50 rows, down from 100" in x for x in f),
 # ...but not while learning: reported, not failed
 _, f, n = verdict(half, history_of(4))
 ok(f == [] and any("would flag" in x for x in n), f"learning: held, not failed: {f} {n}")
-# a column that has fallen before is watched, not failed (learned volatility)
+# PLANTED: a column that has fallen before gets no excuse for a real loss
 hv = history_of(6) + [S.profile(tab(committee=True, asof="2026-12-07T10:00:00Z", n=100))]
 dip = [r[:] for r in tab(asof="2026-12-08T10:00:00Z")]
 for r in dip[1:21]:
@@ -164,7 +164,7 @@ pd, _, _ = verdict(dip, [])          # a dip that the guard did NOT flag (seen w
 hv += [pd] + history_of(3)[-1:]
 hv[-1]["asof"] = "2026-12-09T10:00:00Z"
 _, f, n = verdict(half, hv)
-ok(f == [] and any("watched, not failed" in x for x in n), f"volatile column: {f} {n}")
+ok(any("Last Committee filled in 50 rows" in x for x in f), f"an earlier dip excuses nothing: {f} {n}")
 # #155: a blank chamber (the site would guess one from the bill number) / a blank outcome
 nochamber = tab(asof="2026-12-19T10:00:00Z")
 for r in nochamber[1:7]:
@@ -197,20 +197,24 @@ _, f3, _ = verdict(tab(session="20261", asof="2026-12-19T12:00:00Z"), h + [pb1, 
 ok(any("went backwards" in x for x in f3), "...with no un-stick: a session never legitimately goes back")
 _, f4, n4 = verdict(tab(asof="2026-12-19T13:00:00Z"), h + [pb1, pb2])
 ok(f4 == [] and not any("new session" in x for x in n4), f"the right session again passes, quietly: {f4} {n4}")
-# a column gone keeps failing on the next run, then is accepted after UNSTICK identical publishes
-g1, f1, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T10:00:00Z")], h)
-g2, f2, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T11:00:00Z")], h + [g1])
-ok(any("column(s) gone" in x for x in f2), f"a gone column keeps failing on the next run: {f2}")
-g3, f3, n3 = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T12:00:00Z")], h + [g1, g2])
-ok(f3 == [] and any("taken as a real change" in x for x in n3) and not g3["bad"], f"accepted after 3: {f3} {n3}")
-_, f4, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T13:00:00Z")], h + [g1, g2, g3])
-ok(f4 == [], f"the accepted column set is the new baseline: {f4}")
+# a column our own code still writes keeps failing, however often it repeats; one we took out of the code is accepted at once
+seen = list(h)
+for i in range(12):
+    p = S.profile([r[:13] + r[14:] for r in tab(asof=f"2026-12-19T{i + 10}:00:00Z")])
+    f, _ = S.judge(p, seen, written={"History (JSON)"})
+    ok(any("column(s) gone" in x and "History (JSON)" in x for x in f), f"PLANTED: a lost column rings on run {i + 1}: {f}")
+    seen.append(p)
+p = S.profile([r[:13] + r[14:] for r in tab(asof="2026-12-20T10:00:00Z")])
+f, n = S.judge(p, seen, written=set())
+ok(f == [] and any("no job writes them" in x for x in n), f"a column taken out on purpose: {f} {n}")
+W = S.written_columns()
+ok({"History (JSON)", "Member ID", "Title"} <= W and "Made Up" not in W, "the names come from the code that writes the tabs")
 
-# ── an accepted lower count is the new high-water mark (Codex P2) ────────────────────────────────────────────────
-_, f, n = verdict(tab(n=96, asof="2026-12-19T13:00:00Z"), hs)
-ok(f == [] and hs[-1].get("rows_accepted"), f"95 accepted, then 96 is growth, not 'down from 100': {f}")
-_, f, _ = verdict(tab(n=90, asof="2026-12-19T13:00:00Z"), hs)
-ok(any("down from 95" in x for x in f), f"...and a fall below the accepted 95 still fails: {f}")
+# ── the high-water mark is the session's highest, for as long as the session lasts ───────────────────────────────
+_, f, _ = verdict(tab(n=96, asof="2026-12-19T13:00:00Z"), hs)
+ok(any("down from 100" in x for x in f), f"96 after 95 is still four bills short of 100: {f}")
+_, f, _ = verdict(tab(n=100, asof="2026-12-19T14:00:00Z"), hs)
+ok(not any("shrank" in x for x in f), f"all 100 back: clear at once: {f}")
 
 # ── a site value is checked whatever its length or how many there are (Codex P2) ─────────────────────────────────
 longo = tab(asof="2026-12-19T10:00:00Z")
@@ -421,7 +425,7 @@ for r in w[1:5]:
 p, f, n = joined(w, part, h8)
 ok(not any("committee ->" in x for x in f), "4 more unresolved (under JOIN_MIN) is quiet")
 
-# learned volatility: a join that rose (unflagged) earlier this session is reported, not failed
+# PLANTED: a join that rose (unflagged) earlier this session gets no excuse either
 hv = jhist(S.LEARN_MIN)
 p, _, _ = joined(v, part, hv[:2])        # an early rise while still learning: held, not flagged
 hv = hv[:2] + [p] + hv[2:]
@@ -432,7 +436,7 @@ v2 = tab(asof="2026-12-26T10:00:00Z")
 for r in v2[1:11]:
     r[8] = "House Finance"
 p, f, n = joined(v2, part, hv + [p])
-ok(not any("committee ->" in x for x in f) and any("risen" in x for x in n), f"a join that rose before is watched: {f} {n}")
+ok(any("committee ->" in x for x in f), f"an earlier rise excuses nothing: {f} {n}")
 
 # run(): the bill tab's profile carries the joins (read from the state's own tabs) into Shape_History
 js_sheet = FakeSheet({"Bill_Tracker": FakeWS(tab()), "Legislators": FakeWS(LEG), "Committee_Roster": FakeWS(RST)})

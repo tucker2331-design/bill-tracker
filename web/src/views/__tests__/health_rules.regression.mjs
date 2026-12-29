@@ -5,7 +5,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/data/health_rules.ts /tmp/health_rules.mjs \
  *         && node web/src/views/__tests__/health_rules.regression.mjs
  */
-import { isClean, rings, dialPos, rhythmLimitHours, scheduleLimitHours, verdictOf } from "/tmp/health_rules.mjs";
+import { isClean, rings, dialPos, rhythmLimitHours, scheduleLimitHours, verdictOf, stopSwitch } from "/tmp/health_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -44,6 +44,10 @@ is("one long gap widens the limit to 1.5x it", rhythmLimitHours(withGap), 33);
 // ---- verdict
 is("nothing open -> clean", verdictOf(insts, []).clean, true);
 is("verdict counts", verdictOf(insts, ["yes", "unknown", "no"]), { clean: false, problems: 3, wrong: 1, noResult: 1 });
+
+is("stop switch: a blank cell is armed, a record is tripped", [stopSwitch(""), stopSwitch('{"at":"2026-12-29"}')], ["armed", "tripped"]);
+is("stop switch: a cell that could not be read, or holds something else, is never armed",
+   [stopSwitch(null), stopSwitch('{"at":'), stopSwitch("Date"), stopSwitch("0"), stopSwitch("null")], Array(5).fill("no answer"));
 
 // (the 90-day strip lives with the counter in incidents.ts; its goldens are in test_counter_display.py)
 

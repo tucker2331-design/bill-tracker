@@ -10,6 +10,7 @@ is("an ordinary dead bill stays Dead", progressLabel(B("dead")), "Dead");
 is("a carried bill LIS has not failed stays Carried over", progressLabel(B("carried_over")), "Carried over");
 is("the flag means nothing on a live bill", progressLabel(B("in_progress",{carriedFailed:true})), "In progress");
 is("floor progress still refines in-progress", progressLabel(B("in_progress",{floorHouse:"passed"})), "Passed the House");
+is("California says Assembly", progressLabel(B("in_progress",{floorHouse:"passed"}), (c)=>c==="House"?"Assembly":c), "Passed the Assembly");
 is("card: carried+failed -> short chip, reason in the status line", cardState(B("dead",{carriedFailed:true})), {chip:"Dead",note:"Carried over from last session"});
 is("card: other states keep their full label", cardState(B("in_progress",{floorHouse:"passed"})), {chip:"Passed the House",note:""});
 console.log(`\n${pass} pass, ${fail} fail`); process.exit(fail?1:0);

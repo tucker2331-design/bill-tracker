@@ -1,11 +1,13 @@
 ---
 tags: [ideas, roadmap, strategy, product]
-updated: 2026-06-22
-status: active
+updated: 2026-12-29
+status: archived
 answers: why did we build a new site instead of extending the old one
 ---
 
 # Product Roadmap — post-accuracy direction
+
+> **Closed 2026-12-29.** This June 2026 plan led to today's sites. What comes next is on [[state/current_status]], and every idea is on [[ideas/idea_list]]. The reasons for a new site instead of extending the old one still hold.
 
 The calendar's core goal is **achieved and production-verified**: X-Ray Section 9 bug count = 0,
 unclassified = 0, structural coverage 100% (see [[state/current_status]]). This session added the

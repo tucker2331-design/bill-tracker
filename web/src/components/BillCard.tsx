@@ -3,12 +3,17 @@ import { STATE, billLabel } from "../states";
 import type { Bill } from "../data/types";
 import { SOURCE } from "../config";
 import { useStarred } from "../state/tracking";
-import { backTarget, linkProps, parseRoute, warRoomBillPath } from "../state/router";
+import { backTarget, BILL_PARENT, linkProps, warRoomBillPath } from "../state/router";
 import { BillBlock, BillFacts, BillHead } from "./BillView";
 import { SOURCES } from "../data/sources";
 import { CopatronName } from "./PatronName";
-import { loadCalendar, nextMeetingFor, minutesUntil, type Meeting as CalMeeting } from "../data/calendar";
+import { nextMeetingFor, minutesUntil, type Meeting as CalMeeting } from "../data/calendar";
 import { formatDate, parseLisDate, legislativeDay } from "../data/dates";
+import { nextUpcoming } from "../data/bill_rules";
+import { dateKeyOf } from "../data/warroom_rules";
+import { useCalendar } from "../state/useCalendar";
+import { useFeedOrAway } from "../state/live";
+import { LoadFailed } from "./common";
 import { loadSummary, typeLabel, type SummaryResult, type SummaryVersion } from "../data/summaries";
 
 // The bill card — every fact tied to its source location so they correlate (vision §6), with the
@@ -36,7 +41,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
 
   // The pop-up sits over the page it was opened from; its back link names that page and closes it (audit #1, #6).
   // Opening a bill gives it its own address, so the page beneath is the one the address was opened FROM.
-  const under = backTarget(parseRoute(window.location.pathname)).label;
+  const under = backTarget(BILL_PARENT).label;
   return (
     <div className="cardwrap" onClick={onClose}>
       <div className="card bv bv-pop" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={billLabel(bill.bill)}>
@@ -57,7 +62,7 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
                 <tr key={i}><td>{h.action}</td><td className="date">{formatDate(h.date, "date", STATE.timezone) || h.date}</td></tr>
               ))}
               {rows.length === 0 && !showPin && (
-                <tr><td className="muted" colSpan={2}>No history yet (prefiled or not yet acted on).</td></tr>
+                <tr><td className="muted" colSpan={2}>{bill.unreadable.includes("history") ? "The history could not be read." : "No history yet (prefiled or not yet acted on)."}</td></tr>
               )}
             </tbody>
           </table>
@@ -69,27 +74,18 @@ export function BillCard({ bill, sessionCode, onClose }: { bill: Bill; sessionCo
 
 // The Next-meeting row, shared by the bill card and the War Room bill page (one join, one rendering).
 export function NextMeeting({ bill }: { bill: Bill }) {
-  const next = bill.upcoming[0];
-
   // Option 2 (owner 2026-07-13): the Next-meeting row carries the full answer — when, which committee,
   // the agenda/livestream links — joined from the calendar data (shared cached load), so nobody detours
-  // to the Calendar tab to find their bill. `undefined` = still loading (render the thin `upcoming`
-  // fallback meanwhile); `null` = calendar loaded, nothing scheduled (honest "none scheduled").
-  // No calendar on this state's site → "null" from the start (the thin `upcoming` fallback renders), no Sheet1 read.
-  const [nextMtg, setNextMtg] = useState<CalMeeting | null | undefined>(STATE.features.calendar ? undefined : null);
-  useEffect(() => {
-    if (!STATE.features.calendar) return;
-    let alive = true;
-    loadCalendar()
-      .then((cal) => { if (alive) setNextMtg(nextMeetingFor(cal, bill.bill, legislativeDay(new Date(), STATE.timezone))); })
-      .catch(() => { if (alive) setNextMtg(null); }); // calendar unavailable → same as no join (fallback row)
-    return () => { alive = false; };
-  }, [bill.bill]);
+  // to the Calendar tab to find their bill. Until that read answers, the bill's own next meeting stands in.
+  const today = legislativeDay(new Date(), STATE.timezone);
+  const { cal, error, retry } = useCalendar(useFeedOrAway());
+  const nextMtg = cal ? nextMeetingFor(cal, bill.bill, today) : null;
+  const next = nextUpcoming(bill.upcoming, today, dateKeyOf);
 
   // <48h to a CONCRETE clock → the amber "pending/caution" row (the design system's one urgency tint).
   // TBA / unresolved / relative phrases never go amber — no urgency claimed for a time we can't place.
   const minsAway = nextMtg ? minutesUntil(nextMtg, new Date()) : null;
-  const soon = minsAway !== null && minsAway <= 48 * 60;
+  const soon = minsAway !== null && minsAway >= 0 && minsAway <= 48 * 60;
   // A meeting that has already started reads "started", never "in -15 min" (Gemini #251).
   const countdown = minsAway === null ? "" :
     minsAway < 0 ? "started" :
@@ -117,6 +113,12 @@ export function NextMeeting({ bill }: { bill: Bill }) {
               ) : next ? (
                 // thin Bill_Tracker fallback (calendar still loading, or its rows had no agenda hit)
                 <>{next.committee || "Committee"} <span className="muted">— {formatDate(next.date, "date", STATE.timezone) || next.date}</span></>
+              ) : bill.unreadable.includes("upcoming") ? (
+                <span className="muted">Could not be read</span>
+              ) : error && !cal ? (
+                <LoadFailed onRetry={retry} />   // "None scheduled" would be a claim we can't make
+              ) : STATE.features.calendar && !cal ? (
+                <span className="muted">Loading…</span>
               ) : (
                 <span className="muted">None scheduled</span>
               )}

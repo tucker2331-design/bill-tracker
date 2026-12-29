@@ -221,7 +221,7 @@ reached — Tier 1 is unbuilt.
   **#232 merged with zero review coverage** — a self-inflicted gap, recorded in [[state/current_status]].
 - **Never merge on green CI alone when the review slot was skipped.** CI proves the tests pass; it does not
   prove the design is right.
-- **Every bot finding still routes to [[failures/gemini_review_patterns]]** — that record is what turns a
+- **Every bot finding still routes to `docs/failures/lessons/` (older ones: [[failures/gemini_review_patterns]])** — that record is what turns a
   one-off catch into a permanent structural check, and it is why our own audit now catches things no bot does.
 - **Prefer converting a repeated bot finding into a `prepush_audit` check.** A rule that runs every push beats
   a reviewer that might notice. This is the flywheel: bots find it once → the audit catches it forever.

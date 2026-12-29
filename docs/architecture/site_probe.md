@@ -1,14 +1,13 @@
 ---
 tags: [architecture, health, verification, deploy]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
-open_loop: "Owner, in Cloudflare, tidiness only: bill-tracker-ca → Settings → Build → turn OFF non-production branch builds, so its false red mark stops. VA's are off: none of the last 40 merged pull requests' heads had one (2026-12-28)."
-answers: how do we know the live sites are up
+answers: how do we know the live sites are up | is the live site running the newest code | what files is a site built from
 ---
 
 # Site probe — the live site, read the way a visitor reads it
 
-**Code:** `tools/verification/site_probe.py` · **Tests:** `test_site_probe.py` (60 checks; mutants caught, including each bot fix) ·
+**Code:** `tools/verification/site_probe.py` · **Tests:** `test_site_probe.py` (80 checks; mutants caught, including each bot fix) ·
 **Runs in:** the trust-surface guard (`trust_surface_guard.check_live_site`): VA's guard (every 6 h) and each state's
 guard (`state_guard.yml`) for every state with a site (PA, CA; never NY, `site: False`).
 
@@ -26,10 +25,15 @@ itself?"; this asks "does the site still work, and is it the code we reviewed?".
 | Row | Passes when | Fails on |
 |-----|-------------|----------|
 | `check:site` — *Live site works for a visitor* | the page loads with this state's **build stamp**; every script and stylesheet it names loads with its own content type; the 5 security headers equal `worker/headers.js`; `/api/sheet?tab=<bill tab>` without a session is 401/403; `/legislators` answers with the app; `/districts/{lower,upper}.json` are this state's JSON (when the repo has `web/districts/<st>/`) | any one of those; the sign-in gate answering anything else is marked CRITICAL. An unreachable site is `unknown`, never a pass. |
-| `check:deploy` — *Live site runs the code on main* | the stamp's commit is on main, and no commit on main since then that touches the site's inputs (`web/`, `worker/`, `package.json`, the state's wrangler file) is older than 3 h | a commit that is **not on main** (a branch build reached production); a commit GitHub does not know; a site change waiting > 3 h (the deploy did not run or failed); no stamp. GitHub unreadable → `unknown`. |
+| `check:deploy` — *Live site runs the code on main* | the stamp's commit is on main, and the files the site is built from (`SITE_INPUTS` plus the state's wrangler file) are the same as main's now, or as main's at some point in the last 3 h | a commit that is **not on main** (a branch build reached production); a commit GitHub does not know; a site change waiting > 3 h (the deploy did not run or failed); no stamp. GitHub unreadable → `unknown`. |
 
 Non-OK rows reach the Health page through the generic guard-row path (the label splits at " — " into name and what it
 proves) and open an `unverified` incident (`trust_surface:check:site` / `:check:deploy`). No front-end change.
+
+## Why it compares files, not commit dates (2026-12-29)
+It used to ask GitHub for commits newer than the live one that touch the site. A branch written before the last merge has older commits, so its merge was invisible: 2 of the last 5 merges that changed the Virginia site (PRs 390 and 422)
+would have been missed had their build not run. Every push used to build, so the next one hid it. Once notes-only pushes are skipped, nothing would. Now it compares GitHub's content ids, and dates a change by when it reached main.
+`SITE_INPUTS` is proven complete on every pull request by `site_inputs_check.py`; the skip list is on [[workflow/deploy_cloudflare_pages]].
 
 ## The build stamp
 
@@ -54,7 +58,7 @@ an incident: drift is loud.
   06f1bf5 produced a production Version ID (`bd8738c9…`), and the live bundle contained the District section while
   main did not (`git grep` on origin/main: 0 hits). So VA's non-production branch builds deploy to production. PA has
   them off; CA's fail (reading VA's `wrangler.toml`, [[architecture/multi_state_config]]). Every VA PR push has been
-  live to visitors before review. Owner fix in the frontmatter `open_loop`; `check:deploy` fails while it lasts.
+  live to visitors before review. Fixed: branch builds are off on all three sites, read from Cloudflare on 2026-12-29 ([[workflow/deploy_cloudflare_pages]]); `check:deploy` fails if it comes back.
 - Local end-to-end (real Worker, stamped builds): VA build as VA → site OK, deploy "NOT on main" (the PR head);
   PA build as PA → OK; the same PA build probed as CA → "built for 'PA', not CA" plus both district files.
 

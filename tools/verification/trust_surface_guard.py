@@ -501,15 +501,34 @@ def _json_obj(c):
 
 
 def payload_in_header(cells, key="universe_count"):
-    """True when one header cell is JSON carrying `key` (an int) — found by CONTENT, like the front end. Virginia,
+    return header_payload(cells, key) is not None
+
+
+def check_session(now, state, payload):
+    """Is the site on the session it should be on? (session_gate.verdict; one row in every state, so a job that keeps the finished
+    session is seen, never only written in its log.) `payload` None = the summary did not read: unknown, never a pass."""
+    from zoneinfo import ZoneInfo
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import session_gate
+    from states import get_state
+    zone = "America/New_York" if state == "NY" else get_state(state).timezone
+    verdict, words = (session_gate.verdict(state, payload, now.astimezone(ZoneInfo(zone)).date()) if payload is not None
+                      else ("unknown", "the bill job's summary could not be read"))
+    return {"check": "session", "label": "The site is on the current session", "every": "each bill cycle", "state": verdict, "since": None,
+            "last_success": None, "fails": 0, "detail": words[:300], "url": "", "last_run": None, "recent": ""}
+
+
+def header_payload(cells, key="universe_count"):
+    """The bill job's summary, or None: one header cell is JSON carrying `key` (an int) — found by CONTENT, like the front end. Virginia,
     Pennsylvania and California publish `universe_count`; New York's payload counts `records_written`."""
     for c in cells:
         c = (c or "").strip()
         if c.startswith("{") and f'"{key}"' in c:
             obj = _json_obj(c)
             if obj is not None and isinstance(obj.get(key), int):
-                return True
-    return False
+                return obj
+    return None
 
 
 def _sheet_token():
@@ -539,7 +558,7 @@ def check_bill_payload_api(now, sheet, tab, key):
     except _sheet_io_errors() as e:   # unreadable -> unknown (opens an incident), never a pass; a bug fails loudly
         return {**base, "state": "unknown", "since": None, "detail": f"could not read the sheet: {type(e).__name__}: {e}"[:300]}
     if payload_in_header(header, key):
-        return {**base, "state": "ok", "since": None, "detail": ""}
+        return {**base, "state": "ok", "since": None, "detail": "", "payload": header_payload(header, key)}
     return {**base, "state": "failing", "since": None,
             "detail": f"the bill backend's completeness payload is missing from the {tab} header"}
 
@@ -571,7 +590,7 @@ def check_bill_payload(now, sheet=None, tab="Bill_Tracker", key="universe_count"
         return {**base, "state": "unknown", "since": None,
                 "detail": f"the response was not the {tab} tab (gviz serves the first sheet for a missing tab)"}
     if payload_in_header(header, key):
-        return {**base, "state": "ok", "since": None, "detail": ""}
+        return {**base, "state": "ok", "since": None, "detail": "", "payload": header_payload(header, key)}
     return {**base, "state": "failing", "since": None,
             "detail": f"the bill backend's completeness payload is missing from the {tab} header; "
                       "the Health tab cannot confirm outcomes, completeness or patron coverage"}
@@ -719,18 +738,53 @@ def ledger(rows, sheet=None):
             _LEDGER_ERRORS.append(f"retire {det}: {e}")
 
 
-def check_shape(now, sheet, tab, write, has_site=True, others=()):
+def check_shape(now, sheet, tab, write, has_site=True, others=(), state="VA"):
     """The forward-looking check (shape_watch.py): does each published tab the site reads still look like itself?
     One row for the bill tab, one per other watched tab (a roster). Needs the service account (it reads each whole
     tab and keeps its history in the state's own sheet)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import session_gate
     import shape_watch
-    rows = [shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site)]
+    rows = [shape_watch.run(_open_sheet, sheet, tab, now, _sheet_io_errors(), write=write, has_site=has_site,
+                            begun=lambda code: session_gate.begun(state, code, now.date()))]   # UTC: never behind a state
     for other in others:
         why = (lambda: roster_waiting(sheet, tab)) if other == "Committee_Roster" else None
         rows.append(shape_watch.run(_open_sheet, sheet, other, now, _sheet_io_errors(), write=write, bill_tab=False,
-                                    why_empty=why))
+                                    why_empty=why, people=lambda: serving_people(sheet, tab, state)))
     return rows
+
+
+def serving_people(sheet, bill_tab, state):
+    """Who has a seat today, how many seats there are, and which session the committee list is for; None when it can't be read
+    (a shorter list then stays a failure: nothing explains it)."""
+    from states import get_state
+    try:
+        book = _open_sheet(sheet)
+        rows = book.worksheet("Legislators").get_all_values()
+        payload = header_payload(book.worksheet(bill_tab).row_values(1)) or {}
+    except _sheet_io_errors() as e:
+        print(f"⚠️ [API_FAILURE] [trust_surface] the member list is unreadable ({type(e).__name__}: {e}); a shorter list can't be explained")
+        return None
+    col = {h.strip(): i for i, h in enumerate(rows[0])} if rows else {}
+    if not {"Member ID", "Serving", "Other IDs (JSON)"} <= set(col):
+        print("⚠️ [DATA_ANOMALY] [trust_surface] the member list has no Serving or id column; a shorter list can't be explained")
+        return None
+    serving = [r for r in rows[1:] if r[col["Serving"]] == "yes"]
+    ids = {r[col["Member ID"]].strip(): r for r in serving}
+    return {"serving": _with_other_ids(ids, col["Other IDs (JSON)"]), "people": len(ids), "seats": sum(get_state(state).seats.values()),
+            "list_session": payload.get("roster_session") or ""}
+
+
+def _with_other_ids(ids, other):
+    out = set(ids)
+    for r in ids.values():
+        try:
+            out |= {str(x) for x in json.loads(r[other] or "[]")}
+        except (ValueError, TypeError) as e:   # the shape watch also fails on this cell
+            print(f"⚠️ [DATA_ANOMALY] [trust_surface] a member's other ids are not readable ({e}): {r[other][:60]!r}")
+    return out - {""}
 
 
 def roster_waiting(sheet, bill_tab):
@@ -767,7 +821,8 @@ def main(argv):
         print(f"❌ [trust_surface] unknown state {state!r}; known: {', '.join(STATE_SURFACES)}")
         return 2
     if state is None:
-        rows = check_workflows(now) + [check_bill_payload(now)]
+        payload = check_bill_payload(now)
+        rows = check_workflows(now) + [payload, check_session(now, "VA", payload.pop("payload", None))]
         sheet = None
     else:
         cfg = STATE_SURFACES[state]
@@ -780,7 +835,7 @@ def main(argv):
         key = "records_written" if state == "NY" else "universe_count"
         payload = (check_bill_payload_api(now, sheet, cfg["bill_tab"], key) if cfg.get("payload_via") == "api"
                    else check_bill_payload(now, sheet, cfg["bill_tab"], key))
-        rows = check_workflows(now, state) + [payload]
+        rows = check_workflows(now, state) + [payload, check_session(now, state, payload.pop("payload", None))]
         if os.environ.get("GCP_CREDENTIALS"):
             # Only the READ is guarded, and only for the failures a Sheets read can expect: a bug in check_rows (or
             # anywhere else) fails the run loudly instead of wearing an outage costume (Gemini #285; case law #105).
@@ -801,7 +856,7 @@ def main(argv):
         rows += check_shape(now, sheet or SHEET, STATE_SURFACES[state]["bill_tab"] if state else "Bill_Tracker",
                             write="--dry" not in argv,
                             has_site=STATE_SURFACES[state].get("site", True) if state else True,
-                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else VA_WATCH_TABS)
+                            others=STATE_SURFACES[state].get("watch_tabs", ()) if state else VA_WATCH_TABS, state=state or "VA")
     else:
         print("⚠️ [trust_surface] GCP_CREDENTIALS unset — shape watch not run (the write below refuses anyway)")
     bad = [r for r in rows if r["state"] not in STATES_OK]

@@ -1,5 +1,5 @@
 import { formatDate } from "../data/dates";
-import { STATE, billLabel } from "../states";
+import { STATE, billLabel, chamberLabel } from "../states";
 import { useEffect, useRef, useState } from "react";
 import type { Bill, Outcome } from "../data/types";
 import { OUTCOME_LABEL, progressLabel, type LabelledBill } from "../data/outcome_label";
@@ -17,7 +17,7 @@ import { backTarget, navigate, type Route } from "../state/router";
 export function OutcomeChip({ outcome, bill }: {
   outcome: Outcome; bill?: LabelledBill;
 }) {
-  return <span className={`chip ${outcome}`}>{bill ? progressLabel(bill) : OUTCOME_LABEL[outcome]}</span>;
+  return <span className={`chip ${outcome}`}>{bill ? progressLabel(bill, chamberLabel) : OUTCOME_LABEL[outcome]}</span>;
 }
 
 export function ChamberChip({ chamber }: { chamber: Bill["chamber"] }) {
@@ -178,6 +178,11 @@ export function BackLink({ parent }: { parent: Route }) {
       if (t.history) window.history.back(); else navigate(t.href);
     }}>‹ {STATE.billIdPattern.test(t.label) ? billLabel(t.label) : t.label}</a>
   );
+}
+
+/** A newer schedule could not be read: the last good one stays on screen, and this says so while the site keeps trying. */
+export function CalendarStale({ why }: { why: string }) {
+  return <p className="wl-cal-err">The newest schedule could not be read ({why}). This is the last one that was; trying again.</p>;
 }
 
 /** A load that failed, said one way everywhere (design audit #9): grey, in the slot the content would fill, with a

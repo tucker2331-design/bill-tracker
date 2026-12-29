@@ -8,6 +8,32 @@ export const START_WAITS_S = [1, 2, 4];        // sign-in and team checks: the a
 /** The bill data's own background retries after an error is on screen; the last wait repeats while the tab is open. */
 export const RECOVER_WAITS_S = [5, 15, 30, 60];
 
+/**
+ * Keep asking until `load` answers: `onOk` once, `onFail` after every failed try (the caller shows it and keeps what it
+ * has). `now()` asks at once, for a tab that has just come back; `stop()` ends it, and nothing is called after that.
+ */
+export function keepAsking<T>(load: () => Promise<T>, onOk: (r: T) => void, onFail: (why: string) => void,
+                              waits: readonly number[] = RECOVER_WAITS_S,
+                              later: (go: () => void, s: number) => () => void = (go, s) => { const t = setTimeout(go, s * 1000); return () => clearTimeout(t); },
+): { now: () => void; stop: () => void } {
+  let fails = 0, busy = false, done = false, cancel = () => {};
+  const go = async () => {
+    if (busy || done) return;
+    busy = true; cancel();
+    try {
+      const r = await load();
+      if (done) return;
+      done = true; onOk(r);
+    } catch (e) {
+      if (done) return;
+      onFail(String((e as Error)?.message || e));
+      cancel = later(() => { void go(); }, waits[Math.min(fails++, waits.length - 1)]);
+    } finally { busy = false; }
+  };
+  void go();
+  return { now: () => { void go(); }, stop: () => { done = true; cancel(); } };
+}
+
 /** Worth another try: too many requests, or the server's own failure. A refusal (401, 403, 404) is an answer. */
 export const retryableStatus = (status: number): boolean => status === 429 || status >= 500;
 

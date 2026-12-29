@@ -1,8 +1,10 @@
 import { SOURCE } from "../config";
 import { STATE, billLabel } from "../states";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Bill } from "../data/types";
-import { loadCalendar, CROSSOVER_BY_SESSION, type CalendarData, type Meeting } from "../data/calendar";
+import { CROSSOVER_BY_SESSION, type Meeting } from "../data/calendar";
+import { useCalendar } from "../state/useCalendar";
+import { CalendarStale } from "../components/common";
 import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
 import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
 import { Info, SourcesFoot } from "../components/Sources";
@@ -137,15 +139,8 @@ function MeetingRow({ m, billMap, onOpen }: {
 export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   bills: Bill[]; sessionCode: string; onOpen: (b: Bill) => void; calRefresh?: number;
 }) {
-  const [cal, setCal] = useState<CalendarData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { cal, error } = useCalendar(calRefresh);   // calRefresh moves when a newer calendar was published
   const filter = useBillFilter(sessionCode);
-
-  useEffect(() => {
-    let alive = true;
-    loadCalendar().then((d) => alive && setCal(d)).catch((e) => alive && setError(String(e?.message || e)));
-    return () => { alive = false; };
-  }, [calRefresh]); // re-run when the freshness-gate invalidated the shared calendar cache
 
   // Bill lookup so a meeting's agenda chip can open the full card (when we carry that bill).
   const billMap = useMemo(() => {
@@ -169,7 +164,8 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   // today's week; off-season (today outside the data range) → the nearest week that HAS data (the most recent
   // once the session has ended), so it opens onto real meetings, but it NEVER jumps to the crossover week.
   if (cal && focusedDay === null) {
-    setFocusedDay((todayKey >= cal.minKey && todayKey <= cal.maxKey)
+    setFocusedDay(!cal.minKey ? todayKey                  // a session with no meetings yet → this week, empty
+      : (todayKey >= cal.minKey && todayKey <= cal.maxKey)
       ? todayKey                                          // in-session → this week
       : (todayKey > cal.maxKey ? cal.maxKey : cal.minKey)); // off-season → nearest week with data
   }
@@ -184,11 +180,11 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
     if (focusedDay) setMiniMonth(ymOf(focusedDay));
   }
 
-  if (error === "not_published") return (
+  if (error === "not_published" && !cal) return (
     <p className="center-msg">The calendar has not been published yet.<br />
       <span className="muted">It appears after the next run of {STATE.name}'s data job.</span></p>
   );
-  if (error) return (
+  if (error && !cal) return (
     <p className="center-msg" style={{ color: "var(--stale)" }}>
       Couldn't load the calendar: {error}<br />
       <span className="muted">The calendar tab of {STATE.name}'s data sheet must be readable by the site.</span>
@@ -204,7 +200,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   // Week nav, clamped to the data range so we never page into an empty void beyond the session.
   const prevKey = dayKey(addDays(focusedDate, -7));
   const nextKey = dayKey(addDays(focusedDate, 7));
-  const canPrev = prevKey >= cal.minKey;
+  const canPrev = !!cal.minKey && prevKey >= cal.minKey;
   const canNext = nextKey <= cal.maxKey;
   const shiftWeek = (delta: number) => {
     const k = dayKey(addDays(focusedDate, delta * 7));
@@ -232,6 +228,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
 
   return (
     <div>
+      {error && <CalendarStale why={error} />}
       <div className="cal-top">
         <div className="cal-nav">
           <button className="cal-step" onClick={() => shiftWeek(-1)} disabled={!canPrev} aria-label="Previous week">‹</button>
@@ -331,7 +328,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
       {/* The "● Senate / ● House" key is gone with the chamber colour-coding (owner Option A, 2026-07-09) —
           a legend for a colour nothing uses would be a lie. The committee name states its own chamber. */}
       <p className="muted cal-legend">
-        Committee and floor meetings: <b>{cal.totalMeetings.toLocaleString()}</b>, from {formatDate(cal.minKey, "date", STATE.timezone) || cal.minKey} to {formatDate(cal.maxKey, "date", STATE.timezone) || cal.maxKey}. Administrative
+        Committee and floor meetings: <b>{cal.totalMeetings.toLocaleString()}</b>{cal.minKey && <>, from {formatDate(cal.minKey, "date", STATE.timezone) || cal.minKey} to {formatDate(cal.maxKey, "date", STATE.timezone) || cal.maxKey}</>}. Administrative
         actions live in the bill history, not here.
       </p>
       <SourcesFoot items={[SOURCES.meetings]} />   {/* the state's calendar note, once, as every page draws sources (#12) */}

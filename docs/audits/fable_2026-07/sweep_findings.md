@@ -1,11 +1,13 @@
 ---
 tags: [audit, fable, sweep, security, ci]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: archived
 answers: is the LIS key written in the code | which small findings came out of the July 2026 audit
 ---
 
 # FABLE 4 — Personal sweep: everything else worth flagging
+
+> **Closed 2026-12-29.** S-1, S-2 and S-6 were built in July. S-3 (old files) is done as far as it can be proven: [[failures/legacy_calendar_versions]]. S-4 and S-5 are facts, not jobs.
 
 Smaller findings from the audit passes that fit none of the other three pages. Same format: evidence →
 fix → validation. None are urgent-today; S-1 and S-2 should ride the next convenient PRs.

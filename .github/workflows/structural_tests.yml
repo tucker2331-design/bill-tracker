@@ -80,6 +80,10 @@ jobs:
           for pair in dist:VA dist-pa:PA dist-ca:CA; do
             python3 -c "import sys; sys.path.insert(0, 'tools/verification'); import site_probe as P; s, a = P.read_page(open('web/${pair%%:*}/index.html').read()); assert s and s['state'] == '${pair##*:}' and len(s['commit']) == 40 and a, (s, a); print('${pair}', s['commit'][:7], len(a), 'files')"
           done
+      # The deploy check and Cloudflare's skip list both rest on site_probe.SITE_INPUTS being everything a site is
+      # built from. Built from those files alone, each site must come out the same (2026-12-29).
+      - name: Each site is built from the watched files and nothing else
+        run: python3 tools/verification/site_inputs_check.py
       # Front-end rule goldens: the REAL TypeScript, transpiled by the repo's own compiler (web/tools/ts2mjs.mjs).
       - name: Front-end goldens (War Room list rules, Health rules)
         run: |
@@ -88,6 +92,16 @@ jobs:
           TZ=Asia/Tokyo node web/src/data/__tests__/dates.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/retry.ts /tmp/retry.mjs
           node web/src/data/__tests__/retry.regression.mjs   # one failed read never leaves a screen stuck
+          node web/tools/ts2mjs.mjs web/src/data/bill_rules.ts /tmp/bill_rules.mjs
+          node web/src/data/__tests__/bill_rules.regression.mjs   # next meeting, rows filed later, unreadable cells
+          node web/tools/ts2mjs.mjs web/src/data/billclass.ts /tmp/billclass.mjs
+          node web/src/data/__tests__/billclass.regression.mjs
+          node web/tools/ts2mjs.mjs web/src/data/frequency.ts /tmp/freq.mjs
+          node web/src/data/__tests__/frequency.regression.mjs
+          npm exec --prefix web -- vite build web --ssr src/data/incidents.ts --outDir node_modules/.tmp/ssr --emptyOutDir --logLevel warn
+          echo "export * from '$PWD/web/node_modules/.tmp/ssr/incidents.js'" > /tmp/incidents.mjs   # it reads through the site's own modules, so it is built, not transpiled
+          node web/src/data/__tests__/incidents.regression.mjs   # another tab's rows are never read as incidents
+          node tools/design_match/port.regression.mjs   # a changed approved page stops the build
           node web/tools/ts2mjs.mjs web/src/data/session_rules.ts /tmp/session_rules.mjs
           node web/src/data/__tests__/session.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs
@@ -180,6 +194,7 @@ jobs:
             test_secret_scan.py \
             test_workflow_permissions.py \
             test_workflow_names.py \
+            test_scheduled_jobs.py \
             test_source_register.py \
             test_lis_session.py \
             test_room_record.py \

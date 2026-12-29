@@ -1,6 +1,6 @@
 ---
 tags: [meta, vault]
-updated: 2026-05-11
+updated: 2026-12-29
 status: active
 answers: how is the notes folder organised | where do I start in the notes
 ---
@@ -24,7 +24,7 @@ The pattern is the **LLM-Wiki** approach (a general convention for persistent, L
 
 1. [[state/current_status]] — start here; then `python3 tools/brain.py find "<plain words>"` or `map`; [[index]] is the full catalog.
 2. [[state/open_anti_patterns]] — known silent-fallback debt in the code.
-3. [[log]] — chronological record of ingests / decisions / PRs.
+3. `docs/log/` — one page per job, named by date; [[log]] holds the older entries.
 
 For New York work, start at [[ny/README]] after this page. The NY section is
 intentionally separate while the New York engine is being scoped and validated.
@@ -40,34 +40,20 @@ The operating lifecycle is in [[workflow/three_phase_protocol]]:
 
 ## Vault structure
 
-```
-docs/
-├── README.md                          # this file — vault entry
-├── index.md                           # catalog
-├── log.md                             # chronological record
-├── state/                             # live trackers
-│   ├── current_status.md
-│   └── open_anti_patterns.md
-├── workflow/                          # how we work
-│   ├── three_phase_protocol.md
-│   ├── branching_rules.md
-│   ├── push_and_pr.md
-│   ├── source_miss_visibility.md
-│   └── persistent_memory.md
-├── architecture/                      # system design
-│   └── calendar_pipeline.md
-├── knowledge/                         # domain knowledge
-│   ├── lis_api_reference.md
-│   └── tba_times.md
-├── testing/                           # metrics & baselines
-│   └── crossover_week_baseline.md
-├── failures/                          # post-mortems & patterns
-│   ├── assumptions_audit.md
-│   ├── gemini_review_patterns.md
-│   └── pr22_post_mortem.md
-└── ideas/                             # deferred work
-    └── future_improvements.md
-```
+| Folder | Holds |
+|---|---|
+| `state/` | what is active now, and known problems in the code |
+| `log/` and `log.md` | what happened, one page per job; older entries in the one file |
+| `workflow/` | how we work, and why each rule exists |
+| `architecture/` | how the system is built |
+| `knowledge/` | sources: what they give, their quirks and their terms |
+| `testing/` | measurements and what they showed |
+| `failures/` | bugs (`bugs/`), review lessons (`lessons/`) and post-mortems |
+| `design/`, `ideas/` | how screens should look; what to build next |
+| `legal/`, `audits/`, `research/` | legal notes, past audits, background reading |
+| `ny/` | New York's own notes, with its own index and log |
+
+[[index]] lists every page.
 
 ## Conventions
 
@@ -83,13 +69,12 @@ docs/
 - **One concept per page.** Split if a page covers two things.
 - **Cross-reference, don't duplicate.** If a fact belongs on page A, link to it from B rather than copy.
 - **Update on touch:** bump the `updated:` field when revisiting a page.
-- **Log every structural change:** append an entry to [[log]] using the `## [YYYY-MM-DD] <kind> | <title>` prefix.
+- **Log every structural change:** add a page in `docs/log/` (`<date>-<subject>.md`, no header needed) that opens with the `## [YYYY-MM-DD] <kind> | <title>` prefix.
 
 ## Obsidian settings recommendations (optional)
 
 - **Files and links → Attachment folder path:** `raw/assets/` (for clipped images — not yet used in this vault).
 - **Hotkey:** bind "Download attachments for current file" (useful for future web-clipped sources).
-- **Graph view:** the graph is currently small (~15 nodes). As the vault grows, use the graph to spot orphan pages (no backlinks) — they usually mean a wikilink is missing somewhere.
 - **Dataview plugin:** install to generate dynamic tables from the frontmatter. Example query:
   ````
   ```dataview
@@ -101,8 +86,8 @@ docs/
 ## When the user asks "where do you log mistakes?"
 
 Answer: **inside this vault.** Specifically:
-- Line-level bug fixes → [[failures/assumptions_audit]] (numbered, append-only)
-- Code-review anti-patterns → [[failures/gemini_review_patterns]] (numbered, append-only)
+- Line-level bug fixes → a page each in `docs/failures/bugs/`; older ones are numbered in [[failures/assumptions_audit]]
+- Code-review anti-patterns → a page each in `docs/failures/lessons/`; older ones are numbered in [[failures/gemini_review_patterns]]
 - Framework-level lessons → a new page in `failures/`, linked from [[index]]
 - Live debt → [[state/open_anti_patterns]]
 

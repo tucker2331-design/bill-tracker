@@ -11,7 +11,7 @@ import { STATE, chamberLabel } from "../states";
 import { parseCsv } from "./gviz";
 import { sheetUrl } from "../config";
 import { readSheetText } from "./sheet_read";
-import { parseLisDate, dayKey } from "./dates";
+import { parseLisDate, dayKey, legislativeInstant } from "./dates";
 
 // The pure agenda rules live in ./agenda (no runtime imports, so the goldens can run the REAL code).
 // Re-exported here so every existing importer of calendar.ts keeps working unchanged.
@@ -294,16 +294,13 @@ export function nextMeetingFor(cal: CalendarData, bill: string, todayKey: string
   return null;
 }
 
-// Minutes from `now` until a meeting's clock — null when the meeting has no concrete clock (TBA /
-// unresolved) or is already past. Drives the card's <48h amber state; a non-clock never goes amber
-// (we won't claim urgency for a time we can't place — §7 honesty).
+// Minutes from `now` until a meeting's clock, negative once it has started; null when the meeting has no concrete clock
+// (TBA / unresolved). Drives the card's <48h amber state; a non-clock never goes amber (we won't claim urgency for a
+// time we can't place — §7 honesty). The clock is the legislature's, never the viewer's.
 export function minutesUntil(m: Meeting, now: Date): number | null {
   if (m.tba || m.unresolved) return null;
-  const day = parseLisDate(m.dateKey);   // local-safe + rollover-rejecting (Gemini #219: reuse, don't re-split)
-  if (!day) return null;
   const clock = clockMinutes(m.time);
   if (clock === null) return null; // relative phrase ("30 min after adjournment…") — real but not a clock
-  const when = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(clock / 60), clock % 60);
-  const diff = Math.round((when.getTime() - now.getTime()) / 60000);
-  return diff >= 0 ? diff : null;
+  const when = legislativeInstant(m.dateKey, clock, STATE.timezone);
+  return when ? Math.round((when.getTime() - now.getTime()) / 60000) : null;
 }

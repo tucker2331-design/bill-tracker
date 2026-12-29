@@ -1,6 +1,6 @@
 ---
 tags: [index, meta]
-updated: 2026-12-24
+updated: 2026-12-29
 status: active
 ---
 
@@ -13,7 +13,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Meta
 - [[README]] — vault entry; how this brain is structured and how to maintain it
 - [[index]] — this file
-- [[log]] — chronological, append-only record of ingests / decisions / PRs / lint passes
+- [[log]] — what happened, newest first, up to 2026-12-29. Each job since has its own page in `docs/log/`, named by date and subject; those need no line here
 - [[ny/README]] — **New York START HERE**; separate NY brain entry while the NY engine is being retuned
 - [[ny/index]] — catalog of the New York brain section
 
@@ -30,17 +30,17 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 
 ## Audits (point-in-time expert reviews — execution specs for the implementing model)
 - [[audits/product_recommendations_2026-12-20]] — design, marketing, lobbying and youth-training recommendation memo (baseline correction included)
-- [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] — **ACTIVE December 20 audit**, current-main findings and PA/VA coverage evidence
+- [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]] — closed: the December 20 audit by the other agent
 - [[audits/STATE_BOUNDARIES_AND_ONBOARDING]] — state-specific code inventory and portability gates
-- [[audits/build_wave_2026-07/README]] — **▶️ BUILD WAVE 2026-07-13: the CURRENT priority-ordered execution queue for Opus** (Change Ledger, parity sentinel + incident counter, war-room scoping, witness histogram) — owner-locked decisions, Fable-authored spec
-- [[audits/fable_2026-07/README]] — **▶️ FABLE AUDIT HUB (2026-07-04): the priority-ordered execution queue for Opus.** Four owner-directed deliverables from the time-limited Fable session; document-only, Opus executes.
-- [[audits/fable_2026-07/brain_audit]] — how the brain performed + 6 concrete changes (B-1…B-6) to close the Opus-vs-Fable gap (status-page restructure, case-law indexes, EXECUTABLE pre-push audit, CLAUDE.md de-drift, reasoning doctrine)
-- [[audits/fable_2026-07/codebase_longevity_audit]] — VA+NY multi-year sustainability findings C-1…C-10 (2027 rollover halt, Sheets 10M-cell ceiling, gviz/Actions coupling, NY hardening gap, BILLS.CSV oracle canary)
-- [[audits/fable_2026-07/multistate_ingestion_pa]] — PA researched (hourly XML + RSS — structured, NOT scraping); the formalized lambda architecture; the decade-grade controlled-vocabulary doctrine + 4-phase PA build plan
-- [[audits/fable_2026-07/multistate_ingestion_ca_fl]] — CA (pubinfo relational export VERIFIED — votes/hearings/agendas as coded tables, daily cadence + measured-lag speed-layer experiment) + FL (site-API state; live flhouse /api/ endpoint observed; dual first-party House↔Senate oracle) vs the 10–15 min target; 4-tier state taxonomy
-- [[audits/fable_2026-07/autonomy_upgrades]] — A-1/A-2 zero-touch session-follow + workbook lifecycle (owner correction; supersedes C-1/C-2's human steps)
-- [[audits/fable_2026-07/50_state_scaling_architecture]] — the three 50-state blueprints: CDN inversion (worker→static JSON→edge; manifest atomicity; migration gates), Omni-Schema v1 (freeze the de-facto shape + capability flags + CI validation), Fleet (premise-corrected: per-state workflows exist; generator + national rollup + Actions graduation path)
-- [[audits/fable_2026-07/sweep_findings]] — S-1…S-6: plaintext LIS key rotation-brittleness, CI golden-test blind spot, repo-root cruft, measurement caveats
+- [[audits/build_wave_2026-07/README]] — closed: the July 2026 build queue, and where its two open items went
+- [[audits/fable_2026-07/README]] — closed: the July 2026 audit hub. What was never built is one list in [[ideas/future_improvements]]
+- [[audits/fable_2026-07/brain_audit]] — closed: how the notes performed in July 2026; all six changes built
+- [[audits/fable_2026-07/codebase_longevity_audit]] — closed: what could wear out over years (July 2026)
+- [[audits/fable_2026-07/multistate_ingestion_pa]] — built: the July research behind Pennsylvania
+- [[audits/fable_2026-07/multistate_ingestion_ca_fl]] — California is built; Florida is research only
+- [[audits/fable_2026-07/autonomy_upgrades]] — built: following a new session and moving a full tab without a person
+- [[audits/fable_2026-07/50_state_scaling_architecture]] — an idea, not built: ready-made files instead of sheets, for 50 states
+- [[audits/fable_2026-07/sweep_findings]] — closed: small July findings
 
 ## Workflow & Protocols (how we work)
 - [[ny/workflow/source_scoping_protocol]] — New York source-scoping protocol: scope, plan, test, then promote
@@ -64,7 +64,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[knowledge/election_results_sources]] — **Elections section of the legislator page (owner 2026-12-20: keep it until a state has no viable source).** PA: OpenElections precinct CSVs (structured; licence + accuracy checks left). VA: official ELECT hosts not reachable here; OpenElections VA stale at 2020; Wikipedia is text → not for the page.
 - [[workflow/branching_rules]] — when to reuse vs create a branch (PR state decides)
 - [[workflow/push_and_pr]] — after every commit: push, open PR, return link
-- [[workflow/deploy_cloudflare_pages]] — **the decided host: React+Vite → Cloudflare Pages; repo is prepped (_redirects, node pin), owner does the 5-min dashboard Git-connect (exact settings inside)**
+- [[workflow/deploy_cloudflare_pages]] — **how each site is published (Cloudflare Workers), which pushes rebuild it, and how to skip the needless builds**
 - [[workflow/source_miss_visibility]] — mandatory rule: no silent fallback on a source miss
 - [[workflow/persistent_memory]] — this `docs/` folder IS the brain; not global memory
 - [[workflow/rules_register]] — **every rule: what the owner meant, why it exists, where it lives, what enforces it**
@@ -102,6 +102,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[architecture/change_ledger]] — **the Changes tab: differ BUILT+proven (19 goldens); live wiring + tab 2027-in-session-gated (validation plan inside)**
 - [[architecture/calendar_pipeline]] — LIS → worker → Sheet1 data flow + resolution priorities
 - [[architecture/relative_time_chain_resolution]] — ⚠️ SUPERSEDED: the first plan for ordering "after committee X" meetings; what was built is in [[ideas/calendar_chain_ordering]]
+- [[architecture/scheduled_jobs]] — **every job that runs by itself: what it does, what red means, what to do**
 - [[architecture/alerting]] — bug-notification protocol: in-sheet `SYSTEM_ALERT` / GitHub failure email / Slack ops channel; which tripwire fires when, and how to wire Slack
 - [[architecture/scalability_audit]] — standing standards-compliance audit (scalable / sustainable / zero-maintenance?); re-run after any architecturally-significant change
 - [[architecture/stress_test_failure_modes]] — adversarial failure-mode audit: what breaks tomorrow / in 6 months / in 2 years, with severity + status
@@ -195,11 +196,11 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Failures / Post-Mortems
 - [[ny/failures/assumptions_register]] — New York-local assumptions and failures ledger
 - [[failures/meeting_unsourced_regression]] — ✅ RESOLVED post-mortem: the 0→66 was an UnboundLocalError in the agenda-links block wearing an "LIS API failed" costume (audit #105); three wrong diagnoses, fixed+hardened in #214, §9 re-merged in #215.
-- [[failures/assumptions_audit]] — every busted assumption and its fix (source of truth for "why we did that"); numbered, append-only
+- [[failures/assumptions_audit]] — every busted assumption and its fix (source of truth for "why we did that"), numbered. Newer bugs each have a file in `docs/failures/bugs/`, which needs no line here
 - [[failures/bug_trends]] — every state's bugs counted by kind, part, state and who found them, and what stops each kind
 - [[architecture/war_room_lists]] — how the War Room Members list fills itself during a Virginia session, when a bill has none, and how right the calls are
 - [[architecture/shared_and_tuned]] — which parts of the site are the same everywhere and which are tuned per state, by screen
-- [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist)
+- [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist), numbered. Newer ones each have a file in `docs/failures/lessons/`, which needs no line here
 - [[failures/pr22_post_mortem]] — framework-level lesson: we were measuring only the bugs we wanted to see
 - [[failures/legacy_calendar_versions]] — why the old app versions were replaced, which old files are still in the repo and what keeps them there
 

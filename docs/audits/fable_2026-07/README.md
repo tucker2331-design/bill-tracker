@@ -1,11 +1,14 @@
 ---
 tags: [audit, fable, handoff, plan]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: archived
 answers: what did the July 2026 audit cover
 ---
 
 # Fable Audit — 2026-07-04 (hub)
+
+> **Closed 2026-12-29. Don't work from this queue.** Every item was checked against the code. Built: following a new session by itself, moving a full tab by itself, the one-page status, the push check, the key clean-up, Pennsylvania and
+> California. What was never built is one list: [[ideas/future_improvements]] ("Left open by the July 2026 audits"). The tables below are the July record.
 
 The owner had time-limited access to Fable (claude-fable-5) and directed a four-part audit at the end of
 the PR #188–#193 work block. **Ground rule: Fable documents, Opus executes.** Every finding below is

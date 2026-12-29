@@ -7,6 +7,7 @@
  ],
  "completeness": {
   "action_dates_unreadable": 0,
+  "actions_filed_later": 1450,
   "actions_total": 19915,
   "bills_with_memo_link": 4959,
   "bills_with_text_link": 5267,
@@ -20,6 +21,8 @@
   "schedule_meetings": 7,
   "schedule_meetings_with_bills": 0,
   "session_code": "2025_0",
+  "session_problems": [],
+  "session_waiting": "",
   "state": "PA",
   "undefined_actions": 22,
   "universe_declared": 5269,
@@ -32,7 +35,7 @@
   "signed": 200
  },
  "records": 5269,
- "sha256": "19efc19f55760e337595f1567c7cbff30ef02416074c844371d0cc6aef3894de",
+ "sha256": "6fab01814ad4ae651f812f849aaf107c1dec930fe64de3ec7cb6bb120c27189a",
  "spot": {
   "HB1099": {
    "bill": "HB1099",
@@ -53,7 +56,8 @@
     },
     {
      "action": "(Remarks see House Journal Page 1384-1386), Sept. 30, 2025",
-     "date": "2026-05-13"
+     "date": "2026-05-13",
+     "filed_later": true
     }
    ],
    "last_action_date": "2025-09-30",
@@ -174,7 +178,8 @@
    "history": [
     {
      "action": "(Remarks see Senate Journal Page 727-740, 747-757), Aug. 12, 2025",
-     "date": "2026-08-05"
+     "date": "2026-08-05",
+     "filed_later": true
     },
     {
      "action": "In the House",
@@ -249,7 +254,8 @@
     },
     {
      "action": "(Remarks see House Journal Page 11), Jan. 7, 2025",
-     "date": "2025-11-14"
+     "date": "2025-11-14",
+     "filed_later": true
     }
    ],
    "last_action_date": "2025-01-07",

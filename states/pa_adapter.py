@@ -23,11 +23,14 @@ from __future__ import annotations
 
 import calendar
 import datetime
+import html
 import io
 import re
 import xml.etree.ElementTree as ET
 import zipfile
 from typing import Any, Dict, List, Optional, Tuple
+
+import session_gate
 
 from .pa import PA
 
@@ -92,6 +95,9 @@ VERB_CLASS: Dict[str, str] = {
     # PA's OWN label for an action it did not classify — counted separately, never moves a bill
     "Undefined Action": "undefined",
 }
+# The clerk's note that a debate was printed in the journal. Its <date> is the day the note was FILED, months after the
+# debate (its own words carry the debate's day), so the row is marked and never counts as that day's news.
+FILED_LATER_VERBS = ("(Remarks see House Journal Page", "(Remarks see Senate Journal Page")
 _CHAMBER = PA.chambers   # {"H": "House", "S": "Senate"}; "E" (executive) is the Governor, not a chamber
 # Stage order. A bill's stage only ever moves FORWARD: after both floors pass, an amended bill goes back to the
 # origin chamber's Rules committee for a concurrence vote — measured on 2025_0 (HB257, HB559, HB1042, HB1667) —
@@ -142,12 +148,33 @@ def sessions_from_index(html: str) -> List[str]:
     return sorted(found)
 
 
-def current_regular_session(html: str) -> str:
-    """The newest REGULAR session (index 0) listed on the data page; special sessions are `_1`, `_2`."""
-    regular = [s for s in sessions_from_index(html) if s.endswith("_0")]
+def regular_sessions(html: str, today: datetime.date) -> Tuple[List[str], List[str]]:
+    """The REGULAR sessions (index 0; special ones are `_1`, `_2`) the data page lists: (those that can have begun, those that cannot),
+    each newest first."""
+    listed = [s for s in reversed(sessions_from_index(html)) if s.endswith("_0")]
+    regular = [s for s in listed if session_gate.begun("PA", s, today)]
     if not regular:
         raise ValueError("PA data page lists no regular session export — the page changed shape; halting")
-    return regular[-1]
+    return regular, [s for s in listed if s not in regular]
+
+
+def newest_with_bills(sessions: List[str], read) -> Tuple[str, ET.Element, str, List[str]]:
+    """(session, its export, waiting, problems): the newest session that holds a bill, so one listed before its first bill never
+    replaces the finished one. `waiting` = the newer file itself DECLARES 0 bills (its own totalDocuments). An empty file that
+    declares anything else is unreadable, not empty, and goes to `problems`. session_gate.verdict shows both."""
+    waiting: List[str] = []
+    problems: List[str] = []
+    for session in sessions[:2]:
+        export = read(session)
+        if next(export.iter("bill"), None) is not None:
+            return session, export, "; ".join(waiting), problems
+        declared = export.get("totalDocuments")
+        if declared == "0":
+            waiting.append(f"Pennsylvania lists session {session}, whose file (dated {export.get('exportDate') or 'unknown'}) says it holds 0 bills")
+        else:
+            problems.append(f"Pennsylvania lists session {session}, whose file declares {declared or 'no count of'} bills and holds none we can read")
+        print(f"::warning::{(waiting + problems)[-1]}; reading the one before it")
+    raise ValueError(f"PA's newest sessions ({', '.join(sessions[:2])}) hold no bills; nothing written")
 
 
 def sponsor_district(s: ET.Element, extras: Optional[dict] = None) -> str:
@@ -198,6 +225,12 @@ def parse_schedule(rss: bytes, chamber: str) -> List[dict]:
 _PA_DOC_URL = re.compile(r"^https://(?:www\.)?(palegis\.us|ifo\.state\.pa\.us)/[^\s\"'<>]+$")
 
 
+def plain(text: str) -> str:
+    """The export stores some characters as web codes inside its text ("Amnesty &#8211; Former HB 1969"; 12 titles and
+    137 bills' document names on 2025_0, 2026-12-29). Decoded, or a visitor reads the code itself."""
+    return html.unescape(text).replace("\xa0", " ")
+
+
 def bill_links(b: ET.Element) -> Tuple[List[dict], int, int]:
     """(links, rejected, duplicates). A URL the export lists twice for one bill is written once and counted
     (4 bills on 2025_0, e.g. SB160 — Gemini #276)."""
@@ -217,7 +250,7 @@ def bill_links(b: ET.Element) -> Tuple[List[dict], int, int]:
             duplicates += 1
             return
         seen.add(url)
-        links.append({"label": " ".join(label.split()), "url": url, "kind": kind})
+        links.append({"label": " ".join(plain(label).split()), "url": url, "kind": kind})
 
     hist_el = b.find("printersNumberHistory")
     pns = [n for n in (list(hist_el) if hist_el is not None else []) if n.get("billTextPdfUrl")]
@@ -245,7 +278,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         raise ValueError("PA export has no <session> element — refusing to build (fail closed)")
     declared = int(export.get("totalDocuments", "-1"))
     verbs_unclassified: Dict[str, int] = {}
-    undefined_actions = actions_total = bad_dates = links_rejected = links_duplicates = 0
+    undefined_actions = actions_total = bad_dates = links_rejected = links_duplicates = filed_later = 0
     records: List[Dict[str, Any]] = []
     for b in session_el.iter("bill"):
         body, typ, num = ((b.findtext(k) or "").strip() for k in ("body", "type", "number"))
@@ -274,7 +307,10 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
             date = _iso(a.findtext("date") or "")
             if not date:
                 bad_dates += 1
-            row = {"action": (a.findtext("fullAction") or "").strip(), "date": date}
+            row: Dict[str, Any] = {"action": (a.findtext("fullAction") or "").strip(), "date": date}
+            if verb in FILED_LATER_VERBS:
+                row["filed_later"] = True
+                filed_later += 1
             history.append(row)
             parts.append({"where": {"H": "H", "S": "S", "E": "G"}.get(ac, "-"), "verb": verb, "committee": com,
                           "chamber": act_ch, "tally": (a.findtext("rollCallVote") or "").strip(), "full": row["action"]})
@@ -362,7 +398,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         links_duplicates += dup
         records.append({
             "bill": bill,
-            "title": (b.findtext("shortTitle") or "").strip(),
+            "title": plain(b.findtext("shortTitle") or "").strip(),
             "status_lis": last_action["action"],                 # the source's own words (contract key name kept)
             "stage": stage,
             # The pipeline map's station + whether the bill is PARKED there: its latest classified action tabled it
@@ -420,6 +456,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         "universe_declared": declared,                  # the export's own totalDocuments …
         "records_written": len(records),                # … must equal what we parsed
         "actions_total": actions_total,
+        "actions_filed_later": filed_later,             # journal page notes: dated the day they were filed
         "verbs_unclassified": sum(verbs_unclassified.values()),
         "verbs_unclassified_sample": sorted(verbs_unclassified)[:10],
         "undefined_actions": undefined_actions,          # PA's own "Undefined Action" label
@@ -485,8 +522,13 @@ def run_intake(fetcher, session: Optional[str], today: datetime.date, now_utc: s
 def run_intake_full(fetcher, session: Optional[str], today: datetime.date, now_utc: str, extras: Optional[dict] = None):
     """run_intake, also handing back the parsed export and schedule (the calendar job reuses them: no new request)."""
     if session is None:
-        session = current_regular_session(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"))
-    export = read_export(fetcher.get(PA.urls["bill_history"].format(session=session)))
+        listed, early = regular_sessions(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"), today)
+        session, export, waiting, problems = newest_with_bills(
+            listed, lambda s: read_export(fetcher.get(PA.urls["bill_history"].format(session=s))))
+        if early:
+            problems.append(f"Pennsylvania's data page lists session(s) that cannot have begun yet: {', '.join(early)}")
+    else:
+        export, waiting, problems = read_export(fetcher.get(PA.urls["bill_history"].format(session=session))), "", []
     meetings = []
     for ch in ("house", "senate"):
         meetings += parse_schedule(fetcher.get(PA.urls["committee_schedule"].format(chamber=ch)), ch)
@@ -494,4 +536,5 @@ def run_intake_full(fetcher, session: Optional[str], today: datetime.date, now_u
     if comp["records_written"] != comp["universe_declared"]:
         raise ValueError(f"PA export declares {comp['universe_declared']} documents but {comp['records_written']} "
                          f"parsed — refusing to publish a partial universe (fail closed)")
+    comp.update({"session_waiting": waiting, "session_problems": problems})   # what the data page says and we did not follow
     return records, comp, export, meetings

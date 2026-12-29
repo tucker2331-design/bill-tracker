@@ -24,7 +24,7 @@ it: the line stays new, so the next run picks it up.
    the shared place. If it is predictable, the system should repair itself and say so.
 4. **Prove it.** A test that fails without the fix. Then rerun the job and read the Health tab again: done means the line is gone from
    the tab, not that the code merged.
-5. **Write it down** (`docs/failures/assumptions_audit.md`): cause, fix, what now catches its kind, and its `Labels:` line. Then run
+5. **Write it down** (`docs/failures/bugs/<date>-<subject>.md`): cause, fix, what now catches its kind, and its `Labels:` line. Then run
    `python3 tools/bug_trends.py`: if that kind keeps coming back, it needs a check for every state, not one more fix.
 
 **Never:** raise a limit, hide or relabel a row, skip a check, guess a value, or mark single rows as "checked by a person" to

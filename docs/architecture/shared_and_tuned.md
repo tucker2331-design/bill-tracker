@@ -18,7 +18,7 @@ table is shared: the same in every state.**
 | The site's name | every screen |
 | The link to the official bill page | every screen |
 | How long a session lasts | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page; Legislator page: the district; Health |
-| How often the source publishes | Today; Today: the pipeline map; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page; Health |
+| How often the source publishes | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page; Health |
 | A note on what the calendar can't show | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page |
 | The state's name | Today; Today: the pipeline map; Calendar; Search; Legislator list and the older member page; Legislator page; Legislator page: the district; Health; Team |
 | Which state's records are read and saved | every screen |
@@ -40,7 +40,7 @@ table is shared: the same in every state.**
 | Which outside checks exist | Health |
 | Which counts the state's own job checks | Health |
 | Which days the data job runs | Health |
-| Whether there is a calendar | Today; Today: the pipeline map; Search; War Room list; War Room bill page |
+| Whether there is a calendar | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page |
 | Whether there is a pipeline map | Today |
 | Whether there is a War Room | Today; Today: the pipeline map; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page |
 | Whether vote forecasts are shown | War Room list; War Room bill page |

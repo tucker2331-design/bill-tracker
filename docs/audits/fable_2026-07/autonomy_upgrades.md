@@ -1,11 +1,14 @@
 ---
 tags: [audit, fable, autonomy, rollover, capacity, zero-maintenance]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: shipped
 answers: how does the code move to a new session without a person | what happens when a sheet fills up
 ---
 
 # FABLE addendum — Autonomy upgrades A-1/A-2 (owner correction: zero-touch, not ping-the-human)
+
+> **Both built, checked 2026-12-29.** A new session is followed by itself (`calendar_worker.session_follow_gate`), and the finished one is saved first. A nearly full sheet moves its largest tab by itself. Virginia changed to 2027 this way
+> on 2026-12-15 ([[knowledge/session_rollover_2026_27]]).
 
 **Owner (2026-07-04):** *"Opus was meant to have built fixes so the code would check which session we are
 in and automatically switch… same for the sheets running out… I'm not sure why your solutions were

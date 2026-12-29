@@ -8,12 +8,14 @@ CSV = b"BillNumber,HistoryDate,Committee\r\nHB1,01/01/2026,H01\r\nHB2,01/02/2026
 URL = "https://lis.blob.core.windows.net/lisfiles/20261/HISTORY.CSV"
 
 class FakeResp:
-    def __init__(self, status, content=b"", etag=None, content_length=None):
+    def __init__(self, status, content=b"", etag=None, content_length=None, stamp=None):
         self.status_code = status
         self.content = content
         self.headers = {}
         if etag is not None:
             self.headers["ETag"] = etag
+        if stamp is not None:
+            self.headers["Last-Modified"] = stamp
         if content_length is not None:
             self.headers["Content-Length"] = str(content_length)
 
@@ -82,6 +84,24 @@ def main(tmp):
         f.write(b"EXTRA")  # now bytes longer than recorded length
     etag_read, body_read = cw._read_blob_cache(URL)
     if etag_read is not None: fails.append("5: length-mismatched cache should read as miss")
+
+    # 6) an unchanged answer carries no date: the date saved with the bytes is used, so a frozen file reads as old
+    reset(tmp)
+    old = "Thu, 30 Jul 2026 01:00:00 GMT"
+    os.remove(cw._blob_cache_paths(URL)[1])
+    install([FakeResp(200, CSV, etag='"v5"', content_length=len(CSV), stamp=old), FakeResp(304)])
+    cw.safe_fetch_csv(URL)
+    cw._blob_last_modified.clear()            # a new run starts with nothing in hand
+    cw.safe_fetch_csv(URL)
+    if cw._blob_last_modified.get(URL) != old: fails.append(f"6: a 304 lost the file's date: {cw._blob_last_modified}")
+
+    # 7) an entry saved before dates were kept: one full download, never an unjudged file for as long as it stays unchanged
+    reset(tmp)
+    with open(cw._blob_cache_paths(URL)[1], "w") as f:
+        f.write('{"etag": "\\"v5\\"", "length": %d}' % len(CSV))
+    sent = install([FakeResp(200, CSV, etag='"v5"', content_length=len(CSV), stamp=old)])
+    cw.safe_fetch_csv(URL)
+    if "If-None-Match" in sent[0] or cw._blob_last_modified.get(URL) != old: fails.append("7: an old cache entry must be read afresh once")
 
     if fails:
         print("❌ FAILURES:")

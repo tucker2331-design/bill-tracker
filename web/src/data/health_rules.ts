@@ -27,6 +27,16 @@ export interface Instrument {
 
 export const isClean = (i: Instrument): boolean => i.value !== null && Number.isFinite(i.value) && i.value <= i.limit;
 
+/** The calendar job's bad-data stop switch, from its cell (Sheet1!W1): the job blanks it when healthy and writes a JSON
+ *  record when it stops. `null` = the cell could not be read. Anything else in it is no answer either, never "armed". */
+export type StopSwitch = "armed" | "tripped" | "no answer";
+export function stopSwitch(cell: string | null): StopSwitch {
+  if (cell === null) return "no answer";
+  if (cell.trim() === "") return "armed";
+  try { const v: unknown = JSON.parse(cell); return typeof v === "object" && v !== null && !Array.isArray(v) ? "tripped" : "no answer"; }
+  catch { return "no answer"; }
+}
+
 /** A non-instrument input to a ring (breaker armed, ledger readable, alerts clear) — same binary rule. */
 export interface RingExtra { cat: Category; name: string; ok: boolean }
 
