@@ -249,7 +249,7 @@ def gather(n: int, before: str = "") -> dict:
     # a review's commit may no longer be on the branch (rebased away): it is then unreadable, and counts as no review
     facts: dict = {"number": n, "head": head, "files": files(main, head), "patch": patch(head, main), "reviews": reviews(n, main, head),
              "findings": findings(n), "undoes": undoes(main, head), "owner_yes": "",
-             "checks": [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"], "at": c["started_at"],
+             "checks": [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"],
                          "id": c["id"], "summary": (c["output"].get("title") or "")[:200]}
                         for c in api(f"commits/{head}/check-runs?filter=latest", "check_runs")]}
     if rules.decide(facts)["ask"]:

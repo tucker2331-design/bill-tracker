@@ -102,16 +102,19 @@ def reviewed(facts: dict) -> str:
 def decide(facts: dict) -> dict:
     """{"no": [reasons], "ask": [what the owner must say yes to], "wait": [checks still running]}"""
     files, no, ask, wait = facts["files"], [], [], []
-    checks = {}
-    for c in sorted((c for c in facts["checks"] if c["app"] == MACHINE and c["name"] not in OURS), key=lambda c: (c["at"] or "", c["id"])):
-        checks[c["name"]] = c
+    # every one counts, never only the newest of a name: a green one can't hide a red one. Running a red job again replaces its result on GitHub
+    checks = sorted((c for c in facts["checks"] if c["app"] == MACHINE and c["name"] not in OURS), key=lambda c: (c["name"], c["id"]))
     if not files:
         no.append("The list of changed files could not be read, or is empty.")
     notes = bool(files) and all(is_notes(f["path"]) and is_notes(f.get("was") or f["path"]) for f in files)
     need = set(REQUIRED) | (set() if notes else {"proof", "words", "read-words"})
-    for name in sorted(need - set(checks)):
+    for name in sorted(need - {c["name"] for c in checks}):
         wait.append(f"{name} has not run on the final version")
-    for name, c in sorted(checks.items()):
+    passed = {c["name"] for c in checks if c["conclusion"] == "success"}
+    for c in checks:
+        name = c["name"]
+        if c["conclusion"] == "cancelled" and name in passed:       # GitHub stops a run it starts twice on one commit; the other one gave the answer
+            continue
         if c["status"] != "completed":
             wait.append(f"{name} is still running")
         elif c["conclusion"] not in ("success", "skipped", "neutral") or (name in need and c["conclusion"] != "success"):
@@ -138,4 +141,4 @@ def decide(facts: dict) -> dict:
         ask.append("it changes how a page looks (" + ", ".join(looks[:4]) + ")")
     if ask and facts.get("owner_yes") == facts["patch"] and facts["patch"]:
         ask = []
-    return {"no": no, "ask": ask, "wait": wait, "notes": False}
+    return {"no": list(dict.fromkeys(no)), "ask": list(dict.fromkeys(ask)), "wait": wait, "notes": False}

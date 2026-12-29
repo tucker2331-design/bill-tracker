@@ -208,6 +208,10 @@ h = good(); h.finding("This is fine, nothing to do here.", by="stranger"); refus
 for name in rules.REQUIRED:
     h = good(); h.check(name, "failure"); refused(f"{name} is red", h, f"The check {name} ended as failure")
 h = good(); h.check("Semgrep (security + house rules)", "failure"); refused("the security scan is red", h, "Semgrep")
+h = good(); h.check("Semgrep (security + house rules)", "failure"); h.checks.append({**h.checks[-1], "id": 99, "conclusion": "success", "started_at": "2026-12-29T09:00:00Z"})
+refused("a later green check of the same name can't hide a red one", h, "Semgrep")
+h = good(); h.checks.append({**h.checks[0], "id": 98, "conclusion": "cancelled"}); allowed("a run GitHub started twice and stopped once", h)
+h = good(); h.check("web-build", "cancelled"); refused("a check that was only ever stopped", h, "web-build ended as cancelled")
 h = good(); h.check("web-build", None, status="in_progress"); refused("a check is still running", h, "web-build is still running")
 h = good(); h.checks = h.checks[1:]; refused("a check never ran", h, "has not run")
 h = good(); h.check("web-build", "skipped"); refused("a needed check was skipped", h, "web-build ended as skipped")
