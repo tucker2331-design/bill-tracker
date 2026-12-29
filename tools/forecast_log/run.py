@@ -2,9 +2,9 @@
 """The daily forecast record: save what the locked forecasts say before the vote, seal it, and score what has been answered.
 Design, rehearsal and what each number means: docs/testing/forecast_log.md. Internal: no page shows any of it.
 
-  python3 tools/forecast_log/run.py pa|va --dry      fetch, forecast and score; print counts; write nothing anywhere
-  python3 tools/forecast_log/run.py pa|va            the same, saved to the Forecast_Log and Forecast_Score tabs, seals to GitHub
-  python3 tools/forecast_log/run.py pa --trial            the same as a real run, on whatever session is current, in tabs and seals of its own (..._Trial, refs/seals/pa-trial)
+  python3 tools/forecast_log/run.py --dry      fetch, forecast and score; print counts; write nothing anywhere
+  python3 tools/forecast_log/run.py            the same, saved to the Forecast_Log and Forecast_Score tabs, seals to GitHub
+  python3 tools/forecast_log/run.py --trial    the same as a real run, on whatever session is current, in tabs and seals of its own (..._Trial, refs/seals/pa-trial)
 
 Order matters: the old record is checked before anything is added, the sheet is written and read back, and only then do the seals go out.
 """
@@ -174,74 +174,11 @@ def pennsylvania(dry: bool, trial: bool = False) -> int:
     return keep("pa", _sheet("PA_SPREADSHEET_ID"), dry, make, trial)
 
 
-def new_lists(entries: list, tab: list, year: str) -> tuple:
-    """(rows for FIRST, answers for it) from the War Room's tab: an open bill's list, whenever it differs from the last one saved; a voted bill's recorded votes."""
-    head = {c: i for i, c in enumerate(tab[0])}
-    last = {(r["bill"], r["room"]): r["members"] for _at, s, rows in entries if s == FIRST for r in rows}
-    out, answers = [], {}
-    for r in tab[1:]:
-        if not r[0] or r[head["Session"]] != year:
-            continue
-        bill, room, day, members = r[head["Bill"]], r[head["Room"]], r[head["VoteDate"]], json.loads(r[10])
-        if day:
-            answers |= {(bill, "", m["who"]): (int(m["actual"] == "yes"), day) for m in members if m["actual"] in ("yes", "no") and not m.get("added")}
-        else:
-            now = {m["who"]: m["p"] for m in members}
-            if last.get((bill, room)) != now:
-                out.append({"bill": bill, "room": room, "members": now})
-    return out, answers
-
-
-def only_new(entries: list, stream: str, rows: list) -> list:
-    """Each approval is asked about once, on the first run after it."""
-    asked = {(r["bill"], r["from"]) for _at, s, old in entries if s == stream for r in old}
-    return [r for r in rows if (r["bill"], r["from"]) not in asked]
-
-
-def virginia(dry: bool) -> int:
-    """Reads what the War Room's own daily job reads (live_calls.live_inputs: LIS's two bulk files and our tabs) and the lists that job made."""
-    import live_calls as LC
-    import va_live as VL
-    sheet = _sheet("SPREADSHEET_ID")
-    inp = LC.live_inputs(sheet)
-    if inp is None or inp["session"] < LOCKED_FOR[:4]:
-        print("[INFO/TIMING_LAG] [forecast_log] no regular session the forecasts are locked for is running; nothing to save")
-        return 0
-    year = inp["session"]
-    if year > LOCKED_FOR[:4]:
-        print(f"::error::[WARN/DATA_ANOMALY] [forecast_log] the forecasts are locked for {LOCKED_FOR[:4]}, and the state has moved to {year}: lock new ones or switch this job off")
-        return 1
-    records = LC.records(year, inp["year"], inp["bills"], inp["hist"], inp["people"], VL.corpus.load())
-    votes = VL.read_votes(year, VL.as_history(inp["hist"]), *VL.as_files(inp["votes"], inp["people"]))
-
-    lost, seen = votes["counters"]["vote_without_history_row"], len(votes["events"])
-    if lost > 200 and lost > seen:
-        # as in 2026, when the state's action file froze: new votes would have no bill, and their questions would just not appear
-        raise RuntimeError(f"DATA_ANOMALY: {lost} recorded votes have no bill and only {seen} have one; nothing added")
-
-    def make(entries, _today):
-        lists, first = new_lists(entries, sheet.worksheet(LC.SC.TAB).get_all_values(), year)
-        got, counts = VL.forecast(year, records, votes)
-        return ([(FIRST, lists)] + [(s, only_new(entries, s, rows)) for s, rows in got.items()],
-                {"session": year, **counts, "first-vote lists new or changed": len(lists)}, VL.answers(year, records, votes) | {FIRST: first})
-    return keep("va", sheet, dry, make)
-
-
 def main(argv: list) -> int:
-    state = argv[0] if argv else ""
-    if state not in ("pa", "va"):
-        print(__doc__)
-        return 2
-    if state == "va":
-        import va_live
-        moved = va_live.locked_ok()
-    else:
-        moved = pa_live.locked_ok()
+    moved = pa_live.locked_ok()
     if moved:
         print(f"::error::[CRITICAL/DATA_ANOMALY] [forecast_log] locked forecast code changed: {moved[:5]}; nothing forecast")
         return 1
-    if state == "va":
-        return virginia("--dry" in argv)
     return pennsylvania("--dry" in argv, "--trial" in argv)
 
 

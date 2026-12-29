@@ -77,6 +77,7 @@ in 2026. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2
 ## What is on and what isn't
 - **On:** Pennsylvania's daily job (`forecast_log.yml`; its time is in [[knowledge/lis_api_safety]]). It reads the export through the bill job's hourly cache. Until the state lists 2027-28 it ends without saving.
 - **Off:** Pennsylvania's co-sponsor lists. The yes was to saving and scoring forecasts, and the question didn't mention these. Signing dates missed can't be had later.
-- **Off:** Virginia. It reads what the War Room's 2027 job reads (PR 396), which has no yes yet.
+- **Off:** Virginia. Its run is in `run_va.py`, which no job starts. It reads what the War Room's 2027 job reads (PR 396), which has no yes yet.
 - **A trial run** (`trial` in the job's menu) does everything for real on whatever session is current, in tabs ending `_Trial` and seals named `pa-trial`, so the record itself stays clean.
+- **Why Virginia has a file of its own:** the source check follows every import of a scheduled job, and one shared file made Pennsylvania's job look as if it read Virginia's files. It still sees one false link (a function named `features` in a locked Pennsylvania file, taken for the Virginia file of that name), so `VA.closed_session_files` is in the source register. The job itself reads none of those.
 - **Not watched:** a failed run tells Slack, but if GitHub never starts the job, nothing says so. It is kept off the sites' Health pages, because those are for what visitors see.

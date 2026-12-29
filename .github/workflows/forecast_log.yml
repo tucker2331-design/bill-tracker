@@ -54,9 +54,9 @@ jobs:
           MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
         run: |
           case "$MODE" in
-            write)   python3 -u tools/forecast_log/run.py pa ;;
-            trial)   python3 -u tools/forecast_log/run.py pa --trial ;;
-            dry-run) python3 -u tools/forecast_log/run.py pa --dry ;;
+            write)   python3 -u tools/forecast_log/run.py ;;
+            trial)   python3 -u tools/forecast_log/run.py --trial ;;
+            dry-run) python3 -u tools/forecast_log/run.py --dry ;;
             *)       echo "::error::unknown mode '$MODE'"; exit 1 ;;
           esac
       - name: Tell Slack the job failed
