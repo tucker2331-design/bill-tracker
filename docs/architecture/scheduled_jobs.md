@@ -83,12 +83,15 @@ One run does each state separately, so one state's trouble never marks another.
 | **ALL · Health · Watch — every job ran on time, per state** `state_guard.yml` | The same watcher as Virginia's, for the other three | That state's Health is old | Fix first, as for Virginia |
 | **ALL · Health · Incident record — monthly test and status, per state** `state_incident_ledger.yml` | The same fire drill as Virginia's | The same | The same |
 
+## Every site, Virginia included
+| Job | What it does | What red means | What to do |
+|---|---|---|---|
+| **ALL · Health · Check — every page opens** `page_check.yml` | Opens every bill, war room and member page of each site on today's data and looks for blank, broken or wrong ones 🔔 | Some pages are broken, or the run couldn't open them all. The Slack message names the pages | Open one of the named pages on the live site. [[testing/page_check]] |
+| **ALL · Health · Watch — the daily page check ran** `page_watch.yml` | Sends a Slack message if the page check didn't run or stopped partway 🔔 | The watcher itself broke | Check by hand that today's page check ran |
+
 ## January 2027: red or odd, but expected
 - **Pennsylvania, from January 5:** the state may name its new session before it has bills. The job then keeps the old list and says so. If the site is still on the old session on January 6, Health turns red: that one is real. Committees show no members until each chamber names them.
 - **Pennsylvania member pages** show no 2027 votes until the owner fetches the new Open States link, which goes in `legislators/pa_job.py` (`OPENSTATES_FILES`). The numbers' own notes say no file is set.
 - **Virginia, January 13:** the first weekly checks with real meetings run the Monday after, January 18. A check that says "nothing due" that day is wrong: look at it.
 - **New York, about January 1:** it moves to 2027 by itself once its new list has a bill.
 - What each state's change-over does, and what went wrong last time: [[knowledge/session_rollover_2026_27]]. What goes live before then: [[state/current_status]].
-
-## Known gap
-`pa_legislators.yml` and `pa_elections.yml` are watched on Virginia's Health, not Pennsylvania's (found 2026-12-29, with the bug hunt). Until that is fixed, a red line for either on Virginia's page is Pennsylvania's trouble.
