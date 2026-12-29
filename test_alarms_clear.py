@@ -49,7 +49,7 @@ BREAKS = {"rows gone": (700, {"A": 630, "B": 350}, {}), "empty tab": (0, {"A": 0
           "links worse": (1000, GOOD[1], {"joins": {"j": {"refs": 1000, "unresolved": 100}}})}
 for name, broken in BREAKS.items():
     for session in ("20271", ""):                       # a bill list, and a list with no session (a roster)
-        for long in (1, 2):                             # 3 of the same is taken as real on purpose (#207)
+        for long in (1, 2, 30):                         # nothing is accepted because it repeats (#28)
             got = shape([GOOD] * 12 + [broken] * long + [GOOD] * 3, session)
             ok(not any(got[:12]) and all(got[12:12 + long]), f"{name} ({session or 'roster'}): fires while broken: {got}")
             ok(not any(got[12 + long:]), f"{name} ({session or 'roster'}): clears on the first good publish: {got}")

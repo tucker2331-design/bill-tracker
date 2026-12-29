@@ -22,6 +22,7 @@ PA = StateConfig(
     source_name="PA General Assembly (LDPC)",
     timezone="America/New_York",
     chambers={"H": "House", "S": "Senate"},
+    seats={"House": 203, "Senate": 50},
     stages=(
         Stage("introduced", "Introduced"),
         Stage("committee1", "Committee"),
