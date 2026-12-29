@@ -388,9 +388,11 @@ def _publishes(history: List[dict], session: str) -> List[dict]:
 
 
 def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None,
-          has_site: bool = True) -> Tuple[List[str], List[str]]:
+          has_site: bool = True, begun: Optional[Callable[[str], bool]] = None) -> Tuple[List[str], List[str]]:
     """(failures, notes) — failures fail the check; notes are reported with it (INFO). Unit-tested. Its one side
-    effect: it sets cur["flags"] (the columns it failed), which the history row carries forward."""
+    effect: it sets cur["flags"] (the columns it failed), which the history row carries forward. `begun` says whether a session
+    can have started (session_gate.py): one that cannot was a wrong reading, so it is a failure while it shows and no
+    baseline afterwards (#24)."""
     fails: List[str] = []
     notes: List[str] = []
     # The baseline is the last HEALTHY profile, never simply the last one: a run that failed an invariant is saved
@@ -428,8 +430,13 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         if new:
             notes.append(f"new column(s): {', '.join(new)}")
         b = _session_key(cur.get("session", ""))
-        keys = [(k, p.get("session", "")) for p in healthy for k in [_session_key(p.get("session", ""))] if k is not None]
-        if b is not None and keys:
+        keys = [(k, p.get("session", "")) for p in healthy for k in [_session_key(p.get("session", ""))]
+                if k is not None and (begun is None or begun(p["session"]))]
+        early = b is not None and begun is not None and not begun(cur["session"])
+        if early:
+            fails.append(f"session {cur['session']} cannot have begun yet")
+            bad.append("session")
+        if b is not None and keys and not early:
             top_key, top = max(keys)
             if b < top_key:
                 # No un-stick: a session code never legitimately goes back (#163). It fails until the bill job
@@ -470,21 +477,14 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
         bad.append("rows")
     cur["bad"] = bad
 
-    # never shrink within a session. The high-water mark starts again at the last publish that ACCEPTED a lower
-    # count: once 95 is taken as the real size, 96 is growth, not "down from 100".
+    # Never shrink within a session, however long it lasts: the bill job keeps the last row of a bill its source stops listing
+    # (publish_breaker.keep_rows), so a shorter list means bills were lost on our side.
     pubs = _publishes(history + [cur], cur.get("session", ""))
     if cur.get("session") and len(pubs) >= 2:
-        since = max((i for i, p in enumerate(pubs[:-1]) if p.get("rows_accepted")), default=0)
-        high = max(p["rows"] for p in pubs[since:-1])
+        high = max(p["rows"] for p in pubs[:-1])
         if cur["rows"] < high:
-            tail = pubs[-UNSTICK:]
-            if len(tail) == UNSTICK and all(p["rows"] == cur["rows"] for p in tail):
-                cur["rows_accepted"] = True
-                notes.append(f"the bill list is {cur['rows']:,} (was {high:,}) for {UNSTICK} publishes in a row: "
-                             f"taken as a real change in the source")
-            else:
-                fails.append(f"the bill list shrank within session {cur['session']}: {cur['rows']:,} rows, "
-                             f"down from {high:,}")
+            fails.append(f"the bill list shrank within session {cur['session']}: {cur['rows']:,} rows, "
+                         f"down from {high:,}")
 
     # A list with no session (a roster, a directory) is judged on its SIZE here and on how full its columns are below.
     # Without this split a real shorter list failed every column for ever: on 2026-12-22 Open States dropped 108
@@ -622,7 +622,7 @@ def guard_row(fails: List[str], notes: List[str], history_bad: int = 0, tab: str
     detail = "; ".join(fails + notes)
     if history_bad:
         detail = f"{history_bad} unreadable Shape_History row(s) skipped; " + detail
-    check, label = ("check:shape", LABEL) if bill_tab else (f"check:shape:{tab}", f"Shape watch — the {tab} tab still "
+    check, label = ("check:shape", LABEL) if bill_tab else (f"check:shape:{tab}", f"Shape watch, {tab} tab — it still "
                                                             f"looks like itself (columns, rows, how full)")
     return {"check": check, "label": label, "every": "every guard run", "last_success": None, "fails": 0,
             "url": "", "last_run": None, "recent": "", "since": None,
@@ -646,7 +646,8 @@ def unknown_row(why: str, tab: str = "", bill_tab: bool = True) -> dict:
 
 # ── I/O (CI): one read of the bill tab, one of the history, one append ─────────────────────────────────────────────
 def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write: bool = True,
-        has_site: bool = True, bill_tab: bool = True, why_empty: Optional[Callable[[], str]] = None) -> dict:
+        has_site: bool = True, bill_tab: bool = True, why_empty: Optional[Callable[[], str]] = None,
+        begun: Optional[Callable[[str], bool]] = None) -> dict:
     """Read, judge, append (write=False: read and judge only — the guard's --dry). Returns the Guard_Status row. Only
     the reads and writes a Sheets call can EXPECT to fail are caught (io_errors), and they make the row unknown — never
     a pass; a bug in the pure code fails loudly (#105). bill_tab=False: another tab the site reads (a roster) — no
@@ -687,7 +688,7 @@ def run(open_sheet, sheet_id: str, tab: str, now: _dt.datetime, io_errors, write
                 targets[t] = None
                 join_notes.append(f"joins to {t} not judged: unreadable ({type(e).__name__})")
         prof["joins"] = join_stats(values, targets)
-    fails, notes = judge(prof, history, enums, has_site)
+    fails, notes = judge(prof, history, enums, has_site, begun)
     notes = notes + join_notes
     waiting = why_empty() if why_empty and prof["rows"] == 0 else ""
     if waiting and fails == ["the tab has no rows"]:

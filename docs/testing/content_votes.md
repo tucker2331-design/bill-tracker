@@ -2,6 +2,7 @@
 tags: [testing, calibration, content, members, war-room, prediction]
 updated: 2026-09-24
 status: active
+answers: how controversial is a bill, judged from its content
 open_loop: Research result, NOT a feature. Before anything reaches the War Room — (1) owner's go/no-go on member-level prediction (predictive_lane Tier 3; owner previously rejected a yes/no/maybe sort), (2) show RANK not probability (low end is overconfident), (3) re-run on full bill text once fetched (summaries are the proxy), (4) widen coverage — content history exists for only ~13% of votes.
 ---
 

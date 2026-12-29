@@ -1,6 +1,6 @@
 ---
 tags: [state, live]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 answers: what are we working on now | what is waiting on the owner | what is next
 ---
@@ -30,7 +30,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 |---|---|---|
 | Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
-| Health: fixes for five alarms that could get stuck on (none has yet), one of which could freeze a site on a wrong bill list, or show Pennsylvania's as empty | **Jan 5** | [[state/open_anti_patterns]] #24 |
+| (no answer needed) Two checks that stop failing after three identical results: next to fix | none | [[state/open_anti_patterns]] #28 |
 | Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
 | Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
@@ -81,7 +81,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
 - **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/committee_behaviour]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
-- **Process:** [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]] · [[workflow/rnd_stages]]
+- **Process:** [[workflow/persistent_memory]] · [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]] · [[workflow/rnd_stages]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
 - **2026-12-28:** one bug log for every state with trends ([[failures/bug_trends]]), and the list of shared and tuned parts ([[architecture/shared_and_tuned]]). Every alarm is now broken and repaired in a test.

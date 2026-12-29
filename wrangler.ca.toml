@@ -1,12 +1,8 @@
 # California's site — a SEPARATE Worker (same model as Pennsylvania's): its own name/address, its own D1 database,
 # its own secrets, its own spreadsheet. Same code (worker/index.js + the SPA built with VITE_STATE=CA).
 #
-# NOT LIVE YET — owner steps (docs/knowledge/ca_pubinfo.md → "To go live"):
-#   1. DONE 2026-11-18: "CA · Live" created and shared; its id is below (the job reads it from here — no repo secret).
-#   2. DONE 2026-11-18: D1 bill-tracker-ca-db created; id below. Its tables: paste tools/d1/console_setup.sql into its
-#      Console (the end state of migrations/0001-0003, recorded as applied).
-#   3. Cloudflare Workers Builds: new Worker `bill-tracker-ca` on `main`, build `npm run build:ca`,
-#      deploy `npx wrangler deploy --config wrangler.ca.toml`.
+# LIVE. Deploys itself on every merge: Cloudflare Workers Builds on `main`, build `npm run build:ca`,
+# deploy `npx wrangler deploy --config wrangler.ca.toml`. How it was set up: docs/knowledge/ca_pubinfo.md, "To go live".
 name = "bill-tracker-ca"
 compatibility_date = "2025-01-01"
 main = "worker/index.js"

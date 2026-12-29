@@ -2,6 +2,7 @@
 tags: [testing, calibration, structural, drafting, lever, war-room]
 updated: 2026-09-16
 status: active
+answers: do bills that amend a law do better than bills that create one
 ---
 
 # The enacting clause — the structural "what kind of ask is this?"

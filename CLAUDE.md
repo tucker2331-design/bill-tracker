@@ -31,6 +31,7 @@ gives.
 2. **Run for years alone, and never fail silently.** Every error, missing value and dropped row leaves a visible, counted
    signal. If a whole feed looks wrong (a sharp drop, a missing column, a frozen date), keep the last good data, stop and
    alert. If one row is wrong, show it as unknown and count it. New data gets an outside check against its source.
+   Never quiet a signal because it is usually harmless: tell the real problem apart every time, or keep it showing.
 3. **Use the source's own codes and IDs, never the wording of its text,** for anything a user sees. A wrong guess or a hidden
    row costs a lobbyist more than an honest "unknown". Reading text is allowed only for internal checks. Some older code
    still falls back to word lists: keep those correct, and don't add new ones.
@@ -92,12 +93,12 @@ other threads only see `main`. Before a job ends, write down:
 
 | What | Where |
 |---|---|
-| A reviewer found a real problem | **before** writing the fix: `docs/failures/gemini_review_patterns.md` as `## N. Title` |
-| A bug that had shipped is fixed | `docs/failures/assumptions_audit.md` as `## N. Title` |
-| Either of those two | then run `python3 tools/reindex_caselaw.py`; a shipped bug also gets a `Labels:` line, then `python3 tools/bug_trends.py` |
+| A reviewer found a real problem | **before** writing the fix: `docs/failures/lessons/<date>-<subject>.md`, opening `## [date] Title` |
+| A bug that had shipped is fixed | `docs/failures/bugs/<date>-<subject>.md`, opening `## [date] Title` |
+| Its next line | `Labels:`, with the words in `tools/bug_trends.py`, which also prints the counts |
 | New silent failure in the code | `docs/state/open_anti_patterns.md` |
 | Source quirk, structure change, test result | `docs/knowledge/`, `docs/architecture/`, `docs/testing/` |
-| Decision or pull request | `docs/log.md`, newest first |
+| Decision or pull request | `docs/log/<date>-<subject>.md`, new file |
 | Owner preference | this file if it applies to every job, otherwise a page in `docs/workflow/`. **Only the owner makes a standing rule:** quote their words and the date in `docs/workflow/rules_register.md`. Your own idea for a rule is a suggestion to them |
 | What is active now | `docs/state/current_status.md`: one page, move lines, never pile up history |
 | Unfinished work | `open_loop:` at the top of its page, plus a link from the status page |

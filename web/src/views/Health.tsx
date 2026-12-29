@@ -255,7 +255,7 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
     { cat: "Stability", name: "Heartbeat readable", ok: !!hist?.available && !hist.stale },
     ...(trust ? [{ cat: "Stability" as Category, name: "Incident record readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ] : [
-    { cat: "Stability", name: "Bad-data stop switch armed", ok: !!h && !h.breakerTrip },
+    { cat: "Stability", name: "Bad-data stop switch armed", ok: h?.stopSwitch === "armed" },
     { cat: "Stability", name: "No alert needs a look", ok: hist !== null && liveNeedsLook === 0 },
     ...(trust ? [{ cat: "Stability" as Category, name: "Incident record readable, nothing open", ok: ledgerOk && counter!.openNow.length === 0 }] : []),
   ];
@@ -279,8 +279,8 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
   // a red ring. Same fields, one row per input.
   else if (counter!.openNow.length > 0) problems.push({ check: "Open incident", state: "open", since: "—", affects: counter!.openNow.join(", "), wrong: "unknown", fix: null });
   if (!cal) { /* no calendar-worker circuit breaker for this state */ }
-  else if (!h) problems.push({ check: "Bad-data stop switch", state: "no result", since: "this read", affects: "every write", wrong: "unknown", fix: null });
-  else if (h.breakerTrip) problems.push({ check: "Bad-data stop switch", state: "tripped", since: "this read", affects: "every write", wrong: "unknown", fix: null });
+  else if (!h || h.stopSwitch === "no answer") problems.push({ check: "Bad-data stop switch", state: h ? "no answer" : "no result", since: "this read", affects: "every write", wrong: "unknown", fix: null });
+  else if (h.stopSwitch === "tripped") problems.push({ check: "Bad-data stop switch", state: "tripped", since: "this read", affects: "every write", wrong: "unknown", fix: null });
   if (hist === null || !hist.available || hist.stale) problems.push({ check: "Alert history", state: hist?.stale ? "last read failed" : "unreadable", since: "this read", affects: "alerts", wrong: "unknown", fix: null });
   else if (hist.malformedRows > 0) problems.push({ check: "Alert history", state: "incomplete", since: "this read",
     affects: `${n(hist.malformedRows)} undateable rows — a live alert could read as cleared`, wrong: "unknown", fix: null });
@@ -300,9 +300,9 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
       <header className="pg"><h1>Health</h1></header>
       <div className="hx-verdict">
         <span className={`st${v.clean ? "" : " red"}`}>{v.clean ? "verified clean" : "not verified clean"}</span>
-        <span><b>{v.problems}</b> open problems</span>
-        <span><b>{v.wrong}</b> published values known wrong</span>
-        <span><b>{v.noResult}</b> instruments with no result</span>
+        <span><b>{v.problems}</b> open {v.problems === 1 ? "problem" : "problems"}</span>
+        <span><b>{v.wrong}</b> published {v.wrong === 1 ? "value" : "values"} known wrong</span>
+        <span><b>{v.noResult}</b> {v.noResult === 1 ? "instrument" : "instruments"} with no result</span>
         <span className="sub">as of {formatDate(new Date(), "date", STATE.timezone)}</span>
       </div>
 
@@ -468,7 +468,7 @@ function Watchers({ h, c }: { h: HealthData | null; c: Completeness | null }) {
     const val = m[k];
     return val == null || val < 0 ? { label, mark: "?", red: true } : val === 0 ? { label, mark: "✓", red: false } : { label: `${label} · ${val} new`, mark: "✕", red: true };
   });
-  rows.push(!h ? { label: "Bad-data stop switch", mark: "?", red: true } : h.breakerTrip ? { label: "Bad-data stop switch tripped", mark: "✕", red: true } : { label: "Bad-data stop switch armed", mark: "✓", red: false });
+  rows.push(!h || h.stopSwitch === "no answer" ? { label: "Bad-data stop switch · no answer", mark: "?", red: true } : h.stopSwitch === "tripped" ? { label: "Bad-data stop switch tripped", mark: "✕", red: true } : { label: "Bad-data stop switch armed", mark: "✓", red: false });
   // LIS disagreeing with ITSELF (status text vs its own flags). We publish the flag, so this never impeaches a
   // published value — it is an upstream observation, shown as its count.
   const mm = c?.outcome_keyword_mismatches, of = (c?.outcome_structural ?? 0) + (c?.outcome_keyword_fallback ?? 0);

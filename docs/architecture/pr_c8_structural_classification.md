@@ -2,6 +2,7 @@
 tags: [architecture, plan, structural, classification, pr-c8]
 updated: 2026-06-11
 status: active
+answers: how does the calendar sort actions with a blank committee code | why was word matching removed from the calendar
 ---
 
 # PR-C8 Execution Spec — Close the 16% Structurally (NO TEXT ON THE LOBBYIST PATH)

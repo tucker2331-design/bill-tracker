@@ -125,12 +125,12 @@ _, f, _ = verdict(tab(n=60, asof="2026-12-19T10:00:00Z"), h)
 ok(any("shrank" in x for x in f), f"in-session shrink: {f}")
 _, f, _ = verdict([HEADER + ["", json.dumps({"session_code": "20271", "universe_count": 0})]], h)
 ok(any("has no rows" in x for x in f), f"an empty publish: {f}")
-# ...un-sticks after the same lower count is PUBLISHED three times (a real upstream change)
+# ...and it never un-sticks: the bill job keeps every bill it published, so a shorter list is our loss, not the source's
 hs = list(h)
 for j, stamp in enumerate(["2026-12-19T10:00:00Z", "2026-12-19T11:00:00Z", "2026-12-19T12:00:00Z"]):
     p, f, n = verdict(tab(n=95, asof=stamp), hs)
     hs.append(p)
-ok(f == [] and any("real change" in x for x in n), f"same lower count x3 publishes -> accepted: {f} {n}")
+ok(any("shrank" in x for x in f), f"PLANTED: the same lower count x3 publishes still fails: {f} {n}")
 # a partial fill drop on a column that never fell (learned) — and it persists across publishes
 half = [r[:] for r in tab(asof="2026-12-19T10:00:00Z")]
 for r in half[1:51]:
@@ -206,11 +206,11 @@ ok(f3 == [] and any("taken as a real change" in x for x in n3) and not g3["bad"]
 _, f4, _ = verdict([r[:13] + r[14:] for r in tab(asof="2026-12-19T13:00:00Z")], h + [g1, g2, g3])
 ok(f4 == [], f"the accepted column set is the new baseline: {f4}")
 
-# ── an accepted lower count is the new high-water mark (Codex P2) ────────────────────────────────────────────────
-_, f, n = verdict(tab(n=96, asof="2026-12-19T13:00:00Z"), hs)
-ok(f == [] and hs[-1].get("rows_accepted"), f"95 accepted, then 96 is growth, not 'down from 100': {f}")
-_, f, _ = verdict(tab(n=90, asof="2026-12-19T13:00:00Z"), hs)
-ok(any("down from 95" in x for x in f), f"...and a fall below the accepted 95 still fails: {f}")
+# ── the high-water mark is the session's highest, for as long as the session lasts ───────────────────────────────
+_, f, _ = verdict(tab(n=96, asof="2026-12-19T13:00:00Z"), hs)
+ok(any("down from 100" in x for x in f), f"96 after 95 is still four bills short of 100: {f}")
+_, f, _ = verdict(tab(n=100, asof="2026-12-19T14:00:00Z"), hs)
+ok(not any("shrank" in x for x in f), f"all 100 back: clear at once: {f}")
 
 # ── a site value is checked whatever its length or how many there are (Codex P2) ─────────────────────────────────
 longo = tab(asof="2026-12-19T10:00:00Z")

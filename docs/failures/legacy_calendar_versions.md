@@ -1,7 +1,8 @@
 ---
 tags: [failures, post-mortem, architecture, legacy]
-updated: 2026-06-02
+updated: 2026-12-29
 status: active
+answers: which old files in the repo are unused | can I delete app.py or backend_worker.py | why were the old versions replaced | what is in the attic folder
 ---
 
 # Why the Legacy Calendar/Tracker Versions Failed
@@ -16,11 +17,22 @@ Audited 2026-06-02 (owner ask: "look at those, see why they are bad").
 |------|--------|--------------|-------------|
 | `app.py` | 1,606 | 2026-01-21 | First all-in-one Streamlit app (UI + scrape + classify + Slack alerts in one file) |
 | `shadow_v2.py` | 990 | 2026-02-19 | "v2" rewrite of `app.py`; same patterns, trimmed |
-| `pages/v2_shadow_test.py` | 680 | 2026-03-18 | v2 shadow front-end (lobbyist bill page); still referenced in CLAUDE.md as the *future* main product, but the **code** is legacy-pattern |
+| `pages/v2_shadow_test.py` | 680 | 2026-03-18 | v2 shadow front-end (lobbyist bill page); replaced by `web/`; building on it was rejected by the owner 2026-06-18 ([[ideas/product_roadmap]]) |
 | `backend_worker.py` | 288 | 2026-03-22 | "Enterprise Ghost Worker" — v2's headless worker |
 | `xray.py` | 275 | 2026-04-02 | First X-Ray; **DEPRECATED** — superseded by `pages/ray2.py` (+ diff-identical `calendar_xray.py`) |
 
-> The current calendar subsystem (`calendar_worker.py`, `structural_router.py`, `pages/ray2.py`) is the line that escaped these failure modes. `pages/v2_shadow_test.py` + `backend_worker.py` are slated for a rework to absorb the calendar subsystem's advanced material before any merger (see [[state/current_status]]).
+> The current calendar subsystem (`calendar_worker.py`, `structural_router.py`, `pages/ray2.py`) is the line that escaped these failure modes. The product is now `bill_tracker.py` + `web/`.
+
+## Still in place, and why (checked 2026-12-29)
+`attic/` holds old files that nothing names. These are old too, but can't be proven unused from the repo:
+
+| File | What could still use it |
+|---|---|
+| `app.py`, `shadow_v2.py`, `xray.py`, `test_auto_calender.py` | any of them could be the start file of an app on the owner's Streamlit account, which the repo doesn't record. `.devcontainer/devcontainer.json` also starts `app.py`; `shadow_v2.py` and `pages/test_api.py` are identical |
+| `pages/test_api.py`, `pages/v2_shadow_test.py` | Streamlit shows every file in `pages/` beside the X-Ray (`pages/ray2.py`), which is in use |
+| `backend_worker.py` | `update_database.yml` runs it, and a button on `pages/v2_shadow_test.py` can start that job. The job is switched off on GitHub; deleting it is an owner decision ([[ideas/naming_standardization]], Phase 3) |
+
+**To settle the first two rows:** the owner's Streamlit dashboard lists each app and its start file. Everything not named there can move to `attic/`.
 
 ## The failure modes (shared across all of them)
 
@@ -62,7 +74,7 @@ Three different Sheet IDs across versions (`18m752…` shadow_v2, `1566pCv…` b
 
 ## One-line verdict per file
 - **`app.py` / `shadow_v2.py`** — monolith era: text classification + hardcoded session + Slack + silent excepts. Architecturally pre-everything. Keep only as historical reference.
-- **`pages/v2_shadow_test.py` / `backend_worker.py`** — the v2 front-end + worker. The *role* (lobbyist bill page) is still wanted, but the *code* must be reworked onto the calendar subsystem's structural + zero-trust foundation before merger, not extended as-is.
+- **`pages/v2_shadow_test.py` / `backend_worker.py`** — the v2 front-end + worker. The *role* (lobbyist bill page) is now filled by `web/`; the code is reference only.
 - **`xray.py`** — superseded by `pages/ray2.py`; deprecated, safe to ignore (do NOT edit it — edit `pages/ray2.py` and mirror to `calendar_xray.py`).
 
 ## The throughline

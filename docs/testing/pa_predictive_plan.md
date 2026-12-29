@@ -2,6 +2,7 @@
 tags: [testing, prediction, pa, plan]
 updated: 2026-11-16
 status: stub
+answers: what was the first plan for Pennsylvania predictions
 open_loop: Owner ask 2026-11-16 ("run VA-style stats on PA to build predictive models") — plan written; step 1 (PA bill-fate baseline on the 2025-26 export) is next, step 3 needs a per-member roll-call source scoped first.
 ---
 

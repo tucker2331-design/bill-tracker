@@ -2,6 +2,7 @@
 tags: [architecture, plan, hardening, post-c8, standards]
 updated: 2026-07-10
 status: shipped  # all 3 solutions verified in code 2026-07-10 (see banner)
+answers: how do we notice a new governor action code | how is an action with no meeting time counted without reading words
 ---
 
 # Post-C8.4 Hardening — three grounded, to-standard solutions

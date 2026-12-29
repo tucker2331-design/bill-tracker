@@ -1,5 +1,5 @@
 {
- "about": "How the site runs the approved page (v9.html, manifest.json) (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build. words = the demo's own state and chamber words; script lifts read them from the member's data file (__page.words), so a Virginia or Senate member gets their own words while the check, fed these, rebuilds the demo exactly. EL (v9) = the member's elections, assembled from the Election_Results and District_Vote tabs (data/legislator_elections.ts); the check feeds the demo's own EL.",
+ "about": "How the site runs the approved page (v10.html, manifest.json) (tools/design_match/approved_port.mjs). markup/until bound the copied markup; data names the demo's data lines, which become the member's data file; lifts are the ONLY text changes, each with the reason. A lift that stops matching fails the site build. words = the demo's own state and chamber words; script lifts read them from the member's data file (__page.words), so a Virginia or Senate member gets their own words while the check, fed these, rebuilds the demo exactly. EL (v9) = the member's elections, assembled from the Election_Results and District_Vote tabs (data/legislator_elections.ts); the check feeds the demo's own EL.",
  "markup": {
   "from": "<main class=\"main main-wide gut\">",
   "until": "<script>"
@@ -16,7 +16,7 @@
   {
    "key": "foot",
    "in": "markup",
-   "find": "Mockup of the PA site's wide view. Every number in the body is real public record: Census ACS 2020–24\n    (district, township, county and census-tract tables) and 2024 Census map files; CMS and NCES (public schools, IPEDS colleges) for places; PA bill history\n    exports and co-sponsor lists 2009–26; Open States roll calls; co-sponsorship memos 2025–26; the House roster.\n    Placeholders: the header clocks, the tracking count, the signed-in name, the election results (no PA election data loaded\n    yet) and the Our history rows (team-entered).",
+   "find": "Mockup of the PA site's wide view. Every number in the body is real public record: Census ACS 2020–24\n    (district, township, county and census-tract tables) and 2024 Census map files; CMS and NCES (public schools, IPEDS colleges) for places; PA bill history\n    exports and co-sponsor lists 2009–26; Open States roll calls; co-sponsorship memos 2025–26; the House roster.\n    Placeholders: the header clocks, the tracking count, the signed-in name, the election results (no PA election data loaded yet).",
    "count": 1,
    "why": "The demo's closing note describes the mockup itself ('Mockup of the PA site's wide view', the header clocks and signed-in name as placeholders). On the site it comes from the member's data file; the check feeds the demo's own words, so the approved page is rebuilt exactly."
   },
@@ -275,6 +275,14 @@
    "to": "Next election</span>' + esc(__page.words.next_election) + '</div>'",
    "count": 1,
    "why": "The demo's Pennsylvania-House wording, written into the script. On the site each member's own state, chamber and locality words come from their data file (__page.words); the check feeds the demo's words (port.json words), so the approved page is rebuilt exactly. Owner 2026-12-20: every state the same page."
+  },
+  {
+   "key": "bill_opens",
+   "in": "script",
+   "find": "const opens = (b) => true;",
+   "to": "const opens = (b) => __site.opens(b);",
+   "count": 1,
+   "why": "The demo's bills all open. On the site a bill opens only when the site has a page for it: this session's bills, and an earlier one carried into it. The rest are drawn as plain rows, and the list says how many."
   },
   {
    "key": "where",

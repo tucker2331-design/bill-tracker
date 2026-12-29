@@ -2,6 +2,7 @@
 tags: [testing, calibration, causal, carrier, copatron, retraction]
 updated: 2026-09-11
 status: active
+answers: does the sponsor matter or only the party | does a co-sponsor from the other party help
 ---
 
 # The carrier vs the caucus — and the co-patron retraction

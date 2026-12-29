@@ -10,66 +10,13 @@ answers: which kinds of bugs keep coming back | where do bugs from every state g
 Owner, 2026-12-28: *"constantly logging bugs from different states in a central place trying to systematically make our system perfect by
 looking at trends of bugs anticipating them"*.
 
-Each bug is written once, in [[failures/assumptions_audit]] or New York's [[ny/failures/assumptions_register]], with one line under its
-header: `Labels: state · part · kind · found by`. `tools/bug_trends.py` counts them here, and the pre-push check refuses a bug with no
+Each bug is written once, in its own file in `docs/failures/bugs/` (older ones are numbered in [[failures/assumptions_audit]]) or New York's [[ny/failures/assumptions_register]], with one line under its
+header: `Labels: state · part · kind · found by`. `tools/bug_trends.py` counts them, and the pre-push check refuses a bug with no
 labels. The words allowed are at the top of that tool. The first 216 were labelled on 2026-12-28 from each entry's own text, one main cause
 each; "Not written down" means the entry does not say who found it.
 
-<!-- COUNTS:START (written by tools/bug_trends.py) -->
-202 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
-
-| Kind | Newest 40 | The 158 before |
-|---|---|---|
-| The check or alarm itself was wrong, or could not clear (`alarm`) | 10 | 17 |
-| The source was down, late or wrong (`source`) | 8 | 8 |
-| We assumed something about a source or a setting that was not true (`assumed`) | 6 | 31 |
-| Plain coding or process mistake (`slip`) | 5 | 43 |
-| Something failed and nobody was told (`silent`) | 4 | 10 |
-| One state's way of working was used for another (`state`) | 2 | 5 |
-| The right data, shown in a confusing or faulty way (`look`) | 2 | 4 |
-| A new session or the off season broke it (`season`) | 2 | 3 |
-| A screen or copy kept showing something old (`stale`) | 1 | 7 |
-| We read the wording of a text instead of a code (`words`) | 0 | 18 |
-| Saving cut off, overwrote or lost data (`lost`) | 0 | 12 |
-
-| Part of the system | Newest 40 | The 158 before |
-|---|---|---|
-| Health and its checks (`health`) | 11 | 28 |
-| Bill data (`bills`) | 9 | 11 |
-| Site screens (`site`) | 7 | 14 |
-| Legislator pages (`people`) | 7 | 2 |
-| How we work (`process`) | 3 | 9 |
-| Sign-in, team and alerts (`team`) | 3 | 5 |
-| Calendar data (`calendar`) | 0 | 83 |
-| Research (`research`) | 0 | 6 |
-
-| State | Newest 40 | The 158 before |
-|---|---|---|
-| Shared by every state (`ALL`) | 17 | 21 |
-| VA (`VA`) | 15 | 127 |
-| PA (`PA`) | 6 | 7 |
-| CA (`CA`) | 2 | 2 |
-| NY (`NY`) | 0 | 1 |
-
-| Found by | Newest 40 | The 158 before |
-|---|---|---|
-| Us, by checking on purpose (`looking`) | 21 | 52 |
-| The owner (`owner`) | 9 | 42 |
-| An alarm or automatic check (`alarm`) | 9 | 14 |
-| A reviewer, before or after merging (`review`) | 1 | 31 |
-| Not written down (`unknown`) | 0 | 19 |
-
-**The newest of each kind that came up more than once lately:**
-
-- `alarm`: #221, #217, #216, #214, #210, #209, #207, #205, #204, #186
-- `source`: #223, #222, #220, #219, #218, #215, #206, #187
-- `assumed`: #201, #197, #196, #192, #190, #188
-- `slip`: #208, #203, #200, #199, #189
-- `silent`: #225, #212, #198, #195
-- `season`: #224, #191
-- `look`: #202, #193
-- `state`: #213, #194
-<!-- COUNTS:END -->
+**The counts:** run `python3 tools/bug_trends.py`. They are printed fresh each time, by kind, part, state and who found them, and not saved here, because a saved copy changed with
+every bug and made any two fixes collide.
 
 ## What stops each kind, in every state
 Read on 2026-12-28. "Gap" is what is still open.

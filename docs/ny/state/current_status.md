@@ -1,7 +1,8 @@
 ---
 tags: [ny, state, live]
-updated: 2026-06-25
+updated: 2026-12-29
 status: active
+answers: is New York working | is there a New York site | what is next for New York
 ---
 
 # New York Current Status
@@ -9,7 +10,19 @@ status: active
 **Goal:** retune the Virginia bill-tracker engine for New York while keeping the
 state-specific source contracts clearly separated in the brain and code.
 
-## Active focus
+## Now (2026-12-29)
+
+- **The bill job works and runs daily.** The last full count written down is 25,557 bills (2026-12-15).
+- It was down from 2026-12-02 to 2026-12-15, because OpenLeg stopped returning full bills in its lists. It now reads the
+  list, then each new or changed bill on its own ([[ny/log]] 2026-12-14 and 2026-12-15).
+- A short list can't replace a good one ([[architecture/publish_breaker]]), and the session comes from OpenLeg on every
+  run ([[ny/failures/assumptions_register]] #4).
+- **There is no New York site and no New York calendar.** The site comes after Pennsylvania's January rollover
+  ([[state/current_status]]).
+
+The rest of this page is as written in June 2026, apart from "Next steps".
+
+## Active focus (June 2026)
 
 First pass is the New York bill-record engine plus a read-only calendar source
 probe, not the UI. The bill engine has now
@@ -49,6 +62,10 @@ validation. The once-daily workflow schedule is live on `main` as of PR #170
 - Manual GitHub Actions workflow: `New York Calendar Probe` runs the read-only
   probe with `NY_OPENLEG_API_KEY` and uploads the JSON report as an artifact.
   It has no Google Sheets credentials and no schedule.
+- Live secret-backed combined calendar probe passed on `main` in GitHub Actions
+  run `28182914032`: 390 rows across OpenLeg Senate agenda meetings plus
+  Assembly agenda/floor sources, zero source errors, zero health findings, and
+  zero time-bucket denominator drift.
 - Live Assembly probe validation passed on 2026-06-25: 365 rows across agenda
   index, floor index, agenda-detail sample, and floor-detail sample sources;
   zero source errors; zero health findings; zero time-bucket denominator drift.
@@ -74,10 +91,12 @@ witness or anchor sources until validated.
 
 ## Next steps
 
-1. Dispatch `New York Calendar Probe` against OpenLeg with `NY_OPENLEG_API_KEY`, then record Senate agenda coverage metrics from the JSON artifact.
-2. Design the first NY calendar worker from the validated probe contract before promoting any non-empty `Upcoming JSON`.
+1. Design the first NY calendar worker from the validated probe contract before promoting any non-empty `Upcoming JSON`.
+2. Decide whether `openleg_agenda_meetings` rows with `no_clock_source`
+   become review-only committee agenda anchors or require a second Senate
+   calendar endpoint probe for clocked events.
 3. Scope durable terminal-outcome parity for bills currently counted as `unknown_structural`, without status-text inference.
-4. Build a session-rollover plan before the next New York legislative session.
+4. ✅ Done 2026-12-28: the job asks OpenLeg which session is current. Left: watch the first run that finds the 2027 session.
 5. Revisit cadence after frontend and incremental-update scoping.
 6. **C-8 Part 2 oracle — RE-SCOPE (2026-07-27):** it was scoped around a LegiScan key, which is now off the
    plan ([[knowledge/legiscan_terms]] — the free key demands a non-commercial/internal-use attestation that

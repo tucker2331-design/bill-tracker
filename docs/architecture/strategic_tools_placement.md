@@ -2,6 +2,7 @@
 tags: [architecture, design, strategy, information-display, decision]
 updated: 2026-07-15
 status: active
+answers: why aren't the lobbying tools on the bill card
 ---
 
 # Where the strategic tools live — NOT on the bill card (research-grounded)

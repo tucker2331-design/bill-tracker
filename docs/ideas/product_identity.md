@@ -2,6 +2,7 @@
 tags: [ideas, product, identity, vision, strategy, north-star]
 updated: 2026-07-15
 status: active
+answers: what is this product at its core | where did the idea for the site come from
 ---
 
 # Product identity — what this fundamentally is (the north star above the feature specs)

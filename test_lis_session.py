@@ -5,12 +5,25 @@ so it switched 20261 → 20251 → 20261, archiving Sheet1 each time. These chec
 list order, never moves backwards past the sheet's session, still moves forwards, and says why. Stdlib only.
 """
 
+import datetime
 import itertools
 import sys
 
-from lis_session import choose_session, is_backwards, session_code
+import lis_session
+from lis_session import session_code
 
 FAILS = []
+
+
+NOW = datetime.date(2027, 1, 20)
+
+
+def choose_session(sessions, today=NOW, **kw):
+    return lis_session.choose_session(sessions, today=today, **kw)
+
+
+def is_backwards(new, sheet, today=NOW):
+    return lis_session.is_backwards(new, sheet, today)
 
 
 def check(name, ok, detail=""):

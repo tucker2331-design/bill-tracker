@@ -2,6 +2,7 @@
 tags: [audit, fable, longevity, sustainability, va, ny]
 updated: 2026-07-04
 status: active
+answers: what will need fixing for the code to last for years
 ---
 
 # FABLE 2 — Codebase longevity audit (VA + NY running code)

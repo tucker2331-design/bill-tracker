@@ -2,7 +2,7 @@
 // how we designed it, not close enough ... we need to ensure 1 to 1 everytime").
 //
 // This component does not draw the page. It runs the approved file itself: the styles, markup and script come from
-// web/approved_designs/legislator_page/<manifest.json "approved": v9.html since 2026-12-21> at build time (vite.config.ts, tools/design_match/approved_port.mjs),
+// web/approved_designs/legislator_page/<manifest.json "approved": v10.html since 2026-12-21> at build time (vite.config.ts, tools/design_match/approved_port.mjs),
 // inside a shadow root so the site's stylesheet and the page's stylesheet cannot touch each other. The member's data
 // is the approved page's own data shape, asked for at view time (data/legislator_pages.ts); no member's data is stored
 // or shipped. A member with no data gets the older page (views/Legislator.tsx) until the shared builder exists.
@@ -91,7 +91,7 @@ export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[];
         const [num, session] = (bill.dataset.bill ?? "").split("|");
         const bid = num.replace(/\s+/g, "");
         // a bill continued into the session under way is listed in the year it was introduced and marked live
-        if ((session === current || live.has(`${num}|${session}`)) && billIds.current.has(bid)) navigate(billHref(bid));
+        if (opens({ id: num, s: session })) navigate(billHref(bid));
         return;
       }
       const leg = t.closest("[data-leg]") as HTMLElement | null;
@@ -107,21 +107,24 @@ export function LegislatorV6({ id, bills, onBare }: { id: string; bills: Bill[];
     const carry = ((load.data.DATA as { carry?: { session: string; open?: boolean }[] })?.carry ?? []);
     const current = carry.find((c) => c.open)?.session ?? "";
     const live = new Set(((load.data.BILLS as { id: string; s: string; live?: boolean }[]) ?? []).filter((b) => b.live).map((b) => `${b.id}|${b.s}`));
-    const hooks = { route: (x: { id?: string }) => (x && x.id ? detailPath("legislators", x.id) : "") };
+    // a row is a button only when the site has that bill's page; the approved page draws the rest as plain rows
+    const opens = (b: { id: string; s: string }) =>
+      (b.s === current || live.has(`${b.id}|${b.s}`)) && billIds.current.has(b.id.replace(/\s+/g, ""));
+    const hooks = { opens, route: (x: { id?: string }) => (x && x.id ? detailPath("legislators", x.id) : "") };
     try {
       run(doc, win, load.data, hooks);
     } catch (e) {
       // a data file that does not fit the approved page is a visible failure, never a half-drawn page
-      root.innerHTML = `<p style="padding:24px;font:14px system-ui,sans-serif;color:#A6AFB4">This member's page could not be shown (${esc((e as Error).message)}).</p>`;
+      root.innerHTML = `<p style="padding:24px;font:14px system-ui,sans-serif;color:var(--stale)">This member's page could not be shown (${esc((e as Error).message)}).</p>`;
     }
     return () => { removers.forEach((r) => r()); root.innerHTML = ""; };
   }, [load]);
 
   useEffect(() => { onBare?.(load.status === "ok"); return () => onBare?.(false); }, [load.status, onBare]);
   if (load.status === "error") {
-    return <p className="center-msg">This member's page could not be shown ({load.why}).</p>;
+    return <p className="center-msg" style={{ color: "var(--stale)" }}>This member's page could not be shown ({load.why}).</p>;
   }
-  if (load.status === "none") return <Legislator id={id} bills={bills} />;
-  if (load.status === "loading") return null;
+  if (load.status === "none") return <Legislator id={id} bills={bills} basic={load.why} />;
+  if (load.status === "loading") return <p className="center-msg">Loading…</p>;
   return <div ref={host} className="lg-v6" />;
 }

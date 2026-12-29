@@ -1,10 +1,13 @@
 ---
 tags: [architecture, calendar, time-resolution, planned, owner-feedback]
 updated: 2026-06-23
-status: planned
+status: superseded
 ---
 
-# Relative-Time Chain Resolution (PLANNED — not started)
+# Relative-Time Chain Resolution (superseded: built another way)
+
+> **Don't work from this plan.** The ordering shipped in PR #189 and PR #215; the page that describes it is
+> [[ideas/calendar_chain_ordering]]. Kept for the reasoning.
 
 **Owner directive (2026-06-23):** the calendar must order a meeting that's "after committee X" to appear
 **after committee X**. Owner: *"que it and then really plan it out if it's a big change. establish a full

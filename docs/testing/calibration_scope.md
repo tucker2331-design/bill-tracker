@@ -2,6 +2,7 @@
 tags: [testing, calibration, backtest, stats, war-room, method]
 updated: 2026-08-01
 status: active
+answers: how do we test whether a statistic is worth showing
 ---
 
 # Calibration — scope, method, and the challenges to it

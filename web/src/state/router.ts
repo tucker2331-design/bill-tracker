@@ -64,6 +64,9 @@ export function linkProps(to: Route | string) {
   };
 }
 
+/** The page a bill opened from a shared link belongs under: its back link and its close both go here. */
+export const BILL_PARENT: Route = { kind: "tab", tab: "search" };
+
 /**
  * Back link (design audit #6, approved 2026-12-20): "‹ <page you came from>". Opened from another page of the site,
  * it names that page and goes back to it (history.back, so scroll and filters return). Opened cold (a shared link, a

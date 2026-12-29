@@ -2,6 +2,7 @@
 tags: [testing, calibration, coverage, product, indicator]
 updated: 2026-09-16
 status: active
+answers: how often would a prediction apply to a real bill
 ---
 
 # How often does any of this apply to a lobbyist's actual situation?
