@@ -2,6 +2,7 @@
 tags: [ny, meta, start-here]
 updated: 2026-06-25
 status: active
+answers: where do I start for New York | where do New York notes go
 ---
 
 # New York Brain - Start Here

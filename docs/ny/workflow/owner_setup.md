@@ -2,6 +2,7 @@
 tags: [ny, workflow, setup]
 updated: 2026-06-24
 status: active
+answers: what does the owner set up for New York
 ---
 
 # New York Owner Setup
