@@ -31,17 +31,17 @@ Many boxes below were never ticked after the work was done. **This table wins ov
 | Which review bots to use | Decided in [[workflow/reviewer_strategy]] |
 | Trend charts over sessions; one name for each kind of committee across states; the four performance ideas | Not built, nobody has asked again |
 
-## Left open by the July 2026 audits (checked against the code, 2026-12-29)
-The July audit pages ([[audits/fable_2026-07/README]], [[audits/build_wave_2026-07/README]]) are closed. This is all that was left. None is urgent, and none is approved to build.
+## Left open by the July 2026 audits (each one settled, 2026-12-29)
+Six things were left when the July audit pages closed ([[audits/fable_2026-07/README]], [[audits/build_wave_2026-07/README]]). Each was checked against the code and the live tabs.
 
-| Left over | Why it could matter | When |
+| Left over | Could it hurt in the 2027 sessions? | Settled |
 |---|---|---|
-| Say so when one of Virginia's outcome columns (vetoed, approved, failed and so on) is renamed | Outcomes would quietly come from words. Today only the whole file missing, or a bill called finished with no flag, gives a warning | worth doing before many 2027 bills are decided |
-| Split the calendar job's one very large file into parts | Hard to change safely | after the 2027 session, behind the replay test |
-| Clear old sessions out of the saved agendas and committee events | They grow each session. The weekly storage check watches the total | when that check warns |
-| Publish ready-made files for the sites, so they don't read Google Sheets | Fewer outside parts between a visitor and the data | an idea only, [[audits/fable_2026-07/50_state_scaling_architecture]] |
-| Count meetings outside the hours we accept (7 am to 11 pm), and give the "assumed time" count an "out of how many" | A real late-night meeting could lose its time without being counted | small; with the next calendar change |
-| Move Virginia's wording for "after the Senate adjourns" into its settings | Another state would need code, not settings | when another state needs it |
+| Say so when Virginia renames an outcome column (vetoed, approved, failed and so on) | **Yes.** Every bill would read "not set", outcomes would come from words, and nothing would say why | **Open.** With the bug hunt, round 2 |
+| Publish ready-made files for the sites, so they don't read Google Sheets | Only while Google is down: the pages can't load data. How often that happens is not measured | **Open, an idea.** The useful part is a last good copy shown with its date. It changes what visitors see, so it needs a demo and a yes |
+| Split the calendar job's one very large file into parts | No. It is hard to edit, not wrong. Splitting it now would collide with the three calendar changes going live | **Open, after Virginia's 2027 session,** behind the replay test |
+| Clear old sessions out of the saved agendas and committee events | No | **Closed: already built.** Agendas older than 540 days are dropped (the oldest on 2026-12-29 was exactly 540 days old) and events from another session are dropped (none there) |
+| Count meetings outside 7 am to 11 pm, and give "assumed time" an "out of how many" | No | **Closed.** A real late-night action keeps its time, because the exact match runs first and takes any hour (`test_late_night_actions.py`). A meeting with no time is counted, and Health's limit is 0. The "out of how many" was already printed each run |
+| Move Virginia's wording for "after the Senate adjourns" into its settings | No | **Closed: not shared.** Only Virginia's calendar job uses it; Pennsylvania and California have their own (`states/pa_calendar.py`, `states/ca_calendar.py`). Do it if another state ever reuses that code |
 
 ## ⏱️ Worker speed audit — get under ~15 min (queued 2026-06-15, prerequisite for in-session 15-min cadence)
 - [x] **Step 1 — phase instrumentation (DONE, #139):** `⏱️ PHASE` marks via `time.perf_counter()` at the 5 heavy stages. Caveat: GitHub's buffered stdout collapses the lines, so the profile was hard to read from the log alone.

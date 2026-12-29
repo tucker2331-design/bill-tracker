@@ -30,7 +30,7 @@ A standing assessment of the calendar subsystem against the 8 Non-Negotiable Eng
 - **G3 — isolate the VA-specifics:** lift chamber names + the adjourned-grammar tokens + exclusion words into a clearly-labeled per-state config block (Standard #6) so state #2 swaps a table, not code.
 - **G4 — derivation denominator:** emit `derived_eligible` (committee-report rows unsourced by a real source) alongside `derived_standing` and `derived_declined`, so the metric has a denominator (Standard #7).
 
-**Checked 2026-12-29:** G2 is built (the accuracy check limits it). G1, G3 and G4 are not; they are listed in [[ideas/future_improvements]].
+**Checked 2026-12-29:** G2 is built (the accuracy check limits it). So is G4 (printed each run). G1 and G3 are closed as not needed, with the reasons in [[ideas/future_improvements]].
 
 *(G1/G2/G4 are quick; G3 is a refactor. None blocks current correctness — `derived_standing=1` and bounded. Held until #100 merges to avoid `calendar_worker.py` conflicts.)*
 
