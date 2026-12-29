@@ -2,6 +2,7 @@
 tags: [audit, fable, handoff, plan]
 updated: 2026-07-04
 status: active
+answers: what did the July 2026 audit cover
 ---
 
 # Fable Audit — 2026-07-04 (hub)

@@ -2,6 +2,7 @@
 tags: [testing, calibration, backtest, stats, war-room, results]
 updated: 2026-08-01
 status: active
+answers: which statistics about a bill were tested and which survived
 ---
 
 # Calibration results — 21 candidate stats, tested

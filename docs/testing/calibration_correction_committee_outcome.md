@@ -2,6 +2,7 @@
 tags: [testing, calibration, correction, method, audit-trail]
 updated: 2026-08-02
 status: active
+answers: how do we tell whether a bill got out of committee | which codes mean a bill died in committee
 ---
 
 # Correction — the committee outcome was wrong, and an independent source caught it

@@ -2,6 +2,7 @@
 tags: [testing, calibration, carrier, committee, lever, war-room, correction]
 updated: 2026-09-16
 status: active
+answers: does it help if the sponsor sits on the committee
 ---
 
 # Put the bill in the SUBCOMMITTEE your patron sits in

@@ -2,6 +2,7 @@
 tags: [testing, calibration, discovery, method, war-room]
 updated: 2026-09-16
 status: active
+answers: what did the data show when we tested no idea of our own
 ---
 
 # Letting the data nominate the hypotheses

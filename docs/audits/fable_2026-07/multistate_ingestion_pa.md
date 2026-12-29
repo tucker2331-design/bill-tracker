@@ -2,6 +2,7 @@
 tags: [audit, fable, multistate, pennsylvania, architecture, ingestion, lambda]
 updated: 2026-07-04
 status: active
+answers: how fresh can Pennsylvania's data be | what does Pennsylvania publish without an API
 ---
 
 > **2026-10-31 — Phase 0 DONE + intake built.** The export schema is enumerated from a real download, and it is

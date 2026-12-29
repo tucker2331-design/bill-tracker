@@ -2,6 +2,7 @@
 tags: [ideas, calendar, worker, time-resolution, plan, structural]
 updated: 2026-07-12
 status: shipped  # §9 anchor ladder RE-MERGED 2026-07-12 (PR #215) — exonerated of the 0→66 (audit #105: an UnboundLocalError in the agenda block, not §9)
+answers: how does the calendar order meetings that start after another committee | what does immediately after mean on the calendar
 premise-revised: 2026-07-02  # §1-§6 premise ("chains stranded at 23:59, additive gate tweak") FALSIFIED — see §8
 implemented: 2026-07-03  # DATE-AWARE refactor shipped in PR #189 — see §8 tail
 ---

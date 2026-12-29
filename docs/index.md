@@ -99,7 +99,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[architecture/roster_and_votes_ingestion]] — **SCOPED by LIVE PROBE 2026-07-17 (not built): the data under the War Room. Chair/party/district/member-votes ALL confirmed structural — `CommitteeRoleTitle`=Chair, `PartyCode`, `DistrictName`, `ResponseCode`+`LegislationNumber`. Storage finding: member votes BLOW the Sheets 10M-cell ceiling → D1 or blob-mirror (not a Sheets tab). Open: companion-bill sourcing, votes-store choice, worker placement.**
 - [[architecture/change_ledger]] — **the Changes tab: differ BUILT+proven (19 goldens); live wiring + tab 2027-in-session-gated (validation plan inside)**
 - [[architecture/calendar_pipeline]] — LIS → worker → Sheet1 data flow + resolution priorities
-- [[architecture/relative_time_chain_resolution]] — **PLANNED: order "after committee X" subcommittee chains structurally (build_time_graph fix; Section-9-sensitive; full plan before starting)**
+- [[architecture/relative_time_chain_resolution]] — ⚠️ SUPERSEDED: the first plan for ordering "after committee X" meetings; what was built is in [[ideas/calendar_chain_ordering]]
 - [[architecture/alerting]] — bug-notification protocol: in-sheet `SYSTEM_ALERT` / GitHub failure email / Slack ops channel; which tripwire fires when, and how to wire Slack
 - [[architecture/scalability_audit]] — standing standards-compliance audit (scalable / sustainable / zero-maintenance?); re-run after any architecturally-significant change
 - [[architecture/stress_test_failure_modes]] — adversarial failure-mode audit: what breaks tomorrow / in 6 months / in 2 years, with severity + status

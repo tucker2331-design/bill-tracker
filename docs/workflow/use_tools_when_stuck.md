@@ -2,6 +2,7 @@
 tags: [workflow, methodology]
 updated: 2026-05-12
 status: active
+answers: what should I do when an outside system confuses me
 ---
 
 # Use External Tools Alongside Local Reasoning

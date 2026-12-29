@@ -10,6 +10,7 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 
 ## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
 First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
+Also gave the 74 working pages that had none the plain questions they answer, so `brain.py map` lists every active page. On 18 test questions `find` put the right page in its first three 13 times, up from 11.
 - **Decided:** none
 - **Learned:** which other old files can't be proven unused from the repo, and what would settle each, [[failures/legacy_calendar_versions]]
 - **Ideas:** none

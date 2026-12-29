@@ -2,6 +2,7 @@
 tags: [testing, calibration, subjects, war-room, method]
 updated: 2026-08-07
 status: active
+answers: how do bills get a subject label
 ---
 
 # Subject labels: two spaces, 18 sessions

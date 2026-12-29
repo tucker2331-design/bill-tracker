@@ -2,6 +2,7 @@
 tags: [testing, calibration, method, corrections, audit-trail]
 updated: 2026-08-01
 status: active
+answers: which of our early statistics were wrong
 ---
 
 # Calibration — corrections to the method, and what survived them
