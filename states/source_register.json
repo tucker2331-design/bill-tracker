@@ -493,7 +493,7 @@
    "source": "LIS downloads for the closed 2023 and 2024 sessions, and our kept copies of 2025 and 2026 (the vote model's training data)",
    "assumes": [
     "the copies in tools/historical_cache/va never change: those sessions are over",
-    "the scheduled War Room job reads the committed copies and asks LIS for none of these"
+    "scheduled jobs read the committed copies at most, and ask LIS for none of these"
    ],
    "breaks_when": "A copy that goes missing or is altered would quietly change what the model learns.",
    "watched_by": [

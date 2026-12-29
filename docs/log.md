@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] build | The forecast record runs daily for Pennsylvania
+The owner said yes to saving, sealing and scoring the 2027 forecasts every day. Nothing on any site changed.
+- **Decided:** yes to the daily job; Pennsylvania first, co-sponsor lists and Virginia off until each has its own yes, [[testing/forecast_log]]
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** Virginia's half after the War Room's 2027 job, and the co-sponsor lists, [[testing/forecast_log]]
+
 ## [2026-12-29] test | Every change waiting on the owner, released and undone in a copy
 All of them were applied in order, one at a time and together, tested, looked at, and each undone again. Nothing went live.
 - **Decided:** none; the order is a recommendation, [[state/release_order_2027]]

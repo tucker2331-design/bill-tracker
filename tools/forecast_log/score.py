@@ -14,11 +14,14 @@ import collections
 import datetime
 import json
 import math
+import os
 from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from expected import DAYS, EDGES, TABLE
+TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expected.json")       # made by expected.py
+EDGES = [0, .1, .19, .3, .4, .5, .6, .7, .81, .9, 1.0001]
+DAYS = 90
 
 DRIFT = {"PA": .025, "VA": .05}      # how far an ordinary past session strayed from the others in this measure, by state (docs/testing/forecast_log.md)
 WARN, FEWEST = 3.0, 60               # standard errors worse, and the fewest bills that can raise it (docs/testing/forecast_log.md has the false-alarm test)

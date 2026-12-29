@@ -20,9 +20,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-TABLE = os.path.join(HERE, "expected.json")
-EDGES = [0, .1, .19, .3, .4, .5, .6, .7, .81, .9, 1.0001]
-DAYS = 90
+from score import DAYS, EDGES, TABLE  # noqa: E402
 
 
 def sure(rows: list) -> dict:
