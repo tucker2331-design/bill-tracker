@@ -284,7 +284,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
             date = _iso(a.findtext("date") or "")
             if not date:
                 bad_dates += 1
-            row = {"action": (a.findtext("fullAction") or "").strip(), "date": date}
+            row: Dict[str, Any] = {"action": (a.findtext("fullAction") or "").strip(), "date": date}
             if verb in FILED_LATER_VERBS:
                 row["filed_later"] = True
                 filed_later += 1
