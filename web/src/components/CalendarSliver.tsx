@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { Bill } from "../data/types";
 import { formatDate, legislativeDay } from "../data/dates";
 import { STATE } from "../states";
-import { loadCalendar, type Meeting } from "../data/calendar";
+import { useCalendar } from "../state/useCalendar";
+import { CalendarStale } from "./common";
 import { useScrollCue } from "./useScrollCue";
 import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
 
@@ -19,16 +20,9 @@ export function CalendarSliver({ bills, onOpen, calRefresh = 0, sessionCode }: {
   const todayKey = legislativeDay(today, STATE.timezone);
   const [dow, head] = formatDate(todayKey, "weekday", STATE.timezone).split(", ");
 
-  const [allToday, setAll] = useState<Meeting[] | null>(null); // null = still loading
+  const { cal, error } = useCalendar(calRefresh);   // calRefresh moves when a newer calendar was published
+  const allToday = useMemo(() => (cal ? cal.byDay.get(todayKey) ?? [] : null), [cal, todayKey]);   // null = not read yet
   const meetings = useMemo(() => allToday && (filterMeetings(new Map([[todayKey, allToday]]), filter).get(todayKey) ?? []), [allToday, filter, todayKey]);
-  const [err, setErr] = useState<string | null>(null);
-  useEffect(() => {
-    let alive = true;
-    loadCalendar()
-      .then((cal) => { if (alive) setAll(cal.byDay.get(todayKey) ?? []); })
-      .catch((e) => { if (alive) setErr(String(e?.message || e)); });
-    return () => { alive = false; };
-  }, [todayKey, calRefresh]); // calRefresh bumps when the freshness-gate invalidated the shared calendar cache
 
   const byBill = new Map(bills.map((b) => [b.bill, b])); // open a bill from an agenda item
   const [cueRef, cueHasMore] = useScrollCue<HTMLDivElement>();   // "more below" cue when the day has more meetings than fit
@@ -40,7 +34,8 @@ export function CalendarSliver({ bills, onOpen, calRefresh = 0, sessionCode }: {
         <div className="dnum">{head}</div>
       </div>
       <div className="dcbody" ref={cueRef}>
-        {err ? (
+        {error && cal && <CalendarStale why={error} />}
+        {error && !cal ? (
           <div className="dcempty">Couldn't load today's calendar.<br /><span className="muted">See the Calendar tab.</span></div>
         ) : meetings === null ? (
           <div className="dcempty muted">Loading today's meetings…</div>

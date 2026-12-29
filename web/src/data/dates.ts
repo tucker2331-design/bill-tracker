@@ -38,6 +38,20 @@ export function legislativeDay(instant: Date, timezone: string): string {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/** The instant a legislature's clock reads this day and minute ("2027-01-14", 9:30 AM), wherever the viewer is. */
+export function legislativeInstant(day: string, minutes: number, timezone: string): Date | null {
+  const d = parseLisDate(day);
+  if (!d) return null;
+  const wall = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, minutes);
+  const f = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hourCycle: "h23", year: "numeric", month: "numeric",
+    day: "numeric", hour: "numeric", minute: "numeric" });
+  const ahead = (t: number) => {   // how far that clock is ahead of UTC at instant t
+    const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t;
+  };
+  return new Date(wall - ahead(wall - ahead(wall)));
+}
+
 /** Owner-approved date vocabulary (#7): full date, weekday date, elapsed age.
  * Source date-only values stay calendar dates; explicit-offset timestamps are instants. */
 export function formatDate(value: string | Date | null | undefined, form: "date" | "weekday" | "relative",

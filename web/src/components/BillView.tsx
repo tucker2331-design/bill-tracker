@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import type { Bill } from "../data/types";
 import { formatDate } from "../data/dates";
 import { SOURCE, sourceBillUrl } from "../config";
-import { STATE, billLabel } from "../states";
+import { STATE, billLabel, chamberLabel } from "../states";
 import { OutcomeChip, Star } from "./common";
 import { cardState } from "../data/outcome_label";
 import { Copatrons, NextMeeting, Summary } from "./BillCard";
@@ -18,8 +18,7 @@ import { Info, type Src } from "./Sources";
 /** Back link (or the pop-up's close), star, number, title, then the status line: LIS status in bold, where and when,
  *  and the outcome tag. `extra` sits under the title (the War Room's "not tracked" note). */
 export function BillHead({ bill, back, extra }: { bill: Bill; back: ReactNode; extra?: ReactNode }) {
-  const last = bill.history.length ? bill.history[bill.history.length - 1] : null;
-  const when = last ? formatDate(last.date, "date", STATE.timezone) || last.date : "";
+  const when = formatDate(bill.lastAction, "date", STATE.timezone) || bill.lastAction;   // the status's own date
   const where = bill.lastCommittee ? `in ${bill.lastCommittee}` : `${bill.chamber}, no current committee`;
   return (
     <header className="bv-head">
@@ -48,7 +47,7 @@ export function BillFacts({ bill, sessionCode }: { bill: Bill; sessionCode: stri
       <div className="metarow"><span className="k">Co-patrons</span><Copatrons list={bill.copatrons} /></div>
       <div className="metarow"><span className="k">Latest vote</span>
         <span>{v.tally ? <>{v.tally} <span className="muted">· {v.location || "Floor"}{v.date ? `, ${formatDate(v.date, "date", STATE.timezone) || v.date}` : ""}</span></>
-          : <span className="muted">No recorded vote</span>}</span></div>
+          : <span className="muted">{bill.unreadable.includes("latestVote") ? "Could not be read" : "No recorded vote"}</span>}</span></div>
       <NextMeeting bill={bill} />
       {(STATE.features.summaries || link) && (
         <div className="bv-more">
@@ -80,10 +79,9 @@ export function BillBlock({ title, note, src, children }: { title: string; note?
  *  the state on the right; the title on two lines; one grey "where · when" line. Each page adds its own rows below
  *  (the War Room: next meeting, member calls, your position). */
 export function BillCardStart({ bill, inLink = false }: { bill: Bill; inLink?: boolean }) {
-  const last = bill.history.length ? bill.history[bill.history.length - 1] : null;
-  const when = last ? formatDate(last.date, "date", STATE.timezone) || last.date : "";
+  const when = formatDate(bill.lastAction, "date", STATE.timezone) || bill.lastAction;   // the status's own date
   const status = bill.statusLis || `No status on ${SOURCE} yet`;
-  const state = cardState(bill);
+  const state = cardState(bill, chamberLabel);
   const where = [state.note, status + (bill.lastCommittee ? ` in ${bill.lastCommittee}` : ""), when,
                  bill.referrals > 1 ? `${bill.referrals} referrals` : ""].filter(Boolean).join(" · ");
   return (

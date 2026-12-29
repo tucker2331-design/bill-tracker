@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import calendar
 import datetime
+import html
 import io
 import re
 import xml.etree.ElementTree as ET
@@ -92,6 +93,9 @@ VERB_CLASS: Dict[str, str] = {
     # PA's OWN label for an action it did not classify — counted separately, never moves a bill
     "Undefined Action": "undefined",
 }
+# The clerk's note that a debate was printed in the journal. Its <date> is the day the note was FILED, months after the
+# debate (its own words carry the debate's day), so the row is marked and never counts as that day's news.
+FILED_LATER_VERBS = ("(Remarks see House Journal Page", "(Remarks see Senate Journal Page")
 _CHAMBER = PA.chambers   # {"H": "House", "S": "Senate"}; "E" (executive) is the Governor, not a chamber
 # Stage order. A bill's stage only ever moves FORWARD: after both floors pass, an amended bill goes back to the
 # origin chamber's Rules committee for a concurrence vote — measured on 2025_0 (HB257, HB559, HB1042, HB1667) —
@@ -198,6 +202,12 @@ def parse_schedule(rss: bytes, chamber: str) -> List[dict]:
 _PA_DOC_URL = re.compile(r"^https://(?:www\.)?(palegis\.us|ifo\.state\.pa\.us)/[^\s\"'<>]+$")
 
 
+def plain(text: str) -> str:
+    """The export stores some characters as web codes inside its text ("Amnesty &#8211; Former HB 1969"; 12 titles and
+    137 bills' document names on 2025_0, 2026-12-29). Decoded, or a visitor reads the code itself."""
+    return html.unescape(text).replace("\xa0", " ")
+
+
 def bill_links(b: ET.Element) -> Tuple[List[dict], int, int]:
     """(links, rejected, duplicates). A URL the export lists twice for one bill is written once and counted
     (4 bills on 2025_0, e.g. SB160 — Gemini #276)."""
@@ -217,7 +227,7 @@ def bill_links(b: ET.Element) -> Tuple[List[dict], int, int]:
             duplicates += 1
             return
         seen.add(url)
-        links.append({"label": " ".join(label.split()), "url": url, "kind": kind})
+        links.append({"label": " ".join(plain(label).split()), "url": url, "kind": kind})
 
     hist_el = b.find("printersNumberHistory")
     pns = [n for n in (list(hist_el) if hist_el is not None else []) if n.get("billTextPdfUrl")]
@@ -245,7 +255,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         raise ValueError("PA export has no <session> element — refusing to build (fail closed)")
     declared = int(export.get("totalDocuments", "-1"))
     verbs_unclassified: Dict[str, int] = {}
-    undefined_actions = actions_total = bad_dates = links_rejected = links_duplicates = 0
+    undefined_actions = actions_total = bad_dates = links_rejected = links_duplicates = filed_later = 0
     records: List[Dict[str, Any]] = []
     for b in session_el.iter("bill"):
         body, typ, num = ((b.findtext(k) or "").strip() for k in ("body", "type", "number"))
@@ -275,6 +285,9 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
             if not date:
                 bad_dates += 1
             row = {"action": (a.findtext("fullAction") or "").strip(), "date": date}
+            if verb in FILED_LATER_VERBS:
+                row["filed_later"] = True
+                filed_later += 1
             history.append(row)
             parts.append({"where": {"H": "H", "S": "S", "E": "G"}.get(ac, "-"), "verb": verb, "committee": com,
                           "chamber": act_ch, "tally": (a.findtext("rollCallVote") or "").strip(), "full": row["action"]})
@@ -362,7 +375,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         links_duplicates += dup
         records.append({
             "bill": bill,
-            "title": (b.findtext("shortTitle") or "").strip(),
+            "title": plain(b.findtext("shortTitle") or "").strip(),
             "status_lis": last_action["action"],                 # the source's own words (contract key name kept)
             "stage": stage,
             # The pipeline map's station + whether the bill is PARKED there: its latest classified action tabled it
@@ -420,6 +433,7 @@ def build_records(export: ET.Element, meetings: List[dict], today: datetime.date
         "universe_declared": declared,                  # the export's own totalDocuments …
         "records_written": len(records),                # … must equal what we parsed
         "actions_total": actions_total,
+        "actions_filed_later": filed_later,             # journal page notes: dated the day they were filed
         "verbs_unclassified": sum(verbs_unclassified.values()),
         "verbs_unclassified_sample": sorted(verbs_unclassified)[:10],
         "undefined_actions": undefined_actions,          # PA's own "Undefined Action" label

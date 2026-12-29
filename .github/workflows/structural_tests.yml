@@ -88,6 +88,8 @@ jobs:
           TZ=Asia/Tokyo node web/src/data/__tests__/dates.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/retry.ts /tmp/retry.mjs
           node web/src/data/__tests__/retry.regression.mjs   # one failed read never leaves a screen stuck
+          node web/tools/ts2mjs.mjs web/src/data/bill_rules.ts /tmp/bill_rules.mjs
+          node web/src/data/__tests__/bill_rules.regression.mjs   # next meeting, rows filed later, unreadable cells
           node web/tools/ts2mjs.mjs web/src/data/session_rules.ts /tmp/session_rules.mjs
           node web/src/data/__tests__/session.regression.mjs
           node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs
