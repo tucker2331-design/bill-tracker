@@ -98,6 +98,9 @@ D = "diff --git a/x b/x\n+++ b/x\n"
 half = ENTRY.replace("+- **Ideas:** none\n", "")
 ok("receipt: a half-written entry can't borrow answers from another file",
    "Ideas" in str(brain.receipt(D + ENTRY + D + half, {"docs/a/one.md"}, P)))
+R = {**P, NEW: FILE.replace("[[a/one]]", "[[../a/one]]")}
+ok("receipt: a link written relative to the log file is read from there", brain.check(R | {"index": H + "[[a/one]] [[log]] [[ideas/idea_list]]"}) == [] and brain.receipt(
+    f"diff --git a/docs/{NEW}.md b/docs/{NEW}.md\n" + ENTRY.replace("[[a/one]]", "[[../a/one]]"), {"docs/a/one.md"}, R) == [])
 ok("receipt: a log file needs no `answers:` line", brain.unanswered({NEW}, {NEW: FILE}) == [])
 
 

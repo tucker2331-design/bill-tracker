@@ -56,7 +56,7 @@ merge `main` in again first. Ten real log entries replayed as if filed at once:
   before and after, and the same results in the same order when the 493 were split into their own pages on a copy.
 
 **Built: one page per bug and per review lesson (2026-12-29).** `docs/failures/bugs/<date>-<subject>.md` and `docs/failures/lessons/<date>-<subject>.md`, opening with
-`## [date] Title`; a bug's next line is its `Labels:`. Cite one by its page name. The numbered entries (#1 to #227, #1 to #104) stay where they are, because code cites them.
+`## [date] Title`; a bug's next line is its `Labels:`. Cite one by its page name. The numbered entries stay where they are, because code cites them.
 - The counts by kind, and the list of all titles, are printed on request (`tools/bug_trends.py`, `tools/reindex_caselaw.py --list`), not saved, because they changed with every bug.
 - Refused before a commit and on GitHub: a bug with no labels, a badly named file, a missing title, a file search can't see. A numbered entry added the old way still counts.
 

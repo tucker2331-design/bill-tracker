@@ -249,17 +249,19 @@ def receipt(log_diff, changed, pages=None):
     """Problems with this job's filing. `changed` is every path the job touched."""
     if not changed:
         return []
-    texts = ["\n".join(x[1:] for x in part.splitlines() if x.startswith("+") and not x.startswith("+++"))
-             for part in re.split(r"^diff --git .*$", log_diff, flags=re.M)]
-    texts = [t for t in texts if ENTRY_HEAD.search(t)]
+    # [text before any file header, path, its lines, path, its lines, ...]
+    parts = ["docs/log.md"] + re.split(r"^diff --git .* b/(.*)$", log_diff, flags=re.M)
+    texts = [(path[5:-3], "\n".join(x[1:] for x in part.splitlines() if x.startswith("+") and not x.startswith("+++")))
+             for path, part in zip(parts[::2], parts[1::2])]
+    texts = [(page, t) for page, t in texts if ENTRY_HEAD.search(t)]
     if not texts:
         return ["this job has no log entry. Follow the close-out skill, then add docs/log/<date>-<subject>.md."]
     pages = pages or load()
     # One file at a time, so a half-written entry can't borrow its missing answers from another.
-    return [b for t in texts for b in _receipt(t, changed, pages)]
+    return [b for page, t in texts for b in _receipt(page, t, changed, pages)]
 
 
-def _receipt(text, changed, pages):
+def _receipt(page, text, changed, pages):
     resolve, bad = resolver(pages), []
     for f in RECEIPT_FIELDS:
         value = answer(text, f)
@@ -268,7 +270,7 @@ def _receipt(text, changed, pages):
             continue
         if re.match(r"none\b", value, re.I):
             continue
-        targets = {resolve(x, "log") for x in links(value)} - {None}
+        targets = {resolve(x, page) for x in links(value)} - {None}
         if not targets:
             bad.append(f"'{f}' names no page. Link the page it was saved on, like [[ideas/idea_list]].")
         elif not any(f"docs/{t}.md" in changed for t in targets):

@@ -10,7 +10,7 @@ answers: which kinds of bugs keep coming back | where do bugs from every state g
 Owner, 2026-12-28: *"constantly logging bugs from different states in a central place trying to systematically make our system perfect by
 looking at trends of bugs anticipating them"*.
 
-Each bug is written once, in its own file in `docs/failures/bugs/` (up to #227 in [[failures/assumptions_audit]]) or New York's [[ny/failures/assumptions_register]], with one line under its
+Each bug is written once, in its own file in `docs/failures/bugs/` (older ones are numbered in [[failures/assumptions_audit]]) or New York's [[ny/failures/assumptions_register]], with one line under its
 header: `Labels: state · part · kind · found by`. `tools/bug_trends.py` counts them, and the pre-push check refuses a bug with no
 labels. The words allowed are at the top of that tool. The first 216 were labelled on 2026-12-28 from each entry's own text, one main cause
 each; "Not written down" means the entry does not say who found it.
