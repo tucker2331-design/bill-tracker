@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] cleanup | New York's notes brought up to date, and finished one-time jobs listed
+Second pass of the "organizing" job. New York's status page described June; its June probe results were stuck in an unmerged pull request (#175). California's settings file still said "not live yet". No site, job or alarm changed.
+- **Decided:** none
+- **Learned:** what New York's job does now, [[ny/state/current_status]]; pull requests #175 and #257 hold nothing that `main` lacks now, [[ny/log]]
+- **Ideas:** none
+- **Left over:** six finished one-time jobs and the paused old bills job wait for the owner's yes before they are deleted, [[ideas/naming_standardization]]
+
 ## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
 First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
 Also gave the 74 working pages that had none the plain questions they answer, so `brain.py map` lists every active page. On 18 test questions `find` put the right page in its first three 13 times, up from 11.
