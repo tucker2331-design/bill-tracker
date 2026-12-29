@@ -46,7 +46,7 @@ def main(day):
     chosen, why, _lost = L.plan(places, voted, {k: sorted(v) for k, v in roster.items()}, people)
     majority = {(s, c): m for s, d in D.items() for c, m in d["majority"].items()}
     te, ev, st = L.predict(D, before, CODE, chosen, majority, day)
-    print(json.dumps({"day": day, "open_bills": len(places), "reasons": dict(why), **st}))
+    print(json.dumps({"day": day, "open_bills": len(places), "reasons": dict(collections.Counter(why.values())), **st}))
     spending = {b for _s, b in MM.spending_bills({CODE: D[CODE]})}
     rows = L.list_rows(te, ev, chosen, {w: w for w in people}, collections.defaultdict(str, {k: k[1] for k in roster}), "2025", spending=spending)
     size = [len(r[10]) for r in rows.values()]

@@ -26,7 +26,7 @@ Each quarter's votes are called from earlier records only (`tools/calibration/pa
 - **Why never "no":** those calls would have been right 139 of 240 times (58%).
 - **When it goes badly:** on 27 of 1,490 votes in 2025-26, most of the calls were wrong together.
 - **The live run on a past day** (`pa_live_backtest.py`): as of March 10, 2025, 1,011 lists, 3,812 of 3,962 calls right (96.2%); as of February 1, 2026, 2,746 lists, 4,117 of 4,267 right (96.5%), votes more than a month ahead included.
-  Voters who were not on the list: 98 of 5,430 and 215 of 5,700.
+  Voters who were not on the list: 98 of 5,430 and 215 of 5,700. The spending-bill rule changes neither day: no spending bill open on them was voted on later.
 - **A little flattering:** the co-sponsor lists in the tests are the final ones, because their dates are not in the file.
 
 ## When a chamber changes hands
