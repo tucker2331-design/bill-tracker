@@ -1,0 +1,10 @@
+name: "ALL · Code · Test — practice stand-in"
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "I am not the real check"

@@ -442,4 +442,4 @@ def write_tick_gate(spreadsheet, workflow, next_due_utc, now_utc, reason):
 
 def lock_test_only():
     """A practice change for the merge lock. It is never merged."""
-    return 1
+    return 2

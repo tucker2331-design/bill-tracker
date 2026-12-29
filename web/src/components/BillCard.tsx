@@ -118,7 +118,7 @@ export function NextMeeting({ bill }: { bill: Bill }) {
               ) : error && !cal ? (
                 <LoadFailed onRetry={retry} />   // "None scheduled" would be a claim we can't make
               ) : STATE.features.calendar && !cal ? (
-                <span className="muted">Loading…</span>
+                <span className="muted">Please hold on</span>
               ) : (
                 <span className="muted">None scheduled</span>
               )}

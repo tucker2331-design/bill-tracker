@@ -1177,3 +1177,5 @@ button.wl-wd:disabled { cursor: default; }
   .tl-cell.tl-h, .tl-cell.tl-s, .tl-cell.both { grid-column: 2; border-left: 0; padding-left: 0; }
   .tl-time { grid-row: 1 / span 3; } .tl-cell:empty { display: none; } .tl-cell .wl-cards.two { grid-template-columns: 1fr; }
 }
+
+/* practice edit */
