@@ -83,6 +83,11 @@ One run does each state separately, so one state's trouble never marks another.
 | **ALL · Health · Watch — every job ran on time, per state** `state_guard.yml` | The same watcher as Virginia's, for the other three | That state's Health is old | Fix first, as for Virginia |
 | **ALL · Health · Incident record — monthly test and status, per state** `state_incident_ledger.yml` | The same fire drill as Virginia's | The same | The same |
 
+## How we work
+| Job | What it does | What red means | What to do |
+|---|---|---|---|
+| **ALL · Code · Check — merge lock** `merge_lock.yml` | Judges each pull request, and after a merge checks that it really passed and that GitHub still enforces the rules 🔔 | A red run on main: a change got past the lock, or the lock was taken off. No page is affected by itself | Open the run: it names the pull request and what was missing. [[workflow/merge_lock]] |
+
 ## January 2027: red or odd, but expected
 - **Pennsylvania, from January 5:** the state may name its new session before it has bills. The job then keeps the old list and says so. If the site is still on the old session on January 6, Health turns red: that one is real. Committees show no members until each chamber names them.
 - **Pennsylvania member pages** show no 2027 votes until the owner fetches the new Open States link, which goes in `legislators/pa_job.py` (`OPENSTATES_FILES`). The numbers' own notes say no file is set.

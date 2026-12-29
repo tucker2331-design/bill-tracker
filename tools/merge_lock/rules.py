@@ -23,6 +23,7 @@ CODE = re.compile(r"\.(py|ts|tsx|js|mjs|mts)$")      # settings, saved data and 
 LOOK = re.compile(r"^web/(approved_designs/|.*\.(css|html|svg|png)$)")
 # a path to watch, a test in a run list, or a website test with the line that prepares it
 LIST_LINE = re.compile(r"^\s+(- '[\w./*-]+'|[\w./-]+\.py( \\|; do)|node [\w./-]+\.regression\.mjs(\s+# .*)?"
+                       r"|npm exec --prefix web -- vite build web --ssr [\w ./-]+|echo \"export \* from '[\w$./-]+'\" > /tmp/\w+\.mjs(\s+# .*)?"
                        r"|node web/tools/ts2mjs\.mjs web/src/[\w./-]+\.ts /tmp/\w+\.mjs)$")
 
 
@@ -41,8 +42,14 @@ def is_live(path: str) -> bool:
 
 def only_adds_tests(f: dict) -> bool:
     """A workflow edit that only adds tests or watched paths. A long `a && b` line may gain a worker test and lose nothing."""
-    plus = list(f["plus"])
+    def bare(x):                # the last test in a list ends in `; do`, the others in a backslash
+        return re.sub(r"(\.py)( \\|; do)$", r"\1", x)
+    plus, ends = list(f["plus"]), sum(x.endswith(".py; do") for x in f["plus"]) == sum(x.endswith(".py; do") for x in f["minus"])
     for old in f["minus"]:
+        same = next((new for new in plus if bare(new) == bare(old) and bare(old) != old and ends), None)
+        if same is not None:
+            plus.remove(same)
+            continue
         grown = next((new for new in plus if set(old.split(" && ")) <= set(new.split(" && "))
                       and [x for x in new.split(" && ") if x in old.split(" && ")] == old.split(" && ")
                       and all(re.fullmatch(r"node worker/test_\w+\.mjs", x) for x in set(new.split(" && ")) - set(old.split(" && ")))), None)

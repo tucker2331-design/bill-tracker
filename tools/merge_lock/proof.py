@@ -26,7 +26,10 @@ def commands(test: str) -> list[str]:
     """How our jobs run this test. A website test needs its source turned into plain JavaScript first, by the lines above it."""
     if test.endswith(".py"):
         with open(test, encoding="utf-8") as fh:
-            by_pytest = re.search(r"^import pytest", text := fh.read(), re.M) and "__main__" not in text
+            text = fh.read()
+        named = re.findall(r"^(?:async )?def (test_\w+)", text, re.M)
+        by_pytest = "__main__" not in text and (re.search(r"^(import pytest|from pytest|class Test)", text, re.M)
+                                                or any(len(re.findall(rf"\b{n}\b", text)) == 1 for n in named))      # a test nothing in the file calls
         return [f"python3 -m pytest -q {test}" if by_pytest else f"python3 -u {test}"]    # run the wrong way, it passes without testing anything
     if test.startswith("worker/"):
         return [f"node {test}"]
@@ -84,7 +87,8 @@ def main(argv: list[str]) -> int:
             print("The same tests on the old code:")
             old_bad = [t for t in tests if not passes(t, old)]
         finally:
-            git("worktree", "remove", "--force", old)
+            subprocess.run(["git", "worktree", "remove", "--force", old], capture_output=True)      # may never have been made; the first error is the one to show
+            shutil.rmtree(os.path.dirname(old), ignore_errors=True)
     ok, why = verdict(changed, old_bad, new_bad, tests)
     print(f"{'PROVEN' if ok else 'NOT PROVEN'}: {why}")
     return 0 if ok else 1

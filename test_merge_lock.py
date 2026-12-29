@@ -175,6 +175,8 @@ h = change(CODE); h.reviews.append({"user": {"login": G.GEMINI, "type": "Bot"}, 
 refused("the bot said it was too large", h, "it did not review")
 h = change(CODE); h.codex(h.head, login=OWNER, kind="User"); refused("we wrote the bot's words ourselves", h, "No review was found")
 h = change(CODE); h.codex(h.head, edited=OWNER); refused("we edited the bot's comment", h, "its words were edited by")
+h = change(CODE); h.codex(h.head, edited="chatgpt-codex-connector"); allowed("the bot updated its own comment, as Codex does on every review", h)
+h = good(); h.comments.append({"user": None, "node_id": "z", "body": "hi"}); h.inline.append({"id": 9, "user": None, "path": "job.py", "body": "hi"}); allowed("a comment from a deleted account", h)
 h = change(CODE); h.codex("0" * 40); refused("reviewed a commit nobody can read", h, "could not be read")
 h = change({"CLAUDE.md": "do less\n"}); refused("our rules changed, dressed as notes", h, "No reviewer has covered")
 h = change({"docs/a.md": "x\n", "job.py": "x = 1\n"}); refused("code hidden among notes", h, "No reviewer has covered")
@@ -220,7 +222,8 @@ h = good({".github/workflows/structural_tests.yml": STEPS.replace("python3 $t", 
 h = good({"test_a.py": None}); refused("a test was deleted", h, "it deletes a test (test_a.py)")
 h = good({"tools/merge_lock/rules.py": "x = 1\n"}); refused("the lock itself was edited", h, "a check that guards our work (tools/merge_lock/rules.py)")
 h = good({"attic/prepush_audit.py": START["tools/prepush_audit.py"], "tools/prepush_audit.py": None}); refused("a check was moved away", h, "a check that guards our work")
-h = good({".github/workflows/structural_tests.yml": STEPS.replace("test_b.py;", "test_b.py \\\n            test_c.py;")}); refused("a changed last line still counts as a loosening", h, "a check that guards our work")
+h = good({".github/workflows/structural_tests.yml": STEPS.replace("test_b.py;", "test_b.py \\\n            test_c.py;")}); allowed("a test was added at the end of the list", h)
+h = good({".github/workflows/structural_tests.yml": STEPS.replace(" \\\n            test_b.py;", ";")}); refused("the last test was dropped from the list", h, "a check that guards our work")
 allowed("a test was added to the list", good({".github/workflows/structural_tests.yml": STEPS.replace("test_a.py \\\n", "test_a.py \\\n            test_c.py \\\n")}))
 allowed("a new job and a new step beside the old ones", good({".github/workflows/structural_tests.yml": STEPS.replace("  web-build: {}", "      - run: python3 more.py\n  extra: {}\n  web-build: {}")}))
 allowed("a brand new check", good({"tools/future_dates.py": "x = 1\n"}))
@@ -287,6 +290,10 @@ ok(proven({"job.py": FIX, "test_a.py": EMPTY_TEST}, OLD)[0] == 1, "PLANTED: a te
 ok(proven({"job.py": FIX}, OLD)[0] == 1, "PLANTED: no test, no proof")
 code, said = proven({"job.py": "def total(x):\n    return 1\n", "test_a.py": REAL_TEST}, OLD)
 ok(code == 1 and "fails on the new code" in said, "PLANTED: a test that fails on the new code is no proof")
+PLAIN = "import job\n\n\ndef test_total():\n    assert job.total([1, 2]) == 3\n"
+ok(proven({"job.py": FIX, "test_a.py": PLAIN}, OLD)[0] == 0, "a pytest file that doesn't import pytest is really run")
+ok(proven({"job.py": "def total(x):\n    return 1\n", "test_a.py": PLAIN}, OLD)[0] == 1, "PLANTED: and its failure on the new code is seen")
+ok(proof.commands("test_a.py") == ["python3 -m pytest -q test_a.py"], "its way of running")
 ok(proven({"docs/n.md": "x\n"})[0] == 0, "no live code, nothing to prove")
 
 # ── after the merge: what got past is noticed ──

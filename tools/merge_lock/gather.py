@@ -15,6 +15,8 @@ import subprocess
 import sys
 import time
 
+import yaml
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rules  # noqa: E402
 
@@ -104,7 +106,6 @@ def files(main: str, head: str) -> list[dict]:
 
 def workflow(text: str) -> tuple[list[str], list[str]]:
     """(the names its jobs can show as, the powers it has that could forge a check)"""
-    import yaml
     try:
         doc = yaml.safe_load(text)
         jobs = doc["jobs"]
@@ -128,7 +129,6 @@ def workflow(text: str) -> tuple[list[str], list[str]]:
 
 
 def only_adds(old: str, new: str) -> bool:
-    import yaml
     try:
         return rules.only_adds_checks(yaml.safe_load(old), yaml.safe_load(new))
     except (yaml.YAMLError, KeyError, TypeError, AttributeError):
@@ -145,22 +145,31 @@ def shown(asks: list[str], comment: str) -> str:
     return ""
 
 
+def who(x: dict) -> tuple[str, str]:
+    """(login, type) of whoever wrote it. GitHub gives nobody at all for a deleted account, which is never a reviewer or us."""
+    u = x.get("user") or {}
+    return u.get("login") or "", u.get("type") or ""
+
+
 def edited_by(node: str) -> str | None:
     """Who last edited a comment, or None. The owner's account can edit a bot's words, so a bot's record counts only untouched."""
     q = "query($id:ID!){node(id:$id){... on Comment{editor{login}} ... on PullRequestReview{editor{login}}}}"
     got = json.loads(run("gh", "api", "graphql", "-f", f"query={q}", "-f", f"id={node}"))["data"]["node"]
+    if got is None:
+        raise RuntimeError("GitHub could not say whether it was edited")
     return (got.get("editor") or {}).get("login")
 
 
 def reviews(n: int, main: str, head: str) -> list[dict]:
     out = []
 
-    def add(by, sha, why="", node=""):
+    def add(login, sha, why="", node=""):
+        by = "Codex" if login == CODEX else "Gemini"
         r = {"by": by, "sha": sha or "", "patch": "", "real": False, "why": why}
         if not why:
             try:
                 editor = edited_by(node)
-                if editor and editor.replace("[bot]", "") != by.replace("[bot]", ""):
+                if editor and editor.replace("[bot]", "") != login.replace("[bot]", ""):
                     r["why"] = f"its words were edited by {editor}"
                 else:
                     sha = commit(sha)
@@ -169,21 +178,22 @@ def reviews(n: int, main: str, head: str) -> list[dict]:
                 r["why"] = f"the commit it reviewed could not be read ({str(e)[:80]})"
         out.append(r)
     for c in api(f"issues/{n}/comments"):
-        if c["user"]["login"] == CODEX and c["user"]["type"] == "Bot":
+        if who(c) == (CODEX, "Bot"):
             m = STATE.search(c["body"])
             if not m:
                 if "usage limit" in c["body"].lower():
-                    add("Codex", "", "out of quota")
+                    add(CODEX, "", "out of quota")
                 continue
             s = json.loads(m[1]).get("code_review") or {}
-            add("Codex", s.get("commit_sha"), "" if s.get("status") == "completed" and s.get("commit_sha") else f"its review is {s.get('status')}", c["node_id"])
-        elif c["user"]["login"] == GEMINI and "quota" in c["body"].lower():
-            add("Gemini", "", "out of quota")
+            add(CODEX, s.get("commit_sha"), "" if s.get("status") == "completed" and s.get("commit_sha") else f"its review is {s.get('status')}", c["node_id"])
+        elif who(c) == (GEMINI, "Bot") and "quota" in c["body"].lower():
+            add(GEMINI, "", "out of quota")
     for r in api(f"pulls/{n}/reviews"):
-        if r["user"]["type"] != "Bot" or r["user"]["login"] not in (CODEX, GEMINI):
+        login, kind = who(r)
+        if kind != "Bot" or login not in (CODEX, GEMINI):
             continue
-        ok = r["body"].lstrip().startswith("## Code Review") if r["user"]["login"] == GEMINI else "**Reviewed commit:**" in r["body"]
-        add("Gemini" if r["user"]["login"] == GEMINI else "Codex", r["commit_id"], "" if ok else "it did not review (too large, skipped or failed)", r["node_id"])
+        ok = r["body"].lstrip().startswith("## Code Review") if login == GEMINI else "**Reviewed commit:**" in r["body"]
+        add(login, r["commit_id"], "" if ok else "it did not review (too large, skipped or failed)", r["node_id"])
     return out
 
 
@@ -191,11 +201,11 @@ def findings(n: int) -> list[dict]:
     rows = api(f"pulls/{n}/comments")
     out = []
     for c in rows:
-        if c["user"]["type"] != "Bot" or c.get("in_reply_to_id"):
+        if who(c)[1] != "Bot" or c.get("in_reply_to_id"):
             continue
-        answers = [r["body"].split("\n---")[0].strip() for r in rows if r.get("in_reply_to_id") == c["id"] and r["user"]["login"] == OWNER]
+        answers = [r["body"].split("\n---")[0].strip() for r in rows if r.get("in_reply_to_id") == c["id"] and who(r)[0] == OWNER]
         title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>|!\[[^\]]*\]\([^)]*\)|\*\*", "", c["body"])).strip()
-        out.append({"by": c["user"]["login"].split("-")[0], "path": c["path"], "title": title, "answered": any(len(a) >= 15 for a in answers)})
+        out.append({"by": who(c)[0].split("-")[0], "path": c["path"], "title": title, "answered": any(len(a) >= 15 for a in answers)})
     return out
 
 
@@ -234,7 +244,7 @@ def owner_step_ready() -> str:
 
 def owner_clicked(run_id: str) -> bool:
     got = json.loads(run("gh", "api", f"repos/{REPO}/actions/runs/{run_id}/approvals"))
-    return any(a["state"] == "approved" and a["user"]["login"] == OWNER and OWNER_ENV in [e["name"] for e in a["environments"]] for a in got)
+    return any(a["state"] == "approved" and who(a)[0] == OWNER and OWNER_ENV in [e["name"] for e in a["environments"]] for a in got)
 
 
 def gather(n: int, before: str = "") -> dict:
