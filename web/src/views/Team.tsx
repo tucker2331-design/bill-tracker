@@ -137,14 +137,14 @@ export function Team() {
         <div className="team-row">
           <div className="team-who">
             <b>{team.owner_count === 1 ? "1 owner" : `${team.owner_count} owners`}</b>{" "}
-            <span className="muted">· set in Cloudflare (OWNER_EMAILS){team.owners?.length ? `: ${team.owners.join(", ")}` : ""}</span>
+            <span className="muted">· changed only in the site's Cloudflare settings{team.owners?.length ? `: ${team.owners.join(", ")}` : ""}</span>
           </div>
         </div>
         {team.listed_count > 0 && (
           <div className="team-row">
             <div className="team-who">
               <b>{team.listed_count === 1 ? "1 member" : `${team.listed_count} members`}</b>{" "}
-              <span className="muted">· on the Cloudflare list (TEAM_EMAILS), changed only there{team.listed?.length ? `: ${team.listed.join(", ")}` : ""}</span>
+              <span className="muted">· changed only in the site's Cloudflare settings{team.listed?.length ? `: ${team.listed.join(", ")}` : ""}</span>
             </div>
           </div>
         )}

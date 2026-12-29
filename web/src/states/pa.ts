@@ -27,7 +27,7 @@ const paShared = {
 
 export const PA_LEGISLATOR_PAGE: LegislatorPageWords = {
   text: {
-    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; PA bill history exports and sponsors; Open States floor roll calls. Elections: OpenElections' Pennsylvania files (county returns, 2022 on). The team contact log is not loaded yet.",
+    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; PA bill history exports and sponsors; Open States floor roll calls. Elections: OpenElections' Pennsylvania files (county returns, 2022 on). Registered voters are not loaded yet.",
     where: "Where it is in Pennsylvania",
   },
   words: {
