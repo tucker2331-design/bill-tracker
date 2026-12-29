@@ -1,8 +1,9 @@
 name: "PA · Votes · Watch — the daily forecast record ran"
 
-# Posts to Slack when forecast_log.yml has not run for a day and a half: a job GitHub never starts can't say so itself (docs/testing/forecast_log.md).
+# Posts to Slack when no day of the forecast record was saved and sealed for a day and a half, or when a failed run's own message never arrived: a job that never
+# starts, or can't reach Slack, can't say so itself (docs/testing/forecast_log.md). A message Slack doesn't take is sent again at the next check.
 # Started by Virginia's calendar job finishing, whatever its result, because Cloudflare's clock starts that one. No schedule of its own, on purpose: GitHub's
-# scheduler is what it watches. At most one message a day (the marker below). Internal: no page or Health tab shows it, and it touches no state source.
+# scheduler is what it watches. The same message goes out once a day at most (the marker below). Internal: no page or Health tab shows it, and it touches no state source.
 on:
   workflow_run:
     workflows: ["VA · Calendar · Update"]
@@ -10,8 +11,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  actions: read      # to read forecast_log.yml's run list
+  contents: read     # and the seals
+  actions: read      # to read forecast_log.yml's run list and steps
 
 concurrency:
   group: forecast-watch
@@ -22,33 +23,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Today's date
-        id: day
-        run: echo "day=$(TZ=America/New_York date +%F)" >> "$GITHUB_OUTPUT"
-      - name: Was today's message already sent?
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Was the last day saved, and did a failed run's message arrive?
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SAY: ${{ runner.temp }}/say.txt
+        run: python3 -u tools/forecast_log/watch.py look
+      - name: Was this already sent today?
         id: marker
+        if: ${{ steps.look.outputs.key != '' }}
         uses: actions/cache/restore@v4
         with:
           path: .forecast_watch
-          key: forecast-watch-told-${{ steps.day.outputs.day }}
-      - uses: actions/checkout@v4
-        if: ${{ steps.marker.outputs.cache-hit != 'true' }}
-        with:
-          persist-credentials: false
-          clean: false
-      - name: Check, and tell Slack if a day was missed
-        if: ${{ steps.marker.outputs.cache-hit != 'true' }}
-        id: check
+          key: forecast-watch-${{ steps.look.outputs.day }}-${{ steps.look.outputs.key }}
+      - name: Tell Slack
+        id: say
+        if: ${{ steps.look.outputs.key != '' && steps.marker.outputs.cache-hit != 'true' }}
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: python3 -u tools/forecast_log/watch.py
+          SAY: ${{ runner.temp }}/say.txt
+        run: |
+          python3 -u tools/forecast_log/watch.py say
+          mkdir -p .forecast_watch && date -u +%FT%TZ > .forecast_watch/told
       - name: Remember that it was sent
-        if: ${{ steps.check.outputs.told == 'yes' }}
-        run: mkdir -p .forecast_watch && date -u +%FT%TZ > .forecast_watch/told
-      - name: Keep the marker for today
-        if: ${{ steps.check.outputs.told == 'yes' }}
+        if: ${{ steps.say.outcome == 'success' }}
         uses: actions/cache/save@v4
         with:
           path: .forecast_watch
-          key: forecast-watch-told-${{ steps.day.outputs.day }}
+          key: forecast-watch-${{ steps.look.outputs.day }}-${{ steps.look.outputs.key }}

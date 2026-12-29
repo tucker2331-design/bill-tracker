@@ -22,6 +22,8 @@ import tempfile
 
 import numpy as np
 
+import whole
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tools", "calibration", "pa"))
 import pa_batch3  # noqa: E402
@@ -81,7 +83,7 @@ def with_session(session: str, export: str, seats=()):
 
 
 def forecast(session: str, export: str, today: str, done=frozenset(), seats=()) -> tuple:
-    """([{bill, filed, committee, late, p: {version: chance}}], counts) for every bill not in `done`. Bills filed today wait a day,
+    """([{bill, filed, committee, late, p: {version: chance}}], counts, {why: bills that should have had one}) for every bill not in `done`. Bills filed today wait a day,
     because round 5 counts how many bills their sponsor files that day."""
     import pandas as pd
     with with_session(session, export, seats) as data:
@@ -91,36 +93,29 @@ def forecast(session: str, export: str, today: str, done=frozenset(), seats=()) 
         filed = F.intro.dt.strftime("%Y-%m-%d").fillna("").to_numpy()
         new = mine & ~F.sid.isin(done).to_numpy()
         ready = new & named & (filed != "") & (filed < today) & (F.out.to_numpy() == 0)
-        counts = {"bills": int(mine.sum()), "already forecast": int((mine & ~new).sum()), "waiting_for_committee": int((new & ~named).sum()), "filed today": int((new & named & (filed >= today)).sum()),
-                  "no filing date": int((new & named & (filed == "")).sum()), "reported before any forecast": int((new & named & (F.out.to_numpy() == 1)).sum()), "forecast now": int(ready.sum())}
+        # every bill lands in exactly one of these, and run.py checks that they add up to `bills`
+        undated, reported = new & (filed == ""), F.out.to_numpy() == 1
+        rest = new & ~undated
+        counts = {"bills": int(mine.sum()), "already forecast": int((mine & ~new).sum()), "no filing date": int(undated.sum()), "waiting_for_committee": int((rest & ~named).sum()),
+                  "reported before any forecast": int((rest & named & reported).sum()), "filed today": int((rest & named & ~reported & (filed >= today)).sum()), "forecast now": int(ready.sum())}
+        week = (datetime.date.fromisoformat(today) - datetime.timedelta(days=whole.WAIT_DAYS)).isoformat()
+        lost = {"waiting": F.sid[rest & ~named & (filed < week)].tolist(), "undated": F.sid[undated].tolist(), "no answer": []}
         if not ready.any():
-            return [], counts
+            return [], counts, lost
         G, names = V4.inputs(F), V6.signers(F)
         p4, p5 = V5.ahead(F, G, (session,))
         p = {"round 4": p4, "round 5": p5, "round 6": V6.ahead(F, G, [V6.signers_in_room(F, V6.room_seats(F), names)], (session,))}
     day = pd.Timestamp(today)
+    usable = np.all([np.isfinite(np.asarray(v, float)) & (np.asarray(v, float) >= 0) & (np.asarray(v, float) <= 1) for v in p.values()], axis=0)
+    lost["no answer"] = F.sid[ready & ~usable].tolist()
+    counts["forecast now"] = int((ready & usable).sum())
+    counts["no usable answer"] = len(lost["no answer"])
     return [{"bill": F.sid[i], "filed": filed[i], "committee": F.cmte[i], "late": int((day - F.intro[i]).days), "hard": bool(.2 <= p5[i] < .8),
-             "p": {k: round(float(v[i]), 4) for k, v in p.items()}} for i in np.flatnonzero(ready)], counts
+             "p": {k: round(float(v[i]), 4) for k, v in p.items()}} for i in np.flatnonzero(ready & usable)], counts, lost
 
 
-def cosigners(session: str, export: str) -> dict:
-    """{bill: its co-sponsors in list order, "H|SURNAME|district"}. The export has no signing dates, so saving the list daily is the only way to know them."""
-    was = pa_corpus._export_path
-    try:
-        pa_corpus._export_path = lambda s: export
-        bills = pa_corpus.parse_session(session)["bills"]
-    finally:
-        pa_corpus._export_path = was
-    return {b["sid"]: [f"{c['body']}|{c['surname']}|{c['district']}" for c in sorted(b["cosponsors"], key=lambda c: int(c["seq"] or 999))] for b in bills}
-
-
-def changed_lists(saved: dict, now: dict) -> list:
-    """[{bill, names}] for lists that are new or different since the last save; a bill gone from the export is noted with names None."""
-    return [{"bill": b, "names": v} for b, v in sorted(now.items()) if saved.get(b) != v] + [{"bill": b, "names": None} for b in sorted(saved) if saved[b] is not None and b not in now]
-
-
-def outcomes(session: str, export: str) -> dict:
-    """{bill: day its first committee reported it, or "" (not so far)}; a reported bill whose day can't be read is "unknown"."""
+def outcomes(session: str, export: str) -> tuple:
+    """({bill: filing day} for every bill that has one, {bill: day its first committee reported it, or "" (not so far)}; a reported bill whose day can't be read is "unknown")."""
     was = pa_corpus._export_path
     try:
         pa_corpus._export_path = lambda s: export
@@ -131,7 +126,7 @@ def outcomes(session: str, export: str) -> dict:
     for b in bills:
         d = [a[0] for a in b["actions"] if a[3] == "reported" and a[1] == b["body"] and a[4] == b["first_cmte"] and a[0]] if b["reported1"] else []
         out[b["sid"]] = min(d).isoformat() if d else "unknown" if b["reported1"] else ""
-    return out
+    return {b["sid"]: b["intro_date"].isoformat() for b in bills if b["intro_date"]}, out
 
 
 def saved_export(session: str) -> str:
