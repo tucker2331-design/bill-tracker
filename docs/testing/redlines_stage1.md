@@ -1,9 +1,9 @@
 ---
 tags: [testing, redlines, research]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 open_loop: the owner decides whether to drop finding the language and narrow the gutting half; gate 1 is not passed and still needs first-hand cases from two people, a teammate's judgement and a case against written by someone else
-answers: does a normal AI chat already find the lines that matter | real examples of a bill being gutted | how does a bill get gutted | what are the ways a bill loses strength | did anyone notice when a bill was gutted | has a change ever slipped past everyone | can an AI chat tell if a bill was gutted | should we keep building redlines | how often do two bills change the same section | what should a volunteer ask an AI chat about a bill | what would our own tool add over a chat | has redlines passed stage 1 | what happened to the courthouse arrest bill HB650
+answers: does a normal AI chat already find the lines that matter | real examples of a bill being gutted | how does a bill get gutted | what are the ways a bill loses strength | did anyone notice when a bill was gutted | has a change ever slipped past everyone | can an AI chat tell if a bill was gutted | should we keep building redlines | how often do two bills change the same section | what should a volunteer ask an AI chat about a bill | what would our own tool add over a chat | how do the AI's lines get into our site without extra work | will people actually use redlines | has redlines passed stage 1 | what happened to the courthouse arrest bill HB650
 ---
 
 # Redlines, stage 1: is the problem real?
@@ -164,6 +164,38 @@ Counted on Pennsylvania's whole 2025-26 session, from the history file we alread
 - No count for Virginia: we don't hold the session's bill texts. That needs its own approved look.
 - **An open problem for a real feature.** Neither state is known to give the section as its own field: Virginia names it only inside the bill text, Pennsylvania in the title. Our rule is codes,
   never wording, for anything a visitor sees. An earlier version of this page said section numbers settle that. They don't yet.
+
+## Getting the lines into the site without a chore (2026-12-29)
+Owner, 2026-12-28 evening, on the recommendation above: *"fair enough but still if the ai tells us what portions matter to us and we are assuming that's a reliable
+measure, how do we then communicate it to the system with our overly burdening the user to the point they don't use it or use it so sparingly it's not worth it
+spend time on those issues"*
+
+**Suggested answer (a suggestion, nothing is built or approved):**
+1. **Following a bill is enough.** Every new version of it is compared whole, with no lines entered. Someone who does nothing more still hears that words changed.
+2. **Naming your lines is an extra: two copies and two pastes, once per bill, by one teammate.** The bill page gives a ready message (six questions, the group's position, the
+   bill's text) to paste into any chat. The whole answer is pasted back. The site keeps the lines that are word for word in the bill, and shows any it couldn't find.
+3. **After that, nothing.** The lines are looked for in each new version. The team sees them again only when one changes, listed above the other changes.
+
+**Tested on the nine saved chat answers (HB 931 and HB 1007):** all 190 quoted lines are word for word in the bill, once spacing and curly quotes are evened out. No line had to be
+tagged by hand. Then the final version the legislature passed was compared with the one after the governor's changes:
+
+| Bill | Lines quoted per answer | Lines that changed | What changed |
+|---|---|---|---|
+| HB 1007, six answers | 18 to 33 | 1 or 2 | the penalty of up to three times the benefit, for unreasonable delay, was removed: caught by all six. In two, also a line on settling without the Attorney General, deleted |
+| HB 931, three answers | 12 to 14 | 1 | "agencies" became "entities" in a line on shared data: probably harmless |
+
+**What this doesn't show**
+- Whether a volunteer would do it. That is the real question, and only teammates can answer it.
+- Whether a normal chat window copies as exactly as these helpers, which could check their own quotes. A long bill may also not fit in one paste.
+- **Harm outside the pasted lines.** HB 650 lost a definition that nobody's list would hold. So the whole bill stays watched, and the lines only set the order.
+- One of the two alerts looks like noise. Judging which changes matter is still unsolved.
+
+**Other ways looked at**
+- **The site asks the AI itself:** no work for anyone, but we pay per bill, and the owner turned down AI matching for *"cost and unpredictability"* ([[ideas/drafting_war_room]] §12). The one to reopen if people skip the paste.
+- **The person's own chat connected to our site:** no pasting, but each volunteer has a setup to do first. What each AI company allows: [[knowledge/customers_own_ai]].
+- **Highlighting by hand:** ruled out by the owner.
+
+**Smallest next proof, not started:** two teammates do it on one bill each. Time it, and see whether they do a second bill without being asked. If they don't, drop the paste.
 
 ## The case against, and what our own tool would have to add
 Written by the same Claude that ran the tests. Gate 1 wants someone else to write it, so this is a draft.
