@@ -191,4 +191,18 @@ ok(S.pa_session_to_check(_L, "", None, _no) == "2027_0", "the sheet names no ses
 ok(S.pa_session_to_check(_L, "2023_0", _d(2027, 1, 9), _no) == "2027_0", "a session no longer listed: the newest")
 ok(S.last_look({"checked_at_utc": "2027-01-06T03:00:00Z"}) == _d(2027, 1, 5) and S.last_look({}) is None, "the job's last look, on Pennsylvania's day")
 
+# a source whose stamp keeps moving while its actions stand still: the meetings it had already listed give it away
+_at = lambda day: dt.datetime(2026, 4, day, 12, tzinfo=dt.timezone.utc)
+_heard = {("2026-04-07", "CX08"): {"AB1", "AB2"}, ("2026-04-08", "CS71"): {"SB1"}}
+_acts = {"AB1": [("2026-04-07", "From committee")], "SB1": [("2026-04-09", "Set for hearing")]}
+ok(S.silent_meetings(_heard, _acts, _at(20)) == (2, []), "every meeting left an action: quiet")
+ok(S.silent_meetings(_heard, {"AB1": [("2026-04-01", "Read first time")]}, _at(20)) == (2, ["2026-04-07 CX08 (2 bills)", "2026-04-08 CS71 (1 bill)"]),
+   "PLANTED: actions stop before the meetings: both named")
+ok(S.silent_meetings(_heard, {"SB1": _acts["SB1"]}, _at(20))[1] == ["2026-04-07 CX08 (2 bills)"], "PLANTED: one house stops, the other moves: still named")
+ok(S.silent_meetings(_heard, {}, _at(9)) == (0, []) and S.silent_meetings(_heard, {}, _at(10))[0] == 1, "judged once two whole days have passed")
+ok(S.silent_meetings(_heard, {}, None) == (0, []), "no publication time: the stamp check already fails")
+ok(S.liveness_row("x", _at(20), _at(20))[2] == "pass", "fresh stamp, no silent meeting: pass")
+_row = S.liveness_row("x", _at(20), _at(20), ["2026-04-07 CX08 (2 bills)"])
+ok(_row[2:4] == ["fail", 1] and "CX08" in _row[5], f"PLANTED: fresh stamp, silent meeting: fail {_row}")
+
 print(f"test_state_checks: {_checks} checks passed")

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, multi-state, sources, health, guard]
-updated: 2026-12-20
+updated: 2026-12-29
 status: active
 open_loop: "Stamp liveness is built (feed_liveness.py, 2026-12-20: 9 of 22 feeds). Still open: CONTENT referees in session (a file restamped nightly with frozen rows passes; candidates: VA Schedule API meetings held vs actions dated that day, PA RSS schedule from Jan 2027), vote CONTENT progression, and NY (OpenLeg carries no publication stamp)."
 answers: what do we assume about each source | which outside sources do we use
@@ -92,10 +92,19 @@ its listing carries no publication time.
 **Today's reading:** VA 1 of 4 stale (HISTORY.CSV, already covered by the per-bill event fill, audit #181); PA pass;
 CA pass.
 
+## Content referee for California (built 2026-12-29)
+A file can get a new date every day while its actions stand still. Our copy matches it and its date is fresh, so every other check passes. The meetings it listed before it stalled give it away: **a committee meeting that heard bills must
+have an action on one of them once two whole days have passed** (`state_checks.silent_meetings`, part of the `liveness` row, so Health gains no line).
+- **Measured on the full 2025-26 file:** 923 of 923 meetings (160 days, both houses) had one within two days, 921 within one. A share would not work: on April 16, 2026 only 7 of the 18 bills heard moved.
+- **Replayed for each weekday of 2025-26, by action date** (the file doesn't say when each row was posted, so a late posting is not tested): it never rang. Stopped on any day with a meeting in the next week, it would ring 4 to 10 days later (412 of 596 days tried).
+- **What it can't see:** a stall while no meeting is listed (184 of those 596 days, mostly recess). Floor-only days are not judged.
+- **Clears** when any later action shows on one of those bills, which is the file moving again.
+- **Other states:** Virginia's calendar gets its own check with the December 31 release ([[state/open_anti_patterns]] #22). The rule is not state-specific: Pennsylvania can use it once a filled meeting schedule is captured (January 2027). New York publishes no meetings to us.
+
 ## Next (the open loop)
 
 **Content referees** for the time the legislature sits: a file LIS rewrites nightly with frozen rows passes the stamp
-check. Candidates: VA meetings the Schedule API says were held vs actions dated that day; PA's RSS schedule once a
+check. California's is built (above). Candidates: VA meetings the Schedule API says were held vs actions dated that day; PA's RSS schedule once a
 populated one is captured (Jan 2027). Also VOTE.CSV (only the calendar worker fetches it) and New York.
 
 Related: [[architecture/shape_watch]] (published tabs), [[architecture/site_probe]] (live sites),

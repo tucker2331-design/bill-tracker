@@ -268,6 +268,13 @@ def load_ca() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
             t = pacific(h["TRANS_UPDATE_DT"])
             if t and (updated[h["BILL_ID"]] is None or t > updated[h["BILL_ID"]]):
                 updated[h["BILL_ID"]] = t
+    heard: Dict[Tuple[str, str], set] = collections.defaultdict(set)
+    if ex.has("COMMITTEE_HEARING_TBL"):          # absent in a new session's first weeks; the bill job fails if a meeting is listed then
+        for h in ex.rows("COMMITTEE_HEARING_TBL"):
+            if h["BILL_ID"] in rows:
+                heard[(str(h["HEARING_DATE"] or "")[:10], h["LOCATION_CODE"])].add(h["BILL_ID"])
+    published = parse_iso(f.published_utc(url))
+    judged, silent = silent_meetings(heard, actions, published)
     bills = {}
     for bid, r in rows.items():
         m = re.match(r"^\d{9}([A-Z]+)(\d+)$", bid)
@@ -275,8 +282,28 @@ def load_ca() -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
             raise RuntimeError(f"CA bill id unreadable: {bid!r}")
         bills[f"{m.group(1)}{int(m.group(2))}"] = {"title": title.get(bid, ""), "patrons": leads.get(bid) or {""},
                                                   "actions": actions.get(bid, []), "updated": updated[bid]}
-    return bills, parse_iso(f.published_utc(url)), {"source_file": name, "session": session,
-                                                    "bad_rows": dict(ex.bad_rows)}
+    return bills, published, {"source_file": name, "session": session, "bad_rows": dict(ex.bad_rows),
+                              "meetings_judged": judged, "meetings_silent": silent}
+
+
+ACTIONS_IN = 2   # days: California 2025-26, 923 of 923 committee meetings with bills had an action on one of them by then
+
+
+def silent_meetings(heard: Dict[Tuple[str, str], set], actions: Dict[str, list], published: Optional[_dt.datetime]) -> Tuple[int, List[str]]:
+    """(meetings judged, meetings held with no action since on ANY bill they heard). Pure. The referee for a source that keeps its publication
+    stamp moving while its actions stand still: our copy matches it and the stamp is fresh, so every other check passes. The meetings
+    were listed before the stall, so they give it away. A meeting is judged once ACTIONS_IN whole days have passed at the source."""
+    if published is None:
+        return 0, []
+    last = (published.date() - _dt.timedelta(days=ACTIONS_IN + 1)).isoformat()
+    judged, silent = 0, []
+    for (day, code), bills in sorted(heard.items()):
+        if not day or day > last:
+            continue
+        judged += 1
+        if not any(d >= day for b in bills for d, _ in actions.get(b, [])):   # a later action clears it: the source moves again
+            silent.append(f"{day} {code} ({len(bills)} bill{"" if len(bills) == 1 else "s"})")
+    return judged, silent
 
 
 def load_ny(session_year: int) -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
@@ -441,12 +468,17 @@ def _examples(probs: List[Tuple[str, str]]) -> str:
     return "; ".join(f"{n} {k} (e.g. {', '.join(first[k][:EXAMPLES])})" for k, n in kinds.most_common())
 
 
-def liveness_row(src_name: str, src_as_of: Optional[_dt.datetime], now: _dt.datetime) -> List[Any]:
-    """The liveness Check_Results row: the source's own stamp judged by feed_liveness. Pure."""
+def liveness_row(src_name: str, src_as_of: Optional[_dt.datetime], now: _dt.datetime, silent: Iterable[str] = ()) -> List[Any]:
+    """The liveness Check_Results row: the source's own stamp judged by feed_liveness, and the meetings that left no action
+    (silent_meetings). Pure."""
     j = feed_liveness.judge({src_name: src_as_of}, now)
     state = {"pass": "pass", "fail": "fail"}.get(j["verdict"], "unknown")
     detail = (j["why"] if j["why"] else f"the source last published {j['newest_utc']}") + \
         f" · stale after {feed_liveness.STALE_AFTER.days} days"
+    silent = list(silent)
+    if silent:
+        return [iso(now), "liveness", "fail", len(j["stale"]) + len(silent), 0,
+                f"{len(silent)} committee meetings with no action recorded on any bill they heard, newest {silent[-1]} · {detail}"]
     return [iso(now), "liveness", state, len(j["stale"]) if j["files"] else "", 0, detail]
 
 
@@ -551,7 +583,7 @@ def run(state: str, dry: bool, if_unknown: bool = False) -> int:
         rows = result_rows(r, stability(header, dups, payload, cells), now, meta)
         if state in LIVENESS_STATES:
             rows.append(liveness_row({"PA": "the Bill History export", "CA": "the newest daily zip"}[state],
-                                     src_as_of, now))
+                                     src_as_of, now, meta.get("meetings_silent", ())))
     # Broad on purpose, and loud: ANY failure — the network, the sheet, or a bug in this file — makes every row
     # `unknown` and the run exit 1 (red), which the guard turns into an incident. A narrower catch would let an
     # unexpected error crash the run before the rows say unknown, leaving the last PASS standing on the page.

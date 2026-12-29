@@ -701,9 +701,13 @@
     {
      "by": "tools/verification/state_checks.py",
      "what": "liveness row: the newest daily zip's Last-Modified must be under 2 days old (feed_liveness.py)"
+    },
+    {
+     "by": "tools/verification/state_checks.py",
+     "what": "liveness row: every committee meeting that heard bills has an action on one of them once two whole days have passed (silent_meetings; 923 of 923 meetings in 2025-26)"
     }
    ],
-   "unwatched": "Its CONTENT is not refereed: a zip republished daily with frozen rows passes.",
+   "unwatched": "A zip republished daily with frozen rows is caught by the next meeting it already listed; with no meeting listed (recess, between sessions) it is not.",
    "freshness_watched": true,
    "kind": "feed",
    "urls": [
