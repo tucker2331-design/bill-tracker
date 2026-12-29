@@ -11,9 +11,16 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 ## [2026-12-29] build | Members lists held to the standards: every gap says why, and a forecast never passes for a vote
 The owner's yes covers these lists once they truly meet the standards. They fell short in nine ways; each is fixed and was planted in a real browser. Virginia's wait only for the calendar and committee-code changes; Pennsylvania's stay off until the 2027 committees are named.
 - **Decided:** yes, on condition: "are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution", [[state/current_status]]
-- **Learned:** the 36 Virginia bills with no list were 35 without a committee and 1 without a subcommittee, but the page gave the same words for those as for a breakdown; Virginia's per-bill list does carry vote numbers, so who voted how can be joined again, [[architecture/war_room_lists]]
+- **Learned:** the 36 Virginia bills with no list were 35 without a committee and 1 without a subcommittee, but the page gave the same words for those as for a breakdown; Virginia's per-bill list does carry vote numbers, so who voted how can be joined again, [[architecture/war_room_lists]]; Pennsylvania's June 2023 misses were one package of spending bills on one day, not a drift, [[testing/pa_member_calls]]
 - **Ideas:** none
 - **Left over:** release in order by Jan 13, then watch the first real vote, [[state/release_order_2027]]
+
+## [2026-12-29] cleanup | New York's notes brought up to date, and finished one-time jobs put away
+Second pass of the "organizing" job. New York's status page described June; its June probe results were stuck in an unmerged pull request (#175). California's settings file still said "not live yet". No site, scheduled job or alarm changed.
+- **Decided:** none
+- **Learned:** what New York's job does now, [[ny/state/current_status]]; pull requests #175 and #257 hold nothing that `main` lacks now, [[ny/log]]
+- **Ideas:** none
+- **Left over:** six finished one-time jobs moved to `attic/jobs/`; the paused old bills job stays, because an old page can still start it, [[ideas/naming_standardization]]; a way for threads to file notes without colliding is proposed, not built, [[workflow/persistent_memory]]
 
 ## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
 The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.

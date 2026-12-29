@@ -87,7 +87,10 @@ def parse_session(session):
 def parse_export(blob, session):
     """One export ZIP's bytes (a committed one, or the live session's from PA) -> the session's bills."""
     z = zipfile.ZipFile(io.BytesIO(blob))
-    x = ET.fromstring(z.read(z.namelist()[0]))
+    xml = [n for n in z.namelist() if n.lower().endswith(".xml")]
+    if len(xml) != 1:
+        raise RuntimeError(f"DATA_ANOMALY: PA's export for {session} holds {len(xml)} XML files, not one")
+    x = ET.fromstring(z.read(xml[0]))
     year = int(session.split("_")[0])
     bills, resolutions = [], []
     roll = collections.defaultdict(set)          # body -> {(party, district)} who sponsored anything this session

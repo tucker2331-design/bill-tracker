@@ -13,7 +13,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools", "text_corpus")]
-from openstates import OpenStates  # noqa: E402
+from openstates import OpenStates, OpenStatesError  # noqa: E402
 from legislators import pa_votes_feed as F  # noqa: E402
 from states.pa_fetch import PoliteFetcher  # noqa: E402
 
@@ -22,7 +22,7 @@ BILL_TITLE = re.compile(r" - +([HS][BR]) (\d+) PN \d+")     # internal check onl
 
 def main(session, since):
     client, pa = OpenStates(), PoliteFetcher(tempfile.mkdtemp())
-    bills, mark, stopped = F.changed_bills(client, session, since)
+    bills, mark, stopped = F.changed_bills(client, session, since, lost=(OpenStatesError, OSError))
     print("read up to", mark, stopped or "everything")
     rolls, n = F.roll_calls(bills)
     print(json.dumps({"bills_changed": len(bills), **n}, indent=1))

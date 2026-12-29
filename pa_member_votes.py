@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(ROOT, "tools", "text_corpus"))
+from openstates import OpenStates, OpenStatesError   # noqa: E402
 from legislators import pa_member_votes as V   # noqa: E402
 from legislators import pa_votes_feed as F     # noqa: E402
 from states import members as M                # noqa: E402
@@ -47,6 +48,9 @@ def os_session(code):
     return f"{y}-{y + 1}"
 
 
+LOST = (OpenStatesError, OSError)
+
+
 def collect(client, pa, people, old_rows, state, now, first=""):
     """(code, all rows, summary). `state`: what the last run left ({} on the first)."""
     today = now.astimezone(ZoneInfo(PA.timezone)).date()
@@ -66,9 +70,9 @@ def collect(client, pa, people, old_rows, state, now, first=""):
     since = state.get("mark") if state.get("session") == code else first or f"{code[:4]}-01-01T00:00:00+00:00"
     if state.get("session") == code:              # look back a little: a bill can be stamped before its vote is in
         since = (datetime.datetime.fromisoformat(since) - datetime.timedelta(days=V.OVERLAP_DAYS)).isoformat()
-    bills, mark, stopped = F.changed_bills(client, os_session(code), since)
+    bills, mark, stopped = F.changed_bills(client, os_session(code), since, lost=LOST)
     if stopped and state.get("mark", "") >= mark:   # the look-back alone filled the run: go on from the mark instead
-        bills, mark, stopped = F.changed_bills(client, os_session(code), state["mark"])
+        bills, mark, stopped = F.changed_bills(client, os_session(code), state["mark"], lost=LOST)
     n, no_link = collections.Counter(), 0
 
     def take(found):
@@ -94,7 +98,6 @@ def collect(client, pa, people, old_rows, state, now, first=""):
 
 
 def main(argv):
-    from openstates import OpenStates
     dry, now = "--dry-run" in argv, datetime.datetime.now(datetime.timezone.utc)
     people, bad = M.load_people(os.environ.get("PA_PEOPLE_DIR", ".openstates_people/data/pa"), M.pa_keys)
     if bad:

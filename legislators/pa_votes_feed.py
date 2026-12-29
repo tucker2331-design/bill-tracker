@@ -33,7 +33,7 @@ _TALLY = re.compile(r"^(\d+) YEAS \*\*\* (\d+) NAYS\b")      # the feed's one fi
 SIDE = {"yes": "Y", "no": "N"}
 
 
-def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES) -> Tuple[List[dict], str, str]:
+def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES, lost: tuple = (OSError,)) -> Tuple[List[dict], str, str]:
     """(bills with their votes, how far we got, why we stopped before the end or "") for every bill Open States changed since
     `since` (ISO time). Each request asks for bills changed since the newest one already read, not for "page 2": a bill
     that changes while we read would shift the pages and one would be skipped. A run that reaches `max_pages`, or loses
@@ -45,7 +45,7 @@ def changed_bills(client, session: str, since: str, max_pages: int = MAX_PAGES) 
         try:
             d = client.get("/bills", jurisdiction="Pennsylvania", session=session, updated_since=mark,
                            sort="updated_asc", include=["votes", "sources"], per_page=PER_PAGE, page=page)
-        except Exception as e:
+        except lost as e:                  # only what a lost connection raises: our own mistakes must fail loudly
             if not asked:
                 raise
             return list(out.values()), mark, f"API_FAILURE after {asked} requests: {e}"

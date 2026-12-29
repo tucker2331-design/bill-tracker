@@ -2,6 +2,7 @@
 tags: [ny, ideas, data-inventory]
 updated: 2026-06-25
 status: active
+answers: what data does New York publish | what is missing from New York's data
 ---
 
 # New York Data Inventory
