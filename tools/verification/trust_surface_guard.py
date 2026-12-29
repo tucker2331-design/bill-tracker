@@ -485,8 +485,8 @@ def check_workflows(now, state=None):
             continue
         try:
             runs = _gh(f"/actions/workflows/{fn}/runs?per_page=30").get("workflow_runs", [])
-            if fn in PAGE_JOBS or (state is not None and fn in SHARED_JOBS):
-                runs = state_job_runs(runs, state or "VA", _jobs_of)
+            if state is not None and fn in SHARED_JOBS:
+                runs = state_job_runs(runs, state, _jobs_of)
             v = judge_runs(production_runs(runs, fn, takes_no_inputs(fn)), period, now, born=born)
             v.update(last_run=last_run(runs), recent=recent_marks(runs))
         except RuntimeError as e:
