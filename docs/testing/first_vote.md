@@ -1,9 +1,9 @@
 ---
 tags: [testing, calibration, prediction, members, war-room]
-updated: 2026-09-28
+updated: 2026-12-28
 status: active
 open_loop: Modelling exhausted (six rounds, see Verdict). Remaining: score the locked 2026 test once; carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
-answers: how accurate are our vote predictions | how do we predict a legislator's vote
+answers: do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
 ---
 
 # Predicting every legislator's FIRST vote on a bill
@@ -1343,3 +1343,51 @@ AI checklist on top of the honest arm C (`venue_fix.py rubric`, 2,695 checklists
 The checklist gain holds (slightly larger) once the leak is gone. **Frozen:** `frozen/prereg_2027_venuefix.json`
 (sha256 0467645…), pairing with the three earlier 2027 files; arms C_fixed and reference_fixed on VENUE_FIX rows. The
 original arms stay as registered and will be reported with the leak caveat.
+
+## The members we had lost, put back: scores barely move (2026-12-28, `party_book.py`)
+The locked model learned without 86,850 old votes ([[failures/assumptions_audit]] #222). It was run again with and without them, same settings, year-ahead. The district inputs are left out of both, because their site could not be reached.
+
+| | Same votes, locked history | Same votes, full history | Votes it could not call before |
+|---|---|---|---|
+| 2025 | 83.64% of 17,506 | 83.37% (z -5.2) | 779 more, 84.6% right; 39 bills never forecast before |
+| 2026 | 84.94% of 22,083 | 84.82% (z -0.6) | 504 more, 87.9% right; 33 bills never forecast before |
+
+- **The scores reported above stand.** The fuller history does not make old calls better, and may make them slightly worse. A simpler model run three times saw nothing in 2025 and a small loss in 2026 (z -3.4), and repeat runs of one
+  model differ by about as much, so the loss is not proven either.
+- **Recommended for 2027:** keep the locked model's answer wherever it has one, and use the full history only for the members and bills it cannot call. That adds coverage and cannot cost accuracy on the rest.
+
+## Do Virginia's stated chances mean what they say? (2026-12-28)
+Full-history run above: 18,285 votes in 2025, 22,587 in 2026.
+- **Overall yes:** said 73.4%, got 74.0% in 2025; said 74.9%, got 73.6% in 2026. In tenths the average gap is 2.3 and 2.6 points. Votes given 90% or more came in at 96% and 98%.
+- **Weakest: the other party in full committee.** Said 60.3%, got 64.8% in 2025, then said 59.5%, got 56.2% in 2026. The miss changes direction, so there is no fixed correction to make.
+- **Members in a room move together.** The number of yes votes in a room swings about twice as widely as it would if members decided separately (2.2 and 2.1 times), and a range built on separate decisions that should hold 80% of the
+  time held 58% and 67%. **So never show a likely range for a yes count by adding up members' chances**; it would look far surer than it is.
+- 20 bills hold 181 of the 666 wrong calls in 2025, and 162 of 688 in 2026.
+
+## The "can't call" line again, on honest venues (2026-12-28)
+Can another rule make fewer wrong calls while making as many? Eight versions of three ideas, on 10,501 calls in 2025 and 14,425 in 2026.
+
+| Rule | Wrong calls 2025 (now 666) | 2026 (now 688) |
+|---|---|---|
+| Judge the whole party block's certainty (3 ways) | 673 to 674 | 696 to 705 |
+| Mix in the certainty of the whole vote | 631 (z 1.1) | 691 |
+| Be more careful in rooms that have surprised us this session (4 ways) | 660 to 677 | 694 to 705 |
+
+**None beats the member's own chance in both years. The line stays at 81% sure.**
+
+## Nine more ideas for the hard votes (2026-12-28): none kept
+A quicker stand-in model, 2024 to 2026, each year learned from earlier ones, two runs averaged. z on hard votes, by year:
+
+| Idea | 2024 | 2025 | 2026 |
+|---|---|---|---|
+| Bills the sponsor filed that day (it works in Pennsylvania) | -0.2 | 0.8 | 2.9 |
+| Its place among the sponsor's own bills | -0.3 | 1.3 | 2.1 |
+| Days since filing | 1.0 | -2.5 | 0.0 |
+| Filed close to the deadline | -1.2 | -1.2 | -0.8 |
+| How many bills the room took up that day | -0.5 | 0.4 | -2.0 |
+| Sponsor's years in office | -0.3 | 2.1 | -1.8 |
+| Bill or resolution | -1.3 | -0.9 | -1.5 |
+| Day of the week | 1.3 | 1.1 | 0.3 |
+| All together | -0.2 | 2.4 | -1.1 |
+
+Same lesson as before: what is left to find is what a bill does and what was agreed about it, not more facts about how it was filed.

@@ -1,12 +1,19 @@
 ---
 tags: [log, meta]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-29] design | Unfinished parts of the pages: fixes ready, not live
+Every page in Virginia, Pennsylvania and California was opened and its buttons pressed. The unfinished parts are nearly all on the legislator page. The fixes are a saved patch with before and after pictures, not merged, because they change what visitors see.
+- **Decided:** none; the owner sees the pictures and says yes or no
+- **Learned:** what was unfinished, what each fix does, and the smallest useful "Our history", [[ideas/legislator_portfolio]]
+- **Ideas:** none
+- **Left over:** the owner's yes, then apply the patch, [[state/current_status]]
 
 ## [2026-12-28] build | Pennsylvania's Members lists (built, not switched on)
 A job collects every member's vote, checks it, and calls how each committee member would vote. Run by hand only; the site shows none of it. A yes to Virginia's lists turns on nothing here.
@@ -30,6 +37,20 @@ calls. Tested on 2026 as if it were four different days, then on real 2027 bills
 - **Learned:** when lists can be made, how right they are weeks and days ahead, and what each run assumes, [[architecture/war_room_lists]]; subcommittee lists come from the committee endpoint, [[knowledge/lis_api_reference]]
 - **Ideas:** none
 - **Left over:** the owner's yes or no, [[state/current_status]]
+
+## [2026-12-28] research | Outside facts for the forecasts: one works for Pennsylvania, none yet for Virginia
+Eleven outside sources listed with their timing and terms; six ideas tested. One session was set aside in each state first. Nothing on any site changed.
+- **Decided:** none; round 6 is locked beside rounds 4 and 5, [[testing/pa_replication]]
+- **Learned:** co-sponsors who sit on the bill's first committee help in Pennsylvania and passed on the session set aside; no free official source tells us in time where a Virginia party stands on a bill, [[testing/outside_sources]]
+- **Ideas:** none
+- **Left over:** save Pennsylvania's co-sponsor lists on filing day in 2027, [[testing/outside_sources]]
+
+## [2026-12-28] research | Virginia forecasts checked: scores stand, percentages honest, no better "can't call" line
+The replay with the recovered votes, a check of stated chances, eight other "can't call" rules and nine ideas for hard votes. Nothing on any site changed.
+- **Decided:** none
+- **Learned:** recovered votes add coverage, not accuracy; members in a room move together, so adding up chances overstates how sure a yes count is; no new rule or idea held in every year, [[testing/first_vote]]
+- **Ideas:** none
+- **Left over:** none
 
 ## [2026-12-28] fix | Every test also runs on later dates, and a new session drops the old committee members
 Two items from the ranked list for the 2027 sessions. No visible change today.
