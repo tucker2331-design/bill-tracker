@@ -32,6 +32,7 @@ import { validateContact } from "./contacts.js";
 import { runAlerts } from "./alerts.js";
 import { startDaily } from "./daily.js";
 import { changePosition, listPositions, positionHistory, validateChange } from "./positions.js";
+import { lastDay, saveReport, validateReport } from "./trouble.js";
 import { offerTicks, TICK_STATE } from "./ticks.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
@@ -118,7 +119,7 @@ async function handleSession(request, env) {
   return json({ error: "method not allowed" }, 405);
 }
 
-async function handleApi(request, env, url) {
+async function handleApi(request, env, url, ctx) {
   const path = url.pathname.replace(/^\/api/, "");
 
   if (path === "/health") {
@@ -126,6 +127,8 @@ async function handleApi(request, env, url) {
     return json({
       ok: true,
       db: Boolean(env.DB),
+      // How the site's own reads went in the last 24 hours (worker/trouble.js): counts only. null = could not be read.
+      reads_24h: await lastDay(env),
       // Whether writes are possible at all, so a half-configured deploy is visible rather than quiet.
       // Reports CONFIGURATION, never the caller's own auth state -- a health endpoint must not become an
       // oracle for probing whether a given token is valid.
@@ -185,9 +188,17 @@ async function handleApi(request, env, url) {
   }
 
   // Every read of the Google Sheet (bills, calendar, health) — the data itself is behind the team gate now.
-  if (request.method === "GET" && path === "/sheet") return handleSheet(url, env);
+  if (request.method === "GET" && path === "/sheet") return handleSheet(url, env, ctx);
 
   if (!env.DB) return json({ error: "database binding missing" }, 500);
+
+  // A page telling us about failures our server could not see (worker/trouble.js): counts only, nothing about the person.
+  if (request.method === "POST" && path === "/trouble") {
+    const v = validateReport(await request.json().catch(() => null));
+    if (v.error) return json({ error: v.error }, 400);
+    await saveReport(env, v.rows);
+    return json({ ok: true });
+  }
 
   // `state` is required on EVERY route. It is never defaulted to 'VA': a caller that forgets it must get a
   // 400, not silently read or write Virginia's data (migrations/0001_init.sql).
@@ -349,7 +360,7 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
     try {
-      return await handleApi(request, env, url);
+      return await handleApi(request, env, url, ctx);
     } catch (err) {
       // Never leak an internal message to the client, but never swallow it either (Standard #4).
       console.error("api_error", url.pathname, request.method, err && err.stack ? err.stack : String(err));

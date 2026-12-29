@@ -19,6 +19,8 @@
  * is caught by content type and answered 502 with a reason, never passed to a CSV parser.
  */
 
+import { countRead } from "./trouble.js";
+
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
@@ -89,7 +91,9 @@ export async function serviceToken(env, now = Date.now()) {
 }
 
 /** Handle GET /api/sheet. The caller has ALREADY authenticated the user and applied the team gate. */
-export async function handleSheet(url, env) {
+export async function handleSheet(url, env, ctx) {
+  // Counted after the answer is on its way; a test or a runtime without ctx counts in place.
+  const counted = (how) => { const c = countRead(env, p.tab, how); return ctx?.waitUntil ? ctx.waitUntil(c) : c; };
   const json = (b, s) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
   if (!env.SPREADSHEET_ID) return json({ error: "SPREADSHEET_ID not configured" }, 500);
   const p = {
@@ -101,14 +105,20 @@ export async function handleSheet(url, env) {
   const bad = validateSheetParams(p);
   if (bad) return json({ error: bad }, 400);
 
-  const token = await serviceToken(env);            // throws -> the outer handler's categorized 500
-  const upstream = await fetch(gvizUrl(env.SPREADSHEET_ID, p), token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  let token, upstream;
+  try {
+    token = await serviceToken(env);
+    upstream = await fetch(gvizUrl(env.SPREADSHEET_ID, p), token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  } catch (e) { await counted("failed"); throw e; }   // the outer handler's categorized 500
   const type = upstream.headers.get("content-type") || "";
   if (!upstream.ok || !/text\/csv/i.test(type)) {
+    await counted("failed");
+    console.error("sheet_read_failed", p.tab, upstream.status, type.split(";")[0]);
     // Includes the private-sheet-without-a-token case: Google answers 200 with an HTML sign-in page.
     return json({ error: "sheet not readable", upstream_status: upstream.status, upstream_type: type.split(";")[0],
                   sheet_auth: token ? "service_account" : "none" }, 502);
   }
+  await counted("");
   return new Response(upstream.body, {
     status: 200,
     // Sent as text/plain on purpose: Cloudflare compresses text/plain on the way to the browser and does NOT compress

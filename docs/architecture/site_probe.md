@@ -76,3 +76,8 @@ The same build stamp also closes the last step: an open tab compares its own sta
 minutes while visible and on return (`web/src/state/release.ts`), and when a different release is live the next in-app
 navigation is a full page load. Why: [[failures/assumptions_audit]] #183 (a tab opened before #315 kept showing the old
 bill card for hours after the release).
+
+## How visitors' own reads go (2026-12-29)
+`/api/health` carries `reads_24h`: every sheet read in the last 24 hours (`read`) and how the bad ones ended. `failed` = Google gave our server no usable answer. `unreached` = the page could not reach our server, then did. `gaveup` = the page used
+all its tries. `again`, `copy` and `unsaved` stay 0 until the fixes that use them ship. `null` = could not be counted, never "no trouble". Code: `worker/trouble.js` (one row an hour, kept 90 days), `web/src/state/trouble.ts`.
+**Assumes** reads are few enough to count in groups of 25. **Breaks if** Cloudflare stops an instance first: those reads are lost, so the true number is this or higher and a failure rate from it looks worse than it is, never better.
