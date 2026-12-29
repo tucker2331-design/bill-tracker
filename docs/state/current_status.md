@@ -36,6 +36,7 @@ Approved by the owner 2026-12-29, each only once it covers up no real problem (*
 | 4 | Virginia's Members lists for 2027 bills | after 1 and 2 | Jan 8 | PR 421, [[ideas/war_room_scoping]] |
 | 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
 
+A new session replaces the old one only after the old one is saved and checked, in every state ([[architecture/session_archive]]).
 Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record and co-sponsor lists (PRs 416 and 417), the legislator page fixes (PR 418).
 **Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].
 

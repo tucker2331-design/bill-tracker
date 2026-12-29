@@ -818,7 +818,14 @@ def test_breaker_leaves_a_session_that_cannot_have_begun(monkeypatch):
     assert len(ws.batches) == 1 and "cannot have begun" in completeness["publish_breaker"]
 
 
+def test_a_finished_session_that_cannot_be_saved_is_not_replaced(monkeypatch):
+    ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2023, "records_written": 900})   # no archive to reach
+    assert ws.batches == [] and "2023 could not be saved first" in result["held"] and alerts[0][0] == "CRITICAL"
+
+
 def test_breaker_publishes_a_first_run_and_a_new_session(monkeypatch):
+    monkeypatch.setattr(_BreakerSheet, "spreadsheet", None, raising=False)
+    monkeypatch.setattr(ny.session_copy, "save", lambda *a: ["saved"])   # what it copies is test_session_copy.py's job
     for prior in (None, {"session_year": 2023, "records_written": 900}):
         ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
         assert len(ws.batches) == 1, prior

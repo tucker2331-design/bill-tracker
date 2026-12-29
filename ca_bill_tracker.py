@@ -28,6 +28,7 @@ import yaml
 import action_where
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import publish_breaker   # never publish a smaller bill list within a session
+import session_copy   # a finished session is saved before a new one replaces it
 import sheets_retry
 
 from bill_rows import BILL_TRACKER_HEADER, bill_tracker_rows
@@ -120,6 +121,8 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
                                           state="CA", today=datetime.datetime.now(pytz.timezone(CA.timezone)).date(),
                                           new_bills=[r[0] for r in rows[1:]],
                                           published=(lambda: _bt.col_values(1)[1:]) if _bt is not None else None)
+    ok, why, held = session_copy.gate((ok, why, held), _bt, "CA", prior, comp.get("session_code"), comp.get("records_written", len(records)),
+                                      datetime.datetime.now(pytz.timezone(CA.timezone)).date(), skip=CA.session_copy_skip)
     if not ok:
         publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
         comp["publish_held_runs"] = held["runs"]

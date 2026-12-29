@@ -41,6 +41,7 @@ import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import publish_breaker   # never publish a smaller bill list within a session
+import session_copy   # a finished session is saved before a new one replaces it
 import pytz
 import pandas as pd
 from html.parser import HTMLParser
@@ -1403,6 +1404,10 @@ def write_bill_tracker(records, completeness):
         prior_payload, completeness.get("session_code"), completeness.get("records_written", len(records)),
         state=STATE.code, today=CYCLE_START_UTC.astimezone(pytz.timezone(STATE.timezone)).date(),
         new_bills=[r[0] for r in rows[1:]], published=lambda: ws.col_values(1)[1:])
+    _held_ok, _held_why, _held = session_copy.gate(
+        (_held_ok, _held_why, _held), ws, STATE.code, prior_payload, completeness.get("session_code"),
+        completeness.get("records_written", len(records)),
+        CYCLE_START_UTC.astimezone(pytz.timezone(STATE.timezone)).date(), skip=STATE.session_copy_skip)
     if not _held_ok:
         publish_breaker.hold(ws, completeness_cell, prior_payload, _held, _held_why,
                              CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
