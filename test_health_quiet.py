@@ -200,6 +200,8 @@ check("PLANTED: both lists lose the same half: rings 20 of 20", (all(got), "20 o
 gone = [m for m in range(40) if m not in (0, 4, 8)]
 got = lived([(seats(gone, "20261", title=lambda m: False), now)] * 3)
 check("PLANTED: the titles go in the same check as the people: rings", all(any("Role" in x for x in g) for g in got))
+got = lived([(seats(gone, "20261", title=lambda m: False), now), (seats(gone[:18], "20261"), now)])
+check("PLANTED: both at once, then half the list with its titles back: rings", "the list shrank" in " ".join(got[1]))
 got = lived([(seats(range(3, 40), "20271", title=lambda m: m % 9 == 0), range(3, 43))] * 12)
 check("a new session's list with other chairs: quiet", got, [[]] * 12)
 got = lived([(seats(range(10), "20271"), range(40))] * 12)

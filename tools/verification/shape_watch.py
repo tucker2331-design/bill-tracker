@@ -544,7 +544,7 @@ def judge(cur: dict, history: List[dict], enums: Optional[Dict[str, set]] = None
     # A big fall fails, and opens an incident, until the people gone are explained (why_shorter) or are back.
     if not cur.get("session") and cur["rows"] and len(pubs) > LEARN_MIN:
         since = max((i for i, p in enumerate(pubs[:-1]) if p.get("rows_accepted")), default=0)
-        okays = [p for p in pubs[since:-1] if not p.get("rows_flagged") and not p.get("flags")][-LEARN_MIN:]
+        okays = [p for p in pubs[since:-1] if p.get("rows_accepted") or not (p.get("rows_flagged") or p.get("flags"))][-LEARN_MIN:]
         was = max(okays, key=lambda p: p["rows"], default={"rows": 0})
         high = was["rows"]
         if high - cur["rows"] >= DROP_MIN and (high - cur["rows"]) * 100 > high * DROP_PCT:
