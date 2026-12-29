@@ -158,6 +158,10 @@ check("no complete vote session is said, never left blank",
       PJ.page_words([mk("2025_0"), mk("2027_0")], [], [])["votes_source"] == "Open States roll calls (none complete)")
 grid, _ = MS.grid(["1"], [{"code": "x", "label": "x", "open": True, "bills": [], "rollcalls": [], "party": {},
                            "chamber_of": {}}], [], {}, "now", words={"span": "2023–26"})
+_rc = {"code": "x", "label": "2025–26", "open": True, "bills": [], "rollcalls": [{"chamber": "H", "votes": {}}], "party": {}, "chamber_of": {}}
+_rule = lambda voted: json.loads("".join(MS.grid(["1"], [_rc], voted, {}, "t")[0][1][2:]))["vote_rule"]
+check("a row says which sessions' votes were read, so none read is not shown as too few",
+      _rule([_rc]) == {"sessions": ["2025–26"], "min": 40} and _rule([{**_rc, "rollcalls": []}])["sessions"] == [] and _rule([])["sessions"] == [])
 check("each member row carries the derived words", json.loads("".join(grid[1][2:]))["words"] == {"span": "2023–26"})
 
 # ── polite fetching ───────────────────────────────────────────────────────────────────────────────────────────────

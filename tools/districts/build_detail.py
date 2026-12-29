@@ -190,30 +190,36 @@ def build_state(postal, only_chamber=None):
                                     "_g": clip})
             if not o["tracts"]:
                 raise SystemExit(f"DATA_ANOMALY: {postal} {ch} {d} has no tracts — relationship file and shapes disagree")
-            # towns in view: drawn, labelled when more than 2% of their land is in the district
+            # towns in view: drawn, and counted as the district's when they hold more than 2% of the TOWN's land or of the
+            # DISTRICT's. The second half matters: a small district wholly inside a big city holds under 2% of it, and
+            # five Philadelphia districts had no town at all until 2026-12-29.
             for i in town_tree.query(v.box, predicate="intersects"):
                 r, g = towns[int(i)]
                 if not g.area:              # measured 2026-12-20: 0 of PA's 2,572 and VA's 133 shapes have no area
                     raise SystemExit(f"DATA_ANOMALY: {postal} town {r['GEOID']} has no area — the shape file is damaged")
-                inside = g.intersection(me).area / g.area
+                shared = g.intersection(me).area
+                inside = shared / g.area
+                ours = inside > 0.02 or shared / me.area > 0.02
                 vis = g.intersection(v.box)
-                host = g.intersection(me) if inside > 0.02 else vis
+                host = g.intersection(me) if ours else vis
                 vals = acs.get(town_lev + "US" + r["GEOID"])
                 o["towns"].append({"id": r["GEOID"], "name": r["NAMELSAD"], "inside": round(inside, 3), "path": v.path(vis),
-                                   "c": v.label(host), "m": pack(bp.measure_block(vals)) if (vals and inside > 0.02) else None,
-                                   "_g": g})
+                                   "c": v.label(host), "m": pack(bp.measure_block(vals)) if (vals and ours) else None,
+                                   "_g": g, "_ours": ours})
             drawn = {t["id"] for t in o["tracts"]}
             # a tract the relationship file puts in the district but the map cannot draw (a sliver on the 1:500k
             # shapes): counted and listed, never silently left off. Its residents are in the district's own figures.
             o["tracts_not_drawn"] = sorted([[gid, round(p, 4)] for gid, p in part[d].items() if gid not in drawn],
                                            key=lambda x: -x[1])
-            missing_town = [t["name"] for t in o["towns"] if t["inside"] > 0.02 and t["m"] is None]
+            missing_town = [t["name"] for t in o["towns"] if t["_ours"] and t["m"] is None]
             if missing_town:
                 raise SystemExit(f"DATA_ANOMALY: no ACS row for {missing_town} ({postal} {d})")
             # each tract -> the town holding most of its in-district area (tooltip wording only)
             for t in o["tracts"]:
-                inner = [tw for tw in o["towns"] if tw["inside"] > 0.02]
-                t["town"] = max(inner, key=lambda tw: tw["_g"].intersection(t["_g"]).area)["name"] if inner else None
+                inner = [tw for tw in o["towns"] if tw["_ours"]]
+                if not inner:                # every district lies in some town: none means the shapes disagree
+                    raise SystemExit(f"DATA_ANOMALY: {postal} {ch} {d} lies in no town")
+                t["town"] = max(inner, key=lambda tw: tw["_g"].intersection(t["_g"]).area)["name"]
             # bordering districts (touching, not overlapping), labelled in their own free space
             for i in dist_tree.query(v.box, predicate="intersects"):
                 n = dist_keys[int(i)]
@@ -256,6 +262,7 @@ def build_state(postal, only_chamber=None):
                              "senate_overlap": other_overlap[chamber].get(d, [])}
             for t in o["tracts"] + o["towns"]:
                 t.pop("_g")
+                t.pop("_ours", None)
             not_drawn += len(o["tracts_not_drawn"])
             not_drawn_max = max([not_drawn_max] + [x[1] for x in o["tracts_not_drawn"]])
             body = json.dumps(o, separators=(",", ":"))
