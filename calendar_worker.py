@@ -20,7 +20,7 @@ import traceback
 import urllib.parse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import pytz
 from requests.adapters import HTTPAdapter
@@ -1828,14 +1828,26 @@ def committee_of_action_code(code):
     return COMMITTEE_CODE_MAP.get(m.group(1)) if m else None
 
 
+def _place_key(refid, action_code, sent_to):
+    """Everything that decides which committee an action is shown in, for the per-bill fingerprint: LIS correcting any one of them alone must count
+    as a change. A row with no action code (LIS's own history file) keeps the bare refid, as before."""
+    code = str(action_code or "")
+    if not re.fullmatch(r"[A-Z]\w+", code):     # blank, or pandas' "nan"
+        return refid
+    to = "" if pd.isna(sent_to) else str(sent_to or "")
+    return f"{refid}|{code}|{to}"
+
+
 def _event_date(text):
     """A LIS history date ("1/30/2026", or "2026-01-30") -> date, or None when unreadable."""
-    for shape in ("%m/%d/%Y", "%Y-%m-%d"):
-        try:
-            return datetime.strptime(str(text).strip(), shape).date()
-        except ValueError:
-            continue
-    return None
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})|(\d{4})-(\d\d)-(\d\d)", str(text).strip())
+    if not m:
+        return None
+    month, day, year = (m[1], m[2], m[3]) if m[1] else (m[5], m[6], m[4])
+    try:
+        return date(int(year), int(month), int(day))
+    except ValueError:          # a day that does not exist; the caller counts every None
+        return None
 
 
 def fill_history_from_bill_events(df_past, grid, session_code):
@@ -5151,7 +5163,7 @@ def run_calendar_update():
         "calendar_floor_days_judged": 0,   # ... out of this many
         "history_last_day_unproven": 0,    # bills whose newest action is as new as a frozen HISTORY.CSV itself
         "bills_place_unknown": 0,      # bills whose place now is unknown: a committee number we don't know, or a referral with no target
-        "meetings_unlisted": 0,        # recent committee meetings whose bills we never listed ahead
+        "meetings_unlisted": -1,       # recent committee meetings whose bills we never listed ahead
         "history_rows_filled": 0,      # actions HISTORY.CSV lacks, added from Bill_Events; -1 = could not be read
         "history_rows_before_window": 0,
         "history_rows_after_window": 0,
@@ -7337,13 +7349,17 @@ def run_calendar_update():
 
         # Were the bills a committee voted on listed for that meeting beforehand? (docket file + agenda pages)
         _voted = {}
-        for _bill, _day, _ref in zip(df_past['CleanBill'], df_past['ParsedDate'], df_past[refid_col] if refid_col else []):
+        if not refid_col:   # meetings_unlisted stays -1, "not judged"
+            push_system_alert("The history has no reference column this run, so committee votes can't be read and no meeting was checked for bills we "
+                              "had not listed. LIS may have renamed the column.", status="WARN", category="DATA_ANOMALY", severity="WARN",
+                              dedup_key="agenda_share::no_refid")
+        for _bill, _day, _ref in zip(df_past['CleanBill'], df_past['ParsedDate'], df_past[refid_col]) if refid_col else ():
             _full = re.match(r"([HS]\d{1,2})V\d+$", str(_ref).strip())     # the full committee's recorded vote, not a subcommittee's
             _room = resolve_committee_from_refid(_full.group(0))[0] if _full else None
             if _room:
                 _voted.setdefault((_day.strftime('%Y-%m-%d'), _room), set()).add(_bill)
         _unlisted, _share = meetings_we_did_not_list(_voted, docket_memory, _today_naive.date())
-        source_miss_counts["meetings_unlisted"] = len(_unlisted)
+        source_miss_counts["meetings_unlisted"] = len(_unlisted) if refid_col else -1
         source_miss_counts["agenda_bills_listed"] = {c: f"{a} of {n}" for c, (a, n) in _share.items()}
         for _ch, (_a, _n) in _share.items():
             _thin = _n >= AGENDA_MIN_BILLS and _a < _n * AGENDA_MIN_SHARE
@@ -7614,8 +7630,7 @@ def run_calendar_update():
                     d = hr["ParsedDate"].strftime("%Y-%m-%d") if pd.notna(hr.get("ParsedDate")) else ""
                     o = str(hr.get(desc_col, "") or "")
                     r = str(hr.get(refid_col, "") or "") if refid_col else ""
-                    _said = str(hr.get(ACTION_CODE_COL) or "")   # a corrected action code moves a row, so it must count as a change
-                    rows_tuple.append((d, o, f"{r}|{_said}" if re.fullmatch(r"[A-Z]\w+", _said) and _said != "nan" else r))
+                    rows_tuple.append((d, o, _place_key(r, hr.get(ACTION_CODE_COL), hr.get(SENT_TO_COL))))
                 legevent_history_hashes[bill_str] = _hash_history_rows_for_bill(rows_tuple)
 
         legevent_queue, legevent_tiers = _build_legevent_refresh_queue(

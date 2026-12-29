@@ -220,6 +220,13 @@ before = sig()
 cw.COMMITTEE_ID_TO_CODE["999"] = "H01"
 check("the committee list is part of what saved rows depend on", sig() != before, True)
 
+_key = cw._place_key("H18V1", "H0805", "sub")
+check("PLANTED: LIS corrects the number, the code or the destination alone: each counts as a change",
+      [cw._place_key(*k) != _key for k in (("H18V2", "H0805", "sub"), ("H18V1", "H0806", "sub"), ("H18V1", "H0805", "H14"))], [True] * 3)
+check("a row of LIS's own file keeps its old fingerprint", [cw._place_key("H18V1", c, float("nan")) for c in ("", None, float("nan"))], ["H18V1"] * 3)
+check("dates read in both of LIS's shapes; an unreadable one is None, which the fill counts",
+      [str(cw._event_date(d)) for d in ("1/30/2026", " 2026-01-30 ", "2/30/2026", "soon", "", None)], ["2026-01-30"] * 2 + ["None"] * 4)
+
 if FAILURES:
     print(f"\n{len(FAILURES)} FAILED: {FAILURES}")
     sys.exit(1)
