@@ -121,6 +121,40 @@ check("bad JSON counted", F.load_cache([F.EVENTS_HEADER, ["HB1", "20271", "", ""
 big = {"HB9": {"sig": "x", "events": [{"action": "x" * F.CELL_LIMIT, "date": "1/1/2026"}], "fresh": True}}
 check("oversize bill not cached, counted", F.cache_rows(big, "20271", {"HB9"}, "t")[1], 1)
 check("bills that left the universe are dropped", len(F.cache_rows(cache, "20271", {"HB9"}, "t")[0]), 2)
+
+
+class Tab:
+    def __init__(self): self.rows, self.row_count, self.col_count, self.cut = [], 5, 5, 0
+    def get_all_values(self): return [r for r in self.rows if any(r)]
+    def resize(self, rows, cols): self.row_count, self.col_count = rows, cols
+    def batch_update(self, data, value_input_option=None): self.rows = [list(r) for r in data[0]["values"]][:self.cut or None]
+
+
+class Book:
+    def __init__(self): self.tabs = {}
+    def add_worksheet(self, title, rows, cols):
+        self.tabs[title] = Tab()
+        return self.tabs[title]
+    def worksheet(self, name):
+        if name not in self.tabs:
+            raise gspread.exceptions.WorksheetNotFound(name)
+        return self.tabs[name]
+
+
+import gspread   # noqa: E402
+
+print("a finished session's actions are kept (open_anti_patterns #25)")
+book = Book()
+check("same session: nothing to keep, no tab made", (F.keep_finished(book, grid, "20271"), book.tabs), ({}, {}))
+check("a new session: every bill kept", F.keep_finished(book, grid, "20281"), {"20271": 2})
+check("... and reads back as it was", F.load_cache(book.tabs["Bill_Events_20271"].rows, "20271")[0], loaded)
+check("a shorter tab later loses no kept bill", (F.keep_finished(book, grid[:2], "20281"), len(book.tabs["Bill_Events_20271"].get_all_values())), ({"20271": 2}, 3))
+book.tabs["Bill_Events_20271"].cut = 2
+try:
+    F.keep_finished(book, grid, "20281")
+    check("a copy that lost a row stops the overwrite", "no error", "ValueError")
+except ValueError as err:
+    check("a copy that lost a row stops the overwrite", "1 of 2 bills" in str(err), True)
 json.dumps(grid)   # the grid must be plain JSON-able cells for the Sheets write
 
 print("bill job wiring: BILLS.CSV down -> cache still merged, behind = unknown (Codex P2 #323)")

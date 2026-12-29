@@ -44,9 +44,9 @@ def run(job):
 
 
 def main():
-    today = datetime.date.today()
+    today = datetime.datetime.now(datetime.timezone.utc).date()
     for days in DAYS:   # the clock must really move, or every pass below means nothing
-        seen = subprocess.run([sys.executable, "-c", "import datetime; print(datetime.date.today())"], env=clock(days),
+        seen = subprocess.run([sys.executable, "-c", "import datetime as d; print(d.datetime.now(d.timezone.utc).date())"], env=clock(days),
                               capture_output=True, text=True, check=True).stdout.strip()
         if abs((datetime.date.fromisoformat(seen) - today).days - days) > 1:
             print(f"::error::the clock did not move: asked for {days} days ahead, got {seen}")

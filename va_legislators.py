@@ -130,6 +130,32 @@ def fetch_roster(legislator_rows, values):
     return va_roster.roster_rows(rows), stats
 
 
+ROSTER_MARK = "J1"   # which session the saved list is from; beside the table, where the site and the shape alarm read no column
+
+
+def drop_older_roster(sheet, session):
+    """No new list for `session`: keep the saved one, unless its mark names an OLDER session, whose members must not stand on this
+    session's committees (assumptions_audit #223, #224). Returns that older session, or "". A list with no mark is kept."""
+    import gspread
+
+    import sheet_replace
+    from states import va_roster
+    try:
+        ws = sheet.worksheet(ROSTER_TAB)
+    except gspread.exceptions.WorksheetNotFound:
+        return ""
+    raw = ws.acell(ROSTER_MARK).value if ws.col_count >= 10 else ""
+    try:
+        was = str(json.loads(raw).get("list_session") or "") if raw else ""
+    except (ValueError, AttributeError):
+        print(f"::warning::{ROSTER_TAB}: the mark at {ROSTER_MARK} does not read ({raw!r}); the saved list is kept")
+        return ""
+    if not was or not session or was >= session:
+        return ""
+    sheet_replace.replace_tab(ws, va_roster.roster_rows([]), width=8, cells={ROSTER_MARK: ""})
+    return was
+
+
 def fetch_member_stats(legislator_rows, values):
     """Member_Stats grid from LIS's closed sessions + the bill tab (legislators/va_job.py) -> (grid, stats). grid is
     None when the previous tab must stay (no active session, an authorization halt); anything LIS fails to give whole
@@ -214,8 +240,13 @@ def main(argv):
     if dry or sheet is None:
         return 1 if roster_failed or stats_failed else 0
     import sheet_replace
-    if roster_grid is not None:
-        sheet_replace.replace_or_create(sheet, ROSTER_TAB, roster_grid, width=8)   # ONE request (audit #179)
+    if roster_grid is None:
+        dropped = drop_older_roster(sheet, roster_stats.get("roster_session", ""))
+        if dropped:
+            print(f"::warning::{ROSTER_TAB}: the members of {dropped} are not shown for {roster_stats['roster_session']}")
+    else:
+        sheet_replace.replace_or_create(sheet, ROSTER_TAB, roster_grid, width=8,   # ONE request (audit #179)
+                                        cells={ROSTER_MARK: json.dumps({"list_session": roster_stats.get("roster_session", "")})})
         print(f"{ROSTER_TAB}: ok ({roster_stats['roster_seats']} seats, {roster_stats['roster_committees']} committees)")
     if stats_grid is not None:
         sheet_replace.replace_or_create(sheet, STATS_TAB, stats_grid)   # ONE request; every column (no stale "Stats 2")

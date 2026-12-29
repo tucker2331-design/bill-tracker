@@ -1,6 +1,6 @@
 ---
 tags: [testing, prediction, virginia, pennsylvania]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 answers: how do we know a forecast was made before the vote | how will the 2027 forecasts be scored | can someone change a forecast afterwards | how will we notice a forecast getting worse | when do Pennsylvania co-sponsors sign on
 open_loop: the daily job is built but switched off; it waits for the owner's yes, and Virginia's half also waits for the War Room's 2027 job (PR 396)

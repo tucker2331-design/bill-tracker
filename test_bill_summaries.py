@@ -94,6 +94,16 @@ def main():
     check("a failed write raises and leaves the old tab, no new hash",
           raised and fws.cells == {"A1": "old summaries"}, f"{fws.cells}")
 
+    # A later session starts its bill numbers again: last session's HB1 must not stand under this one's (assumptions_audit #224)
+    for stamp, session, dropped in (("20271:abc", "20281", True), ("20281:abc", "20281", False), ("20281:abc", "20271", False),
+                                    ("0a1b2c", "20281", False), (None, "20281", False), ("20271:abc", "", False)):
+        kws = mock.Mock(row_count=9, col_count=8)
+        kws.acell.return_value = mock.Mock(value=stamp)
+        gone = bt.write_bill_summaries(mock.Mock(**{"worksheet.return_value": kws}), [], st0, session)
+        blank = kws.batch_update.called and not any(any(r) for d in kws.batch_update.call_args[0][0] for r in d["values"])
+        check(f"no new summaries, saved stamp {stamp}, session {session or 'unknown'}: {'blanked' if dropped else 'kept'}",
+              gone is dropped and bool(blank) is dropped)
+
     ts = open("web/src/data/summaries.ts").read()
     m = re.search(r"EXPECTED_HEADER = \[([^\]]*)\]", ts)
     app_header = re.findall(r'"([^"]*)"', m.group(1)) if m else None
