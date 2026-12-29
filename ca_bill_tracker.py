@@ -116,15 +116,19 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
         prior = publish_breaker.read_prior(_bt, COMPLETENESS_CELL)
     except gspread.exceptions.WorksheetNotFound:
         _bt, prior = None, None
-    ok, why, held = publish_breaker.judge(prior, comp.get("session_code"), comp.get("records_written", len(records)))
-    comp["publish_breaker"], comp["publish_held_runs"] = why, 0
+    ok, why, held = publish_breaker.judge(prior, comp.get("session_code"), comp.get("records_written", len(records)),
+                                          state="CA", today=datetime.datetime.now(pytz.timezone(CA.timezone)).date(),
+                                          new_bills=[r[0] for r in rows[1:]],
+                                          published=(lambda: _bt.col_values(1)[1:]) if _bt is not None else None)
     if not ok:
         publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
         comp["publish_held_runs"] = held["runs"]
         print(f"::error::CA {TAB} NOT replaced: {why}; the previous {prior.get('records_written')} bills stay on the site")
     else:
-        if why.startswith("accepted"):
-            print(f"::warning::CA {TAB} published a lower bill count: {why}")
+        rows = publish_breaker.keep_rows(_bt, rows, held)
+        publish_breaker.note(comp, why, held, comp["checked_at_utc"])
+        if held or why.startswith("ok, but"):
+            print(f"::warning::CA {TAB}: {why}")
         old_roster = publish_breaker.roster_outdated(comp, prior, roster is not None)
         # ONE request (audit #179): rows over A..V with blanks down to the last row (old rows past today's universe go),
         # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.

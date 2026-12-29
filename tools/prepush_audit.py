@@ -192,6 +192,8 @@ docs/workflow/three_phase_protocol.md):
   +   Callers: a changed column, signature or setting is updated everywhere it is used?
   +   States: anything here true only for one state that belongs in that state's settings?
   +   Missing identity, setting or empty result: refused, never treated as valid?
+  +   Quieter alarm: if this accepts, delays or narrows a signal, which REAL failure looks the same, and where is the test that
+      plants it and sees it ring? "Usually harmless" is not an answer.
   +   Kept data: anything kept until the next good read says which session it is from (assumptions_audit #223, #224)?"""
 
 

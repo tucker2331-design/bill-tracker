@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] fix | Alarms rebuilt so none goes quiet on a real problem
+The owner sent back the 2026-12-28 alarm fixes: they accepted what is usually harmless. Each was tested by planting the real failure that looks the same. A bill once published now stays until its session ends, and a site left on an old session rings the day after the new one convenes.
+- **Decided:** the owner: no signal is covered up because it is usually harmless, [[workflow/rules_register]]; release once each change meets that, with no second yes
+- **Learned:** six real failures the first version would have hidden, [[state/open_anti_patterns]] #24; when each state must have moved, [[architecture/publish_breaker]]
+- **Ideas:** none
+- **Left over:** two checks that still accept "the same three times", [[state/open_anti_patterns]] #28; Virginia's calendar and committee codes get the same test next, [[state/current_status]]
+
 ## [2026-12-29] cleanup | New York's notes brought up to date, and finished one-time jobs put away
 Second pass of the "organizing" job. New York's status page described June; its June probe results were stuck in an unmerged pull request (#175). California's settings file still said "not live yet". No site, scheduled job or alarm changed.
 - **Decided:** none

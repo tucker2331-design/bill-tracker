@@ -31,6 +31,7 @@ gives.
 2. **Run for years alone, and never fail silently.** Every error, missing value and dropped row leaves a visible, counted
    signal. If a whole feed looks wrong (a sharp drop, a missing column, a frozen date), keep the last good data, stop and
    alert. If one row is wrong, show it as unknown and count it. New data gets an outside check against its source.
+   Never quiet a signal because it is usually harmless: tell the real problem apart every time, or keep it showing.
 3. **Use the source's own codes and IDs, never the wording of its text,** for anything a user sees. A wrong guess or a hidden
    row costs a lobbyist more than an honest "unknown". Reading text is allowed only for internal checks. Some older code
    still falls back to word lists: keep those correct, and don't add new ones.

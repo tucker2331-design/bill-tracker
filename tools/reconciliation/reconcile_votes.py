@@ -108,6 +108,19 @@ def _norm(s):
 _LEDGER_DETECTOR = "reconcile_votes"
 
 
+def detector_for(session):
+    """Each session's mismatches are their own incident (2026-12-29). Under one name for all, the next session's first pass closed the
+    last one's open mismatch as "recovered", though nobody had repaired it. Now only a pass on the SAME session closes it. Left open, it stays on
+    Health: the wrong rows are in the archive tab Session_<code>, and nothing but a repair ends it (open_anti_patterns #24)."""
+    return f"reconcile_votes {session}"
+
+
+def _judge_as(session):
+    global _LEDGER_DETECTOR
+    _LEDGER_DETECTOR = detector_for(session)
+
+
+
 _LEDGER_ERRORS: list = []   # ledger calls that raised in THIS module's wrapper (counted, see _finish)
 
 
@@ -172,6 +185,7 @@ def main():
         return 0
     args.session = session
     print(f"Sheet1 holds session {session} (Sheet1!{SESSION_CELL}, written by the calendar worker after its LIS probe).")
+    _judge_as(session)
     ci = {c: i for i, c in enumerate(rows[0])}
     g = lambda r, c: (r[ci[c]] if c in ci and ci[c] < len(r) else "")
     targets = []
@@ -312,7 +326,7 @@ def main():
     if ok:
         _ledger_close("accuracy")
     else:
-        _ledger("accuracy", f"vote mis-attribution drift {verdict.describe()} exceeds {args.max_drift:.2f}% "
+        _ledger("accuracy", f"session {session} (kept in Session_{session} once it ends): vote mis-attribution drift {verdict.describe()} exceeds {args.max_drift:.2f}% "
                             f"vs the MinutesBook oracle ({drift} row(s))")
     return 0 if ok else 1
 

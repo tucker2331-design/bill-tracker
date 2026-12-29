@@ -2619,6 +2619,61 @@ def read_sheet_session_floor():
         return ""
 
 
+def session_has_bills(http_session, code):
+    """Does LIS list a bill in session `code`? True / False (an empty list, or LIS's own "no such session"), None = no clear
+    answer. Asked only when the choice would leave the published session, so a quiet day makes no extra request."""
+    try:
+        res = http_session.get(_SESSION_PROBE_URL, headers=HEADERS, params={"sessionCode": code}, timeout=15)
+        body = res.json()
+    except (requests.exceptions.RequestException, ValueError) as e:
+        print(f"⚠️ [API_FAILURE] session {code}: LIS's bill list could not be read ({type(e).__name__}: {e})")
+        return None
+    if res.status_code == 400 and isinstance(body, dict) and body.get("ResourceNotFound"):
+        return False                      # measured 2026-12-28 on a session that does not exist yet (20281)
+    if res.status_code != 200:
+        print(f"⚠️ [API_FAILURE] session {code}: LIS's bill list answered HTTP {res.status_code}")
+        return None
+    bills = body.get("Legislations") if isinstance(body, dict) else body
+    return len(bills) > 0 if isinstance(bills, list) else None
+
+
+def session_problems(choice):
+    """What LIS says about sessions that we did not follow and that a person must see: [(category, words)]. Pure. "No bills yet" is
+    LIS's own answer and stays apart (`waiting`): session_gate.verdict fails it from the day after the session convenes."""
+    out = []
+    if choice["too_early"]:
+        out.append(("DATA_ANOMALY", f"LIS flags session(s) that cannot have begun yet: {', '.join(choice['too_early'])}"))
+    if choice["unread"]:
+        out.append(("API_FAILURE", choice["unread"]))
+    if choice["also_open"]:
+        out.append(("DATA_ANOMALY", f"LIS also has session(s) {', '.join(choice['also_open'])} open; the site shows one session at a time and "
+                                    f"keeps the regular one until its bills are finished ({choice['regular_ends']}), so any bills there are not shown"))
+    return out
+
+
+def follow_session(http_session, sessions, floor_code, now):
+    """choose_session, plus the proof a NEW session needs before anything is replaced: it holds a bill. Without that proof the
+    published session goes on being read, so the site keeps updating while LIS is early, wrong or silent (#24)."""
+    without: list = []
+    empty: list = []
+    unread: list = []
+    while True:
+        choice = choose_session(sessions, floor_code=floor_code, current_year=now.year, today=now.date(), without=without)
+        code = lis_session_code(choice["session"]) if choice["session"] else ""
+        if choice["too_early"] and not without:
+            print(f"⚠️ [DATA_ANOMALY] LIS flags session(s) that cannot have begun yet: {', '.join(choice['too_early'])}; not followed")
+        choice["waiting"], choice["unread"] = "; ".join(empty), "; ".join(unread)
+        if not (floor_code and code) or code == lis_session_code({"SessionCode": floor_code}) or choice["held_back_from"]:
+            return choice
+        found = session_has_bills(http_session, code)
+        if found:
+            return choice
+        said = f"LIS points to session {code}, which " + ("lists no bills yet" if found is False else "could not be checked")
+        print(f"⚠️ [{'TIMING_LAG' if found is False else 'API_FAILURE'}] {said}; still reading {floor_code}")
+        without.append(code)
+        (empty if found is False else unread).append(said)
+
+
 def get_active_session_info(http_session, floor_code=None):
     """`floor_code`: the session the live sheet holds; the choice never moves below it. None = read it from
     Sheet1!V1 here (both the calendar worker and bill_tracker call this, and both write the same workbook)."""
@@ -2682,7 +2737,7 @@ def get_active_session_info(http_session, floor_code=None):
             # The old "first flagged row in list order" switched 20261 → 20251 → 20261 on 2026-12-09/11.
             if floor_code is None:
                 floor_code = read_sheet_session_floor()
-            choice = choose_session(sessions, floor_code=floor_code, current_year=now.year)
+            choice = follow_session(http_session, sessions, floor_code, now)
             LAST_SESSION_CHOICE.update(choice, floor=floor_code or "")
             print(f"📡 Session choice: {choice['reason']} (LIS flags: {', '.join(choice['flagged']) or 'none'}; "
                   f"sheet holds: {floor_code or 'unknown'}"
@@ -2693,7 +2748,8 @@ def get_active_session_info(http_session, floor_code=None):
                 start, end, (convenes, last_day) = extract_dates(s)
                 return {"code": lis_session_code(s), "start": start, "end": end + timedelta(days=14),
                         "is_active": bool(s.get('IsActive')), "convenes": convenes, "last_day": last_day,
-                        "held_back_from": choice["held_back_from"]}, True, False
+                        "held_back_from": choice["held_back_from"], "waiting": choice["waiting"],
+                        "problems": session_problems(choice)}, True, False
             if choice["held_back_from"]:
                 # LIS points only at an OLDER session and the sheet's own session is not listed: no session we
                 # may follow. Report it as "online but underivable" — the caller's CRITICAL names the reason.
@@ -4744,8 +4800,10 @@ def session_follow_gate(active_code, http_session, worksheet=None):
     # 200 — confirm a non-empty body (an authorized-but-empty session would be odd; treat empty as inconclusive).
     try:
         body = resp.json()
-        nonempty = bool(body) and (len(body) > 0 if isinstance(body, (list, dict)) else True)
-    except Exception:
+        _bills = body.get("Legislations", body) if isinstance(body, dict) else body   # an empty list inside is empty too
+        nonempty = bool(_bills)
+    except ValueError as e:   # not JSON (requests raises a ValueError)
+        print(f"⚠️ [API_FAILURE] the session probe's answer is not JSON ({e}); judged by whether it holds any text")
         nonempty = bool((resp.text or "").strip())
     if not nonempty:
         return False, (f"probe for session {code} returned 200 but an EMPTY body — inconclusive; halting this "
@@ -5363,6 +5421,14 @@ def run_calendar_update():
                 status="CRITICAL", category="DATA_ANOMALY", severity="CRITICAL",
                 dedup_key=f"session_choice_held::{session_data['held_back_from']}->{ACTIVE_SESSION}")
 
+        # These leave the published session running and clear by themselves (session_gate.py, open_anti_patterns #24).
+        if session_data.get("waiting"):
+            push_system_alert(f"🧭 {session_data['waiting']}. Still reading {ACTIVE_SESSION}.",
+                              status="WARN", category="TIMING_LAG", severity="WARN", dedup_key="session_waiting")
+        for _cat, _words in session_data.get("problems") or []:
+            push_system_alert(f"🧭 {_words}. Still reading {ACTIVE_SESSION}.",
+                              status="WARN", category=_cat, severity="WARN", dedup_key=f"session_problem::{_words}")
+
     # LIS API AUTHORIZATION GATE (ban-safe — docs/knowledge/lis_api_authorization.md).
     # MUST run before the first LIS data call (build_committee_maps just below) so an
     # unauthorized session never touches the API/blob — that risks a ban. NOTE:
@@ -5610,7 +5676,7 @@ def run_calendar_update():
         print(f"🛑 Could not read sheet-session marker Sheet1!{SHEET_SESSION_CELL}: {_ss_read_err}. "
               f"Failing the cycle so Sheet1 is not overwritten before a possible rollover is archived.")
         raise
-    if _sheet_session and is_backwards(ACTIVE_SESSION, _sheet_session):
+    if _sheet_session and is_backwards(ACTIVE_SESSION, _sheet_session, datetime.now(pytz.timezone("America/New_York")).date()):
         # Backstop (audit #163): the session choice never moves below Sheet1!V1, but a cycle whose early V1 read
         # failed, or the offline year-derived fallback, could still land on an older session. Never archive the
         # live sheet under a NEWER session's name to overwrite it with an OLDER one: fail the cycle, keep Sheet1.
