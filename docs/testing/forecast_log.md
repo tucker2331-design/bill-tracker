@@ -75,5 +75,5 @@ in 2026. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2
 - Virginia's own action file and the source the forecasts learned from agree on 609 of 610 money-committee bills in 2026.
 
 ## To switch it on
-The owner says yes to: a daily job per state, permission for that job to write seals to this repo, one more daily read of files other jobs already read, and Slack messages when a warning rings. The job file waits in a draft pull request. Virginia's half needs PR 396 merged first.
+The owner says yes to: a daily job per state, permission for that job to write seals to this repo, one more daily read of files other jobs already read, and Slack messages when a warning rings. The job file waits in a draft pull request (`forecast_log.yml`: started by hand only, and even then it only prints counts unless told to write). Turning it on means adding its schedule there and its line in [[knowledge/lis_api_safety]]. Virginia's half needs PR 396 merged first.
 **What waiting costs:** Pennsylvania's bills start being filed in January. A forecast or a signing date missed then can't be made up.

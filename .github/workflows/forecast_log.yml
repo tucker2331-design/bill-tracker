@@ -1,0 +1,82 @@
+name: "ALL · Votes · Update — forecast record"
+# Each run says what it did, so the Health guard can count a manual live write as proof the job works (audit #209).
+run-name: "ALL · Votes · Update ${{ inputs.mode == 'write' && '· live write' || '· test run' }}"
+
+# SWITCHED OFF: no schedule. It runs only when someone starts it, and only "write" saves anything. The owner decides whether it runs daily.
+# What it does: saves what each locked 2027 forecast says before the vote, seals it, and scores it once the vote happens (docs/testing/forecast_log.md).
+# Also saves Pennsylvania's co-sponsor lists whenever they change, so signing dates are known from 2027 on.
+# Sources: Pennsylvania's one bulk export through the shared hourly fetch cache; Virginia's two bulk files, as the War Room job reads them. Nothing new is contacted.
+# Internal: no page shows any of it. The logs print counts only.
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "Which state's forecasts"
+        type: choice
+        default: pa
+        options: [pa, va]
+      mode:
+        description: "write = save and seal; dry-run = forecast and print counts only"
+        type: choice
+        default: dry-run
+        options: [dry-run, write]
+
+permissions:
+  contents: write     # only to add seals (fingerprints, no forecasts) under refs/seals/; it never writes to a branch
+
+concurrency:
+  group: ${{ inputs.state == 'pa' && 'pa-bill-tracker' || 'war-room-calls' }}      # one request at a time to each state's site, shared with the job that reads it
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"      # the locked forecasts' own version of scikit-learn needs it
+      - name: Install
+        run: pip install --quiet -c constraints.txt numpy pandas scikit-learn gspread google-auth requests pytz beautifulsoup4 pdfplumber pyyaml
+      - name: Restore Pennsylvania's fetch cache (keeps the hourly cap across jobs)
+        if: ${{ inputs.state == 'pa' }}
+        uses: actions/cache@v4
+        with:
+          path: .pa_cache
+          key: pa-fetch-${{ github.run_id }}
+          restore-keys: pa-fetch-
+      - name: Restore Virginia's past sessions (pinned bytes)
+        if: ${{ inputs.state == 'va' }}
+        uses: actions/cache@v4
+        with:
+          path: tools/historical_cache/openstates_va/*.zip
+          key: openstates-va-${{ hashFiles('tools/historical_cache/openstates_va/manifest.json') }}
+      - name: Fetch any missing Virginia session, refusing bytes that differ from the manifest
+        if: ${{ inputs.state == 'va' }}
+        run: python3 tools/historical_cache/fetch.py fetch-openstates
+      - name: Save, seal and score
+        env:
+          PYTHONUNBUFFERED: "1"
+          OMP_NUM_THREADS: "1"        # same answers on every machine
+          PA_CACHE_DIR: .pa_cache
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          GITHUB_TOKEN: ${{ github.token }}
+          STATE: ${{ inputs.state }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "write" ]; then python3 -u tools/forecast_log/run.py "$STATE"; else python3 -u tools/forecast_log/run.py "$STATE" --dry; fi
+      - name: Tell Slack the job failed
+        if: ${{ failure() && inputs.mode == 'write' && github.ref == 'refs/heads/main' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "::warning::SLACK_WEBHOOK_URL is not set; the failure was not posted"; exit 0; fi
+          python3 -c 'import json, os, urllib.request
+          body = json.dumps({"text": "WARN [FORECAST_LOG/DATA_ANOMALY] ALL · Votes · Update stopped: a forecast is doing worse than in testing, or the record could not be saved. No site is affected. " + os.environ["RUN_URL"]}).encode()
+          req = urllib.request.Request(os.environ["SLACK_WEBHOOK_URL"], data=body, headers={"Content-Type": "application/json"})
+          urllib.request.urlopen(req, timeout=10)' || echo "::warning::Slack post failed"
