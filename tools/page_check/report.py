@@ -104,6 +104,7 @@ def read(folder: str) -> dict:
 
 
 def tell(folder: str, url: str, hook: str | None) -> int:
+    """hook: Slack's address, or None for a test run. An EMPTY one is a real run whose address is gone: never a quiet pass."""
     results = read(folder)
     for st, got in results.items():
         for words, pages in problems(st, got):
@@ -113,7 +114,10 @@ def tell(folder: str, url: str, hook: str | None) -> int:
         print(text)
         if hook and watch.patiently(lambda t=text: watch.post(hook, t), "posting to Slack")[1]:
             failed += 1
-    print(f"{len(todo)} problem(s)" + ("" if hook else "; not sent, this is a test run") if todo else f"every page of {', '.join(results)} opened and was fine")
+    print(f"{len(todo)} problem(s)" + ("; not sent, this is a test run" if hook is None else "") if todo else f"every page of {', '.join(results)} opened and was fine")
+    if hook == "":
+        print("::error::[CRITICAL/API_FAILURE] [page_check] SLACK_WEBHOOK_URL is empty in GitHub's settings, so nobody can be told what the pages say")
+        return 1
     if failed:
         print(f"::error::[CRITICAL/API_FAILURE] [page_check] Slack did not take {failed} of {len(todo)} messages; page_watch.yml says so at its next look")
     return 1 if failed else 0
@@ -143,7 +147,7 @@ def look(repo: str, token: str, now, get=watch._get) -> dict:
 
 def main(argv: list) -> int:
     if argv[:1] == ["tell"]:
-        return tell(argv[1], os.environ.get("RUN_URL", ""), os.environ["SLACK_WEBHOOK_URL"] if os.environ.get("REAL") == "true" else None)
+        return tell(argv[1], os.environ.get("RUN_URL", ""), os.environ.get("SLACK_WEBHOOK_URL", "").strip() if os.environ.get("REAL") == "true" else None)
     if argv[:1] == ["say"]:
         with open(os.environ["SAY"], encoding="utf-8") as f:
             text = f.read()

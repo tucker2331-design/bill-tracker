@@ -73,6 +73,7 @@ ok(len(msgs) == 1 and all(f"{st}, 1 page" in msgs[0] for st in ALL), "the same p
 _, msgs = run({**day, "PA": {**good("PA"), "problems": [{"where": "/", "what": "script error: " + w} for w in "abcdefghij"]}})
 ok(len(msgs) == R.AT_MOST and "5 more problems" in msgs[-1], f"many problems: the last message says how many are left: {msgs[-1]}")
 ok(run({**day, "PA": broken}, hook=None) == (0, []), "a test run sends nothing")
+ok(run({**day, "PA": broken}, hook="") == (1, []) and run(day, hook="") == (1, []), "a real run whose Slack address is gone fails, on a clean day too")
 
 
 def refuse(hook, text):

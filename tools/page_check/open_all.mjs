@@ -127,7 +127,7 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
           if (hole) wrong.push(`a value is missing its text: ${hole.match(NOT_FILLED_IN)[0]}`);
           for (const l of got.links) if (!links.has(l)) links.set(l, path);
           opened[kind]++;
-        } catch (e) { wrong.push(`could not be opened: ${e.message.split("\n")[0].slice(0, 160)}`); }
+        } catch (e) { wrong.push(`could not be opened: ${(e?.message || String(e)).split("\n")[0].slice(0, 160)}`); }
         wrong.push(...new Set(seen.splice(0)));
         for (const w of wrong) problem(path, w);
         row = wrong.length ? row + 1 : 0;

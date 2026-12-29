@@ -136,10 +136,10 @@ def check_ray2_backup(files, fails):
 
 def check_half_merged(fails):
     """No tracked file may still hold the lines git writes when two versions clash (PR 426: one reached a pull request)."""
-    out = subprocess.run(["git", "grep", "-nIE", "^(<{7}|>{7}|[|]{7}) "], capture_output=True, text=True)
+    out = subprocess.run(["git", "grep", "-nIE", "^(<{7}|>{7}|[|]{7}) "], capture_output=True)
     if out.returncode not in (0, 1):      # 1 = none found
-        fails.append(f"could not look for half-merged files: {out.stderr.strip()[:200]}")
-    for ln in out.stdout.splitlines():
+        fails.append(f"could not look for half-merged files: {os.fsdecode(out.stderr).strip()[:200]}")
+    for ln in os.fsdecode(out.stdout).splitlines():
         fails.append(f"half-merged file, both versions are still in it: {ln[:120]}")
 
 
