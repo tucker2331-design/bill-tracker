@@ -30,6 +30,7 @@ CA = StateConfig(
     # House/Senate); California calls it the Assembly — a DISPLAY label (CHAMBER_DISPLAY below), never a code path.
     # "H" = the Assembly's House Resolutions (HR).
     chambers={"A": "House", "S": "Senate", "H": "House"},
+    seats={"House": 80, "Senate": 40},
     stages=(
         Stage("introduced", "Introduced"),
         Stage("committee1", "Committee"),

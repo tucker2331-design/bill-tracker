@@ -159,16 +159,55 @@ check("CA's 580 -> 472 fails once, as one line about the list", (len(f), "the li
 b = prof(472)
 f, _ = run(base + [a], b)
 check("…and again on the second check", len(f), 1)
-c = prof(472)
-f, n = run(base + [a, b], c)
-check("…and is taken as real on the third", (f, any("taken as a real change" in x for x in n)), ([], True))
-f, _ = run(base + [a, b, c], prof(472))
-check("…and stays quiet", f, [])
-old = [prof(472) for _ in range(10)]
-for o in old:
-    o["flags"] = list(HDR)                       # the ten failing runs already in CA's live history
+past = list(base)
+for _ in range(40):
+    past.append(prof(472))
+    f, _ = run(past[:-1], past[-1])
+check("…and on the fortieth: repeating proves nothing", any("the list shrank" in x for x in f))
+old = [prof(472) for _ in range(3)]
+old[2]["rows_accepted"] = True                   # accepted live on 2026-12-26, under the old rule
 f, _ = run(base + old, prof(472))
-check("the live history (ten flagged runs) clears on the next check", f, [])
+check("CA's list, accepted before, stays quiet", f, [])
+
+# who left? 40 members with 5 seats each; a title on the first seat of every 4th
+LIST = ["Chamber", "Committee", "MemberId", "Role"]
+
+
+def seats(members, session="", title=lambda m: m % 4 == 0):
+    p = S.profile([LIST] + [["House", f"C{k}", f"M{m}", "Chair" if title(m) and k == 0 else ""] for m in members for k in range(5)],
+                  unique_key=False)
+    p["list_session"] = session
+    return p
+
+
+def lived(steps, was="20261"):
+    """[failures] per check: 8 good ones, then the steps (list, who serves)."""
+    seen = [seats(range(40), was) for _ in range(S.LEARN_MIN)]
+    out = []
+    for cur, serving in steps:
+        out.append(S.judge(cur, seen, people={"serving": {f"M{m}" for m in serving}, "seats": 40})[0])
+        seen.append(cur)
+    return out
+
+
+now = [m for m in range(43) if m not in (0, 4, 8)]                          # three left, three came and have no committee yet
+got = lived([(seats([m for m in range(40) if m not in (0, 4, 8)], "20261"), now)] * 6)
+check("members who left take their seats and titles with them: quiet at once, and after", got, [[]] * 6)
+got = lived([(seats(range(3, 40), "20261"), range(40))] * 20)
+check("PLANTED: three who still serve lose their seats: rings 20 of 20", (all(got), "M0, M1, M2" in got[-1][0]), (True, True))
+got = lived([(seats(range(20), "20261"), range(20))] * 20)
+check("PLANTED: both lists lose the same half: rings 20 of 20", (all(got), "20 of 40 seats" in got[-1][0]), (True, True))
+gone = [m for m in range(40) if m not in (0, 4, 8)]
+got = lived([(seats(gone, "20261", title=lambda m: False), now)] * 3)
+check("PLANTED: the titles go in the same check as the people: rings", all(any("Role" in x for x in g) for g in got))
+got = lived([(seats(gone, "20261", title=lambda m: False), now), (seats(gone[:18], "20261"), now)])
+check("PLANTED: both at once, then half the list with its titles back: rings", "the list shrank" in " ".join(got[1]))
+got = lived([(seats(range(3, 40), "20271", title=lambda m: m % 9 == 0), range(3, 43))] * 12)
+check("a new session's list with other chairs: quiet", got, [[]] * 12)
+got = lived([(seats(range(10), "20271"), range(40))] * 12)
+check("PLANTED: a new session's list that is a fragment: rings 12 of 12", all(got))
+check("nobody to compare with: rings", bool(S.judge(seats(range(20)), [seats(range(40)) for _ in range(9)])[0]))
+
 f, _ = run(base, prof(580, party=300))
 check("a half-empty column in a full-size list still fails", any(x.startswith("Party filled") for x in f))
 f, _ = run(base + [a, b], prof(472, party=200))
@@ -176,20 +215,16 @@ check("a half-empty column in a shorter list still fails", any(x.startswith("Par
 half = [prof(580, party=113) for _ in range(S.LEARN_MIN)]            # CA's Role column: 113 of 580, then 84 of 472
 short = [prof(472, party=84) for _ in range(3)]
 short[0]["flags"] = short[1]["flags"] = ["Party"]
-f, _ = run(half + short[:2], short[2])
-check("a column that stood still with the accepted list is accepted with it", (f, short[2].get("rows_accepted")), ([], True))
+short[2]["rows_accepted"] = True
 f, _ = run(half + short, prof(472, party=84))
 check("…and stays quiet", f, [])
 f, _ = run(half + short, prof(472, party=60))
 check("…but a later fall from that level still fails", any(x.startswith("Party filled in 60 rows, down from 84") for x in f))
-f, _ = run(base + [a, b, c] + [prof(580)] * 3, prof(560))
+f, _ = run(base + old + [prof(580)] * 3, prof(560))
 check("after an acceptance, a full column in a list that grew and shrank a little is quiet", f, [])
 back = [json.loads(json.dumps(prof(580))) for _ in range(2)]
-f, _ = run(base + [a, b, c] + back, prof(472))
+f, _ = run(base + old + back, prof(472))
 check("…and a big fall is one line about the list, not one per column", (len(f), "the list shrank" in f[0]), (1, True))
-moving = [prof(472, party=n) for n in (92, 92, 50)]
-f, _ = run(half + moving[:2], moving[2])
-check("a column still falling when the list is accepted is not accepted", any(x.startswith("Party filled") for x in f))
 f, _ = run(base, prof(570))
 check("ten members leaving is normal", f, [])
 
