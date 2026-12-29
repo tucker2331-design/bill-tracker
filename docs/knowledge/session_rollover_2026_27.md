@@ -23,6 +23,11 @@ Ordered by harm times likelihood. Updated 2026-12-29. Release dates: [[state/cur
 
 California already changed sessions on December 7 and holds real 2027-28 data. New York changes over by itself on January 1, once its 2027 list has a bill. Every test runs on five later dates, up to two years ahead, each time code changes (`tools/future_dates.py`).
 
+## Is the finished session kept? (2026-12-29)
+Yes, from now on, in every state: each bill job saves and checks it first, and the new session waits if that fails ([[architecture/session_archive]]). **After Jan 5** run `ALL · Archive · Update` with `check`: the archive should hold a "PA 2025_0" copy of every tab. New York's 2025 can be replaced from Jan 1, so its copy is made first.
+
+**California's 2025-26 can be rebuilt.** The state still publishes `pubinfo_2025.zip` (1.2 GB, last changed 2026-11-29). Read with our own California reader on 2026-12-29 it gave 5,040 bills of the 5,040 it declares (1,830 signed, 243 vetoed), no row with a wrong field count, and 25,171 calendar rows. Not yet written anywhere. Committee members came from another source and are not in that file.
+
 ## The plan, as first checked
 Checked 2026-11-20 (owner priority: session-critical bill tracking first). Dates follow each state's constitutional
 rule [asserted: CA Art. IV §3(a) — sine die Nov 30 of even years, convenes the first Monday in December; PA Art. II

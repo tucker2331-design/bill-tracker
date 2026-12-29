@@ -41,6 +41,7 @@ import gspread
 import requests
 
 import publish_breaker
+import session_copy
 
 
 OPENLEG_BASE_URL = "https://legislation.nysenate.gov/api/3"
@@ -1063,6 +1064,8 @@ def publish_to_worksheet(ws: Any, rows: List[List[Any]], records: List[Dict[str,
                                           session_key="session_year", state="NY",
                                           today=_dt.datetime.now(ZoneInfo("America/New_York")).date(),
                                           new_bills=[r[0] for r in rows[1:]], published=lambda: ws.col_values(1)[1:])
+    ok, why, held = session_copy.gate((ok, why, held), ws, "NY", prior, completeness.get("session_year"), len(records),
+                                      _dt.datetime.now(ZoneInfo("America/New_York")).date(), session_key="session_year")
     if not ok and prior is not None and held is not None:
         publish_breaker.hold(ws, NY_COMPLETENESS_CELL, prior, held, why, completeness.get("checked_at_utc", ""))
         _alert("CRITICAL", "DATA_ANOMALY", f"NY publish held: {why}. The published list stays as it was.")
