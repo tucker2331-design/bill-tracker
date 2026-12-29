@@ -51,7 +51,12 @@ Pennsylvania 2025-26 and Virginia 2026, each cut back to what was known on the d
 
 **The whole run, day after day** (fetch, forecast, save, read back, seal, score) also worked: four days of Pennsylvania's session and two of Virginia's. On June 2, 2025 it had scored 539 Pennsylvania bills. When one saved time was then edited, the next run refused to add anything.
 
-**What a rehearsal can't show:** Pennsylvania's titles and co-sponsor lists can't be turned back to the day, so there the past forecasts saw a few late signers. The sheet and GitHub were stand-ins.
+**What a rehearsal can't show:** Pennsylvania's titles and co-sponsor lists can't be turned back to the day, so there the past forecasts saw a few late signers. The sheet and GitHub were stand-ins there; the first real run is below.
+
+## The first real runs (2026-12-29)
+- **Trial on the 2025-26 session, real sheet and real GitHub seal:** 2,981 forecasts saved, read back the same, and sealed about two minutes later with GitHub's own time and signature (`refs/seals/pa-trial`). A second trial read them again, found them unchanged against the seal, and added nothing.
+- **A real run:** the state still lists only 2025-26, so it ended without saving anything, as it should.
+- **Not proven yet:** a second day's forecasts added below the first on the real sheet, scoring a real answer, and the Slack message. The first 2027 bills will show the first two.
 
 ## Run it at night, not in the morning
 Virginia often votes on a bill the day after approving it. A run after the day's votes and before midnight would have been in time for all 3,857 next votes in 2026 (2,868 in 2025); a next-morning run for 93% (92%). Money committee: 98% against 93%
