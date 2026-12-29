@@ -35,6 +35,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
+| Forecasts: a nightly job that saves each locked 2027 forecast before the vote, seals it and scores it, and keeps Pennsylvania's co-sponsor lists as they change? Built and rehearsed, switched off; shows nothing on a site. Recommended yes | **early January** | [[testing/forecast_log]] |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |

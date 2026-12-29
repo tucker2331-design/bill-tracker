@@ -1,0 +1,79 @@
+---
+tags: [testing, prediction, virginia, pennsylvania]
+updated: 2026-12-28
+status: active
+answers: how do we know a forecast was made before the vote | how will the 2027 forecasts be scored | can someone change a forecast afterwards | how will we notice a forecast getting worse | when do Pennsylvania co-sponsors sign on
+open_loop: the daily job is built but switched off; it waits for the owner's yes, and Virginia's half also waits for the War Room's 2027 job (PR 396)
+---
+
+# The forecast record: saved before the vote, sealed, scored by itself
+
+The forecasts locked for 2027 were written to be run once, after the session. Nothing would have shown that an answer came before the vote. This record does (`tools/forecast_log/`). **No page shows it, and nothing runs until the owner says so.**
+
+## What a daily run does
+1. Stops if any locked file has changed, or if the saved record or its public seals don't agree.
+2. Asks the locked forecasts about what is still open. Each question is asked once, the first run after it comes up. The War Room's first-vote lists are saved again whenever they change, and the last one before the vote counts.
+3. Pennsylvania: also saves each bill's co-sponsor list when it changes. The state's file has no signing dates, so this is the only way to learn them, and they can't be had later.
+4. Adds the forecasts to the `Forecast_Log` tab, reads them back, then sends one line per entry to this repo: its number, time and seal, no forecast. The seal is a fingerprint of that entry and of the one before it.
+5. Scores every question that has been answered into `Forecast_Score`, and fails (Slack) if a warning below rings.
+
+**Why it can't be changed afterwards:** changing, dropping or swapping an entry breaks its seal and all later ones; rewriting the whole tab breaks the match with the seals GitHub received and dated. **The limit:** whoever owns both the sheet and this repo
+could still replace both. It guards against mistakes and doubt, not against us. A forecast counts only from the time its seal was public, and only for a vote on a later day (Eastern time).
+
+## What is recorded
+
+| Forecast | Asked | Scored when |
+|---|---|---|
+| Pennsylvania: out of its first committee (rounds 4, 5, 6) | the day after filing, once the committee is named | the bill is 90 days old: out by then or not |
+| Virginia: first vote, each member | the War Room's daily list | that vote |
+| Virginia: money committee | when the bill arrives there | nine in ten of its bills are settled |
+| Virginia: next party vote, and its weekly version | after each approval | the bill's next vote |
+| Virginia: next floor vote, each member | after a report that sends the bill to the floor | that vote |
+
+Why 90 days: bills that come out do so on many dates, but bills that die only do so at the end. Scoring as answers arrive would make every forecast look too low.
+
+**Not recorded:** the three rejected or superseded first-vote versions and the AI one (held). They can still be scored after the session, as their locks say. Virginia's carried-over bills need no record: that list has been in this repo since before the session.
+
+## The rehearsal
+Pennsylvania 2025-26 and Virginia 2026, each cut back to what was known on the day.
+
+**Asked before the event, the locked forecasts say what they say afterwards:**
+
+| Forecast | Asked early and later answered | Same side as when asked afterwards | Right, asked early | Right, asked afterwards |
+|---|---|---|---|---|
+| Pennsylvania, round 4 (ever out, by the session's end) | 3,727 bills on 16 dates | 99.4% | 80.8% | 80.8% |
+| Pennsylvania, round 5 | same | 99.5% | 81.1% | 81.2% |
+| Pennsylvania, round 6 | same | 99.4% | 81.6% | 81.4% |
+| Virginia, money committee | 544 on 11 dates | 99.1% | 73.4% | 73.5% |
+| Virginia, next party vote | 3,324 | 99.9% | 87.0% | 87.0% |
+| Virginia, weekly version | 3,427 | 99.9% | 86.9% | 87.0% |
+| Virginia, next floor vote (share of a bill's members, not each one) | 1,910 votes | 99.9% | 97.0% | 97.0% |
+
+**The whole run, day after day** (fetch, forecast, save, read back, seal, score) also worked: four days of Pennsylvania's session and two of Virginia's. On June 2, 2025 it had scored 539 Pennsylvania bills. When one saved time was then edited, the next run refused to add anything.
+
+**What a rehearsal can't show:** Pennsylvania's titles and co-sponsor lists can't be turned back to the day, so there the past forecasts saw a few late signers. The sheet and GitHub were stand-ins.
+
+## Run it at night, not in the morning
+Virginia often votes on a bill the day after approving it. A run after the day's votes and before midnight would have been in time for all 3,857 next votes in 2026 (2,868 in 2025); a next-morning run for 93% (92%). Money committee: 98% against 93%
+in 2026. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2025-26 did so within a day of filing.
+
+## The early warnings
+- **Worse than testing.** Each answer is held against how often past forecasts that sure came true (`expected.json`, every number year-ahead), one value per bill. It rings at 3 standard errors beyond a normal session's drift, on 60 bills or more.
+- **Drift is in there because the first version was wrong:** without it, 5 of 15 ordinary past Virginia sessions would have rung. The allowance (0.05) was chosen by looking at those same sessions, so its real false-alarm rate will only be known in use.
+- **Replayed day by day in 2024 to 2026 for the three next-vote forecasts:** it rang on 1 of 263 days looked at (members, one day in March 2026).
+- **How fast it catches damage:** with 30% of a vote forecast's answers scrambled it always rang, typically after 60 to 112 bills. With 15% it usually did, after about 90 to 820.
+- **It is weak for the money committee** (350 to 610 bills, a forecast that is right three times in four): scrambled answers went unnoticed in most sessions. That one has to be judged by its final score.
+- **Gone vague.** A forecast that says "maybe" to everything is honest, so the first warning can't see it. A second one rings when a forecast is sure (81% or more) less than half as often as in its worst tested session. It needs no votes, so it works in the first week.
+
+- **Pennsylvania is slower to show damage.** No false ring in any of its four past sessions, with a smaller allowance (0.025). With 30% scrambled it rang after 630 to 2,500 bills, and with 15% mostly not at all. So there it catches a break, not a gentle slide.
+- **A third stop, for Virginia:** if more recorded votes have no bill than have one, the run stops. In 2026 the state's action file froze, and then new questions would simply not have appeared.
+
+## Found on the way
+- **Three locked Virginia forecasts would not have run on our job's software.** Money committee, next party vote and its weekly version use an option that scikit-learn 1.7.2 (our pinned version) doesn't have. They were made with 1.10.0, which needs
+  Python 3.12. `constraints.txt` now gives 1.10.0 to jobs on Python 3.12, and 1.7.2 to the older ones. The locked files are unchanged.
+- Pennsylvania's forecasts read 400 MB of past vote files for one fact, who sat on each committee. That is now a 17 KB file (`pa_seats.json.gz`), checked to give the same answers.
+- Virginia's own action file and the source the forecasts learned from agree on 609 of 610 money-committee bills in 2026.
+
+## To switch it on
+The owner says yes to: a daily job per state, permission for that job to write seals to this repo, one more daily read of files other jobs already read, and Slack messages when a warning rings. The job file waits in a draft pull request. Virginia's half needs PR 396 merged first.
+**What waiting costs:** Pennsylvania's bills start being filed in January. A forecast or a signing date missed then can't be made up.

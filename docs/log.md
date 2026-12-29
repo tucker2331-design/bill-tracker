@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-28] build | A record of every 2027 forecast, sealed before the vote (switched off)
+Saves, seals, scores and watches the locked forecasts in Virginia and Pennsylvania, and keeps Pennsylvania's co-sponsor lists as they change. Rehearsed on past sessions. Nothing runs and nothing on any site changed.
+- **Decided:** none; the owner decides whether it runs, [[testing/forecast_log]]
+- **Learned:** a Virginia run has to be at night, or it misses the 7% of next votes held the day after; a warning without room for normal drift would ring in ordinary sessions; three locked forecasts needed newer software than our jobs use, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** the job file, in a draft pull request until the owner says yes, [[testing/forecast_log]]
+
 ## [2026-12-28] research | Outside facts for the forecasts: one works for Pennsylvania, none yet for Virginia
 Eleven outside sources listed with their timing and terms; six ideas tested. One session was set aside in each state first. Nothing on any site changed.
 - **Decided:** none; round 6 is locked beside rounds 4 and 5, [[testing/pa_replication]]
