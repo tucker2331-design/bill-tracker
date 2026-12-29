@@ -4,7 +4,10 @@ Every number is year-ahead: each past session forecast from the ones before it. 
 how many were out within DAYS of filing; a live bill is judged once it is that old, whatever happened to it.
 
   python3 tools/forecast_log/expected.py pa|va FILE      one state's past forecasts, saved to FILE (minutes)
-  python3 tools/forecast_log/expected.py table FILE...   the table, from those files
+  python3 tools/forecast_log/expected.py table FILE...   the table, from those files; a stream none of them holds stays as it was, and is named
+
+Virginia's first votes come from the locked model's own replay of 2025 and 2026 (docs/testing/first_vote.md, "Do Virginia's stated chances mean what they say?"), given to `table`
+as {"VA · first vote, members": [{session, bill, group, p, y}]}.
 """
 from __future__ import annotations
 
@@ -90,13 +93,19 @@ def main(argv: list) -> None:
             json.dump({"pa": pa, "va": va}[argv[0]](), fh)
         return
     out = {}
+    if os.path.exists(TABLE):
+        with open(TABLE, encoding="utf-8") as fh:
+            out = json.load(fh)["streams"]
+    kept = set(out)
     for path in argv[1:]:
         with open(path, encoding="utf-8") as fh:
             for stream, rows in json.load(fh).items():
+                kept.discard(stream)
                 out[stream] = {"sessions": sorted({r["session"] for r in rows}), "questions": len(rows), "sure": sure(rows), "came true, by band": table(rows)}
     with open(TABLE, "w", encoding="utf-8") as fh:
         json.dump({"bands": EDGES[:-1], "pennsylvania_days": DAYS, "streams": out}, fh, indent=1, ensure_ascii=False)
         fh.write("\n")
+    print("kept as they were:", sorted(kept) or "none")
 
 
 if __name__ == "__main__":
