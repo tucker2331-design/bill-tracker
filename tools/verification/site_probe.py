@@ -17,8 +17,10 @@ TWO ROWS per state (Guard_Status, so the Health page shows them and the ledger o
                   * the census district files load as JSON for this state, when the repo has them.
   check:deploy  the site runs the code on main: the commit in its build stamp must BE on main (a branch build that
                 reached production fails: unreviewed code is what visitors see; measured 2026-12-19, the VA site
-                served PR #320 before merge), and no change on main to what the site is built from (web/, worker/,
-                package.json, this state's wrangler file) may wait more than DEPLOY_GRACE (the deploy did not run).
+                served PR #320 before merge), and the files the site is built from (SITE_INPUTS + this state's wrangler
+                file) must be the SAME FILES as main's, or main's at some point in the last DEPLOY_GRACE (a build is
+                on its way). Files are compared by GitHub's own content id, never by commit dates: a site on an old
+                commit whose files are unchanged is up to date, and a change is seen however old its commits are.
 
 The address comes from each state's own wrangler file (`name` + the account's workers.dev subdomain), found by its
 BILL_TRACKER_STATE, so a renamed Worker (docs/workflow/va_worker_rename.md) is followed without editing this file.
@@ -43,8 +45,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # probe goes `unknown` (the address does not resolve) and opens an incident: drift is loud, not silent.
 WORKERS_SUBDOMAIN = os.environ.get("SITE_WORKERS_SUBDOMAIN", "tucker2331")
 DEPLOY_GRACE = _dt.timedelta(hours=3)     # a Workers build takes minutes; the guard runs every 6 h
-SITE_INPUTS = ("web", "worker", "package.json", "cadence_profiles.json")   # + the state's wrangler file;
-# cadence_profiles.json is read by web/vite.config.ts and baked into the site (test_site_probe checks every ../ file it reads)
+# Everything a site is built from, + the state's wrangler file. The last two are read by web/vite.config.ts. If the
+# list missed one, a change to it could wait forever unseen, so web-build builds every site from ONLY these files and
+# compares it with the real build (site_inputs_check.py), and none may match a rule Cloudflare skips
+# (site_build_skips.txt; test_site_probe.py).
+SITE_INPUTS = ("web", "worker", "package.json", "cadence_profiles.json", "tools/design_match/approved_port.mjs")
 TIMEOUT = 30
 UA = "bill-tracker-site-probe"
 
@@ -195,8 +200,8 @@ def judge_deploy(stamp: Optional[dict], relation: str, site_commit_date: Optiona
                  waiting: List[Tuple[str, str]], now: _dt.datetime) -> Tuple[str, str]:
     """(state, detail). `relation` is where the live build's commit sits against main (GitHub's compare, base = the
     live commit, head = main): "on_main" (ahead / identical), "not_on_main" (behind / diverged: a branch build reached
-    production), "missing" (GitHub does not know it). `waiting` = [(sha, ISO date)] of main's commits after it that
-    touch the site's inputs; the oldest one older than DEPLOY_GRACE fails."""
+    production), "missing" (GitHub does not know it). `waiting` = waiting_changes(): main's states whose
+    site files are not the live ones; one older than DEPLOY_GRACE fails."""
     commit = str((stamp or {}).get("commit", ""))
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         return "failing", "the live build has no readable commit in its stamp"
@@ -206,13 +211,13 @@ def judge_deploy(stamp: Optional[dict], relation: str, site_commit_date: Optiona
         return "failing", (f"the live site runs {commit[:7]} ({site_commit_date[:16]}Z), which is NOT on main: a branch "
                            f"build reached production, so unreviewed code is what visitors see")
     if not waiting:
-        return "ok", f"runs {commit[:7]} ({site_commit_date[:10]}); no site change on main since"
+        return "ok", f"runs {commit[:7]} ({site_commit_date[:10]}); the site's files are the same on main"
     oldest = min(waiting, key=lambda x: x[1])
     age = now - _parse(oldest[1])
     n = len(waiting)
     if age > DEPLOY_GRACE:
         return "failing", (f"runs {commit[:7]} ({site_commit_date[:16]}Z); {n} site change{'s' if n != 1 else ''} on main "
-                           f"since, the oldest ({oldest[0][:7]}, {oldest[1][:16]}Z) waiting {age.total_seconds() / 3600:.0f} h: "
+                           f"since, the oldest ({oldest[0][:7]}, {oldest[1][:16]}Z) waiting at least {age.total_seconds() / 3600:.0f} h: "
                            f"the deploy has not run, or failed")
     return "ok", (f"runs {commit[:7]}; {n} newer site change{'s' if n != 1 else ''} deploying "
                   f"(under {int(DEPLOY_GRACE.total_seconds() // 3600)} h)")
@@ -252,17 +257,57 @@ def github_get(path: str) -> Any:
         raise OSError(f"{type(e).__name__}: {e}") from e
 
 
-def waiting_commits(gh: Callable[[str], Any], repo: str, state: str, since_iso: str, site_sha: str,
-                    root: str = ROOT) -> List[Tuple[str, str]]:
-    """main's commits after `since_iso` touching the site's inputs (one commits query per input path)."""
-    paths = list(SITE_INPUTS) + [p for p in [wrangler_for(state, root)] if p]
-    seen: Dict[str, str] = {}
+def site_files(gh: Callable[[str], Any], repo: str, root_tree: str, paths: List[str],
+               trees: Dict[str, Dict[str, str]]) -> Dict[str, Optional[str]]:
+    """{path: content id} for `paths` in one commit's tree. A git id is a hash of the content (a folder's covers every
+    file in it), so equal ids = identical files. `trees` caches folders by id, which never change."""
+    def entries(tree: str) -> Dict[str, str]:
+        if tree not in trees:
+            t = gh(f"repos/{repo}/git/trees/{tree}")
+            if not t or t.get("truncated"):
+                raise ValueError(f"tree {tree[:7]} is missing or cut short")
+            trees[tree] = {e["path"]: e["sha"] for e in t["tree"]}
+        return trees[tree]
+
+    out: Dict[str, Optional[str]] = {}
     for p in paths:
-        for c in gh(f"repos/{repo}/commits?sha=main&path={p}&since={since_iso}&per_page=100") or []:
-            sha = c.get("sha", "")
-            if sha and sha != site_sha:
-                seen[sha] = c["commit"]["committer"]["date"]
-    return sorted(seen.items(), key=lambda x: x[1])
+        node: Optional[str] = root_tree
+        for part in p.split("/"):
+            node = entries(node).get(part) if node else None
+        out[p] = node
+    return out
+
+
+def waiting_changes(gh: Callable[[str], Any], repo: str, state: str, live: dict, now: _dt.datetime,
+                    root: str = ROOT) -> List[Tuple[str, str]]:
+    """main's states, newest first, whose site files differ from the live commit's: [(sha, ISO date it reached main)],
+    unchanged neighbours counted once. Walks main's own history (first parents, so a merge's date and not its branch
+    commits') back from its head until the files match the live site, or one is past the grace, which settles it."""
+    paths = list(SITE_INPUTS) + [p for p in [wrangler_for(state, root)] if p]
+    trees: Dict[str, Dict[str, str]] = {}
+    have = site_files(gh, repo, live["commit"]["tree"]["sha"], paths, trees)
+    out: List[Tuple[str, str]] = []
+    newer: Optional[Dict[str, Optional[str]]] = None
+    ref = "main"
+    while True:
+        c = gh(f"repos/{repo}/commits/{ref}")
+        if not c:
+            raise ValueError(f"main's commit {ref[:7]} could not be read")
+        files = site_files(gh, repo, c["commit"]["tree"]["sha"], paths, trees)
+        if newer is None:                        # main's head
+            gone = [p for p, v in files.items() if v is None]
+            if gone:                             # missing on both sides would read as "the same"
+                raise ValueError(f"not on main any more, so SITE_INPUTS is out of date: {', '.join(gone)}")
+        if files == have:
+            return out
+        entry = (c["sha"], c["commit"]["committer"]["date"])
+        if files == newer:
+            out[-1] = entry                      # the same change, there since this earlier commit
+        else:
+            out.append(entry)
+        if now - _parse(entry[1]) > DEPLOY_GRACE or not c["parents"]:
+            return out
+        newer, ref = files, c["parents"][0]["sha"]
 
 
 ROW_BASE = {"every": "every guard run", "last_success": None, "fails": 0, "url": "", "last_run": None, "recent": "",
@@ -304,7 +349,7 @@ def check_site(state: str, now: _dt.datetime, gh: Optional[Callable[[str], Any]]
                 cmp = gh(f"repos/{repo}/compare/{sha}...main")
                 relation = RELATION.get((cmp or {}).get("status", ""), "missing")
                 if relation == "on_main":
-                    waiting = waiting_commits(gh, repo, state, date, sha, root)
+                    waiting = waiting_changes(gh, repo, state, c, now, root)
     except (OSError, KeyError, ValueError, TypeError) as e:   # GitHub unreadable: unknown (opens an incident), never a pass
         return [site, {**ROW_BASE, "check": "check:deploy", "label": dep_lbl, "state": "unknown", "url": origin,
                        "detail": f"main's commits could not be read: {type(e).__name__}: {e}"[:300]}]

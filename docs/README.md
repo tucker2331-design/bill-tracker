@@ -40,35 +40,20 @@ The operating lifecycle is in [[workflow/three_phase_protocol]]:
 
 ## Vault structure
 
-```
-docs/
-├── README.md                          # this file — vault entry
-├── index.md                           # catalog
-├── log.md                             # older log entries
-├── log/                               # one page per job since 2026-12-29
-├── state/                             # live trackers
-│   ├── current_status.md
-│   └── open_anti_patterns.md
-├── workflow/                          # how we work
-│   ├── three_phase_protocol.md
-│   ├── branching_rules.md
-│   ├── push_and_pr.md
-│   ├── source_miss_visibility.md
-│   └── persistent_memory.md
-├── architecture/                      # system design
-│   └── calendar_pipeline.md
-├── knowledge/                         # domain knowledge
-│   ├── lis_api_reference.md
-│   └── tba_times.md
-├── testing/                           # metrics & baselines
-│   └── crossover_week_baseline.md
-├── failures/                          # post-mortems & patterns
-│   ├── assumptions_audit.md
-│   ├── gemini_review_patterns.md
-│   └── pr22_post_mortem.md
-└── ideas/                             # deferred work
-    └── future_improvements.md
-```
+| Folder | Holds |
+|---|---|
+| `state/` | what is active now, and known problems in the code |
+| `log/` and `log.md` | what happened, one page per job; older entries in the one file |
+| `workflow/` | how we work, and why each rule exists |
+| `architecture/` | how the system is built |
+| `knowledge/` | sources: what they give, their quirks and their terms |
+| `testing/` | measurements and what they showed |
+| `failures/` | bugs (`bugs/`), review lessons (`lessons/`) and post-mortems |
+| `design/`, `ideas/` | how screens should look; what to build next |
+| `legal/`, `audits/`, `research/` | legal notes, past audits, background reading |
+| `ny/` | New York's own notes, with its own index and log |
+
+[[index]] lists every page.
 
 ## Conventions
 
@@ -90,7 +75,6 @@ docs/
 
 - **Files and links → Attachment folder path:** `raw/assets/` (for clipped images — not yet used in this vault).
 - **Hotkey:** bind "Download attachments for current file" (useful for future web-clipped sources).
-- **Graph view:** the graph is currently small (~15 nodes). As the vault grows, use the graph to spot orphan pages (no backlinks) — they usually mean a wikilink is missing somewhere.
 - **Dataview plugin:** install to generate dynamic tables from the frontmatter. Example query:
   ````
   ```dataview

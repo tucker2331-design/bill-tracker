@@ -1,11 +1,14 @@
 ---
 tags: [architecture, alerting, observability]
-updated: 2026-06-16
+updated: 2026-12-29
 status: active
 answers: how do we get told when a job fails | where do alerts go
 ---
 
 # Alerting & Bug-Notification Protocol
+
+> **Scope (checked against the code 2026-12-29):** the sections below describe Virginia's calendar job, the first to alert. Slack is connected and in use. The other state jobs, New York's
+> and the forecast record post to the same channel, and `worker/alerts.js` posts a team's own bill alerts. What each check on the Health tab means: [[architecture/state_health]].
 
 Where every worker/accuracy alert goes, when each tripwire fires, and what the
 notification looks like. Three channels, layered by signal/urgency.
@@ -36,7 +39,7 @@ Fires whenever a workflow **step exits non-zero**. GitHub emails the repo owner 
 
 No setup required — this is on as long as GitHub Actions notifications are enabled for the account.
 
-### 3. Slack ops channel — the fast, high-signal push (opt-in)
+### 3. Slack ops channel — the fast, high-signal push
 `notify_slack()` (worker) / `_notify_slack()` (sentinel) POST to a Slack Incoming
 Webhook. **CRITICAL-only by design** — WARN/INFO stay in channel 1 so Slack carries
 only "stop and look" events:
@@ -44,7 +47,7 @@ only "stop and look" events:
 - Circuit breaker **STUCK** escalation (an extra, louder ping, posted synchronously before `sys.exit`).
 - **Accuracy sentinel FAIL** (names the breached invariant(s)).
 
-**Dormant until wired:** if the `SLACK_WEBHOOK_URL` env var (a GitHub secret) is
+**Connected since 2026-06-16.** If the `SLACK_WEBHOOK_URL` env var (a GitHub secret) is ever
 unset, `notify_slack` is a no-op and the worker/sentinel run byte-identically.
 Channels 1 and 2 are unaffected.
 
@@ -77,9 +80,9 @@ email **and** Slack.
 
 ## What the notifications look like
 - **In-sheet:** `[CRITICAL:DATA_ANOMALY] 🚨 CIRCUIT BREAKER TRIPPED at 2026-…Z — …`
-- **Slack (worker CRITICAL):** `🚨 *Mastermind Ghost Worker 2 (calendar)* [DATA_ANOMALY]\n<message>`
-- **Slack (breaker stuck):** `🛑🛑 *Mastermind Ghost Worker 2 (calendar)* — CIRCUIT BREAKER STUCK\n…`
-- **Slack (sentinel):** `🚨 *Accuracy Sentinel FAILED* (calendar) — N invariant(s): STALENESS: …`
+- **Slack (worker CRITICAL):** `🚨 *VA · Calendar · Update* [DATA_ANOMALY]\n<message>`
+- **Slack (breaker stuck):** `🛑🛑 *VA · Calendar · Update* — CIRCUIT BREAKER STUCK\n…`
+- **Slack (sentinel):** `🚨 *VA · Calendar · Check FAILED* (every meeting action has a time) — N invariant(s): …`
 - **GitHub email:** standard Actions "run failed" email linking the failed run.
 
 ## Which Slack the messages go to
@@ -87,12 +90,11 @@ Our own **Bill-Tracking** workspace, never Voters of Tomorrow's (owner, 2026-12-
 `SLACK_WEBHOOK_URL` secret, and a webhook can post only to the channel it was made for. It was made in Bill-Tracking on 2026-06-16. The secret can't be read back, so the check is to run
 `slack_webhook_test.yml` and see where its message lands. Do that after any change of the secret.
 
-## Wiring Slack (one-time, owner action)
+## Wiring Slack (done 2026-06-16; the steps, if it ever has to be redone)
 1. Create a Slack **Incoming Webhook** (Slack → app → Incoming Webhooks → Add to a channel) and copy the webhook URL.
 2. Add it as a **repo secret** named `SLACK_WEBHOOK_URL` (Settings → Secrets and variables → Actions → New repository secret).
 3. Done — both workflows already pass `SLACK_WEBHOOK_URL` to the env; the next CRITICAL/sentinel-FAIL posts to the channel. No code change, no redeploy.
 
-Until step 2, the channel is dormant and channels 1–2 carry everything.
 
 ## Related
 - [[architecture/calendar_pipeline]] — circuit breaker internals, state-cell map (incl. `AA1` freshness marker).

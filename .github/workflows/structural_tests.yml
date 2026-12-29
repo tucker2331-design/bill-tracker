@@ -80,6 +80,10 @@ jobs:
           for pair in dist:VA dist-pa:PA dist-ca:CA; do
             python3 -c "import sys; sys.path.insert(0, 'tools/verification'); import site_probe as P; s, a = P.read_page(open('web/${pair%%:*}/index.html').read()); assert s and s['state'] == '${pair##*:}' and len(s['commit']) == 40 and a, (s, a); print('${pair}', s['commit'][:7], len(a), 'files')"
           done
+      # The deploy check and Cloudflare's skip list both rest on site_probe.SITE_INPUTS being everything a site is
+      # built from. Built from those files alone, each site must come out the same (2026-12-29).
+      - name: Each site is built from the watched files and nothing else
+        run: python3 tools/verification/site_inputs_check.py
       # Front-end rule goldens: the REAL TypeScript, transpiled by the repo's own compiler (web/tools/ts2mjs.mjs).
       - name: Front-end goldens (War Room list rules, Health rules)
         run: |
