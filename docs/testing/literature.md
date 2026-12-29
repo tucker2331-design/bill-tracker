@@ -2,6 +2,7 @@
 tags: [testing, research, war-room, literature, method]
 updated: 2026-09-24
 status: active
+answers: which books and papers on lobbying have we read
 ---
 
 # The reading list: what the field already knows

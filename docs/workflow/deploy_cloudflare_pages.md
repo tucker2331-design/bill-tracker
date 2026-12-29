@@ -2,6 +2,7 @@
 tags: [workflow, deploy, hosting, cloudflare, va]
 updated: 2026-07-04
 status: active
+answers: how does the site get published | what are the Cloudflare build settings
 ---
 
 # Deploy the web app to Cloudflare Pages (the decided host)

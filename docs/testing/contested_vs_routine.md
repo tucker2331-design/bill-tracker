@@ -2,6 +2,7 @@
 tags: [testing, calibration, segmentation, bill-type]
 updated: 2026-09-14
 status: active
+answers: are resolutions left out of our statistics | routine bills versus contested bills
 ---
 
 # Routine bills and contested bills are two different populations

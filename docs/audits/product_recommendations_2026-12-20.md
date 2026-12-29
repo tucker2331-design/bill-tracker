@@ -1,16 +1,11 @@
 ---
-tags: [audits, product, recommendations]
+tags: [audits, product, recommendations, design, marketing, lobbying, training]
 updated: 2026-12-20
 status: active
+answers: what did a designer, marketer, lobbyist and trainer recommend for the product
 ---
 
 > **Baseline correction:** this memo's initial observations used the older local November 2 main. Actual remote main on December 20 is `9c557a6`; it already includes three live state sites, retries, subway/census guards and PA research. Treat implementation/status claims below as historical observations. Current verified findings live in [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]. The four-perspective recommendations remain advisory; they do not replace owner-approved designs or authorize changes to frozen artifacts.
-
----
-tags: [audits, product, design, marketing, lobbying, training]
-updated: 2026-12-20
-status: active
----
 
 # Bill Tracker — recommendation memo from four perspectives
 

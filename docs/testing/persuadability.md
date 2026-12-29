@@ -2,6 +2,7 @@
 tags: [testing, calibration, votes, war-room, indicator]
 updated: 2026-08-07
 status: active
+answers: which legislators change sides
 ---
 
 # Persuadability: which legislators actually move

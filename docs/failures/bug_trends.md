@@ -16,57 +16,57 @@ labels. The words allowed are at the top of that tool. The first 216 were labell
 each; "Not written down" means the entry does not say who found it.
 
 <!-- COUNTS:START (written by tools/bug_trends.py) -->
-201 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
+207 bugs in 2 lists (27 more entries are findings, not bugs). The tables cover the main list; New York's own register adds 4.
 
-| Kind | Newest 40 | The 157 before |
+| Kind | Newest 40 | The 163 before |
 |---|---|---|
-| The check or alarm itself was wrong, or could not clear (`alarm`) | 10 | 17 |
-| The source was down, late or wrong (`source`) | 8 | 8 |
-| Plain coding or process mistake (`slip`) | 6 | 42 |
-| We assumed something about a source or a setting that was not true (`assumed`) | 6 | 31 |
-| Something failed and nobody was told (`silent`) | 3 | 10 |
+| The check or alarm itself was wrong, or could not clear (`alarm`) | 9 | 18 |
+| The source was down, late or wrong (`source`) | 9 | 9 |
+| We assumed something about a source or a setting that was not true (`assumed`) | 5 | 33 |
+| Plain coding or process mistake (`slip`) | 4 | 44 |
+| Something failed and nobody was told (`silent`) | 4 | 10 |
+| A new session or the off season broke it (`season`) | 3 | 3 |
 | One state's way of working was used for another (`state`) | 2 | 5 |
 | The right data, shown in a confusing or faulty way (`look`) | 2 | 4 |
-| A new session or the off season broke it (`season`) | 2 | 3 |
+| Saving cut off, overwrote or lost data (`lost`) | 1 | 12 |
 | A screen or copy kept showing something old (`stale`) | 1 | 7 |
 | We read the wording of a text instead of a code (`words`) | 0 | 18 |
-| Saving cut off, overwrote or lost data (`lost`) | 0 | 12 |
 
-| Part of the system | Newest 40 | The 157 before |
+| Part of the system | Newest 40 | The 163 before |
 |---|---|---|
 | Health and its checks (`health`) | 11 | 28 |
-| Bill data (`bills`) | 8 | 11 |
-| Legislator pages (`people`) | 8 | 1 |
-| Site screens (`site`) | 7 | 14 |
-| How we work (`process`) | 3 | 9 |
+| Site screens (`site`) | 9 | 14 |
+| Bill data (`bills`) | 9 | 12 |
+| Legislator pages (`people`) | 6 | 5 |
 | Sign-in, team and alerts (`team`) | 3 | 5 |
+| How we work (`process`) | 2 | 10 |
 | Calendar data (`calendar`) | 0 | 83 |
 | Research (`research`) | 0 | 6 |
 
-| State | Newest 40 | The 157 before |
+| State | Newest 40 | The 163 before |
 |---|---|---|
-| Shared by every state (`ALL`) | 17 | 21 |
-| VA (`VA`) | 15 | 127 |
-| PA (`PA`) | 6 | 6 |
+| Shared by every state (`ALL`) | 20 | 22 |
+| VA (`VA`) | 12 | 130 |
+| PA (`PA`) | 6 | 8 |
 | CA (`CA`) | 2 | 2 |
 | NY (`NY`) | 0 | 1 |
 
-| Found by | Newest 40 | The 157 before |
+| Found by | Newest 40 | The 163 before |
 |---|---|---|
-| Us, by checking on purpose (`looking`) | 21 | 52 |
-| The owner (`owner`) | 9 | 41 |
-| An alarm or automatic check (`alarm`) | 9 | 14 |
-| A reviewer, before or after merging (`review`) | 1 | 31 |
+| Us, by checking on purpose (`looking`) | 24 | 54 |
+| The owner (`owner`) | 8 | 43 |
+| An alarm or automatic check (`alarm`) | 8 | 15 |
+| A reviewer, before or after merging (`review`) | 0 | 32 |
 | Not written down (`unknown`) | 0 | 19 |
 
 **The newest of each kind that came up more than once lately:**
 
-- `alarm`: #221, #217, #216, #214, #210, #209, #207, #205, #204, #186
-- `source`: #223, #222, #220, #219, #218, #215, #206, #187
-- `slip`: #208, #203, #200, #199, #189, #185
-- `assumed`: #201, #197, #196, #192, #190, #188
-- `silent`: #212, #198, #195
-- `season`: #224, #191
+- `alarm`: #221, #217, #216, #214, #210, #209, #207, #205, #204
+- `source`: #229, #227, #223, #222, #220, #219, #218, #215, #206
+- `assumed`: #230, #201, #197, #196, #192
+- `silent`: #225, #212, #198, #195
+- `slip`: #208, #203, #200, #199
+- `season`: #226, #224, #191
 - `look`: #202, #193
 - `state`: #213, #194
 <!-- COUNTS:END -->

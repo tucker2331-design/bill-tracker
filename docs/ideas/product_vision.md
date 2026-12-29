@@ -2,6 +2,7 @@
 tags: [ideas, product, vision, ui, locked]
 updated: 2026-06-18
 status: active
+answers: what is on each Virginia screen and why
 ---
 
 # Product Vision (B1) — the lobbyist platform

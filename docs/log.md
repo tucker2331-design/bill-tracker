@@ -1,12 +1,41 @@
 ---
 tags: [log, meta]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 ---
 
 # Project Log
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
+
+## [2026-12-29] fix | Bug hunt, round 1: every live page opened, and the site's code read for false "nothing here"
+Opened every bill, War Room and list page in all three states (over 12,000; none broken), checked the stored rows, and read the site's code for places that hide a failure. The owner: "the sites always need to be audited for the future bc they are constantly bugging".
+- **Decided:** none
+- **Learned:** what was wrong and how each hid, [[failures/assumptions_audit]] #228, #229 and #230. Three more website tests ran in no job; they run now, and the check that finds such tests covers the website's too, [[failures/assumptions_audit]] #221
+- **Ideas:** none
+- **Left over:** Health shows its bad-data stop as "armed" when it could not read it, and nothing opens every page on a schedule, [[state/open_anti_patterns]] #28
+
+## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
+The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.
+- **Decided:** yes, once it meets the standards ("yk my expectations and standards apply them and get it done"), [[ideas/legislator_portfolio]]
+- **Learned:** 61 members' pages were an error today, and failed reads were hidden, [[failures/assumptions_audit]] #226 and #227
+- **Ideas:** none
+- **Left over:** a real "Our history" (a contact log on the member's page) needs its own yes, [[ideas/legislator_portfolio]]
+
+## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
+First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
+Also gave the 74 working pages that had none the plain questions they answer, so `brain.py map` lists every active page. On 18 test questions `find` put the right page in its first three 13 times, up from 11.
+- **Decided:** none
+- **Learned:** which other old files can't be proven unused from the repo, and what would settle each, [[failures/legacy_calendar_versions]]; which older engineering ideas are already built, most of them with the box never ticked, [[ideas/future_improvements]]
+- **Ideas:** none
+- **Left over:** seven small Virginia pieces from July were never built and sat on a list nobody read, [[state/va_build_queue]]
+
+## [2026-12-29] fix | A short save can't pass for a quiet day, and co-sponsor lists are saved daily
+Held to the owner's test (no covering a signal because it usually doesn't matter), the forecast record fell short in eight ways. Each is fixed and was planted to show it is caught.
+- **Decided:** the owner told us to apply the standards and get the list done, which includes saving Pennsylvania's co-sponsor lists daily, [[testing/forecast_log]]
+- **Learned:** the state's file states its own total and numbers its sponsors, so a missing bill or name can be proven, [[testing/forecast_log]]; a swallowed Slack failure had shipped, [[failures/assumptions_audit]] #225
+- **Ideas:** none
+- **Left over:** measure in January how many co-sponsors leave on an ordinary day, [[testing/forecast_log]]
 
 ## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
 Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.

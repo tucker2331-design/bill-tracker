@@ -2,6 +2,7 @@
 tags: [testing, calibration, votes, war-room, indicator, moat]
 updated: 2026-09-10
 status: active
+answers: does the committee a bill is sent to change its chances
 ---
 
 # The venue effect: what a room does to a bill, with content held constant

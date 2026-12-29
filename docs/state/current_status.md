@@ -36,7 +36,6 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
-| Forecasts: the daily record is on for Pennsylvania. Also save its co-sponsor lists as they change, so signing dates are known? Recommended yes | **early January** | [[testing/forecast_log]] |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
@@ -59,7 +58,7 @@ before asking: [[state/status_archive_2026H2]].
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
 4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
-5. When the 2027 session runs: score the frozen forecasts ([[testing/first_vote]], [[testing/continuance]],
+5. When the 2027 session runs: score the frozen forecasts, and look at the first record of 2027 bills ([[testing/forecast_log]], [[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]] and its weekly version) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
 6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). The date

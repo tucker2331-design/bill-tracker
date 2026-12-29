@@ -2,6 +2,7 @@
 tags: [design, timeline, pipeline, brief, owner-feedback]
 updated: 2026-10-29
 status: shipped
+answers: why does the pipeline look like a subway map
 ---
 
 # Pipeline (Timeline) redesign — what the owner wants, and a brief for a fresh model

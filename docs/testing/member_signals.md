@@ -2,6 +2,7 @@
 tags: [testing, calibration, votes, war-room, members, null-result]
 updated: 2026-09-16
 status: active
+answers: who are the independent voters | which members vote together
 ---
 
 # Independent voters, blocs, and who is in play — one collapse and two nulls

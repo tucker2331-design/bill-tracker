@@ -2,6 +2,7 @@
 tags: [testing, calibration, causal, confound, lobbyist]
 updated: 2026-09-11
 status: active
+answers: do majority members only look effective because of the bills they file
 ---
 
 # The bill-mix confound — and what a lobbyist can actually do about it

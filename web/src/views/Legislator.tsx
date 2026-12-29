@@ -55,7 +55,8 @@ function fromBills(id: string, bills: Bill[]): Member | null {
 const blank = (id: string, name: string, chamber: string): Member =>
   ({ id, name, chamber, district: "", party: "", serving: false, offices: [], page: "", otherIds: [], email: null, chamberSince: null });
 
-export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
+/** `basic`: why this page stands in for the full one (LegislatorV6), said at the top; absent where a state has no full page. */
+export function Legislator({ id, bills, basic }: { id: string; bills: Bill[]; basic?: string }) {
   const dir = useLegislators();
   const roster = useRoster();
   const [filter, setFilter] = useState<BillFilter>("carried");
@@ -72,12 +73,14 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
   const seats = useMemo(() => (roster?.status === "ok" ? seatsOf(ids, roster.byKey.values()) : []), [roster, ids]);
 
   const back = <BackLink parent={{ kind: "list", entity: "legislators" }} />;
+  const note = basic && <p className="lg-sub" style={{ color: "var(--stale)" }}>This is a shorter page. The full one can't be shown: {basic}.</p>;
   if (!dir) return <div className="lg"><nav className="wb-nav">{back}</nav><p className="center-msg">Loading…</p></div>;
   if (!me) {
     return (
       <div className="lg">
         <nav className="wb-nav">{back}<a className="lg-all" {...linkProps(listPath("legislators"))}>All legislators</a></nav>
         <p className="center-msg">No member with id {id} in this session's bills or member list.</p>
+        {note}
       </div>
     );
   }
@@ -101,6 +104,7 @@ export function Legislator({ id, bills }: { id: string; bills: Bill[] }) {
       <div className="lg-hero">
         <header className="wb-title">
           <h1>{me.name || id}</h1>
+          {note}
           {headline && <p>{headline}</p>}
           {seats.length > 0 && (
             <p className="lg-sub">{seats.map((s) => `${s.role ? `${s.role}, ` : ""}${s.committee}`).join(" · ")}</p>

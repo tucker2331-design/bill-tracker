@@ -2,6 +2,7 @@
 tags: [design, ui, feedback, health, cadence, freshness, va]
 updated: 2026-07-04
 status: planned
+answers: why are there two freshness clocks at the top of the page
 ---
 
 # UI + cadence feedback (owner, 2026-07-04) — for the next UI session

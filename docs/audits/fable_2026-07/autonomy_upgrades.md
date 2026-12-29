@@ -2,6 +2,7 @@
 tags: [audit, fable, autonomy, rollover, capacity, zero-maintenance]
 updated: 2026-07-04
 status: active
+answers: how does the code move to a new session without a person | what happens when a sheet fills up
 ---
 
 # FABLE addendum — Autonomy upgrades A-1/A-2 (owner correction: zero-touch, not ping-the-human)

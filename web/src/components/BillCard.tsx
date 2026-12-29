@@ -151,7 +151,7 @@ export function Copatrons({ list }: { list: Bill["copatrons"] }) {
         const count = shown.length < g.names.length ? `${shown.length} of ${g.names.length}` : `${g.names.length}`;
         return (
           <span key={g.role} className="cp-group">
-            <span className="muted">{g.role || "Patron"} ({count}): </span>{shown.map((w, i) => <span key={`${w.id}-${i}`}>{i > 0 && ", "}<CopatronName id={w.id} name={w.name} /></span>)}
+            <span className="muted">{(g.role || "Patron").replace(/_/g, " ")} ({count}): </span>{shown.map((w, i) => <span key={`${w.id}-${i}`}>{i > 0 && ", "}<CopatronName id={w.id} name={w.name} /></span>)}
           </span>
         );
       })}

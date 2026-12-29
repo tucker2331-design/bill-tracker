@@ -19,7 +19,7 @@ import { Info, type Src } from "./Sources";
  *  and the outcome tag. `extra` sits under the title (the War Room's "not tracked" note). */
 export function BillHead({ bill, back, extra }: { bill: Bill; back: ReactNode; extra?: ReactNode }) {
   const when = formatDate(bill.lastAction, "date", STATE.timezone) || bill.lastAction;   // the status's own date
-  const where = bill.lastCommittee ? `in ${bill.lastCommittee}` : `${bill.chamber}, no current committee`;
+  const where = bill.lastCommittee ? `in ${bill.lastCommittee}` : `${chamberLabel(bill.chamber)}, no current committee`;
   return (
     <header className="bv-head">
       <nav className="bv-nav">{back}<Star id={bill.bill} /></nav>

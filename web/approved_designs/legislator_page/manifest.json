@@ -1,12 +1,12 @@
 {
  "design": "legislator_page",
- "approved": "v9.html",
- "sha256": "037a1445b9938933e950c0e7bccf155901500c3411bf15b1c4bb63c83a8849e4",
+ "approved": "v10.html",
+ "sha256": "3ab0349f398beeef66dc96ecc57abb45c5f482475b36027c17e5ff369cb0fe86",
  "artifact": "https://claude.ai/artifact/35EHZ4eUP2otixA4FxcnXa",
  "artifact_version": "1797884438-feb6 (v9 at the top, beside v8 and v7)",
  "artifact_note": "v9.html is the page exactly as shown at the top of the comparison artifact: v7 plus the party letter after the name, the district as the headline, the who-they-work-with section (contested floor votes; who signs their bills beside whose bills they sign, mirrored), the bills beside the memos, and the elections filled from OpenElections for the demo's member.",
- "approved_on": "2026-12-21",
- "approval": "Owner 2026-12-21, on the v9 comparison (v9 beside v8 and v7): \"v9 legislator page approved push it out\". It replaces v7.html (approved 2026-12-20; in git history), per docs/workflow/approved_designs.md rule 1.",
+ "approved_on": "2026-12-29",
+ "approval": "Owner, 2026-12-29, answering a list in which this was item 4 (before and after pictures were shown 2026-12-28): \"yk my expectations and standards apply them and get it done.\" v10 is v9 (approved 2026-12-21) without the parts that were never filled in: the Our history section, the Our members here row, the empty Laws they work on and Registered voters rows (the note still says voters by party are not in the source); bills with no page here are plain rows and are counted. Added after the pictures, because the page failed the owner's standards without them: a sentence for each kind of gap (nothing yet, too few to compare, could not be loaded), and a party standing from a finished session names that session.",
  "compare": {
   "region": "main",
   "viewports": [
