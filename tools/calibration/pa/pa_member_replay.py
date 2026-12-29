@@ -18,11 +18,11 @@ def load():
     D = pa_corpus.load()
     bills = MM.bill_table(D)
     A, unknown = MM.ballots(pa_vote_pack.load(), bills, {(s, c): m for s, d in D.items() for c, m in d["majority"].items()})
-    return bills, A, unknown
+    return bills, A, unknown, MM.spending_bills(D)
 
 
-def score(y, p, other):
-    c = p >= MM.YES_AT
+def score(y, p, other, spending):
+    c = (p >= MM.YES_AT) & ~(other & spending)
     low = p <= 1 - MM.YES_AT
     r = lambda k, n: {"right": int(k), "of": int(n)}   # noqa: E731
     return {"votes": int(len(y)), "members_voting": int(len(p)), "always_yes": r(y.sum(), len(y)), "called_yes": r(y[c].sum(), c.sum()),
@@ -34,7 +34,7 @@ def score(y, p, other):
 
 
 def main():
-    bills, A, unknown = load()
+    bills, A, unknown, spending = load()
     T = MM.features(A, MM.first_votes(A), bills)
     out = {"roll_calls_on_unknown_bills": unknown, "yes_at": MM.YES_AT, "sessions": {}}
     for s in ("2021_0", "2023_0", "2025_0"):
@@ -45,9 +45,10 @@ def main():
             m = (q == k).to_numpy()
             p[m] = MM.fit_predict(T[T.date < k.start_time], te[m])
         y, other = te.y.to_numpy(), (te.same_party == 0).to_numpy()
-        r = score(y, p, other)
+        pack = np.array([k in spending for k in zip(te.session, te.bill)])
+        r = score(y, p, other, pack)
         r["votes"] = int(te.eid.nunique())
-        w = te.assign(c=p >= MM.YES_AT, ok=y == 1)
+        w = te.assign(c=(p >= MM.YES_AT) & ~(other & pack), ok=y == 1)
         w = w[w.c].groupby("eid").ok.mean()
         r["votes_with_calls"], r["votes_where_most_calls_were_wrong"] = int(len(w)), int((w < 0.5).sum())
         out["sessions"][s] = r

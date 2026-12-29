@@ -167,6 +167,16 @@ def call_of(p):
     return "yes" if p >= YES_AT else "cant_call"
 
 
+SPENDING = "A"                          # PA's own code for a spending bill (the export's subType)
+
+
+def spending_bills(D):
+    """{(session, 'HB 614')} of the bills PA codes as spending bills. The other party is never called on one: a chamber takes
+    them up as a package and the other party votes the whole package one way. On June 13, 2023 that made 150 calls of
+    150 wrong in one room on one day, and no running count can see a single day coming (tested, docs/testing/pa_member_calls.md)."""
+    return {(s, f"{b['body']}B {b['number']}") for s, d in D.items() for b in d["bills"] if b["subtype"] == SPENDING}
+
+
 def evidence(A, T):
     """{key: ([yes], [of])}: the plain counts behind the chances, over every vote in A (all before the day asked)."""
     out = {}

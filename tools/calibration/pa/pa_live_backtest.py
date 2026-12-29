@@ -47,7 +47,8 @@ def main(day):
     majority = {(s, c): m for s, d in D.items() for c, m in d["majority"].items()}
     te, ev, st = L.predict(D, before, CODE, chosen, majority, day)
     print(json.dumps({"day": day, "open_bills": len(places), "reasons": dict(why), **st}))
-    rows = L.list_rows(te, ev, chosen, {w: w for w in people}, collections.defaultdict(str, {k: k[1] for k in roster}), "2025")
+    spending = {b for _s, b in MM.spending_bills({CODE: D[CODE]})}
+    rows = L.list_rows(te, ev, chosen, {w: w for w in people}, collections.defaultdict(str, {k: k[1] for k in roster}), "2025", spending=spending)
     size = [len(r[10]) for r in rows.values()]
     print(f"lists {len(rows)}, members {sum(r[4] for r in rows.values())}, called {sum(r[6] for r in rows.values())}, "
           f"{sum(size) / 1e6:.1f} MB of lists, longest {max(size):,}")
@@ -65,7 +66,7 @@ def main(day):
         y = cast[who]
         n["voted"] += 1
         n["no votes"] += not y
-        if MM.call_of(p) == "yes":
+        if MM.call_of(p) == "yes" and (same or bill not in spending):
             for k in ("all", span) + (() if same else ("other party",)):
                 n["called " + k] += 1
                 n["called right " + k] += y

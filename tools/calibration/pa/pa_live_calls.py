@@ -15,11 +15,12 @@ to the Past tab, where the running record is counted.
 
 ASSUMPTIONS -> what notices (all in the tab's summary cell, under "live")
   * a committee votes with the members PA lists -> `voters_not_listed` of `voters`; over 10% on 200+ fails the run
-  * the model stays as right as it was tested (96.8% of calls in 2025-26, 94.9% in 2023-24, after a chamber changed
+  * the model stays as right as it was tested (97.0% of calls in 2025-26, 95.7% in 2023-24, after a chamber changed
     hands) -> `calls_right` of `calls_scored`; under CALLS_FLOOR on 1,000+ fails the run
   * votes keep arriving (pa_member_votes.py) -> `waiting_for_votes`: reported by the committee, no votes stored
   * a chamber that changed hands votes unlike its past -> no call on another party's bill there until that chamber has
     MM.NEW_HANDS_VOTES committee votes this session (`other_party_calls_wait_in`)
+  * the other party votes a package of spending bills one way -> never called on a bill PA codes as spending (MM.spending_bills)
   * the party in charge of a chamber is its committee chairs' party -> chairs of two parties stop the run
 
   python3 tools/calibration/pa/pa_live_calls.py --backtest 2026-02-01   # last session as it stood that day, scored
@@ -58,7 +59,7 @@ HEADER = ["Bill", "Session", "Room", "VoteDate", "Ballots", "YesNeeded", "Called
           "Members (JSON)"]                           # Virginia's tab, column for column: the page reads both the same way
 SUMMARY_CELL = "M1"
 MISMATCH_MAX, MISMATCH_MIN_N = 0.10, 200
-CALLS_FLOOR, CALLS_FLOOR_MIN_N = 0.90, 1000           # tested 94.9% to 97.3% over three sessions
+CALLS_FLOOR, CALLS_FLOOR_MIN_N = 0.90, 1000           # tested 95.7% to 97.1% over three sessions
 CHAMBER = {"H": "House", "S": "Senate"}
 CHUNK = 400                                           # rows per write; each row stands alone, the summary goes last
 
@@ -204,11 +205,11 @@ def held(majority, rolls, D, code):
     return {c for c in CHAMBER if majority[code, c] != majority[before, c] and n[c] < MM.NEW_HANDS_VOTES}
 
 
-def list_rows(te, ev, chosen, names, titles, session, wait=()):
+def list_rows(te, ev, chosen, names, titles, session, wait=(), spending=()):
     """The tab's rows for the open lists. Empty facts are left out of the JSON; the page reads a missing one as none."""
     by = {}
     for i, (bill, who, p, ch, same) in enumerate(zip(te.bill, te.who, te.p, te.chamber, te.same_party)):
-        call = "cant_call" if ch in wait and not same else MM.call_of(p)
+        call = "cant_call" if not same and (ch in wait or bill in spending) else MM.call_of(p)
         by[bill.replace(" ", ""), who] = (round(float(p), 3), call, {k: [y[i], n[i]] for k, (y, n) in ev.items() if n[i]})
     out = {}
     for bill, c in chosen.items():
@@ -415,7 +416,7 @@ def run(D, code, directory, roster_rows, stored, tab_rows, today):
     majority = in_charge(roster_rows, D, code)
     wait = held(majority, rolls, D, code)
     te, ev, mstats = predict(D, pack + rolls, code, chosen, majority, today.isoformat())
-    fresh = list_rows(te, ev, chosen, names, titles, session, wait) if te is not None else {}
+    fresh = list_rows(te, ev, chosen, names, titles, session, wait, {b for s, b in MM.spending_bills({code: D[code]})}) if te is not None else {}
     prev = {r[0]: kept(r) for r in tab_rows if r and r[0] and r[1] == session}
     rows, past, n = merge(prev, fresh, places, votes, names, people)
     opened = [r for r in rows.values() if not r[3]]

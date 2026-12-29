@@ -94,8 +94,8 @@ export const PA: StateConfig = {
   // Written for when the owner turns predictions on; nothing reads it while features.predictions is false.
   memberCalls: {
     evidence: [["mpat", "this sponsor's bills"], ["mroom", "this committee"], ["msubj", "changes to this law"]],
-    note: "How each member would vote if this committee takes the bill up. Most bills never get a committee vote.",
-    rule: "yes only when the chance is at least 81 in 100, otherwise can't call. It never calls a no: on past votes those calls were wrong too often.",
+    note: "How each member would vote if this committee takes the bill up. Most bills never get a committee vote. It says yes or can't call, never no: on past votes its no calls were wrong too often.",
+    rule: "yes only when the chance is at least 81 in 100, otherwise can't call. It never calls a no: on past votes those calls were wrong too often. The other party is not called on spending bills, or in a chamber's first 25 committee votes after it changes hands.",
     cardNote: ", if the committee votes",
     callsNo: false, readPerBill: true, leavesOutNone: true,
   },

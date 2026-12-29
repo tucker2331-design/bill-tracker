@@ -10,12 +10,12 @@
     "of": 9230
    },
    "called_yes": {
-    "right": 8134,
-    "of": 8363
+    "right": 7679,
+    "of": 7908
    },
    "called_yes_other_party": {
-    "right": 2581,
-    "of": 2727
+    "right": 2126,
+    "of": 2272
    },
    "other_party": 3594,
    "no_votes": 644,
@@ -72,16 +72,16 @@
     "of": 27594
    },
    "called_yes": {
-    "right": 21266,
-    "of": 22408
+    "right": 20652,
+    "of": 21580
    },
    "called_yes_other_party": {
-    "right": 7358,
-    "of": 7973
+    "right": 6744,
+    "of": 7145
    },
    "other_party": 12890,
    "no_votes": 3386,
-   "no_votes_among_cant_call": 2244,
+   "no_votes_among_cant_call": 2458,
    "if_we_called_no": {
     "right": 32,
     "of": 66
@@ -124,7 +124,7 @@
     }
    ],
    "votes_with_calls": 1406,
-   "votes_where_most_calls_were_wrong": 22
+   "votes_where_most_calls_were_wrong": 23
   },
   "2025_0": {
    "votes": 1497,
@@ -134,16 +134,16 @@
     "of": 32316
    },
    "called_yes": {
-    "right": 23810,
-    "of": 24604
+    "right": 23224,
+    "of": 23948
    },
    "called_yes_other_party": {
-    "right": 7696,
-    "of": 8018
+    "right": 7110,
+    "of": 7362
    },
    "other_party": 15311,
    "no_votes": 4028,
-   "no_votes_among_cant_call": 3234,
+   "no_votes_among_cant_call": 3304,
    "if_we_called_no": {
     "right": 139,
     "of": 240
@@ -186,7 +186,7 @@
     }
    ],
    "votes_with_calls": 1490,
-   "votes_where_most_calls_were_wrong": 26
+   "votes_where_most_calls_were_wrong": 27
   }
  }
 }

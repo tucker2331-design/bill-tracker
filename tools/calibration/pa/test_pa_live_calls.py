@@ -91,6 +91,10 @@ import types  # noqa: E402
 te = types.SimpleNamespace(bill=["SB 1", "SB 1"], who=["S|A", "S|B"], p=[.99, .99], chamber=["S", "S"], same_party=[1, 0])
 ch = {"SB1": {"chamber": "S", "room": "HEALTH", "members": [("1", "S|A", "D"), ("2", "S|B", "R")]}}
 calls = lambda w: [m["call"] for m in json.loads(L.list_rows(te, {}, ch, names, {("S", "HEALTH"): "Senate HEALTH"}, "2027", w)["SB1"][10])]   # noqa: E731
+ok([m["call"] for m in json.loads(L.list_rows(te, {}, ch, names, {("S", "HEALTH"): "Senate HEALTH"}, "2027", (), {"SB 1"})["SB1"][10])] == ["yes", "cant_call"],
+   "the other party is never called on a spending bill")
+ok(MM.spending_bills({"2027_0": {"bills": [{"body": "H", "number": 614, "subtype": "A"}, {"body": "H", "number": 1, "subtype": "B"}]}}) == {("2027_0", "HB 614")},
+   "spending bills by the state's own code")
 ok(calls({"S"}) == ["yes", "cant_call"] and calls(()) == ["yes", "yes"], "only calls across the aisle wait")
 base = {"voters": 0, "voters_not_listed": 0, "calls_scored": 0, "calls_right": 0, "reasons": {}}
 ok(L.alarms(base) == [] and len(L.alarms({"voters": 300, "voters_not_listed": 40, "calls_scored": 1000, "calls_right": 890, "reasons": {}})) == 2,
