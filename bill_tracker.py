@@ -550,16 +550,35 @@ def _build_summaries(blob_code):
     return out, stats
 
 
-def write_bill_summaries(sheet, rows, stats):
+def _drop_older_summaries(sheet, session):
+    """Blank the tab when its stamp ("20271:<hash>") names an older session. A stamp with no session (before 2026-12-28) is kept."""
+    if not session:
+        return False
+    try:
+        ws = sheet.worksheet(BILL_SUMMARIES_TAB)
+    except gspread.exceptions.WorksheetNotFound:
+        return False
+    was = str(ws.acell(BILL_SUMMARIES_HASH_CELL).value or "").partition(":")
+    if not was[1] or not was[0].isdigit() or was[0] >= session:
+        return False
+    sheet_replace.replace_tab(ws, [[""]], width=len(BILL_SUMMARIES_HEADER), cells={BILL_SUMMARIES_HASH_CELL: ""})
+    print(f"📦 [BILL_TRACKER] {BILL_SUMMARIES_TAB}: the summaries of {was[0]} are not shown for {session}")
+    return True
+
+
+def write_bill_summaries(sheet, rows, stats, session=""):
     """Replace the Bill_Summaries tab. The app reads it LAZILY (one bill per query, when a bill card opens), so
     the ~3.8 MB of summary text never rides on the main Bill_Tracker load (already ~7 MB).
 
     A failed/empty fetch leaves the tab UNTOUCHED (last good summaries stay; summaries almost never change after
-    passage) and the caller alerts -- clearing it would turn an LIS hiccup into "no summary" on every bill."""
+    passage) and the caller alerts -- clearing it would turn an LIS hiccup into "no summary" on every bill.
+    That holds within a session. Bill numbers start again in a later one, so a kept HB1 would be another bill's summary: when
+    the saved ones are an older session's (the stamp names it), the tab is blanked, header too, and the site says "not
+    available" until LIS has the new file (assumptions_audit #224)."""
     if not rows:
-        return False
+        return _drop_older_summaries(sheet, session)
     grid = [BILL_SUMMARIES_HEADER] + rows
-    digest = hashlib.sha256(json.dumps(grid, ensure_ascii=False).encode("utf-8")).hexdigest()
+    digest = f"{session}:" + hashlib.sha256(json.dumps(grid, ensure_ascii=False).encode("utf-8")).hexdigest()
     try:
         ws = sheet.worksheet(BILL_SUMMARIES_TAB)
         try:
@@ -1510,6 +1529,9 @@ def run_bill_tracker():
                                           f"{_aw_err}); What's new shows actions without where they happened.")
         if extras.get("events_cache") is not None:
             try:
+                for _code, _n in bill_events_fill.keep_finished(_sheet, extras["events_cache_grid"],
+                                                                completeness["session_code"]).items():
+                    print(f"📦 {bill_events_fill.EVENTS_TAB}_{_code}: kept the actions of {_n} bills of a finished session")
                 _grid, _oversize = bill_events_fill.cache_rows(extras["events_cache"], completeness["session_code"],
                                                                {r["bill"] for r in records},
                                                                records[0]["data_as_of_utc"] if records else "")
@@ -1518,7 +1540,7 @@ def run_bill_tracker():
                 if _oversize:
                     _alert("WARN", "DATA_ANOMALY", f"{bill_events_fill.EVENTS_TAB}: {_oversize} bill(s) have more events "
                                                    f"than one cell holds; used this run, fetched again next run.")
-            except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as _ev_err:
+            except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException, ValueError) as _ev_err:
                 _alert("WARN", "API_FAILURE", f"{bill_events_fill.EVENTS_TAB} write failed ({type(_ev_err).__name__}: "
                                               f"{_ev_err}); this run's history is published, next run refetches.")
         if completeness["history_behind_lis"] is None and completeness["records_written"]:
@@ -1544,14 +1566,14 @@ def run_bill_tracker():
         if not summary_rows:
             _alert("WARN", "API_FAILURE",
                    f"Summaries.csv unavailable or unreadable ({summary_stats}); {BILL_SUMMARIES_TAB} left as last "
-                   f"cycle's -- bill cards keep showing the previous summaries.")
-        else:
-            try:
-                write_bill_summaries(_sheet, summary_rows, summary_stats)
-            except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as _sum_err:
-                # Enrichment only: the bill record is already written. Categorized + visible, never silent.
-                _alert("WARN", "API_FAILURE", f"{BILL_SUMMARIES_TAB} write failed ({type(_sum_err).__name__}: "
-                                              f"{_sum_err}); bill cards keep last cycle's summaries.")
+                   f"cycle's unless those are an older session's.")
+        try:
+            write_bill_summaries(_sheet, summary_rows, summary_stats, completeness["session_code"])
+        except (gspread.exceptions.APIError, gspread.exceptions.GSpreadException) as _sum_err:
+            # Enrichment only: the bill record is already written. Categorized + visible, never silent.
+            _alert("WARN", "API_FAILURE", f"{BILL_SUMMARIES_TAB} write failed ({type(_sum_err).__name__}: "
+                                          f"{_sum_err}); bill cards keep last cycle's summaries.")
+        if summary_rows:
             if summary_stats["unknown_types"] or summary_stats["skipped_bad_bill"]:
                 _alert("WARN", "DATA_ANOMALY",
                        f"Summaries.csv drift: {summary_stats['unknown_types']} row(s) with a SUMMARY_TYPE outside "

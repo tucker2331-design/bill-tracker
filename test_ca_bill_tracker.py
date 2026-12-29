@@ -21,6 +21,7 @@ import bill_rows  # noqa: E402
 import ca_bill_tracker as J  # noqa: E402
 from states.pa_calendar import SHEET1_HEADER  # noqa: E402
 from states.pa_roster import ROSTER_HEADER  # noqa: E402
+from tools import unread_counts  # noqa: E402
 
 SAMPLE = os.path.join(HERE, "tools", "historical_cache", "ca", "sample")
 OS_DIR = os.path.join(HERE, "tools", "historical_cache", "ca", "openstates_sample")
@@ -183,6 +184,9 @@ check("a missing Open States checkout never holds back the bills or the calendar
 s2 = Sheet()
 J.write(r2, c2, s2, cal2, ro2)
 check("... and the previous roster tab is left alone (not cleared)", "Committee_Roster" not in s2.tabs)
+
+problems = unread_counts.unread("CA", "ca_bill_tracker.py", comp)
+check("every problem the job counts is seen by somebody (tools/unread_counts.py)", problems == [], str(problems))
 
 # The same rule as Pennsylvania's (assumptions_audit #223): a new session never shows the old one's members
 sn = Sheet()

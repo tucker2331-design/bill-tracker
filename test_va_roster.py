@@ -275,5 +275,30 @@ finally:
     urllib.request.urlopen, J.fetch_roster, J.build = _real_open, _real_fetch, _real_build
     J.fetch_member_stats = _real_stats
 
+
+
+class _Tab:
+    row_count, col_count = 5, 12
+
+    def __init__(self, mark):
+        self.mark, self.rows = mark, [["Chamber"], ["House"]]
+
+    def acell(self, a1):
+        return type("Cell", (), {"value": self.mark})()
+
+    def batch_update(self, data, value_input_option=None):
+        self.rows = [r for r in data[0]["values"] if any(r)]
+        self.mark = data[1]["values"][0][0]
+
+
+for mark, session, want, left in (('{"list_session": "20271"}', "20281", "20271", 1), ('{"list_session": "20281"}', "20281", "", 2),
+                                  ('{"list_session": "20281"}', "20271", "", 2), ("", "20281", "", 2), ("garbage", "20281", "", 2),
+                                  ('{"list_session": "20271"}', "", "", 2)):
+    tab = _Tab(mark)
+    book = type("Book", (), {"worksheet": lambda self, name, t=tab: t})()
+    ok(J.drop_older_roster(book, session) == want and len(tab.rows) == left,
+       f"saved list marked {mark or 'nothing'}, session {session or 'unknown'}: {'dropped' if want else 'kept'}")
+    ok(not want or (tab.rows[0][0] == "Chamber" and tab.mark == ""), "a dropped list leaves its header and no mark")
+
 print(f"PASS  test_va_roster.py ({_n} checks)")
 print(json.dumps({"checks": _n}))
