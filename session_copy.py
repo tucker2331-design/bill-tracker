@@ -17,12 +17,15 @@ A COPY IS NAMED BY WHAT IT HOLDS: "PA 2025_0 Bill_Tracker 20270105 3f9a...", the
   * a tab that changed has another fingerprint, so it gets another copy. No good copy is ever replaced or deleted: a tab emptied
     before the rollover can't take the place of the full one (open_anti_patterns #19: that has happened).
 A tab nobody has listed IS copied. Only LOGS and a state's `session_copy_skip` are left out, and those are printed on every run.
+THE PAGES' COPY. The sites read only their own state's sheet, so the bill list is also kept there, whole, as "Bill_Tracker <session>":
+that is where an old star or link finds its bill. Same proof, same refusal. It is never replaced by a list that lacks one of its bills.
 ASSUMES the session on the bill tab's own summary is the session of every other tab. BREAKS IF another job moves its tab to the new
 session first; the copy made ahead of time by hand still holds the old one. Noticed by: the archive has two copies of that tab.
 
   python3 session_copy.py save        copy now (STATE=PA; needs GCP_CREDENTIALS and the state's sheet id)
   python3 session_copy.py check       read every copy back and compare it with its name; writes nothing
   python3 session_copy.py history     Google's saved versions of the state's sheet; with REVISION=<id>, what that one holds
+  python3 session_copy.py recover     save the finished session that version REVISION=<id> of the state's sheet holds
 """
 from __future__ import annotations
 
@@ -43,6 +46,7 @@ ARCHIVE_ID = "1AA-dCUDAPvq59Hv01DqteEquBJ1kkqI0QR5ECd10QeA"   # "VA · Archive":
 # Tabs that are logs of our own jobs, kept across sessions by the jobs that write them; they hold no session's bills.
 LOGS = frozenset({"Metrics_History", "Guard_Status", "Incident_Log", "Shape_History", "Check_Results", "Tick_Gate", "Bug_Logs",
                   "Forecast_Log", "Forecast_Log_Trial", "Forecast_Score", "Forecast_Score_Trial"})
+SITE_TAB = "Bill_Tracker"   # the bill list the sites read. New York's has another name: it has no site
 HELD = "session_not_saved"
 UNKNOWN = "unknown"   # the label when the bill tab holds bills and its own summary no longer says which session they are
 PRINT_LEN = 12
@@ -128,40 +132,75 @@ def _new_locked_tab(archive, name: str, grid: List[List[Any]]) -> None:
                                                   "description": "A finished session, saved by session_copy.py. Do not edit."}}}]})
 
 
-def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence[str] = ()) -> List[str]:
-    """Copy and prove every tab of `sheet` that holds `session`. Returns one line per tab; raises NotSaved (or Google's own error)
-    when any tab is not safely saved. Safe to run any number of times."""
+def _put(book, there: Dict[str, Any], name: str, grid: List[List[Any]]) -> None:
+    """`grid` on the tab `name` of `book`, made and locked if it is not there yet, then read back and compared."""
+    if name not in there:
+        cap = _capacity()
+        used = cap.workbook_cells((w.row_count, w.col_count) for w in book.worksheets())
+        size = cap.cells(max(1, len(grid)), max([1] + [len(r) for r in grid]))
+        if not cap.fits(used, size):
+            raise NotSaved(f"no room for '{name}': {cap.describe(used, size)}")
+        _new_locked_tab(book, name, grid)
+    copy = book.worksheet(name)
+    sheet_replace.replace_tab(copy, grid)
+    problem = difference(grid, read(copy))
+    if problem:
+        raise NotSaved(f"'{name}' does not match the original ({problem})")
+
+
+def _bills(grid: List[List[Any]]) -> set:
+    return {str(r[0]).strip() for r in grid[1:] if r and str(r[0]).strip()}
+
+
+def _pages_copy(sheet, session: str, grid: List[List[Any]], proved: set) -> str:
+    """Keep the bill list where the state's site can read it. `proved`: the fingerprints the archive holds for this list. A pages' copy
+    with one of those is whole, so it is not given up for a list that lacks one of its bills; any other is written again."""
+    name = f"{SITE_TAB} {session}"
+    there = {w.title: w for w in sheet.worksheets()}
+    if name in there:
+        have = read(there[name])
+        if fingerprint(have) == fingerprint(grid):
+            return f"'{name}' for the pages: already there"
+        gone = _bills(have) - _bills(grid)
+        if gone and fingerprint(have) in proved:
+            return f"'{name}' for the pages: kept as it is, it has {len(gone)} bill(s) this list lacks"
+    _put(sheet, there, name, grid)
+    return f"'{name}' for the pages: {len(grid)} rows, every cell matches"
+
+
+def _is_pages_copy(state: str, title: str) -> bool:
+    return title.startswith(SITE_TAB + " ") and session_gate.opens(state, title[len(SITE_TAB) + 1:]) is not None
+
+
+def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence[str] = (),
+         grids: Optional[Dict[str, List[List[Any]]]] = None) -> List[str]:
+    """Copy and prove every tab of `sheet` that holds `session` (or `grids`, tabs read from an older version of it). Returns a line for
+    each copy; raises NotSaved (or Google's own error) when any tab is not safely saved. Safe to run any number of times."""
     if session != UNKNOWN and session_gate.opens(state, session) is None:
         raise NotSaved(f"{session!r} is not a session of {state}")
-    tabs = [w for w in sheet.worksheets() if w.title not in LOGS and w.title not in skip]
+    live = {} if grids is not None else {w.title: w for w in sheet.worksheets()}
+    tabs = [t for t in (live if grids is None else grids) if t not in LOGS and t not in skip and not _is_pages_copy(state, t)]
     if not tabs:
         raise NotSaved(f"{state}'s sheet has no tab to save")
-    archive, cap = book_of(sheet, ARCHIVE_ID), _capacity()
+    archive = book_of(sheet, ARCHIVE_ID)
     there = {w.title: w for w in archive.worksheets()}
-    used = cap.workbook_cells((w.row_count, w.col_count) for w in there.values())
     out = []
-    for ws in tabs:
-        grid = read(ws)
-        base, want = f"{state} {session} {ws.title} ", fingerprint(grid)
+    for title in tabs:
+        grid = read(live[title]) if grids is None else tidy(grids[title])
+        base, want = f"{state} {session} {title} ", fingerprint(grid)
         old = [t for t in there if t.startswith(base) and re.fullmatch(r"\d{8} [0-9a-f]{%d}" % PRINT_LEN, t[len(base):])]
         name = next((t for t in old if t.endswith(want)), "")
         if name and fingerprint(read(there[name])) == want:
-            out.append(f"{ws.title}: already saved as '{name}'")
-            continue
-        if not name:
-            name, size = f"{base}{now:%Y%m%d} {want}", cap.cells(max(1, len(grid)), max([1] + [len(r) for r in grid]))
-            if not cap.fits(used, size):
-                raise NotSaved(f"no room in the archive workbook for {ws.title}: {cap.describe(used, size)}")
-            used += size
-            _new_locked_tab(archive, name, grid)
-        copy = archive.worksheet(name)
-        sheet_replace.replace_tab(copy, grid)
-        problem = difference(grid, read(copy))
-        if problem:
-            raise NotSaved(f"the copy of {ws.title} does not match the original ({problem})")
-        out.append(f"{ws.title}: saved as '{name}', {len(grid)} rows, every cell matches"
-                   + (" (changed since an earlier copy, which is kept)" if len(old) > (name in old) else "")
-                   + ("; IT HOLDS NO ROWS under its header" if len(grid) <= 1 else ""))
+            out.append(f"{title}: already saved as '{name}'")
+        else:
+            changed = bool(old) and not name
+            name = name or f"{base}{now:%Y%m%d} {want}"
+            _put(archive, there, name, grid)
+            out.append(f"{title}: saved as '{name}', {len(grid)} rows, every cell matches"
+                       + (" (changed since an earlier copy, which is kept)" if changed else "")
+                       + ("; IT HOLDS NO ROWS under its header" if len(grid) <= 1 else ""))
+        if title == SITE_TAB and session != UNKNOWN:
+            out.append(_pages_copy(sheet, session, grid, {t[-PRINT_LEN:] for t in old} | {want}))
     return out
 
 
@@ -213,72 +252,109 @@ def _where(state: str) -> Tuple[str, str, str, str]:
     return (sid, "NY_Bill_Tracker", "R1", "session_year") if state == "NY" else (sid, "Bill_Tracker", "AA1", "session_code")
 
 
-def _history(creds, sid: str, revision: str) -> int:
-    """Read-only: Google's own saved versions of a sheet, and what one of them holds."""
-    from google.auth.transport.requests import AuthorizedSession
-    s, revs, token = AuthorizedSession(creds), [], None
+def _versions(web, sid: str) -> List[Dict[str, Any]]:
+    """Google's own saved versions of a sheet (read-only)."""
+    revs, token = [], None
     while True:
-        r = s.get(f"https://www.googleapis.com/drive/v3/files/{sid}/revisions", timeout=60, params={
+        r = web.get(f"https://www.googleapis.com/drive/v3/files/{sid}/revisions", timeout=60, params={
             "fields": "nextPageToken,revisions(id,modifiedTime,exportLinks)", "pageSize": 200, **({"pageToken": token} if token else {})})
         if r.status_code != 200:
-            print(f"::error::Google would not list the versions: HTTP {r.status_code}: {r.text[:300]}")
-            return 1
+            raise SystemExit(f"::error::Google would not list the versions: HTTP {r.status_code}: {r.text[:300]}")
         body = r.json()
         revs, token = revs + body.get("revisions", []), body.get("nextPageToken")
         if not token:
-            break
-    if not revision:
-        for v in revs:
-            print(f"version {v['id']}  {v['modifiedTime']}")
-        print(f"{len(revs)} saved version(s)")
-        return 0
+            return revs
+
+
+def _version(web, sid: str, revision: str) -> Dict[str, List[List[Any]]]:
+    """Every tab one saved version holds."""
     link = next(((v.get("exportLinks") or {}).get("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                 for v in revs if str(v["id"]) == revision), None)
-    r = s.get(link, timeout=300) if link else None
+                 for v in _versions(web, sid) if str(v["id"]) == revision), None)
+    r = web.get(link, timeout=300) if link else None
     if r is None or r.status_code != 200:
-        print(f"::error::version {revision} can't be opened ({'no link' if r is None else r.status_code})")
-        return 1
+        raise SystemExit(f"::error::version {revision} can't be opened ({'no link' if r is None else r.status_code})")
     import io
     import openpyxl
-    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
-    for name in wb.sheetnames:
-        rows = [x for x in wb[name].iter_rows(values_only=True) if any(c not in (None, "") for c in x)]
-        summary = next((str(c) for x in rows[:1] for c in x if str(c).startswith("{") and '"session_' in str(c)), "")
-        code = re.search(r'"session_(?:code|year)": "?([\w]+)', summary)
-        print(f"  {name}: {len(rows)} rows{', session ' + code.group(1) if code else ''}")
-    return 0
+    book = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
+    return {name: tidy(book[name].iter_rows(values_only=True)) for name in book.sheetnames}
+
+
+XLSX_CELL = 32767   # the longest text an xlsx cell can hold; Google's own cells hold 50,000
+
+
+def exact(grid: List[List[Any]]) -> List[List[Any]]:
+    """The tab as the job wrote it, or a refusal: a date or a text cut at the file's limit can't be given back faithfully."""
+    for i, row in enumerate(grid, 1):
+        for c in row:
+            if not (c is None or isinstance(c, (str, int, float))) or isinstance(c, str) and len(c) >= XLSX_CELL:
+                raise NotSaved(f"row {i} holds a cell the old version can't give back exactly ({type(c).__name__}, {len(str(c))} long)")
+    return [["" if c is None else int(c) if isinstance(c, float) and c.is_integer() else c for c in row] for row in grid]
+
+
+def session_in(grid: List[List[Any]], key: str) -> str:
+    """The session a bill tab's own summary names, "" when it names none."""
+    for c in (grid[0] if grid else []):
+        if _own_note(c):
+            try:
+                return str(json.loads(c).get(key) or "")
+            except ValueError:
+                continue
+    return ""
+
+
+def _history(web, sid: str, revision: str, key: str) -> None:
+    if not revision:
+        revs = _versions(web, sid)
+        print("\n".join([f"version {v['id']}  {v['modifiedTime']}" for v in revs] + [f"{len(revs)} saved version(s)"]))
+        return
+    for name, grid in _version(web, sid, revision).items():
+        code = session_in(grid, key)
+        print(f"  {name}: {len(grid)} rows{', session ' + code if code else ''}")
 
 
 def main(argv: List[str]) -> int:
     mode, state = (argv[1] if len(argv) > 1 else ""), os.environ.get("STATE", "").strip().upper()
     raw = os.environ.get("GCP_CREDENTIALS")
-    if mode not in ("save", "check", "history") or state not in session_gate.RULES or not raw:
-        print("::error::needs a mode (save, check or history), STATE and GCP_CREDENTIALS")
+    revision = os.environ.get("REVISION", "").strip()
+    if mode not in ("save", "check", "history", "recover") or state not in session_gate.RULES or not raw or (mode == "recover" and not revision):
+        print("::error::needs a mode (save, check, history, or recover with a REVISION), STATE and GCP_CREDENTIALS")
         return 1
     from google.oauth2.service_account import Credentials
     import sheets_retry
     creds = Credentials.from_service_account_info(json.loads(raw), scopes=[
-        "https://www.googleapis.com/auth/spreadsheets", *(["https://www.googleapis.com/auth/drive.readonly"] if mode == "history" else [])])
+        "https://www.googleapis.com/auth/spreadsheets", *(["https://www.googleapis.com/auth/drive.readonly"] if mode in ("history", "recover") else [])])
     sid, tab, cell, key = _where(state)
+    web = None
+    if mode in ("history", "recover"):
+        from google.auth.transport.requests import AuthorizedSession
+        web = AuthorizedSession(creds)
     if mode == "history":
-        return _history(creds, sid, os.environ.get("REVISION", "").strip())
+        _history(web, sid, revision, key)
+        return 0
     sheet = sheets_retry.authorize(creds).open_by_key(sid)
     if mode == "check":
         bad = check(sheet)
         for b in bad:
             print(f"::error::{b}")
         return 1 if bad else 0
-    try:
-        summary = json.loads(sheet.worksheet(tab).acell(cell).value or "{}")
-    except ValueError:
-        summary = {}   # then `save` refuses: it can't name the session
-    session = str(summary.get(key) or "")
+    grids = None
+    if mode == "recover":
+        grids = _version(web, sid, revision)
+        session = session_in(grids.get(tab, []), key)
+        today = datetime.datetime.now(datetime.timezone.utc).date()
+        if session == session_in(read(sheet.worksheet(tab)), key) or not session_gate.begun(state, session, today):
+            print(f"::error::version {revision} holds {session or 'no session'}: only a finished session is recovered")
+            return 1
+    else:
+        session = session_in([[sheet.worksheet(tab).acell(cell).value or ""]], key)   # none named: `save` refuses
     skip: Sequence[str] = ()
     if state != "NY":   # New York is kept apart until it is proven shared (docs/ny/project_standards.md); it has no settings here
         from states import get_state
         skip = get_state(state).session_copy_skip
-    print(f"{state} holds session {session}. Not copied: {', '.join(sorted(LOGS | set(skip)))}")
-    for line in save(sheet, state, session, datetime.datetime.now(datetime.timezone.utc), skip):
+    if grids is not None:
+        grids = {t: exact(g) for t, g in grids.items() if t not in LOGS and t not in skip}
+    print(f"{state} {'version ' + revision if grids is not None else 'now'} holds session {session}. Not copied: {', '.join(sorted(LOGS | set(skip)))}")
+    for line in save(sheet, state, session, datetime.datetime.now(datetime.timezone.utc), skip, grids):
         print(line)
     return 0
 
