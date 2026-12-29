@@ -5,23 +5,23 @@ WHY. Each state's sheet holds ONE session. When the state starts a new one the b
 session is gone from our side. California's went that way on 2026-12-14. Virginia's calendar already saved itself
 (calendar_worker._archive_completed_session); nothing saved a bill list, in any state.
 
-WHAT. `save` copies every tab of a state's sheet that holds the session into the archive workbook, reads each copy back and compares
-it with the original cell for cell, and only then writes a line in `Session_Copies` (in the Ops workbook) with the copy's
-fingerprint. `gate` is called by each bill job in the moment before a new session replaces the old: if the old one can't be saved
-and proved, nothing is replaced, the finished session stays on the site and the job reports it the way it reports any refused
-publish (Health turns red, `publish_held_runs`).
+WHAT. `save` writes every tab of a state's sheet that holds the session into the archive workbook, reads each copy back and compares it
+with the original cell for cell. `gate` is called by each bill job in the moment before a new session replaces the old: if the old one
+can't be saved and proved, nothing is replaced, the finished session stays on the site and the job reports it the way it reports any
+refused publish (Health turns red, `publish_held_runs`).
 
-RULES
-  * Nothing is ever deleted or overwritten. A tab that changed since its last copy gets a second, dated copy beside the first,
-    so a tab that is emptied before the rollover can't replace a good copy (open_anti_patterns #19: that has happened).
-  * A tab nobody has listed IS copied. Only the names in LOGS and a state's `session_copy_skip` are left out, so a new tab is safe
-    by default. The skipped names are printed on every run.
-  * No job writes to a copy, and each is locked in the sheet for everyone but the workbook's owner and this job.
+A COPY IS NAMED BY WHAT IT HOLDS: "PA 2025_0 Bill_Tracker 20270105 3f9a...", the last part being a fingerprint of the data. So
+  * a good copy proves itself: its cells give the fingerprint in its name. There is no separate list to keep right.
+  * a copy left half made by an outage does not match its name; the next run finds it by that name and writes it again, in place.
+    Any number of failed runs leaves one tab, never a pile (three review rounds on an earlier design were all about that pile).
+  * a tab that changed has another fingerprint, so it gets another copy. No good copy is ever replaced or deleted: a tab emptied
+    before the rollover can't take the place of the full one (open_anti_patterns #19: that has happened).
+A tab nobody has listed IS copied. Only LOGS and a state's `session_copy_skip` are left out, and those are printed on every run.
 ASSUMES the session on the bill tab's own summary is the session of every other tab. BREAKS IF another job moves its tab to the new
-session first; the copy made ahead of time by hand still holds the old one. Noticed by: Session_Copies shows the two versions.
+session first; the copy made ahead of time by hand still holds the old one. Noticed by: the archive has two copies of that tab.
 
   python3 session_copy.py save        copy now (STATE=PA; needs GCP_CREDENTIALS and the state's sheet id)
-  python3 session_copy.py check       read every listed copy back and compare its fingerprint; writes nothing
+  python3 session_copy.py check       read every copy back and compare it with its name; writes nothing
   python3 session_copy.py history     Google's saved versions of the state's sheet; with REVISION=<id>, what that one holds
 """
 from __future__ import annotations
@@ -32,21 +32,21 @@ import json
 import os
 import re
 import sys
+import zlib
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import session_gate
+import sheet_replace
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 ARCHIVE_ID = "1AA-dCUDAPvq59Hv01DqteEquBJ1kkqI0QR5ECd10QeA"   # "VA · Archive": the archive workbook, its own 10M cells
-OPS_ID = "1X7wa4brFROP9Bn81Esf4z3zjlxTZvpKeUdPWpyBkD3c"       # "VA · Ops": where the list of copies lives
-LIST_TAB = "Session_Copies"
-LIST_HEADER = ["State", "Session", "Tab", "WorkbookId", "CopyTab", "SavedUTC", "Rows", "Fingerprint"]
 # Tabs that are logs of our own jobs, kept across sessions by the jobs that write them; they hold no session's bills.
 LOGS = frozenset({"Metrics_History", "Guard_Status", "Incident_Log", "Shape_History", "Check_Results", "Tick_Gate", "Bug_Logs",
                   "Forecast_Log", "Forecast_Log_Trial", "Forecast_Score", "Forecast_Score_Trial"})
 HELD = "session_not_saved"
 UNKNOWN = "unknown"   # the label when the bill tab holds bills and its own summary no longer says which session they are
-TRIES = 3
+PRINT_LEN = 12
+_COPY_NAME = re.compile(r"^[A-Z]{2} \S+ .+ \d{8} (?P<print>[0-9a-f]{%d})$" % PRINT_LEN)
 
 
 class NotSaved(RuntimeError):
@@ -76,13 +76,13 @@ def _own_note(cell: Any) -> bool:
 
 
 def fingerprint(grid: Sequence[Sequence[Any]]) -> str:
-    """Of the session's data, to tell whether a tab is already saved. The summary cells in the first row are left out: a refused run stamps
-    itself there, and counting that as a change would copy the whole tab again on every retry until the archive is full. (The copy itself
+    """A short fingerprint of the session's data, to tell whether a tab is already saved. The summary cells in the first row are left
+    out: a refused run stamps itself there, and counting that as a change would copy the whole tab again on every retry until the archive is full. (The copy itself
     has the summary, and `difference` proves every cell of it.)"""
     rows = tidy(grid)
     if rows:
         rows = tidy([["" if _own_note(c) else c for c in rows[0]]] + rows[1:])
-    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()[:PRINT_LEN]
 
 
 def difference(a: List[List[Any]], b: List[List[Any]]) -> str:
@@ -104,30 +104,6 @@ def book_of(sheet, key: str):
     return gspread.Spreadsheet(client, {"id": key})
 
 
-def _list_tab(ops, create: bool = True):
-    import gspread
-    try:
-        return ops.worksheet(LIST_TAB)
-    except gspread.exceptions.WorksheetNotFound:
-        if not create:
-            return None
-        ws = ops.add_worksheet(title=LIST_TAB, rows=200, cols=len(LIST_HEADER))
-        ws.update(values=[LIST_HEADER], range_name="A1")
-        return ws
-
-
-def listed(values: Sequence[Sequence[Any]]) -> List[Dict[str, str]]:
-    """The rows of Session_Copies, by column name. A list whose columns moved raises: guessing would call a copy safe."""
-    if not values:
-        return []
-    header = [str(h).strip() for h in values[0]]
-    lost = [h for h in LIST_HEADER if h not in header]
-    if lost:
-        raise NotSaved(f"{LIST_TAB} has lost its column(s) {', '.join(lost)}")
-    at = {h: header.index(h) for h in LIST_HEADER}
-    return [{h: str(r[i]).strip() if i < len(r) else "" for h, i in at.items()} for r in values[1:] if any(str(c).strip() for c in r)]
-
-
 def _capacity():
     d = os.path.join(_ROOT, "tools", "session_archive")
     if d not in sys.path:
@@ -136,108 +112,56 @@ def _capacity():
     return capacity
 
 
-def _copy_matches(archive, rec: Dict[str, str], want: str) -> bool:
-    import gspread
-    try:
-        return fingerprint(read(archive.worksheet(rec["CopyTab"]))) == want
-    except gspread.exceptions.WorksheetNotFound:
-        return False
-
-
-def _keep(archive, ident: int, name: str) -> None:
-    """Give a proved copy its name and lock it."""
-    archive.batch_update({"requests": [
-        {"updateSheetProperties": {"properties": {"sheetId": ident, "title": name}, "fields": "title"}},
-        {"addProtectedRange": {"protectedRange": {"range": {"sheetId": ident}, "warningOnly": False,
-                                                  "description": "A finished session, saved. Do not change."}}}]})
-
-
 def _google_errors() -> tuple:
     """What Google Sheets or the network can raise (requests' errors are OSErrors). Anything else is a fault of ours: it stops the job."""
     import gspread
     return (gspread.exceptions.GSpreadException, OSError)
 
 
-def _discard(archive, ident: int) -> None:
-    """Remove the unproved copy we just made, nothing else. If Google fails here too, the next run finds it and uses it (`save`)."""
-    try:
-        archive.batch_update({"requests": [{"deleteSheet": {"sheetId": ident}}]})
-    except _google_errors() as e:   # the failure that brought us here is the one that is raised
-        print(f"::warning::an unfinished copy (tab id {ident}) is still in the archive workbook ({type(e).__name__}: {e})")
-
-
-def _copy_one(ws, archive, name: str) -> Tuple[str, int]:
-    """Copy one tab and prove it. (fingerprint, rows). The copy takes its name only after it matched. The original may be rewritten by
-    its own job meanwhile, so the copy must equal the reading before or after it."""
-    problem = ""
-    for _ in range(TRIES):
-        before, proved = read(ws), False
-        new_id = int(ws.copy_to(archive.id)["sheetId"])
-        try:
-            got = read(archive.get_worksheet_by_id(new_id))
-            problem = difference(before, got)
-            if problem and not difference(read(ws), got):
-                problem = ""
-            if not problem:
-                _keep(archive, new_id, name)
-                proved = True
-                return fingerprint(got), len(got)
-        finally:
-            if not proved:
-                _discard(archive, new_id)
-    raise NotSaved(f"the copy of {ws.title} does not match the original after {TRIES} tries ({problem})")
+def _new_locked_tab(archive, name: str, grid: List[List[Any]]) -> None:
+    """An empty tab with its lock, in ONE request (Google does all of a batch or none), so no copy is ever without its lock."""
+    ident = zlib.crc32(name.encode("utf-8")) & 0x7FFFFFFF
+    archive.batch_update({"requests": [
+        {"addSheet": {"properties": {"sheetId": ident, "title": name, "gridProperties": {
+            "rowCount": max(1, len(grid)), "columnCount": max([1] + [len(r) for r in grid])}}}},
+        {"addProtectedRange": {"protectedRange": {"range": {"sheetId": ident}, "warningOnly": False,
+                                                  "description": "A finished session, saved by session_copy.py. Do not edit."}}}]})
 
 
 def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence[str] = ()) -> List[str]:
     """Copy and prove every tab of `sheet` that holds `session`. Returns one line per tab; raises NotSaved (or Google's own error)
-    when any tab is not safely saved."""
+    when any tab is not safely saved. Safe to run any number of times."""
     if session != UNKNOWN and session_gate.opens(state, session) is None:
         raise NotSaved(f"{session!r} is not a session of {state}")
-    archive, ops = book_of(sheet, ARCHIVE_ID), book_of(sheet, OPS_ID)
-    list_ws = _list_tab(ops)
-    list_grid = list_ws.get_all_values()
-    if not list_grid or not any(list_grid[0]):
-        raise NotSaved(f"{LIST_TAB} has no header row")
-    everything = listed(list_grid)
-    known = {r["CopyTab"] for r in everything}
-    mine = [r for r in everything if r["State"] == state and r["Session"] == session]
     tabs = [w for w in sheet.worksheets() if w.title not in LOGS and w.title not in skip]
     if not tabs:
         raise NotSaved(f"{state}'s sheet has no tab to save")
-    cap, held = _capacity(), archive.worksheets()
-    used = cap.workbook_cells((w.row_count, w.col_count) for w in held)
-    names = {w.title for w in held}
+    archive, cap = book_of(sheet, ARCHIVE_ID), _capacity()
+    there = {w.title: w for w in archive.worksheets()}
+    used = cap.workbook_cells((w.row_count, w.col_count) for w in there.values())
     out = []
     for ws in tabs:
-        old = [r for r in mine if r["Tab"] == ws.title]
-        now_fp = fingerprint(read(ws))
-        same = [r for r in old if r["Fingerprint"] == now_fp]
-        if any(_copy_matches(archive, r, now_fp) for r in same):
-            out.append(f"{ws.title}: already saved")
+        grid = read(ws)
+        base, want = f"{state} {session} {ws.title} ", fingerprint(grid)
+        old = [t for t in there if t.startswith(base) and re.fullmatch(r"\d{8} [0-9a-f]{%d}" % PRINT_LEN, t[len(base):])]
+        name = next((t for t in old if t.endswith(want)), "")
+        if name and fingerprint(read(there[name])) == want:
+            out.append(f"{ws.title}: already saved as '{name}'")
             continue
-        base = f"{state} {session} {ws.title} {now:%Y%m%d}"[:90]
-        name, n = base, 2
-        while name in names:
-            name, n = f"{base} {n}", n + 1
-        # A run that died half way can leave an unlisted copy. The same comparison as above finds it, and it is used before any new copy
-        # is made or any room asked for, so an outage can't fill the archive.
-        found = next((g for w in held if w.title not in known and w.title.startswith((f"Copy of {ws.title}", f"{state} {session} {ws.title} "))
-                      for g in [(w, read(w))] if fingerprint(g[1]) == now_fp), None)
-        if found:
-            _keep(archive, int(found[0].id), name)
-            fp, rows = now_fp, len(found[1])
-        else:
-            size = cap.cells(ws.row_count, ws.col_count)
+        if not name:
+            name, size = f"{base}{now:%Y%m%d} {want}", cap.cells(max(1, len(grid)), max([1] + [len(r) for r in grid]))
             if not cap.fits(used, size):
                 raise NotSaved(f"no room in the archive workbook for {ws.title}: {cap.describe(used, size)}")
-            fp, rows = _copy_one(ws, archive, name)
             used += size
-        names.add(name)
-        line = dict(zip(LIST_HEADER, [state, session, ws.title, ARCHIVE_ID, name, f"{now:%Y-%m-%dT%H:%M:%SZ}", rows, fp]))
-        list_ws.append_row([line.get(str(h).strip(), "") for h in list_grid[0]], value_input_option="RAW")   # in the list's own column order
-        note = " (the listed copy was missing or changed)" if same else " (changed since the last copy, which is kept)" if old else ""
-        out.append(f"{ws.title}: saved as '{name}', {rows} rows, every cell matches{note}"
-                   + ("; IT HOLDS NO ROWS under its header" if rows <= 1 else ""))
+            _new_locked_tab(archive, name, grid)
+        copy = archive.worksheet(name)
+        sheet_replace.replace_tab(copy, grid)
+        problem = difference(grid, read(copy))
+        if problem:
+            raise NotSaved(f"the copy of {ws.title} does not match the original ({problem})")
+        out.append(f"{ws.title}: saved as '{name}', {len(grid)} rows, every cell matches"
+                   + (" (changed since an earlier copy, which is kept)" if len(old) > (name in old) else "")
+                   + ("; IT HOLDS NO ROWS under its header" if len(grid) <= 1 else ""))
     return out
 
 
@@ -268,20 +192,10 @@ def gate(verdict: Tuple[bool, str, Optional[Dict[str, Any]]], ws, state: str, pr
 
 
 def check(sheet) -> List[str]:
-    """Every saved version with no copy left that matches its fingerprint."""
-    ops, books, good, bad = book_of(sheet, OPS_ID), {}, set(), {}
-    ws = _list_tab(ops, create=False)
-    recs = listed(ws.get_all_values()) if ws is not None else []
-    for r in recs:
-        version = (r["State"], r["Session"], r["Tab"], r["Fingerprint"])
-        if r["WorkbookId"] not in books:
-            books[r["WorkbookId"]] = book_of(sheet, r["WorkbookId"])
-        if _copy_matches(books[r["WorkbookId"]], r, r["Fingerprint"]):
-            good.add(version)
-        else:
-            bad[version] = f"{r['State']} {r['Session']} {r['Tab']}: '{r['CopyTab']}' is missing or has changed"
-    bad = [words for version, words in bad.items() if version not in good]
-    print(f"{len(recs)} saved tab(s) listed, {len(bad)} missing or changed")
+    """Every copy in the archive whose cells don't give the fingerprint in its name."""
+    copies = [(w, m["print"]) for w in book_of(sheet, ARCHIVE_ID).worksheets() for m in [_COPY_NAME.match(w.title)] if m]
+    bad = [f"'{w.title}' does not hold what its name says" for w, want in copies if fingerprint(read(w)) != want]
+    print(f"{len(copies)} saved tab(s), {len(bad)} that don't match their name")
     return bad
 
 

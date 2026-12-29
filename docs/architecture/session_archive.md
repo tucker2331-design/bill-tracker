@@ -15,10 +15,10 @@ home, and every session is kept (owner requirement, 2026-06-14).
 ## Every state, every tab: saved before it is replaced (2026-12-29)
 Each state's sheet holds one session, and a new session replaces every tab. Until now only Virginia's calendar was saved. California's 2025-26 tabs were replaced on 2026-12-14 with no copy.
 
-`session_copy.py` copies every tab that holds a session into the archive workbook, reads each copy back, compares every cell, and only then lists it in `Session_Copies` (Ops workbook) with a fingerprint. Copies are named `<State> <session> <tab> <date>` and locked.
+`session_copy.py` writes every tab that holds a session into the archive workbook, reads each copy back and compares every cell. A copy is locked and named `<State> <session> <tab> <date> <fingerprint>`, the last part being worked out from the data itself, so a good copy proves itself and one left half made is found and finished by the next run. There is no separate list to keep right.
 - **By itself:** each bill job (Virginia, Pennsylvania, California, New York) saves the finished session in the moment before a new one replaces it.
 - **If the copy is missing, partial or can't be made:** nothing is replaced. The finished session stays on the site, Health's `publish_held_runs` turns red, and the next run tries again. New York also sends Slack a message.
-- **By hand:** the job `ALL · Archive · Update` (`session_copy.yml`): `save` makes a copy now, `check` reads every copy back, `history` lists Google's own old versions.
+- **By hand:** the job `ALL · Archive · Update` (`session_copy.yml`): `save` makes a copy now, `check` reads every copy back and compares it with its name, `history` lists Google's own old versions.
 - **Nothing is deleted.** A tab that changed gets a second copy beside the first, so an emptied tab can't replace a good copy.
 - **Left out:** our own logs, Virginia's caches, and Virginia's calendar, which its own job saves (below). A tab nobody has listed is copied.
 - **Can't see:** another job moving its own tab to the new session before the bill job does. A copy made ahead of time covers that.
