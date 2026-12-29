@@ -99,14 +99,14 @@ never did them anyway." I had asked a second time ("Should I start Phase 1?") in
 | 1 | All 43 workflow titles (emoji dropped), the one title-keyed trigger (`accuracy_sentinel.yml` → "VA · Calendar · Update"), Slack/alert wording, Health labels (Bad-data stop switch, Job watch, Incident record, Days since the last failure, "Every meeting action has a time", "Storage limits"); a CI check (pre-push point 20, `tools/workflow_names.py`) | Claude | **Done** (PR on `claude/rename-phase1`) |
 | 2 | Workflow FILE names (`va_calendar_update.yml` …) and the 17 files that name them, incl. the Cloudflare tick dispatcher; an alias table for GitHub's run history; a test that every named file exists | Claude | Queued, next |
 | 3 | Rename the VA Worker `bill-tracker` → `bill-tracker-va` in Cloudflare and add its new address as a Google sign-in origin ([[workflow/va_worker_rename]]) | **Owner** (Cloudflare + Google Cloud consoles) | Waiting on owner |
-| 3 | Delete the paused old bills job (`update_database.yml`, paused since 2026-06-22, replaced by VA · Bills · Update) | **Owner decision**, then Claude | Waiting on owner |
-| 3 | Delete six finished one-time jobs, listed under this table, so they needn't be renamed | **Owner decision**, then Claude | Waiting on owner |
+| 3 | Delete the paused old bills job (`update_database.yml`, paused since 2026-06-22, replaced by VA · Bills · Update). The old page `pages/v2_shadow_test.py` still has a button that starts it, so settle that page first ([[failures/legacy_calendar_versions]]) | **Owner decision**, then Claude | Waiting on owner |
+| 3 | Move six finished one-time jobs, listed under this table, out of the way so they needn't be renamed | Claude | **Done 2026-12-29**, to `attic/jobs/`; nothing deleted |
 | 3 | Sheet tab renames (Sheet1 → Calendar, Bug_Logs → Alerts, …), each with its code change | Claude, after Phase 2 | Queued |
 
 **The six one-time jobs (checked 2026-12-29).** Each answered one question while the calendar was being built. None has a schedule, and
 their results are in [[failures/assumptions_audit]] and [[log]]. `c7_1a_audit` (last run 2026-05-11), `c7_1d_audit` (2026-05-31), `c7_1b_full_validate`
 (2026-06-01), and three with no run on record: `c7_1b_namespace`, `legevent_sizing_audit`, `dump_unrecovered_meeting_outcomes`. Some call LIS
-when pressed. Kept on purpose: the storage cleanups, the calendar catch-up, the day-by-day replay, the Slack test, and `witness_histogram`, which is meant for the 2027 session.
+when pressed. Checked before moving: no other job, trigger, alarm, Health page, missed-run check, test or script names any of them. Kept on purpose: the storage cleanups, the calendar catch-up, the day-by-day replay, the Slack test, and `witness_histogram`, which is meant for the 2027 session.
 
 Decided by default (say if not): emoji dropped from titles (they don't sort or search); vault page names stay as they
 are, only what the product, jobs and alerts show follows the schema. "Section 9" inside code and vault notes changes
