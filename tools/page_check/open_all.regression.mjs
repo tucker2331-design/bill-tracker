@@ -88,6 +88,8 @@ is("a healthy sheet gives nothing to report", noted, []);
 sheet = { ...whole, "Legislators|rows": '"Member ID","Name","Other"\n"S1","Ann O\'Neil","[H9"' };
 is("one member's unreadable earlier ids: that member is reported and still opened", [(await lists(page, note, 0)).legislators.map((x) => x.path), noted],
   [["/legislators/S1"], [["/legislators/S1", "the member's earlier ids (Other IDs) could not be read"]]]);
+noted.length = 0; sheet = { ...whole, "Legislators|rows": '"Member ID","Name","Other"\n"S1","","[]"' };
+await lists(page, note, 0); is("a member without a name is reported: any page would pass for theirs", noted, [["/legislators/S1", "the list gives no name to look for"]]);
 const why = async (s) => { sheet = s; try { await lists(page, note, 0); return "no complaint"; } catch (e) { return e.message; } };
 is("a list cut short is refused", await why({ ...whole, "Bill_Tracker|count": '"count"\n"3"' }), "the Bill_Tracker tab gave 2 rows and says it holds 3");
 is("an empty list is refused", await why({ ...whole, "Legislators|rows": '"Member ID","Name","Other"', "Legislators|count": '"count"\n"0"' }), "the Legislators tab gave 0 rows and says it holds 0");

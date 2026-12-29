@@ -19,7 +19,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 
 ## NOW (at most 3)
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
-  there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+  there, and the filing lock works there through a plugin on the owner's account. Left: switch on the merge lock, which only reports so far ([[workflow/merge_lock]]); compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
@@ -36,6 +36,7 @@ Approved by the owner 2026-12-29, each only once it covers up no real problem (*
 | 4 | Virginia's Members lists for 2027 bills | after 1 and 2 | Jan 8 | PR 421, [[ideas/war_room_scoping]] |
 | 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
 
+A new session replaces the old one only after the old one is saved and checked, in every state ([[architecture/session_archive]]).
 Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record and co-sponsor lists (PRs 416 and 417), the legislator page fixes (PR 418).
 **Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].
 

@@ -7,7 +7,7 @@ answers: how to answer a review bot | what if the reviewer is wrong
 
 # Bot Review Fold-In
 
-External bot review (Codex, Gemini) runs on every open PR. **The bots do not re-review your replies — they review commits.** Responding in the GitHub UI without a follow-up commit leaves the finding unaddressed.
+External bot review (Codex, Gemini) runs on every open PR. **The bots do not re-review your replies — they review commits.** Responding in the GitHub UI without a follow-up commit leaves the finding unaddressed. **Do both:** fix it in a commit, and reply to the finding in a sentence saying what changed, because [[workflow/merge_lock]] looks for that reply. Then comment `@codex review`: it does not look at later pushes by itself.
 
 ## The loop
 

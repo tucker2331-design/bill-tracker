@@ -198,7 +198,7 @@ docs/workflow/three_phase_protocol.md):
  #15  Defaults: can the value used on failure also be a real value? If so, record "missing" separately.
   +   Calendar output: if this changes what a calendar row says (word lists included), is
       WORKER_OUTPUT_LOGIC_VERSION raised? Without it the job keeps serving the old rows.
-  +   Callers: a changed column, signature or setting is updated everywhere it is used?
+  +   Callers: a changed column, signature, setting or way of writing a value is updated everywhere it is used or compared?
   +   States: anything here true only for one state that belongs in that state's settings?
   +   Missing identity, setting or empty result: refused, never treated as valid?
   +   Quieter alarm: if this accepts, delays or narrows a signal, which REAL failure looks the same, and where is the test that

@@ -24,6 +24,7 @@ import pytz
 import action_where
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import publish_breaker   # never publish a smaller bill list within a session
+import session_copy   # a finished session is saved before a new one replaces it
 import sheets_retry
 import cadence   # the speed switch (cadence_profiles.json)
 
@@ -153,6 +154,8 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                                           state="PA", today=datetime.datetime.now(pytz.timezone(PA.timezone)).date(),
                                           new_bills=[r[0] for r in rows[1:]],
                                           published=(lambda: _bt.col_values(1)[1:]) if _bt is not None else None)
+    ok, why, held = session_copy.gate((ok, why, held), _bt, "PA", prior, comp.get("session_code"), comp.get("records_written", len(records)),
+                                      datetime.datetime.now(pytz.timezone(PA.timezone)).date(), skip=PA.session_copy_skip)
     if not ok:
         publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
         comp["publish_held_runs"] = held["runs"]

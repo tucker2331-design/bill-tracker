@@ -54,7 +54,10 @@ export async function lists(page, problem, pause = 20000) {
   const ids = (id, other) => {
     try { return [id, ...JSON.parse(other || "[]")]; } catch { problem(`/legislators/${id}`, "the member's earlier ids (Other IDs) could not be read"); return [id]; }
   };
-  const members = [...new Map((await column(page, "Legislators", "A,B,I", pause)).flatMap(([id, name, other]) => ids(id, other).map((x) => [x, name])))];
+  const listed = await column(page, "Legislators", "A,B,I", pause);
+  // without a name there is nothing to look for on the page, so any page at all would pass for theirs
+  for (const [id, name] of listed) if (!/[a-z]/i.test(name.normalize("NFD"))) problem(`/legislators/${id}`, "the list gives no name to look for");
+  const members = [...new Map(listed.flatMap(([id, name, other]) => ids(id, other).map((x) => [x, name])))];
   const bill = (kind) => bills.map((id) => ({ path: `/${kind}/${encodeURIComponent(id)}`, shows: { bill: id } }));
   return { bills: bill("bills"), "war-room": bill("war-room"), legislators: members.map(([id, name]) => ({ path: `/legislators/${encodeURIComponent(id)}`, shows: { name } })) };
 }

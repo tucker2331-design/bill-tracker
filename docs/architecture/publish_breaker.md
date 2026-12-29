@@ -15,6 +15,8 @@ session**. Standard #2: on anomalous data, stop and alert, don't write bad data.
 Code: `publish_breaker.py` (pure `judge`, plus `read_prior` and `hold`). Wired into every state's bill job:
 `bill_tracker.py` (VA), `pa_bill_tracker.py`, `ca_bill_tracker.py`, `ny_bill_tracker.py`.
 
+> **2026-12-29:** a new session also waits when the finished one could not be saved first (`publish_held.kind` = `session_not_saved`, [[architecture/session_archive]]).
+
 ## Measured before building
 Every state's `Metrics_History`, read 2026-12-19: about 200 publishes (VA 89 since 2026-11-03, PA 90 since
 2026-11-01, CA 20 since 2026-11-18). **Inside one session the published bill count never went down.** The three

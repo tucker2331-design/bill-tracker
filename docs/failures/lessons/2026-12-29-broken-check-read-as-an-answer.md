@@ -1,0 +1,2 @@
+## [2026-12-29] A check that broke looked the same as a check that found something
+**Codex, PR 433, before it merged.** The job that looks for new words on a page ended red both when it found some and when it could not read at all, and red meant "ask the owner". A yes would then have covered words nobody had read. **Rule:** "found something" and "could not look" need different results; only the first may ever be approved.
