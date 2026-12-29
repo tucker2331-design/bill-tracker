@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Counts the bugs of every state by kind, so the ones that keep coming back get a check instead of another fix.
 
-  python3 tools/bug_trends.py            rewrite the counts in docs/failures/bug_trends.md
-  python3 tools/bug_trends.py --check    report only (the pre-push audit): exit 1 if a bug has no labels or the counts are old
+  python3 tools/bug_trends.py            print the counts
+  python3 tools/bug_trends.py --check    the pre-push audit: exit 1 if a bug has no labels
 
-The bug lists stay where they are: docs/failures/assumptions_audit.md and New York's own register. Under each entry's
-header sits one line:   Labels: <state> · <part> · <kind> · <found by>   with the words below and no others."""
+Each bug has its own file in docs/failures/bugs/; older ones are in docs/failures/assumptions_audit.md, and New York keeps its
+own register. Under each entry's header sits one line:   Labels: <state> · <part> · <kind> · <found by>   with the words
+below and no others. The counts are printed, never saved: a saved copy changed with every bug, so any two fixes collided."""
 from __future__ import annotations
 
 import collections
+import glob
 import os
 import re
 import sys
@@ -16,8 +18,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 LISTS = ("docs/failures/assumptions_audit.md", "docs/ny/failures/assumptions_register.md")
-PAGE = "docs/failures/bug_trends.md"
-START, END = "<!-- COUNTS:START (written by tools/bug_trends.py) -->", "<!-- COUNTS:END -->"
+FOLDER = "docs/failures/bugs"      # newer than everything in LISTS[0]
 NEWEST = 40     # "lately" = the newest entries of the main list; older entries give the comparison
 
 PARTS = {"calendar": "Calendar data", "bills": "Bill data", "health": "Health and its checks", "site": "Site screens",
@@ -47,18 +48,20 @@ def read(text: str, where: str, known: set[str]) -> tuple[list[dict], list[str]]
     out, bad = [], []
     lines = text.splitlines()
     for i, ln in enumerate(lines):
-        m = re.match(r"#{2,3} (\d+)\. (.+)", ln)
+        m = re.match(r"#{2,3} (\d+)\. (.+)", ln) or (where.startswith(FOLDER) and re.match(r"## \[([\d-]+)\] (.+)", ln))
         if not m:
             continue
+        name = f"#{m[1]}" if not where.startswith(FOLDER) else os.path.basename(where)[:-3]
+        order = (0, int(m[1]), "") if name[0] == "#" else (1, 0, name)
         near = next((x for x in lines[i + 1:i + 3] if x.strip()), "")
         got = [x.strip() for x in near[len("Labels:"):].split("·")] if near.startswith("Labels:") else []
         if len(got) != 4:
-            bad.append(f"{where} #{m[1]} has no line `Labels: state · part · kind · found by` under its header")
+            bad.append(f"{where} {name} has no line `Labels: state · part · kind · found by` under its header")
             continue
         for value, words, what in zip(got, (known, PARTS, KINDS, FOUND), ("state", "part", "kind", "found by")):
             if value not in words:
-                bad.append(f"{where} #{m[1]}: {what} is '{value}', not one of {', '.join(sorted(words))}")
-        out.append({"n": int(m[1]), "title": m[2], "list": where, **dict(zip(("state", "part", "kind", "found"), got))})
+                bad.append(f"{where} {name}: {what} is '{value}', not one of {', '.join(sorted(words))}")
+        out.append({"n": order, "name": name, "title": m[2], "list": LISTS[0] if where.startswith(FOLDER) else where, **dict(zip(("state", "part", "kind", "found"), got))})
     if not out and not bad:
         bad.append(f"{where}: no entries found, so nothing was counted")
     return out, bad
@@ -85,28 +88,18 @@ def counts(bugs: list[dict]) -> str:
     out += ["**The newest of each kind that came up more than once lately:**", ""]
     for k, n in collections.Counter(x["kind"] for x in new).most_common():
         if n > 1:
-            out.append(f"- `{k}`: " + ", ".join(f"#{x['n']}" for x in reversed(new) if x["kind"] == k))
+            out.append(f"- `{k}`: " + ", ".join(x["name"] for x in reversed(new) if x["kind"] == k))
     return "\n".join(out)
 
 
 def main(argv: list[str]) -> int:
     known, bugs, bad = states(), [], []
-    for path in LISTS:
+    for path in LISTS + tuple(sorted(glob.glob(FOLDER + "/*.md", root_dir=ROOT))):
         with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
             got, wrong = read(fh.read(), path, known)
         bugs, bad = bugs + got, bad + wrong
-    page = os.path.join(ROOT, PAGE)
-    with open(page, encoding="utf-8") as fh:
-        text = fh.read()
-    if text.count(START) != 1 or text.count(END) != 1:
-        bad.append(f"{PAGE} lost its two COUNTS markers")
-    if not bad:
-        new = text[:text.index(START)] + START + "\n" + counts(bugs) + "\n" + text[text.index(END):]
-        if new != text and "--check" in argv:
-            bad.append(f"{PAGE} is out of date: run `python3 tools/bug_trends.py` and commit it")
-        elif new != text:
-            with open(page, "w", encoding="utf-8") as fh:
-                fh.write(new)
+    if not bad and "--check" not in argv:
+        print(counts(bugs) + "\n")
     for b in bad:
         print(f"  • {b}")
     print(f"bug_trends: {'FAILED' if bad else 'OK'} — {len(bugs)} entries read")

@@ -1,6 +1,6 @@
 ---
 tags: [workflow, process]
-updated: 2026-05-13
+updated: 2026-12-29
 status: active
 answers: how to answer a review bot | what if the reviewer is wrong
 ---
@@ -20,7 +20,7 @@ External bot review (Codex, Gemini) runs on every open PR. **The bots do not re-
 5. **Push** the fold-in commit. Tight commit message that lists each finding + how it was addressed.
 6. **Brain writeback** in the same PR:
    - log entry noting the fold-in
-   - `assumptions_audit` entry IF the bug had already shipped; anything caught before that goes in [[failures/gemini_review_patterns]]
+   - a page in `docs/failures/bugs/` IF the bug had already shipped; anything caught before that goes in `docs/failures/lessons/`
 
 ## What counts as a real signal
 

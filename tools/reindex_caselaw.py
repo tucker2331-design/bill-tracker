@@ -6,7 +6,12 @@ this failure class?" — a 700+-line read for a one-line answer. This inserts/re
 `#N — <lesson>` (the entry HEADERS already ARE the one-sentence lessons), so recall is a 60-line read + a
 grep. Re-runnable and idempotent (it replaces the block between the AUTO markers) — so it's ALSO the
 maintenance mechanism: add an entry, re-run `python3 tools/reindex_caselaw.py`, commit. Stdlib-only.
+
+Since 2026-12-29 each NEW entry is its own file in docs/failures/bugs/ or docs/failures/lessons/, so two threads can't take the
+same number or collide on this index (docs/workflow/persistent_memory.md). Those are never written into the index here:
+`--list` prints every title, old and new. This script still guards the older numbered entries.
 """
+import glob
 import re
 import sys
 
@@ -115,7 +120,20 @@ def reindex(path, check_only=False):
     return n, stale, problems
 
 
+def list_titles():
+    """Every title, old and new, on request: a saved list would change with every entry."""
+    for path in FILES:
+        with open(path, encoding="utf-8") as f:
+            print(f"{path}\n" + "\n".join(f"  #{n} {t}" for n, t in build_index(f.read().splitlines())[1]))
+    for path in sorted(glob.glob("docs/failures/bugs/*.md") + glob.glob("docs/failures/lessons/*.md")):
+        with open(path, encoding="utf-8") as f:
+            print(f"{path}  " + next((ln[3:].strip() for ln in f if ln.startswith("## ")), "NO TITLE"))
+    return 0
+
+
 def main():
+    if "--list" in sys.argv[1:]:
+        return list_titles()
     # --check is the CI/pre-push mode: report, never write. A gate that repairs the thing it is checking
     # would let a stale committed index pass by silently regenerating it, which is the "forgot to re-run"
     # hole CLAUDE.md B-2 currently leaves to discipline.
