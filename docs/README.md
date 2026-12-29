@@ -1,6 +1,6 @@
 ---
 tags: [meta, vault]
-updated: 2026-05-11
+updated: 2026-12-29
 status: active
 answers: how is the notes folder organised | where do I start in the notes
 ---
@@ -102,8 +102,8 @@ docs/
 ## When the user asks "where do you log mistakes?"
 
 Answer: **inside this vault.** Specifically:
-- Line-level bug fixes → [[failures/assumptions_audit]] (numbered, append-only)
-- Code-review anti-patterns → [[failures/gemini_review_patterns]] (numbered, append-only)
+- Line-level bug fixes → a page each in `docs/failures/bugs/`; older ones are numbered in [[failures/assumptions_audit]]
+- Code-review anti-patterns → a page each in `docs/failures/lessons/`; older ones are numbered in [[failures/gemini_review_patterns]]
 - Framework-level lessons → a new page in `failures/`, linked from [[index]]
 - Live debt → [[state/open_anti_patterns]]
 

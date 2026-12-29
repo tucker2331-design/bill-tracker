@@ -83,8 +83,8 @@ Before committing, walk this checklist. **Points 1-9** are the original audit; *
 
 | Artifact | Lands in |
 |----------|----------|
-| External code review (Gemini, etc.) anti-pattern | [[failures/gemini_review_patterns]] — **extracted BEFORE writing any fix code** |
-| Bug fixed | [[failures/assumptions_audit]] — numbered, append-only |
+| External code review (Gemini, etc.) anti-pattern | its own page, `docs/failures/lessons/<date>-<subject>.md` (older ones: [[failures/gemini_review_patterns]]) — **extracted BEFORE writing any fix code** |
+| Bug fixed | its own page, `docs/failures/bugs/<date>-<subject>.md`; older ones are in [[failures/assumptions_audit]] |
 | Framework-level lesson | New page in `docs/failures/` (e.g. [[failures/pr22_post_mortem]]) — linked from [[index]] |
 | API quirk | [[knowledge/lis_api_reference]] or new page in `docs/knowledge/` |
 | Architecture change | [[architecture/calendar_pipeline]] (or a sibling architecture page) |
