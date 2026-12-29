@@ -190,10 +190,14 @@ sn, new_session = Sheet(), {**ce, "session_code": "2027_0"}
 J.write(records, dict(comp), sn, roster, calendar, where_grid)
 J.write(re_, dict(ce), sn, None)
 check("an empty feed within the session keeps the list", held_list(sn) == 1026)
-sv = Sheet()   # a new session arrives and the finished one can't be saved: these stand-in sheets reach no archive
+sv = Sheet()   # a new session arrives and the finished one can't be saved
 J.write(records, dict(comp), sv, roster, calendar, where_grid)
 before = dict(sv.tabs["Bill_Tracker"].cells), dict(sv.tabs[J.CALENDAR_TAB].cells)
+def _fails(*a):
+    raise J.session_copy.NotSaved("half the rows arrived")
+WS.spreadsheet, _save, J.session_copy.save = None, J.session_copy.save, _fails
 J.write(records, {**comp, "session_code": "2027_0"}, sv, roster, calendar, where_grid)
+J.session_copy.save = _save
 check("the finished session is not replaced until it is saved: every bill and meeting stays, and Health counts it",
       sv.tabs["Bill_Tracker"].cells["A1"] == before[0]["A1"] and sv.tabs[J.CALENDAR_TAB].cells == before[1]
       and payload_of(sv)["session_code"] == "2025_0" and payload_of(sv)["publish_held_runs"] == 1

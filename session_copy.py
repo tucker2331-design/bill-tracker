@@ -152,25 +152,24 @@ def _keep(archive, ident: int, name: str) -> None:
                                                   "description": "A finished session, saved. Do not change."}}}]})
 
 
+def _google_errors() -> tuple:
+    """What Google Sheets or the network can raise (requests' errors are OSErrors). Anything else is a fault of ours: it stops the job."""
+    import gspread
+    return (gspread.exceptions.GSpreadException, OSError)
+
+
 def _discard(archive, ident: int) -> None:
-    """Remove the unproved copy we just made, nothing else. If Google fails here too, the next run finds it (`leftovers`)."""
+    """Remove the unproved copy we just made, nothing else. If Google fails here too, the next run finds it and uses it (`save`)."""
     try:
         archive.batch_update({"requests": [{"deleteSheet": {"sheetId": ident}}]})
-    except Exception as e:   # the failure that brought us here is the one to report
+    except _google_errors() as e:   # the failure that brought us here is the one that is raised
         print(f"::warning::an unfinished copy (tab id {ident}) is still in the archive workbook ({type(e).__name__}: {e})")
 
 
-def _copy_one(ws, archive, name: str, leftovers: Sequence[Any]) -> Tuple[str, int]:
+def _copy_one(ws, archive, name: str) -> Tuple[str, int]:
     """Copy one tab and prove it. (fingerprint, rows). The copy takes its name only after it matched. The original may be rewritten by
-    its own job meanwhile, so the copy must equal the reading before or after it. `leftovers` are unlisted tabs from a run that died
-    half way: one that matches is used instead of making another, so an outage can't fill the archive with copies."""
+    its own job meanwhile, so the copy must equal the reading before or after it."""
     problem = ""
-    if leftovers:
-        before = read(ws)
-        for old in leftovers:
-            if not difference(before, read(old)):
-                _keep(archive, int(old.id), name)
-                return fingerprint(before), len(before)
     for _ in range(TRIES):
         before, proved = read(ws), False
         new_id = int(ws.copy_to(archive.id)["sheetId"])
@@ -216,16 +215,24 @@ def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence
         if any(_copy_matches(archive, r, now_fp) for r in same):
             out.append(f"{ws.title}: already saved")
             continue
-        size = cap.cells(ws.row_count, ws.col_count)
-        if not cap.fits(used, size):
-            raise NotSaved(f"no room in the archive workbook for {ws.title}: {cap.describe(used, size)}")
         base = f"{state} {session} {ws.title} {now:%Y%m%d}"[:90]
         name, n = base, 2
         while name in names:
             name, n = f"{base} {n}", n + 1
-        left = [w for w in held if w.title not in known and w.title.startswith((f"Copy of {ws.title}", f"{state} {session} {ws.title} "))]
-        fp, rows = _copy_one(ws, archive, name, left)
-        used, names = used + size, names | {name}
+        # A run that died half way can leave an unlisted copy. The same comparison as above finds it, and it is used before any new copy
+        # is made or any room asked for, so an outage can't fill the archive.
+        found = next((g for w in held if w.title not in known and w.title.startswith((f"Copy of {ws.title}", f"{state} {session} {ws.title} "))
+                      for g in [(w, read(w))] if fingerprint(g[1]) == now_fp), None)
+        if found:
+            _keep(archive, int(found[0].id), name)
+            fp, rows = now_fp, len(found[1])
+        else:
+            size = cap.cells(ws.row_count, ws.col_count)
+            if not cap.fits(used, size):
+                raise NotSaved(f"no room in the archive workbook for {ws.title}: {cap.describe(used, size)}")
+            fp, rows = _copy_one(ws, archive, name)
+            used += size
+        names.add(name)
         line = dict(zip(LIST_HEADER, [state, session, ws.title, ARCHIVE_ID, name, f"{now:%Y-%m-%dT%H:%M:%SZ}", rows, fp]))
         list_ws.append_row([line.get(str(h).strip(), "") for h in list_grid[0]], value_input_option="RAW")   # in the list's own column order
         note = " (the listed copy was missing or changed)" if same else " (changed since the last copy, which is kept)" if old else ""
@@ -253,7 +260,7 @@ def gate(verdict: Tuple[bool, str, Optional[Dict[str, Any]]], ws, state: str, pr
         for line in save(ws.spreadsheet, state, old, datetime.datetime.now(datetime.timezone.utc), skip):
             print(f"session {old} saved before {session} replaces it. {line}")
         return verdict
-    except Exception as e:   # any failure at all: the finished session must not be replaced, and the refusal below is loud
+    except (NotSaved, ValueError, *_google_errors()) as e:   # refused, and counted on Health. A fault of our own stops the job before it writes
         was = (prior or {}).get("publish_held")
         runs = int(was.get("runs", 0)) + 1 if isinstance(was, dict) and was.get("kind") == HELD else 1
         return False, f"the finished session {old} could not be saved first ({type(e).__name__}: {e}); {session} waits", {

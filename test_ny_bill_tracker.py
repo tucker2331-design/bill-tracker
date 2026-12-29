@@ -819,7 +819,11 @@ def test_breaker_leaves_a_session_that_cannot_have_begun(monkeypatch):
 
 
 def test_a_finished_session_that_cannot_be_saved_is_not_replaced(monkeypatch):
-    ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2023, "records_written": 900})   # no archive to reach
+    def fails(*a):
+        raise ny.session_copy.NotSaved("half the rows arrived")
+    monkeypatch.setattr(_BreakerSheet, "spreadsheet", None, raising=False)
+    monkeypatch.setattr(ny.session_copy, "save", fails)
+    ws, result, completeness, alerts = _breaker_run(monkeypatch, {"session_year": 2023, "records_written": 900})
     assert ws.batches == [] and "2023 could not be saved first" in result["held"] and alerts[0][0] == "CRITICAL"
 
 

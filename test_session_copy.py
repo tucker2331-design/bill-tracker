@@ -144,8 +144,15 @@ for what, harm in (("half the rows", lambda g: g[:len(g) // 2]), ("one wrong cel
     ok(len(archive.tabs) == 1 and len(ops.tabs[0].grid) == 1, f"{what}: no failed copy is left or listed as good")
     ok(ring(live, prior=dict(PRIOR, publish_held=held))[2]["runs"] == 2, "each refused run is counted")
 live, archive, ops = world()
-del live.world[C.ARCHIVE_ID]
+archive.worksheets = lambda: (_ for _ in ()).throw(gspread.exceptions.GSpreadException("no such workbook"))
 ok(ring(live)[0] is False, "no archive to reach: refused")
+live, archive, ops = world()
+archive.worksheets = lambda: 1 / 0
+try:
+    stopped = ring(live) and False
+except ZeroDivisionError:
+    stopped = True
+ok(stopped, "a fault of our own is never called a Google failure: the job stops, before it replaces anything")
 live, archive, ops = world()
 archive.tabs[0].row_count = 370_000
 ok("no room" in ring(live)[1], "a full archive: refused before anything is copied")
@@ -157,7 +164,7 @@ ops.add(C.LIST_TAB, [])
 ok("no header" in ring(live)[1] and len(archive.tabs) == 1, "a wiped list: refused before anything is copied")
 
 # Google fails at every single call in turn, then comes back: one good copy of each tab, all listed, nothing left lying about
-class Outage(Exception):
+class Outage(OSError):
     pass
 
 
@@ -186,21 +193,34 @@ for after in (False, True):
         while True:
             at += 1
             live, archive, ops = world()
+            live.tabs[0].grid[0].append(json.dumps(PRIOR))
             count.update(left=at, down=down)
             for (cls, name), fn in real.items():
                 setattr(cls, name, failing(fn, after))
             Tab.get_all_values = Tab.get_values
-            first = ring(live)
+            good, why, held = ring(live)
             for (cls, name), fn in real.items():
                 setattr(cls, name, fn)
             Tab.get_all_values = Tab.get_values
+            prior = PRIOR if good else dict(PRIOR, publish_held=held)
+            live.tabs[0].grid[0] = ["Bill", "Title", json.dumps(prior)]     # the job stamps its refusal on the bill tab between runs
             reached = count["left"] <= 0
             points += reached
-            ok(ring(live) == OK and C.check(live) == [], f"call {at}, {down} lost: the next run saves everything")
+            ok(ring(live, prior=prior) == OK and C.check(live) == [], f"call {at}, {down} lost: the next run saves everything")
             extra = [t.title for t in archive.tabs[1:] if t.title not in {r["CopyTab"] for r in C.listed(ops.tabs[0].grid)}]
             ok(len(archive.tabs) == 5 and not extra, f"call {at}, {down} lost, after={after}: {extra}")
             if not reached:
                 break
+# The copy was made and the list could not be written; the archive now has no room for a second one
+live, archive, ops = world()
+Tab.append_row = failing(real[(Tab, "append_row")], False)
+count.update(left=1, down=1)
+ok(ring(live)[0] is False and len(archive.tabs) == 2, "the first tab is copied but not listed")
+Tab.append_row = real[(Tab, "append_row")]
+live.tabs = live.tabs[:1]
+used = sum(t.row_count * t.col_count for t in archive.tabs[1:])
+archive.tabs[0].row_count = (10_000_000 - 250_000 - used) // 27
+ok(ring(live) == OK and len(archive.tabs) == 2 and C.check(live) == [], "the copy that is there is used; no room is asked for")
 ok(points > 100, f"the outage was tried at every call ({points})")
 
 # As the job runs it: each refusal is stamped on the bill tab's summary, and the next run must still know that tab is saved
