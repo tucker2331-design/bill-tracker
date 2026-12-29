@@ -2,6 +2,7 @@
 tags: [ideas, architecture, self-healing, classification, multi-state, parked]
 updated: 2026-06-29
 status: parked
+answers: could the action code lists keep themselves up to date
 scope: shared
 ---
 

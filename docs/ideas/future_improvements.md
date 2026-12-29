@@ -1,11 +1,35 @@
 ---
 tags: [ideas, engineering]
-updated: 2026-12-24
+updated: 2026-12-29
 status: active
-answers: older engineering ideas not on the idea list
+answers: older engineering ideas not on the idea list | which old engineering ideas were built | why is the faster calendar mode switched off
 ---
 
 # Future Improvements
+
+## Where each one stands (checked against the code, 2026-12-29)
+Many boxes below were never ticked after the work was done. **This table wins over any box or status below it.** The sections are the record of the reasoning.
+
+| Idea | Now |
+|---|---|
+| Skip a calendar run when nothing changed (Step 4) | Not built. The job compares and logs whether its inputs changed, and still does the full run |
+| Run more often in session, less off season (Step 5) | Built: `cadence.py` |
+| Redo only the bills that changed (Step 6) | Built and tested, switched off: no job sets `STM_INCREMENTAL_PRIMARY` |
+| Trim `API_Cache` rows | A cleanup job exists, started by hand. Regular trimming is parked by the owner |
+| Save a finished session by itself | Built ([[architecture/session_archive]]) |
+| Show meetings before they happen | Built: future meetings are written with their own mark (`scheduled_future`) and the X-Ray lists them |
+| Sort actions by LIS's codes, not words | Built. Two word lists remain in `calendar_worker.py` as a fallback |
+| Virginia's word lists in their own file | Not built; state settings now live in `states/` |
+| Keep old meetings out of the schedule-change record | Not built: the comparison still goes through every saved meeting |
+| Read past schedules from LIS's web page (and fill in old rooms) | Not built, and would need the owner's yes: it goes beyond our limits for LIS pages |
+| Send serious alerts somewhere people look | Built: Slack ([[architecture/alerting]]) and the incident record ([[architecture/incident_counter]]) |
+| Write calendar alerts to the `Bug_Logs` tab | Not built that way; the two above do the job |
+| Find sessions and committees at run time; alert levels; a weekly check against LIS; settings per state | Built |
+| Alarm when a floor day has no actions | Written, waiting for a yes ([[state/open_anti_patterns]] #22) |
+| Similar bills in other states | A report started by hand exists ([[architecture/text_similarity]]) |
+| Replay a session day by day | Built: `stm_replay_sim.yml` |
+| Which review bots to use | Decided in [[workflow/reviewer_strategy]] |
+| Trend charts over sessions; one name for each kind of committee across states; the four performance ideas | Not built, nobody has asked again |
 
 ## ⏱️ Worker speed audit — get under ~15 min (queued 2026-06-15, prerequisite for in-session 15-min cadence)
 - [x] **Step 1 — phase instrumentation (DONE, #139):** `⏱️ PHASE` marks via `time.perf_counter()` at the 5 heavy stages. Caveat: GitHub's buffered stdout collapses the lines, so the profile was hard to read from the log alone.

@@ -2,6 +2,7 @@
 tags: [audit, plan, execution-spec, product, frontend, worker]
 updated: 2026-07-13
 status: active
+answers: what was planned to be built in July 2026
 ---
 
 # BUILD WAVE 2026-07 — the priority-ordered execution queue for Opus

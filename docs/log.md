@@ -8,6 +8,14 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
+First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
+Also gave the 74 working pages that had none the plain questions they answer, so `brain.py map` lists every active page. On 18 test questions `find` put the right page in its first three 13 times, up from 11.
+- **Decided:** none
+- **Learned:** which other old files can't be proven unused from the repo, and what would settle each, [[failures/legacy_calendar_versions]]; which older engineering ideas are already built, most of them with the box never ticked, [[ideas/future_improvements]]
+- **Ideas:** none
+- **Left over:** seven small Virginia pieces from July were never built and sat on a list nobody read, [[state/va_build_queue]]
+
 ## [2026-12-29] fix | A short save can't pass for a quiet day, and co-sponsor lists are saved daily
 Held to the owner's test (no covering a signal because it usually doesn't matter), the forecast record fell short in eight ways. Each is fixed and was planted to show it is caught.
 - **Decided:** the owner told us to apply the standards and get the list done, which includes saving Pennsylvania's co-sponsor lists daily, [[testing/forecast_log]]

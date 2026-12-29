@@ -2,6 +2,7 @@
 tags: [testing, calibration, votes, persuadability, whip, indicator]
 updated: 2026-09-14
 status: active
+answers: does a member break with their party on some subjects
 ---
 
 # Does a member stray on particular subjects — provably, not plausibly?

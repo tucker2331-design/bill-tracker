@@ -2,6 +2,7 @@
 tags: [testing, calibration, method, plan, war-room]
 updated: 2026-08-02
 status: active
+answers: how do we compare identical bills with opposite results
 ---
 
 # The instrument: same words, opposite fates

@@ -2,6 +2,7 @@
 tags: [ideas, organization, multi-state, structure, refactor, plan]
 updated: 2026-06-25
 status: plan
+answers: how should the folders, sheets and jobs be organised for fifty states
 ---
 
 # Multi-State Organization & Structure — clean-up plan (before 50 states)

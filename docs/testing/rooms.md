@@ -2,6 +2,7 @@
 tags: [testing, calibration, committee, subcommittee, votes, room]
 updated: 2026-09-14
 status: active
+answers: how many people decide in a subcommittee
 ---
 
 # The room — who actually decides, and how many of them there are

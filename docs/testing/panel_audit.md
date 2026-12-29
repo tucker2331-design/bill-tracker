@@ -2,6 +2,7 @@
 tags: [testing, calibration, audit, backtest, war-room, self-assessment]
 updated: 2026-09-16
 status: active
+answers: was the War Room panel tested on past bills
 ---
 
 # Does the War Room panel actually hold up? — a backtest against itself

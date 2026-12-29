@@ -2,6 +2,7 @@
 tags: [testing, calibration, conclusion, war-room, product]
 updated: 2026-08-02
 status: active
+answers: does being in the majority help a bill pass
 ---
 
 # ⚠️ SUPERSEDED IN PART — read this first

@@ -2,6 +2,7 @@
 tags: [ideas, roadmap, strategy, product]
 updated: 2026-06-22
 status: active
+answers: why did we build a new site instead of extending the old one
 ---
 
 # Product Roadmap — post-accuracy direction

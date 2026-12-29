@@ -2,6 +2,7 @@
 tags: [architecture, stress-test, reliability, future]
 updated: 2026-06-04
 status: active
+answers: what could break the calendar later | what fails in six months or two years
 ---
 
 # Stress Test — What Breaks Tomorrow, in 6 Months, in 2 Years
