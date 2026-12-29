@@ -48,10 +48,13 @@ async function column(page, tab, cols, pause) {
 }
 
 /** Everything the state should have a page for: { kind: [{ path, shows }] }. `shows` = what the page must say to be that page. */
-export async function lists(page, pause = 20000) {
+export async function lists(page, problem, pause = 20000) {
   const bills = [...new Set((await column(page, "Bill_Tracker", "A", pause)).map((r) => r[0].replace(/\s+/g, "")))];
   // a member who changed chambers keeps the pages of their earlier ids too: bills still name those (the tab's Other IDs)
-  const members = [...new Map((await column(page, "Legislators", "A,B,I", pause)).flatMap(([id, name, other]) => [id, ...JSON.parse(other || "[]")].map((x) => [x, name])))];
+  const ids = (id, other) => {
+    try { return [id, ...JSON.parse(other || "[]")]; } catch { problem(`/legislators/${id}`, "the member's earlier ids (Other IDs) could not be read"); return [id]; }
+  };
+  const members = [...new Map((await column(page, "Legislators", "A,B,I", pause)).flatMap(([id, name, other]) => ids(id, other).map((x) => [x, name])))];
   const bill = (kind) => bills.map((id) => ({ path: `/${kind}/${encodeURIComponent(id)}`, shows: { bill: id } }));
   return { bills: bill("bills"), "war-room": bill("war-room"), legislators: members.map(([id, name]) => ({ path: `/legislators/${encodeURIComponent(id)}`, shows: { name } })) };
 }
@@ -73,7 +76,7 @@ const visit = async ({ path, shows, broken, wait, stay }) => {
     const now = read();
     same = now === text ? same + 1 : 0; text = now;
     right = now !== before && (is ? is.test(now) : plain(now).includes(plain(shows.name)));
-    if (right && !/Loading/.test(now) && same >= (shows.bill ? 2 : 8)) return { text, links: [...part().querySelectorAll("a[href]")].map((a) => a.getAttribute("href")) };
+    if (right && !/Loading/.test(now) && same >= (shows.bill ? 2 : 8)) return { text, links: [...part().querySelectorAll("a[href]")].map((a) => a.href) };
     if (err.test(now) && same >= 80) break;                    // two seconds of the same error: it is not going to fill in
   }
   return { text, right, late: true, links: [] };
@@ -126,15 +129,15 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
   }
   const have = new Set(KINDS.flatMap((k) => todo[k].map((x) => decodeURIComponent(x.path))));
   for (const [href, from] of links) {
-    const to = decodeURIComponent(href.split(/[?#]/)[0]);
-    if (KINDS.some((k) => to.startsWith(`/${k}/`)) && !have.has(to)) problem(from, `links to a page that does not exist: ${to}`);
+    const url = new URL(href), to = decodeURIComponent(url.pathname);
+    if (url.origin === new URL(base).origin && KINDS.some((k) => to.startsWith(`/${k}/`)) && !have.has(to)) problem(from, `links to a page that does not exist: ${to}`);
   }
   return { expected, opened };
 }
 
 export default async ({ page, base, state, problem }) => {
   await page.goto(`${base}/search`, { waitUntil: "networkidle" });
-  const said = await openAll({ page, base, todo: await lists(page), problem });
+  const said = await openAll({ page, base, todo: await lists(page, problem), problem });
   console.log(state, KINDS.map((k) => `${k} ${said.opened[k]} of ${said.expected[k]}`).join(", "));
   return said;
 };
