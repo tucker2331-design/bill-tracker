@@ -2805,7 +2805,8 @@ def _read_blob_cache(url):
         if length is not None and len(body) != int(length):  # integrity: bytes match recorded length
             return None, None
         return etag, body
-    except Exception:
+    except Exception as e:
+        print(f"⚠️ blob cache unreadable for {url} ({type(e).__name__}: {e}); downloading it in full")
         return None, None  # any cache fault → behave as a miss (fail-safe)
 
 def _cached_stamp(url):

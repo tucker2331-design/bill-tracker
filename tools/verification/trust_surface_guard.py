@@ -782,8 +782,8 @@ def _with_other_ids(ids, other):
     for r in ids.values():
         try:
             out |= {str(x) for x in json.loads(r[other] or "[]")}
-        except (ValueError, TypeError):
-            pass   # the shape watch itself fails on a cell of this column that is not JSON
+        except (ValueError, TypeError) as e:   # the shape watch also fails on this cell
+            print(f"⚠️ [DATA_ANOMALY] [trust_surface] a member's other ids are not readable ({e}): {r[other][:60]!r}")
     return out - {""}
 
 
