@@ -7,7 +7,7 @@ import { RECOVER_WAITS_S } from "./data/retry";
 import { startLive, bumpLive } from "./state/live";
 import { startReleaseWatch } from "./state/release";
 import { afterFullRead, stampMoved } from "./data/refresh_rules";
-import { useStarred } from "./state/tracking";
+import { openStars, useStarred } from "./state/tracking";
 import { useBillFilter } from "./state/filter";
 import { ScopeSwitch, TrustHeader } from "./components/common";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -153,6 +153,7 @@ function AppMain() {
         const d = await loadBillData();
         if (!alive) return;
         done = true;
+        openStars(d.sessionCode, d.bills);   // before the list shows, so no page flashes another session's stars
         setData(d); setError(null);
         if (d.firstRowStamp) billStamp.current = d.firstRowStamp;
       } catch (e) {
@@ -217,6 +218,7 @@ function AppMain() {
             throw e;
           }
           if (!alive) return;
+          openStars(d.sessionCode, d.bills);
           setData(d);
           // Confirm before advancing (reasoning doctrine): is this full read the cycle the stamp announced?
           // An older copy keeps the old stamp and is asked again next poll (data/refresh_rules.ts).

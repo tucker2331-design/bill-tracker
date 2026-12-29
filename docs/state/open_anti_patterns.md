@@ -121,6 +121,11 @@ Health check with a limit of 0, and is not one. **Today's values:** all 0 in Vir
 **Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
 the owner's yes first. **Linked from** [[state/current_status]].
 
+## 31. A link to a bill does not say which session it means (found 2026-12-29)
+**Where:** `web/src/state/routes.ts`: `/bills/HB17` and `/war-room/HB17` carry the number only. **What:** after a two-year session changes, a link someone saved or sent opens a different bill with the same number, and nothing says so. California's
+links changed meaning on 2026-12-14; Pennsylvania's do about 2027-01-05. The War Room also does not say when stars belong to an earlier session or match no bill in the list (they are kept, [[failures/bugs/2026-12-29-stars-without-a-session]]).
+**Fix plan:** old stars and links open the right bill from a saved copy of last session, before January 5. No message on the page: the owner, 2026-12-29, "how about it doesnt break in the first place". **Visible?** No.
+
 ## How this page is kept current
 
 - Every new silent-fallback discovered: add here with location + fix plan + severity.

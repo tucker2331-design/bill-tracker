@@ -24,7 +24,7 @@ WORDS = {"appName": "the site's name", "billUrl": "the link to the official bill
          "name": "the state's name", "code": "which state's records are read and saved", "chambers": "which bill prefixes belong to which chamber",
          "chamberLabel": "what each chamber is called", "originChamber": "which chamber a bill started in", "billLabel": "how a bill number is written",
          "billIdPattern": "what counts as a bill number", "stages": "the stages a bill goes through", "timezone": "the state's clock",
-         "crossoverBySession": "the crossover day", "patronFullNames": "whether sponsors come with full names", "pipelineMap": "how the chamber map is drawn",
+         "crossoverBySession": "the crossover day", "billNumbering": "which sessions share bill numbers", "oldStarsFrom": "which session the oldest saved stars belong to", "patronFullNames": "whether sponsors come with full names", "pipelineMap": "how the chamber map is drawn",
          "actionCodePrefix": "a code the source puts in front of its action text", "sourceName": "the source's short name",
          "sourceLongName": "the source's full name", "rosterSourceName": "who publishes committee members", "legislatorPage": "the legislator page's wording",
          "outsideChecks": "which outside checks exist", "intakeChecks": "which counts the state's own job checks",

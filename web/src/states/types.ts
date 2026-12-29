@@ -67,6 +67,12 @@ export interface StateConfig {
   stages: StageDef[];
   timezone: string;           // legislative clock (IANA); independent of viewer locale
   sessionYears: number;       // 1 = annual (VA), 2 = two-year (PA)
+  /** Session code -> the span in which one bill number means one bill. Stars are kept per span (state/star_rules.ts).
+   *  The session itself, unless the state's next session continues the same bills under the same numbers. */
+  billNumbering: (sessionCode: string) => string;
+  /** The only span this state's site had shown while stars were saved by bill number alone (until 2026-12-29), or null
+   *  when it had shown two and an old star could mean either bill. A new state has no old stars: "". */
+  oldStarsFrom: string | null;
   /** Session code -> crossover day (YYYY-MM-DD). Empty for a state with no crossover deadline. */
   crossoverBySession: Record<string, string>;
   /** "" = the source has no stable per-bill page we link to; the link is hidden rather than guessed. */

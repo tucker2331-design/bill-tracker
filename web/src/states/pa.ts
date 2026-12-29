@@ -87,6 +87,8 @@ export const PA: StateConfig = {
   ],
   timezone: "America/New_York",
   sessionYears: 2,
+  billNumbering: (session) => session,   // every two-year session, and every special session, starts again at 1
+  oldStarsFrom: "2025_0",
   crossoverBySession: {},
   // robots.txt protects /legislation/bills/* and no page URL is verified, so no per-bill link is guessed.
   billUrl: () => "",

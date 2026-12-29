@@ -30,6 +30,8 @@ table is shared: the same in every state.**
 | The stages a bill goes through | Today; Today: the pipeline map; Search; Legislator list and the older member page; Legislator page |
 | The state's clock | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page; Health; Team |
 | The crossover day | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Health |
+| Which sessions share bill numbers | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page |
+| Which session the oldest saved stars belong to | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page |
 | Whether sponsors come with full names | Today; Today: the pipeline map; Search; War Room list; War Room bill page |
 | How the chamber map is drawn | Today; Today: the pipeline map |
 | A code the source puts in front of its action text | Today |

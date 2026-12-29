@@ -31,6 +31,8 @@ export const CA: StateConfig = {
   ],
   timezone: "America/Los_Angeles",
   sessionYears: 2,
+  billNumbering: (session) => session,   // every two-year session starts again at 1
+  oldStarsFrom: null,                    // the site showed 2025-26 until 2026-12-14, then 2027-28
   crossoverBySession: {},
   // leginfo bill pages sit behind a bot challenge and are never fetched; no per-bill link is guessed.
   billUrl: () => "",
