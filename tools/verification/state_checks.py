@@ -159,19 +159,19 @@ def mdy(d: str) -> str:
 # one of these), "actions" [(date, words)], "updated" (aware datetime or None)}}. as_of = the source's own publication
 # time (None when it gives none).
 
-SESSION_SWITCH_DAYS = 2   # a new session's first action this old, and the site still on the old one = a real miss
-
-
-def pa_session_to_check(listed: List[str], published: str, first_action, today: _dt.date) -> str:
-    """Which PA session the published list is compared with: the one it says it holds, so a session the state has only
-    listed (January, before its first bill) is not read as 5,000 missing bills. Once a newer session has had actions
-    for more than SESSION_SWITCH_DAYS, the bill job should have moved (it runs many times a day), so the newer one is
-    used and the check fails, loudly. `first_action(session)` = that export's earliest action date, or None."""
+def pa_session_to_check(listed: List[str], published: str, looked: Optional[_dt.date], bills_and_first) -> str:
+    """Which PA session the published list is compared with. The one it says it holds, so a session the state has only listed
+    (January, before its first bill) is not read as 5,000 missing bills; but once the newer one holds a bill the site must have moved,
+    and it is compared with the newer one, which fails loudly. The single excuse is exact, not a waiting time: the bill job last
+    looked (`looked`, its own stamp) on or before the day of that first action. `bills_and_first(session)` = (how many bills that export holds,
+    its earliest readable action date or None). Bills with no readable date, or a job with no stamp, are no excuse."""
     newest = listed[-1]
     if published not in listed or published == newest:
         return newest
-    began = first_action(newest)
-    return newest if began is not None and (today - began).days > SESSION_SWITCH_DAYS else published
+    bills, first = bills_and_first(newest)
+    if not bills or (first is not None and looked is not None and looked <= first):
+        return published
+    return newest
 
 
 def _pa_export(f, session: str) -> ET.Element:
@@ -186,7 +186,14 @@ def _pa_export(f, session: str) -> ET.Element:
     return ET.fromstring(blob)
 
 
-def load_pa(published: str = "") -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
+def last_look(payload: Optional[dict]) -> Optional[_dt.date]:
+    """The day (Pennsylvania's) the bill job last read the source, from its own summary; None when it does not say."""
+    from zoneinfo import ZoneInfo
+    at = parse_iso(str((payload or {}).get("checked_at_utc") or ""))
+    return at.astimezone(ZoneInfo("America/New_York")).date() if at else None
+
+
+def load_pa(published: str = "", looked: Optional[_dt.date] = None) -> Tuple[Dict[str, dict], Optional[_dt.datetime], dict]:
     from states import pa_fetch
     from states.pa import PA
     f = pa_fetch.PoliteFetcher(os.environ.get("PA_CHECK_CACHE_DIR", ".pa_check_cache"))
@@ -195,11 +202,12 @@ def load_pa(published: str = "") -> Tuple[Dict[str, dict], Optional[_dt.datetime
     if not regular:
         raise RuntimeError("PA data page lists no regular-session export")
 
-    def first_action(session: str) -> Optional[_dt.date]:
-        days = [mdy(a.findtext("date") or "") for a in _pa_export(f, session).iter("action")]
-        return min((_dt.date.fromisoformat(d) for d in days if d), default=None)
+    def bills_and_first(session: str) -> Tuple[int, Optional[_dt.date]]:
+        root = _pa_export(f, session)
+        days = [mdy(a.findtext("date") or "") for a in root.iter("action")]
+        return sum(1 for _ in root.iter("bill")), min((_dt.date.fromisoformat(d) for d in days if d), default=None)
 
-    session = pa_session_to_check(regular, published, first_action, _dt.datetime.now(_dt.timezone.utc).date())
+    session = pa_session_to_check(regular, published, looked, bills_and_first)
     root = _pa_export(f, session)
     bills: Dict[str, dict] = {}
     bad_dates = 0
@@ -530,7 +538,7 @@ def run(state: str, dry: bool, if_unknown: bool = False) -> int:
         cells = sum(w.row_count * w.col_count for w in sh.worksheets())
         t0 = time.time()
         if state == "PA":
-            src, src_as_of, meta = load_pa(str((payload or {}).get("session_code") or ""))
+            src, src_as_of, meta = load_pa(str((payload or {}).get("session_code") or ""), last_look(payload))
         elif state == "CA":
             src, src_as_of, meta = load_ca()
         else:

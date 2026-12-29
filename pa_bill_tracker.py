@@ -153,16 +153,15 @@ def write(records, comp, sheet, roster=None, calendar=None, where_grid=None, leg
                                           state="PA", today=datetime.datetime.now(pytz.timezone(PA.timezone)).date(),
                                           new_bills=[r[0] for r in rows[1:]],
                                           published=(lambda: _bt.col_values(1)[1:]) if _bt is not None else None)
-    publish_breaker.note(comp, prior, why, held if ok else None, comp["checked_at_utc"])
     if not ok:
         publish_breaker.hold(_bt, COMPLETENESS_CELL, prior, held, why, comp["checked_at_utc"])
         comp["publish_held_runs"] = held["runs"]
         print(f"::error::PA {TAB} NOT replaced: {why}; the previous {prior.get('records_written')} bills stay on the site")
     else:
-        if why.startswith("accepted"):
-            print(f"::warning::PA {TAB} published a lower bill count: {why}")
-        elif why.startswith("ok, but"):
-            print(f"::warning::PA {TAB} published: {why[4:]}")
+        rows = publish_breaker.keep_rows(_bt, rows, held)
+        publish_breaker.note(comp, why, held, comp["checked_at_utc"])
+        if held or why.startswith("ok, but"):
+            print(f"::warning::PA {TAB}: {why}")
         old_roster = publish_breaker.roster_outdated(comp, prior, roster is not None)
         # ONE request (audit #179): rows over A..W with blanks down to the last row (old rows past today's universe go),
         # plus the completeness payload. Clear-then-write left the site empty whenever the write failed.

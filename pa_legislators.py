@@ -69,7 +69,7 @@ def run(legislators: list, now: datetime.datetime, cache_dir: str, os_cache_dir:
     if not people:
         raise RuntimeError(f"DATA_ANOMALY: the Open States checkout at {people_dir} lists nobody")
     fetcher = pa_fetch.PoliteFetcher(cache_dir)
-    active = A.regular_sessions(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"), today)[0]
+    active = A.regular_sessions(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"), today)[0][0]
 
     def get_export(code):
         url = PA.urls["bill_history"].format(session=code)

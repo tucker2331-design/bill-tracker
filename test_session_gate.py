@@ -4,6 +4,7 @@ import datetime
 import os
 import sys
 import types
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
@@ -56,7 +57,7 @@ class Lis:
 
 def follow(flags, floor, when, bills):
     lis = Lis(bills)
-    rows = [{"SessionCode": c, "SessionYear": int(c[:4]), "IsActive": c in flags} for c in ("20251", "20261", "20262", "20271", "20281", "20291")]
+    rows = [{"SessionCode": c, "SessionYear": int(c[:4]), "IsActive": c in flags} for c in ("20251", "20261", "20262", "20271", "20272", "20281", "20291")]
     c = cw.follow_session(lis, rows, floor, datetime.datetime(*when))
     return (c["session"] or {}).get("SessionCode"), c, lis.asked
 
@@ -69,7 +70,7 @@ ok(got == "20271" and asked == [], "a quiet day asks LIS nothing extra")
 for flags, bills, why in (({"20281"}, {"20281": 0}, "empty"), ({"20281"}, {}, "unknown to LIS"), ({"20281"}, {"20281": None}, "unreadable"),
                           ({"20291"}, {"20291": 9}, "whose time has not come")):
     got, c, _ = follow(flags | {"20271"}, "20271", FEB, bills)
-    ok(got == "20271" and (c["waiting"] or c["too_early"]), f"a session {why}: the right one goes on being read, and it is said")
+    ok(got == "20271" and (c["waiting"] or cw.session_problems(c)), f"a session {why}: the right one goes on being read, and it is said")
 got, c, _ = follow({"20281"}, "20271", FEB, {})
 ok(got is None or got == "20271", f"LIS flags only a wrong session: never followed ({got})")
 ok(follow({"20271"}, "20291", FEB, {"20271": 900})[0] == "20271", "a wrong session already on the sheet is left on the next run")
@@ -78,8 +79,56 @@ ok(follow({"20272", "20271"}, "20271", FEB, {})[0] == "20271", "an empty special
 
 # ── Pennsylvania ─────────────────────────────────────────────────────────────────────────────────────────────────
 PAGE = "".join(f"documentType=BillHistoryData&session={s} " for s in ("2023_0", "2025_0", "2025_1", "2027_0", "2029_0"))
-ok(pa_adapter.regular_sessions(PAGE, D(2026, 11, 30))[0] == "2025_0", "PA: listed before its time, not followed")
-ok(pa_adapter.regular_sessions(PAGE, D(2027, 1, 5))[0] == "2027_0", "PA: followed on the day it convenes, 2029 ignored")
+ok(pa_adapter.regular_sessions(PAGE, D(2026, 11, 30))[0][0] == "2025_0", "PA: listed before its time, not followed")
+ok(pa_adapter.regular_sessions(PAGE, D(2027, 1, 5))[0][0] == "2027_0", "PA: followed on the day it convenes, 2029 ignored")
+
+
+
+def pa(files, today):
+    """The PA job's choice over planted files: {session: (bills, declared)}; returns (session followed, guard verdict that day)."""
+    def read(code):
+        n, declared = files[code]
+        return ET.fromstring(f'<x {"" if declared is None else f"""totalDocuments="{declared}" """}exportDate="1/5/2027 9:00:00 PM">' + "<bill/>" * n + "</x>")
+    page = "".join(f"documentType=BillHistoryData&session={c} " for c in files)
+    listed, early = pa_adapter.regular_sessions(page, today)
+    code, _x, waiting, problems = pa_adapter.newest_with_bills(listed, read)
+    return code, G.verdict("PA", {"session_code": code, "session_waiting": waiting, "session_problems": problems + early}, today)[0]
+
+
+OLD = (5290, 5290)
+ok(pa({"2025_0": OLD}, D(2027, 1, 4)) == ("2025_0", "ok"), "PA: the day before it convenes, all quiet")
+ok(pa({"2025_0": OLD, "2027_0": (0, 0)}, D(2027, 1, 4)) == ("2025_0", "not_yet_due"), "PA: listed early, and its own file says 0 bills: the old list stays, shown as waiting")
+ok(pa({"2025_0": OLD, "2027_0": (0, 40)}, D(2027, 1, 4)) == ("2025_0", "failing"), "PLANTED PA: the file says 40 bills and none can be read: rings at once")
+ok(pa({"2025_0": OLD, "2027_0": (0, None)}, D(2027, 1, 4))[1] == "failing", "PLANTED PA: an empty file that declares nothing: rings at once")
+ok(pa({"2025_0": OLD, "2027_0": (0, 0)}, D(2027, 1, 6)) == ("2025_0", "failing"), "PLANTED PA: still 'empty' the day after it convened: rings, and the site is not empty")
+ok(pa({"2025_0": OLD}, D(2027, 1, 6)) == ("2025_0", "failing"), "PLANTED PA: the state never lists the new session: rings the day after it convened")
+ok(pa({"2025_0": OLD, "2027_0": (1, 1)}, D(2027, 1, 5)) == ("2027_0", "ok"), "PA: the first bill: moved on that run, all quiet")
+ok(pa({"2027_0": OLD, "2029_0": (3, 3)}, D(2027, 2, 1)) == ("2027_0", "failing"), "PLANTED PA: a session two years early: not followed, and it rings")
+
+# ── the session the law says must be live, every state ──
+for state, day, want in (("PA", D(2027, 1, 4), "2025_0"), ("PA", D(2027, 1, 5), "2027_0"), ("PA", D(2028, 6, 1), "2027_0"), ("VA", D(2027, 1, 12), "20261"),
+                         ("VA", D(2027, 1, 13), "20271"), ("VA", D(2028, 1, 12), "20281"), ("CA", D(2026, 12, 6), "20252026"), ("CA", D(2026, 12, 7), "20272028"),
+                         ("CA", D(2028, 1, 1), "20272028"), ("NY", D(2027, 1, 5), "2025"), ("NY", D(2027, 1, 6), "2027"), ("NY", D(2028, 7, 1), "2027")):
+    ok(G.due(state, day)[0] == want, f"{state} {day}: {G.due(state, day)}")
+ok(set(registered()) <= set(G.DUE), "every registered state has a due rule")
+for first in REAL["PA"].values():
+    ok(first <= G.due("PA", D(first.year, 6, 1))[1], f"PA {first.year}: a bill moved by convening day, so an empty session the day after is never normal")
+for state, old in (("VA", "20261"), ("CA", "20252026"), ("NY", "2025"), ("PA", "2025_0")):
+    late = G.due(state, D(2027, 6, 1))[1] + datetime.timedelta(days=1)
+    ok(G.verdict(state, {"session_code": old}, late)[0] == "failing", f"PLANTED {state}: left behind the day after {late}")
+    ok(G.verdict(state, {"session_code": G.due(state, late)[0]}, late)[0] == "ok", f"{state}: quiet on the right one")
+ok(G.verdict("NY", {"session_year": 2025}, D(2026, 12, 29))[0] == "ok", "NY names it as a year")
+ok(G.verdict("PA", {}, D(2027, 2, 1))[0] == "unknown", "PLANTED: a summary that names no session is unknown, never a pass")
+
+# ── Virginia: a session that has begun and really holds bills, named while the regular one is unfinished ──
+for flags in ({"20271", "20272"}, {"20272"}, {"20281"}, {"20271", "20281"}):
+    got, c, _ = follow(flags, "20271", (2027, 3, 20), {f: 300 for f in flags})
+    ok(got == "20271", f"PLANTED: LIS names {flags} mid-session, with bills: the regular session stays ({got})")
+    ok(G.verdict("VA", {"session_code": got, "session_problems": [w for _, w in cw.session_problems(c)]}, D(2027, 3, 20))[0] == "failing", "...and it rings")
+ok(follow({"20272"}, "20271", (2027, 7, 1), {"20272": 30})[0] == "20272", "a special session once the regular one is finished is followed")
+ok(follow({"20271"}, "20262", (2027, 1, 14), {"20271": 900})[0] == "20271", "a special session never holds up the next regular one")
+got, c, _ = follow({"20281"}, "20271", (2027, 8, 1), {"20281": None})
+ok(got == "20271" and cw.session_problems(c)[0][0] == "API_FAILURE", "an answer we could not read is an API failure, not 'no bills yet'")
 
 # ── California: one mistyped row must not become the whole list ──────────────────────────────────────────────────
 rows = [{"SESSION_YEAR": "20272028"}] * 900 + [{"SESSION_YEAR": "20292030"}]

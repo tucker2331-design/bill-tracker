@@ -180,11 +180,15 @@ ok(not S.answered([], LATER, "PA") and not S.answered(_tab(when=LATER), T0, "PA"
 # January in Pennsylvania: the new session is listed before it holds a bill, and the site keeps the old one until then
 _L = ["2025_0", "2027_0"]
 _d = dt.date
-ok(S.pa_session_to_check(_L, "2025_0", lambda s: None, _d(2027, 1, 5)) == "2025_0", "listed, no action yet: compare what we hold")
-ok(S.pa_session_to_check(_L, "2025_0", lambda s: _d(2027, 1, 8), _d(2027, 1, 9)) == "2025_0", "first actions today: the job still has time")
-ok(S.pa_session_to_check(_L, "2025_0", lambda s: _d(2027, 1, 8), _d(2027, 1, 11)) == "2027_0", "three days on: the site is stuck, so fail")
-ok(S.pa_session_to_check(_L, "2027_0", lambda s: 1 / 0, _d(2027, 1, 9)) == "2027_0", "already on the newest: nothing else is read")
-ok(S.pa_session_to_check(_L, "", lambda s: 1 / 0, _d(2027, 1, 9)) == "2027_0", "the sheet names no session: the newest, as before")
-ok(S.pa_session_to_check(_L, "2023_0", lambda s: 1 / 0, _d(2027, 1, 9)) == "2027_0", "a session no longer listed: the newest")
+_no = lambda s: 1 / 0  # noqa: E731  (must not be read)
+ok(S.pa_session_to_check(_L, "2025_0", _d(2027, 1, 5), lambda s: (0, None)) == "2025_0", "listed, no bill yet: compare what we hold")
+ok(S.pa_session_to_check(_L, "2025_0", _d(2027, 1, 5), lambda s: (3, _d(2027, 1, 5))) == "2025_0", "the job last looked on the day of the first action: not a miss yet")
+ok(S.pa_session_to_check(_L, "2025_0", _d(2027, 1, 6), lambda s: (3, _d(2027, 1, 5))) == "2027_0", "PLANTED: it looked a day later and stayed: fails that day")
+ok(S.pa_session_to_check(_L, "2025_0", _d(2027, 1, 6), lambda s: (3, None)) == "2027_0", "PLANTED: bills whose dates we cannot read are no excuse")
+ok(S.pa_session_to_check(_L, "2025_0", None, lambda s: (3, _d(2027, 1, 5))) == "2027_0", "PLANTED: a job that does not say when it looked is no excuse")
+ok(S.pa_session_to_check(_L, "2027_0", _d(2027, 1, 9), _no) == "2027_0", "already on the newest: nothing else is read")
+ok(S.pa_session_to_check(_L, "", None, _no) == "2027_0", "the sheet names no session: the newest, as before")
+ok(S.pa_session_to_check(_L, "2023_0", _d(2027, 1, 9), _no) == "2027_0", "a session no longer listed: the newest")
+ok(S.last_look({"checked_at_utc": "2027-01-06T03:00:00Z"}) == _d(2027, 1, 5) and S.last_look({}) is None, "the job's last look, on Pennsylvania's day")
 
 print(f"test_state_checks: {_checks} checks passed")

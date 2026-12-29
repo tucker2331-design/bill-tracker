@@ -2637,26 +2637,41 @@ def session_has_bills(http_session, code):
     return len(bills) > 0 if isinstance(bills, list) else None
 
 
+def session_problems(choice):
+    """What LIS says about sessions that we did not follow and that a person must see: [(category, words)]. Pure. "No bills yet" is
+    LIS's own answer and stays apart (`waiting`): session_gate.verdict fails it from the day after the session convenes."""
+    out = []
+    if choice["too_early"]:
+        out.append(("DATA_ANOMALY", f"LIS flags session(s) that cannot have begun yet: {', '.join(choice['too_early'])}"))
+    if choice["unread"]:
+        out.append(("API_FAILURE", choice["unread"]))
+    if choice["also_open"]:
+        out.append(("DATA_ANOMALY", f"LIS also has session(s) {', '.join(choice['also_open'])} open; the site shows one session at a time and "
+                                    f"keeps the regular one until its bills are finished ({choice['regular_ends']}), so any bills there are not shown"))
+    return out
+
+
 def follow_session(http_session, sessions, floor_code, now):
     """choose_session, plus the proof a NEW session needs before anything is replaced: it holds a bill. Without that proof the
     published session goes on being read, so the site keeps updating while LIS is early, wrong or silent (#24)."""
     without: list = []
-    waiting = ""
+    empty: list = []
+    unread: list = []
     while True:
         choice = choose_session(sessions, floor_code=floor_code, current_year=now.year, today=now.date(), without=without)
         code = lis_session_code(choice["session"]) if choice["session"] else ""
         if choice["too_early"] and not without:
             print(f"⚠️ [DATA_ANOMALY] LIS flags session(s) that cannot have begun yet: {', '.join(choice['too_early'])}; not followed")
-        choice["waiting"] = waiting
+        choice["waiting"], choice["unread"] = "; ".join(empty), "; ".join(unread)
         if not (floor_code and code) or code == lis_session_code({"SessionCode": floor_code}) or choice["held_back_from"]:
             return choice
         found = session_has_bills(http_session, code)
         if found:
             return choice
-        print(f"⚠️ [TIMING_LAG] LIS points to session {code}, which " + ("lists no bills yet" if found is False else "could not be checked")
-              + f"; still reading {floor_code}")
+        said = f"LIS points to session {code}, which " + ("lists no bills yet" if found is False else "could not be checked")
+        print(f"⚠️ [{'TIMING_LAG' if found is False else 'API_FAILURE'}] {said}; still reading {floor_code}")
         without.append(code)
-        waiting = f"LIS points to session {code}, which " + ("lists no bills yet" if found is False else "could not be checked")
+        (empty if found is False else unread).append(said)
 
 
 def get_active_session_info(http_session, floor_code=None):
@@ -2734,7 +2749,7 @@ def get_active_session_info(http_session, floor_code=None):
                 return {"code": lis_session_code(s), "start": start, "end": end + timedelta(days=14),
                         "is_active": bool(s.get('IsActive')), "convenes": convenes, "last_day": last_day,
                         "held_back_from": choice["held_back_from"], "waiting": choice["waiting"],
-                        "too_early": choice["too_early"]}, True, False
+                        "problems": session_problems(choice)}, True, False
             if choice["held_back_from"]:
                 # LIS points only at an OLDER session and the sheet's own session is not listed: no session we
                 # may follow. Report it as "online but underivable" — the caller's CRITICAL names the reason.
@@ -5406,14 +5421,13 @@ def run_calendar_update():
                 status="CRITICAL", category="DATA_ANOMALY", severity="CRITICAL",
                 dedup_key=f"session_choice_held::{session_data['held_back_from']}->{ACTIVE_SESSION}")
 
-        # Both leave the published session running and clear by themselves (session_gate.py, open_anti_patterns #24).
+        # These leave the published session running and clear by themselves (session_gate.py, open_anti_patterns #24).
         if session_data.get("waiting"):
             push_system_alert(f"🧭 {session_data['waiting']}. Still reading {ACTIVE_SESSION}.",
-                              status="INFO", category="TIMING_LAG", severity="INFO", dedup_key="session_waiting")
-        if session_data.get("too_early"):
-            push_system_alert(f"🧭 LIS flags session(s) that cannot have begun yet: {', '.join(session_data['too_early'])}. "
-                              f"Not followed; still reading {ACTIVE_SESSION}.",
-                              status="WARN", category="DATA_ANOMALY", severity="WARN", dedup_key="session_too_early")
+                              status="WARN", category="TIMING_LAG", severity="WARN", dedup_key="session_waiting")
+        for _cat, _words in session_data.get("problems") or []:
+            push_system_alert(f"🧭 {_words}. Still reading {ACTIVE_SESSION}.",
+                              status="WARN", category=_cat, severity="WARN", dedup_key=f"session_problem::{_words}")
 
     # LIS API AUTHORIZATION GATE (ban-safe — docs/knowledge/lis_api_authorization.md).
     # MUST run before the first LIS data call (build_committee_maps just below) so an

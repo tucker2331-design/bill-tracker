@@ -36,6 +36,8 @@ class FakeWS:
         return mock.Mock(value=None)
     def clear(self):
         pass
+    def col_values(self, n):
+        return ["Bill"]
     def batch_update(self, updates, **kw):      # value_input_option=... is a real gspread keyword (Tick_Gate uses it)
         self.batches.append(updates)
 
@@ -102,11 +104,11 @@ def main():
     class HeldWS(FakeWS):
         def __init__(self, prior):
             super().__init__(); self.prior, self.updates = prior, []
+        def col_values(self, n):
+            return ["Bill"] + [f"HB{i}" for i in range(9999)]
         def acell(self, a1):
             self.read.append(a1)
             return mock.Mock(value=self.prior if a1 == comp_cell else None)
-        def col_values(self, n):
-            return ["Bill"] + [f"HB{i}" for i in range(9999)]
         def update(self, values, range_name, value_input_option=None):
             self.updates.append((range_name, values))
     hws, hgate = HeldWS(json.dumps({"session_code": "20271", "records_written": 9999, "universe_count": 9999})), FakeWS()

@@ -500,15 +500,34 @@ def _json_obj(c):
 
 
 def payload_in_header(cells, key="universe_count"):
-    """True when one header cell is JSON carrying `key` (an int) — found by CONTENT, like the front end. Virginia,
+    return header_payload(cells, key) is not None
+
+
+def check_session(now, state, payload):
+    """Is the site on the session it should be on? (session_gate.verdict; one row in every state, so a job that keeps the finished
+    session is seen, never only written in its log.) `payload` None = the summary did not read: unknown, never a pass."""
+    from zoneinfo import ZoneInfo
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import session_gate
+    from states import get_state
+    zone = "America/New_York" if state == "NY" else get_state(state).timezone
+    verdict, words = (session_gate.verdict(state, payload, now.astimezone(ZoneInfo(zone)).date()) if payload is not None
+                      else ("unknown", "the bill job's summary could not be read"))
+    return {"check": "session", "label": "The site is on the current session", "every": "each bill cycle", "state": verdict, "since": None,
+            "last_success": None, "fails": 0, "detail": words[:300], "url": "", "last_run": None, "recent": ""}
+
+
+def header_payload(cells, key="universe_count"):
+    """The bill job's summary, or None: one header cell is JSON carrying `key` (an int) — found by CONTENT, like the front end. Virginia,
     Pennsylvania and California publish `universe_count`; New York's payload counts `records_written`."""
     for c in cells:
         c = (c or "").strip()
         if c.startswith("{") and f'"{key}"' in c:
             obj = _json_obj(c)
             if obj is not None and isinstance(obj.get(key), int):
-                return True
-    return False
+                return obj
+    return None
 
 
 def _sheet_token():
@@ -538,7 +557,7 @@ def check_bill_payload_api(now, sheet, tab, key):
     except _sheet_io_errors() as e:   # unreadable -> unknown (opens an incident), never a pass; a bug fails loudly
         return {**base, "state": "unknown", "since": None, "detail": f"could not read the sheet: {type(e).__name__}: {e}"[:300]}
     if payload_in_header(header, key):
-        return {**base, "state": "ok", "since": None, "detail": ""}
+        return {**base, "state": "ok", "since": None, "detail": "", "payload": header_payload(header, key)}
     return {**base, "state": "failing", "since": None,
             "detail": f"the bill backend's completeness payload is missing from the {tab} header"}
 
@@ -570,7 +589,7 @@ def check_bill_payload(now, sheet=None, tab="Bill_Tracker", key="universe_count"
         return {**base, "state": "unknown", "since": None,
                 "detail": f"the response was not the {tab} tab (gviz serves the first sheet for a missing tab)"}
     if payload_in_header(header, key):
-        return {**base, "state": "ok", "since": None, "detail": ""}
+        return {**base, "state": "ok", "since": None, "detail": "", "payload": header_payload(header, key)}
     return {**base, "state": "failing", "since": None,
             "detail": f"the bill backend's completeness payload is missing from the {tab} header; "
                       "the Health tab cannot confirm outcomes, completeness or patron coverage"}
@@ -770,7 +789,8 @@ def main(argv):
         print(f"❌ [trust_surface] unknown state {state!r}; known: {', '.join(STATE_SURFACES)}")
         return 2
     if state is None:
-        rows = check_workflows(now) + [check_bill_payload(now)]
+        payload = check_bill_payload(now)
+        rows = check_workflows(now) + [payload, check_session(now, "VA", payload.pop("payload", None))]
         sheet = None
     else:
         cfg = STATE_SURFACES[state]
@@ -783,7 +803,7 @@ def main(argv):
         key = "records_written" if state == "NY" else "universe_count"
         payload = (check_bill_payload_api(now, sheet, cfg["bill_tab"], key) if cfg.get("payload_via") == "api"
                    else check_bill_payload(now, sheet, cfg["bill_tab"], key))
-        rows = check_workflows(now, state) + [payload]
+        rows = check_workflows(now, state) + [payload, check_session(now, state, payload.pop("payload", None))]
         if os.environ.get("GCP_CREDENTIALS"):
             # Only the READ is guarded, and only for the failures a Sheets read can expect: a bug in check_rows (or
             # anywhere else) fails the run loudly instead of wearing an outage costume (Gemini #285; case law #105).

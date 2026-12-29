@@ -144,16 +144,32 @@ def sessions_from_index(html: str) -> List[str]:
     return sorted(found)
 
 
-def regular_sessions(html: str, today: datetime.date) -> List[str]:
-    """The REGULAR sessions (index 0; special ones are `_1`, `_2`) the data page lists and that can have begun, newest first."""
-    listed = [s for s in sessions_from_index(html) if s.endswith("_0")]
-    regular = [s for s in reversed(listed) if session_gate.begun("PA", s, today)]
-    if len(regular) < len(listed):
-        print(f"::warning::[DATA_ANOMALY] PA's data page lists session(s) that cannot have begun by {today}: "
-              f"{', '.join(s for s in listed if s not in regular)}; not followed")
+def regular_sessions(html: str, today: datetime.date) -> Tuple[List[str], List[str]]:
+    """The REGULAR sessions (index 0; special ones are `_1`, `_2`) the data page lists: (those that can have begun, those that cannot),
+    each newest first."""
+    listed = [s for s in reversed(sessions_from_index(html)) if s.endswith("_0")]
+    regular = [s for s in listed if session_gate.begun("PA", s, today)]
     if not regular:
         raise ValueError("PA data page lists no regular session export — the page changed shape; halting")
-    return regular
+    return regular, [s for s in listed if s not in regular]
+
+
+def newest_with_bills(sessions: List[str], read) -> Tuple[str, ET.Element, str, List[str]]:
+    """(session, its export, waiting, problems): the newest session that holds a bill, so one listed before its first bill never
+    replaces the finished one. `waiting` = the newer file itself DECLARES 0 bills (its own totalDocuments). An empty file that
+    declares anything else is unreadable, not empty, and goes to `problems`. session_gate.verdict shows both."""
+    waiting, problems = [], []
+    for session in sessions[:2]:
+        export = read(session)
+        if next(export.iter("bill"), None) is not None:
+            return session, export, "; ".join(waiting), problems
+        declared = export.get("totalDocuments")
+        if declared == "0":
+            waiting.append(f"Pennsylvania lists session {session}, whose file (dated {export.get('exportDate') or 'unknown'}) says it holds 0 bills")
+        else:
+            problems.append(f"Pennsylvania lists session {session}, whose file declares {declared or 'no count of'} bills and holds none we can read")
+        print(f"::warning::{(waiting + problems)[-1]}; reading the one before it")
+    raise ValueError(f"PA's newest sessions ({', '.join(sessions[:2])}) hold no bills; nothing written")
 
 
 def sponsor_district(s: ET.Element, extras: Optional[dict] = None) -> str:
@@ -491,17 +507,13 @@ def run_intake(fetcher, session: Optional[str], today: datetime.date, now_utc: s
 def run_intake_full(fetcher, session: Optional[str], today: datetime.date, now_utc: str, extras: Optional[dict] = None):
     """run_intake, also handing back the parsed export and schedule (the calendar job reuses them: no new request)."""
     if session is None:
-        # The newest session that holds a bill: one listed before its first bill never replaces the finished session.
-        listed = regular_sessions(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"), today)[:2]
-        for session in listed:
-            export = read_export(fetcher.get(PA.urls["bill_history"].format(session=session)))
-            if next(export.iter("bill"), None) is not None:
-                break
-            print(f"::warning::[TIMING_LAG] PA lists session {session} with no bills yet; reading the one before it")
-        else:
-            raise ValueError(f"PA's newest sessions ({', '.join(listed)}) hold no bills; nothing written")
+        listed, early = regular_sessions(fetcher.get(PA.urls["data_index"]).decode("utf-8", "replace"), today)
+        session, export, waiting, problems = newest_with_bills(
+            listed, lambda s: read_export(fetcher.get(PA.urls["bill_history"].format(session=s))))
+        if early:
+            problems.append(f"Pennsylvania's data page lists session(s) that cannot have begun yet: {', '.join(early)}")
     else:
-        export = read_export(fetcher.get(PA.urls["bill_history"].format(session=session)))
+        export, waiting, problems = read_export(fetcher.get(PA.urls["bill_history"].format(session=session))), "", []
     meetings = []
     for ch in ("house", "senate"):
         meetings += parse_schedule(fetcher.get(PA.urls["committee_schedule"].format(chamber=ch)), ch)
@@ -509,4 +521,5 @@ def run_intake_full(fetcher, session: Optional[str], today: datetime.date, now_u
     if comp["records_written"] != comp["universe_declared"]:
         raise ValueError(f"PA export declares {comp['universe_declared']} documents but {comp['records_written']} "
                          f"parsed — refusing to publish a partial universe (fail closed)")
+    comp.update({"session_waiting": waiting, "session_problems": problems})   # what the data page says and we did not follow
     return records, comp, export, meetings

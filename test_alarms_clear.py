@@ -59,32 +59,30 @@ ok(all(got[12:14]) and not any(got[14:]), f"session backwards clears when the ri
 got = shape([GOOD] * 12 + [(*GOOD[:2], {"session": "20291"})] * 2 + [GOOD] * 9, "20271")
 ok(all(got[12:14]) and not any(got[14:]), f"a session that cannot have begun fails while it shows, and is no baseline after: {got}")
 SHORT = (900, {"A": 810, "B": 450}, {})
-got = shape([GOOD] * 12 + [SHORT] * 30, "20271")
-ok(all(got[12:14]) and not any(got[14:]), f"a real shorter bill list is accepted with its columns: {got}")
-ok(shape([GOOD] * 12 + [SHORT] * 5 + [(900, {"A": 810, "B": 340}, {})], "20271")[-1], "...and a column that then breaks still fails")
-# the breaker accepted 100 removals; the list grows on every publish, so no total ever repeats
-GONE = {"removed": {"at": "t2", "bills": 100}}
-GROW = [(900 + 2 * i, {"A": 810 + i, "B": 450 + i}, GONE) for i in range(20)]
-got = shape([GOOD] * 12 + GROW, "20271")
-ok(not any(got), f"a removal the breaker accepted is accepted here too, while the list grows: {got}")
-ok(shape([GOOD] * 12 + GROW[:9] + [(920, {"A": 700, "B": 460}, GONE)], "20271")[-1], "...and is no excuse for a later break")
-ok(shape([GOOD] * 12 + [(900, {"A": 700, "B": 450}, GONE)], "20271")[-1], "...nor for a column that fell by more than the bills that left")
+got = shape([GOOD] * 12 + [SHORT] * 30 + [GOOD] * 2, "20271")
+ok(all(got[12:42]) and not any(got[42:]), f"PLANTED: bills lost for 30 publishes ring on every one, and clear when they are back: {got}")
 
 
-# ── publish breaker: runs of (session, count) → was each published? ──────────────────────────────────────────────
+# ── publish breaker: runs of (session, count) → (published?, Health's count) ──────────────────────────────────────
 def breaker(runs):
-    prior, out = {"session_code": "20271", "records_written": 1000}, []
+    prior, tab, out = {"session_code": "20271", "records_written": 1000}, list(range(1000)), []
     for session, count in runs:
-        go, _why, held = P.judge(prior, session, count, state="VA", today=NOW.date())
-        prior = {"session_code": session, "records_written": count} if go else {**prior, "publish_held": held}
-        out.append(go)
-    return out
+        go, why, rec = P.judge(prior, session, count, state="VA", today=NOW.date(), new_bills=list(range(count)), published=lambda: tab)
+        if go:
+            tab = list(range(count)) + [b for b in tab if str(b) in (rec or {}).get("gone", [])]
+            prior = {"session_code": session, "records_written": count}
+            P.note(prior, why, rec, "t")
+        else:
+            prior = {**prior, "publish_held": rec, "publish_held_runs": rec["runs"]}
+        out.append((go, prior["publish_held_runs"]))
+    return out, len(tab)
 
 
-ok(breaker([("20271", 500), ("20271", 1001)]) == [False, True], "a short read is held, the next good one publishes")
-ok(breaker([("20261", 900), ("20271", 1000)]) == [False, True], "the old session is held, the right one publishes")
-ok(breaker([("20291", 20), ("20271", 1000)]) == [False, True], "a wrong later session never gets in")
-ok(breaker([("20271", 990)] * 3) == [False, False, True], "a real removal is accepted after three equal runs")
+ok(breaker([("20271", 500), ("20271", 1001)]) == ([(False, 1), (True, 0)], 1001), "a short read is held, the next good one publishes")
+ok(breaker([("20261", 900), ("20271", 1000)])[0] == [(False, 1), (True, 0)], "the old session is held, the right one publishes")
+ok(breaker([("20291", 20), ("20271", 1000)])[0] == [(False, 1), (True, 0)], "a wrong later session never gets in")
+got = breaker([("20271", 990)] * 6 + [("20271", 1000)])
+ok(got == ([(False, 1), (False, 2), (True, 3), (True, 4), (True, 5), (True, 6), (True, 0)], 1000), f"missing bills stay, ring on every run, and clear: {got}")
 
 
 # ── job watch and outside checks: every red state goes back to ok ────────────────────────────────────────────────

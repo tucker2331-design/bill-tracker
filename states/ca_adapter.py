@@ -315,7 +315,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     completeness = {
         "state": CA.code,
         "session_code": session,
-        "bills_of_a_session_not_begun": not_begun,   # rows left out because their session cannot have begun (session_gate)
+        "session_problems": [f"{not_begun} bill row(s) name a session that cannot have begun yet and are left out"] if not_begun else [],
         "universe_declared": len(bills),
         # the key the site's header + Health read for every state (web/src/data/gviz.ts findCompleteness)
         "universe_count": len(bills),

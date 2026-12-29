@@ -53,16 +53,12 @@ check("under 50 books for 100+ meetings is broken", R.books_floor_broken(30, 120
 check("hundreds of books is fine", R.books_floor_broken(600, 900), False)
 
 print("a mismatch still open when its session ends (open_anti_patterns #24)")
-OPEN = "session 20271: vote mis-attribution drift 2.00% exceeds 1.00% vs the MinutesBook oracle (60 row(s))"
-check("the same session: still open, still judged every week", R.ended_unrepaired(OPEN, "20271"), "")
-check("nothing open, or an older row that names no session: untouched",
-      (R.ended_unrepaired(None, "20281"), R.ended_unrepaired("vote mis-attribution drift", "20281")), ("", ""))
 from tools.incident_log import log as L  # noqa: E402
 
 
 class Tab:
     def __init__(self):
-        self.rows = [L.HEADER, ["2027-02-01T00:00:00Z", "", "accuracy", OPEN, "reconcile_votes"]]
+        self.rows = [L.HEADER]
 
     def get_all_values(self):
         return [list(r) for r in self.rows]
@@ -70,15 +66,24 @@ class Tab:
     def update_cell(self, row, col, value):
         self.rows[row - 1][col - 1] = value
 
+    def append_row(self, row, **_kw):
+        self.rows.append([str(c) for c in row] + [""] * (len(L.HEADER) - len(row)))
+
 
 tab = Tab()
 L._open_tab = lambda create=True: tab
-R._end_last_session("20271")
-check("the ledger row stays open in its own session", tab.rows[1][1], "")
-R._end_last_session("20281")
-check("the next session ends it", bool(tab.rows[1][1]), True)
-check("...as not repaired, with its first words kept", tab.rows[1][3].startswith(OPEN) and "NOT repaired: session 20271" in tab.rows[1][3], True)
-check("...and nothing is left open", L.open_summary("accuracy", "reconcile_votes"), None)
+still_open = lambda: [d for _c, d, _s, _i in L.open_incidents(tab.rows[1:])]  # noqa: E731
+R._judge_as("20271")
+R._ledger("accuracy", "session 20271: drift")
+R._judge_as("20281")
+R._ledger_close("accuracy")                       # the next session's first good week
+check("PLANTED: an unrepaired mismatch outlives its session, and the next session's pass does not close it", still_open(), ["reconcile_votes 20271"])
+R._ledger("accuracy", "session 20281: drift")
+check("the next session's own mismatch is its own incident", sorted(still_open()), ["reconcile_votes 20271", "reconcile_votes 20281"])
+R._ledger_close("accuracy")
+R._judge_as("20271")
+R._ledger_close("accuracy")
+check("each ends when its own session is judged right again", still_open(), [])
 check("no ledger error was counted", R._LEDGER_ERRORS, [])
 
 if FAILURES:

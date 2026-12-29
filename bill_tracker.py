@@ -1397,27 +1397,26 @@ def write_bill_tracker(records, completeness):
     # Publish breaker (publish_breaker.py): never replace the tab with a SMALLER bill list within the same session, nor
     # with an older session. Measured: no in-session shrink in 89 VA publishes; the only drop that was not a new
     # session was the session read backwards (#163). On HOLD the rows stay, the prior payload is stamped with the
-    # refusal (Health counts it), and the tick gate is NOT moved, so the next tick retries; the same bills
-    # missing on UNSTICK runs in a row are accepted as gone.
+    # refusal (Health counts it), and the tick gate is NOT moved, so the next tick retries. A bill the source stops
+    # listing is never dropped: its last row stays, and Health stays red until it is listed again.
     _held_ok, _held_why, _held = publish_breaker.judge(
         prior_payload, completeness.get("session_code"), completeness.get("records_written", len(records)),
         state=STATE.code, today=CYCLE_START_UTC.astimezone(pytz.timezone(STATE.timezone)).date(),
         new_bills=[r[0] for r in rows[1:]], published=lambda: ws.col_values(1)[1:])
-    publish_breaker.note(completeness, prior_payload, _held_why, _held if _held_ok else None,
-                         CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
     if not _held_ok:
         publish_breaker.hold(ws, completeness_cell, prior_payload, _held, _held_why,
                              CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
         completeness["publish_held_runs"] = _held["runs"]
         _alert("CRITICAL", "DATA_ANOMALY",
                f"Bill_Tracker NOT replaced — {_held_why}. The previous {prior_payload.get('records_written')} bills stay "
-               f"on the site. A truncated or partial source read is the usual cause; the same bills missing on "
-               f"{publish_breaker.UNSTICK} runs in a row are accepted as gone (a backwards session never is).")
+               f"on the site. A truncated or partial source read is the usual cause.")
         return prior_unverified, prior_universe, sheet, False
-    if _held_why.startswith("accepted"):
-        _alert("WARN", "DATA_ANOMALY", f"Bill_Tracker published a lower bill count — {_held_why}.")
-    elif _held_why.startswith("ok, but"):
-        _alert("WARN", "DATA_ANOMALY", f"Bill_Tracker published — {_held_why[4:]}.")
+    rows = publish_breaker.keep_rows(ws, rows, _held)
+    if ws.row_count < len(rows) + 1:
+        ws.resize(rows=len(rows) + 1)
+    publish_breaker.note(completeness, _held_why, _held, CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    if _held or _held_why.startswith("ok, but"):
+        _alert("WARN", "DATA_ANOMALY", f"Bill_Tracker published — {_held_why}.")
 
     # ONE request replaces the whole tab: rows + the completeness summary (front-end trust header) + the guardrail-#5
     # last-run marker (cadence.BILL_LAST_RUN_CELL, Z1), with blanks over everything else (what ws.clear() did). It was
@@ -1477,10 +1476,9 @@ def run_bill_tracker():
                    f"session choice held on {session_code}: LIS flags only {info['held_back_from']}, which is older "
                    f"than the session the live sheet holds. Not following it backwards.")
         if info.get("waiting"):
-            _alert("INFO", "TIMING_LAG", f"{info['waiting']}; still reading {session_code}.")
-        if info.get("too_early"):
-            _alert("WARN", "DATA_ANOMALY", f"LIS flags session(s) that cannot have begun yet: {', '.join(info['too_early'])}; "
-                                           f"not followed, still reading {session_code}.")
+            _alert("WARN", "TIMING_LAG", f"{info['waiting']}; still reading {session_code}.")
+        for _cat, _words in info.get("problems") or []:
+            _alert("WARN", _cat, f"{_words}; still reading {session_code}.")
 
         # LIS-authorization gate (ban-safe): never pull data for an unauthorized session. A-1: auto-follow
         # the active session LIS declares (probe-verified in session_follow_gate) instead of a hard annual
@@ -1496,6 +1494,8 @@ def run_bill_tracker():
         if extras["events_cache_grid"] is None:
             del extras["events_cache_grid"]     # unreadable this run: fetch nothing (the behind-count still reports)
         records, completeness = build_bill_records(http_session, session_code, extras)
+        # Read by the guard (session_gate.verdict): what LIS says about sessions this run did not follow.
+        completeness.update({"session_waiting": info.get("waiting") or "", "session_problems": [w for _, w in info.get("problems") or []]})
         # Summaries (one guarded bulk blob) go to their OWN tab, read lazily by the bill card -- built before the
         # main write so their counts ride in this cycle's completeness payload.
         summary_rows, summary_stats = _build_summaries(completeness["session_code"])

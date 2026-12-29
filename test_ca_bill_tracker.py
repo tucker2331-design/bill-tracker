@@ -72,6 +72,7 @@ class WS:
     def resize(self, rows, cols): self.row_count, self.col_count = rows, cols
     def col_values(self, n):   # ...and the bill numbers on the tab
         return [r[n - 1] for r in self.cells.get("A1") or []]
+    def get_values(self, value_render_option=None): return [list(r) for r in self.cells.get("A1") or []]
     def acell(self, a1):   # the publish breaker reads the prior payload (publish_breaker.read_prior)
         v = self.cells.get(a1)
         return type("Cell", (), {"value": v[0][0] if v else None})()
@@ -156,7 +157,7 @@ J.write(records, dict(comp), held, calendar, roster, where_grid)
 hp = json.loads(held.tabs["Bill_Tracker"].cells["AA1"][0][0])
 check("publish breaker: a shrink in the session keeps the old rows and their count",
       held.tabs["Bill_Tracker"].cells["A1"] == [["old rows"]] and hp["records_written"] == 9999
-      and hp["publish_held"]["kind"] == "shrink" and hp["publish_held_runs"] == 1, json.dumps(hp.get("publish_held")))
+      and hp["publish_held"]["kind"] == "missing" and hp["publish_held_runs"] == 1, json.dumps(hp.get("publish_held")))
 check("... nothing else built from the held run publishes",
       not ({"Sheet1", "Committee_Roster", "Action_Where"} & set(held.tabs)), sorted(held.tabs))
 check("... and the heartbeat carries the hold",

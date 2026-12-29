@@ -745,6 +745,9 @@ class _BreakerSheet:
     def col_values(self, n):
         return ["Bill"] + self.bills
 
+    def get_values(self, value_render_option=None):
+        return [["Bill", "Title"]] + [[b, "as last read"] for b in self.bills]
+
     def update(self, values, range_name, value_input_option=None):
         self.cells[range_name] = values[0][0]
 
@@ -771,7 +774,7 @@ def test_breaker_holds_a_shrink_inside_the_session(monkeypatch):
     assert ws.batches == []                                   # no row was touched
     stamped = ny.json.loads(ws.cells[ny.NY_COMPLETENESS_CELL])
     assert stamped["records_written"] == 3                    # R1 still describes the rows on screen
-    assert stamped["publish_held"]["kind"] == "shrink" and stamped["publish_held_runs"] == 1
+    assert stamped["publish_held"]["kind"] == "missing" and stamped["publish_held_runs"] == 1
     assert "held" in result and alerts[0][:2] == ("CRITICAL", "DATA_ANOMALY")
 
 
@@ -781,16 +784,17 @@ def test_breaker_publishes_a_list_that_did_not_shrink(monkeypatch):
     assert completeness["publish_breaker"] == "ok" and alerts == []
 
 
-def test_breaker_accepts_the_same_missing_bills_on_the_third_run(monkeypatch):
+def test_breaker_keeps_a_bill_the_source_stops_listing(monkeypatch):
     prior = {"session_year": 2025, "records_written": 3}
     for run in (1, 2):
         ws, result, _, alerts = _breaker_run(monkeypatch, prior)
         assert ws.batches == [], run
         prior = ny.json.loads(ws.cells[ny.NY_COMPLETENESS_CELL])
-    ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
-    assert len(ws.batches) == 1
-    assert completeness["publish_breaker"].startswith("accepted") and completeness["publish_removed"]["sample"] == ["S3"]
-    assert alerts[0][0] == "WARN"
+    for run in (3, 4, 5):
+        ws, result, completeness, alerts = _breaker_run(monkeypatch, prior)
+        assert [r[0] for r in ws.batches[0][0]["values"]][-1] == "S3"          # its last row is still written
+        assert completeness["publish_held_runs"] == run and alerts[0][0] == "WARN"
+        prior = dict(prior, publish_held=completeness["publish_held"])
 
 
 def test_breaker_holds_a_session_read_backwards(monkeypatch):

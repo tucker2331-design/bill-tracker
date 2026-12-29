@@ -13,26 +13,25 @@ What it does: the job reads the payload of the tab it is about to replace (its o
 (what was refused, why, how many runs in a row) and `publish_held_runs`, so the payload still describes the rows on
 screen, and Health shows a counted row. The job also raises a CRITICAL alert.
 
-Un-stick (Standard #8: zero routine maintenance): the SAME BILLS missing on `UNSTICK` runs in a row are accepted as gone and
-the list is published, with the acceptance recorded in `publish_breaker` and `publish_removed`. The bills are compared, not the
-total: in session the total grows on every run, so "the same lower total three times" never came and the site would have stopped
-until new bills outnumbered the lost ones (open_anti_patterns #24). A real removal costs a few runs of delay, never a frozen site.
-Bills that go missing while the list still grew are published (nothing says the read was short) and named in the reason.
-CANNOT CATCH a source that leaves out the same bills three runs in a row by mistake: they come off, with a WARN, and return
-on the first run that lists them. A session is replaced by another only when the new one's time has come and it holds a bill (session_gate.py);
+A bill that was published is never dropped inside its session (2026-12-29). When the source stops listing one, nobody can tell
+from the feed whether it was really removed or the source is wrong, so nothing is decided for the reader: the last row we read
+stays on the site, `publish_held_runs` keeps counting, and Health stays red with the bills named until the source lists them
+again or the session ends. While the whole list is SHORTER, the first `RETRIES` - 1 runs publish nothing (a short read usually
+heals itself); after that the fresh rows go out with the missing bills' last rows added, so the site never freezes either.
+CANNOT CATCH a bill the source never listed, or listed only between two runs. A row we published under a wrong number by our own
+mistake is kept too, and named, until a person fixes the parser and deletes it from the tab. A session is replaced by another only when the new one's time has come and it holds a bill (session_gate.py);
 an older session replaces the published one only when the published one's own time has NOT come, so it was a wrong reading.
 
 Session codes compare as text only when they have the same length (VA 20261/20271, PA 2025_0, CA 20252026, NY's
 year 2025). A code that is not that state's shape is refused, never guessed at.
 """
 import datetime
-import hashlib
 import json
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import session_gate
 
-UNSTICK = 3
+RETRIES = 3
 
 
 def _session_text(v: Any) -> Optional[str]:
@@ -49,23 +48,24 @@ def missing_bills(published: Sequence[Any], new: Sequence[Any]) -> List[str]:
     return sorted({str(b).strip() for b in published} - {str(b).strip() for b in new} - {""})
 
 
-def _named(gone: List[str]) -> str:
-    return f"{len(gone)} published bill(s) not in it: {', '.join(gone[:5])}{', ...' if len(gone) > 5 else ''}"
+def _named(gone: List[str], tail: str = " not in it") -> str:
+    return f"{len(gone)} published bill(s){tail}: {', '.join(gone[:5])}{', ...' if len(gone) > 5 else ''}"
 
 
 def judge(prior: Optional[Dict[str, Any]], session: Any, count: int,
-          session_key: str = "session_code", *, state: str, today: datetime.date, new_bills: Optional[Sequence[Any]] = None,
-          published: Optional[Callable[[], Sequence[Any]]] = None) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-    """(publish?, reason, held). `held` is the publish_held record to stamp when publish is False. `session_key` names
-    the payload field that holds the session (`session_code`; NY's payload calls it `session_year`). `state` and `today`
-    (the legislature's own date) decide which sessions can have begun. `new_bills` are the bill numbers about to be written and
-    `published()` reads the ones on the tab; without either, the totals alone are compared. An accepted removal returns the
-    record of it as the third value, for `note`."""
+          session_key: str = "session_code", *, state: str, today: datetime.date, new_bills: Sequence[Any],
+          published: Optional[Callable[[], Sequence[Any]]]) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+    """(publish?, reason, record). `record` is what to stamp: why nothing was published, or (publish is True) which bills the
+    source no longer lists, for `keep_rows`. `session_key` names the payload field that holds the session (`session_code`; NY's
+    payload calls it `session_year`). `state` and `today` (the legislature's own date) decide which sessions can have begun.
+    `new_bills` are the bill numbers about to be written; `published()` reads the ones on the tab (None = the tab does not exist)."""
+    on_tab = [b for b in (published() if published is not None else []) if str(b).strip()]
     if not isinstance(prior, dict):
-        return True, "no prior payload", None
+        return True, (f"ok, but the tab held {len(on_tab)} bills and no readable summary, so nothing could be compared"
+                      if on_tab else "no prior payload"), None
     p_sess, p_count, session = _session_text(prior.get(session_key)), prior.get("records_written"), _session_text(session)
     if not isinstance(p_sess, str) or not isinstance(p_count, int) or not isinstance(session, str) or not session:
-        return True, "prior payload has no session or count", None
+        return True, "ok, but the last summary names no session or count, so nothing could be compared", None
     if session != p_sess:
         def refuse(kind: str, why: str) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
             return False, why, {"kind": kind, "session": session, "from_session": p_sess, "count": count, "runs": 1}
@@ -78,37 +78,47 @@ def judge(prior: Optional[Dict[str, Any]], session: Any, count: int,
         if session < p_sess:
             return refuse("session_backwards", f"session went backwards ({p_sess} -> {session})")
         return True, f"new session ({p_sess} -> {session})", None
-    on_tab = list(published() or []) if published is not None and new_bills is not None else []
-    gone = missing_bills(on_tab, new_bills or []) if on_tab else None
-    if count >= p_count:
-        return True, f"ok, but the list grew with {_named(gone)}" if gone else "ok", None
-    if gone == []:
-        return True, f"ok: the total fell ({p_count} -> {count}) but every published bill is still listed", None
-    # What must repeat: the very bills that are missing (as a fingerprint: 5,000 numbers do not fit one cell), else the total.
-    same: Any = hashlib.sha256("\n".join(gone).encode()).hexdigest()[:16] if gone else count
+    gone = missing_bills(on_tab, new_bills)
+    unnamed = p_count - len(on_tab) if not gone and count < p_count and len(on_tab) < p_count else 0   # rows someone took off the tab
+    if not gone and not unnamed:
+        return True, "ok", None
     held = prior.get("publish_held") if isinstance(prior.get("publish_held"), dict) else {}
-    ours = held.get("kind") == "shrink" and held.get("session") == session
-    base = held.get("from") if ours else p_count
-    runs = int(held.get("runs", 0)) + 1 if ours and held.get("same", held.get("count")) == same else 1
-    what = f"; {_named(gone)}" if gone else ""
-    if runs >= UNSTICK:
-        return True, f"accepted a lower count after {runs} identical runs ({base} -> {count}{what})", {
-            "session": session, "from": base, "count": count, "bills": len(gone) if gone else base - count,
-            "sample": (gone or [])[:5]}
-    return False, f"bill list shrank within session {session}: {base} -> {count} (run {runs} of {UNSTICK}{what})", {
-        "kind": "shrink", "session": session, "from": base, "count": count, "same": same, "runs": runs}
+    ours = held.get("kind") == "missing" and held.get("session") == session
+    runs = int(held.get("runs", 0)) + 1 if ours else 1
+    rec = {"kind": "missing", "session": session, "from": len(set(on_tab)), "count": count, "runs": runs, "bills": len(gone),
+           "sample": gone[:5], "gone": gone}
+    if unnamed:
+        why = f"the tab holds {len(on_tab)} bills where the last summary counted {p_count}, and the source lists {count}"
+        if runs < RETRIES:
+            return False, f"{why} (run {runs} of {RETRIES})", dict(rec, bills=unnamed)
+        return True, f"ok, but {why}; the {unnamed} missing cannot be named", None
+    if count < p_count and runs < RETRIES:   # p_count = what the source listed at the last publish, kept bills not included
+        return False, f"bill list shrank within session {session}: {_named(gone)} (run {runs} of {RETRIES} before the rest is updated)", rec
+    return True, f"the source no longer lists {_named(gone, '')}; each stays as last read (run {runs})", rec
 
 
-def note(payload: Dict[str, Any], prior: Optional[Dict[str, Any]], why: str, removed: Optional[Dict[str, Any]], now_utc: str,
-         session_key: str = "session_code") -> None:
-    """Stamp a run that publishes. An accepted removal is carried on every later payload of the session, so a check that looks
-    only every few hours (shape_watch) still learns of it."""
-    payload["publish_breaker"], payload["publish_held_runs"] = why, 0
-    old = (prior or {}).get("publish_removed")
-    if removed:
-        payload["publish_removed"] = dict(removed, at=now_utc)
-    elif isinstance(old, dict) and old.get("session") == _session_text(payload.get(session_key)):
-        payload["publish_removed"] = old
+def note(payload: Dict[str, Any], why: str, missing: Optional[Dict[str, Any]], now_utc: str) -> None:
+    """Stamp a run that publishes. While bills are missing at the source, `publish_held_runs` keeps counting (Health's limit is 0)."""
+    payload["publish_breaker"], payload["publish_held_runs"] = why, missing["runs"] if missing else 0
+    if missing:
+        payload["publish_held"] = dict({k: v for k, v in missing.items() if k != "gone"}, reason=why, at=now_utc)
+
+
+def keep_rows(ws, rows: List[List[Any]], missing: Optional[Dict[str, Any]]) -> List[List[Any]]:
+    """`rows` plus the last published row of every bill the source no longer lists, matched to today's columns by NAME. A bill
+    whose row cannot be found raises: publishing without it would be the silent loss this exists to stop."""
+    if not missing:
+        return rows
+    old = ws.get_values(value_render_option="UNFORMATTED_VALUE")   # numbers and yes/no stay what they are
+    at = {str(h).strip(): i for i, h in reversed(list(enumerate(old[0] if old else [])))}
+    want, kept = set(missing["gone"]), {}
+    for r in old[1:]:
+        bill = str(r[0]).strip() if r else ""
+        if bill in want and bill not in kept:
+            kept[bill] = [r[at[h]] if h in at and at[h] < len(r) else "" for h in (str(x).strip() for x in rows[0])]
+    if len(kept) != len(want):
+        raise ValueError(f"{len(want) - len(kept)} published bill(s) could not be read back to keep them; nothing is replaced")
+    return rows + [kept[b] for b in missing["gone"]]
 
 
 def read_prior(ws, cell: str) -> Optional[Dict[str, Any]]:
@@ -151,7 +161,7 @@ def hold(ws, cell: str, prior: Dict[str, Any], held: Dict[str, Any], reason: str
     """Keep the rows on screen and stamp the refusal on the prior payload, in one single-cell write. Returns the payload
     written."""
     stamped = dict(prior)
-    stamped["publish_held"] = dict(held, reason=reason, at=now_utc)
+    stamped["publish_held"] = dict({k: v for k, v in held.items() if k != "gone"}, reason=reason, at=now_utc)
     stamped["publish_held_runs"] = held.get("runs", 1)
     stamped["publish_breaker"] = f"held: {reason}"
     ws.update(values=[[json.dumps(stamped, ensure_ascii=False)]], range_name=cell, value_input_option="RAW")
