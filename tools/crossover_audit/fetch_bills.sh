@@ -1,5 +1,6 @@
 #!/bin/bash
-# Fetch LIS bill-details pages via headless Chrome, 8x parallel.
+# Fetch LIS bill-details pages via headless Chrome, one at a time, fewer than a dozen per job
+# (docs/knowledge/lis_api_safety.md, "manual probe"). It ran 8 at once over ~2,000 pages in April 2026, before that limit.
 #
 # Usage: bash tools/crossover_audit/fetch_bills.sh /tmp/lis_audit/to_fetch.txt
 #
@@ -14,7 +15,7 @@ set -u
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 LIST="${1:-/tmp/lis_audit/to_fetch.txt}"
 OUTDIR="/tmp/lis_audit"
-PARALLEL=8
+MAX_PAGES=5      # each may be opened twice (the retry below), so ten at most
 MIN_SIZE=15000
 
 if [ ! -x "$CHROME" ]; then
@@ -26,6 +27,12 @@ fi
 if [ ! -f "$LIST" ]; then
     echo "ERROR: bill list not found: $LIST" >&2
     echo "Run: python3 tools/crossover_audit/build_universe.py" >&2
+    exit 1
+fi
+
+count=$(grep -c . "$LIST")
+if [ "$count" -gt "$MAX_PAGES" ]; then
+    echo "ERROR: $count bills listed; the limit for a hand-run lookup is $MAX_PAGES (docs/knowledge/lis_api_safety.md)." >&2
     exit 1
 fi
 
@@ -73,6 +80,6 @@ fetch_one() {
 export -f fetch_one
 export OUTDIR CHROME MIN_SIZE
 
-echo "Fetching $(wc -l < "$LIST") bills with ${PARALLEL}x parallelism..."
-xargs -P "$PARALLEL" -I {} bash -c 'fetch_one "$@"' _ {} < "$LIST"
+echo "Fetching $count bills, one at a time..."
+xargs -P 1 -I {} bash -c 'fetch_one "$@"' _ {} < "$LIST"
 echo "Done."
