@@ -44,6 +44,14 @@ calls. Tested on 2026 as if it were four different days, then on real 2027 bills
 - **Learned:** when lists can be made, how right they are weeks and days ahead, and what each run assumes, [[architecture/war_room_lists]]; subcommittee lists come from the committee endpoint, [[knowledge/lis_api_reference]]
 - **Ideas:** none
 - **Left over:** the owner's yes or no, [[state/current_status]]
+
+## [2026-12-29] build | A record of every 2027 forecast, sealed before the vote (switched off)
+Saves, seals, scores and watches the locked forecasts in Virginia and Pennsylvania, and keeps Pennsylvania's co-sponsor lists as they change. Rehearsed on past sessions. Nothing runs and nothing on any site changed.
+- **Decided:** none; the owner decides whether it runs, [[testing/forecast_log]]
+- **Learned:** a Virginia run has to be at night, or it misses the 7% of next votes held the day after; a warning without room for normal drift would ring in ordinary sessions; three locked forecasts needed newer software than our jobs use, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** the job file, in a draft pull request until the owner says yes, [[testing/forecast_log]]
+
 ## [2026-12-29] research | Can the site use the AI a customer already pays for?
 The owner's R&D question. Anthropic's page was read in full; OpenAI's and Google's only through search extracts, because those sites are blocked from here.
 - **Decided:** none

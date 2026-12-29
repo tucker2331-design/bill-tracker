@@ -38,6 +38,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Virginia's 2027 member lists, blank today: the daily run is built and tested, not switched on (PR 396). Look at the result and say yes or no | Jan 13 | [[architecture/war_room_lists]] |
 | Pennsylvania's member lists: right 96.8% on last session's votes, says "yes" or "can't call". Pictures ready. Turn on once the 2027 committees are named? | none | [[testing/pa_member_calls]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
+| Forecasts: a nightly job that saves each locked 2027 forecast before the vote, seals it and scores it, and keeps Pennsylvania's co-sponsor lists as they change? Built and rehearsed, switched off; shows nothing on a site. Recommended yes | **early January** | [[testing/forecast_log]] |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
