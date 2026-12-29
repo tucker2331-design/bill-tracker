@@ -2,6 +2,7 @@
 tags: [workflow, process, audit, design, rule]
 updated: 2026-12-17
 status: active
+answers: why must ideas be checked before the owner sees them
 ---
 
 > **2026-12-24:** the checks now also live in the `demo` skill (`.claude/skills/demo/SKILL.md`), because project threads don't

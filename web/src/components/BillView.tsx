@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import type { Bill } from "../data/types";
 import { formatDate } from "../data/dates";
 import { SOURCE, sourceBillUrl } from "../config";
-import { STATE, billLabel } from "../states";
+import { STATE, billLabel, chamberLabel } from "../states";
 import { OutcomeChip, Star } from "./common";
 import { cardState } from "../data/outcome_label";
 import { Copatrons, NextMeeting, Summary } from "./BillCard";
@@ -20,7 +20,7 @@ import { Info, type Src } from "./Sources";
 export function BillHead({ bill, back, extra }: { bill: Bill; back: ReactNode; extra?: ReactNode }) {
   const last = bill.history.length ? bill.history[bill.history.length - 1] : null;
   const when = last ? formatDate(last.date, "date", STATE.timezone) || last.date : "";
-  const where = bill.lastCommittee ? `in ${bill.lastCommittee}` : `${bill.chamber}, no current committee`;
+  const where = bill.lastCommittee ? `in ${bill.lastCommittee}` : `${chamberLabel(bill.chamber)}, no current committee`;
   return (
     <header className="bv-head">
       <nav className="bv-nav">{back}<Star id={bill.bill} /></nav>

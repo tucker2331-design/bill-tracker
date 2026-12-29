@@ -2,6 +2,7 @@
 tags: [audit, fable, architecture, scaling, 50-states, cdn, schema, fleet]
 updated: 2026-07-04
 status: active
+answers: how would the system run fifty states | when do we leave Google Sheets
 ---
 
 # FABLE — 50-state scaling architecture: the three blueprints

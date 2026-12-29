@@ -10,7 +10,7 @@ const cache = new Map<string, Promise<DistrictLoad>>();
 export function loadDistricts(chamber: "lower" | "upper"): Promise<DistrictLoad> {
   const hit = cache.get(chamber);
   if (hit) return hit;
-  const p: Promise<DistrictLoad> = fetch(`/districts/${chamber}.json`)
+  const p: Promise<DistrictLoad> = fetch(`/districts/${chamber}.json`, { signal: AbortSignal.timeout(20_000) })
     .then(async (res) => {
       // The site's fallback answers a missing file with the app's own page (HTML), so check the type, not only 200.
       if (!res.ok || !(res.headers.get("content-type") ?? "").includes("json")) return { status: "unavailable", reason: "no_file" } as DistrictLoad;

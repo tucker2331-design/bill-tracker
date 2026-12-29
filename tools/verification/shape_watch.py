@@ -622,7 +622,7 @@ def guard_row(fails: List[str], notes: List[str], history_bad: int = 0, tab: str
     detail = "; ".join(fails + notes)
     if history_bad:
         detail = f"{history_bad} unreadable Shape_History row(s) skipped; " + detail
-    check, label = ("check:shape", LABEL) if bill_tab else (f"check:shape:{tab}", f"Shape watch — the {tab} tab still "
+    check, label = ("check:shape", LABEL) if bill_tab else (f"check:shape:{tab}", f"Shape watch, {tab} tab — it still "
                                                             f"looks like itself (columns, rows, how full)")
     return {"check": check, "label": label, "every": "every guard run", "last_success": None, "fails": 0,
             "url": "", "last_run": None, "recent": "", "since": None,

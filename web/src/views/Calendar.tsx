@@ -331,8 +331,7 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
       {/* The "● Senate / ● House" key is gone with the chamber colour-coding (owner Option A, 2026-07-09) —
           a legend for a colour nothing uses would be a lie. The committee name states its own chamber. */}
       <p className="muted cal-legend">
-        Committee &amp; floor meetings with their resolved times, from the calendar subsystem
-        (<b>{cal.totalMeetings.toLocaleString()}</b> across {cal.minKey} → {cal.maxKey}). Administrative
+        Committee and floor meetings: <b>{cal.totalMeetings.toLocaleString()}</b>, from {formatDate(cal.minKey, "date", STATE.timezone) || cal.minKey} to {formatDate(cal.maxKey, "date", STATE.timezone) || cal.maxKey}. Administrative
         actions live in the bill history, not here.
       </p>
       <SourcesFoot items={[SOURCES.meetings]} />   {/* the state's calendar note, once, as every page draws sources (#12) */}

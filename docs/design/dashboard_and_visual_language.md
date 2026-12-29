@@ -2,6 +2,7 @@
 tags: [design, health, frontend, ui]
 updated: 2026-07-13
 status: active
+answers: how do we avoid the AI-built look | how should alerts look on Health
 ---
 
 # Alerts as STATE not stream + the 2026-07-07 de-AI pass (applied)

@@ -8,7 +8,7 @@ description: Start and finish any piece of work in this repo. Invoke it FIRST in
 1. `python3 tools/brain.py start`
 2. Search before you research, design or build: `python3 tools/brain.py find "<plain words>"`. Open only the lines it
    gives. If the answer isn't clearly there, run `python3 tools/brain.py map`: every main page with the questions it
-   answers (about 3,000 tokens). Pick by meaning. Only after both say "we don't know this". Newer beats older, and a
+   answers (about 5,500 tokens). Pick by meaning. Only after both say "we don't know this". Newer beats older, and a
    standing page beats the log.
 3. If you had to hunt for something that was already written down, add the question you asked to that page's header as
    `answers: <question> | <question>`, so the next search finds it.

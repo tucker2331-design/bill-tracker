@@ -19,6 +19,9 @@ export interface MemberStats {
   /** Words the job derives from what it read (PA: span, data_start, votes_source), laid over the state's words so a
    *  new session rolls them over with no edit. Only words the state already declares are replaced. */
   words?: Record<string, unknown>;
+  /** The sessions whose floor votes were read, and the fewest contested votes a member needs to be compared. An empty
+   *  list = no session's votes could be read, which the page must not show as "too few votes". Absent = an older row. */
+  vote_rule?: { sessions: string[]; min: number };
 }
 export type StatsLoad = { status: "ok"; stats: MemberStats; asOf: string } | { status: "none"; why: string } | { status: "error"; why: string };
 
@@ -47,7 +50,7 @@ export interface PageMember {
   /** legislators_rules.Legislator: null = the tab does not carry it yet; "" = the state publishes none / not on record */
   email?: string | null; chamberSince?: string | null; offices?: { kind: string; address: string; phone: string }[];
 }
-export interface PageSeatCommittee { key: string; seats: { memberId: string; role: string }[] }
+export interface PageSeatCommittee { key: string; chamber?: string; seats: { memberId: string; role: string }[] }
 interface Block { count: number; moe: number; of: number }
 export interface PageDetail {
   keys: string[];
@@ -105,11 +108,21 @@ export function assemblePage(x: {
     places: detail.district.places, local: detail.district.local, senate_overlap: detail.district.senate_overlap,
     senators: other, people: detail.district.people, median_income: detail.district.median_income,
     map: { state: chamber.map.paths, dims: { w: chamber.map.w, h: chamber.map.h } },
-    carry: stats.carry, focus: [], work: stats.work, memos: [], votes: stats.votes, names,
+    carry: stats.carry, focus: [], work: stats.work, memos: [], votes: stats.votes, vote_rule: stats.vote_rule ?? null, names,
     v5: { legislator: stats.ties, first_session: { [dnum]: first ? first.slice(0, 4) : null } },
   };
   return { DATA: data, BILLS: stats.bills, DETAIL: detail, LINKS: {}, PA_MEDIAN_INCOME: chamber.statewide.median_income,
            text: x.text, words: jobWords(x.words, stats.words) };
+}
+
+/** The committees note. It is also the sentence shown in place of the list when the member holds no seat, so then it says
+ *  which kind of "none" it is: the state has named nobody, the member's chamber is not in the lists yet, or they hold none. */
+export function seatsNote(me: PageMember, committees: PageSeatCommittee[], note: string, between?: string): string {
+  if (between) return between;
+  const mine = new Set([me.id, ...me.otherIds]);
+  if (committees.some((c) => c.seats.some((s) => mine.has(s.memberId)))) return note;
+  return committees.some((c) => c.chamber === me.chamber) ? "The current committee lists name no committee for this member."
+    : `The current committee lists have no ${me.chamber} committees yet.`;
 }
 
 /** The member's capitol office and contact lines (owner 2026-12-20: "drop the district office info but make sure to

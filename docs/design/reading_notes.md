@@ -2,6 +2,7 @@
 tags: [design, reading-notes, ui, information-display]
 updated: 2026-12-19
 status: active
+answers: what do the design books we read say
 ---
 
 # Design reading notes (per-book deep digests)

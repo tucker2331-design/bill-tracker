@@ -2,6 +2,7 @@
 tags: [testing, calibration, war-room, tags, design]
 updated: 2026-09-18
 status: active
+answers: which status tags can a bill have
 ---
 
 # The tag vocabulary — every state a bill can be in, measured

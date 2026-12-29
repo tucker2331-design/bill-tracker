@@ -18,18 +18,18 @@ const shared = {
   towns_info: "Census ACS 2020–24 for each county and independent city. Where one is only partly in the district, its numbers are for the whole county or city, and the share of its land inside the district is shown under its name.",
   carry_info: "Usual for bills like theirs: how many would have got out of committee if their bills did as well as bills from earlier sessions sent to the same committees by members of the same party standing. A bill continued into the next session counts once, in the session it was introduced, with its newest status. Bill names: LIS's short title.",
   newest_info: "Their bills in their most recent session, newest bill number first. Names are LIS's short titles.",
-  el_need: "needs VA results",
-  el_results_info: "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year. Needs Virginia election results, which are not loaded yet.",
+  el_need: "",
+  el_results_info: "Each bar is that race's share of the vote, 0–100%, with the tick at 50%; one scale for every race. Primary and general sit together under their year.",
   next_election: "Primary June 2027 · general Nov 2, 2027", next_general: "Nov 2, 2027",
 };
 
 export const VA_LEGISLATOR_PAGE: LegislatorPageWords = {
   text: {
-    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; LIS bills, co-patrons and floor roll calls (2025–27). Elections and the team contact log are not loaded yet.",
+    foot: "Every number in the body is public record: Census ACS 2020–24, Census 2024 maps, NCES, CMS; LIS bills, co-patrons and floor roll calls (2025–27). Elections are not loaded yet.",
     where: "Where it is in Virginia",
   },
   // no Virginia results source yet (owner 2026-12-20: keep the section and find one); every election year says so
-  electionsNone: "VA results not loaded yet",
+  electionsNone: "Virginia election results are not loaded yet.",
   words: {
     lower: {
       ...shared, chamber: "House", district_label: "House District", district_abbr: "HD", title: "Delegate",

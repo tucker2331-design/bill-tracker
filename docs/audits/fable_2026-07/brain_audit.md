@@ -2,6 +2,7 @@
 tags: [audit, fable, brain, workflow, meta]
 updated: 2026-07-04
 status: active
+answers: what was wrong with how our notes worked in July 2026
 ---
 
 # FABLE 1 — Brain audit: what works, what to change so Opus performs closer to Fable

@@ -2,6 +2,7 @@
 tags: [audit, fable, sweep, security, ci]
 updated: 2026-07-04
 status: active
+answers: is the LIS key written in the code | which small findings came out of the July 2026 audit
 ---
 
 # FABLE 4 — Personal sweep: everything else worth flagging

@@ -29,6 +29,8 @@ def grid(order: List[str], sessions: List[dict], vote_sessions: List[dict], name
         t = P.ties(m, sessions, names)
         body = {"id": m, "first_session": P.first_session(m, sessions), "carry": carry,
                 "votes": P.votes(m, vote_sessions), "work": t["work"], "ties": t["legislator"],
+                # which sessions' votes were read: the page must tell "too few votes" from "no votes could be read"
+                "vote_rule": {"sessions": [s["label"] for s in vote_sessions if s["rollcalls"]], "min": P.MIN_CONTESTED},
                 "bills": P.bill_rows(m, sessions, [c["session"] for c in carry])}
         if words:
             body["words"] = words

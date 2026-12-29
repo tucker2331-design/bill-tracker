@@ -2,6 +2,7 @@
 tags: [failures, post-mortem, framework]
 updated: 2026-04-16
 status: active
+answers: why must we never relabel rows to improve a number
 ---
 
 # PR#22 Post-Mortem — "Only measuring the bugs we wanted to see"

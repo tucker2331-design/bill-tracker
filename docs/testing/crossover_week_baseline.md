@@ -2,6 +2,7 @@
 tags: [testing, baseline, metric, crossover]
 updated: 2026-07-06
 status: active
+answers: what was the first accuracy test of the calendar
 ---
 
 # Crossover Week Baseline (Feb 9-13, 2026)

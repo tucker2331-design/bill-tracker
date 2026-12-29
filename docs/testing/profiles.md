@@ -2,6 +2,7 @@
 tags: [testing, calibration, war-room, committee, members, profile]
 updated: 2026-09-16
 status: active
+answers: which facts about a committee or a member are worth showing
 ---
 
 # The two War Room panels — what goes on them

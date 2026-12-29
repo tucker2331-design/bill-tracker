@@ -1,13 +1,30 @@
 ---
 tags: [state, queue, product, war-room, virginia]
-updated: 2026-09-28
+updated: 2026-12-29
 status: active
+open_loop: a few small Virginia pieces from the July 2026 design were never built (the "Still open" list)
+answers: what is left from the old Virginia to-do list | which July 2026 plans were never built | was the subject page built
 ---
 
 # VA build queue — everything decided in the 2026-07-27 design block
 
-Virginia only. `current_status.md` stays MOVE-only (NOW ≤3); **this is the ordered backlog those three are
-drawn from.**
+**What to work on comes from [[state/current_status]], not from here.** This page is the record of the July 2026 design block, plus
+what is left of it.
+
+## Still open (checked against the code, 2026-12-29)
+None is approved to build now. Anything a visitor would see needs a demo first.
+
+| Left over | Detail |
+|---|---|
+| Ask teammates to re-confirm their districts every 6 months, and when the maps change | the date they confirmed is saved, nothing reads it; P2 and F3 below, [[knowledge/district_lookup]] |
+| A page for each subject, and one for each committee | the addresses exist, no page behind them; V4 below, [[ideas/predictive_lane]] |
+| Search opening on lists to browse by bill, legislator, committee and subject | today it only links to all legislators; V3 below |
+| Filtering a record by years and by who held the majority at once | V1 below |
+| A notice to signed-in people when the session changes | [[state/va_todo_2026-07-30]] §5 |
+| Learning which action codes are paperwork from past sessions too, not only the current one | [[state/va_todo_2026-07-30]] §1b |
+| Saving where a bill was when a contact was logged | [[state/va_todo_2026-07-30]] §3; the contact log is paused, [[ideas/idea_list]] |
+
+Virginia only. Everything below is as written in July to September 2026.
 
 **Ordering rule (owner, 2026-07-27):** *"put the scoping that ensures the mockups are even possible ahead of
 the mockup."* So **probes that gate a mockup run first** — drawing a screen whose data may not exist wastes
@@ -133,7 +150,9 @@ a round-trip to learn nothing the build did not.
 
 ## D · DECISIONS
 
-### D1. The tracking ladder — SETTLED (owner, 2026-07-27)
+### D1. The tracking ladder — SETTLED (owner, 2026-07-27), **replaced 2026-12-28**
+**Now live instead:** five positions (Support, Support if amended, Watching, Oppose unless amended, Oppose) plus an Involved star ([[ideas/war_room_scoping]]). Kept for the reasoning:
+
 "Involved" **replaces** the top tier; it is not an addition. *"I don't want too many options then they lose
 their meaning."* **Oppose stays one layer** — the symmetric-authorship idea (an "Amending" mirror) is dropped.
 

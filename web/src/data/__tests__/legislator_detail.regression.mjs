@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { unpack, unpackDetail, DETAIL_KEYS } from "/tmp/legislator_detail.mjs";
 let pass = 0, fail = 0;
 const ok = (n, c, why = "") => { console.log(`  ${c ? "ok  " : "FAIL"} ${n}${c ? "" : " — " + why}`); c ? pass++ : fail++; };
-const html = fs.readFileSync("web/approved_designs/legislator_page/v9.html", "utf8");
+const html = fs.readFileSync("web/approved_designs/legislator_page/v10.html", "utf8");
 const DETAIL = JSON.parse(html.match(/const DETAIL = (\{.*?\});\n/s)[1]);
 const keys = Object.keys(DETAIL.tracts[0].m).filter((k) => !["people", "median_income"].includes(k));
 // the builder's order (build_profiles.MEASURES), read from a real file, not restated here
@@ -25,7 +25,11 @@ ok("a block with the wrong number of measures fails loudly", threw);
 const d = unpackDetail(va);
 ok("a real file unpacks with every part the page reads", DETAIL_KEYS.every((k) => k in d) && d.tracts.every((t) => t.m && typeof t.m.people === "number"));
 ok("the district row carries its own denominators", typeof d.district.children.of === "number" && Array.isArray(d.district.senate_overlap));
-ok("towns outside the district carry no figures", d.towns.filter((t) => t.inside <= 0.02).every((t) => t.m === null));
+// a town is the district's when it holds over 2% of the town's land OR of the district's (tools/districts/build_detail.py):
+// five Philadelphia districts, under 2% of the city each, had no town until 2026-12-29 and their members' pages failed
+const districtFiles = ["va", "pa"].flatMap((st) => ["lower", "upper"].flatMap((ch) => fs.readdirSync(`web/districts/${st}/detail/${ch}`).map((f) => `web/districts/${st}/detail/${ch}/${f}`)));
+const lost = districtFiles.filter((f) => { const x = JSON.parse(fs.readFileSync(f, "utf8")); const has = new Set(x.towns.filter((t) => t.m).map((t) => t.name)); return !has.size || x.tracts.some((t) => !has.has(t.town)); });
+ok(`every tract of all ${districtFiles.length} districts names a town the page lists with figures`, districtFiles.length === 393 && !lost.length, lost.join(", "));
 threw = false; try { unpackDetail({ ...va, tracts: undefined, keys: va.keys }); delete va.zips; unpackDetail(va); } catch { threw = true; }
 ok("a file missing a part fails loudly", threw);
 // every committed district file: the same keys, every tract unpacks, no tract left undrawn

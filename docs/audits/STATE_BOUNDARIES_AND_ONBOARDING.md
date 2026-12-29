@@ -2,6 +2,7 @@
 tags: [audits, architecture, multistate, onboarding]
 updated: 2026-12-20
 status: active
+answers: checklist for adding a new state | which code is shared and which belongs to one state
 ---
 
 # State boundaries — where specific code belongs
