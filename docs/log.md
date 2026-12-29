@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] fix | Three more checks that could go quiet on a real loss
+Follows the alarm release (PR #411), whose first live run showed the third. A lost column, a shorter committee list and a file that stopped moving are now each judged by their cause, never by how often they repeat.
+- **Decided:** none
+- **Learned:** repeating three times proved nothing, and an "unchanged" answer hides a file's age, [[failures/assumptions_audit]] #228 and #229
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-29] fix | Alarms rebuilt so none goes quiet on a real problem
 The owner sent back the 2026-12-28 alarm fixes: they accepted what is usually harmless. Each was tested by planting the real failure that looks the same. A bill once published now stays until its session ends, and a site left on an old session rings the day after the new one convenes.
 - **Decided:** the owner: no signal is covered up because it is usually harmless, [[workflow/rules_register]]; release once each change meets that, with no second yes

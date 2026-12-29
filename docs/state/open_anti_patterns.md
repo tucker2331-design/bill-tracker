@@ -11,7 +11,7 @@ answers: what known problems are still in the code | what known problems are sti
 > Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves), #25 (Virginia's member
 > pages lose 2027 when 2028 opens), #26 (members with no party dropped from vote calls), #27 (counts nobody reads).
 >
-> **Fixed, moved to [[state/resolved_anti_patterns]] with their numbers kept:** #1 to #9 and #13 to #20. There is no #11 or #12.
+> **Fixed, moved to [[state/resolved_anti_patterns]] with their numbers kept:** #1 to #9 and #13 to #20. #28 too. There is no #11 or #12.
 
 Live debt tracker for the "silent source-miss" anti-pattern surfaced in [[failures/pr22_post_mortem]]. Each entry is code that swallows a missing source signal into an invisible default. The governing rule is [[workflow/source_miss_visibility]].
 
@@ -120,10 +120,6 @@ Cause and general fix: [[failures/assumptions_audit]] #222. Not only Guzman: Has
 Health check with a limit of 0, and is not one. **Today's values:** all 0 in Virginia's live numbers. In the saved samples of the other two, only California has any: 2 floor votes with no session listed and 1 sponsor with no party.
 **Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
 the owner's yes first. **Linked from** [[state/current_status]].
-
-## 28. "The same three times, so it must be real" still settles two checks (found 2026-12-29)
-**Where:** `tools/verification/shape_watch.py`: a column missing from the site's table, and a shorter roster or member list, stop failing after 3 identical checks. **What:** a real loss that stays the same goes quiet (#24, points 1 and 2, fixed
-for bills only). **Fix plan:** compare the columns with the list in the code, and name the people who left and check them against the source. **Visible?** Only as a note. **Linked from** [[state/current_status]].
 
 ## How this page is kept current
 

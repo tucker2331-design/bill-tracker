@@ -15,6 +15,7 @@ VA = StateConfig(
     source_name="LIS",
     timezone="America/New_York",
     chambers={"H": "House", "S": "Senate"},
+    seats={"House": 100, "Senate": 40},
     # The crossover-lane pipeline (web/src/data/derive.ts Stage): origin committee + floor, the crossover
     # deadline, then the second chamber, then the Governor. VA sessions are annual (session_years=1).
     stages=(
