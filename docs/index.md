@@ -76,6 +76,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[workflow/ai_usage_budget]] — AI helper-agent budget rules ($5 cap; max 3 agents at once; stop at 70%); 2026-10-26 overrun incident ($10.73).
 - [[workflow/zero_routine_maintenance]] — Standard #8: 50-state SaaS requires zero ongoing per-state maintenance; humans get pinged only for true anomalies
 - [[workflow/use_tools_when_stuck]] — methodology note: consult the actual upstream source (WebFetch, API probes, etc.) alongside local reasoning, not instead of it
+- [[workflow/merge_lock]] — what GitHub will demand before a change may merge: a review of the final version, answered findings, a test that proves it, the owner's yes for what shows; how to use it, and what it can't stop
 - [[workflow/bot_review_fold_in]] — handling Codex / Gemini PR reviews: implement, re-audit, push (bots review commits, not replies)
 - [[workflow/cross_state_brain]] — **the "mega brain": generalizable lessons → SHARED brain (compounds across states); state-specific facts → per-state `docs/<state>/`. So building each state gets easier. (owner 2026-06-25)**
 

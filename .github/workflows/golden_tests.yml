@@ -36,6 +36,8 @@ on:
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
+      - 'tools/merge_lock/**'
+      - '.github/workflows/**'
       - 'tools/session_archive/**'
       - 'tools/votes/**'
       - 'tools/future_dates.py'
@@ -71,6 +73,8 @@ on:
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
+      - 'tools/merge_lock/**'
+      - '.github/workflows/**'
       - 'tools/session_archive/**'
       - 'tools/votes/**'
       - 'tools/future_dates.py'
@@ -98,7 +102,7 @@ jobs:
       - name: Install worker deps
         run: |
           python -m pip install --upgrade pip
-          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn
+          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn pytest==8.3.5
       - name: Run golden + pure-logic tests
         env:
           PYTHONUNBUFFERED: "1"
@@ -117,6 +121,7 @@ jobs:
             test_health_quiet.py \
             test_sheet_replace.py \
             test_forecast_log.py \
+            test_merge_lock.py \
             test_publish_breaker.py \
             test_session_copy.py \
             lis_authorization_test.py \
@@ -194,6 +199,6 @@ jobs:
           python-version: '3.10'
           cache: pip
       - name: Install worker deps and the clock mover
-        run: pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn libfaketime
+        run: pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn libfaketime pytest==8.3.5
       - name: Every test on five later dates
         run: python3 -u tools/future_dates.py

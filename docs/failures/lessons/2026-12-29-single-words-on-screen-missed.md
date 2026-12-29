@@ -1,0 +1,2 @@
+## [2026-12-29] A one-word change on screen was not seen
+**Codex, PR 433, before it merged.** The check for new words on a page skipped a lone lowercase word, to avoid mistaking code for text, even where the code plainly shows it, such as `{"offline"}` between two tags. **Rule:** decide whether a text is shown from where it stands, not from how it looks; use its looks only when its place says nothing.
