@@ -1,11 +1,13 @@
 ---
 tags: [audit, fable, multistate, california, florida, architecture, ingestion]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: archived
 answers: what data does Florida publish | how could California data be fresher
 ---
 
 # FABLE 3b — California & Florida: sources, structure, and the 10–15 minute target
+
+> **California is built and live, checked 2026-12-29:** [[knowledge/ca_pubinfo]]. **Florida is research only,** and its terms would have to be read again before any use.
 
 Same method as [[audits/fable_2026-07/multistate_ingestion_pa]] (research the actual delivery, find the
 structural math, no text dictionaries, no third parties), aimed at the owner's freshness target:

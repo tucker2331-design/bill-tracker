@@ -24,7 +24,21 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
-  ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
+  ([[ideas/state_baseline_parity]]).
+
+## Going live before the sessions open
+Approved by the owner 2026-12-29, each only once it covers up no real problem (*"yk my expectations and standards apply them and get it done"*). One at a time, a full clean day of runs with Health read between them, and a review of the exact final version.
+
+| Order | What | Earliest | Latest | Where |
+|---|---|---|---|---|
+| 1 | Virginia's calendar keeps its bill actions | Dec 31 | Jan 8 | PR 428, [[state/open_anti_patterns]] #22 |
+| 2 | Virginia's committees read from the state's action codes | Jan 1 | Jan 8 | [[state/open_anti_patterns]] #23 |
+| 3 | Virginia's House committee agendas, read as empty today | Jan 2 | Jan 3 | the bug hunt |
+| 4 | Virginia's Members lists for 2027 bills | after 1 and 2 | Jan 8 | PR 421, [[ideas/war_room_scoping]] |
+| 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
+
+Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record and co-sponsor lists (PRs 416 and 417), the legislator page fixes (PR 418).
+**Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].
 
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
@@ -32,15 +46,14 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
 | Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
-| Health: settle rows where Virginia's own chamber and committee disagree from the action code Virginia puts on every row (right in all 1,671 rows whose wording can be checked; five bills sit in the wrong committee today; better than the second-file rule; [[testing/va_two_sources]]), with a bill sent on shown in its next committee at once, and how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
+| Health: how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
-| Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| Pennsylvania rollover: the new Open States session link | Jan 5 | [[state/status_archive_2026H2]] |
+| Pennsylvania's 2027 votes on member pages need the new Open States file link (goes in `legislators/pa_job.py`). Until then the pages show no 2027 votes; nothing breaks | after Jan 5, once Open States lists the session | [[knowledge/session_rollover_2026_27]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |
 | Allow the finished 2027 Virginia session to be read, or member pages lose it when 2028 opens | Nov 2027 | [[state/open_anti_patterns]] #25 |
 | Pennsylvania bill summaries: AI reading or memo title | none | [[ideas/state_baseline_parity]] |
@@ -57,7 +70,7 @@ before asking: [[state/status_archive_2026H2]].
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
 4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
-5. When the 2027 session runs: score the frozen forecasts, and look at the first record of 2027 bills ([[testing/forecast_log]], [[testing/first_vote]], [[testing/continuance]],
+5. When the 2027 session runs: score the frozen forecasts (the newest is `session_memory_2027.py`), and look at the first record of 2027 bills ([[testing/forecast_log]], [[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]] and its weekly version) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
 6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). The date
@@ -83,11 +96,10 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Process:** [[workflow/persistent_memory]] · [[workflow/deploy_cloudflare_pages]] · [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]] · [[workflow/rnd_stages]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
+- **2026-12-29:** the "is the live site up to date?" check can't miss a change any more ([[architecture/site_probe]]), every job that runs by itself is explained on one page ([[architecture/scheduled_jobs]]), and the July audits are closed.
 - **2026-12-28:** one bug log for every state with trends ([[failures/bug_trends]]), and the list of shared and tuned parts ([[architecture/shared_and_tuned]]). Every alarm is now broken and repaired in a test.
 - **2026-12-27:** every Health tab is read four times a day and new problems get fixed by one routine: the `health` skill ([[architecture/state_health]]). Look at the first days of runs.
 - **2026-12-26:** tabs left open for days recover by themselves; large sheets sent compressed ([[failures/assumptions_audit]]
   #211, #212)
 - **2026-12-26:** every open Health alarm on the three sites traced and fixed at the cause
   ([[failures/assumptions_audit]] #204-#208). Read them again in the first week after Jan 13.
-- **2026-12-24:** the site check, a one-page status, one idea list, and short instructions with a register of every rule
-  ([[workflow/rules_register]]).

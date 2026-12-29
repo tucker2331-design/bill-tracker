@@ -2,7 +2,6 @@
 tags: [architecture, health, verification, deploy]
 updated: 2026-12-29
 status: active
-open_loop: "Owner, in Cloudflare, tidiness only: bill-tracker-ca → Settings → Build → turn OFF non-production branch builds, so its false red mark stops. VA's are off: none of the last 40 merged pull requests' heads had one (2026-12-28)."
 answers: how do we know the live sites are up | is the live site running the newest code | what files is a site built from
 ---
 
@@ -59,7 +58,7 @@ an incident: drift is loud.
   06f1bf5 produced a production Version ID (`bd8738c9…`), and the live bundle contained the District section while
   main did not (`git grep` on origin/main: 0 hits). So VA's non-production branch builds deploy to production. PA has
   them off; CA's fail (reading VA's `wrangler.toml`, [[architecture/multi_state_config]]). Every VA PR push has been
-  live to visitors before review. Owner fix in the frontmatter `open_loop`; `check:deploy` fails while it lasts.
+  live to visitors before review. Fixed: branch builds are off on all three sites, read from Cloudflare on 2026-12-29 ([[workflow/deploy_cloudflare_pages]]); `check:deploy` fails if it comes back.
 - Local end-to-end (real Worker, stamped builds): VA build as VA → site OK, deploy "NOT on main" (the PR head);
   PA build as PA → OK; the same PA build probed as CA → "built for 'PA', not CA" plus both district files.
 
