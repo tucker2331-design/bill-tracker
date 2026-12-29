@@ -21,7 +21,7 @@ User wants the full workflow in one shot. "Push it for me" means: commit → pus
 
 After every commit:
 1. `git push -u origin <branch>` (or `git push` if tracking is already set)
-2. `gh pr create --title "..." --body "..."`. In cloud threads that command is refused: use `gh api repos/{owner}/{repo}/pulls`
+2. `gh pr create --title "..." --body "..."`. In cloud threads that command is refused: use `gh api repos/{owner}/{repo}/pulls -f title="..." -f head=<branch> -f base=main -F body=@<file>`
 3. Return the PR URL to the user.
 
 Exception: if the branch is dead per [[workflow/branching_rules]] (previous PR merged/closed), do not push — create a fresh branch from `origin/main` first.
