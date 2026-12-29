@@ -201,7 +201,9 @@ the jobs' speed tables agree; `cadence_test.py` (62 checks) pins the floors and 
 GitHub's cron drops most frequent ticks (the reason VA's ticks moved to Cloudflare, 2026-11-02), and the Cloudflare
 tick offers only `calendar_worker.yml` and `bill_tracker.yml` (`worker/ticks.js` `TICK_WORKFLOWS`). PA's job
 (`23 * * * 1-5`, speed `fast` = hourly on weekdays) ran **31 times in 17 weekdays (1.8 a weekday, promised 24)**,
-Nov 23 → Dec 15; in the last 48 h, 2 of 46 expected. Daily and weekly crons arrive (CA, NY, sentinels: all on time).
+Nov 23 → Dec 15; in the last 48 h, 2 of 46 expected. Daily and weekly crons arrive, but late.
+**A daily GitHub job runs every day, hours late (measured 2026-12-29):** 465 scheduled runs of 8 daily jobs, up to 100 days each. No day was skipped for good, but a run
+typically started 4.5 to 9 hours after its time, at worst 22.6, and the longest gap between two runs was 32.9 hours. A job that must run at a certain hour has to be started by Cloudflare's clock, which starts Virginia's two within minutes.
 **Health does not flag it:** at `fast`, PA's data-age limit is the learned rhythm (`rhythmLimitHours`: ≥ 2 × the median
 gap), which has learned the slow pace. **Owner call, two honest options:** (a) set PA to `daily` in
 `cadence_profiles.json` (matches what runs; Health then gets a real 37 h limit) — free; or (b) offer PA's job from the
