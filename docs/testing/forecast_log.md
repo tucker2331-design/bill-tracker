@@ -81,6 +81,7 @@ So Cloudflare's clock starts the jobs (below). Pennsylvania is not in a hurry: 4
 - Virginia's own action file and the source the forecasts learned from agree on 609 of 610 money-committee bills in 2026.
 
 ## Started on time, and only once a day
+The owner said yes to this and to the missed-day message on 2026-12-29.
 - **Two clocks.** Cloudflare's starts the job at 5:45 in the morning Eastern (`worker/daily.js`, with the key it already uses for Virginia's jobs). GitHub's own schedule stays as the backup, hours later.
 - **Before starting it,** Cloudflare asks GitHub whether today's run was already started. It asks every 15 minutes until 9:00, so a lost start, or one cancelled in line, is made good.
 - **Before working,** the job asks again (`once.py`): if a real run already succeeded today, it stops. Only one can work at a time, so two starts in the same second can't both save. If GitHub's list can't be read it goes ahead, because a second run only adds new bills and a skipped day is lost.

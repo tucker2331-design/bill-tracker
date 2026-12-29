@@ -10,7 +10,7 @@ Append-only, reverse-chronological (newest at top). Each entry opens with `## [Y
 
 ## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
 Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
-- **Decided:** none
+- **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]
 - **Learned:** how both were rehearsed, and what they can't catch, [[testing/forecast_log]]
 - **Ideas:** none
 - **Left over:** none
