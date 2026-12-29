@@ -15,6 +15,8 @@ and stay as they are; this swaps only the answers it could not give, in memory, 
   * Bills by a member it could not place had no sponsor party and got no forecast at all: they are filled in too.
   * Caches go to files of their own (`_party`), so a pinned cache is never read or written with these answers.
 
+Scores with and without: docs/testing/first_vote.md. Keep the locked answer where there is one; use this for the members and bills it cannot call.
+
   python3 tools/calibration/party_book.py       # who the saved file misses, by session, and what is still missing
 """
 from __future__ import annotations
