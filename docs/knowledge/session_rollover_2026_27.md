@@ -26,6 +26,10 @@ California already changed sessions on December 7 and holds real 2027-28 data. N
 ## Is the finished session kept? (2026-12-29)
 Yes, from now on, in every state: each bill job saves and checks it first, and the new session waits if that fails ([[architecture/session_archive]]). **After Jan 5** run `ALL · Archive · Update` with `check`: the archive should hold a "PA 2025_0" copy of every tab. New York's 2025 can be replaced from Jan 1, so its copy is made first.
 
+**Saved on 2026-12-29, every cell matching:** Pennsylvania 2025_0, all 8 tabs (5,290 bills, 4,737 calendar rows; its committee members were already gone, emptied since Dec 2), and New York 2025 (25,560 bills). `check` then read all 10 back.
+
+**Google's old versions, looked at the same day:** California's go back to its sheet of 2026-11-30, whole (5,040 bills, 25,171 calendar rows, 580 committee seats), to be saved with `recover`. Virginia's only go back to Dec 24 and Pennsylvania's to Dec 27, so Virginia's 2026 bill list would have to be built again from the state's data.
+
 **California's 2025-26 can be rebuilt.** The state still publishes `pubinfo_2025.zip` (1.2 GB, last changed 2026-11-29). Read with our own California reader on 2026-12-29 it gave 5,040 bills of the 5,040 it declares (1,830 signed, 243 vetoed), no row with a wrong field count, and 25,171 calendar rows. Not yet written anywhere. Committee members came from another source and are not in that file.
 
 ## The plan, as first checked
