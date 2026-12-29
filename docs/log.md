@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] fix | Three more checks that could go quiet on a real loss
+Follows the alarm release (PR #411), whose first live run showed the third. A lost column, a shorter committee list and a file that stopped moving are now each judged by their cause, never by how often they repeat.
+- **Decided:** none
+- **Learned:** repeating three times proved nothing, and an "unchanged" answer hides a file's age, [[failures/assumptions_audit]] #231 and #232
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-29] fix | Bug hunt, round 1: every live page opened, and the site's code read for false "nothing here"
 Opened every bill, War Room and list page in all three states (over 12,000; none broken), checked the stored rows, and read the site's code for places that hide a failure. The owner: "the sites always need to be audited for the future bc they are constantly bugging".
 - **Decided:** none

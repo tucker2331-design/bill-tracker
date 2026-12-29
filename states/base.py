@@ -32,6 +32,7 @@ class StateConfig:
     timezone: str                     # IANA zone the legislature's calendar runs on ("today" is computed here)
     chambers: Mapping[str, str]       # bill/refid prefix letter -> chamber name, e.g. {"H": "House", "S": "Senate"}
     stages: Sequence[Stage]           # in order; includes any crossover marker
+    seats: Mapping[str, int]          # chamber name -> how many members it has by law
     session_years: int                # 1 = annual session (VA); 2 = two-year session (PA)
     bill_url_template: str            # public bill page; {session} {bill}
     urls: Mapping[str, str] = field(default_factory=dict)   # source endpoints by role (state-specific keys)
