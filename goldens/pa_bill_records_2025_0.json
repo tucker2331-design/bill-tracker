@@ -20,6 +20,8 @@
   "schedule_meetings": 7,
   "schedule_meetings_with_bills": 0,
   "session_code": "2025_0",
+  "session_problems": [],
+  "session_waiting": "",
   "state": "PA",
   "undefined_actions": 22,
   "universe_declared": 5269,
@@ -32,7 +34,7 @@
   "signed": 200
  },
  "records": 5269,
- "sha256": "19efc19f55760e337595f1567c7cbff30ef02416074c844371d0cc6aef3894de",
+ "sha256": "0e78355cc8dda29c48998d96e9e5e6b84496a4663edfcd30358fb153de2448df",
  "spot": {
   "HB1099": {
    "bill": "HB1099",

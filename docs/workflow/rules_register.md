@@ -1,6 +1,6 @@
 ---
 tags: [workflow, rules, register]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 answers: why does this rule exist | which rules are enforced by a machine | where did an old rule go
 ---
@@ -95,6 +95,7 @@ The old file is kept whole: [[workflow/claude_md_archive_2026-12-24]].
 | Never flatten a state's difference | "just don't ever simplify anything" | [[workflow/the_machine]] | C6 | judgment |
 | A fixed bug gets a test | It can't quietly come back | [[workflow/hardening_is_non_negotiable]]: done includes tests | C | judgment |
 | Show "unknown", keep the last good data | An honest gap beats a wrong answer | Standards 2 and 3 | C1, C2 | publish stop switch, rest judgment |
+| Never quiet a signal because it is usually harmless | "are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution" (owner, 2026-12-29) | The alarm fixes offered to the owner accepted what is usually harmless ([[state/open_anti_patterns]] #24) | C2, P | judgment, with planted failures as tests |
 | No sentence written per case | One template, values filled in | You rejected text assigned to each signal ([[workflow/design_proposal_protocol]]) | C9, D | judgment |
 | No job schedules in `CLAUDE.md` | Facts that change live in one place | It said one interval while the jobs ran another | C, P | machine |
 

@@ -29,6 +29,7 @@ on:
       - 'publish_breaker.py'
       - 'lis_authorization.py'
       - 'lis_session.py'
+      - 'session_gate.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
@@ -62,6 +63,7 @@ on:
       - 'constraints.txt'   # every job's package versions
       - 'lis_authorization.py'
       - 'lis_session.py'
+      - 'session_gate.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
@@ -115,6 +117,7 @@ jobs:
             test_publish_breaker.py \
             lis_authorization_test.py \
             session_rollover_test.py \
+            test_session_gate.py \
             test_archive_restore.py \
             health_gap_test.py \
             witness_shard_test.py \

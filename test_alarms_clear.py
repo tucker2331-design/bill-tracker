@@ -3,7 +3,7 @@
 A wrong or stuck alarm is the commonest recent bug (docs/failures/bug_trends.md; #207, #209, #210, #214, #216). Dashboard
 counters are read afresh each run, so they end with their cause. These are the ones with a memory: the shape watch, the publish
 breaker, the job watch, the outside checks, the source clock and the incident ledger. Each is broken, then repaired, and must fire
-and then clear. STUCK pins the cases that do NOT clear yet (docs/state/open_anti_patterns.md #24): fixing one fails its line here."""
+and then clear. The last line pins the one that keeps ringing on purpose (docs/state/open_anti_patterns.md #24)."""
 import copy
 import datetime as dt
 import os
@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools", "verification")]
 import feed_liveness as F  # noqa: E402
 import publish_breaker as P  # noqa: E402
+import session_gate  # noqa: E402
 import shape_watch as S  # noqa: E402
 import trust_surface_guard as G  # noqa: E402
 
@@ -27,14 +28,14 @@ def ok(cond, msg):
 
 
 # ── shape watch: 12 good publishes, a break, then the repair ─────────────────────────────────────────────────────
-def shape(steps, session):
+def shape(steps, session, state="VA"):
     """[failures] per publish. A step is (rows, {column: filled}, other profile fields)."""
     seen, out = [], []
     for i, (rows, cols, more) in enumerate(steps):
         p = {"key": "Bill", "rows": rows, "blank_keys": 0, "dup_keys": 0, "session": session, "site_vals": {},
              "asof": (NOW + dt.timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M:%SZ"),
              "cols": {k: {"filled": v} for k, v in cols.items()}, "joins": {"j": {"refs": 1000, "unresolved": 10}}, **more}
-        out.append(S.judge(p, seen)[0])
+        out.append(S.judge(p, seen, begun=lambda c: session_gate.begun(state, c, NOW.date()))[0])
         seen.append(copy.deepcopy(p))
     return out
 
@@ -55,20 +56,33 @@ for name, broken in BREAKS.items():
 got = shape([GOOD] * 12 + [(*GOOD[:2], {"session": "20261"})] * 2 + [GOOD] * 2, "20271")
 ok(all(got[12:14]) and not any(got[14:]), f"session backwards clears when the right one returns: {got}")
 
+got = shape([GOOD] * 12 + [(*GOOD[:2], {"session": "20291"})] * 2 + [GOOD] * 9, "20271")
+ok(all(got[12:14]) and not any(got[14:]), f"a session that cannot have begun fails while it shows, and is no baseline after: {got}")
+SHORT = (900, {"A": 810, "B": 450}, {})
+got = shape([GOOD] * 12 + [SHORT] * 30 + [GOOD] * 2, "20271")
+ok(all(got[12:42]) and not any(got[42:]), f"PLANTED: bills lost for 30 publishes ring on every one, and clear when they are back: {got}")
 
-# ── publish breaker: runs of (session, count) → was each published? ──────────────────────────────────────────────
+
+# ── publish breaker: runs of (session, count) → (published?, Health's count) ──────────────────────────────────────
 def breaker(runs):
-    prior, out = {"session_code": "20271", "records_written": 1000}, []
+    prior, tab, out = {"session_code": "20271", "records_written": 1000}, list(range(1000)), []
     for session, count in runs:
-        go, _why, held = P.judge(prior, session, count)
-        prior = {"session_code": session, "records_written": count} if go else {**prior, "publish_held": held}
-        out.append(go)
-    return out
+        go, why, rec = P.judge(prior, session, count, state="VA", today=NOW.date(), new_bills=list(range(count)), published=lambda: tab)
+        if go:
+            tab = list(range(count)) + [b for b in tab if str(b) in (rec or {}).get("gone", [])]
+            prior = {"session_code": session, "records_written": count}
+            P.note(prior, why, rec, "t")
+        else:
+            prior = {**prior, "publish_held": rec, "publish_held_runs": rec["runs"]}
+        out.append((go, prior["publish_held_runs"]))
+    return out, len(tab)
 
 
-ok(breaker([("20271", 500), ("20271", 1001)]) == [False, True], "a short read is held, the next good one publishes")
-ok(breaker([("20261", 900), ("20271", 1000)]) == [False, True], "the old session is held, the right one publishes")
-ok(breaker([("20271", 990)] * 3) == [False, False, True], "a real removal is accepted after three equal runs")
+ok(breaker([("20271", 500), ("20271", 1001)]) == ([(False, 1), (True, 0)], 1001), "a short read is held, the next good one publishes")
+ok(breaker([("20261", 900), ("20271", 1000)])[0] == [(False, 1), (True, 0)], "the old session is held, the right one publishes")
+ok(breaker([("20291", 20), ("20271", 1000)])[0] == [(False, 1), (True, 0)], "a wrong later session never gets in")
+got = breaker([("20271", 990)] * 6 + [("20271", 1000)])
+ok(got == ([(False, 1), (False, 2), (True, 3), (True, 4), (True, 5), (True, 6), (True, 0)], 1000), f"missing bills stay, ring on every run, and clear: {got}")
 
 
 # ── job watch and outside checks: every red state goes back to ok ────────────────────────────────────────────────
@@ -100,12 +114,9 @@ for path in ("tools/verification/accuracy_sentinel.py", "tools/verification/comp
              "tools/reconciliation/reconcile_votes.py"):
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
         text = fh.read()
-    opened, closed = (set(re.findall(rf'\b{fn}\("(\w+)"', text)) for fn in ("_ledger", "_ledger_close"))
+    opened, closed = (set(re.findall(rf'\b{fn}\s*\(\s*["\'](\w+)["\']', text)) for fn in ("_ledger", "_ledger_close"))
     ok(opened and opened == closed, f"{path}: opens {opened}, closes {closed}")
 
-# ── STUCK: known not to clear by themselves (open_anti_patterns #24). When one is fixed, move it up. ─────────────
-ok(breaker([("20281", 20)] + [("20271", 1000)] * 9)[1:] == [False] * 9, "FIXED? a wrong later session read once, then the right one")
-ok(shape([GOOD] * 12 + [(*GOOD[:2], {"session": "20281"})] + [GOOD] * 9, "20271")[-1], "FIXED? the same, in the shape watch")
-ok(not any(breaker([("20271", 900 + i) for i in range(50)])), "FIXED? 100 bills really removed while the list keeps growing")
-ok(shape([GOOD] * 12 + [(900, {"A": 810, "B": 450}, {})] * 30, "20271")[-1], "FIXED? a real shorter bill list: accepted, but not its columns")
-print(f"ok: {N[0]} checks: every alarm with a memory fires and clears; 4 known stuck cases pinned")
+# ── Rings until a person acts, on purpose: every visitor sees the blank column, and only a person can find another source ──
+ok(shape([GOOD] * 12 + [(1000, {"A": 900, "B": 0}, {})] * 30, "20271")[-1], "a column that is empty on the site keeps ringing")
+print(f"ok: {N[0]} checks: every alarm with a memory fires and clears; an empty column rings on purpose")
