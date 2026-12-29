@@ -21,7 +21,10 @@ All six commands were read off each site's Cloudflare settings page on 2026-12-2
 - Whether a site runs reviewed, current code is checked by itself: [[architecture/site_probe]].
 - Never accept Cloudflare's offer to rename `wrangler.toml` for another state: that file is Virginia's.
 
-## Which pushes rebuild a site (repo half done 2026-12-29; first Cloudflare setting done, second waits on the owner)
+## Which pushes rebuild a site
+**Status 2026-12-29:** the repo half and the first Cloudflare setting are done; the second waits on the owner. They asked whether it skips any important process: it doesn't. Checks, reviews, tests, alarms and data jobs run on GitHub, not in
+these builds, and each site's own timer keeps running. Only rebuilds that would come out the same are left out.
+
 Cloudflare's free plan runs one build at a time for all three sites. Every push starts builds, notes included, and Virginia's comes last, so a newer push keeps replacing it. On 2026-12-29 Virginia's site stayed on the 17:19 UTC
 merge while PR 418, which changes pages, waited.
 
