@@ -296,6 +296,19 @@ ok(proven({"job.py": "def total(x):\n    return 1\n", "test_a.py": PLAIN}, OLD)[
 ok(proof.commands("test_a.py") == ["python3 -m pytest -q test_a.py"], "its way of running")
 ok(proven({"docs/n.md": "x\n"})[0] == 0, "no live code, nothing to prove")
 
+# ── the words on screen, read from real code (needs the site's packages, which its own job installs) ──
+SCREEN = """import { texts, added } from "%s/tools/merge_lock/words.mjs";
+const seen = (a, b) => added(texts(a), texts(b)).join("|");
+const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input placeholder={"loading"}/>', '<input placeholder={"search"}/>', "search"],
+  ['<p>{"on"}</p>', '<p>{"offline"}</p>', "offline"], ['<p>{ok ? "yes" : "no"}</p>', '<p>{ok ? "yes" : "never"}</p>', "never"], ['<p title="x">a</p>', '<p title="shut">a</p>', "shut"],
+  ['<p className={"red"}>a</p>', '<p className={"blue big"}>a</p>', ""], ['<p>{k === "aa" && x}</p>', '<p>{k === "bb" && x}</p>', ""], ["<b>One two</b>", "<i>One two</i>", ""]];
+for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
+console.log("words ok " + cases.length);
+""" % ROOT
+if "--words" in sys.argv:
+    r = subprocess.run(["node", "--input-type=module", "-e", SCREEN], capture_output=True, text=True)
+    ok("words ok" in r.stdout, r.stderr)
+
 # ── after the merge: what got past is noticed ──
 def after(hub):
     git("update-ref", "refs/pull/7/head", hub.head)

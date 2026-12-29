@@ -34,20 +34,24 @@ def commands(test: str) -> list[str]:
     if test.startswith("worker/"):
         return [f"node {test}"]
     with open(STEPS, encoding="utf-8") as fh:
+        return [f"node {test}"] if re.search(rf"\bnode {re.escape(test)}(\s|$)", fh.read()) else []
+
+
+def make_ready(cwd: str) -> None:
+    """The site's files our website tests read, made from this copy's own source. Old leftovers go first, so old code can't be tested with a
+    new file; one that can't be made is left missing, and only a test that needs it notices."""
+    with open(STEPS, encoding="utf-8") as fh:
         lines = [ln.split("   #")[0].strip() for ln in fh]
-    for i, ln in enumerate(lines):
-        if ln.endswith(f"node {test}"):
-            # every file made ready above it, since a test may use another's. Each is made afresh, so old code can't be tested with a new
-            # file left over; one that can't be made is left missing, and only a test that needs it notices.
-            ready = [x for x in lines[:i] if re.search(r"ts2mjs\.mjs |vite build web --ssr|^echo .*> /tmp/", x)]
-            made = sorted(set(re.findall(r"/tmp/\w+\.mjs", "\n".join(ready))))
-            return ["rm -f " + " ".join(made), *[f"{x} || true" for x in ready], ln] if made else [ln]
-    return []
+    ready = [x for x in lines if re.search(r"ts2mjs\.mjs |vite build web --ssr|^echo .*> /tmp/", x)]
+    for f in set(re.findall(r"/tmp/\w+\.mjs", "\n".join(ready))):
+        if os.path.exists(f):
+            os.remove(f)
+    subprocess.run(["bash", "-c", "\n".join(ready)], cwd=cwd, capture_output=True, timeout=600, env={**os.environ, "PWD": os.path.abspath(cwd)})
 
 
 def passes(test: str, cwd: str) -> bool:
-    env = {**os.environ, "PWD": os.path.abspath(cwd)}
-    r = subprocess.run(["bash", "-ec", "\n".join(commands(test))], cwd=cwd, capture_output=True, text=True, timeout=600, env=env)
+    r = subprocess.run(["bash", "-ec", "\n".join(commands(test))], cwd=cwd, capture_output=True, text=True, timeout=600,
+                       env={**os.environ, "PWD": os.path.abspath(cwd)})
     print(f"  {'passes' if r.returncode == 0 else 'FAILS '}  {test}" + ("" if r.returncode == 0 else "\n      " + "\n      ".join((r.stdout + r.stderr).strip().splitlines()[-4:])))
     return r.returncode == 0
 
@@ -82,8 +86,13 @@ def main(argv: list[str]) -> int:
                     shutil.copy2(p, os.path.join(old, p))
             if os.path.isdir("web/node_modules"):
                 os.symlink(os.path.abspath("web/node_modules"), os.path.join(old, "web", "node_modules"))
+            site = any(t.endswith(".mjs") and not t.startswith("worker/") for t in tests)
+            if site:
+                make_ready(".")
             print("On the new code:")
             new_bad = [t for t in tests if not passes(t, ".")]
+            if site:
+                make_ready(old)
             print("The same tests on the old code:")
             old_bad = [t for t in tests if not passes(t, old)]
         finally:

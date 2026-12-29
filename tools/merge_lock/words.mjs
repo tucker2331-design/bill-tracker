@@ -10,6 +10,15 @@ const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 <<
 const SHOWN = new Set(["title", "placeholder", "alt", "label", "aria-label"]);
 const HIDDEN = new Set(["className", "class", "id", "key", "href", "src", "style", "type", "role", "rel", "target"]);
 
+/** Does this quoted text itself end up on the page: `<p>{"offline"}</p>`, `title={x ? "open" : "shut"}`? */
+function shownAt(n, file) {
+  let at = n;
+  while (ts.isParenthesizedExpression(at.parent) || (ts.isConditionalExpression(at.parent) && at !== at.parent.condition)
+         || (ts.isBinaryExpression(at.parent) && ["||", "&&", "??", "+"].includes(at.parent.operatorToken.getText(file)))) at = at.parent;
+  if (ts.isJsxExpression(at.parent)) { at = at.parent; if (ts.isJsxElement(at.parent) || ts.isJsxFragment(at.parent)) return true; }
+  return ts.isJsxAttribute(at.parent) && SHOWN.has(at.parent.name.getText(file));
+}
+
 /** Every text a page could show: words between tags, and any quoted text with a letter that isn't plainly code. */
 export function texts(source) {
   const out = [], file = ts.createSourceFile("x.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -21,7 +30,7 @@ export function texts(source) {
     if (ts.isJsxAttribute(n) && HIDDEN.has(n.name.getText(file))) return;
     if (ts.isJsxText(n)) put(n.text);
     else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-      const own = ts.isJsxAttribute(n.parent) && SHOWN.has(n.parent.name.getText(file));
+      const own = shownAt(n, file);
       if (own || /\s/.test(n.text.trim()) || /^\p{Lu}\p{Ll}+$/u.test(n.text)) put(n.text);     // a sentence, or one capitalised word
     } else if (ts.isTemplateExpression(n)) put([n.head.text, ...n.templateSpans.map((s) => "{}" + s.literal.text)].join(""));
     ts.forEachChild(n, visit);

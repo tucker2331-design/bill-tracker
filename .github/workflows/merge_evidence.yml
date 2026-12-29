@@ -36,6 +36,8 @@ jobs:
         run: |
           pip install --quiet -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn pytest==8.3.5
           npm ci --prefix web --silent
+      - name: The lock's own tests, with the ones that need the site's packages
+        run: python3 -u test_merge_lock.py --words
       - name: A changed test fails on the old code and passes on the new
         run: python3 -u tools/merge_lock/proof.py "origin/${{ github.base_ref }}"
 

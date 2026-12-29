@@ -51,5 +51,6 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 
 ## Measured on the 51 changes merged December 27 to 29
 Replayed with these rules: 18 were notes only and pass. Of 33 with code, 19 would have been held: 17 because something other than notes changed after the last review (one of them only a
-skill file, one a clash with main settled by hand), two for unanswered findings, and one of the 17 also for a red Semgrep. The proof rule was run for real on the 24 that touched live code: 22 prove themselves; one changed only a site setting and has no test, and one was
-stopped by a fault in the rule, since fixed.
+skill file, one a clash with main settled by hand), two for unanswered findings, and one of the 17 also for a red Semgrep. The proof rule was run for real on the 24 that touched live code: 23 prove themselves, one only after a fault in the rule was fixed; the last changed only a site
+setting, which now needs no test. The owner would have been asked for 7 of the 51 for a changed check or look, before counting new words. On five of the pull requests
+open or merged on December 29 after the lock was written, the proof and new-words rules gave the right answer each time.
