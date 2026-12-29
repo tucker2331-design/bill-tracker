@@ -15,6 +15,7 @@ on:
       - 'states/**'
       - 'goldens/**'
       - 'pa_bill_tracker.py'
+      - 'ny_bill_tracker.py'   # its outside check must agree (test_outside_check_agrees.py)
       - 'ca_bill_tracker.py'
       - 'va_legislators.py'
       - 'pa_legislators.py'
@@ -33,6 +34,8 @@ on:
       - 'session_gate.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
+      - 'tools/page_check/**'
+      - '.github/workflows/page_check.yml'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
@@ -54,6 +57,7 @@ on:
       - 'states/**'
       - 'goldens/**'
       - 'pa_bill_tracker.py'
+      - 'ny_bill_tracker.py'   # its outside check must agree (test_outside_check_agrees.py)
       - 'ca_bill_tracker.py'
       - 'va_legislators.py'
       - 'pa_legislators.py'
@@ -70,6 +74,8 @@ on:
       - 'session_copy.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
+      - 'tools/page_check/**'
+      - '.github/workflows/page_check.yml'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
@@ -121,6 +127,7 @@ jobs:
             test_health_quiet.py \
             test_sheet_replace.py \
             test_forecast_log.py \
+            test_page_check.py \
             test_merge_lock.py \
             test_publish_breaker.py \
             test_session_copy.py \
@@ -140,6 +147,7 @@ jobs:
             test_site_probe.py \
             test_health_read.py \
             test_state_checks.py \
+            test_outside_check_agrees.py \
             test_bill_outcome_provenance.py \
             test_bill_tracker_cells.py \
             test_bill_summaries.py \

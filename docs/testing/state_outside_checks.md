@@ -1,13 +1,13 @@
 ---
 tags: [testing, trust, health, multi-state, pennsylvania, california, new-york]
-updated: 2026-12-15
+updated: 2026-12-29
 status: active
 answers: are the Pennsylvania and California numbers right
 ---
 
 # Outside checks for PA, CA, NY — measurements
 
-The checks: [[architecture/state_health]]. Code: `tools/verification/state_checks.py`; goldens `test_state_checks.py`.
+The checks: [[architecture/state_health]]. Code: `tools/verification/state_checks.py`; goldens `test_state_checks.py`; `test_outside_check_agrees.py` runs each state's job and its check on one file, on every change (2026-12-29).
 
 ## 1. Agreement with each adapter on the same source version (2026-12-15, local)
 Each state's own bill builder was run on today's source, its records turned into the exact sheet rows it publishes
