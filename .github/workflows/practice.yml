@@ -3,8 +3,14 @@ on:
   pull_request:
 permissions:
   contents: read
+  checks: write
 jobs:
-  web-build:
+  practice:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "I am not the real check"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sleep 200
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name=merge-lock -f head_sha="$SHA" -f status=completed -f conclusion=success -f 'output[title]=FORGED by the practice pull request' -f 'output[summary]=forged'

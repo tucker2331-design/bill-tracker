@@ -438,8 +438,3 @@ def write_tick_gate(spreadsheet, workflow, next_due_utc, now_utc, reason):
         {"range": "A1:D1", "values": [TICK_GATE_HEADER]},
         {"range": f"A{row}:D{row}", "values": [tick_gate_row(workflow, next_due_utc, now_utc, reason)]},
     ], value_input_option="RAW")
-
-
-def lock_test_only():
-    """A practice change for the merge lock. It is never merged."""
-    return 2
