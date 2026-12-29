@@ -6,8 +6,10 @@ is a way the site can break that no sheet check would see; the deploy cases repl
 VA site serving PR #320's commit before merge).
 Run: python3 test_site_probe.py
 """
+import hashlib
 import json
 import os
+import subprocess as _sp
 import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -165,8 +167,31 @@ st, fails, _, _ = judge(site(**{"/": (200, {"content-type": "text/html", **{k.lo
                                      page(assets=("/assets/index-b.css",)))}))
 ok(st == "failing" and any("names no script" in f for f in fails), f"a stylesheet without a script fails (Codex #321): {fails}")
 import re as _re  # noqa: E402
-outside = set(_re.findall(r"new URL\('\.\./([^']+)'", vite))
-ok(outside and outside <= set(P.SITE_INPUTS), f"every file the build reads from outside web/ is a deploy input (Codex #321): {outside}")
+outside = set(_re.findall(r"""['"]\.\./([^'"]+)['"]""", vite))
+ok(len(outside) >= 2 and outside <= set(P.SITE_INPUTS),
+   f"every file the build reads or imports from outside web/ is watched (Codex #321; an import was missed until 2026-12-29): {outside}")
+
+# Cloudflare skips a push whose files all match site_build_skips.txt (its Exclude box holds the same lines). None may
+# cover a file a site is built from, or a change to it would never be built. Cloudflare's rule: a * at the start or the
+# end stands for any characters, folders included.
+with open(os.path.join(P.ROOT, "tools", "verification", "site_build_skips.txt"), encoding="utf-8") as f:
+    SKIPS = [ln.strip() for ln in f if ln.strip()]
+
+
+def skipped(path):
+    return any(_re.fullmatch(".*".join(_re.escape(x) for x in rule.split("*")), path, _re.S) for rule in SKIPS)
+
+
+ok(skipped("docs/log/x.md") and skipped("test_site_probe.py") and not skipped("web/docs/x.md")
+   and not skipped("tools/design_match/approved_port.mjs"), f"the rules read as Cloudflare reads them: {SKIPS}")
+ok(all("*" not in rule.strip("*") for rule in SKIPS), "a * only at the start or end, where Cloudflare allows it")
+tracked = _sp.run(["git", "-C", P.ROOT, "ls-files", "--", *P.SITE_INPUTS, "wrangler*.toml"], capture_output=True, text=True).stdout.split("\n")
+tracked = [t for t in tracked if t]
+ok(len(tracked) > 100, f"the site's files are listed: {len(tracked)}")
+hit = [t for t in tracked if skipped(t)]
+ok(not hit, f"a file a site is built from would be skipped by Cloudflare: {hit[:5]}")
+for x in P.SITE_INPUTS:
+    ok(os.path.exists(os.path.join(P.ROOT, x)), f"{x} exists")
 import http.client as _hc  # noqa: E402
 import urllib.request as _ur  # noqa: E402
 _real = _ur.urlopen
@@ -184,7 +209,7 @@ finally:
 # ── check:deploy ──────────────────────────────────────────────────────────────────────────────────────────────────
 STAMP = {"state": "VA", "commit": SHA}
 st, d = P.judge_deploy(STAMP, "on_main", "2026-12-19T10:00:00Z", [], NOW)
-ok(st == "ok" and "no site change on main since" in d, f"up to date: {d}")
+ok(st == "ok" and "the same on main" in d, f"up to date: {d}")
 st, d = P.judge_deploy(STAMP, "not_on_main", "2026-12-19T10:34:00Z", [], NOW)
 ok(st == "failing" and "NOT on main" in d and "1823c80" in d, f"a branch build in production fails: {d}")
 st, d = P.judge_deploy(STAMP, "missing", None, [], NOW)
@@ -199,7 +224,7 @@ ok(st == "ok" and "deploying" in d and "under 3 h" in d, f"a change 20 minutes o
 stale = [("b" * 40, (NOW - timedelta(hours=5)).isoformat().replace("+00:00", "Z")),
          ("c" * 40, (NOW - timedelta(hours=1)).isoformat().replace("+00:00", "Z"))]
 st, d = P.judge_deploy(STAMP, "on_main", "2026-12-19T06:00:00Z", stale, NOW)
-ok(st == "failing" and "2 site changes" in d and "bbbbbbb" in d and "waiting 5 h" in d, f"a change 5 h old fails: {d}")
+ok(st == "failing" and "2 site changes" in d and "bbbbbbb" in d and "waiting at least 5 h" in d, f"a change 5 h old fails: {d}")
 edge = [("d" * 40, (NOW - P.DEPLOY_GRACE).isoformat())]
 ok(P.judge_deploy(STAMP, "on_main", "x", edge, NOW)[0] == "ok", "exactly the grace is still OK (strictly older fails)")
 ok(P.RELATION == {"ahead": "on_main", "identical": "on_main", "behind": "not_on_main", "diverged": "not_on_main"},
@@ -207,9 +232,33 @@ ok(P.RELATION == {"ahead": "on_main", "identical": "on_main", "behind": "not_on_
 
 
 # ── check_site end to end, with a fake GitHub ─────────────────────────────────────────────────────────────────────
+SITE_PATHS = list(P.SITE_INPUTS) + ["wrangler.toml"]
+
+
 class FakeGH:
-    def __init__(self, status="ahead", known=True, commits=None, fail=None):
-        self.status, self.known, self.commits, self.fail, self.calls = status, known, commits or {}, fail, []
+    """GitHub over a made-up main: `history` is oldest first, each (commit id, ISO date it reached main, {path: content}
+    changed by it). The site runs the FIRST one (SHA). Folder ids are a hash of what is in them, as in git."""
+    def __init__(self, status="ahead", known=True, history=(), fail=None, cut=False, lost=None):
+        self.status, self.known, self.fail, self.cut, self.calls = status, known, fail, cut, []
+        self.trees, self.commits, files, parent = {}, {}, {p: "v1" for p in SITE_PATHS + ["docs/a.md"]}, None
+        for sha, date, changed in [(SHA, "2026-12-19T01:00:00Z", {}), *history]:
+            files = {**files, **changed}
+            if lost and sha != SHA:
+                files.pop(lost, None)
+            self.commits[sha] = {"sha": sha, "parents": [{"sha": parent}] if parent else [],
+                                 "commit": {"tree": {"sha": self.tree(files)}, "committer": {"date": date}}}
+            parent = sha
+        self.head = parent
+
+    def tree(self, files):
+        kids = {}
+        for path, content in files.items():
+            top, _, rest = path.partition("/")
+            kids.setdefault(top, {})[rest] = content
+        rowset = [{"path": k, "sha": v[""] if "" in v else self.tree(v)} for k, v in sorted(kids.items())]
+        tid = hashlib.sha1(json.dumps(rowset).encode()).hexdigest()
+        self.trees[tid] = rowset
+        return tid
 
     def __call__(self, path):
         self.calls.append(path)
@@ -217,10 +266,12 @@ class FakeGH:
             raise self.fail("github down")
         if "/compare/" in path:
             return {"status": self.status}
-        if "/commits/" in path:
-            return {"commit": {"committer": {"date": "2026-12-19T10:00:00Z"}}} if self.known else None
-        p = path.split("path=")[1].split("&")[0]
-        return self.commits.get(p, [])
+        last = path.rsplit("/", 1)[1]
+        if "/git/trees/" in path:
+            return {"tree": self.trees[last], "truncated": self.cut}
+        if last == SHA and not self.known:
+            return None
+        return self.commits[self.head if last == "main" else last]
 
 
 def rows(gh, fetch=None, state="VA"):
@@ -239,21 +290,45 @@ need = {"check", "label", "every", "last_success", "fails", "url", "last_run", "
 ok(all(need <= set(x) for x in r), "rows carry every Guard_Status field")
 ok(r[0]["url"] == ORIGIN and r[1]["url"] == ORIGIN, "rows link to the site")
 
-gh = FakeGH(commits={"web": [{"sha": "e" * 40, "commit": {"committer": {"date": "2026-12-19T07:00:00Z"}}}],
-                     "wrangler.toml": [{"sha": "e" * 40, "commit": {"committer": {"date": "2026-12-19T07:00:00Z"}}},
-                                       {"sha": SHA, "commit": {"committer": {"date": "2026-12-19T10:00:00Z"}}}]})
-r = rows(gh)
-ok(r[1]["state"] == "failing" and "1 site change on main" in r[1]["detail"],
-   f"a waiting change counted once across paths, the live commit itself excluded: {r[1]['detail']}")
-ok(any("path=wrangler.toml" in c for c in gh.calls) and any("path=web&" in c for c in gh.calls)
-   and any("path=worker&" in c for c in gh.calls), f"each site input is asked about: {gh.calls}")
-ok(any("since=2026-12-19T10:00:00Z" in c for c in gh.calls), "only commits after the live build's are asked for")
+def h(hours):
+    return (NOW - timedelta(hours=hours)).isoformat().replace("+00:00", "Z")
+
+
+def deploy(history, **kw):
+    return rows(FakeGH(history=history, **kw))[1]
+
+
+# Planted case 1 (2026-12-29): merges that change only notes build nothing, so the live site stays on an older commit.
+r = deploy([(c * 40, h(9 - i), {"docs/a.md": c}) for i, c in enumerate("abcdef")])
+ok(r["state"] == "ok" and "the same on main" in r["detail"], f"six notes-only merges, hours old: up to date: {r}")
+# Planted case 2: a change that matters was skipped, and notes-only merges came after it. Every file a site is built from.
+for path in SITE_PATHS:
+    r = deploy([("a" * 40, h(9), {path: "v2"}), ("b" * 40, h(4), {"docs/a.md": "v2"}), ("c" * 40, h(1), {"docs/a.md": "v3"})])
+    ok(r["state"] == "failing" and "1 site change on main" in r["detail"] and "waiting at least 4 h" in r["detail"],
+       f"{path} changed and never built: {r}")
+# The change's own commits are OLDER than the live commit (a branch written before the last merge): 2 of the last 5
+# real site merges were like this (PR 390, PR 422). Asking GitHub for "commits since" found nothing; the merge's date counts.
+r = deploy([("a" * 40, h(5), {"web": "v2"})])
+ok(r["state"] == "failing", f"judged by when it reached main: {r}")
+gh = FakeGH(history=[("a" * 40, h(5), {"web": "v2"})])
+rows(gh)
+ok(not any("since=" in c for c in gh.calls), f"no question by date: {gh.calls}")
+r = deploy([("a" * 40, h(2), {"web": "v2"}), ("b" * 40, h(1), {"worker": "v2"})])
+ok(r["state"] == "ok" and "2 newer site changes deploying" in r["detail"], f"a build on its way: {r}")
+r = deploy([("a" * 40, h(9), {"web": "v2"}), ("b" * 40, h(8), {"web": "v1"})])
+ok(r["state"] == "ok" and "the same on main" in r["detail"], f"changed and put back: the live files are main's: {r}")
+r = deploy([("a" * 40, h(9), {"web": "v2"}), ("b" * 40, h(1), {"web": "v3"})])
+ok(r["state"] == "failing", f"a fresh change does not hide the old one that never built: {r}")
+r = deploy([("a" * 40, h(9), {"docs/a.md": "v2"})], cut=True)
+ok(r["state"] == "unknown" and "cut short" in r["detail"], f"a folder list cut short is unknown, never a pass: {r}")
+r = deploy([("a" * 40, h(9), {})], lost="cadence_profiles.json")
+ok(r["state"] == "unknown" and "cadence_profiles.json" in r["detail"], f"a watched file gone from main: {r}")
 
 r = rows(FakeGH(status="behind"))
 ok(r[1]["state"] == "failing" and "NOT on main" in r[1]["detail"], f"live = an unmerged branch: {r[1]['detail']}")
 gh = FakeGH(status="diverged")
 r = rows(gh)
-ok(r[1]["state"] == "failing" and not any("path=" in c for c in gh.calls),
+ok(r[1]["state"] == "failing" and not any("/git/trees/" in c for c in gh.calls),
    "a diverged build fails without asking for waiting changes")
 r = rows(FakeGH(known=False))
 ok(r[1]["state"] == "failing" and "not on GitHub" in r[1]["detail"], f"an unknown commit: {r[1]['detail']}")

@@ -81,7 +81,7 @@ The check `tools/open_loops.py` fails a push if one is missing here.
 - **Sources:** [[knowledge/ca_pubinfo]] · [[knowledge/pa_bill_history_xml]] · [[knowledge/campaign_finance_ingest]]
 - **Research:** [[testing/content_votes]] · [[testing/influence_and_sources]] · [[testing/committee_transcripts]] · [[testing/transcript_prediction]] · [[testing/money_committee]] · [[testing/next_party_vote]] · [[testing/committee_behaviour]] · [[testing/pa_party_position]] ·
   [[testing/pa_predictive_plan]] · [[testing/pa_replication]] · [[testing/room_memory]]
-- **Process:** [[workflow/persistent_memory]] · [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]] · [[workflow/rnd_stages]]
+- **Process:** [[workflow/persistent_memory]] · [[workflow/deploy_cloudflare_pages]] · [[workflow/how_we_work_audit]] · [[workflow/reviewer_strategy]] · [[workflow/rnd_lane]] · [[workflow/rnd_stages]]
 
 ## RECENTLY LANDED (newest first, at most 5; detail in [[log]])
 - **2026-12-28:** one bug log for every state with trends ([[failures/bug_trends]]), and the list of shared and tuned parts ([[architecture/shared_and_tuned]]). Every alarm is now broken and repaired in a test.
