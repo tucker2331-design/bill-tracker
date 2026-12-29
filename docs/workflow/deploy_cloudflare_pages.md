@@ -2,7 +2,8 @@
 tags: [workflow, deploy, hosting, cloudflare, va]
 updated: 2026-12-29
 status: active
-answers: how does the site get published | how is the site deployed to Cloudflare | what are the Cloudflare build settings
+open_loop: the settings that stop needless site builds are proposed, not switched on
+answers: how does the site get published | why is a merged change not live yet | which pushes rebuild a site | how is the site deployed to Cloudflare | what are the Cloudflare build settings
 ---
 
 # How the sites get published (Cloudflare Workers, not Pages)
@@ -19,6 +20,25 @@ Virginia's two commands are read from the repo (`package.json`, `wrangler.toml`)
 - Each site's own pieces: [[architecture/multi_state_config]]; California's steps, the model for a new state: [[knowledge/ca_pubinfo]].
 - Whether a site runs reviewed, current code is checked by itself: [[architecture/site_probe]].
 - Never accept Cloudflare's offer to rename `wrangler.toml` for another state: that file is Virginia's.
+
+## Which pushes rebuild a site (measured 2026-12-29; proposal, not switched on)
+Cloudflare's free plan runs one build at a time for all three sites. Every push starts builds, notes included, and Virginia's comes last, so a newer push keeps replacing it. On 2026-12-29 Virginia's site stayed on the 17:19 UTC
+merge while PR 418, which changes pages, waited.
+
+**Over 45 merges in 23 hours (Dec 28 to 29):** 5 changed anything a site is built from. Virginia got 25 builds, California 31 and Pennsylvania 40. California also got 50 builds for unmerged branches (counted on the newest 20 pull
+requests). All of those failed, and they took 96 of the 290 minutes. The free plan gives 3,000 build minutes a month.
+
+**Both fixes are in Cloudflare, not the repo** (each Worker → Settings → Build). Cloudflare's docs: watch paths can be set there or through its API with a key, never in `wrangler.toml`.
+1. California: untick **Enable Preview Builds** under Branch control. Virginia and Pennsylvania have no branch builds.
+2. All three: under **Build watch paths**, leave Include as `*` and put this in Exclude:
+   `docs/*, attic/*, goldens/*, states/*, .github/*, .claude/*, .semgrep/*, CLAUDE.md, constraints.txt, *.py, tools/calibration/*, tools/forecast_log/*`
+
+**Why a list of what to skip, not of what to build:** anything new or forgotten still builds. Listing what to build would quietly miss the next new file.
+**Proof:** with every excluded file deleted, all three sites build to the same files, byte for byte, apart from the build time. Deleting one file the build does need (`tools/design_match/approved_port.mjs`) makes it fail, so the test can
+tell. On the same 45 merges the list leaves 7 builds for each site, and all 5 real changes are among them.
+**What could still go wrong:** a later change makes the site read an excluded file. Before switching on, add a check that builds without the excluded files on every pull request. A failed build is no longer retried by the next notes push; the
+3-hour check in [[architecture/site_probe]] reports it. That check has a gap: it doesn't watch `tools/design_match/approved_port.mjs`, which the site build runs.
+**Not tested:** Cloudflare's own matching, which needs its dashboard. By its docs, a push with 20 or more commits always builds, so some notes-only merges will too.
 
 **Everything below is history:** the first setup, June and July 2026, written for Cloudflare Pages. Don't follow its steps. "Root directory = `web`" would now skip the sign-in and team code in `worker/`.
 The `_redirects` lesson still holds.
