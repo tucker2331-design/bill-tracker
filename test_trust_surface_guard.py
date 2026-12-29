@@ -178,7 +178,9 @@ ok(not (va & {"pa_bill_tracker.yml", "ca_bill_tracker.yml", "ny_bill_tracker.yml
 ok("forecast_log.yml" not in va, "Pennsylvania's forecast record is not on VA's surface")
 for st, own in (("PA", "pa_bill_tracker.yml"), ("CA", "ca_bill_tracker.yml"), ("NY", "ny_bill_tracker.yml")):
     got = {fn for fn, *_ in T.scheduled_workflows(state=st)}
-    ok(got == {own, "state_checks.yml", "state_guard.yml", "state_incident_ledger.yml"}, f"{st} surface: {sorted(got)}")
+    pages = set() if st == "NY" else {"page_check.yml"}          # New York has no site to open
+    ok(got == {own, "state_checks.yml", "state_guard.yml", "state_incident_ledger.yml"} | pages, f"{st} surface: {sorted(got)}")
+ok("page_check.yml" in va, "Virginia's surface watches the page check too, by its own (VA) job")
 # Codex #285: another state's machinery is never on Virginia's surface, and Virginia's own guard/ledger workflows hold
 # no other state's step — so no other state's failure can fail a workflow Virginia watches.
 ok(not (va & {"state_guard.yml", "state_incident_ledger.yml"}), "the other states' guard + ledger are off VA's surface")

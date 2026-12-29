@@ -43,6 +43,9 @@ jobs:
           npx --prefix tools/design_match playwright install --with-deps chromium
       - name: Self-tests, then every approved design against the site
         run: node tools/design_match/ci.mjs "$RUNNER_TEMP/design_match"
+      - name: The daily page check notices every kind of broken page (planted in a pretend site)
+        run: |
+          PLAYWRIGHT_FROM="$PWD/tools/design_match/ci.mjs" node tools/page_check/open_all.regression.mjs
       - name: Keep the pictures (approved, site, difference) when it fails
         if: failure()
         uses: actions/upload-artifact@v4

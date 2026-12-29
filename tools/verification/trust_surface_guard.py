@@ -207,7 +207,14 @@ STATE_SURFACES = {
 SHARED_JOBS = ("state_checks.yml", "state_guard.yml", "state_incident_ledger.yml")
 OTHER_STATE_JOBS["state_guard.yml"] = "the trust-surface guard of PA, CA and NY — each state's own Guard_Status"
 OTHER_STATE_JOBS["state_incident_ledger.yml"] = "the incident-ledger drill of PA, CA and NY — each state's own ledger"
+# One workflow for every state that has a site, Virginia included, with one job per state named "... (XX)": each state's
+# surface judges only its own job. Not in SHARED_JOBS, because New York has no site and so no job in it.
+PAGE_JOBS = ("page_check.yml",)
+for _st in STATE_SURFACES:
+    if STATE_SURFACES[_st].get("site", True):
+        STATE_SURFACES[_st]["jobs"] += PAGE_JOBS
 PROVES.update({
+    "page_check.yml": "every page of the site is opened and shows what it should",
     "state_checks.yml": "the published bills are re-checked against the source by a job that is not the bill job",
     "pa_bill_tracker.yml": "the bill list is refreshed from the General Assembly's export",
     "ca_bill_tracker.yml": "the bill list is refreshed from Legislative Counsel's daily export",
@@ -479,8 +486,8 @@ def check_workflows(now, state=None):
             continue
         try:
             runs = _gh(f"/actions/workflows/{fn}/runs?per_page=30").get("workflow_runs", [])
-            if state is not None and fn in SHARED_JOBS:
-                runs = state_job_runs(runs, state, _jobs_of)
+            if fn in PAGE_JOBS or (state is not None and fn in SHARED_JOBS):
+                runs = state_job_runs(runs, state or "VA", _jobs_of)
             v = judge_runs(production_runs(runs, fn, takes_no_inputs(fn)), period, now, born=born)
             v.update(last_run=last_run(runs), recent=recent_marks(runs))
         except RuntimeError as e:

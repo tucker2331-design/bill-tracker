@@ -320,3 +320,7 @@ the same shape as #172.
 **Fix plan:** derive the session from the sheet (the calendar worker's session choice), refuse with NOT JUDGED when
 the sheet's session and `--session` differ, and pass the derived code from the workflow. LIS authorization for 2027
 (`assert_lis_authorized`) must be settled first: the MinutesBook API is LIS API surface.
+
+## 30. Nothing opens every page (found 2026-12-29)
+61 legislator pages showed an error and no alarm rang ([[failures/assumptions_audit]] #226). Opening every bill and member page took about a minute for Virginia, one for California and several for Pennsylvania. **Status:** resolved 2026-12-29: a daily run opens them all and tells Slack ([[testing/page_check]]).
+Health's bad-data stop switch also read "armed" when its cell could not be read; it says "no answer" since 2026-12-29.

@@ -32,6 +32,8 @@ on:
       - 'session_gate.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
+      - 'tools/page_check/**'
+      - '.github/workflows/page_check.yml'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
@@ -66,6 +68,8 @@ on:
       - 'session_gate.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
+      - 'tools/page_check/**'
+      - '.github/workflows/page_check.yml'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
@@ -114,6 +118,7 @@ jobs:
             test_health_quiet.py \
             test_sheet_replace.py \
             test_forecast_log.py \
+            test_page_check.py \
             test_publish_breaker.py \
             lis_authorization_test.py \
             session_rollover_test.py \

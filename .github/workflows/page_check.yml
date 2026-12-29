@@ -1,0 +1,92 @@
+name: "ALL · Health · Check — every page opens"
+run-name: "ALL · Health · Check — every page opens ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && '· live write' || '· test run' }}"
+
+# Opens every bill page, War Room bill page, member page and main page of every state that has a site, with the code on main and the live sheets, and sends one
+# Slack message for each problem (docs/testing/page_check.md). The list of pages comes from the sheets, so a page the site lost is a problem too.
+# Each state's Health watches its own job here ("open every page (XX)"); page_watch.yml tells Slack when a day is missed. Reads our own sheets only, never a state's site.
+on:
+  schedule:
+    - cron: "37 6 * * *"        # GitHub starts daily jobs hours late, so this lands in the morning Eastern
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "write = tell Slack what is wrong; dry-run = print it only"
+        type: choice
+        default: dry-run
+        options: [dry-run, write]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-check
+  cancel-in-progress: false
+
+jobs:
+  open:
+    name: open every page (${{ matrix.state }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false          # one state's broken page must not stop the others' check
+      max-parallel: 1           # one Sheets read quota for the one service account (assumptions_audit #166)
+      matrix:
+        state: [VA, PA, CA]     # test_page_check.py: every state with a site must be here
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the site
+        env:
+          VITE_STATE: ${{ matrix.state }}
+        run: |
+          npm ci --prefix web
+          npm run build --prefix web
+      - name: Install the browser
+        run: |
+          npm install --prefix tools/verify_site --no-save --no-package-lock playwright@1.63.0
+          npx --prefix tools/verify_site playwright install --with-deps chromium
+      - name: Open every page
+        env:
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}      # reads the sheet the way the live site does
+          STATE: ${{ matrix.state }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/result"
+          node tools/verify_site/run.mjs --state "$STATE" --dist web/dist --out "$RUNNER_TEMP/pictures" --json "$RUNNER_TEMP/result/$STATE.json" --steps tools/page_check/open_all.mjs
+      - name: Hand over what was found
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-${{ matrix.state }}
+          path: ${{ runner.temp }}/result
+          if-no-files-found: warn       # no file = stopped partway, which the next job tells
+          retention-days: 14
+
+  tell:
+    name: tell
+    needs: open
+    if: always()                # above all when a state's job failed or was stopped
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect every state's result
+        uses: actions/download-artifact@v4
+        continue-on-error: true         # nothing to collect is itself told, as "stopped partway"
+        with:
+          pattern: pages-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+      - name: Tell Slack about each problem
+        env:
+          REAL: ${{ (github.event_name == 'schedule' || inputs.mode == 'write') && github.ref == 'refs/heads/main' }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 -u tools/page_check/report.py tell "$RUNNER_TEMP/results"
