@@ -13,7 +13,7 @@ Opened every bill, War Room and list page in all three states (over 12,000; none
 - **Decided:** none
 - **Learned:** what was wrong and how each hid, [[failures/assumptions_audit]] #228, #229 and #230. Three more website tests ran in no job; they run now, and the check that finds such tests covers the website's too, [[failures/assumptions_audit]] #221
 - **Ideas:** none
-- **Left over:** Health shows its bad-data stop as "armed" when it could not read it, and nothing opens every page on a schedule, [[state/open_anti_patterns]] #28
+- **Left over:** a daily job that opens every page, [[state/open_anti_patterns]] #28
 
 ## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
 The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.

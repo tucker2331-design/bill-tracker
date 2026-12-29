@@ -121,9 +121,9 @@ Health check with a limit of 0, and is not one. **Today's values:** all 0 in Vir
 **Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
 the owner's yes first. **Linked from** [[state/current_status]].
 
-## 28. Two things Health can't see (found 2026-12-29)
-- The bad-data stop switch reads "armed" when its cell could not be read (`web/src/data/health.ts`, `breakerTrip`). It should say there was no answer. This changes what Health shows, so it waits for a yes.
-- Nothing opens every page. 61 legislator pages showed an error and no alarm rang ([[failures/assumptions_audit]] #226). Opening every bill and member page took about a minute for Virginia, one for California and several for Pennsylvania. A daily run would catch it; it adds an alarm, so it waits for a yes.
+## 28. Nothing opens every page (found 2026-12-29)
+61 legislator pages showed an error and no alarm rang ([[failures/assumptions_audit]] #226). Opening every bill and member page took about a minute for Virginia, one for California and several for Pennsylvania. A daily run that catches this is being built, for January 5.
+Health's bad-data stop switch also read "armed" when its cell could not be read; it says "no answer" since 2026-12-29.
 
 ## How this page is kept current
 
