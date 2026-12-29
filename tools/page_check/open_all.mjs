@@ -57,7 +57,7 @@ export async function lists(page, pause = 20000) {
 }
 
 /** Runs in the page: go to `path`, wait until it shows what it should, and return what is on it. */
-const visit = async ({ path, shows, broken, wait }) => {
+const visit = async ({ path, shows, broken, wait, stay }) => {
   const plain = (s) => s.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
   const is = shows.bill ? new RegExp(`(^|[^A-Za-z])${shows.bill.replace(/^([A-Za-z]+)/, "$1\\s*")}(?!\\d)`, "i") : null;
   const part = () => {
@@ -65,8 +65,8 @@ const visit = async ({ path, shows, broken, wait }) => {
     return document.querySelector(".lg-v6")?.shadowRoot ?? document.querySelector("main") ?? document.body;
   };
   const read = () => { const p = part(); return p instanceof ShadowRoot ? [...p.children].filter((e) => e.tagName !== "STYLE").map((e) => e.innerText || "").join("\n") : p.innerText || ""; };
-  const before = read(), err = new RegExp(broken);
-  history.pushState({ from: "/search" }, "", path); dispatchEvent(new PopStateEvent("popstate"));
+  const before = stay ? null : read(), err = new RegExp(broken);
+  if (!stay) { history.pushState({ from: "/search" }, "", path); dispatchEvent(new PopStateEvent("popstate")); }
   const t0 = performance.now(); let text = "", same = 0, right = false;
   while (performance.now() - t0 < wait) {
     await new Promise((r) => setTimeout(r, 25));
@@ -87,6 +87,8 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
     let row = 0;                                               // broken pages in a row, over all workers
     await Promise.all(Array.from({ length: WORKERS }, async () => {
       const p = await page.context().newPage(); let seen = [];
+      const asked = new Set(), settled = (r) => asked.delete(r);        // requests still waiting for their answer
+      p.on("request", (r) => asked.add(r)); p.on("requestfinished", settled); p.on("requestfailed", settled);
       p.on("pageerror", (e) => seen.push(`script error: ${e.message}`));
       p.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/Failed to load resource/.test(m.text())) seen.push(`console ${m.type()}: ${m.text().slice(0, 200)}`); });
       p.on("response", (r) => { if (r.status() >= 400) seen.push(`${r.status()} from ${new URL(r.url()).pathname}`); });
@@ -95,7 +97,14 @@ export async function openAll({ page, base, todo, problem, wait = WAIT_MS, giveU
         const { path, shows } = left.shift(); const wrong = []; const loose = seen.splice(0);
         for (const s of new Set(loose)) problem("between pages", s);
         try {
-          const got = await p.evaluate(visit, { path, shows, broken: SAYS_BROKEN.source, wait });
+          const look = { path, shows, broken: SAYS_BROKEN.source, wait };
+          let got = await p.evaluate(visit, look);
+          // a part of a page can stay blank, without a "Loading", while its data is on the way: wait for the answers and read the page again
+          for (const end = Date.now() + wait; asked.size && !got.late;) {
+            while (asked.size && Date.now() < end) await new Promise((r) => setTimeout(r, 25));
+            if (asked.size) { wrong.push(`no answer from ${new URL([...asked][0].url()).pathname} after ${wait / 1000} seconds`); asked.clear(); break; }
+            got = await p.evaluate(visit, { ...look, stay: true });
+          }
           const says = got.text.match(new RegExp(`.*(?:${SAYS_BROKEN.source}).*`))?.[0];
           if (!got.text.trim()) wrong.push("the page is empty");
           else if (says) wrong.push(`the page says: ${says.trim().slice(0, 160)}`);

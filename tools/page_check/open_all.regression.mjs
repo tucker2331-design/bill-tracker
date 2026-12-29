@@ -15,12 +15,14 @@ function draw() {
   const names = { M1: "Ann O'Neil", M2: "José Ruiz", "ocd/3": "Kim Lee" };
   const good = kind === "legislators" ? "<h1>" + names[id] + "</h1><a href='/bills/HB1'>HB1</a>" : "<h1>" + id.replace(/(\\D+)/, "$1 ") + "</h1><a href='/legislators/M1'>Ann O'Neil</a>";
   const html = { fine: good, late: "Loading…", empty: "", stuck: good + "<p>Loading…</p>", crash: "Something went wrong rendering this view.", lost: "HB7 is not in this session's bill list.",
-    other: "<h1>HB 99</h1>", hole: good + "<p>Sponsor: undefined</p>", script: good, warns: good, request: good, after: good, link: good + "<a href='/bills/HB404'>HB404</a>" }[how];
+    other: "<h1>HB 99</h1>", hole: good + "<p>Sponsor: undefined</p>", script: good, warns: good, request: good, after: good, part: good, silent: good, link: good + "<a href='/bills/HB404'>HB404</a>" }[how];
   if (kind === "bills") main.innerHTML = "<div class='card bv-pop'>" + html + "</div>";
   else if (kind === "legislators") { main.innerHTML = "<div class='lg-v6'></div>"; main.firstChild.attachShadow({ mode: "open" }).innerHTML = "<div>" + html + "</div>"; }
   else main.innerHTML = html;
   if (how === "late") setTimeout(() => { main.querySelector(".bv-pop").innerHTML = good; }, 300);
   if (how === "script") setTimeout(() => { throw new Error("planted"); });
+  if (how === "part") fetch("/api/slow").then(() => main.querySelector(".bv-pop").insertAdjacentHTML("beforeend", "<p>Members: undefined</p>"));      // a part that fills in later, badly
+  if (how === "silent") fetch("/api/never");
   if (how === "after") setTimeout(() => { throw new Error("planted late"); }, 400);
   if (how === "warns") console.warn("Legislators: read failed");
   if (how === "request") fetch("/api/gone");
@@ -31,6 +33,8 @@ let sheet = {};
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   if (u.pathname === "/api/sheet") { const a = sheet[`${u.searchParams.get("tab")}|${u.searchParams.get("tq").startsWith("select count") ? "count" : "rows"}`]; res.writeHead(a ? 200 : 502); return res.end(a ?? "no"); }
+  if (u.pathname === "/api/slow") return setTimeout(() => res.end("ok"), 700);
+  if (u.pathname === "/api/never") return;
   if (u.pathname.startsWith("/api")) { res.writeHead(500); return res.end(); }
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(u.pathname === "/favicon.ico" ? "" : SITE);
 });
@@ -56,6 +60,8 @@ for (const [how, want] of Object.entries({ empty: "the page is empty", stuck: "t
   script: "script error: planted", warns: "console warning: Legislators: read failed", request: "500 from /api/gone", link: "links to a page that does not exist: /bills/HB404" })) {
   for (const path of ["/bills/HB7", "/war-room/HB7", "/legislators/M2"]) is(`planted on ${path}: ${how}`, (await run({ [path]: how })).found.map(([w, s]) => [s === "script error: planted" || s.startsWith("console") || s.startsWith("500") ? path : w, s]), [[path, want]]);
 }
+is("a part that loads late, with no Loading, is waited for", (await run({ "/bills/HB7": "part" })).found, [["/bills/HB7", "a value is missing its text: undefined"]]);
+is("a request nobody answers is reported", (await run({ "/bills/HB7": "silent" })).found, [["/bills/HB7", "no answer from /api/never after 3 seconds"]]);
 is("an error after the very last page is still reported", (await run({ "/legislators/M1": "after" }, book(bills(1), [["M1", "Ann O'Neil"]]))).found, [["after the last page", "script error: planted late"]]);
 r = await run(Object.fromEntries(bills(60).map((b) => [`/bills/${b}`, "empty"])), book(bills(60)), { giveUp: 8, wait: 200 });
 is("everything broken: it stops early and the count says so", [r.opened.bills < 20, r.expected.bills, r.opened["war-room"], r.found.some(([, s]) => s.startsWith("opening stopped"))], [true, 60, 60, true]);
