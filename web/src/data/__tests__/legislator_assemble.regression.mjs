@@ -2,7 +2,7 @@
  *  row, the Legislators and Committee_Roster tabs and the per-district census files. Real files: Virginia's House
  *  chamber file and HD 1's neighbourhood file; the approved demo's own data for the shape the page reads. */
 import fs from "node:fs";
-import { STATS_HEADER, parseMemberStats, assemblePage, jobWords, contact } from "/tmp/legislator_assemble.mjs";
+import { STATS_HEADER, parseMemberStats, assemblePage, jobWords, contact, seatsNote } from "/tmp/legislator_assemble.mjs";
 import { unpackDetail } from "/tmp/legislator_detail.mjs";
 let pass = 0, fail = 0;
 const ok = (n, c, why = "") => { console.log(`  ${c ? "ok  " : "FAIL"} ${n}${c ? "" : " — " + why}`); c ? pass++ : fail++; };
@@ -36,10 +36,19 @@ const committees = [{ key: "House Rules", seats: [{ memberId: "H0219", role: "Me
 const words = { chamber: "House" }, txt = { foot: "f", where: "w" };
 const page = assemblePage({ me, stats: rec, members, committees, detail, chamber, prefix: { H: "House", S: "Senate" }, text: txt, words });
 const D = page.DATA;
-const html = fs.readFileSync("web/approved_designs/legislator_page/v9.html", "utf8");
+const html = fs.readFileSync("web/approved_designs/legislator_page/v10.html", "utf8");
 const demo = JSON.parse(html.match(/const DATA = (\{.*?\});\n/s)[1]);
 const used = Object.keys(demo).filter((k) => !(k in D));
 ok("every part of the approved page's DATA is there", !used.length, used.join());
+ok("no unfilled placeholder in the page a visitor sees: [date], [name]", !/class="(ph|sc)">\[/.test(html));
+{ // a member with no seat: which kind of none it is (2026-12-29)
+  const who = m("H0364", "House", "3"), cs = (chamber) => [{ key: "x", chamber, seats: [{ memberId: "H0002", role: "Member" }] }];
+  const said = [seatsNote(who, cs("House"), "src"), seatsNote(who, cs("Senate"), "src"), seatsNote(who, [], "src", "between sessions")];
+  ok("no seat: none for them, none for their chamber yet, and between sessions read differently", new Set(said).size === 3 && !said.includes("src"), said.join(" | "));
+  ok("a member with a seat keeps the source note, by an old id too", seatsNote(me, committees, "src") === "src" && seatsNote(m("H9", "House", "3", true, ["H0100"]), committees, "src") === "src");
+}
+ok("votes: the rule and the sessions read reach the page; an older row gives null", D.vote_rule === null
+  && assemblePage({ me, stats: { ...rec, vote_rule: { sessions: ["2026"], min: 40 } }, members, committees, detail, chamber, prefix: { H: "House", S: "Senate" }, text: txt, words }).DATA.vote_rule.min === 40);
 ok("body is the chamber's bill prefix", D.body === "H" && D.district === "001");
 ok("seats include an old member id's seat; chairs marked", D.seats.join("|") === "House Courts of Justice|House Rules" && D.chairs.join() === "House Courts of Justice", D.seats + " / " + D.chairs);
 ok("the other chamber: serving members only, by district", D.senators["040"]?.id === "S0040", JSON.stringify(D.senators["040"]));

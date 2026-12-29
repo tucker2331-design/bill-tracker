@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] ship | Legislator pages: every member's page opens, and every gap says why
+The unfinished parts are gone from the legislator page (made-up rows, empty tables) and small wording was fixed on Health, Team, Calendar and bill pages. Held to the owner's test first ("are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution"), it fell short, and was fixed before release.
+- **Decided:** yes, once it meets the standards ("yk my expectations and standards apply them and get it done"), [[ideas/legislator_portfolio]]
+- **Learned:** 61 members' pages were an error today, and failed reads were hidden, [[failures/assumptions_audit]] #226 and #227
+- **Ideas:** none
+- **Left over:** a real "Our history" (a contact log on the member's page) needs its own yes, [[ideas/legislator_portfolio]]
+
 ## [2026-12-29] cleanup | Old files, fixed problems and finished to-do lists moved out of the way
 First pass of the owner's standing "organizing" job. Two scripts nothing uses moved to `attic/`, two empty canvas files removed. No site, job or alarm changed.
 Also gave the 74 working pages that had none the plain questions they answer, so `brain.py map` lists every active page. On 18 test questions `find` put the right page in its first three 13 times, up from 11.

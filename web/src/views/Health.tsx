@@ -300,9 +300,9 @@ export function Health({ completeness, dataAsOf, unrecognisedOutcomes }: {
       <header className="pg"><h1>Health</h1></header>
       <div className="hx-verdict">
         <span className={`st${v.clean ? "" : " red"}`}>{v.clean ? "verified clean" : "not verified clean"}</span>
-        <span><b>{v.problems}</b> open problems</span>
-        <span><b>{v.wrong}</b> published values known wrong</span>
-        <span><b>{v.noResult}</b> instruments with no result</span>
+        <span><b>{v.problems}</b> open {v.problems === 1 ? "problem" : "problems"}</span>
+        <span><b>{v.wrong}</b> published {v.wrong === 1 ? "value" : "values"} known wrong</span>
+        <span><b>{v.noResult}</b> {v.noResult === 1 ? "instrument" : "instruments"} with no result</span>
         <span className="sub">as of {formatDate(new Date(), "date", STATE.timezone)}</span>
       </div>
 

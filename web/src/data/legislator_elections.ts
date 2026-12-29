@@ -26,6 +26,8 @@ export interface Elections {
   seat: string;
   president: { d: number; r: number; complete: boolean; missing: string } | null;
   missing: Record<string, string>;
+  none?: string;   // no results at all: the page says this once, in place of every empty year
+  failed?: boolean;   // `none` because the source did not answer, not because there is nothing: drawn as a problem
 }
 
 type Row = Record<string, string>;
@@ -88,10 +90,10 @@ export function buildElections(x: {
 }
 
 /** EL for a member whose state has no results source yet, or whose source did not answer: every year a hole. */
-export function noElections(years: string[], why: string): Elections {
+export function noElections(years: string[], why: string, failed = false): Elections {
   const hole = { hole: why };
   return {
     races: Object.fromEntries(years.map((y) => [y, { general: hole, primary: hole }])),
-    seat: `<span class="ph">${why.replace(/[&<>"]/g, "")}</span>`, president: null, missing: {},
+    seat: `<span class="ph">${why.replace(/[&<>"]/g, "")}</span>`, president: null, missing: {}, none: why, failed,
   };
 }
