@@ -1,8 +1,8 @@
 ---
 tags: [knowledge, lis, scraping, tooling]
-updated: 2026-04-18
+updated: 2026-12-29
 status: active
-answers: how to read a LIS page that needs a browser
+answers: how to read a LIS page that needs a browser | how many LIS pages may I open
 ---
 
 # LIS Bill-Details DOM Scraping
@@ -13,7 +13,7 @@ How to get tier-A ground truth from `lis.virginia.gov` when APIs are incomplete 
 
 Per `CLAUDE.md` and [[state/current_status]], LIS website is the **authoritative source** for calendar accuracy. Schedule API has gaps. HISTORY.CSV is raw but lacks committee meeting times. When accuracy questions cross what the APIs can answer, the website is the tiebreaker.
 
-The Claude-in-Chrome extension has been broken Anthropic-side since early April 2026. This page documents the headless-Chrome bypass that unblocks all LIS website audits until the extension is fixed.
+This page shows how to read one with headless Chrome. For votes and committee actions, LIS's own per-bill data usually answers without a page ([[knowledge/lis_api_reference]]).
 
 ## The SPA problem
 
@@ -73,15 +73,10 @@ The committee anchor (`<a href=".../committee-information/<CODE>/...">`) carries
 
 > **Parser gotcha (learned the hard way during crossover audit):** the description uses NESTED `<span>` tags. A naive regex like `<div class="history-event-description"><span>(.*?)</span></div>` fails — the inner `</span>` is followed by the outer `</span>`, then junk (`<button>`, `<div></div>`, etc.), then `</div>`. The minimal-match then spans across row boundaries. The correct approach: **split the DOM on `<div class="history-event-row">` boundaries first, then parse each row segment with narrower regexes.** The segment boundary guarantees no cross-row contamination. Pattern in `tools/crossover_audit/extract_truth.py`.
 
-## Parallel fetching
-
-See `tools/crossover_audit/fetch_bills.sh`. Key pattern:
-
-```bash
-xargs -P 8 -I {} bash -c 'fetch_one "$@"' _ {} < bill_list.txt
-```
-
-8 concurrent Chrome processes. Full crossover-week scan (~2,000 bills) runs in 15-25 min wall time. Retries on dumps < 15KB.
+## How many pages
+**One at a time, fewer than a dozen per job, noted in the log** ([[knowledge/lis_api_safety]], "manual probe"). The April 2026 audit opened about 2,000 pages, eight at a time, before that limit existed. Don't
+repeat it: `tools/crossover_audit/fetch_bills.sh` now fetches one page at a time and refuses a longer list. The audit's result is saved, so it needs no new fetch
+([[testing/crossover_audit]]).
 
 ## When NOT to use this
 

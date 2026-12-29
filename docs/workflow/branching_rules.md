@@ -1,6 +1,6 @@
 ---
 tags: [workflow, git]
-updated: 2026-04-16
+updated: 2026-12-29
 status: active
 answers: when do I make a new branch | can I push to a merged branch
 ---
@@ -26,6 +26,7 @@ Verify with:
 git branch --show-current
 gh pr view $(git branch --show-current) --json state -q .state
 ```
+In cloud threads: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=all" -q '.[0]|.state,.merged_at'`.
 
 If `MERGED` / `CLOSED` → new branch from main. If `OPEN` → push to current.
 
