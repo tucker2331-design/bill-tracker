@@ -19,6 +19,13 @@ function shownAt(n, file) {
   return ts.isJsxAttribute(at.parent) && SHOWN.has(at.parent.name.getText(file));
 }
 
+/** A place no reader sees: one side of a comparison, a `case`, a look-up by name, a name in a list of names, an argument handed to code. */
+function inCode(n, file) {
+  const p = n.parent;
+  return (ts.isBinaryExpression(p) && /^[!=]==?$/.test(p.operatorToken.getText(file))) || ts.isCaseClause(p) || ts.isElementAccessExpression(p)
+    || ts.isCallExpression(p) || (ts.isPropertyAssignment(p) && p.name === n);
+}
+
 /** Every text a page could show: words between tags, and any quoted text with a letter that isn't plainly code. */
 export function texts(source) {
   const out = [], file = ts.createSourceFile("x.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -31,7 +38,8 @@ export function texts(source) {
     if (ts.isJsxText(n)) put(n.text);
     else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
       const own = shownAt(n, file);
-      if (own || /\s/.test(n.text.trim()) || /^\p{Lu}\p{Ll}+$/u.test(n.text)) put(n.text);     // a sentence, or one capitalised word
+      const word = /^[\p{L}'’-]+[.…!?]?$/u.test(n.text) && !/\p{Ll}\p{Lu}/u.test(n.text);          // one plain word, not aCodeName or a_code_name
+      if (own || /\s/.test(n.text.trim()) || (word && (!inCode(n, file) || /^\p{Lu}\p{Ll}/u.test(n.text)))) put(n.text);
     } else if (ts.isTemplateExpression(n)) put([n.head.text, ...n.templateSpans.map((s) => "{}" + s.literal.text)].join(""));
     ts.forEachChild(n, visit);
   };
@@ -45,7 +53,7 @@ export function added(before, after) {
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const base = git("merge-base", process.argv[2], "HEAD").trim();
-  const read = (at, p) => { try { return git("show", `${at}:${p}`); } catch { return ""; } };
+  const read = (at, p) => (git("ls-tree", "--name-only", at, "--", p) ? git("show", `${at}:${p}`) : "");      // not there yet, or gone; anything else throws
   const paths = git("diff", "--name-only", "--no-renames", base, "HEAD", "--", "web/src").split("\n").filter((p) => /\.tsx?$/.test(p) && !p.includes("__tests__"));
   // all files together, so a sentence that only moved to another file is not new
   const now = paths.flatMap((p) => texts(read("HEAD", p))), was = paths.flatMap((p) => texts(read(base, p)));

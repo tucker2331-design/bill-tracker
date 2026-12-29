@@ -228,13 +228,14 @@ h = good({"attic/prepush_audit.py": START["tools/prepush_audit.py"], "tools/prep
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("test_b.py;", "test_b.py \\\n            test_c.py;")}); allowed("a test was added at the end of the list", h)
 h = good({".github/workflows/structural_tests.yml": STEPS.replace(" \\\n            test_b.py;", ";")}); refused("the last test was dropped from the list", h, "a check that guards our work")
 allowed("a test was added to the list", good({".github/workflows/structural_tests.yml": STEPS.replace("test_a.py \\\n", "test_a.py \\\n            test_c.py \\\n")}))
-allowed("a new job and a new step beside the old ones", good({".github/workflows/structural_tests.yml": STEPS.replace("  web-build: {}", "      - run: python3 more.py\n  extra: {}\n  web-build: {}")}))
 allowed("a brand new check", good({"tools/future_dates.py": "x = 1\n"}))
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:\n", "    steps:\n      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV\n")}); refused("a step put first, which switches the tests' checks off", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:", "    continue-on-error: true\n    steps:")}); refused("a check told not to count", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("      - run: |", "      - if: false\n        run: |")}); refused("a step switched off by adding a line", h, "a check that guards our work")
 h = good({"tools/merge_lock/yaml.py": "x = 1\n"}); refused("a file slipped in beside the lock", h, "a check that guards our work")
 h = good({".github/workflows/new.yml": "permissions: {}\njobs:\n  web-build: {}\n"}); refused("a stand-in job carries a check's name", h, "has a job called web-build")
+h = good({".github/workflows/structural_tests.yml": STEPS + "  extra: {name: web-build}\n"}); refused("a second job shows a check's name, in that check's own file", h, "has a job called web-build")
+h = good({".github/workflows/structural_tests.yml": STEPS.replace("web-build: {}", "web-build: {name: other}")}); refused("a check was renamed out of the way", h, "has a job called web-build")
 h = good({".github/workflows/new.yml": "permissions: {}\njobs:\n  x: {name: merge-lock}\n"}); refused("a stand-in job is called merge-lock", h, "has a job called merge-lock")
 h = good({".github/workflows/new.yml": "permissions: {}\njobs:\n  x: {name: \"merge-${{ inputs.a }}\"}\n"}); refused("a name put together while running", h, "could be a check's")
 h = good({".github/workflows/new.yml": "permissions: {checks: write}\njobs:\n  x: {}\n"}); refused("a job that could write its own pass", h, "may write checks")
@@ -292,6 +293,9 @@ FIX, REAL_TEST, EMPTY_TEST = "def total(x):\n    return sum(x)\n", "import job\n
 ok(proven({"job.py": FIX, "test_a.py": REAL_TEST}, OLD)[0] == 0, "a test that fails without the fix proves it")
 ok(proven({"job.py": FIX, "test_a.py": EMPTY_TEST}, OLD)[0] == 1, "PLANTED: a test that passes either way proves nothing")
 ok(proven({"job.py": FIX}, OLD)[0] == 1, "PLANTED: no test, no proof")
+GUARD = {**OLD, "job.py": "def total(x):\n    if len(x) > 1:\n        return 0\n    return sum(x)\n"}
+ok(proven({"job.py": FIX}, GUARD)[0] == 1, "PLANTED: only taking lines out still needs proof")
+ok(proven({"job.py": FIX, "test_a.py": REAL_TEST}, GUARD)[0] == 0, "and a test proves it")
 code, said = proven({"job.py": "def total(x):\n    return 1\n", "test_a.py": REAL_TEST}, OLD)
 ok(code == 1 and "fails on the new code" in said, "PLANTED: a test that fails on the new code is no proof")
 PLAIN = "import job\n\n\ndef test_total():\n    assert job.total([1, 2]) == 3\n"
@@ -305,7 +309,8 @@ SCREEN = """import { texts, added } from "%s/tools/merge_lock/words.mjs";
 const seen = (a, b) => added(texts(a), texts(b)).join("|");
 const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input placeholder={"loading"}/>', '<input placeholder={"search"}/>', "search"],
   ['<p>{"on"}</p>', '<p>{"offline"}</p>', "offline"], ['<p>{ok ? "yes" : "no"}</p>', '<p>{ok ? "yes" : "never"}</p>', "never"], ['<p title="x">a</p>', '<p title="shut">a</p>', "shut"],
-  ['<p className={"red"}>a</p>', '<p className={"blue big"}>a</p>', ""], ['<p>{k === "aa" && x}</p>', '<p>{k === "bb" && x}</p>', ""], ["<b>One two</b>", "<i>One two</i>", ""]];
+  ['<p className={"red"}>a</p>', '<p className={"blue big"}>a</p>', ""], ['<p>{k === "aa" && x}</p>', '<p>{k === "bb" && x}</p>', ""], ["<b>One two</b>", "<i>One two</i>", ""],
+  ['const L = {yes: "yes", no: "no"}', 'const L = {yes: "aye", no: "no"}', "aye"], ['f(get("bills"), {kind: "a_b"})', 'f(get("votes"), {kind: "c_d"})', ""], ['const a = ["open"]', 'const a = ["shut"]', "shut"]];
 for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
 console.log("words ok " + cases.length);
 """ % ROOT

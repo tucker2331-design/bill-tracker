@@ -59,31 +59,6 @@ def only_adds_tests(f: dict) -> bool:
     return bool(f["plus"]) and all(LIST_LINE.match(x) for x in plus) and not f.get("ignores")
 
 
-def only_adds_checks(old: dict, new: dict) -> bool:
-    """A workflow edit that leaves every job, step and setting there was as it was, and only adds. `on` may only watch more paths."""
-    def rest(d, *skip):
-        return {k: v for k, v in d.items() if k not in skip}
-    if rest(old, "on", True, "jobs") != rest(new, "on", True, "jobs"):
-        return False
-    a, b = (d.get("on", d.get(True)) for d in (old, new))
-    if a != b:
-        if not (isinstance(a, dict) and isinstance(b, dict) and list(a) == list(b)):
-            return False
-        for k in a:
-            x, y = a[k] or {}, b[k] or {}
-            if x != y and not (rest(x, "paths") == rest(y, "paths") and set(x.get("paths", [])) <= set(y.get("paths", ())) and "paths" in x
-                               and not any(p.startswith("!") for p in set(y["paths"]) - set(x["paths"]))):
-                return False
-    for name, was in old["jobs"].items():
-        now = new["jobs"].get(name)
-        if now is None or rest(was, "steps") != rest(now, "steps"):
-            return False
-        before = was.get("steps", [])
-        if now.get("steps", [])[:len(before)] != before:        # a new step goes last: one put earlier can change what the old ones do
-            return False
-    return True
-
-
 def loosened(files: list[dict]) -> list[str]:
     """Changes to what judges us that could let more through. Adding a test or a watched path to a list is the one kind that can't."""
     out = []
@@ -91,7 +66,7 @@ def loosened(files: list[dict]) -> list[str]:
         if TEST.search(f["path"]) and f["status"] == "removed":
             out.append(f"it deletes a test ({f['path']})")
         for p in {f["path"], f.get("was") or f["path"]}:
-            a_list = f["status"] == "modified" and p.startswith(".github/") and (only_adds_tests(f) or f.get("only_adds"))
+            a_list = f["status"] == "modified" and p.startswith(".github/") and only_adds_tests(f)
             brand_new = f["status"] == "added" and not p.startswith("tools/merge_lock/")       # a new check can't loosen an old one
             if JUDGES.search(p) and not a_list and not brand_new:
                 out.append(f"it changes a check that guards our work ({p})")
@@ -104,7 +79,9 @@ def impostors(files: list[dict]) -> list[str]:
     for f in files:
         home = f["path"].rsplit("/", 1)[-1]
         if f["path"].startswith(".github/workflows/") and f["status"] != "removed":
-            out += [f"{f['path']} has a job called {j}" for j in f.get("jobs") or ["(unreadable)"] if j == "(unreadable)" or RESERVED.get(j, home) != home]
+            for key, name in f.get("jobs") or [("(unreadable)", "")]:      # a check's name belongs to one job: the one with that key, in its own file
+                bad = key == "(unreadable)" or RESERVED.get(key, home) != home or (name in RESERVED and name != key) or (key in RESERVED and name != key)
+                out += [f"{f['path']} has a job called {name if name in RESERVED else key}"] if bad else []
             if home != "merge_lock.yml":
                 out += [f"{f['path']} {p}" for p in f.get("powers", [])]
     return out

@@ -99,17 +99,16 @@ def files(main: str, head: str) -> list[dict]:
             text = run("git", "show", f"{head}:{path}")
             f["ignores"] = bool(re.search(r"paths-ignore|branches-ignore", text))
             f["jobs"], f["powers"] = workflow(text)
-            f["only_adds"] = kind == "M" and only_adds(run("git", "show", f"{base}:{path}"), text)
         out.append(f)
     return out
 
 
-def workflow(text: str) -> tuple[list[str], list[str]]:
-    """(the names its jobs can show as, the powers it has that could forge a check)"""
+def workflow(text: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """([(a job's key, the name it shows as)], the powers it has that could forge a check)"""
     try:
         doc = yaml.safe_load(text)
         jobs = doc["jobs"]
-        names = [str(x) for k, j in jobs.items() for x in (k, j.get("name", k))]
+        names = [(str(k), str(j.get("name", k))) for k, j in jobs.items()]
         powers = []
         for who in (doc, *jobs.values()):
             may = who.get("permissions", None if who is doc else {})
@@ -119,20 +118,13 @@ def workflow(text: str) -> tuple[list[str], list[str]]:
                 powers.append("may write checks")
             if "environment" in who and OWNER_ENV in str(who["environment"]):
                 powers.append("uses the owner's approval step")
-        for x in names:         # a name filled in while running is fine only when what is fixed in it rules out a check's name
+        for _, x in names:       # a name filled in while running is fine only when what is fixed in it rules out a check's name
             shape = "".join(".*" if part.startswith("${{") else re.escape(part) for part in re.split(r"(\$\{\{.*?\}\})", x))
             if "${{" in x and any(re.fullmatch(shape, r) for r in rules.RESERVED):
                 powers.append("has a job whose name, worked out while running, could be a check's")
         return names, sorted(set(powers))
     except (yaml.YAMLError, KeyError, TypeError, AttributeError):
-        return ["(unreadable)"], []
-
-
-def only_adds(old: str, new: str) -> bool:
-    try:
-        return rules.only_adds_checks(yaml.safe_load(old), yaml.safe_load(new))
-    except (yaml.YAMLError, KeyError, TypeError, AttributeError):
-        return False
+        return [("(unreadable)", "")], []
 
 
 def shown(asks: list[str], comment: str) -> str:

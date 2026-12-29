@@ -56,10 +56,10 @@ def passes(test: str, cwd: str) -> bool:
     return r.returncode == 0
 
 
-def verdict(changed: list[tuple[str, str, int]], fails_on_old: list[str], fails_on_new: list[str], tests: list[str]) -> tuple[bool, str]:
-    live = [p for s, p, plus in changed if rules.is_live(p) and s != "D" and plus]
+def verdict(changed: list[tuple[str, str]], fails_on_old: list[str], fails_on_new: list[str], tests: list[str]) -> tuple[bool, str]:
+    live = [p for s, p in changed if rules.is_live(p) and s != "D"]
     if not live:
-        return True, "No live code is added, so there is nothing to prove"
+        return True, "No live code is added or changed, so there is nothing to prove"
     if fails_on_new:
         return False, "A changed test fails on the new code: " + ", ".join(fails_on_new)
     if fails_on_old:
@@ -72,15 +72,14 @@ def main(argv: list[str]) -> int:
     changed = []
     for ln in git("diff", "--name-status", "--no-renames", base, "HEAD").splitlines():
         s, p = ln.split("\t", 1)
-        plus = git("diff", "--numstat", "--no-renames", base, "HEAD", "--", p).split("\t")[0]
-        changed.append((s, p, 0 if plus == "0" else 1))
-    tests = [p for s, p, _ in changed if s != "D" and rules.TEST.search(p) and not p.startswith("goldens/") and commands(p)]
+        changed.append((s, p))
+    tests = [p for s, p in changed if s != "D" and rules.TEST.search(p) and not p.startswith("goldens/") and commands(p)]
     old_bad, new_bad = [], []
-    if any(rules.is_live(p) for _, p, _ in changed) and tests:
+    if any(rules.is_live(p) for _, p in changed) and tests:
         old = os.path.join(tempfile.mkdtemp(prefix="old_"), "repo")
         git("worktree", "add", "--detach", old, base)
         try:
-            for s, p, _ in changed:                  # the new tests and saved answers, on the old code
+            for s, p in changed:                  # the new tests and saved answers, on the old code
                 if s != "D" and rules.TEST.search(p):
                     os.makedirs(os.path.dirname(os.path.join(old, p)) or old, exist_ok=True)
                     shutil.copy2(p, os.path.join(old, p))

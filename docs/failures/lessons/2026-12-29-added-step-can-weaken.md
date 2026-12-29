@@ -1,2 +1,0 @@
-## [2026-12-29] "It only adds" was taken to mean "it can't loosen"
-**Codex, PR 433, before it merged.** A new step in a job was let through without a yes as long as the old steps were untouched, but a step placed before them can switch off what they do, for instance by turning Python's assertions off. **Rule:** an addition is harmless only where it can't reach what was there, so a new step may only go last.

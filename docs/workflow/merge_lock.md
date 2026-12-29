@@ -21,7 +21,7 @@ GitHub refuses a merge to `main` unless the check `merge-lock` is green on the p
 | Every finding is answered | Each has a reply from us of at least a short sentence. The lock can't tell a good answer from a bad one |
 | Every check is green | The four required ones must have passed; any other that ran must not be red, Semgrep included |
 | It is proven (`proof`) | When code behind a page, alarm or saved data changes, a test in the change must fail on the old code and pass on the new. The lock runs both itself. Settings, saved data and database files are reviewed but need no test |
-| The owner said yes | Only for new or changed words on screen (`words`; a reading that breaks is a no, not an ask), a changed stylesheet, picture or approved design, or a change to the lock or another check that guards our work, a deleted test included. Adding a check, a job or a test needs none |
+| The owner said yes | Only for new or changed words on screen (`words`; a reading that breaks is a no, not an ask), a changed stylesheet, picture or approved design, or a change to the lock or another check that guards our work, a deleted test included. Adding a test to a list, or a new check in a file of its own, needs none |
 
 Notes-only changes (`.md`, and pictures in `docs/`) need the four checks and nothing else. That is read from the files; there is no label. `CLAUDE.md`, `REVIEW.md` and
 the skills are not notes. An exact undo of one of the last 50 merges needs no review, so a bad change can come out fast.
