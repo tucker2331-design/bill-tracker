@@ -2,7 +2,7 @@
 tags: [workflow, deploy, hosting, cloudflare, va]
 updated: 2026-12-29
 status: active
-open_loop: the owner's two Cloudflare settings that stop needless site builds are not switched on yet
+open_loop: the skip list in Cloudflare's Build watch paths, which stops notes-only site builds, is not switched on yet
 answers: how does the site get published | why is a merged change not live yet | which pushes rebuild a site | how is the site deployed to Cloudflare | what are the Cloudflare build settings
 ---
 
@@ -16,21 +16,22 @@ answers: how does the site get published | why is a merged change not live yet |
 | Pennsylvania | `bill-tracker-pa` | `npm run build:pa` | `npx wrangler deploy --config wrangler.pa.toml` | `wrangler.pa.toml` |
 | California | `bill-tracker-ca` | `npm run build:ca` | `npx wrangler deploy --config wrangler.ca.toml` | `wrangler.ca.toml` |
 
-Virginia's two commands are read from the repo (`package.json`, `wrangler.toml`), not from its Cloudflare settings page, which the repo can't see. Pennsylvania's and California's were noted when the owner set them.
+All six commands were read off each site's Cloudflare settings page on 2026-12-29. On all three the production branch is `main`, the root directory is `/`, and production builds are on.
 - Each site's own pieces: [[architecture/multi_state_config]]; California's steps, the model for a new state: [[knowledge/ca_pubinfo]].
 - Whether a site runs reviewed, current code is checked by itself: [[architecture/site_probe]].
 - Never accept Cloudflare's offer to rename `wrangler.toml` for another state: that file is Virginia's.
 
-## Which pushes rebuild a site (repo half done 2026-12-29; Cloudflare half waits on the owner)
+## Which pushes rebuild a site (repo half done 2026-12-29; first Cloudflare setting done, second waits on the owner)
 Cloudflare's free plan runs one build at a time for all three sites. Every push starts builds, notes included, and Virginia's comes last, so a newer push keeps replacing it. On 2026-12-29 Virginia's site stayed on the 17:19 UTC
 merge while PR 418, which changes pages, waited.
 
 **Over 45 merges in 23 hours (Dec 28 to 29):** 5 changed anything a site is built from. Virginia got 25 builds, California 31 and Pennsylvania 40. California also got 50 builds for unmerged branches (counted on the newest 20 pull
 requests). All of those failed, and they took 96 of the 290 minutes. The free plan gives 3,000 build minutes a month.
 
-**The owner's two steps** (each Worker → Settings → Build). By Cloudflare's docs these can be set there or through its API with a key, never in `wrangler.toml`.
-1. California: untick **Enable Preview Builds** under Branch control. Virginia and Pennsylvania have no branch builds.
-2. All three, once this change is on `main`: under **Build watch paths**, leave Include as `*` and put the lines of `tools/verification/site_build_skips.txt` in Exclude. To undo, clear Exclude.
+**Two Cloudflare settings** (each Worker → Settings → Builds, which has a Production tab and a Previews Base tab). By Cloudflare's docs these can be set there or through its API with a key, never in `wrangler.toml`.
+1. **Done 2026-12-29, about 18:40 UTC**, in the owner's Chrome at their request. California: **Previews Base** tab, **Builds for Preview branches**, was on, now off, and still off after a reload. (Cloudflare used to call it "Enable Preview
+   Builds" under Branch control.) To undo, switch it back on. It was already off for Virginia and Pennsylvania.
+2. **Not done.** All three: **Production** tab, **Build watch paths**. On 2026-12-29 each site had Include `*` and an empty Exclude. Leave Include as it is and put the lines of `tools/verification/site_build_skips.txt` in Exclude. To undo, clear Exclude.
 
 **Why a list of what to skip, not of what to build:** anything new or forgotten still builds. Listing what to build would quietly miss the next new file. On the same 45 merges the list leaves 7 builds for each site, and all 5 real
 changes are among them.
