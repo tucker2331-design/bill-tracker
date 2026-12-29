@@ -19,11 +19,11 @@ function shownAt(n, file) {
   return ts.isJsxAttribute(at.parent) && SHOWN.has(at.parent.name.getText(file));
 }
 
-/** A place no reader sees: one side of a comparison, a `case`, a look-up by name, a name in a list of names, an argument handed to code. */
+/** A place no reader sees: one side of a comparison, a `case`, a look-up by name. A word handed to a function counts: it may well show it. */
 function inCode(n, file) {
   const p = n.parent;
   return (ts.isBinaryExpression(p) && /^[!=]==?$/.test(p.operatorToken.getText(file))) || ts.isCaseClause(p) || ts.isElementAccessExpression(p)
-    || ts.isCallExpression(p) || (ts.isPropertyAssignment(p) && p.name === n);
+    || (ts.isPropertyAssignment(p) && p.name === n);
 }
 
 /** Every text a page could show: words between tags, and any quoted text with a letter that isn't plainly code. */

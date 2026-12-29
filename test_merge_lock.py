@@ -310,7 +310,8 @@ const seen = (a, b) => added(texts(a), texts(b)).join("|");
 const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input placeholder={"loading"}/>', '<input placeholder={"search"}/>', "search"],
   ['<p>{"on"}</p>', '<p>{"offline"}</p>', "offline"], ['<p>{ok ? "yes" : "no"}</p>', '<p>{ok ? "yes" : "never"}</p>', "never"], ['<p title="x">a</p>', '<p title="shut">a</p>', "shut"],
   ['<p className={"red"}>a</p>', '<p className={"blue big"}>a</p>', ""], ['<p>{k === "aa" && x}</p>', '<p>{k === "bb" && x}</p>', ""], ["<b>One two</b>", "<i>One two</i>", ""],
-  ['const L = {yes: "yes", no: "no"}', 'const L = {yes: "aye", no: "no"}', "aye"], ['f(get("bills"), {kind: "a_b"})', 'f(get("votes"), {kind: "c_d"})', ""], ['const a = ["open"]', 'const a = ["shut"]', "shut"]];
+  ['const L = {yes: "yes", no: "no"}', 'const L = {yes: "aye", no: "no"}', "aye"], ['f({kind: "a_b"})', 'f({kind: "c_d"})', ""],
+  ['<p>{opt("full", "All")}</p>', '<p>{opt("full", "everything")}</p>', "everything"], ['const a = ["open"]', 'const a = ["shut"]', "shut"]];
 for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
 console.log("words ok " + cases.length);
 """ % ROOT
