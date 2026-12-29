@@ -8,7 +8,7 @@ run-name: "PA · Votes · Update ${{ (github.event_name == 'schedule' || inputs.
 # Source: Pennsylvania's one bulk export, through the hourly fetch cache the bill job uses. Internal: no page shows any of it, and the logs print counts only.
 on:
   schedule:
-    - cron: "47 10 * * *"         # early morning in Harrisburg: a bill filed yesterday is forecast today
+    - cron: "47 10 * * *"         # GitHub starts it hours late (docs/knowledge/lis_api_safety.md): a bill filed yesterday is forecast today
   workflow_dispatch:
     inputs:
       mode:

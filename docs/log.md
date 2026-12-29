@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] test | How late GitHub starts a daily job
+Asked while building a warning for a day the forecast record never runs. Earlier notes said daily jobs arrive on time; they don't.
+- **Decided:** none
+- **Learned:** daily jobs run every day but typically 4.5 to 9 hours late, and never more than 32.9 hours apart, [[knowledge/lis_api_safety]]; Virginia's night run can't rely on GitHub's schedule, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** the missed-day warning waits for a yes, [[testing/forecast_log]]
+
 ## [2026-12-29] test | The forecast record's first real runs
 A trial on last session's bills, then a real run, which correctly saved nothing because the 2027 session isn't listed yet.
 - **Decided:** none

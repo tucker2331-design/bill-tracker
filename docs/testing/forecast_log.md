@@ -60,7 +60,8 @@ Pennsylvania 2025-26 and Virginia 2026, each cut back to what was known on the d
 
 ## Run it at night, not in the morning
 Virginia often votes on a bill the day after approving it. A run after the day's votes and before midnight would have been in time for all 3,857 next votes in 2026 (2,868 in 2025); a next-morning run for 93% (92%). Money committee: 98% against 93%
-in 2026. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2025-26 did so within a day of filing.
+in 2026. **GitHub's own schedule can't promise that:** it starts daily jobs 4.5 to 9 hours late as a rule ([[knowledge/lis_api_safety]]), so Virginia's half needs Cloudflare's clock.
+Pennsylvania's job, set for 5:47 in the morning Eastern, will usually start around midday or in the afternoon. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2025-26 did so within a day of filing.
 
 ## The early warnings
 - **Worse than testing.** Each answer is held against how often past forecasts that sure came true (`expected.json`, every number year-ahead), one value per bill. It rings at 3 standard errors beyond a normal session's drift, on 60 bills or more.
@@ -85,4 +86,4 @@ in 2026. Pennsylvania is not in a hurry: 46 of the 1,213 bills that got out in 2
 - **Off:** Virginia. Its run is in `run_va.py`, which no job starts. It reads what the War Room's 2027 job reads (PR 396), which has no yes yet.
 - **A trial run** (`trial` in the job's menu) does everything for real on whatever session is current, in tabs ending `_Trial` and seals named `pa-trial`, so the record itself stays clean.
 - **Why Virginia has a file of its own:** the source check follows every import of a scheduled job, and one shared file made Pennsylvania's job look as if it read Virginia's files. It still sees one false link (a function named `features` in a locked Pennsylvania file, taken for the Virginia file of that name), so `VA.closed_session_files` is in the source register. The job itself reads none of those.
-- **Not watched:** a failed run tells Slack, but if GitHub never starts the job, nothing says so. It is kept off the sites' Health pages, because those are for what visitors see.
+- **Not watched yet:** a failed run tells Slack, but if GitHub never starts the job, nothing says so. A watch for that is built and tested on a branch, and waits for a yes. It is kept off the sites' Health pages, because those are for what visitors see.
