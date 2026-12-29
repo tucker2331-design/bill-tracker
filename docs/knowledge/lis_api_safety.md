@@ -192,7 +192,7 @@ tick by `cadence.profile_for()` and baked into the site at build (`web/vite.conf
 
 The source's own floor always wins. Quiet hours (23:00–06:00 ET), jitter, conditional fetch and the request cap
 apply at every speed. A missing/unreadable file or unknown word reads `fast` (printed). **Set 2026-11-18:** VA daily,
-CA daily, NY daily (its job is already a daily cron), PA fast. Health: a speed with a promised interval sets the
+CA daily, NY daily (its job is already a daily cron), PA fast. **PA forecast record** (`forecast_log.yml`, 2026-12-29): started at 5:45 am Eastern by Cloudflare (`worker/daily.js`), with GitHub's 10:47 UTC schedule as the backup; one working run a day, the same export through the same hourly cache, never beside the bill job. Health: a speed with a promised interval sets the
 data-age limit to 1.25 × interval + 7 quiet hours (daily → 37 h; a daily source like CA → 37 h at any speed), so a
 switch never raises a false "stale"; `fast`/`slow` keep the learned rhythm. `test_states.py` pins that the site's and
 the jobs' speed tables agree; `cadence_test.py` (62 checks) pins the floors and their order.
@@ -201,7 +201,9 @@ the jobs' speed tables agree; `cadence_test.py` (62 checks) pins the floors and 
 GitHub's cron drops most frequent ticks (the reason VA's ticks moved to Cloudflare, 2026-11-02), and the Cloudflare
 tick offers only `calendar_worker.yml` and `bill_tracker.yml` (`worker/ticks.js` `TICK_WORKFLOWS`). PA's job
 (`23 * * * 1-5`, speed `fast` = hourly on weekdays) ran **31 times in 17 weekdays (1.8 a weekday, promised 24)**,
-Nov 23 → Dec 15; in the last 48 h, 2 of 46 expected. Daily and weekly crons arrive (CA, NY, sentinels: all on time).
+Nov 23 → Dec 15; in the last 48 h, 2 of 46 expected. Daily and weekly crons arrive, but late.
+**A daily GitHub job runs every day, hours late (measured 2026-12-29):** 465 scheduled runs of 8 daily jobs, up to 100 days each. No day was skipped for good, but a run
+typically started 4.5 to 9 hours after its time, at worst 22.6, and the longest gap between two runs was 32.9 hours. A job that must run at a certain hour has to be started by Cloudflare's clock, which starts Virginia's two within minutes.
 **Health does not flag it:** at `fast`, PA's data-age limit is the learned rhythm (`rhythmLimitHours`: ≥ 2 × the median
 gap), which has learned the slow pace. **Owner call, two honest options:** (a) set PA to `daily` in
 `cadence_profiles.json` (matches what runs; Health then gets a real 37 h limit) — free; or (b) offer PA's job from the

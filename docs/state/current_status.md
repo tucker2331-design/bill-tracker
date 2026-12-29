@@ -21,7 +21,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
   there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
-  a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
+  a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
   ([[ideas/state_baseline_parity]], [[audits/ACTIVE_CODEBASE_AND_PREDICTION_AUDIT]]).
 
@@ -36,6 +36,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | Virginia's member vote calls are blank for 2027 bills: the job only replays 2026. Build the 2027 run? | Jan 13 | [[ideas/war_room_scoping]] |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
+| Forecasts: the daily record is on for Pennsylvania. Also save its co-sponsor lists as they change, so signing dates are known? Recommended yes | **early January** | [[testing/forecast_log]] |
 | Forecasts: may AI read each bill's summary to improve them? It gave the largest gain on hard votes, but reads text, which our rules keep off the site | none | [[testing/first_vote]] |
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |

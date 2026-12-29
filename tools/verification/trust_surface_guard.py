@@ -169,6 +169,7 @@ OTHER_STATE_JOBS = {
     # take it off; assumptions_audit #153). Its workflow and its own CI keep running unchanged.
     "ny_bill_tracker.yml": "New York's pipeline — not Virginia's trust surface (owner 2026-11-01)",
     "ca_bill_tracker.yml": "California's site (own spreadsheet, own Health) — owner 2026-11-18",
+    "forecast_log.yml": "Pennsylvania's internal forecast record: no site reads it, and a failed run tells Slack — owner 2026-12-29",
 }
 
 

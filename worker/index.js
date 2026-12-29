@@ -30,6 +30,7 @@ import { handleSheet } from "./sheets.js";
 import { CSRF_HEADER, clearCookie, createSession, endSession, lookupSession, readCookie } from "./session.js";
 import { validateContact } from "./contacts.js";
 import { runAlerts } from "./alerts.js";
+import { startDaily } from "./daily.js";
 import { changePosition, listPositions, positionHistory, validateChange } from "./positions.js";
 import { offerTicks, TICK_STATE } from "./ticks.js";
 
@@ -381,6 +382,13 @@ export default {
       if (t.failed.length) errors.push(new Error(`tick dispatch failed: ${t.failed.join(" | ")}`));
     } catch (err) {
       console.error("ticks_error", err && err.stack ? err.stack : String(err));
+      errors.push(err);
+    }
+    try {
+      const d = await startDaily(env, event.scheduledTime);
+      if (d.failed.length) errors.push(new Error(`daily start failed: ${d.failed.join(" | ")}`));
+    } catch (err) {
+      console.error("daily_error", err && err.stack ? err.stack : String(err));
       errors.push(err);
     }
     if (errors.length) throw errors[0];

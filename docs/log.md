@@ -8,6 +8,55 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
+Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
+- **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]
+- **Learned:** how both were rehearsed, and what they can't catch, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** none
+
+## [2026-12-29] test | How late GitHub starts a daily job
+Asked while building a warning for a day the forecast record never runs. Earlier notes said daily jobs arrive on time; they don't.
+- **Decided:** none
+- **Learned:** daily jobs run every day but typically 4.5 to 9 hours late, and never more than 32.9 hours apart, [[knowledge/lis_api_safety]]; Virginia's night run can't rely on GitHub's schedule, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** the missed-day warning waits for a yes, [[testing/forecast_log]]
+
+## [2026-12-29] test | The forecast record's first real runs
+A trial on last session's bills, then a real run, which correctly saved nothing because the 2027 session isn't listed yet.
+- **Decided:** none
+- **Learned:** the real sheet and the real GitHub seal both work; a second day's entry and a real score are still unproven, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** look at the first run that saves 2027 bills, [[testing/forecast_log]]
+
+## [2026-12-29] build | The forecast record runs daily for Pennsylvania
+The owner said yes to saving, sealing and scoring the 2027 forecasts every day. A trial on the real sheet saved, read back and sealed 2,981 forecasts. Nothing on any site changed.
+- **Decided:** yes to the daily job; Pennsylvania first, co-sponsor lists and Virginia off until each has its own yes, [[testing/forecast_log]]
+- **Learned:** none
+- **Ideas:** none
+- **Left over:** Virginia's half after the War Room's 2027 job, and the co-sponsor lists, [[testing/forecast_log]]
+
+## [2026-12-29] build | A record of every 2027 forecast, sealed before the vote (switched off)
+Saves, seals, scores and watches the locked forecasts in Virginia and Pennsylvania, and keeps Pennsylvania's co-sponsor lists as they change. Rehearsed on past sessions. Nothing runs and nothing on any site changed.
+- **Decided:** none; the owner decides whether it runs, [[testing/forecast_log]]
+- **Learned:** a Virginia run has to be at night, or it misses the 7% of next votes held the day after; a warning without room for normal drift would ring in ordinary sessions; three locked forecasts needed newer software than our jobs use, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** the job file, in a draft pull request until the owner says yes, [[testing/forecast_log]]
+
+## [2026-12-29] research | Can the site use the AI a customer already pays for?
+The owner's R&D question. Anthropic's page was read in full; OpenAI's and Google's only through search extracts, because those sites are blocked from here.
+- **Decided:** none
+- **Learned:** Claude and Gemini don't allow it; ChatGPT does only for apps it accepts, [[knowledge/customers_own_ai]]
+- **Ideas:** the owner's sign-in idea, and turning it round so their AI connects to us, [[ideas/idea_list]]
+- **Left over:** read OpenAI's pages in full before applying, [[knowledge/customers_own_ai]]
+
+## [2026-12-29] research | Redlines: getting the AI's lines into the site without a chore
+The owner asked how the lines an AI picks reach our system without burdening people. Checked on the nine saved chat answers; nothing built.
+- **Decided:** none
+- **Learned:** all 190 quoted lines matched the bill word for word, so one pasted answer could be read without tagging; after the governor's changes, one or two lines per answer changed, [[testing/redlines_stage1]]
+- **Ideas:** the owner's question and the suggested answer, [[ideas/idea_list]]
+- **Left over:** two teammates trying it on a bill each, [[testing/redlines_stage1]]
+
 ## [2026-12-28] fix | The causes that repeat, looked for in every state's code
 Read all 223 bugs, picked four causes that keep coming back, and searched every job for each. Also: Virginia's 2027 actions are kept when 2028 opens. Nothing looks different today.
 - **Decided:** none; one Health line for uncounted problems waits for the owner, [[state/current_status]]
