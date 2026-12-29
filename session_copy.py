@@ -70,8 +70,19 @@ def read(ws) -> List[List[Any]]:
     return tidy(ws.get_values(value_render_option="UNFORMATTED_VALUE"))
 
 
+def _own_note(cell: Any) -> bool:
+    """A job's summary cell: a JSON object. It is rewritten on every run, a refused one included."""
+    return isinstance(cell, str) and cell.startswith("{") and cell.endswith("}")
+
+
 def fingerprint(grid: Sequence[Sequence[Any]]) -> str:
-    return hashlib.sha256(json.dumps(tidy(grid), ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+    """Of the session's data, to tell whether a tab is already saved. The summary cells in the first row are left out: a refused run stamps
+    itself there, and counting that as a change would copy the whole tab again on every retry until the archive is full. (The copy itself
+    has the summary, and `difference` proves every cell of it.)"""
+    rows = tidy(grid)
+    if rows:
+        rows = tidy([["" if _own_note(c) else c for c in rows[0]]] + rows[1:])
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def difference(a: List[List[Any]], b: List[List[Any]]) -> str:
@@ -161,7 +172,10 @@ def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence
         raise NotSaved(f"{session!r} is not a session of {state}")
     archive, ops = book_of(sheet, ARCHIVE_ID), book_of(sheet, OPS_ID)
     list_ws = _list_tab(ops)
-    mine = [r for r in listed(list_ws.get_all_values()) if r["State"] == state and r["Session"] == session]
+    list_grid = list_ws.get_all_values()
+    if not list_grid or not any(list_grid[0]):
+        raise NotSaved(f"{LIST_TAB} has no header row")
+    mine = [r for r in listed(list_grid) if r["State"] == state and r["Session"] == session]
     tabs = [w for w in sheet.worksheets() if w.title not in LOGS and w.title not in skip]
     if not tabs:
         raise NotSaved(f"{state}'s sheet has no tab to save")
@@ -185,7 +199,8 @@ def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence
             name, n = f"{base} {n}", n + 1
         fp, rows = _copy_one(ws, archive, name)
         used, names = used + size, names | {name}
-        list_ws.append_row([state, session, ws.title, ARCHIVE_ID, name, f"{now:%Y-%m-%dT%H:%M:%SZ}", rows, fp], value_input_option="RAW")
+        line = dict(zip(LIST_HEADER, [state, session, ws.title, ARCHIVE_ID, name, f"{now:%Y-%m-%dT%H:%M:%SZ}", rows, fp]))
+        list_ws.append_row([line.get(str(h).strip(), "") for h in list_grid[0]], value_input_option="RAW")   # in the list's own column order
         note = " (the listed copy was missing or changed)" if same else " (changed since the last copy, which is kept)" if old else ""
         out.append(f"{ws.title}: saved as '{name}', {rows} rows, every cell matches{note}"
                    + ("; IT HOLDS NO ROWS under its header" if rows <= 1 else ""))

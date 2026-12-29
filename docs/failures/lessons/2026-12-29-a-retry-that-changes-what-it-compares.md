@@ -1,0 +1,4 @@
+## [2026-12-29] A refused run changed the very tab the next run compared
+Two findings by Codex on PR 434 (`session_copy.py`), both real.
+1. **The refusal was written into the thing being fingerprinted.** When a later tab failed, the job stamped the refusal on the bill tab's own summary cell. The next run saw a "changed" bill tab and copied all of it again, every hour, until the shared archive was full and nothing could be saved. **Lesson:** when a retry skips finished work by comparing fingerprints, leave our own bookkeeping out of the fingerprint. The test must run the refusal the way the job does, stamp included; mine called the gate without the stamp.
+2. **Read by name, written by position.** The list's columns were found by name when read, but a new row was written in the original order. Columns moved by a person would have made every later line wrong while the job said "saved". **Lesson:** if reading allows columns to move, writing must follow the same header.

@@ -3,6 +3,7 @@
 import copy
 import datetime
 import itertools
+import json
 
 import gspread
 
@@ -150,7 +151,31 @@ archive.tabs[0].row_count = 370_000
 ok("no room" in ring(live)[1], "a full archive: refused before anything is copied")
 live, archive, ops = world()
 ops.add(C.LIST_TAB, [["State", "Session", "Something else"], ["PA", "2025_0", "x"]])
-ok("lost its column" in ring(live)[1], "a list whose columns moved is never guessed at")
+ok("lost its column" in ring(live)[1], "a list that lost a column is never guessed at")
+live, archive, ops = world()
+ops.add(C.LIST_TAB, [])
+ok("no header" in ring(live)[1] and len(archive.tabs) == 1, "a wiped list: refused before anything is copied")
+
+# As the job runs it: each refusal is stamped on the bill tab's summary, and the next run must still know that tab is saved
+live, archive, ops = world()
+prior, tab = dict(PRIOR), live.tabs[0]
+tab.grid[0] += [""] * 24 + [json.dumps(prior)]
+archive.damage = lambda g: g[:-1] if g[0][0] == "Date" else g            # the second tab never arrives whole
+for run in range(1, 6):
+    good, why, held = ring(live, prior=prior)
+    ok(not good and held["runs"] == run and len(archive.tabs) == 2, f"run {run}: refused, and the bill tab is copied once, not again")
+    prior = dict(prior, publish_held=held, publish_held_runs=run)
+    tab.grid[0][-1] = json.dumps(prior)
+archive.damage = lambda g: g
+ok(ring(live, prior=prior) == OK and len(archive.tabs) == 5, "once the cause is gone the next run finishes the rest")
+tab.grid[3][1] = "a new title"
+ok("changed since" in C.save(live, "PA", "2025_0", NOW)[0], "a real change is still copied")
+
+live, archive, ops = world()
+moved = [*C.LIST_HEADER[::-1], "Note"]
+ops.add(C.LIST_TAB, [moved])
+ok(ring(live) == OK and C.check(live) == [] and C.listed(ops.tabs[0].grid)[0]["Tab"] == "Bill_Tracker" and "already saved" in C.save(live, "PA", "2025_0", NOW)[0],
+   "columns someone moved are followed when writing too")
 
 live, archive, ops = world()
 live.after_copy = lambda: live.tabs[0].grid.append(["HB900", "filed while copying"])
