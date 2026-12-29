@@ -108,7 +108,7 @@ The owner's test, 2026-12-29: "are we going to cover up a potentially important 
 | A bill on record disappears | Same tenth | Saved as gone, and told. More than a tenth (and more than five): nothing is saved |
 | A bill never gets a forecast (no committee, no filing date, no usable answer) | A count in a log nobody reads, and left out of the score | Told by name, and counted as "never asked" in the score. All bills must add up, or nothing is saved |
 | The file is old, or the state never lists its session | Looked quiet | Told after 4 days, and 3 days after the session opens |
-| Slack doesn't take a message | A note in the log | The run fails, GitHub emails, and the message goes out at the next run or check that gets through |
+| Slack doesn't take a message | A note in the log | The run fails, GitHub emails, and the message itself is kept until Slack takes it |
 | The job says it worked and saved no day; or never ran | Only "never ran" was noticed | The watch looks for the day's seal on GitHub, not the job's word. The job in turn checks that the watch runs |
 
 - **Not noise:** a problem is told when it is new. One about the whole file or job is told again weekly while it lasts; one bill's is told once and then counted, in every `day` entry and every later message.

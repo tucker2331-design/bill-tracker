@@ -273,6 +273,16 @@ class Whole(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "nothing saved"):
                 self.read({1: self.TWO}, says=says)
 
+    def test_a_file_with_no_single_list_inside_saves_nothing(self):
+        import zipfile
+        import whole
+        for names in ([], ["a.xml", "b.xml"], ["readme.txt"]):
+            with zipfile.ZipFile(self.path, "w") as z:
+                for n in names:
+                    z.writestr(n, "<x/>")
+            with self.assertRaisesRegex(RuntimeError, "nothing saved"):
+                whole.read("2027_0", self.path)
+
     def test_an_unreadable_list_is_unknown_and_never_unchanged_or_empty(self):
         for broken in ([], [(1, "Smith", "1"), (3, "Lee", "3")], [(1, "Smith", "1"), (2, "Lee", "3"), (2, "Lee", "3")], [(1, "Smith", "1"), (2, "", "2")], [(1, "Smith", "1"), (2, "Lee", "")]):
             changed, bad = self.found(self.read({1: self.TWO, 2: broken}), {"2027_HB1": ["H|JONES|2"], "2027_HB2": ["H|LEE|3"]})
@@ -340,8 +350,38 @@ class Whole(unittest.TestCase):
             self.assertEqual(w.run(found=bad), 1)
             self.assertEqual(len(w.days()), 1)              # the day itself is saved
             w.slack, w.day = True, "2027-01-11"
-            self.assertEqual(w.run(found=bad), 0)
+            self.assertEqual(w.run(), 0)                    # the problem showed on one day only, and is still sent
+            w.day = "2027-01-12"
+            self.assertEqual(w.run(), 0)
         self.assertEqual(len(w.sent), 1)
+        self.assertIn("no date", w.sent[0])
+
+    def test_the_sealed_day_names_a_forecast_gone_vague(self):
+        rows = [{**World.row, "bill": f"B{i}", "p": {k: .6 for k in World.row["p"]}} for i in range(80)]
+        with World() as w:
+            self.assertEqual(w.run([(S, rows)]), 0)
+        self.assertEqual((w.days()[0]["problems"], w.days()[0]["saved"], len(w.sent)), ([f"vague {S} · round {n}" for n in (4, 5, 6)], {S: 80}, 1))
+        self.assertEqual(ledger.read(w.tabs["Forecast_Log"].get_all_values()[1:])[-1][1], "PA · day")
+
+    def test_a_run_that_stops_halfway_loses_no_problem(self):
+        import datetime
+        import pa_live
+        import run
+        bad = {"left": ("left", "", "lists cut short")}
+        with World() as w:                                      # stopped after the scores, before the day was closed
+            with unittest.mock.patch.object(run.watch, "day_stream", lambda _n: 1 / 0), self.assertRaises(ZeroDivisionError):
+                w.run(found=bad)
+            self.assertEqual((w.days(), w.sent), ([], []))
+            self.assertEqual(w.run(), 0)
+        self.assertEqual(len(w.sent), 1)
+        self.assertIn("lists cut short", w.sent[0])
+        export(self.path, {n: self.TWO[:1] for n in range(1, 41)})                  # stopped after the short lists were saved
+        full, short = ([{"bill": f"2027_HB{n}", "names": v} for n in range(1, 41)] for v in (["H|JONES|2"], []))
+        entries = [("2027-01-09T10:45:00Z", run.LISTS, full), ("2027-01-09T10:45:00Z", "PA · day", [{}]), ("2027-01-10T10:45:00Z", run.LISTS, short)]
+        with unittest.mock.patch.object(pa_live, "forecast", lambda *_a: ([], {"bills": 40, "waiting_for_committee": 40}, {"waiting": [], "undated": [], "no answer": []})), \
+                unittest.mock.patch.object(pa_live, "outcomes", lambda *_a: ({}, {})), unittest.mock.patch.object(run, "watcher", dict):
+            made, _c, _a, found = run.read_day(entries, "2027-01-10", "2027_0", self.path, datetime.datetime(2027, 1, 10, 12, tzinfo=datetime.timezone.utc))
+        self.assertEqual((made[0][1], list(found)), ([], ["left"]))
 
     def test_a_day_that_could_not_be_read_leaves_no_mark(self):
         def make(_e, _d):
@@ -365,7 +405,7 @@ class Whole(unittest.TestCase):
         import watch
         ran = {"created_at": "2027-01-09T10:00:00Z", "conclusion": "success"}
         for got, want in (([ran], []), ([{**ran, "created_at": "2027-01-08T10:00:00Z"}], ["watcher"]), ([{**ran, "conclusion": "failure"}], ["watcher"]), ([], ["watcher"]), (None, ["watcher unknown"])):
-            with World(), unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r"}), unittest.mock.patch.object(watch, "runs", lambda *_a, g=got: g if g is not None else 1 / 0):
+            with World(), unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r"}), unittest.mock.patch.object(watch, "runs", lambda *_a, g=got: g if g is not None else {}["down"]):
                 self.assertEqual(list(run.watcher()), want)
 
 

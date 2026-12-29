@@ -14,6 +14,7 @@ ASSUMED, how it breaks, what notices:
 from __future__ import annotations
 
 import datetime
+import http.client
 import json
 import os
 import sys
@@ -24,6 +25,7 @@ from zoneinfo import ZoneInfo
 JOB, SELF, NAME = "forecast_log.yml", "forecast_watch.yml", "PA · Votes · Update"
 TELLS = "Tell Slack the job failed"
 LATE_H = 36
+NET = (OSError, http.client.HTTPException, ValueError, KeyError)       # no connection, a refusal, a broken answer, a missing setting or field; a mistake in the code still stops the run
 
 
 def day_stream(name: str) -> str:
@@ -93,7 +95,7 @@ def patiently(do, what: str, pause=time.sleep):
         pause(wait)
         try:
             return do(), None
-        except Exception as e:  # noqa: BLE001  reported by both callers
+        except NET as e:       # reported by both callers
             err = e
             print(f"::warning::[WARN/API_FAILURE] [forecast_watch] {what} failed: {type(e).__name__}")
     return None, err

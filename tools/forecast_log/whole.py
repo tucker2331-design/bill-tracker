@@ -52,7 +52,10 @@ def sponsors(bill) -> tuple:
 def read(session: str, path: str) -> dict:
     """What the export holds: {documents, stamp, lists: {bill: names}, unreadable: {bill: why}}. A file that contradicts its own total raises: nothing in it can be trusted to be whole."""
     with zipfile.ZipFile(path) as z:
-        x = ET.fromstring(z.read(z.namelist()[0]))
+        names = [n for n in z.namelist() if n.lower().endswith(".xml")]
+        if len(names) != 1:
+            raise RuntimeError(f"DATA_ANOMALY: the export should hold one XML file and holds {len(names)}; nothing saved")
+        x = ET.fromstring(z.read(names[0]))
     rows, says = list(x.iter("bill")), x.get("totalDocuments") or ""
     if not says.isdigit() or int(says) != len(rows):
         raise RuntimeError(f"DATA_ANOMALY: the export says it holds {says or 'an unknown number of'} documents and holds {len(rows)}; nothing saved")

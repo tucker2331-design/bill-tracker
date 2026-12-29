@@ -67,14 +67,15 @@ def score_rows(board: dict) -> list:
     return [SCORE_HEADER] + [[s] + ["" if d.get(k) is None else str(d[k]) if isinstance(d[k], bool) else d[k] for k in keys] for s, d in board.items()]
 
 
-def told_before(sheet, tab: str) -> dict:
-    """{problem: day it was last told}, kept beside the scores. Lost or unreadable = tell again: too often is better than never."""
+def told_before(sheet, tab: str) -> tuple:
+    """({problem: day it was last told}, [lines Slack has not taken yet]), kept beside the scores. Lost or unreadable = tell again: too often is better than never."""
     import gspread
     try:
-        return dict(json.loads(sheet.worksheet(tab).acell(NOTE).value or "{}").get("told") or {})
+        note = json.loads(sheet.worksheet(tab).acell(NOTE).value or "{}")
+        return dict(note.get("told") or {}), list(note.get("unsent") or [])
     except (gspread.exceptions.WorksheetNotFound, ValueError, AttributeError) as e:
         print(f"no list of problems already told ({type(e).__name__}); all of today's count as new")
-        return {}
+        return {}, []
 
 
 def tell(name: str, lines: list) -> bool:
@@ -85,7 +86,7 @@ def tell(name: str, lines: list) -> bool:
         try:
             watch.post(os.environ["SLACK_WEBHOOK_URL"], text)
             return True
-        except Exception as e:  # noqa: BLE001  the address is a secret, so only the kind of error is printed
+        except watch.NET as e:       # the address is a secret, so only the kind of error is printed
             print(f"::warning::[WARN/API_FAILURE] [forecast_log] Slack did not take the message: {type(e).__name__}")
     return False
 
@@ -135,50 +136,69 @@ def keep(name: str, sheet, dry: bool, make, trial: bool = False) -> int:
         print(f"::error::[CRITICAL/DATA_ANOMALY] [forecast_log] the saved record can't be trusted: {wrong}; nothing added")
         return 1
     now = _now()
-    at, new = now.strftime("%Y-%m-%dT%H:%M:%SZ"), []
-    today = now.astimezone(ZoneInfo("America/New_York")).date().isoformat()
-    made, counts, answers, found = make(ledger.read(old), today)
-    made = [*made, (watch.day_stream(name), [{"day": today, **counts, "saved": {s: len(rows) for s, rows in made}, "problems": sorted(found)}])]
-    for stream, rows in made:
-        if rows:
-            new.append(ledger.entry(old + new, at, stream, rows))
-    if not dry and new:
-        wide = max(map(len, new))
-        if ws.col_count < wide:
-            ws.resize(cols=wide)
-        ws.append_rows(new, value_input_option="RAW", table_range="A1")
-        ws, old = open_log(sheet, public, False, log)
-        wrong = ledger.check(old, public)
-        if wrong or old[-1][4] != new[-1][4]:
-            raise RuntimeError(f"DATA_ANOMALY: the entries did not read back as written: {wrong}")
-    unsent = [ledger.line(r) for r in old if int(r[0]) not in public]
-    if not dry and unsent:
+    at, today = now.strftime("%Y-%m-%dT%H:%M:%SZ"), now.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    added = sent = 0
+
+    def save(made: list) -> list:
+        """Add entries, read them back, seal them. Returns what counts so far, as ledger.read() gives it."""
+        nonlocal old, ws, head, public, added, sent
+        new: list = []
+        for stream, rows in made:
+            if rows:
+                new.append(ledger.entry(old + new, at, stream, rows))
+        added += len(new)
+        if dry:
+            old = old + new
+            return ledger.read(old)                 # as if they had just been sealed, so a rehearsal checks what it made
+        if new:
+            wide = max(map(len, new))
+            if ws.col_count < wide:
+                ws.resize(cols=wide)
+            ws.append_rows(new, value_input_option="RAW", table_range="A1")
+            ws, old = open_log(sheet, public, False, log)
+            wrong = ledger.check(old, public)
+            if wrong or old[-1][4] != new[-1][4]:
+                raise RuntimeError(f"DATA_ANOMALY: the entries did not read back as written: {wrong}")
+        unsent = [ledger.line(r) for r in old if int(r[0]) not in public]
         for i in range(0, len(unsent), 200):
             head = seals.add(name, unsent[i:i + 200], head)
-        public = seals.read(name)[1]
-    counted = ledger.read(old, public)
-    if dry:
-        counted += ledger.read(new)                 # as if they had just been sealed, so a rehearsal checks what it made
+        if unsent:
+            public = seals.read(name)[1]
+        sent += len(unsent)
+        return ledger.read(old, public)
+
+    made, counts, answers, found = make(ledger.read(old), today)
+    counted = save(made)
     board = scoreboard(counted, answers)
-    # counts only: this repo's logs are public, and no single forecast belongs in them
-    print(json.dumps({"day": at, **counts, "entries": len(old), "added": len(new), "seals sent": 0 if dry else len(unsent), "score": board, "problems": sorted(found)}, indent=1, ensure_ascii=False))
     for s, d in board.items():
         if d.get("warn"):
             found[f"warn {s}"] = ("warn", "", f"{s} is doing worse than in testing: right on {d['right']:.0%} of {d['answered']} answered")
         if d.get("vague"):
             found[f"vague {s}"] = ("vague", "", f"{s} is sure of {d['sure of']:.0%} of its bills, far fewer than in testing")
-    told = told_before(sheet, board_tab) if sheet else {}
+    told, unsent = told_before(sheet, board_tab) if sheet else ({}, [])
     lines, told_now = whole.to_tell(found, told, today)
+    lines = [ln for ln in unsent if ln not in lines] + lines       # kept word for word: some problems show only on the day they happen
     for ln in lines:
         print(f"::warning::[WARN/DATA_ANOMALY] [forecast_log] {ln}")
+
+    def note(waiting: list):
+        import sheet_replace
+        sheet_replace.replace_or_create(sheet, board_tab, score_rows(board), cells={NOTE: json.dumps({"updated": at, "told": told_now, "unsent": waiting})})
+    if not dry:
+        note(lines)                 # before the day is closed and before Slack is asked, so a stop at any point after this loses no message
+    # last, so it can only say what is true of the whole run, and so its seal means the run got this far (watch.py looks for it)
+    save([(watch.day_stream(name), [{"day": today, **counts, "saved": {s: len(rows) for s, rows in made}, "problems": sorted(found)}])])
+    # counts only: this repo's logs are public, and no single forecast belongs in them
+    print(json.dumps({"day": at, **counts, "entries": len(old), "added": added, "seals sent": sent, "score": board, "problems": sorted(found)}, indent=1, ensure_ascii=False))
     if dry:
         return 1 if lines else 0
-    reached = not lines or tell(NAMES[name[:2]] + (" (trial)" if trial else ""), lines)
-    import sheet_replace
-    sheet_replace.replace_or_create(sheet, board_tab, score_rows(board), cells={NOTE: json.dumps({"updated": at, "told": told_now if reached else told})})
-    if not reached:
-        print(f"::error::[CRITICAL/API_FAILURE] [forecast_log] today's record is saved, but {len(lines)} new problem(s) did not reach Slack; the next run tries again")
-    return 0 if reached else 1
+    if not lines:
+        return 0
+    if not tell(NAMES[name[:2]] + (" (trial)" if trial else ""), lines):
+        print(f"::error::[CRITICAL/API_FAILURE] [forecast_log] today's record is saved, but {len(lines)} problem(s) did not reach Slack; they are kept and the next run sends them")
+        return 1
+    note([])
+    return 0
 
 
 def watcher() -> dict:
@@ -187,7 +207,7 @@ def watcher() -> dict:
         return {}
     try:
         ok = [watch.when(r["created_at"]) for r in watch.runs(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"], watch.SELF) if r["conclusion"] == "success"]
-    except Exception as e:  # noqa: BLE001  told, by name
+    except watch.NET as e:       # told, by name
         return {"watcher unknown": ("watcher", "", f"Could not see whether the check for missed days is running ({type(e).__name__})")}
     if ok and _now() - max(ok) <= datetime.timedelta(hours=watch.LATE_H):
         return {}
@@ -222,7 +242,10 @@ def read_day(entries: list, today: str, session: str, path: str, now) -> tuple:
     """Pennsylvania's part of keep()'s make(): one export in, everything it says and everything wrong with it out."""
     done, lists = saved(entries)
     got = whole.read(session, path)
-    changed, left, gone = whole.compare(got, lists)
+    changed, _, gone = whole.compare(got, lists)
+    # what was lost is counted from the last finished day, not from the last save: a run that stopped halfway may have saved the short lists already
+    ends = [i for i, (_at, s, _rows) in enumerate(entries) if s == watch.day_stream("pa")]
+    left = whole.compare(got, saved(entries[:ends[-1]])[1])[1] if ends else {}
     said, counts, lost = pa_live.forecast(session, path, today, done)
     filed, out_on = pa_live.outcomes(session, path)
     parts = sum(v for k, v in counts.items() if k != "bills")
