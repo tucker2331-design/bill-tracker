@@ -90,7 +90,7 @@ def files(main: str, head: str) -> list[dict]:
         if kind in "RC":
             path = raw[i + 2]
         i += 3 if kind in "RC" else 2
-        f = {"path": path, "was": was, "status": {"A": "added", "D": "removed", "R": "renamed", "M": "modified"}.get(kind, "changed"), "plus": [], "minus": []}
+        f: dict = {"path": path, "was": was, "status": {"A": "added", "D": "removed", "R": "renamed", "M": "modified"}.get(kind, "changed"), "plus": [], "minus": []}
         if rules.JUDGES.search(path) or rules.JUDGES.search(was):
             d = run("git", "diff", "-U0", base, head, "--", path).splitlines()
             body = [x for x in d if x[:1] in "+-" and not x.startswith(("+++", "---"))]
@@ -255,7 +255,7 @@ def gather(n: int, before: str = "") -> dict:
     if pr["base"]["ref"] != "main" or pr["head"]["sha"] != head:
         raise RuntimeError(f"PR {n} moved while it was being read, or is not for main")
     # a review's commit may no longer be on the branch (rebased away): it is then unreadable, and counts as no review
-    facts = {"number": n, "head": head, "files": files(main, head), "patch": patch(head, main), "reviews": reviews(n, main, head),
+    facts: dict = {"number": n, "head": head, "files": files(main, head), "patch": patch(head, main), "reviews": reviews(n, main, head),
              "findings": findings(n), "undoes": undoes(main, head), "owner_yes": "",
              "checks": [{"name": c["name"], "app": c["app"]["slug"], "status": c["status"], "conclusion": c["conclusion"], "at": c["started_at"],
                          "id": c["id"], "summary": (c["output"].get("title") or "")[:200]}
