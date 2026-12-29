@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] build | A Slack message when the forecast record misses a day
+A job GitHub never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
+- **Decided:** none
+- **Learned:** how it was rehearsed, and what it can't catch, [[testing/forecast_log]]
+- **Ideas:** none
+- **Left over:** none
+
 ## [2026-12-29] test | How late GitHub starts a daily job
 Asked while building a warning for a day the forecast record never runs. Earlier notes said daily jobs arrive on time; they don't.
 - **Decided:** none

@@ -202,5 +202,53 @@ class Scoring(unittest.TestCase):
         self.assertEqual({k[0]: v for k, v in got.items()}, {"fast": (1, "2027-02-01"), "slow": (0, "2027-04-10"), "never": (0, "2027-04-10")})
 
 
+class Watch(unittest.TestCase):
+    """A day the job never ran reaches Slack once; a slow day doesn't."""
+    ROOT = os.path.dirname(os.path.abspath(__file__))
+
+    def ask(self, made, now="2027-01-09T12:00:00Z", read=None, say=None):
+        import contextlib
+        import io
+        import watch
+        sent = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = watch.check(watch.when(now), "PAGE", read or (lambda: made), say or sent.append, lambda _s: None)
+        return got, sent
+
+    @staticmethod
+    def ran(at, result="success", event="schedule", title="PA · Votes · Update · live write"):
+        return {"created_at": at, "conclusion": result, "event": event, "display_title": title, "head_branch": "main"}
+
+    def test_a_missed_day_is_told_and_a_slow_one_is_not(self):
+        self.assertEqual(self.ask([self.ran("2027-01-08T03:06:00Z")]), ((0, False), []))         # 32.9 h, the longest slow gap measured
+        (code, told), sent = self.ask([self.ran("2027-01-07T17:00:00Z")])                        # nothing on the 8th
+        self.assertEqual((code, told, len(sent)), (0, True, 1))
+        self.assertIn("Jan 7, 12:00 PM Eastern, 43 hours ago", sent[0])
+        self.assertTrue(self.ask([])[0][1])                                                      # never ran at all
+
+    def test_only_a_real_finished_run_counts(self):
+        old = self.ran("2027-01-07T17:00:00Z")
+        for other in (self.ran("2027-01-09T01:00:00Z", "cancelled"), self.ran("2027-01-09T01:00:00Z", None), self.ran("2027-01-09T01:00:00Z", "timed_out"),
+                      self.ran("2027-01-09T01:00:00Z", event="workflow_dispatch", title="PA · Votes · Update · test run")):
+            self.assertTrue(self.ask([other, old])[0][1], other)
+        for other in (self.ran("2027-01-09T01:00:00Z", "failure"), self.ran("2027-01-09T01:00:00Z", event="workflow_dispatch")):
+            self.assertFalse(self.ask([other, old])[0][1], other)
+
+    def test_not_being_able_to_check_is_told_too_and_a_deaf_slack_fails_the_run(self):
+        def down(*_a):
+            raise OSError("down")
+        (code, told), sent = self.ask([], read=down)
+        self.assertEqual((code, told), (0, True))
+        self.assertIn("could not check", sent[0])
+        self.assertEqual(self.ask([], say=down)[0], (1, False))
+
+    def test_it_watches_the_job_as_that_job_is_written(self):
+        import watch
+        with open(os.path.join(self.ROOT, ".github", "workflows", watch.JOB), encoding="utf-8") as f:
+            job = f.read()
+        self.assertIn(watch.NAME, job.splitlines()[0])
+        self.assertIn("(github.event_name == 'schedule' || inputs.mode == 'write') && '· live write'", job)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,54 @@
+name: "PA · Votes · Watch — the daily forecast record ran"
+
+# Posts to Slack when forecast_log.yml has not run for a day and a half: a job GitHub never starts can't say so itself (docs/testing/forecast_log.md).
+# Started by Virginia's calendar job finishing, whatever its result, because Cloudflare's clock starts that one. No schedule of its own, on purpose: GitHub's
+# scheduler is what it watches. At most one message a day (the marker below). Internal: no page or Health tab shows it, and it touches no state source.
+on:
+  workflow_run:
+    workflows: ["VA · Calendar · Update"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read      # to read forecast_log.yml's run list
+
+concurrency:
+  group: forecast-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Today's date
+        id: day
+        run: echo "day=$(TZ=America/New_York date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Was today's message already sent?
+        id: marker
+        uses: actions/cache/restore@v4
+        with:
+          path: .forecast_watch
+          key: forecast-watch-told-${{ steps.day.outputs.day }}
+      - uses: actions/checkout@v4
+        if: ${{ steps.marker.outputs.cache-hit != 'true' }}
+        with:
+          persist-credentials: false
+          clean: false
+      - name: Check, and tell Slack if a day was missed
+        if: ${{ steps.marker.outputs.cache-hit != 'true' }}
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python3 -u tools/forecast_log/watch.py
+      - name: Remember that it was sent
+        if: ${{ steps.check.outputs.told == 'yes' }}
+        run: mkdir -p .forecast_watch && date -u +%FT%TZ > .forecast_watch/told
+      - name: Keep the marker for today
+        if: ${{ steps.check.outputs.told == 'yes' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .forecast_watch
+          key: forecast-watch-told-${{ steps.day.outputs.day }}
