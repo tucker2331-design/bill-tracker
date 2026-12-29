@@ -1,9 +1,9 @@
 ---
 tags: [testing, calibration, prediction, members, war-room]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
-open_loop: Modelling exhausted (six rounds, see Verdict). Remaining: score the locked 2026 test once; carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
-answers: do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
+open_loop: Modelling exhausted (six rounds, see Verdict). A layer that learns from the session's own surprises passed on 2023 and is locked for 2027 (last section): score it after the 2027 session. Also remaining: carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
+answers: what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
 ---
 
 # Predicting every legislator's FIRST vote on a bill
@@ -1391,3 +1391,49 @@ A quicker stand-in model, 2024 to 2026, each year learned from earlier ones, two
 | All together | -0.2 | 2.4 | -1.1 |
 
 Same lesson as before: what is left to find is what a bill does and what was agreed about it, not more facts about how it was filed.
+
+## What our misses share, and a layer that learns from it (2026-12-29, `session_memory.py`)
+**How the votes we missed or could not call went** (locked forecast, full member records):
+
+| How the vote went | 2025: bills | Of the votes we would not call, right | Wrong calls | 2026: bills | Right | Wrong calls |
+|---|---|---|---|---|---|---|
+| Everyone yes | 803 | 82% | 34 | 919 | 81% | 105 |
+| Parties opposed | 545 | 69% | 167 | 682 | 63% | 255 |
+| Split inside a party, mostly yes | 126 | 63% | 60 | 174 | 61% | 115 |
+| Split inside a party, mostly no | 43 | 51% | 92 | 36 | 56% | 38 |
+| **Everyone no** | 146 | **40%** | **313 of 666** | 210 | 53% | 174 of 688 |
+
+- **A member breaking from their own party is only 7% to 8% of the misses on votes we could not call.** The rest is a whole party block going the other way. "Everyone no" is mostly tabled, struck from the docket or continued.
+- **What two missed blocks have in common** (how alike their surprises are, 0 none, 1 the same; the other party's hard votes, 2021 to 2026 without 2023):
+
+| The two bills share | Same day | Same session, another day | Another session |
+|---|---|---|---|
+| Room | 0.12 | 0.06 | 0.01 |
+| Subcommittee | 0.13 | 0.06 | 0.01 |
+| Sponsor | 0.18 | 0.06 | 0.01 |
+| Sponsor and room | 0.30 | 0.09 | 0.02 |
+| Opening words of the title | 0.27 | 0.07 | 0.02 (0.10 for the sponsor's own party, all votes) |
+
+- **Reading:** the locked forecast has already used up everything lasting about rooms and sponsors. What is left lives inside one session, and most of it inside one meeting.
+
+**The layer.** Each forecast is nudged by surprises from earlier days, weighted by what the bills share: sponsor, sponsor in that room, subcommittee, chamber, and alike titles (these also from earlier sessions). It sits on top of the locked
+forecast and changes nothing in it. Weights were chosen on 2022 and 2024.
+
+| Session | z, hard votes | Hard votes called right | Calls (wrong) | |
+|---|---|---|---|---|
+| 2022 | 4.7 | 68.3% to 68.7% | 9,780 (793) to 10,563 (886) | chosen on |
+| 2024 | 2.6 | 66.7% to 67.6% | 10,594 (969) to 11,175 (1,050) | chosen on |
+| 2025 | 5.4 | 69.6% to 70.5% | 10,501 (666) to 11,006 (681) | checked |
+| 2026 | 4.2 | 66.6% to 67.2% | 14,425 (688) to 14,592 (686) | checked |
+| **2023** | **3.7** | **62.3% to 66.3%** | 11,825 (1,431) to 10,552 (1,069) | **set aside, run once** |
+
+- **It passed on 2023**, the session kept aside for exactly this (needed 2, got 3.7; rule and result in [[testing/outside_sources]]). 2023 is the locked forecast's worst year, probably because we hold no summaries
+  for it, so there was more to learn from surprises. Its titles are the latest ones, not the filed ones, which we do not hold for 2023. Expect 2027 nearer 2025 and 2026: about 1 more hard vote in 100 called right. That is a small, steady gain, not a breakthrough.
+- **Locked for 2027:** `frozen/prereg_2027_session_memory.json` and its history file. `session_memory_2027.py score` was rehearsed on a simulated 2027 (2026's votes with the year changed).
+- **It is not luck, and not a leak.** Shuffling titles between bills loses half the gain or more in every year. Leaving out the other chamber's twin barely changes it. In 2022 and 2024, where we hold every title as filed, filed titles gain as much as the latest ones
+  (hard z 4.0 and 2.9, against 4.6 and 2.5 with the weights then in use). A test changes one day's votes and checks that no forecast for that day or an earlier one moves.
+- **Late publishing costs little:** if votes were known only after 3 days, 2025 still gives hard z 4.6 and 2026 3.8 (4.6 is with the first weights); after 7 days, 3.4 in 2025.
+- **An older try found nothing** (`session_resid.py`, running errors per member, committee and sponsor). The difference is alike titles, which carry most of the gain: without any titles, 2024 falls to hard z 1.4.
+- **Ceiling worth knowing:** votes already taken in the same meeting would roughly double the gain (2025 hard votes 69.6% to 71.5%, 2026 66.6% to 68.2%, in bill-number order, so only a rough figure). Virginia publishes after the meeting, so it isn't usable.
+- **Reads titles, so internal research only** (Standard 3).
+- **Tried in Pennsylvania and dropped:** last session's surprises on the same sponsor, room and law, on top of round 6. Hard z 2.7, 0.1 and 1.7 in 2021-22, 2023-24 and 2025-26. The 2023 change of House majority broke it.

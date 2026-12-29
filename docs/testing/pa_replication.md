@@ -245,6 +245,10 @@ The same bills asked again while they sit in committee, six sessions, 68,320 tim
 - **What happened since filing adds nothing (z -0.9):** how fast the room, the side or the sponsor is moving, other bills on the same law, or later bills that went first. Dropped.
 - 266 bills reported on an unknown day are left out.
 
+### Learning from last session's surprises: dropped (2026-12-29)
+Where round 6 was wrong about a sponsor in a room, it tends to be wrong the same way next session (0.07 on a scale where 1 is the same surprise; 0.11 for the same sponsor and law). Feeding that back gave hard z 2.7, 0.1 and 1.7 in 2021-22, 2023-24 and
+2025-26, with more "sure" calls but slightly less right (92.7% to 91.8% in 2025-26). Under the pass mark. The version that works in Virginia is in [[testing/first_vote]].
+
 ## Batch 3 — member votes (2026-11-18)
 Source: Open States PA session CSVs 2017–2026 (CC0; links from the owner; `MANIFEST.json`, zips not committed).
 22,885 roll calls, 2.1 M ballots; 0.19% of ballots unresolved (counted, kept out of party statistics). PA's committee

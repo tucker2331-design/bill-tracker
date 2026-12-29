@@ -97,7 +97,8 @@ class Setup:
         old = [r for r in old if near[at[r["session"], r["bill"]]]]
         self.rows, self.now, self.n0 = old + now, now, len(old)
         i = np.array([at[r["session"], r["bill"]] for r in self.rows])
-        self.title = (A[i] @ A[i].T).astype(float) ** 2
+        self.title = A[i] @ A[i].T
+        self.title *= self.title                              # squared: only close matches count
         self.side = _same(self.rows, "party")
         for r in now:
             r["chamber"] = r["room"][:1]
@@ -113,19 +114,25 @@ class Setup:
 
     def shift(self, keys=None, title=TITLE) -> np.ndarray:
         """How far to move each of this session's blocks, in log-odds."""
-        n0, G = self.n0, title[0] * self.title * np.where(self.side, 1, title[1])
+        # one matrix of about 20,000 squared by 2027 (3 GB), so it is built and solved in place
+        n0, n = self.n0, len(self.rows)
+        G = np.array(self.title, dtype=float, order="F")
+        G *= title[0]
+        G[~self.side] *= title[1]
         here = self.side[n0:, n0:]
         for k, (w, share) in (keys or KEYS).items():
             if w:
                 G[n0:, n0:] += w * self.keys[k] * np.where(here, 1, share)
-        K = G.copy()
-        K[np.diag_indices(len(K))] += 1 / self.v
         f = np.zeros(len(self.now))
         order = max(self.known.values(), key=len)            # rows are in date order, so each day knows a prefix of this
-        L = cholesky(K[np.ix_(order, order)], lower=True, check_finite=False)
+        across = np.asfortranarray(G[np.ix_(order, np.arange(n0, n))])
+        if len(order) < n:
+            G = np.asfortranarray(G[np.ix_(order, order)])
+        G[np.diag_indices(len(G))] += 1 / self.v[order]
+        L = cholesky(G, lower=True, overwrite_a=True, check_finite=False)
         a = solve_triangular(L, self.z[order], lower=True, check_finite=False)
-        # one factor serves every day: the first m rows of L are the factor of the first m rows of K
-        Li = solve_triangular(L, G[np.ix_(order, np.arange(n0, n0 + len(self.now)))], lower=True, check_finite=False)
+        # one factor serves every day: the first m rows of L are the factor of the first m rows of the matrix
+        Li = solve_triangular(L, across, lower=True, overwrite_b=True, check_finite=False)
         for d, known in self.known.items():
             m = np.flatnonzero(self.day == d)
             f[m] = Li[:len(known), m].T @ a[:len(known)]

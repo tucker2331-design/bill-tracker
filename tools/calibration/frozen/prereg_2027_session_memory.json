@@ -1,0 +1,37 @@
+{
+ "against": "arm C (booster_2027.predict_boosted) on VENUE_FIX rows with full member records, same votes",
+ "also_report": "hard votes called right; calls at 81% sure and how many were wrong",
+ "frozen_on": "2026-12-29",
+ "primary": "log-loss z on hard votes (arm C within .31 of a half), each bill counted once; pass = 2 or more",
+ "sha256": {
+  "history": "b766eba2d33b9368c6cd6b951b9ef3a2f7100267eeab3d9079d69125cbfaa694",
+  "session_memory.py": "cc223eb2ac2e755dccd219e9ed4b596993340b21cf09f55b499ff7a4faec8354"
+ },
+ "test_year": 2027,
+ "weights": {
+  "alike": 0.3,
+  "keys": {
+   "chamber": [
+    0.03,
+    0.0
+   ],
+   "sponsor": [
+    0.1,
+    0.0
+   ],
+   "sponsor in room": [
+    0.2,
+    0.0
+   ],
+   "subcommittee": [
+    0.03,
+    0.0
+   ]
+  },
+  "lag_days": 1,
+  "title": [
+   0.6,
+   0.5
+  ]
+ }
+}
