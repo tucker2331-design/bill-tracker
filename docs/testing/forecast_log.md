@@ -2,8 +2,8 @@
 tags: [testing, prediction, virginia, pennsylvania]
 updated: 2026-12-29
 status: active
-answers: how do we know a forecast was made before the vote | how will the 2027 forecasts be scored | can someone change a forecast afterwards | how will we notice a forecast getting worse | when do Pennsylvania co-sponsors sign on
-open_loop: Pennsylvania's daily job starts saving when the state lists its 2027 session; co-sponsor lists and Virginia's half each still wait for the owner's yes, and Virginia's also for PR 396
+answers: how do we know a forecast was made before the vote | how will the 2027 forecasts be scored | can someone change a forecast afterwards | how will we notice a forecast getting worse | when do Pennsylvania co-sponsors sign on | how do we know a day was saved whole
+open_loop: Pennsylvania's daily job starts saving when the state lists its 2027 session; Virginia's half still waits for its yes and for PR 396; measure in January how many co-sponsors leave on an ordinary day
 ---
 
 # The forecast record: saved before the vote, sealed, scored by itself
@@ -13,7 +13,7 @@ The forecasts locked for 2027 were written to be run once, after the session. No
 ## What a daily run does
 1. Stops if any locked file has changed, or if the saved record or its public seals don't agree.
 2. Asks the locked forecasts about what is still open. Each question is asked once, the first run after it comes up. The War Room's first-vote lists are saved again whenever they change, and the last one before the vote counts.
-3. **Off, waiting for a yes** (`SAVE_LISTS` in `run.py`): Pennsylvania's co-sponsor lists, saved when they change. The state's file has no signing dates, so this is the only way to learn them, and they can't be had later.
+3. Pennsylvania's co-sponsor lists, saved when they change (on since 2026-12-29). The state's file has no signing dates, so this is the only way to learn them, and they can't be had later.
 4. Adds the forecasts to the `Forecast_Log` tab, reads them back, then sends one line per entry to this repo: its number, time and seal, no forecast. The seal is a fingerprint of that entry and of the one before it.
 5. Scores every question that has been answered into `Forecast_Score`, and fails (Slack) if a warning below rings.
 
@@ -90,11 +90,32 @@ The owner said yes to this and to the missed-day message on 2026-12-29.
 - **Checked:** whole simulated days, winter and summer time, and both checks against GitHub's real run list. The real start itself can only be seen once this is on `main`.
 
 ## What is on and what isn't
-- **On:** Pennsylvania's daily job (`forecast_log.yml`; its time is in [[knowledge/lis_api_safety]]). It reads the export through the bill job's hourly cache. Until the state lists 2027-28 it ends without saving.
-- **Off:** Pennsylvania's co-sponsor lists. The yes was to saving and scoring forecasts, and the question didn't mention these. Signing dates missed can't be had later.
+- **On:** Pennsylvania's daily job (`forecast_log.yml`; its time is in [[knowledge/lis_api_safety]]). It reads the export through the bill job's hourly cache. It saves forecasts and co-sponsor lists once the state lists 2027-28; until then only the `day` entry.
 - **Off:** Virginia. Its run is in `run_va.py`, which no job starts. It reads what the War Room's 2027 job reads (PR 396), which has no yes yet.
 - **A trial run** (`trial` in the job's menu) does everything for real on whatever session is current, in tabs ending `_Trial` and seals named `pa-trial`, so the record itself stays clean.
 - **Why Virginia has a file of its own:** the source check follows every import of a scheduled job, and one shared file made Pennsylvania's job look as if it read Virginia's files. It still sees one false link (a function named `features` in a locked Pennsylvania file, taken for the Virginia file of that name), so `VA.closed_session_files` is in the source register. The job itself reads none of those.
-- **Watched from outside** (`forecast_watch.yml`, `watch.py`): when Virginia's calendar job finishes, which Cloudflare's clock starts, it looks up when this job last ran. After 36 hours without a finished run it tells Slack, at most once a day.
-  Rehearsed on GitHub's real run list with the clock set 41 hours ahead and a stand-in for Slack: one message, and none on a slow day. **Limits:** it hears of a missed day some 12 hours into the next one, not the same evening. It tells, but doesn't restart the job. A repeat start that finds the day already done still counts as a run, so it can put the message off by some hours. Off Cloudflare's and GitHub's clocks both, it is silent too.
-  It is kept off the sites' Health pages, because those are for what visitors see.
+- **Watched from outside** (`forecast_watch.yml`, `watch.py`), whenever Virginia's calendar job finishes, which Cloudflare's clock starts. See the next section. It is kept off the sites' Health pages, because those are for what visitors see.
+
+## A short save can't pass for a quiet day
+The owner's test, 2026-12-29: "are we going to cover up a potentially important signal bc it's not most of the time or are we going to find a 100% solution". The first version fell short of it in eight ways, all fixed the same day.
+**Every run now ends with a sealed `day` entry**: when the state's file was made, how many lists were read, what changed, and what could not be read or found. "No new co-sponsors" can only be read from a day that says every list was read. A day with no entry was not saved.
+
+| What could go wrong quietly | Before | Now |
+|---|---|---|
+| Nothing changed, or nothing saved? | Looked the same | A `day` entry every run, also before the 2027 session is listed |
+| The state's file is cut short | Up to a tenth of the bills could be missing unnoticed | The file states its own total. If that is off by one, nothing is saved, Slack is told, and the later clock tries again |
+| One co-sponsor list can't be read | Saved as the shorter list | A bill's sponsors are numbered; a gap, repeat or blank makes the list unknown, never "unchanged" |
+| A bill on record disappears | Same tenth | Saved as gone, and told. More than a tenth (and more than five): nothing is saved |
+| A bill never gets a forecast (no committee, no filing date, no usable answer) | A count in a log nobody reads, and left out of the score | Told by name, and counted as "never asked" in the score. All bills must add up, or nothing is saved |
+| The file is old, or the state never lists its session | Looked quiet | Told after 4 days, and 3 days after the session opens |
+| Slack doesn't take a message | A note in the log | The run fails, GitHub emails, and the message goes out at the next run or check that gets through |
+| The job says it worked and saved no day; or never ran | Only "never ran" was noticed | The watch looks for the day's seal on GitHub, not the job's word. The job in turn checks that the watch runs |
+
+- **Not noise:** a problem is told when it is new. One about the whole file or job is told again weekly while it lasts; one bill's is told once and then counted, in every `day` entry and every later message.
+- **Measured first** on nine past sessions: the file's own total was right in all nine; sponsors were numbered without a gap on every bill since 2013 (about 27,000); at most 29 bills a session waited over a week for a committee.
+- **Planted and caught:** each row above, in `test_forecast_log.py`. Also in whole runs on March 2025's bills (1,094, simulated): the untouched file saved every list and accounted for every bill. With one sponsor cut from HB17 and HB18's committee hidden, both were named and
+  the other 1,093 lists saved. With the state's word for "referred" changed, 995 bills were told as having no committee. With one bill missing, or the file cut in half, nothing was saved.
+- **Left open, and visible:**
+  - A list cut off exactly at its end looks like members leaving. Who left is on record, and 20 such bills in one day are told. How many leave on a normal day isn't known yet; 20 is a first setting, to be measured in January.
+  - Someone who signs and leaves between two saves is never seen. A signing day is known to within the gap between two `day` entries.
+  - A missed day is told about 12 hours into the next. If Slack stays down, GitHub's email about the failed run is the only word. If both clocks stop, so does the watch.

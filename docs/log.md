@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] fix | A short save can't pass for a quiet day, and co-sponsor lists are saved daily
+Held to the owner's test (no covering a signal because it usually doesn't matter), the forecast record fell short in eight ways. Each is fixed and was planted to show it is caught.
+- **Decided:** the owner told us to apply the standards and get the list done, which includes saving Pennsylvania's co-sponsor lists daily, [[testing/forecast_log]]
+- **Learned:** the state's file states its own total and numbers its sponsors, so a missing bill or name can be proven, [[testing/forecast_log]]; a swallowed Slack failure had shipped, [[failures/assumptions_audit]] #225
+- **Ideas:** none
+- **Left over:** measure in January how many co-sponsors leave on an ordinary day, [[testing/forecast_log]]
+
 ## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
 Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
 - **Decided:** the owner said yes to both, on condition that messages go to our own Slack: "yes make sure it's going to our slack server though not voters of tomorrows", [[testing/forecast_log]] and [[architecture/alerting]]
