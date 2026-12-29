@@ -70,7 +70,7 @@ before asking: [[state/status_archive_2026H2]].
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).
 4. Pennsylvania's January rollover (needs the owner's session link, above), then the New York site.
-5. When the 2027 session runs: score the frozen forecasts, and look at the first record of 2027 bills ([[testing/forecast_log]], [[testing/first_vote]], [[testing/continuance]],
+5. When the 2027 session runs: score the frozen forecasts (the newest is `session_memory_2027.py`), and look at the first record of 2027 bills ([[testing/forecast_log]], [[testing/first_vote]], [[testing/continuance]],
    [[testing/bill_fate]], [[testing/money_committee]], [[testing/next_party_vote]] and its weekly version) and read the new alarms for false positives ([[architecture/shape_watch]],
    [[architecture/publish_breaker]]).
 6. Virginia calendar: the 2027 crossover day is not marked (only 2026's date is typed in, `web/src/states/va.ts`). The date

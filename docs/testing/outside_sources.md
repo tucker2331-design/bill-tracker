@@ -1,6 +1,6 @@
 ---
 tags: [testing, prediction, sources, virginia, pennsylvania]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 answers: which outside facts could improve our vote predictions | how do we stop a lucky idea from looking good | have we tried lobbyist positions, money or election results | do other states' votes predict Virginia's
 ---
@@ -20,7 +20,12 @@ About 100 ideas have been scored on the same past sessions, so some will look go
 **Earned its one run (written before the run):** Pennsylvania, co-sponsors who sit on the bill's first committee. Final version: the whole co-sponsor list, seats read from roll calls before the filing day. The first eight signers alone
 are run beside it as a check on late signers; the whole list decides.
 
-**Result of that run, 2021-22, 4,112 bills: passed.** z 5.4 on every bill and 3.9 on hard bills (first eight signers alone: 4.5 and 3.0). Details: [[testing/pa_replication]], round 6. Virginia's 2023 has not been used: nothing earned it.
+**Result of that run, 2021-22, 4,112 bills: passed.** z 5.4 on every bill and 3.9 on hard bills (first eight signers alone: 4.5 and 3.0). Details: [[testing/pa_replication]], round 6. Virginia's 2023 was still unused after this round (it was used on 2026-12-29, below).
+
+**Earned its one run (written before the run, 2026-12-29):** Virginia, learning from this session's own surprises ([[testing/first_vote]], "What our misses share"). Hard votes on the
+choosing sessions: z 2.6, 5.4 and 4.2 in 2024, 2025 and 2026, none below zero, over the locked forecast. Final version: `session_memory.py` as committed in a7d93de7, before 2023 was built into a score.
+
+**Result of that run, 2023, 18,962 votes on 1,654 bills: passed.** z 3.7 on hard votes and 5.1 on every vote; hard votes called right rose from 62.3% to 66.3%. Most of that size is the layer undoing a lean to yes that only 2023 had; expect 0.4 to 0.9 points ([[testing/first_vote]]). Virginia's 2023 is now used up: no later idea can claim it as a clean test.
 
 ## What was tested in this round (2026-12-28)
 
