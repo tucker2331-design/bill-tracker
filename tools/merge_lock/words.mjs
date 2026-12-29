@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { realpathSync } from "node:fs";
+import { realpathSync, writeFileSync } from "node:fs";
 const ts = createRequire(new URL("../../web/package.json", import.meta.url))("typescript");
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
 const SHOWN = new Set(["title", "placeholder", "alt", "label", "aria-label"]);
@@ -52,5 +52,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const fresh = [...new Set(added(was, now))];
   for (const t of fresh) console.log(`new on screen: ${t}`);
   console.log(fresh.length ? `${fresh.length} new or changed text(s) in ${paths.length} file(s)` : `No new words in ${paths.length} changed site file(s)`);
-  process.exit(fresh.length ? 1 : 0);
+  const at = process.argv.indexOf("--count");
+  if (at > 0) writeFileSync(process.argv[at + 1], String(fresh.length));      // the count, and exit 0: any other end means it broke
+  else process.exit(fresh.length ? 1 : 0);
 }

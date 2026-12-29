@@ -11,7 +11,7 @@ MACHINE = "github-actions"
 REQUIRED = ("design-match", "prepush-audit", "structural-tests", "web-build")     # always run
 OURS = ("merge-lock", "owner-yes", "judge", "ask")                                 # written by the lock itself, or the jobs that write them
 RESERVED = {"design-match": "design_match.yml", "prepush-audit": "structural_tests.yml", "structural-tests": "structural_tests.yml",
-            "web-build": "structural_tests.yml", "golden-tests": "golden_tests.yml", "proof": "merge_evidence.yml", "words": "merge_evidence.yml",
+            "web-build": "structural_tests.yml", "golden-tests": "golden_tests.yml", "proof": "merge_evidence.yml", "words": "merge_evidence.yml", "read-words": "merge_evidence.yml",
             "judge": "merge_lock.yml", "ask": "merge_lock.yml", "merge-lock": "", "owner-yes": ""}      # "" = no job may use the name
 # What judges a change. Loosening one needs the owner's own yes; only adding a test to a list does not (see `loosened`).
 JUDGES = re.compile(r"""^(\.github/workflows/(structural_tests|golden_tests|design_match|code_scan|merge_evidence|merge_lock)\.yml
@@ -131,7 +131,7 @@ def decide(facts: dict) -> dict:
     if not files:
         no.append("The list of changed files could not be read, or is empty.")
     notes = bool(files) and all(is_notes(f["path"]) and is_notes(f.get("was") or f["path"]) for f in files)
-    need = set(REQUIRED) | (set() if notes else {"proof", "words"})
+    need = set(REQUIRED) | (set() if notes else {"proof", "words", "read-words"})
     for name in sorted(need - set(checks)):
         wait.append(f"{name} has not run on the final version")
     for name, c in sorted(checks.items()):
@@ -140,7 +140,7 @@ def decide(facts: dict) -> dict:
         elif c["conclusion"] not in ("success", "skipped", "neutral") or (name in need and c["conclusion"] != "success"):
             if name == "words" and c["conclusion"] == "failure":
                 if not notes:
-                    ask.append("it puts new or changed words on screen (the `words` check lists them)")
+                    ask.append("it puts new or changed words on screen (the `read-words` check lists them)")
             elif name == "proof":
                 if not notes:
                     no.append("No test in it fails on the old code and passes on the new, so nothing shows the change works. Add one.")

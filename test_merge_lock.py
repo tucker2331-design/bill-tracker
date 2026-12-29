@@ -55,7 +55,7 @@ class Hub:
         self.checks, self.old_checks, self.env, self.clicks, self.down = [], {}, None, [], ""
         self.ruleset = [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "required_status_checks", "parameters": {
             "required_status_checks": [{"context": c, "integration_id": 15368} for c in rules.REQUIRED]}}]
-        for c in (*rules.REQUIRED, "proof", "words"):
+        for c in (*rules.REQUIRED, "proof", "words", "read-words"):
             self.check(c)
 
     def check(self, name, conclusion="success", app="github-actions", status="completed", summary="", title=""):
@@ -215,6 +215,9 @@ h = good(); h.checks = [c for c in h.checks if c["name"] != "web-build"]; h.chec
 h = good(); h.check("proof", "failure", title=""); refused("no test proves it", h, "No test in it fails on the old code")
 h = good(); h.check("words", "failure"); refused("new words on screen, no yes", h, "new or changed words on screen")
 
+h = good(); h.check("read-words", "failure"); h.check("words", "skipped"); h.check("owner-yes", summary="patch:" + G.patch(h.head, "main"))
+refused("the words could not be read, whatever the owner said", h, "read-words ended as failure", "words ended as skipped")
+
 # ── loosening the judge ──
 h = good({"tools/prepush_audit.py": "LIMIT = 500\n"}); refused("a check was weakened", h, "a check that guards our work (tools/prepush_audit.py)")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("            test_a.py \\\n", "")}); refused("a test was dropped from the list", h, "a check that guards our work")
@@ -340,5 +343,5 @@ for f in sorted(os.listdir(".github/workflows")):
     ok(not rules.impostors([{"path": f".github/workflows/{f}", "status": "added", "jobs": jobs, "powers": powers}]), f"{f}: {jobs} {powers}")
 with open(".github/workflows/merge_lock.yml", encoding="utf-8") as fh:
     text = fh.read()
-ok("pull_request:" not in text and "head.sha" not in text and "head.ref" not in text, "the judge never runs from, or checks out, the pull request's copy")
+ok("pull_request:" not in text and "pull_request_target:" not in text and "head.sha" not in text and "head.ref" not in text, "the judge never runs from, or checks out, the pull request's copy")
 print(f"ok: {N[0]} checks")

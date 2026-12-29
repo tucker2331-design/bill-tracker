@@ -21,7 +21,7 @@ GitHub refuses a merge to `main` unless the check `merge-lock` is green on the p
 | Every finding is answered | Each has a reply from us of at least a short sentence. The lock can't tell a good answer from a bad one |
 | Every check is green | The four required ones must have passed; any other that ran must not be red, Semgrep included |
 | It is proven (`proof`) | When code behind a page, alarm or saved data changes, a test in the change must fail on the old code and pass on the new. The lock runs both itself. Settings, saved data and database files are reviewed but need no test |
-| The owner said yes | Only for new or changed words on screen (`words`), a changed stylesheet, picture or approved design, or a change to the lock or another check that guards our work, a deleted test included. Adding a check, a job or a test needs none |
+| The owner said yes | Only for new or changed words on screen (`words`; a reading that breaks is a no, not an ask), a changed stylesheet, picture or approved design, or a change to the lock or another check that guards our work, a deleted test included. Adding a check, a job or a test needs none |
 
 Notes-only changes (`.md`, and pictures in `docs/`) need the four checks and nothing else. That is read from the files; there is no label. `CLAUDE.md`, `REVIEW.md` and
 the skills are not notes. An exact undo of one of the last 50 merges needs no review, so a bad change can come out fast.
@@ -40,6 +40,7 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 - It proves a reviewer looked, not that the reviewer was right. Two bots read the same way miss the same bugs ([[workflow/reviewer_strategy]]).
 - A test that fails only because a new file didn't exist yet counts as proof, though it says little. A test made weaker but not deleted is left to the reviewer.
 - `words` sees text in the sites' code (`web/src`). A layout moved around in code with no new words, stylesheet or design file is not noticed, and neither are words sent by `worker/`.
+- It depends on GitHub starting it. It uses `workflow_run` and `issue_comment`, because GitHub announced it blocks `pull_request_target` on public repos from December 2, 2026. If it never starts there is no pass, so nothing merges.
 - **Threads act on GitHub as the owner, who runs the repo.** A thread that set out to break the lock could try to change GitHub's rules, or add a workflow that writes its own
   pass and merge in the seconds before the lock answers. So `watch` judges every merge again afterwards from the facts, checks that GitHub still enforces the rules, and tells Slack.
   It is there to stop mistakes and shortcuts, not someone determined.

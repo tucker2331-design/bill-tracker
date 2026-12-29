@@ -41,9 +41,12 @@ jobs:
       - name: A changed test fails on the old code and passes on the new
         run: python3 -u tools/merge_lock/proof.py "origin/${{ github.base_ref }}"
 
-  words:
+  # Reading and answering are two jobs, so a reading that broke is never taken for "new words, ask the owner": then `words` is skipped, which is a no.
+  read-words:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      new: ${{ steps.read.outputs.new }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,4 +59,18 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web --silent
       - name: Are there new or changed words on screen?
-        run: node tools/merge_lock/words.mjs "origin/${{ github.base_ref }}"
+        id: read
+        shell: bash
+        run: |
+          node tools/merge_lock/words.mjs "origin/${{ github.base_ref }}" --count found.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "new=$(cat found.txt)" >> "$GITHUB_OUTPUT"
+
+  words:
+    needs: read-words
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: No new words on screen (the job read-words lists them)
+        env:
+          NEW: ${{ needs.read-words.outputs.new }}
+        run: echo "$NEW new or changed text(s)" && test "$NEW" = 0

@@ -4,12 +4,9 @@ name: "ALL · Code · Check — merge lock"
 # Every trigger here runs main's copy of this file and of tools/merge_lock/, so a pull request can't change its own judge. The pull request is
 # fetched as data and none of it is ever run: this job can write checks.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
-    branches: [main]
   issue_comment:              # a bot's review record arrives here, and so do `/check` and `/ask-owner`
     types: [created, edited]
-  workflow_run:
+  workflow_run:               # every push to a pull request starts these. Not `pull_request_target`: GitHub blocks it on public repos (2026-12-02)
     workflows:
       - "ALL · Code · Test — structure and drift"
       - "ALL · Code · Test — worker results unchanged"
@@ -27,14 +24,13 @@ permissions:
 jobs:
   judge:
     if: >-
-      github.event_name == 'pull_request_target'
-      || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open'
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open'
           && (github.event.comment.user.type == 'Bot' || github.event.comment.author_association == 'OWNER'))
       || (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0].number)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:              # one at a time for each pull request, and the newest waiting one looks last, so an old answer can't land on top
-      group: merge-lock-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+      group: merge-lock-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -59,7 +55,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COMMENT: ${{ github.event.comment.body }}
-          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+          NUMBER: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
         shell: bash           # so a crash isn't hidden behind `tee`
         run: |
           echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
