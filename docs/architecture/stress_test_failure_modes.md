@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stress-test, reliability, future]
-updated: 2026-06-04
+updated: 2026-12-29
 status: active
 answers: what could break the calendar later | what fails in six months or two years
 ---
@@ -14,7 +14,7 @@ Owner ask (2026-06-04): *"imagine what's going to cause it to fail tomorrow when
 | # | Failure mode | Sev | Status |
 |---|--------------|-----|--------|
 | T1 | **Transient Google Sheets 503 on workbook open** fails the entire worker cycle (observed 2026-06-04). | MED | **FIXED (PR-C7.1s):** `open_by_key` now retries 3× with backoff. Cron also recovers next run. |
-| T2 | **Concurrent X-Ray viewers** — the Streamlit X-Ray reads the live Sheet/LIS on each load; many simultaneous viewers → Google API read-rate pressure. | MED | **OPEN.** Mitigation: the X-Ray reads the Sheet (cheap) not LIS for the hot path; a shared cache / `st.cache_data` TTL would harden it. The legacy `st_autorefresh` client-poll anti-pattern is NOT present ([[failures/legacy_calendar_versions]] #4). |
+| T2 | **Concurrent X-Ray viewers** — the Streamlit X-Ray reads the live Sheet/LIS on each load; many simultaneous viewers → Google API read-rate pressure. | LOW | **No longer matters** (2026-12-29): visitors use the sites, and the X-Ray is our own tool. Was: the X-Ray reads the Sheet (cheap) not LIS for the hot path; a shared cache / `st.cache_data` TTL would harden it. The legacy `st_autorefresh` client-poll anti-pattern is NOT present ([[failures/legacy_calendar_versions]] #4). |
 | T3 | **Partial HISTORY.CSV** silently truncates the calendar. | HIGH | **FIXED earlier (#68):** Content-Length completeness + retries; empty → write-skip (last-known-good preserved). |
 | T4 | **Flaky Session-API window** silently drops the early session. | HIGH | **FIXED earlier (#75):** df_past window clamped to the investigation floor. |
 | T5 | **Recovery extension perf** — #1q runs the LegEvent join on every TBA `api_schedule` row (~484). | LOW | Cache-lookup only, no network; negligible per-cycle cost. |
@@ -29,7 +29,7 @@ Owner ask (2026-06-04): *"imagine what's going to cause it to fail tomorrow when
 | S4 | **Forward calendar on live data** — producer/X-Ray (#80/#85) never ran on real future meetings. | LOW | Validated synthetically (the Step-4 harness, `tools/forward_calendar_test/`). |
 | S5 | **New vocabulary / EventCodes** — 2027 clerks use new phrasing. | LOW | Structural router + ministerial law + EventType-reference recovery all **self-calibrate** from LIS's own data. **⚠️ CLAIM CORRECTED (2026-06-14):** the prior text here — *"the text fallback patterns are 2026-tuned but only carry blank-route rows"* — was **FALSE**. `MEETING_VERB_TOKENS` were on the meeting path (the I4 breaker signal + the Part C reconciliation) until PR-C8 hardening (#119 + Part C) migrated them to structural signals and **DELETED** the constant. The meeting path is now text-free. **This false-safe claim is exactly how the text bug hid** — and the reason the stress test is now an EXECUTABLE harness (`sustainability_audit`), not a claims ledger. |
 | S6 | **Relative-time markers** (#79) depend on LIS publishing `"Senate adjourned"` markers live; a format change breaks the anchor. | LOW | Falls back to the convene time (pre-#79 behavior), never a crash. |
-| S7 | **Bot reviewer gap** — Gemini Code Assist sunsets 2026-07-17, BEFORE 2027. | MED | **OPEN — decide before mid-July.** Replacement candidates in [[ideas/future_improvements]] (CodeRabbit / Qodo). Codex unaffected. |
+| S7 | **Bot reviewer gap** — Gemini Code Assist sunsets 2026-07-17, BEFORE 2027. | MED | **Settled.** Codex and Gemini both still review (last seen 2026-12-29). Qodo's trial ended and CodeRabbit's automatic reviews are off ([[workflow/reviewer_strategy]]). |
 
 ## 2 YEARS — accumulation, scale, rot
 
@@ -45,9 +45,9 @@ Owner ask (2026-06-04): *"imagine what's going to cause it to fail tomorrow when
 
 The actionable code items are CLOSED. What remains is inherent (external) or a process choice:
 
-1. **S7 — bot reviewer replacement** (process, deadline **2026-07-17** — the nearest real one). Gemini Code Assist sunsets; pick CodeRabbit/Qodo or rely on Codex. Owner decision.
+1. ~~S7, a replacement reviewer~~: settled, see the table (2026-12-29).
 2. **LIS API/site redesign** (inherent, ~once a decade): detected + alerted by the schema canary + guards (never silent), but a human adapts the code. The single biggest "needs a touch."
-3. **T2 — X-Ray read caching** for many concurrent product viewers (MED, only matters at launch scale).
+3. ~~T2, X-Ray reading~~: no longer matters, see the table (2026-12-29).
 4. **Y3 — per-state validation of the text fallback + heuristics** when state #2 onboards.
 5. **Archive 2nd-workbook** (~6-9 years out): OWNER CHOSE FULL FIDELITY (2026-06-15) — all 25 columns kept, nothing dropped. Each session ~940k cells; one workbook holds ~9 sessions. `sustainability_audit` CAPACITY (`archive-cells`) flags it years ahead; the action then is a 2-min manual create+share of a 2nd archive book (like the first) OR enable Drive scope on the service account → auto-create (offered, not yet built — needs the scope). *(The `compact_archive` workflow (#136) is a harmless col-padding guard — the archive snapshots are already tight, ~0 to reclaim; full-fidelity snapshots have no waste to trim.)*
 

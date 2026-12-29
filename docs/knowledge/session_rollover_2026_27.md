@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, session, rollover, multi-state, watch]
-updated: 2026-12-28
+updated: 2026-12-29
 status: active
 answers: what happens when a new session begins | when does each state's 2027 session start | what to check in January | what could break when the 2027 sessions open
 ---
@@ -8,13 +8,13 @@ answers: what happens when a new session begins | when does each state's 2027 se
 # Session rollovers, Dec 2026 – Jan 2027: what each state's job does, and what to watch
 
 ## Ranked: what could go wrong next (2026-12-28)
-Ordered by harm times likelihood. Every one of them is found, and the first three are built and tested, waiting for the owner's yes.
+Ordered by harm times likelihood. Updated 2026-12-29. Release dates: [[state/current_status]].
 
 | # | What a visitor would see | Likely? | By | Where |
 |---|---|---|---|---|
-| 1 | **Virginia:** meetings with no bill actions, and no alarm | certain unless LIS repairs its file | Jan 13 | [[state/open_anti_patterns]] #22 |
-| 2 | **Pennsylvania:** an empty bill list, if the state names the 2027 session before it has bills | likely for a few hours or days | Jan 5 | #24 |
-| 3 | **Virginia:** five bills shown in the wrong committee; more after each "Left in" day | happening now | none | #23 |
+| 1 | **Virginia:** meetings with no bill actions, and no alarm | certain unless LIS repairs its file. **Fix goes live on or after Dec 31** | Jan 13 | [[state/open_anti_patterns]] #22 |
+| 2 | **Pennsylvania:** an empty bill list, if the state names the 2027 session before it has bills | **fixed 2026-12-29** (PR 411): the old list stays until the new one has bills | Jan 5 | #24 |
+| 3 | **Virginia:** five bills shown in the wrong committee; more after each "Left in" day | happening now. **Fix follows the calendar one** | Jan 13 | #23 |
 | 4 | **Pennsylvania:** bills sit in committees whose member lists are still empty, until each chamber names its members | certain for some days or weeks | Jan 5 | [[architecture/state_health]] |
 | 5 | **Virginia:** the 2027 crossover day not marked on the calendar | certain until the date is published | mid-February | [[state/current_status]] READY 6 |
 | 6 | **Virginia:** 2027 missing from member pages | certain | Nov 2027 | #25; 2027's actions are kept from now on |
@@ -32,7 +32,7 @@ Wednesday after the first Monday of January]. Verify against each legislature's 
 | state | old session ends | new session starts | how our job finds the session | at the edge |
 |---|---|---|---|---|
 | **CA** | Nov 30, 2026 | **Dec 7, 2026** (2027-28) | newest `SESSION_YEAR` in the daily pubinfo export (`ca_adapter.current_session`, 2026-11-20). Every export measured holds ONE session (2019/21/23/25 files) | an export with no regular-session bill **stops plainly** ("between sessions… the last published data stands"); nothing is written, so the site keeps 2025-26's final state until the new bills appear |
-| **PA** | Nov 30, 2026 | **Jan 5, 2027** (2027_0) | newest REGULAR export listed on the data page (`pa_adapter.current_regular_session`) | a listed 2027_0 export with 0 bills passes the partial-universe check (0 = 0) and publishes the new session with 0 bills (honest on day one). Co-sponsorship memos for 2027-28 circulate in December |
+| **PA** | Nov 30, 2026 | **Jan 5, 2027** (2027_0) | newest REGULAR export listed on the data page (`pa_adapter.current_regular_session`) | since 2026-12-29 a listed 2027_0 export with 0 bills is waited out: the old list stays and Health says so. From the day after the session convenes, a site still on the old session turns red ([[state/open_anti_patterns]] #24). Co-sponsorship memos for 2027-28 circulate in December |
 | **NY** | — | Jan 6, 2027 | its own brain: [[ny/state/current_status]] | — |
 | **VA** | (2026 sessions done) | **Jan 13, 2027** (20271) | the LIS Session API's active session; a NEW session is probe-verified once (`calendar_worker.session_follow_gate`, cached in `Sheet1!S2`) | LIS authorizes "session data from 2025 onward" (re-read 2026-08-01, [[knowledge/lis_api_authorization]]), so 20271 is in scope. The finished session is archived before the overwrite, with a capacity check first ([[architecture/session_archive]]) |
 
@@ -72,7 +72,7 @@ doc ("before then") is not enforced; a source can move the date.
 - **CA, Dec 1–8:** the CA job's run log either stops with "no regular-session bills" (expected until bills exist) or
   shows `session_display` "2027-2028 Regular Session". If two `SESSION_YEAR` values ever appear in one file, the newer
   wins; that has never been observed, so note it here.
-- **PA, Jan 5–7:** the PA site's trust line should read the 2027-28 session; Bill count starts near 0. War Room
+- **PA, Jan 5–7:** the PA site's trust line should read the 2027-28 session once its list has a bill, and Health turns red if it is still on the old one on Jan 6. The bill count starts small. War Room
   positions are keyed by session, so 2025-26 stances stay with that session (PA bills die at session end).
 - **VA, Jan 13–14:** the probe's one-time FYI ("following 20271"); `Session_<code>` archive tab written; the
   `20261 → 20262` lesson applies — young-session counts are small, ratios are what to judge

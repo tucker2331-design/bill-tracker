@@ -1,11 +1,13 @@
 ---
 tags: [architecture, plan, structural, classification, pr-c8]
-updated: 2026-06-11
-status: active
+updated: 2026-12-29
+status: shipped
 answers: how does the calendar sort actions with a blank committee code | why was word matching removed from the calendar
 ---
 
 # PR-C8 Execution Spec — Close the 16% Structurally (NO TEXT ON THE LOBBYIST PATH)
+
+> **Built and running since June 2026.** The boxes below were never ticked, but the work was checked live on June 12 and 13 ([[state/status_archive_2026H1]]). How the calendar works now: [[architecture/calendar_pipeline]].
 
 **Audience: the implementing model.** This spec was produced by an extended deep-reasoning
 session (2026-06-09) after several wrong turns. Your job is to EXECUTE it, not re-design it.

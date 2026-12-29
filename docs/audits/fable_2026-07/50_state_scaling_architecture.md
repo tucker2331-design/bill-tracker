@@ -1,11 +1,14 @@
 ---
 tags: [audit, fable, architecture, scaling, 50-states, cdn, schema, fleet]
-updated: 2026-07-04
-status: active
+updated: 2026-12-29
+status: vision
 answers: how would the system run fifty states | when do we leave Google Sheets
 ---
 
 # FABLE — 50-state scaling architecture: the three blueprints
+
+> **Nothing here is built or approved (checked 2026-12-29).** The sites still read the sheets, now through our own sign-in (`worker/sheets.js`) and not straight from the browser. Settings per state, the useful half of Blueprint 2,
+> are built another way: `states/` and [[workflow/the_machine]].
 
 Requested via Gemini review before closing the audit. **Fable's verdict up front:** Blueprint 1 (CDN
 inversion) is the real new build and the keystone; Blueprint 2 (Omni-Schema) is formalization of a
