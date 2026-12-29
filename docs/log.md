@@ -8,10 +8,10 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
-## [2026-12-29] build | A Slack message when the forecast record misses a day
-A job GitHub never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
+## [2026-12-29] build | The forecast record starts on time, and tells Slack when it misses a day
+Cloudflare's clock starts the job, and it works only once a day whichever clock fires. A job that never starts can't say so itself, so a second one, started by Virginia's calendar job, looks for it.
 - **Decided:** none
-- **Learned:** how it was rehearsed, and what it can't catch, [[testing/forecast_log]]
+- **Learned:** how both were rehearsed, and what they can't catch, [[testing/forecast_log]]
 - **Ideas:** none
 - **Left over:** none
 

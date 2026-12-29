@@ -32,10 +32,13 @@ def when(s: str) -> datetime.datetime:
     return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def real(r: dict) -> bool:
+    return r["head_branch"] == "main" and (r["event"] == "schedule" or r["display_title"].endswith("live write"))
+
+
 def last_real(runs: list) -> datetime.datetime | None:
     """When the newest real run that finished was started."""
-    real = [when(r["created_at"]) for r in runs if r["conclusion"] in SPOKE and r["head_branch"] == "main" and (r["event"] == "schedule" or r["display_title"].endswith("live write"))]
-    return max(real, default=None)
+    return max((when(r["created_at"]) for r in runs if r["conclusion"] in SPOKE and real(r)), default=None)
 
 
 def message(last, now, page: str) -> str:

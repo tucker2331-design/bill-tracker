@@ -217,7 +217,7 @@ class Watch(unittest.TestCase):
 
     @staticmethod
     def ran(at, result="success", event="schedule", title="PA · Votes · Update · live write"):
-        return {"created_at": at, "conclusion": result, "event": event, "display_title": title, "head_branch": "main"}
+        return {"created_at": at, "conclusion": result, "event": event, "display_title": title, "head_branch": "main", "status": "completed" if result else "in_progress", "id": 1}
 
     def test_a_missed_day_is_told_and_a_slow_one_is_not(self):
         self.assertEqual(self.ask([self.ran("2027-01-08T03:06:00Z")]), ((0, False), []))         # 32.9 h, the longest slow gap measured
@@ -247,7 +247,28 @@ class Watch(unittest.TestCase):
         with open(os.path.join(self.ROOT, ".github", "workflows", watch.JOB), encoding="utf-8") as f:
             job = f.read()
         self.assertIn(watch.NAME, job.splitlines()[0])
-        self.assertIn("(github.event_name == 'schedule' || inputs.mode == 'write') && '· live write'", job)
+        self.assertIn("""(github.event_name == 'schedule' || inputs.mode == 'write' || inputs.mode == 'scheduled') && '· live write'""", job)
+
+    def test_the_second_clock_of_the_day_does_nothing(self):
+        import once
+        first = self.ran("2027-01-09T10:45:00Z", event="workflow_dispatch")
+        def done(runs, now, me=2):
+            return once.done_today(runs, me, once.watch.when(now))
+        self.assertTrue(done([first], "2027-01-09T18:00:00Z"))                                   # GitHub's, hours later
+        self.assertTrue(done([{**first, "conclusion": None, "status": "in_progress"}], "2027-01-09T10:48:00Z"))   # both at once: the list lags a run that has just ended
+        self.assertTrue(done([first], "2027-01-10T04:30:00Z"))                                   # 11:30 that night, Eastern
+        self.assertFalse(done([first], "2027-01-10T10:45:00Z"))                                  # the next morning
+        self.assertFalse(done([first], "2027-01-09T10:46:00Z", me=1))                            # a run never counts itself
+        for other in ({"conclusion": "failure"}, {"conclusion": "cancelled"}, {"display_title": "PA · Votes · Update · test run"}, {"conclusion": None, "status": "pending"}):
+            self.assertFalse(done([{**first, **other}], "2027-01-09T18:00:00Z"), other)
+
+    def test_every_working_step_waits_for_that_answer(self):
+        with open(os.path.join(self.ROOT, ".github", "workflows", "forecast_log.yml"), encoding="utf-8") as f:
+            steps = f.read().split("    steps:\n")[1].split("\n      - ")[1:]
+        working = [s for s in steps if "Was today's run" not in s and "Tell Slack" not in s]
+        self.assertEqual(len(working), 4)
+        for s in working:
+            self.assertIn("steps.once.outputs.go != 'no'", s)
 
 
 if __name__ == "__main__":
