@@ -1070,6 +1070,8 @@ def publish_to_worksheet(ws: Any, rows: List[List[Any]], records: List[Dict[str,
     rows = publish_breaker.keep_rows(ws, rows, held)
     records = records + [{"bill": b} for b in (held or {}).get("gone", [])]   # the read-back expects them too
     need_rows = max(need_rows, len(rows))
+    if ws.row_count < need_rows:   # the kept rows can outgrow the grid sized for the fresh list alone
+        ws.resize(rows=need_rows, cols=ws.col_count)
     publish_breaker.note(completeness, why, held, completeness.get("checked_at_utc", ""))
     if held or why.startswith("ok, but"):
         _alert("WARN", "DATA_ANOMALY", f"NY published: {why}.")

@@ -740,7 +740,11 @@ class _BreakerSheet:
         self.batches, self.cells, self.row_count, self.col_count, self.bills = [], {}, 60, 18, []
 
     def batch_update(self, updates):
+        assert all(len(u["values"]) <= self.row_count for u in updates if u["range"].startswith("A1")), "exceeds grid limits"
         self.batches.append(updates)
+
+    def resize(self, rows, cols):
+        self.row_count, self.col_count = rows, cols
 
     def col_values(self, n):
         return ["Bill"] + self.bills
@@ -795,6 +799,12 @@ def test_breaker_keeps_a_bill_the_source_stops_listing(monkeypatch):
         assert [r[0] for r in ws.batches[0][0]["values"]][-1] == "S3"          # its last row is still written
         assert completeness["publish_held_runs"] == run and alerts[0][0] == "WARN"
         prior = dict(prior, publish_held=completeness["publish_held"])
+
+
+def test_breaker_makes_room_for_every_kept_bill(monkeypatch):
+    prior = {"session_year": 2025, "records_written": 100, "publish_held": {"kind": "missing", "session": "2025", "runs": 2}}
+    ws, result, completeness, _ = _breaker_run(monkeypatch, prior)
+    assert len(ws.batches[0][0]["values"]) == 101 and ws.row_count >= 101      # header, 2 fresh, 98 kept
 
 
 def test_breaker_holds_a_session_read_backwards(monkeypatch):
