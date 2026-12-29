@@ -192,7 +192,7 @@ tagged by hand. Then the final version the legislature passed was compared with 
 
 **Other ways looked at**
 - **The site asks the AI itself:** no work for anyone, but we pay per bill, and the owner turned down AI matching for *"cost and unpredictability"* ([[ideas/drafting_war_room]] §12). The one to reopen if people skip the paste.
-- **The person's own chat connected to our site:** no pasting, but each volunteer would have a setup to do first. Not researched.
+- **The person's own chat connected to our site:** no pasting, but each volunteer has a setup to do first. What each AI company allows: [[knowledge/customers_own_ai]].
 - **Highlighting by hand:** ruled out by the owner.
 
 **Smallest next proof, not started:** two teammates do it on one bill each. Time it, and see whether they do a second bill without being asked. If they don't, drop the paste.

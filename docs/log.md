@@ -8,6 +8,13 @@ status: active
 
 Append-only, reverse-chronological (newest at top). Each entry opens with `## [YYYY-MM-DD] <type> | <title>`.
 
+## [2026-12-29] research | Can the site use the AI a customer already pays for?
+The owner's R&D question. Anthropic's page was read in full; OpenAI's and Google's only through search extracts, because those sites are blocked from here.
+- **Decided:** none
+- **Learned:** Claude and Gemini don't allow it; ChatGPT does only for apps it accepts, [[knowledge/customers_own_ai]]
+- **Ideas:** the owner's sign-in idea, and turning it round so their AI connects to us, [[ideas/idea_list]]
+- **Left over:** read OpenAI's pages in full before applying, [[knowledge/customers_own_ai]]
+
 ## [2026-12-29] research | Redlines: getting the AI's lines into the site without a chore
 The owner asked how the lines an AI picks reach our system without burdening people. Checked on the nine saved chat answers; nothing built.
 - **Decided:** none
