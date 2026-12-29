@@ -17,7 +17,7 @@ run-name: "VA · War Room · Update ${{ (github.event_name == 'schedule' || inpu
 # Sources: LIS (session list, committee list, two bulk files, a roster per subcommittee with an open bill: the cadence
 # and load are in docs/knowledge/lis_api_safety.md), Open States VA session zips (CC0; pinned manifest, sha256-checked),
 # our own sheet tabs, and two ELECT campaign-finance Report.csv months (member districts). If any is unreachable the job
-# fails, Slack is told, and the tab keeps its last lists; the page shows "can't call" for a bill with none.
+# fails, Slack is told, and the tab keeps its last lists; the page says why a bill has none.
 
 on:
   schedule:
