@@ -473,6 +473,46 @@
    "unwatched": "A move fails loudly on the next request, so no separate watcher is needed."
   },
   {
+   "id": "VA.closed_session_files",
+   "state": "VA",
+   "source": "LIS downloads for the closed 2023 and 2024 sessions, and our kept copies of 2025 and 2026 (the vote model's training data)",
+   "assumes": [
+    "the copies in tools/historical_cache/va never change: those sessions are over",
+    "scheduled jobs read the committed copies at most, and ask LIS for none of these"
+   ],
+   "breaks_when": "A copy that goes missing or is altered would quietly change what the model learns.",
+   "watched_by": [
+    {
+     "by": "tools/historical_cache/fetch.py",
+     "what": "each kept file is written with its sha256 in the manifest"
+    },
+    {
+     "by": "tools/calibration/serve_calls.py",
+     "what": "replay-2026 compares the trained model with its pinned result (matches_frozen)"
+    }
+   ],
+   "kind": "reference",
+   "files": [
+    "Bills.csv",
+    "History.csv",
+    "Vote.csv",
+    "MEMBERS.CSV",
+    "Committees.csv",
+    "SUBDOCKET.CSV",
+    "CiBillSubjects.csv",
+    "CIBILLSUBJECTS.CSV",
+    "CiParentChildSubjects.csv"
+   ],
+   "urls": [
+    "legacylis.virginia.gov/SiteInformation/csv",
+    "lis.blob.core.windows.net/lisfiles"
+   ],
+   "hosts": [
+    "lis.blob.core.windows.net",
+    "legacylis.virginia.gov"
+   ]
+  },
+  {
    "id": "PA.bill_history",
    "state": "PA",
    "source": "palegis.us Bill History export (XML)",

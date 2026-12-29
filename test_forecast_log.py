@@ -151,6 +151,51 @@ class Scoring(unittest.TestCase):
         self.assertEqual(code, 1)                   # 80 forecasts, none of them sure
         self.assertIn('"asked": 80', said.getvalue())
 
+    def test_cosponsor_lists_stay_off_until_the_owner_says_yes(self):
+        import run
+        self.assertFalse(run.SAVE_LISTS)
+
+    def test_a_trial_never_touches_the_record(self):
+        import contextlib
+        import io
+        import run
+        import sheet_replace
+        tabs, gh, asked = {}, FakeGitHub(), []
+
+        class Tab:
+            col_count = 20
+
+            def __init__(self):
+                self.grid = []
+
+            def update(self, values, **_k):
+                self.grid = [list(v) for v in values]
+
+            def get_all_values(self):
+                return [[str(x) for x in r] for r in self.grid]
+
+            def append_rows(self, rows, **_k):
+                self.grid += rows
+
+        class Sheet:
+            def worksheet(self, title):
+                import gspread
+                if title not in tabs:
+                    raise gspread.exceptions.WorksheetNotFound(title)
+                return tabs[title]
+
+            def add_worksheet(self, title, **_k):
+                tabs[title] = Tab()
+                return tabs[title]
+        row = {"bill": "B1", "filed": "2027-01-05", "p": {k: .9 for k in ("round 4", "round 5", "round 6")}}
+        read, add = seals.read, seals.add
+        with unittest.mock.patch.dict(os.environ, {"GITHUB_TOKEN": "x"}), contextlib.redirect_stdout(io.StringIO()), \
+                unittest.mock.patch.object(seals, "read", lambda n: asked.append(n) or read(n, gh)), unittest.mock.patch.object(seals, "add", lambda n, ln, h: add(n, ln, h, gh)), \
+                unittest.mock.patch.object(sheet_replace, "replace_or_create", lambda _s, title, *_a, **_k: tabs.setdefault(title, None)):
+            self.assertEqual(run.keep("pa", Sheet(), False, lambda _e, _d: ([(S, [row])], {}, {S: {}}), True), 0)
+        self.assertEqual(sorted(tabs), ["Forecast_Log_Trial", "Forecast_Score_Trial"])
+        self.assertEqual((set(asked), list(gh.refs)), ({"pa-trial"}, ["seals/pa-trial"]))
+
     def test_pennsylvania_waits_until_a_bill_is_old_enough(self):
         filed = {b: "2027-01-10" for b in ("fast", "slow", "never", "odd")} | {"young": "2027-04-01"}
         got = score.pa_answers(filed, {"fast": "2027-02-01", "slow": "2027-09-01", "never": "", "odd": "unknown", "young": ""}, "2027-04-20")

@@ -192,7 +192,7 @@ tick by `cadence.profile_for()` and baked into the site at build (`web/vite.conf
 
 The source's own floor always wins. Quiet hours (23:00–06:00 ET), jitter, conditional fetch and the request cap
 apply at every speed. A missing/unreadable file or unknown word reads `fast` (printed). **Set 2026-11-18:** VA daily,
-CA daily, NY daily (its job is already a daily cron), PA fast. Health: a speed with a promised interval sets the
+CA daily, NY daily (its job is already a daily cron), PA fast. **PA forecast record** (`forecast_log.yml`, 2026-12-29): daily at 10:47 UTC, the same export through the same hourly cache, never beside the bill job. Health: a speed with a promised interval sets the
 data-age limit to 1.25 × interval + 7 quiet hours (daily → 37 h; a daily source like CA → 37 h at any speed), so a
 switch never raises a false "stale"; `fast`/`slow` keep the learned rhythm. `test_states.py` pins that the site's and
 the jobs' speed tables agree; `cadence_test.py` (62 checks) pins the floors and their order.
