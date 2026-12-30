@@ -71,7 +71,7 @@ export function ContactLog({ bill, sessionCode }: { bill: string; sessionCode: s
     <section className="cl" aria-label="Contacts">
       <div className="cl-head">
         <h3 className="h">Contacts</h3>
-        {canWrite && !open && <button type="button" className="gtoggle" onClick={() => setOpen(true)}>Log a contact</button>}
+        {canWrite && !open && <button type="button" className="gtoggle" onClick={() => { setDay(todayLocal()); setOpen(true); }}>Log a contact</button>}
       </div>
       {open && (
         <form className="cl-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
