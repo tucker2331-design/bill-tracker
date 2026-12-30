@@ -108,10 +108,8 @@ def main(argv):
     if live > session and summary.get("history_behind_lis") and not summary.get("events_backlog") and spare > 0:
         asked = ask_next_session(bt, http, session, live, extras["events_cache"], spare)
         print(f"asked session {live} for the actions {session} lacks: {json.dumps(asked)}")
-        if asked["bills_completed"]:
-            again, _ = bill_events_fill.cache_rows(extras["events_cache"], session, {r["bill"] for r in records}, summary["checked_at_utc"])
-            extras = {"events_cache_grid": again}
-            records, summary = bt.build_bill_records(http, session, extras)
+        # Not built again here: the look-up limit is counted inside one build, so a second would get it afresh. The next run uses these.
+        print(f"{asked['bills_completed']} bills now have their latest action; run again to build with them")
     rows, too_long = bill_events_fill.cache_rows(extras.get("events_cache") or {}, session, {r["bill"] for r in records}, summary["checked_at_utc"])
     with open(path, "w", encoding="utf-8") as f:
         json.dump(rows, f)
