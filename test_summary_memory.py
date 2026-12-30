@@ -72,6 +72,22 @@ class Hints(unittest.TestCase):
         rows = made_up(hint_in=2024) + [{**r, "yr": 2026, "bill": (2026, r["bill"][1])} for r in made_up(hint_in=2025) if r["yr"] == 2025]
         self.assertIn(("label", 2026), [(n, s) for far, n, s in EI.hints(rows, self.YEARS + (2026,))[0] if far > EI.LIMIT])
 
+    def test_a_running_session_is_held_against_the_same_weeks_of_earlier_ones(self):
+        def rows(last_hint):
+            """Simulated: in every session's first half `label` is common in bills that passed, in its second half in those that failed. The last one is half done."""
+            pick, out = random.Random(5), []
+            for r in made_up():
+                early, passed = r["bill"][1] < 200, r["y"] == 1
+                if r["yr"] == 2025 and not early:
+                    continue
+                if r["who"] == 0:
+                    held = passed if last_hint and r["yr"] == 2025 else int(pick.random() < (.8 if early == passed else .4))
+                out.append({**r, "label": held, "day": .2 if early else .6})
+            return out
+        self.assertLess(EI.hints(rows(False), self.YEARS)[0][0][0], EI.LIMIT)
+        self.assertGreater(EI.hints([{k: v for k, v in r.items() if k != "day"} for r in rows(False)], self.YEARS)[0][0][0], EI.LIMIT)      # what rang before
+        self.assertEqual(EI.hints(rows(True), self.YEARS)[0][0][1:], ("label", 2025))                                                       # a real hint still rings
+
     def test_too_few_bills_is_said_and_not_passed(self):
         with contextlib.redirect_stdout(io.StringIO()) as said:
             self.assertEqual(EI.hints([r for r in made_up() if r["bill"][1] < 50], self.YEARS), ([], list(self.YEARS)))

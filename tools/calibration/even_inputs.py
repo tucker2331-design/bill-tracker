@@ -33,7 +33,7 @@ AXES = ("ip_m1", "ip_m2", "ip_b1", "ip_b2")        # the map of members: which w
 SKIP = {"yr", "y", *AXES, *(f"ra_{w}_{a}" for w in ("own", "oth") for a in AXES)}
 
 # Inputs counted from votes taken on earlier days, by member, sponsor or room. first_vote.features fills them before it learns from the day's own votes,
-# so they can't know a bill's result; they move with which committees vote first in a year (February 2, 2026: .149). Shown and counted, never a stop.
+# so they can't know a bill's result; they move with which committees vote first in a year. Shown and counted, never a stop.
 # Everything else comes off the bill's own record (summary, subject, sponsors, twins, alike bills), and so does any new input nobody has placed yet.
 COUNTED = {"defect", "mdef_ses", "room_rate", "room_n", "pat_rate", "pat_n", "mroom_rate", "mroom_n", "k_mroom", "n_mroom", "mpat_rate", "mpat_n", "k_mpat", "n_mpat",
            "subroom_rate", "subroom_n", "ses_rate", "ses_n", "pat_in_room"}
@@ -64,20 +64,28 @@ def hints(rows, sessions) -> tuple[list, list]:
     """([(how far outside the earlier sessions, input, session)], largest first; [sessions it could not judge]).
     The first two sessions only set the usual spread. Whether a hint stops a run: stops(input)."""
     names = [k for k, v in rows[0].items() if k not in SKIP and isinstance(v, (int, float, np.number))]
-    got, out, unjudged = {}, [], []
+    by = {s: [r for r in rows if r["yr"] == s and r["y"] >= 0] for s in sessions}
+    usual, out, unjudged = [], [], []
     for s in sessions:
-        now = lean([r for r in rows if r["yr"] == s and r["y"] >= 0], names)
+        now = lean(by[s], names)
         if now is None:
             print(f"[even_inputs] WARN DATA_ANOMALY: too few decided bills to judge {s}")
             unjudged.append(s)
             continue
-        if len(got) >= 2:
-            old = np.array(list(got.values()))
+        if len(usual) >= 2:
+            # A session still running is held against the same stretch of the earlier ones: which committees vote first moves many inputs for a few weeks.
+            # An earlier session with too few bills by that day is used whole.
+            upto = max(r.get("day", 1) for r in by[s])
+            old = []
+            for e in usual:
+                same = lean([r for r in by[e] if r.get("day", 1) <= upto], names)
+                old.append(lean(by[e], names) if same is None else same)
+            old = np.array(old)
             far = np.maximum(np.maximum(now - old.max(0), old.min(0) - now), 0)
             out += [(round(float(f), 3), k, s) for f, k in zip(far, names)]
             if far.max() > LIMIT:
                 continue                                         # a session with a hint must not widen what counts as usual
-        got[s] = now
+        usual.append(s)
     return sorted(out, reverse=True), unjudged
 
 

@@ -7,7 +7,7 @@
  "frozen_on": "2026-12-30",
  "primary": "log-loss z on hard votes (arm B within .31 of a half), each bill counted once; pass = 2 or more",
  "sha256": {
-  "history": "d99958a632ab78e198ccf44bb885c9f01b3123965940961d9d3e6966decaaaf9",
+  "history": "25d04e6aa5e7659702c104df5c037ef6b0ec9f2b1aee457abde343b025c3a282",
   "session_memory.py": "da1a6dee25c758c474a552768215cd54a468260e0102ad2c385af7fc8160f93d"
  },
  "test_year": 2027,

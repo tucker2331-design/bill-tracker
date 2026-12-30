@@ -12,11 +12,11 @@ open_loop: works, not on the site; demo waiting for the owner (tools/design_mock
 >
 > | Hard bills, other party | Below | As filed |
 > |---|---|---|
-> | Side called right, today's vote only, then ours | 70.1% to 73.5% (z 5.7) | **69.4% to 72.7% (z 4.3)** |
-> | 2024, 2025, 2026 (z) | 2.8, 2.9, 4.2 | 3.4, 1.2, 2.5 |
-> | At 70% sure | 86% of 883 | 84% of 795 |
-> | Learning again each week | 73.8% to 74.8% (z 5.1) | 72.6% to 72.6% (z 4.1): better chances, no more sides right |
-> | A member's next vote, 2025 and 2026 | 93.3%, 93.6% | 93.3%, 93.5% (floor calls 97.0%, 96.9%) |
+> | Side called right, today's vote only, then ours | 70.1% to 73.5% (z 5.7) | **69.6% to 72.8% (z 4.5)** |
+> | 2024, 2025, 2026 (z) | 2.8, 2.9, 4.2 | 3.7, 1.3, 2.6 |
+> | At 70% sure | 86% of 883 | 85% of 795 |
+> | Learning again each week | 73.8% to 74.8% (z 5.1) | 72.9% to 73.1% (z 4.1): better chances, hardly more sides right |
+> | A member's next vote, 2025 and 2026 | 93.3%, 93.6% | 93.3%, 93.6% (floor calls 97.0%, 96.8%) |
 >
 > The lift no longer passes in 2025 alone. After the 2027 session, `filed_only.py score2027` scores both locked forecasts on bills as filed.
 
@@ -126,7 +126,7 @@ chamber's committee, because many bills pass the floor in a block with no vote o
 So: **name members for a floor vote; for a money committee show only the committee's own chance** ([[testing/money_committee]]). An average hides this, so any member forecast
 must also be counted by vote. Giving the member model the money committee's chance helped but did not cure it.
 
-**The calls already on the site** (a bill's first vote, `serve_calls.py`, 2026 replay run again 2026-12-26 without writing): right on 13,365 of 14,070 (95.0%; **corrected 2026-12-30 to REPLAY**, [[testing/first_vote]]), and most calls wrong on 78 of 1,767
+**The calls already on the site** (a bill's first vote, `serve_calls.py`, 2026 replay run again 2026-12-26 without writing): right on 13,365 of 14,070 (95.0%; **corrected 2026-12-30 to 12,107 of 13,035, 92.9%**, [[testing/first_vote]]), and most calls wrong on 78 of 1,767
 votes (4.4%). Sound, so nothing changes there; the count is now in every run. The replay is 26 calls off its locked numbers (14,096), 4 off in October. The locked code is the same; the likely
 cause is the numpy version fixed this month (not proven).
 

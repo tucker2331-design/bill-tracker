@@ -25,7 +25,7 @@ are run beside it as a check on late signers; the whole list decides.
 **Earned its one run (written before the run, 2026-12-29):** Virginia, learning from this session's own surprises ([[testing/first_vote]], "What our misses share"). Hard votes on the
 choosing sessions: z 2.6, 5.4 and 4.2 in 2024, 2025 and 2026, none below zero, over the locked forecast. Final version: `session_memory.py` as committed in a7d93de7, before 2023 was built into a score.
 
-**Result of that run, 2023, 18,962 votes on 1,654 bills: passed.** z 3.7 on hard votes and 5.1 on every vote; hard votes called right rose from 62.3% to 66.3%. Most of that size is the layer undoing a lean to yes that only 2023 had; expect 0.5 to 1.3 points (corrected inputs give 2023 z 3.9, 62.3% to 66.2%) ([[testing/first_vote]]). Virginia's 2023 is now used up: no later idea can claim it as a clean test.
+**Result of that run, 2023, 18,962 votes on 1,654 bills: passed.** z 3.7 on hard votes and 5.1 on every vote; hard votes called right rose from 62.3% to 66.3%. Most of that size is the layer undoing a lean to yes that only 2023 had; expect 0.4 to 1.4 points (corrected inputs give 2023 z 3.9, 62.3% to 66.4%) ([[testing/first_vote]]). Virginia's 2023 is now used up: no later idea can claim it as a clean test.
 
 ## What was tested in this round (2026-12-28)
 
