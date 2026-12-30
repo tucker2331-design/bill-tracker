@@ -2,7 +2,7 @@
 tags: [state, live, debt, anti-pattern]
 updated: 2026-12-30
 status: active
-answers: what known problems are still in the code | what known problems are still open | which silent failures are not fixed yet
+answers: what known problems are still in the code | what known problems are still open | which silent failures are not fixed yet | why is a bill on the wrong committee
 ---
 
 # Open Anti-Patterns in Code

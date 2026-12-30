@@ -2,7 +2,7 @@
 tags: [knowledge, api, lis, rule, sustainability, cadence]
 updated: 2026-11-02
 status: active
-answers: how often do the scheduled jobs run | how many requests may we make to LIS | can I look something up on LIS by hand
+answers: how often do the scheduled jobs run | how many requests may we make to LIS | can I look something up on LIS by hand | what must I never do with LIS
 ---
 
 # LIS API Safety & Sustainable Cadence (standing charter)

@@ -3,7 +3,7 @@ tags: [workflow, deploy, hosting, cloudflare, va]
 updated: 2026-12-29
 status: active
 open_loop: the skip list in Cloudflare's Build watch paths, which stops notes-only site builds, is not switched on yet
-answers: how does the site get published | why is a merged change not live yet | which pushes rebuild a site | how is the site deployed to Cloudflare | what are the Cloudflare build settings
+answers: how does the site get published | why is a merged change not live yet | which pushes rebuild a site | how is the site deployed to Cloudflare | what are the Cloudflare build settings | how does a site change go live
 ---
 
 # How the sites get published (Cloudflare Workers, not Pages)
