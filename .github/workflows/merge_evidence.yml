@@ -36,10 +36,29 @@ jobs:
         run: |
           pip install --quiet -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn pytest==8.3.5
           npm ci --prefix web --silent
-      - name: The lock's own tests, with the ones that need the site's packages
-        run: python3 -u test_merge_lock.py --words
       - name: A changed test fails on the old code and passes on the new
         run: python3 -u tools/merge_lock/proof.py "origin/${{ github.base_ref }}"
+
+  # The lock's own tests, with the ones that need the site's packages. A job of its own, so its red is never read as "no proof".
+  lock-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install --quiet pyyaml==6.0.2 pytest==8.3.5
+      - run: npm ci --prefix web --silent
+      - run: python3 -u test_merge_lock.py --words
 
   # Reading and answering are two jobs, so a reading that broke is never taken for "new words, ask the owner": then `words` is skipped, which is a no.
   read-words:
