@@ -52595,6 +52595,9 @@
 "2025|HB 1226": [
 "Professions and Occupations"
 ],
+"2025|HB 1233": [
+"Taxation"
+],
 "2025|HB 1235": [
 "Crimes and Offenses Generally"
 ],
@@ -52639,6 +52642,9 @@
 ],
 "2025|HB 1307": [
 "Educational Institutions"
+],
+"2025|HB 1310": [
+"Public Service Companies"
 ],
 "2025|HB 1311": [
 "Domestic Relations"
@@ -52769,23 +52775,17 @@
 "2025|HB 1551": [
 "Taxation"
 ],
-"2025|HB 1552": [
-"Health"
-],
 "2025|HB 1553": [
 "Courts of Record"
 ],
 "2025|HB 1555": [
-"Health"
+"Administration of Government"
 ],
 "2025|HB 1556": [
 "Administration of Government"
 ],
 "2025|HB 1557": [
 "Property and Conveyances"
-],
-"2025|HB 1558": [
-"Crimes and Offenses Generally"
 ],
 "2025|HB 1559": [
 "Crimes and Offenses Generally"
@@ -52814,10 +52814,6 @@
 "2025|HB 1567": [
 "Administration of Government"
 ],
-"2025|HB 1568": [
-"Courts of Record",
-"Criminal Procedure"
-],
 "2025|HB 1569": [
 "Crimes and Offenses Generally"
 ],
@@ -52840,7 +52836,7 @@
 "Elections"
 ],
 "2025|HB 1578": [
-"Behavioral Health and Developmental Services"
+"Administration of Government"
 ],
 "2025|HB 1579": [
 "Taxation"
@@ -52873,8 +52869,6 @@
 "Public Service Companies"
 ],
 "2025|HB 1589": [
-"Administration of Government",
-"Criminal Procedure",
 "Prisons and Other Methods of Correction"
 ],
 "2025|HB 1590": [
@@ -52885,9 +52879,6 @@
 ],
 "2025|HB 1592": [
 "Pensions, Benefits, and Retirement"
-],
-"2025|HB 1593": [
-"Domestic Relations"
 ],
 "2025|HB 1594": [
 "Education"
@@ -52910,17 +52901,17 @@
 "2025|HB 1600": [
 "Administration of Government"
 ],
-"2025|HB 1601": [
-"Public Service Companies"
-],
 "2025|HB 1602": [
 "Military and Emergency Laws"
+],
+"2025|HB 1603": [
+"Administration of Government"
 ],
 "2025|HB 1604": [
 "Education"
 ],
 "2025|HB 1605": [
-"Wills, Trusts, and Fiduciaries"
+"Housing"
 ],
 "2025|HB 1606": [
 "Property and Conveyances"
@@ -52932,7 +52923,6 @@
 "Trade and Commerce"
 ],
 "2025|HB 1609": [
-"Health",
 "Insurance"
 ],
 "2025|HB 1610": [
@@ -52951,14 +52941,7 @@
 "Health"
 ],
 "2025|HB 1615": [
-"Motor Vehicles"
-],
-"2025|HB 1616": [
-"Labor and Employment"
-],
-"2025|HB 1617": [
-"Health",
-"Motor Vehicles"
+"Administration of Government"
 ],
 "2025|HB 1618": [
 "Health"
@@ -52976,8 +52959,7 @@
 "Motor Vehicles"
 ],
 "2025|HB 1623": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2025|HB 1624": [
 "Trade and Commerce"
@@ -52989,18 +52971,13 @@
 "Education"
 ],
 "2025|HB 1627": [
-"Civil Remedies and Procedure",
-"Criminal Procedure"
+"Civil Remedies and Procedure"
 ],
 "2025|HB 1628": [
 "Insurance"
 ],
 "2025|HB 1629": [
-"Civil Remedies and Procedure",
 "Health"
-],
-"2025|HB 1630": [
-"Criminal Procedure"
 ],
 "2025|HB 1631": [
 "Welfare (Social Services)"
@@ -53011,21 +52988,20 @@
 "2025|HB 1633": [
 "Insurance"
 ],
+"2025|HB 1634": [
+"Education"
+],
 "2025|HB 1635": [
 "Professions and Occupations"
 ],
 "2025|HB 1636": [
-"Civil Remedies and Procedure",
-"Health",
-"Professions and Occupations"
+"Civil Remedies and Procedure"
 ],
 "2025|HB 1638": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2025|HB 1639": [
-"Insurance",
-"State Corporation Commission"
+"Insurance"
 ],
 "2025|HB 1640": [
 "Property and Conveyances"
@@ -53033,14 +53009,14 @@
 "2025|HB 1641": [
 "Health"
 ],
-"2025|HB 1642": [
-"Criminal Procedure"
-],
 "2025|HB 1643": [
 "Motor Vehicles"
 ],
 "2025|HB 1644": [
 "Wills, Trusts, and Fiduciaries"
+],
+"2025|HB 1645": [
+"Elections"
 ],
 "2025|HB 1646": [
 "Professions and Occupations"
@@ -53078,11 +53054,11 @@
 "2025|HB 1659": [
 "Conservation"
 ],
-"2025|HB 1660": [
-"Crimes and Offenses Generally"
-],
 "2025|HB 1661": [
 "Criminal Procedure"
+],
+"2025|HB 1662": [
+"Taxation"
 ],
 "2025|HB 1663": [
 "Education"
@@ -53097,7 +53073,7 @@
 "Motor Vehicles"
 ],
 "2025|HB 1667": [
-"Labor and Employment"
+"Professions and Occupations"
 ],
 "2025|HB 1668": [
 "Motor Vehicles"
@@ -53120,6 +53096,9 @@
 "2025|HB 1675": [
 "Educational Institutions"
 ],
+"2025|HB 1677": [
+"Education"
+],
 "2025|HB 1678": [
 "Education"
 ],
@@ -53133,7 +53112,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1682": [
-"Insurance"
+"Taxation"
 ],
 "2025|HB 1683": [
 "Motor Vehicles"
@@ -53146,6 +53125,9 @@
 ],
 "2025|HB 1686": [
 "Elections"
+],
+"2025|HB 1687": [
+"Education"
 ],
 "2025|HB 1688": [
 "Property and Conveyances"
@@ -53163,20 +53145,21 @@
 "Professions and Occupations"
 ],
 "2025|HB 1694": [
-"Motor Vehicles"
+"Administration of Government"
 ],
 "2025|HB 1695": [
 "Education"
 ],
+"2025|HB 1696": [
+"Conservation"
+],
 "2025|HB 1698": [
-"Professions and Occupations",
 "Taxation"
 ],
 "2025|HB 1699": [
 "Taxation"
 ],
 "2025|HB 1700": [
-"Civil Remedies and Procedure",
 "Education"
 ],
 "2025|HB 1701": [
@@ -53195,11 +53178,10 @@
 "Pensions, Benefits, and Retirement"
 ],
 "2025|HB 1706": [
-"Aviation",
 "Property and Conveyances"
 ],
 "2025|HB 1710": [
-"Health"
+"Persons With Disabilities"
 ],
 "2025|HB 1712": [
 "Criminal Procedure"
@@ -53208,9 +53190,6 @@
 "Courts Not of Record"
 ],
 "2025|HB 1714": [
-"Crimes and Offenses Generally"
-],
-"2025|HB 1715": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1716": [
@@ -53229,32 +53208,21 @@
 "Health"
 ],
 "2025|HB 1721": [
-"Conservation",
-"Eminent Domain",
-"Property and Conveyances"
+"Conservation"
 ],
 "2025|HB 1722": [
 "Motor Vehicles"
 ],
-"2025|HB 1723": [
-"Welfare (Social Services)"
-],
 "2025|HB 1724": [
-"Health",
-"Professions and Occupations"
-],
-"2025|HB 1725": [
-"Trade and Commerce"
+"Health"
 ],
 "2025|HB 1726": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1728": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 1729": [
-"Aviation",
 "Taxation"
 ],
 "2025|HB 1730": [
@@ -53263,17 +53231,16 @@
 "2025|HB 1732": [
 "Health"
 ],
-"2025|HB 1733": [
-"Courts Not of Record",
-"Welfare (Social Services)"
+"2025|HB 1734": [
+"Crimes and Offenses Generally"
 ],
 "2025|HB 1735": [
 "Elections"
 ],
-"2025|HB 1737": [
-"Administration of Government"
+"2025|HB 1736": [
+"Taxation"
 ],
-"2025|HB 1738": [
+"2025|HB 1737": [
 "Administration of Government"
 ],
 "2025|HB 1739": [
@@ -53283,7 +53250,7 @@
 "Educational Institutions"
 ],
 "2025|HB 1741": [
-"Agriculture, Animal Care and Food"
+"Taxation"
 ],
 "2025|HB 1742": [
 "Trade and Commerce"
@@ -53302,6 +53269,9 @@
 ],
 "2025|HB 1748": [
 "Civil Remedies and Procedure"
+],
+"2025|HB 1749": [
+"Professions and Occupations"
 ],
 "2025|HB 1750": [
 "Professions and Occupations"
@@ -53330,15 +53300,11 @@
 "2025|HB 1758": [
 "Administration of Government"
 ],
-"2025|HB 1759": [
-"Prisons and Other Methods of Correction"
-],
-"2025|HB 1760": [
-"Behavioral Health and Developmental Services",
-"Health"
-],
 "2025|HB 1761": [
 "Elections"
+],
+"2025|HB 1762": [
+"Health"
 ],
 "2025|HB 1763": [
 "Administration of Government"
@@ -53349,11 +53315,14 @@
 "2025|HB 1765": [
 "Insurance"
 ],
+"2025|HB 1768": [
+"Crimes and Offenses Generally"
+],
 "2025|HB 1769": [
 "Education"
 ],
 "2025|HB 1770": [
-"Wills, Trusts, and Fiduciaries"
+"Housing"
 ],
 "2025|HB 1772": [
 "General Assembly"
@@ -53368,8 +53337,7 @@
 "Civil Remedies and Procedure"
 ],
 "2025|HB 1777": [
-"Administration of Government",
-"Welfare (Social Services)"
+"Administration of Government"
 ],
 "2025|HB 1778": [
 "Insurance"
@@ -53405,7 +53373,7 @@
 "Education"
 ],
 "2025|HB 1789": [
-"Administration of Government"
+"Contracts"
 ],
 "2025|HB 1790": [
 "Housing"
@@ -53420,16 +53388,13 @@
 "Elections"
 ],
 "2025|HB 1795": [
-"Courts Not of Record"
+"Courts of Record"
 ],
 "2025|HB 1796": [
 "Corporations"
 ],
 "2025|HB 1797": [
 "Crimes and Offenses Generally"
-],
-"2025|HB 1798": [
-"Agriculture, Animal Care and Food"
 ],
 "2025|HB 1799": [
 "Administration of Government"
@@ -53450,18 +53415,16 @@
 "Health"
 ],
 "2025|HB 1805": [
-"Education",
-"Persons With Disabilities"
-],
-"2025|HB 1806": [
-"Education",
-"Persons With Disabilities"
-],
-"2025|HB 1807": [
 "Education"
 ],
+"2025|HB 1806": [
+"Education"
+],
+"2025|HB 1807": [
+"Taxation"
+],
 "2025|HB 1808": [
-"Administration of Government"
+"Education"
 ],
 "2025|HB 1809": [
 "Education"
@@ -53478,11 +53441,14 @@
 "2025|HB 1812": [
 "Pensions, Benefits, and Retirement"
 ],
+"2025|HB 1813": [
+"Conservation"
+],
 "2025|HB 1814": [
 "Agriculture, Animal Care and Food"
 ],
 "2025|HB 1815": [
-"Behavioral Health and Developmental Services"
+"Insurance"
 ],
 "2025|HB 1816": [
 "Civil Remedies and Procedure"
@@ -53492,9 +53458,6 @@
 ],
 "2025|HB 1818": [
 "Education"
-],
-"2025|HB 1820": [
-"Motor Vehicles"
 ],
 "2025|HB 1821": [
 "Public Service Companies"
@@ -53529,17 +53492,17 @@
 "2025|HB 1831": [
 "Education"
 ],
+"2025|HB 1832": [
+"Public Service Companies"
+],
 "2025|HB 1833": [
 "Education"
 ],
-"2025|HB 1834": [
-"Fisheries and Habitat of the Tidal Waters"
-],
 "2025|HB 1836": [
-"Motor Vehicles"
+"Education"
 ],
 "2025|HB 1838": [
-"Administration of Government"
+"General Assembly"
 ],
 "2025|HB 1839": [
 "Civil Remedies and Procedure"
@@ -53556,26 +53519,20 @@
 "2025|HB 1843": [
 "Administration of Government"
 ],
-"2025|HB 1844": [
-"Agriculture, Animal Care and Food"
-],
 "2025|HB 1845": [
-"Criminal Procedure"
-],
-"2025|HB 1846": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1847": [
 "Criminal Procedure"
 ],
 "2025|HB 1848": [
-"Crimes and Offenses Generally"
+"Professions and Occupations"
 ],
 "2025|HB 1849": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1850": [
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 1851": [
 "Health"
@@ -53583,9 +53540,8 @@
 "2025|HB 1852": [
 "Courts Not of Record"
 ],
-"2025|HB 1854": [
-"Courts Not of Record",
-"Domestic Relations"
+"2025|HB 1853": [
+"Motor Vehicles"
 ],
 "2025|HB 1855": [
 "Education"
@@ -53597,15 +53553,12 @@
 "Professions and Occupations"
 ],
 "2025|HB 1858": [
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 1859": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1860": [
-"Professions and Occupations"
-],
-"2025|HB 1861": [
 "Professions and Occupations"
 ],
 "2025|HB 1862": [
@@ -53618,36 +53571,22 @@
 "Criminal Procedure"
 ],
 "2025|HB 1866": [
-"Corporations"
+"Taxation"
 ],
 "2025|HB 1867": [
-"Housing",
 "Property and Conveyances"
 ],
 "2025|HB 1868": [
-"Health",
 "Taxation"
 ],
 "2025|HB 1869": [
-"Courts Not of Record",
-"Crimes and Offenses Generally",
-"Domestic Relations"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 1870": [
 "Property and Conveyances"
 ],
-"2025|HB 1871": [
-"Wills, Trusts, and Fiduciaries"
-],
 "2025|HB 1872": [
-"Housing",
 "Property and Conveyances"
-],
-"2025|HB 1873": [
-"Criminal Procedure"
-],
-"2025|HB 1874": [
-"Crimes and Offenses Generally"
 ],
 "2025|HB 1875": [
 "Public Service Companies"
@@ -53671,30 +53610,22 @@
 "Education"
 ],
 "2025|HB 1882": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Crimes and Offenses Generally",
-"Criminal Procedure",
 "Domestic Relations"
 ],
 "2025|HB 1883": [
 "Public Service Companies"
 ],
-"2025|HB 1885": [
-"Courts Not of Record"
-],
 "2025|HB 1886": [
-"Civil Remedies and Procedure",
 "Criminal Procedure"
-],
-"2025|HB 1887": [
-"Mines and Mining"
 ],
 "2025|HB 1888": [
 "Civil Remedies and Procedure"
 ],
 "2025|HB 1890": [
 "Education"
+],
+"2025|HB 1891": [
+"Crimes and Offenses Generally"
 ],
 "2025|HB 1892": [
 "Education"
@@ -53711,10 +53642,6 @@
 "2025|HB 1896": [
 "Taxation"
 ],
-"2025|HB 1897": [
-"Behavioral Health and Developmental Services",
-"Professions and Occupations"
-],
 "2025|HB 1898": [
 "Professions and Occupations"
 ],
@@ -53724,12 +53651,6 @@
 "2025|HB 19": [
 "Fisheries and Habitat of the Tidal Waters"
 ],
-"2025|HB 1900": [
-"Health"
-],
-"2025|HB 1901": [
-"Administration of Government"
-],
 "2025|HB 1902": [
 "Health"
 ],
@@ -53737,7 +53658,6 @@
 "Professions and Occupations"
 ],
 "2025|HB 1905": [
-"Health",
 "Professions and Occupations"
 ],
 "2025|HB 1909": [
@@ -53766,9 +53686,6 @@
 ],
 "2025|HB 1917": [
 "Educational Institutions"
-],
-"2025|HB 1918": [
-"Health"
 ],
 "2025|HB 1919": [
 "Labor and Employment"
@@ -53801,26 +53718,19 @@
 "Health"
 ],
 "2025|HB 1930": [
-"Educational Institutions"
+"Education"
 ],
 "2025|HB 1932": [
-"Housing"
-],
-"2025|HB 1933": [
-"Health"
+"Professions and Occupations"
 ],
 "2025|HB 1934": [
 "Public Service Companies"
-],
-"2025|HB 1935": [
-"Housing"
 ],
 "2025|HB 1936": [
 "Education"
 ],
 "2025|HB 1937": [
-"Administration of Government",
-"Behavioral Health and Developmental Services"
+"Administration of Government"
 ],
 "2025|HB 1938": [
 "Elections"
@@ -53829,14 +53739,12 @@
 "Taxation"
 ],
 "2025|HB 1940": [
-"Professions and Occupations"
+"Education"
 ],
 "2025|HB 1941": [
-"Agriculture, Animal Care and Food",
 "Conservation"
 ],
 "2025|HB 1942": [
-"Criminal Procedure",
 "Financial Institutions and Services"
 ],
 "2025|HB 1943": [
@@ -53848,16 +53756,8 @@
 "2025|HB 1945": [
 "Education"
 ],
-"2025|HB 1946": [
-"Crimes and Offenses Generally",
-"Taxation",
-"Trade and Commerce"
-],
 "2025|HB 1947": [
 "Education"
-],
-"2025|HB 1949": [
-"Conservation"
 ],
 "2025|HB 1951": [
 "Professions and Occupations"
@@ -53871,14 +53771,10 @@
 "2025|HB 1954": [
 "Education"
 ],
-"2025|HB 1955": [
-"Crimes and Offenses Generally"
-],
 "2025|HB 1956": [
 "Insurance"
 ],
 "2025|HB 1957": [
-"Administration of Government",
 "Education"
 ],
 "2025|HB 1958": [
@@ -53891,8 +53787,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1961": [
-"Education",
-"Public Service Companies"
+"Education"
 ],
 "2025|HB 1962": [
 "Taxation"
@@ -53903,9 +53798,6 @@
 "2025|HB 1965": [
 "Taxation"
 ],
-"2025|HB 1967": [
-"Aviation"
-],
 "2025|HB 1968": [
 "Criminal Procedure"
 ],
@@ -53913,7 +53805,6 @@
 "Taxation"
 ],
 "2025|HB 1970": [
-"Education",
 "Taxation"
 ],
 "2025|HB 1972": [
@@ -53925,9 +53816,6 @@
 "2025|HB 1974": [
 "Conservation"
 ],
-"2025|HB 1975": [
-"Health"
-],
 "2025|HB 1976": [
 "Health"
 ],
@@ -53935,13 +53823,16 @@
 "Behavioral Health and Developmental Services"
 ],
 "2025|HB 1979": [
-"Civil Remedies and Procedure"
+"Taxation"
 ],
 "2025|HB 1980": [
 "Labor and Employment"
 ],
 "2025|HB 1981": [
 "Alcoholic Beverage Control Act"
+],
+"2025|HB 1982": [
+"Taxation"
 ],
 "2025|HB 1983": [
 "Education"
@@ -53957,9 +53848,6 @@
 ],
 "2025|HB 1990": [
 "Elections"
-],
-"2025|HB 1992": [
-"Administration of Government"
 ],
 "2025|HB 1993": [
 "Education"
@@ -53977,7 +53865,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 1999": [
-"Public Service Companies"
+"Administration of Government"
 ],
 "2025|HB 20": [
 "Motor Vehicles"
@@ -54021,9 +53909,6 @@
 "2025|HB 2015": [
 "Crimes and Offenses Generally"
 ],
-"2025|HB 2016": [
-"Health"
-],
 "2025|HB 2017": [
 "Education"
 ],
@@ -54037,8 +53922,7 @@
 "Motor Vehicles"
 ],
 "2025|HB 2024": [
-"Administration of Government",
-"Conservation"
+"Contracts"
 ],
 "2025|HB 2027": [
 "State Corporation Commission"
@@ -54052,36 +53936,23 @@
 "2025|HB 2030": [
 "Conservation"
 ],
-"2025|HB 2031": [
-"Health"
-],
 "2025|HB 2032": [
 "Education"
 ],
 "2025|HB 2033": [
 "Alcoholic Beverage Control Act"
 ],
-"2025|HB 2034": [
-"Fisheries and Habitat of the Tidal Waters"
-],
 "2025|HB 2036": [
-"Crimes and Offenses Generally",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2038": [
 "Aviation"
-],
-"2025|HB 2039": [
-"Criminal Procedure"
 ],
 "2025|HB 2040": [
 "Professions and Occupations"
 ],
 "2025|HB 2041": [
 "Motor Vehicles"
-],
-"2025|HB 2042": [
-"Professions and Occupations"
 ],
 "2025|HB 2043": [
 "Trade and Commerce"
@@ -54091,9 +53962,6 @@
 ],
 "2025|HB 2045": [
 "Educational Institutions"
-],
-"2025|HB 2046": [
-"Trade and Commerce"
 ],
 "2025|HB 2047": [
 "Property and Conveyances"
@@ -54137,14 +54005,11 @@
 "2025|HB 2060": [
 "Professions and Occupations"
 ],
-"2025|HB 2061": [
-"Conservation"
-],
 "2025|HB 2062": [
 "Taxation"
 ],
 "2025|HB 2063": [
-"Education"
+"Criminal Procedure"
 ],
 "2025|HB 2064": [
 "Crimes and Offenses Generally"
@@ -54158,18 +54023,11 @@
 "2025|HB 2067": [
 "Housing"
 ],
-"2025|HB 2068": [
-"Taxation"
-],
 "2025|HB 2069": [
 "Insurance"
 ],
 "2025|HB 2070": [
 "Education"
-],
-"2025|HB 2071": [
-"Administration of Government",
-"Prisons and Other Methods of Correction"
 ],
 "2025|HB 2072": [
 "Education"
@@ -54202,12 +54060,10 @@
 "Health"
 ],
 "2025|HB 2083": [
-"Health",
-"Insurance"
+"Health"
 ],
 "2025|HB 2084": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2025|HB 2085": [
 "Insurance"
@@ -54218,15 +54074,11 @@
 "2025|HB 2087": [
 "Public Service Companies"
 ],
-"2025|HB 2088": [
-"Criminal Procedure"
-],
 "2025|HB 2089": [
 "Labor and Employment"
 ],
 "2025|HB 2090": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2025|HB 2091": [
 "Administration of Government"
@@ -54234,14 +54086,10 @@
 "2025|HB 2093": [
 "Health"
 ],
-"2025|HB 2094": [
-"Trade and Commerce"
-],
 "2025|HB 2096": [
-"Motor Vehicles"
+"Welfare (Social Services)"
 ],
 "2025|HB 2097": [
-"Health",
 "Insurance"
 ],
 "2025|HB 2098": [
@@ -54251,17 +54099,12 @@
 "Insurance"
 ],
 "2025|HB 2100": [
-"Health",
-"Insurance"
+"Health"
 ],
 "2025|HB 2101": [
 "Public Service Companies"
 ],
 "2025|HB 2103": [
-"Education"
-],
-"2025|HB 2104": [
-"Civil Remedies and Procedure",
 "Education"
 ],
 "2025|HB 2105": [
@@ -54294,16 +54137,11 @@
 "2025|HB 2114": [
 "Taxation"
 ],
-"2025|HB 2115": [
-"Courts Not of Record"
-],
 "2025|HB 2116": [
-"Motor Vehicles",
-"Persons With Disabilities"
+"Motor Vehicles"
 ],
 "2025|HB 2117": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2118": [
 "Education"
@@ -54312,28 +54150,19 @@
 "Health"
 ],
 "2025|HB 2120": [
-"Criminal Procedure"
-],
-"2025|HB 2122": [
-"Housing",
-"Property and Conveyances"
-],
-"2025|HB 2123": [
-"Courts Not of Record",
-"Criminal Procedure",
-"Domestic Relations"
-],
-"2025|HB 2124": [
-"Civil Remedies and Procedure",
 "Crimes and Offenses Generally"
 ],
-"2025|HB 2125": [
-"Administration of Government"
+"2025|HB 2122": [
+"Housing"
 ],
-"2025|HB 2130": [
-"Courts Not of Record",
-"Criminal Procedure",
-"Domestic Relations"
+"2025|HB 2123": [
+"Courts Not of Record"
+],
+"2025|HB 2124": [
+"Civil Remedies and Procedure"
+],
+"2025|HB 2127": [
+"Administration of Government"
 ],
 "2025|HB 2131": [
 "Professions and Occupations"
@@ -54348,13 +54177,10 @@
 "Administration of Government"
 ],
 "2025|HB 2136": [
-"Public Service Companies"
+"Administration of Government"
 ],
 "2025|HB 2137": [
 "Housing"
-],
-"2025|HB 2138": [
-"Health"
 ],
 "2025|HB 2139": [
 "Elections"
@@ -54384,7 +54210,6 @@
 "Housing"
 ],
 "2025|HB 2150": [
-"Administration of Government",
 "Contracts"
 ],
 "2025|HB 2151": [
@@ -54394,8 +54219,7 @@
 "Administration of Government"
 ],
 "2025|HB 2153": [
-"Housing",
-"Religious and Charitable Matters; Cemeteries"
+"Conservation"
 ],
 "2025|HB 2154": [
 "Professions and Occupations"
@@ -54404,26 +54228,16 @@
 "Education"
 ],
 "2025|HB 2156": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2025|HB 2157": [
 "Educational Institutions"
-],
-"2025|HB 2158": [
-"Administration of Government",
-"Education",
-"Prisons and Other Methods of Correction"
 ],
 "2025|HB 2159": [
 "Education"
 ],
 "2025|HB 2161": [
-"Educational Institutions",
-"Health"
-],
-"2025|HB 2162": [
-"Courts Not of Record"
+"Educational Institutions"
 ],
 "2025|HB 2163": [
 "Trade and Commerce"
@@ -54432,7 +54246,6 @@
 "Education"
 ],
 "2025|HB 2165": [
-"Administration of Government",
 "Elections"
 ],
 "2025|HB 2166": [
@@ -54463,17 +54276,13 @@
 "Criminal Procedure"
 ],
 "2025|HB 2177": [
-"Aviation",
-"Criminal Procedure"
+"Aviation"
 ],
 "2025|HB 2179": [
 "Administration of Government"
 ],
 "2025|HB 2180": [
 "Taxation"
-],
-"2025|HB 2181": [
-"Educational Institutions"
 ],
 "2025|HB 2182": [
 "Education"
@@ -54509,7 +54318,6 @@
 "Pensions, Benefits, and Retirement"
 ],
 "2025|HB 2195": [
-"Education",
 "Trade and Commerce"
 ],
 "2025|HB 2196": [
@@ -54519,8 +54327,6 @@
 "Public Service Companies"
 ],
 "2025|HB 2198": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
 "Health"
 ],
 "2025|HB 2200": [
@@ -54586,18 +54392,17 @@
 "2025|HB 2221": [
 "Prisons and Other Methods of Correction"
 ],
-"2025|HB 2222": [
-"Courts Not of Record"
-],
 "2025|HB 2223": [
 "Courts Not of Record"
 ],
 "2025|HB 2224": [
 "Crimes and Offenses Generally"
 ],
+"2025|HB 2225": [
+"Labor and Employment"
+],
 "2025|HB 2226": [
-"Education",
-"Welfare (Social Services)"
+"Education"
 ],
 "2025|HB 2227": [
 "Criminal Procedure"
@@ -54606,20 +54411,19 @@
 "Criminal Procedure"
 ],
 "2025|HB 2229": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2025|HB 2230": [
 "Behavioral Health and Developmental Services"
 ],
+"2025|HB 2232": [
+"Taxation"
+],
 "2025|HB 2234": [
-"Administration of Government"
+"Taxation"
 ],
 "2025|HB 2235": [
 "Prisons and Other Methods of Correction"
-],
-"2025|HB 2236": [
-"Criminal Procedure"
 ],
 "2025|HB 2237": [
 "Education"
@@ -54634,26 +54438,16 @@
 "Education"
 ],
 "2025|HB 2241": [
-"Civil Remedies and Procedure",
 "Crimes and Offenses Generally"
 ],
-"2025|HB 2242": [
-"Civil Remedies and Procedure",
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Prisons and Other Methods of Correction"
-],
 "2025|HB 2243": [
-"Wills, Trusts, and Fiduciaries"
+"Housing"
 ],
 "2025|HB 2244": [
 "Education"
 ],
 "2025|HB 2245": [
 "Taxation"
-],
-"2025|HB 2246": [
-"Professions and Occupations"
 ],
 "2025|HB 2247": [
 "Conservation"
@@ -54665,7 +54459,7 @@
 "Courts Not of Record"
 ],
 "2025|HB 2251": [
-"Professions and Occupations"
+"Education"
 ],
 "2025|HB 2252": [
 "Criminal Procedure"
@@ -54677,24 +54471,16 @@
 "Motor Vehicles"
 ],
 "2025|HB 2255": [
-"Administration of Government",
 "Health"
 ],
 "2025|HB 2256": [
-"Motor Vehicles"
+"Insurance"
 ],
 "2025|HB 2257": [
 "Education"
 ],
 "2025|HB 2258": [
-"Health",
-"State Corporation Commission"
-],
-"2025|HB 2259": [
-"Civil Remedies and Procedure"
-],
-"2025|HB 2260": [
-"Courts Not of Record"
+"Insurance"
 ],
 "2025|HB 2261": [
 "Motor Vehicles"
@@ -54712,12 +54498,10 @@
 "Education"
 ],
 "2025|HB 2266": [
-"Public Service Companies",
-"State Corporation Commission",
-"Taxation"
+"Public Service Companies"
 ],
 "2025|HB 2269": [
-"Health"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2272": [
 "Administration of Government"
@@ -54725,14 +54509,10 @@
 "2025|HB 2273": [
 "Game, Inland Fisheries, and Boating"
 ],
-"2025|HB 2274": [
-"Health"
-],
 "2025|HB 2275": [
 "Administration of Government"
 ],
 "2025|HB 2276": [
-"Administration of Government",
 "Elections"
 ],
 "2025|HB 2277": [
@@ -54768,6 +54548,9 @@
 "2025|HB 2288": [
 "Crimes and Offenses Generally"
 ],
+"2025|HB 2289": [
+"Public Service Companies"
+],
 "2025|HB 2290": [
 "Behavioral Health and Developmental Services"
 ],
@@ -54775,7 +54558,10 @@
 "Education"
 ],
 "2025|HB 2292": [
-"Professions and Occupations"
+"Property and Conveyances"
+],
+"2025|HB 2293": [
+"Motor Vehicles"
 ],
 "2025|HB 2294": [
 "Trade and Commerce"
@@ -54802,11 +54588,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 2302": [
-"Religious and Charitable Matters; Cemeteries",
 "Taxation"
-],
-"2025|HB 2303": [
-"Agriculture, Animal Care and Food"
 ],
 "2025|HB 2304": [
 "Education"
@@ -54814,28 +54596,17 @@
 "2025|HB 2305": [
 "Taxation"
 ],
+"2025|HB 2306": [
+"Taxation"
+],
 "2025|HB 2307": [
 "Professions and Occupations"
-],
-"2025|HB 2308": [
-"Crimes and Offenses Generally"
-],
-"2025|HB 2309": [
-"Health"
 ],
 "2025|HB 231": [
 "Pensions, Benefits, and Retirement"
 ],
-"2025|HB 2310": [
-"Courts of Record",
-"Crimes and Offenses Generally"
-],
 "2025|HB 2312": [
 "Criminal Procedure"
-],
-"2025|HB 2313": [
-"Agriculture, Animal Care and Food",
-"Professions and Occupations"
 ],
 "2025|HB 2314": [
 "Criminal Procedure"
@@ -54847,11 +54618,10 @@
 "Domestic Relations"
 ],
 "2025|HB 2318": [
-"Civil Remedies and Procedure"
+"Criminal Procedure"
 ],
 "2025|HB 2319": [
-"Crimes and Offenses Generally",
-"Professions and Occupations"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2320": [
 "Health"
@@ -54865,9 +54635,6 @@
 "2025|HB 2323": [
 "Public Service Companies"
 ],
-"2025|HB 2324": [
-"Conservation"
-],
 "2025|HB 2325": [
 "Prisons and Other Methods of Correction"
 ],
@@ -54879,9 +54646,6 @@
 ],
 "2025|HB 2329": [
 "Insurance"
-],
-"2025|HB 2330": [
-"Property and Conveyances"
 ],
 "2025|HB 2331": [
 "Conservation"
@@ -54905,8 +54669,7 @@
 "Welfare (Social Services)"
 ],
 "2025|HB 2341": [
-"Behavioral Health and Developmental Services",
-"Education"
+"Behavioral Health and Developmental Services"
 ],
 "2025|HB 2342": [
 "Alcoholic Beverage Control Act"
@@ -54921,20 +54684,19 @@
 "Taxation"
 ],
 "2025|HB 2346": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2025|HB 2348": [
 "Property and Conveyances"
 ],
 "2025|HB 2350": [
-"Military and Emergency Laws"
-],
-"2025|HB 2351": [
-"Civil Remedies and Procedure"
+"Administration of Government"
 ],
 "2025|HB 2353": [
-"Education"
+"Behavioral Health and Developmental Services"
+],
+"2025|HB 2354": [
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2355": [
 "Trade and Commerce"
@@ -54958,8 +54720,13 @@
 "Courts Not of Record"
 ],
 "2025|HB 2362": [
-"Civil Remedies and Procedure",
 "Taxation"
+],
+"2025|HB 2363": [
+"Criminal Procedure"
+],
+"2025|HB 2364": [
+"Education"
 ],
 "2025|HB 2365": [
 "Public Service Companies"
@@ -54974,7 +54741,7 @@
 "Criminal Procedure"
 ],
 "2025|HB 2370": [
-"Crimes and Offenses Generally"
+"Taxation"
 ],
 "2025|HB 2371": [
 "Insurance"
@@ -54986,8 +54753,10 @@
 "Education"
 ],
 "2025|HB 2375": [
-"Health",
-"Insurance"
+"Professions and Occupations"
+],
+"2025|HB 2376": [
+"Public Service Companies"
 ],
 "2025|HB 2377": [
 "Conservation"
@@ -55043,10 +54812,6 @@
 "2025|HB 2395": [
 "Elections"
 ],
-"2025|HB 2396": [
-"Crimes and Offenses Generally",
-"Property and Conveyances"
-],
 "2025|HB 2397": [
 "Administration of Government"
 ],
@@ -55071,9 +54836,6 @@
 "2025|HB 2404": [
 "Taxation"
 ],
-"2025|HB 2406": [
-"Crimes and Offenses Generally"
-],
 "2025|HB 2407": [
 "Health"
 ],
@@ -55095,11 +54857,6 @@
 "2025|HB 2414": [
 "Crimes and Offenses Generally"
 ],
-"2025|HB 2415": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Property and Conveyances"
-],
 "2025|HB 2416": [
 "Education"
 ],
@@ -55110,12 +54867,10 @@
 "Education"
 ],
 "2025|HB 2419": [
-"Agriculture, Animal Care and Food",
 "Education"
 ],
 "2025|HB 2420": [
-"Behavioral Health and Developmental Services",
-"Educational Institutions"
+"Education"
 ],
 "2025|HB 2421": [
 "Education"
@@ -55154,9 +54909,7 @@
 "Elections"
 ],
 "2025|HB 2435": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Professions and Occupations"
+"Criminal Procedure"
 ],
 "2025|HB 2436": [
 "Public Service Companies"
@@ -55171,7 +54924,7 @@
 "Education"
 ],
 "2025|HB 2441": [
-"Educational Institutions"
+"Education"
 ],
 "2025|HB 2442": [
 "Public Service Companies"
@@ -55182,14 +54935,17 @@
 "2025|HB 2445": [
 "Elections"
 ],
-"2025|HB 2446": [
-"Health"
+"2025|HB 2447": [
+"Insurance"
 ],
 "2025|HB 2448": [
-"Professions and Occupations"
+"Administration of Government"
 ],
 "2025|HB 2449": [
 "Taxation"
+],
+"2025|HB 2450": [
+"Conservation"
 ],
 "2025|HB 2451": [
 "Education"
@@ -55210,7 +54966,6 @@
 "Welfare (Social Services)"
 ],
 "2025|HB 2458": [
-"Agriculture, Animal Care and Food",
 "Motor Vehicles"
 ],
 "2025|HB 2459": [
@@ -55219,14 +54974,11 @@
 "2025|HB 2460": [
 "Education"
 ],
-"2025|HB 2462": [
-"Civil Remedies and Procedure"
-],
 "2025|HB 2463": [
-"Education"
+"Educational Institutions"
 ],
 "2025|HB 2465": [
-"Administration of Government"
+"Education"
 ],
 "2025|HB 2466": [
 "Taxation"
@@ -55235,7 +54987,6 @@
 "Prisons and Other Methods of Correction"
 ],
 "2025|HB 2468": [
-"Civil Remedies and Procedure",
 "Professions and Occupations"
 ],
 "2025|HB 2469": [
@@ -55250,12 +55001,6 @@
 "2025|HB 2471": [
 "Education"
 ],
-"2025|HB 2472": [
-"Courts Not of Record"
-],
-"2025|HB 2473": [
-"Professions and Occupations"
-],
 "2025|HB 2474": [
 "Education"
 ],
@@ -55265,23 +55010,20 @@
 "2025|HB 2476": [
 "Civil Remedies and Procedure"
 ],
-"2025|HB 2477": [
-"Property and Conveyances"
-],
 "2025|HB 2478": [
 "Elections"
 ],
 "2025|HB 2479": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
-"Elections"
+"Civil Remedies and Procedure"
 ],
 "2025|HB 248": [
 "Professions and Occupations"
 ],
+"2025|HB 2480": [
+"Public Service Companies"
+],
 "2025|HB 2482": [
-"Administration of Government",
-"Contracts"
+"Administration of Government"
 ],
 "2025|HB 2483": [
 "Trade and Commerce"
@@ -55290,8 +55032,7 @@
 "Elections"
 ],
 "2025|HB 2485": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Administration of Government"
 ],
 "2025|HB 2486": [
 "Domestic Relations"
@@ -55303,7 +55044,7 @@
 "Taxation"
 ],
 "2025|HB 2489": [
-"Health"
+"Professions and Occupations"
 ],
 "2025|HB 2490": [
 "Administration of Government"
@@ -55315,8 +55056,7 @@
 "Insurance"
 ],
 "2025|HB 2493": [
-"Crimes and Offenses Generally",
-"Trade and Commerce"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2495": [
 "Labor and Employment"
@@ -55328,10 +55068,7 @@
 "Administration of Government"
 ],
 "2025|HB 2499": [
-"Housing"
-],
-"2025|HB 2500": [
-"Health"
+"Conservation"
 ],
 "2025|HB 2501": [
 "Motor Vehicles"
@@ -55366,23 +55103,14 @@
 "2025|HB 2515": [
 "Trade and Commerce"
 ],
-"2025|HB 2518": [
-"Health"
-],
 "2025|HB 2519": [
 "Taxation"
 ],
 "2025|HB 2520": [
-"Courts Not of Record",
-"Criminal Procedure",
-"Domestic Relations",
-"Military and Emergency Laws"
+"Domestic Relations"
 ],
 "2025|HB 2521": [
 "Fisheries and Habitat of the Tidal Waters"
-],
-"2025|HB 2522": [
-"Administration of Government"
 ],
 "2025|HB 2524": [
 "Taxation"
@@ -55402,26 +55130,14 @@
 "2025|HB 2529": [
 "Educational Institutions"
 ],
-"2025|HB 2530": [
-"Courts Not of Record"
-],
 "2025|HB 2531": [
-"Insurance",
-"Taxation"
+"Insurance"
 ],
 "2025|HB 2532": [
 "Aviation"
 ],
-"2025|HB 2534": [
-"Behavioral Health and Developmental Services",
-"Health"
-],
 "2025|HB 2535": [
 "Behavioral Health and Developmental Services"
-],
-"2025|HB 2536": [
-"Civil Remedies and Procedure",
-"Courts of Record"
 ],
 "2025|HB 2537": [
 "Public Service Companies"
@@ -55451,7 +55167,6 @@
 "Public Service Companies"
 ],
 "2025|HB 2548": [
-"Educational Institutions",
 "Professions and Occupations"
 ],
 "2025|HB 2549": [
@@ -55475,8 +55190,11 @@
 "2025|HB 2555": [
 "Criminal Procedure"
 ],
+"2025|HB 2556": [
+"Administration of Government"
+],
 "2025|HB 2557": [
-"Professions and Occupations"
+"Educational Institutions"
 ],
 "2025|HB 2558": [
 "Taxation"
@@ -55488,14 +55206,10 @@
 "Criminal Procedure"
 ],
 "2025|HB 2561": [
-"Administration of Government",
 "Labor and Employment"
 ],
 "2025|HB 2562": [
 "Health"
-],
-"2025|HB 2565": [
-"Courts Not of Record"
 ],
 "2025|HB 2566": [
 "Administration of Government"
@@ -55505,12 +55219,6 @@
 ],
 "2025|HB 2570": [
 "Housing"
-],
-"2025|HB 2572": [
-"Administration of Government"
-],
-"2025|HB 2573": [
-"Professions and Occupations"
 ],
 "2025|HB 2574": [
 "Courts Not of Record"
@@ -55555,20 +55263,16 @@
 "Contracts"
 ],
 "2025|HB 2590": [
-"Education"
-],
-"2025|HB 2591": [
-"Administration of Government"
+"Trade and Commerce"
 ],
 "2025|HB 2592": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 2593": [
-"Taxation"
+"Educational Institutions"
 ],
 "2025|HB 2594": [
-"Crimes and Offenses Generally",
-"Religious and Charitable Matters; Cemeteries"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2595": [
 "Taxation"
@@ -55577,22 +55281,15 @@
 "Courts Not of Record"
 ],
 "2025|HB 2597": [
-"Administration of Government",
-"Welfare (Social Services)"
+"Administration of Government"
 ],
 "2025|HB 2598": [
-"Civil Remedies and Procedure",
 "Education"
-],
-"2025|HB 2599": [
-"Courts Not of Record",
-"Courts of Record"
 ],
 "2025|HB 2600": [
 "Motor Vehicles"
 ],
 "2025|HB 2601": [
-"Administration of Government",
 "Education"
 ],
 "2025|HB 2603": [
@@ -55601,12 +55298,8 @@
 "2025|HB 2604": [
 "Public Service Companies"
 ],
-"2025|HB 2605": [
-"Health"
-],
 "2025|HB 2606": [
-"Education",
-"Persons With Disabilities"
+"Education"
 ],
 "2025|HB 2607": [
 "Elections"
@@ -55626,16 +55319,14 @@
 "2025|HB 2611": [
 "Insurance"
 ],
+"2025|HB 2612": [
+"Professions and Occupations"
+],
 "2025|HB 2613": [
-"Courts Not of Record",
-"Domestic Relations",
-"Welfare (Social Services)"
+"Courts Not of Record"
 ],
-"2025|HB 2615": [
-"Domestic Relations"
-],
-"2025|HB 2616": [
-"Health"
+"2025|HB 2614": [
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2617": [
 "General Assembly"
@@ -55647,11 +55338,13 @@
 "Education"
 ],
 "2025|HB 2621": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2025|HB 2622": [
 "Agriculture, Animal Care and Food"
+],
+"2025|HB 2623": [
+"Motor Vehicles"
 ],
 "2025|HB 2624": [
 "Elections"
@@ -55663,9 +55356,7 @@
 "Criminal Procedure"
 ],
 "2025|HB 2627": [
-"Administration of Government",
-"Motor Vehicles",
-"Public Service Companies"
+"Motor Vehicles"
 ],
 "2025|HB 2628": [
 "Elections"
@@ -55682,18 +55373,11 @@
 "2025|HB 2632": [
 "Civil Remedies and Procedure"
 ],
-"2025|HB 2633": [
-"Agriculture, Animal Care and Food"
-],
 "2025|HB 2634": [
 "Crimes and Offenses Generally"
 ],
-"2025|HB 2636": [
-"Civil Remedies and Procedure"
-],
-"2025|HB 2637": [
-"Behavioral Health and Developmental Services",
-"Education"
+"2025|HB 2635": [
+"Administration of Government"
 ],
 "2025|HB 2638": [
 "Conservation"
@@ -55735,7 +55419,6 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 2652": [
-"Courts Not of Record",
 "Criminal Procedure"
 ],
 "2025|HB 2653": [
@@ -55745,27 +55428,28 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 2655": [
-"Behavioral Health and Developmental Services"
+"Health"
 ],
 "2025|HB 2656": [
 "Conservation"
 ],
 "2025|HB 2657": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
-],
-"2025|HB 2658": [
-"Taxation"
+"Crimes and Offenses Generally"
 ],
 "2025|HB 2659": [
+"Motor Vehicles"
+],
+"2025|HB 2660": [
 "Motor Vehicles"
 ],
 "2025|HB 2661": [
 "Education"
 ],
 "2025|HB 2663": [
-"Public Service Companies",
 "Taxation"
+],
+"2025|HB 2664": [
+"Administration of Government"
 ],
 "2025|HB 2665": [
 "Public Service Companies"
@@ -55776,14 +55460,8 @@
 "2025|HB 2668": [
 "Elections"
 ],
-"2025|HB 2669": [
-"Professions and Occupations"
-],
 "2025|HB 2670": [
 "Elections"
-],
-"2025|HB 2671": [
-"Trade and Commerce"
 ],
 "2025|HB 2672": [
 "Elections"
@@ -55800,18 +55478,11 @@
 "2025|HB 2676": [
 "Public Service Companies"
 ],
-"2025|HB 2677": [
-"Aviation"
-],
-"2025|HB 2678": [
-"Civil Remedies and Procedure",
-"Domestic Relations"
-],
 "2025|HB 2679": [
 "Education"
 ],
-"2025|HB 2680": [
-"Professions and Occupations"
+"2025|HB 2681": [
+"Taxation"
 ],
 "2025|HB 2682": [
 "Health"
@@ -55830,9 +55501,6 @@
 ],
 "2025|HB 2687": [
 "Health"
-],
-"2025|HB 2688": [
-"Labor and Employment"
 ],
 "2025|HB 2689": [
 "Domestic Relations"
@@ -55853,8 +55521,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 2696": [
-"Persons With Disabilities",
-"Taxation"
+"Persons With Disabilities"
 ],
 "2025|HB 2697": [
 "Public Service Companies"
@@ -55893,7 +55560,7 @@
 "Taxation"
 ],
 "2025|HB 2708": [
-"Crimes and Offenses Generally"
+"Professions and Occupations"
 ],
 "2025|HB 2711": [
 "Public Service Companies"
@@ -55902,7 +55569,7 @@
 "Fisheries and Habitat of the Tidal Waters"
 ],
 "2025|HB 2714": [
-"Persons With Disabilities"
+"Behavioral Health and Developmental Services"
 ],
 "2025|HB 2715": [
 "Taxation"
@@ -55914,11 +55581,10 @@
 "Property and Conveyances"
 ],
 "2025|HB 2718": [
-"Education",
 "Motor Vehicles"
 ],
 "2025|HB 2719": [
-"Crimes and Offenses Generally"
+"Behavioral Health and Developmental Services"
 ],
 "2025|HB 2720": [
 "Education"
@@ -55930,8 +55596,6 @@
 "Educational Institutions"
 ],
 "2025|HB 2723": [
-"Administration of Government",
-"Courts of Record",
 "Criminal Procedure"
 ],
 "2025|HB 2724": [
@@ -55947,8 +55611,7 @@
 "Taxation"
 ],
 "2025|HB 2729": [
-"Courts Not of Record",
-"Courts of Record"
+"Courts Not of Record"
 ],
 "2025|HB 273": [
 "Domestic Relations"
@@ -55956,23 +55619,19 @@
 "2025|HB 2731": [
 "Education"
 ],
-"2025|HB 2732": [
-"Crimes and Offenses Generally"
-],
 "2025|HB 2733": [
 "Education"
 ],
 "2025|HB 2734": [
 "Educational Institutions"
 ],
-"2025|HB 2736": [
-"Administration of Government"
+"2025|HB 2735": [
+"Behavioral Health and Developmental Services"
 ],
 "2025|HB 2737": [
 "Taxation"
 ],
 "2025|HB 2738": [
-"Behavioral Health and Developmental Services",
 "Insurance"
 ],
 "2025|HB 274": [
@@ -55981,47 +55640,35 @@
 "2025|HB 2740": [
 "Taxation"
 ],
-"2025|HB 2742": [
-"Health"
-],
 "2025|HB 2743": [
-"Labor and Employment",
 "Public Service Companies"
 ],
 "2025|HB 2744": [
 "Public Service Companies"
 ],
 "2025|HB 2745": [
-"Courts of Record"
-],
-"2025|HB 2746": [
-"Behavioral Health and Developmental Services"
+"Taxation"
 ],
 "2025|HB 2747": [
 "Crimes and Offenses Generally"
-],
-"2025|HB 2748": [
-"Health"
 ],
 "2025|HB 2749": [
 "Health"
 ],
 "2025|HB 2750": [
-"Professions and Occupations",
 "Property and Conveyances"
 ],
 "2025|HB 2751": [
-"Administration of Government",
 "Contracts"
 ],
 "2025|HB 2752": [
-"Behavioral Health and Developmental Services"
+"Health"
 ],
 "2025|HB 2753": [
 "Health"
 ],
 "2025|HB 2754": [
-"Behavioral Health and Developmental Services"
+"Health"
 ],
 "2025|HB 2755": [
 "Public Service Companies"
@@ -56036,7 +55683,7 @@
 "Public Service Companies"
 ],
 "2025|HB 2759": [
-"Taxation"
+"Education"
 ],
 "2025|HB 276": [
 "Elections"
@@ -56045,14 +55692,13 @@
 "Labor and Employment"
 ],
 "2025|HB 2762": [
-"Taxation"
+"Education"
 ],
 "2025|HB 2763": [
 "Crimes and Offenses Generally"
 ],
 "2025|HB 2764": [
-"Labor and Employment",
-"Professions and Occupations"
+"Labor and Employment"
 ],
 "2025|HB 2765": [
 "Education"
@@ -56067,7 +55713,6 @@
 "Housing"
 ],
 "2025|HB 2769": [
-"Health",
 "Insurance"
 ],
 "2025|HB 2770": [
@@ -56095,7 +55740,7 @@
 "Education"
 ],
 "2025|HB 2778": [
-"Educational Institutions"
+"Education"
 ],
 "2025|HB 2779": [
 "Administration of Government"
@@ -56105,9 +55750,6 @@
 ],
 "2025|HB 2781": [
 "Housing"
-],
-"2025|HB 2782": [
-"Fisheries and Habitat of the Tidal Waters"
 ],
 "2025|HB 2783": [
 "Crimes and Offenses Generally"
@@ -56122,7 +55764,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|HB 323": [
-"Professions and Occupations"
+"Administration of Government"
 ],
 "2025|HB 328": [
 "Administration of Government"
@@ -56138,9 +55780,6 @@
 ],
 "2025|HB 348": [
 "Labor and Employment"
-],
-"2025|HB 357": [
-"Fisheries and Habitat of the Tidal Waters"
 ],
 "2025|HB 359": [
 "Education"
@@ -56277,6 +55916,9 @@
 "2025|HB 636": [
 "Public Service Companies"
 ],
+"2025|HB 646": [
+"Behavioral Health and Developmental Services"
+],
 "2025|HB 658": [
 "Elections"
 ],
@@ -56306,6 +55948,9 @@
 ],
 "2025|HB 721": [
 "Property and Conveyances"
+],
+"2025|HB 725": [
+"Administration of Government"
 ],
 "2025|HB 742": [
 "Elections"
@@ -56394,6 +56039,9 @@
 "2025|HB 9": [
 "Agriculture, Animal Care and Food"
 ],
+"2025|HB 900": [
+"Public Service Companies"
+],
 "2025|HB 907": [
 "Elections"
 ],
@@ -56451,14 +56099,10 @@
 "2025|SB 10": [
 "Taxation"
 ],
-"2025|SB 1000": [
-"Taxation"
-],
 "2025|SB 1001": [
 "Taxation"
 ],
 "2025|SB 1002": [
-"Administration of Government",
 "Elections"
 ],
 "2025|SB 1003": [
@@ -56467,9 +56111,11 @@
 "2025|SB 1004": [
 "Motor Vehicles"
 ],
+"2025|SB 1005": [
+"Crimes and Offenses Generally"
+],
 "2025|SB 1006": [
-"Crimes and Offenses Generally",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 1007": [
 "Motor Vehicles"
@@ -56480,20 +56126,11 @@
 "2025|SB 1009": [
 "Elections"
 ],
-"2025|SB 1010": [
-"Civil Remedies and Procedure",
-"Courts Not of Record"
-],
 "2025|SB 1011": [
 "Housing"
 ],
 "2025|SB 1012": [
 "Motor Vehicles"
-],
-"2025|SB 1013": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally",
-"Persons With Disabilities"
 ],
 "2025|SB 1014": [
 "Administration of Government"
@@ -56508,11 +56145,7 @@
 "Education"
 ],
 "2025|SB 1018": [
-"Educational Institutions",
-"Welfare (Social Services)"
-],
-"2025|SB 1020": [
-"Health"
+"Educational Institutions"
 ],
 "2025|SB 1021": [
 "Public Service Companies"
@@ -56553,15 +56186,11 @@
 "2025|SB 1034": [
 "Education"
 ],
-"2025|SB 1036": [
-"Civil Remedies and Procedure"
-],
 "2025|SB 1037": [
 "Education"
 ],
 "2025|SB 1038": [
-"Behavioral Health and Developmental Services",
-"Persons With Disabilities"
+"Behavioral Health and Developmental Services"
 ],
 "2025|SB 1039": [
 "Prisons and Other Methods of Correction"
@@ -56569,21 +56198,11 @@
 "2025|SB 1040": [
 "Public Service Companies"
 ],
-"2025|SB 1041": [
-"Criminal Procedure"
-],
-"2025|SB 1042": [
-"Professions and Occupations"
-],
 "2025|SB 1043": [
-"Housing",
 "Property and Conveyances"
 ],
 "2025|SB 1044": [
 "Elections"
-],
-"2025|SB 1047": [
-"Public Service Companies"
 ],
 "2025|SB 1048": [
 "Education"
@@ -56601,29 +56220,16 @@
 "Administration of Government"
 ],
 "2025|SB 1053": [
-"Civil Remedies and Procedure",
-"Crimes and Offenses Generally"
-],
-"2025|SB 1055": [
-"Courts of Record",
-"Religious and Charitable Matters; Cemeteries"
+"Civil Remedies and Procedure"
 ],
 "2025|SB 1057": [
 "Insurance"
 ],
 "2025|SB 1058": [
-"Public Service Companies",
-"State Corporation Commission"
-],
-"2025|SB 1060": [
-"Crimes and Offenses Generally",
-"Trade and Commerce"
+"Public Service Companies"
 ],
 "2025|SB 1061": [
 "Motor Vehicles"
-],
-"2025|SB 1062": [
-"Administration of Government"
 ],
 "2025|SB 1063": [
 "Education"
@@ -56631,11 +56237,14 @@
 "2025|SB 1064": [
 "Health"
 ],
+"2025|SB 1065": [
+"Labor and Employment"
+],
 "2025|SB 1066": [
 "Education"
 ],
 "2025|SB 1067": [
-"Crimes and Offenses Generally"
+"Taxation"
 ],
 "2025|SB 1068": [
 "Criminal Procedure"
@@ -56662,8 +56271,7 @@
 "Motor Vehicles"
 ],
 "2025|SB 1076": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2025|SB 1077": [
 "Public Service Companies"
@@ -56710,6 +56318,9 @@
 "2025|SB 1091": [
 "Public Service Companies"
 ],
+"2025|SB 1092": [
+"Administration of Government"
+],
 "2025|SB 1093": [
 "Conservation"
 ],
@@ -56722,9 +56333,14 @@
 "2025|SB 1096": [
 "Professions and Occupations"
 ],
+"2025|SB 1097": [
+"Motor Vehicles"
+],
+"2025|SB 1099": [
+"Education"
+],
 "2025|SB 1100": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2025|SB 1101": [
 "Health"
@@ -56751,8 +56367,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|SB 1110": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally"
+"Behavioral Health and Developmental Services"
 ],
 "2025|SB 1111": [
 "Education"
@@ -56761,7 +56376,7 @@
 "Taxation"
 ],
 "2025|SB 1116": [
-"Wills, Trusts, and Fiduciaries"
+"Housing"
 ],
 "2025|SB 1117": [
 "Taxation"
@@ -56779,8 +56394,7 @@
 "Insurance"
 ],
 "2025|SB 1124": [
-"Education",
-"Motor Vehicles"
+"Education"
 ],
 "2025|SB 1126": [
 "Education"
@@ -56789,8 +56403,7 @@
 "Agriculture, Animal Care and Food"
 ],
 "2025|SB 1128": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2025|SB 1129": [
 "Education"
@@ -56800,9 +56413,6 @@
 ],
 "2025|SB 1130": [
 "Behavioral Health and Developmental Services"
-],
-"2025|SB 1131": [
-"Motor Vehicles"
 ],
 "2025|SB 1132": [
 "Labor and Employment"
@@ -56819,11 +56429,17 @@
 "2025|SB 1138": [
 "General Assembly"
 ],
-"2025|SB 1143": [
-"Education"
-],
-"2025|SB 1147": [
+"2025|SB 1141": [
 "Crimes and Offenses Generally"
+],
+"2025|SB 1142": [
+"Insurance"
+],
+"2025|SB 1143": [
+"Behavioral Health and Developmental Services"
+],
+"2025|SB 1144": [
+"Administration of Government"
 ],
 "2025|SB 1148": [
 "Criminal Procedure"
@@ -56832,8 +56448,7 @@
 "Education"
 ],
 "2025|SB 1152": [
-"Health",
-"Insurance"
+"Health"
 ],
 "2025|SB 1153": [
 "Welfare (Social Services)"
@@ -56865,16 +56480,10 @@
 "2025|SB 1163": [
 "Alcoholic Beverage Control Act"
 ],
-"2025|SB 1164": [
-"Administration of Government"
-],
 "2025|SB 1165": [
-"Administration of Government",
-"Conservation",
 "Contracts"
 ],
 "2025|SB 1166": [
-"Agriculture, Animal Care and Food",
 "Conservation"
 ],
 "2025|SB 1167": [
@@ -56897,9 +56506,6 @@
 ],
 "2025|SB 1175": [
 "Elections"
-],
-"2025|SB 1177": [
-"Health"
 ],
 "2025|SB 1178": [
 "Housing"
@@ -56932,21 +56538,22 @@
 "Educational Institutions"
 ],
 "2025|SB 1188": [
-"Professions and Occupations"
+"Education"
 ],
 "2025|SB 1189": [
 "Housing"
 ],
+"2025|SB 1190": [
+"Public Service Companies"
+],
 "2025|SB 1191": [
-"Criminal Procedure",
-"Prisons and Other Methods of Correction"
+"Criminal Procedure"
 ],
 "2025|SB 1192": [
 "Public Service Companies"
 ],
 "2025|SB 1193": [
-"Civil Remedies and Procedure",
-"Criminal Procedure"
+"Civil Remedies and Procedure"
 ],
 "2025|SB 1194": [
 "Criminal Procedure"
@@ -56956,9 +56563,6 @@
 ],
 "2025|SB 1196": [
 "Taxation"
-],
-"2025|SB 1197": [
-"Public Service Companies"
 ],
 "2025|SB 1198": [
 "Conservation"
@@ -56973,7 +56577,6 @@
 "Pensions, Benefits, and Retirement"
 ],
 "2025|SB 1202": [
-"Education",
 "Taxation"
 ],
 "2025|SB 1203": [
@@ -56991,18 +56594,14 @@
 "2025|SB 1209": [
 "Motor Vehicles"
 ],
-"2025|SB 1210": [
-"Aviation",
-"Property and Conveyances"
+"2025|SB 1211": [
+"Criminal Procedure"
 ],
 "2025|SB 1212": [
 "Trade and Commerce"
 ],
 "2025|SB 1213": [
 "Health"
-],
-"2025|SB 1214": [
-"Trade and Commerce"
 ],
 "2025|SB 1215": [
 "Insurance"
@@ -57022,11 +56621,6 @@
 "2025|SB 1220": [
 "Crimes and Offenses Generally"
 ],
-"2025|SB 1221": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Property and Conveyances"
-],
 "2025|SB 1222": [
 "Trade and Commerce"
 ],
@@ -57043,11 +56637,7 @@
 "Criminal Procedure"
 ],
 "2025|SB 1228": [
-"Labor and Employment"
-],
-"2025|SB 1229": [
-"Education",
-"Educational Institutions"
+"Professions and Occupations"
 ],
 "2025|SB 123": [
 "Property and Conveyances"
@@ -57063,9 +56653,6 @@
 ],
 "2025|SB 1233": [
 "Motor Vehicles"
-],
-"2025|SB 1234": [
-"Health"
 ],
 "2025|SB 1235": [
 "Crimes and Offenses Generally"
@@ -57094,55 +56681,35 @@
 "2025|SB 1243": [
 "Public Service Companies"
 ],
-"2025|SB 1244": [
-"Education"
-],
-"2025|SB 1245": [
-"Professions and Occupations"
-],
 "2025|SB 1247": [
 "Educational Institutions"
+],
+"2025|SB 1248": [
+"Housing"
 ],
 "2025|SB 1249": [
 "Crimes and Offenses Generally"
 ],
 "2025|SB 1250": [
-"Administration of Government"
-],
-"2025|SB 1251": [
-"Administration of Government"
+"Taxation"
 ],
 "2025|SB 1252": [
 "Financial Institutions and Services"
 ],
-"2025|SB 1253": [
-"Professions and Occupations"
-],
 "2025|SB 1254": [
 "Conservation"
 ],
-"2025|SB 1255": [
-"Courts Not of Record"
-],
 "2025|SB 1257": [
-"Education",
-"Professions and Occupations"
+"Education"
 ],
 "2025|SB 1258": [
 "Crimes and Offenses Generally"
-],
-"2025|SB 1259": [
-"Educational Institutions",
-"Health"
 ],
 "2025|SB 126": [
 "Administration of Government"
 ],
 "2025|SB 1260": [
-"Health"
-],
-"2025|SB 1261": [
-"Courts Not of Record"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 1262": [
 "Education"
@@ -57157,24 +56724,16 @@
 "Motor Vehicles"
 ],
 "2025|SB 1266": [
-"Crimes and Offenses Generally"
+"Agriculture, Animal Care and Food"
 ],
-"2025|SB 1269": [
-"Insurance",
-"Taxation"
-],
-"2025|SB 1270": [
-"Crimes and Offenses Generally",
-"Property and Conveyances"
+"2025|SB 1267": [
+"Administration of Government"
 ],
 "2025|SB 1271": [
 "Crimes and Offenses Generally"
 ],
 "2025|SB 1272": [
 "Crimes and Offenses Generally"
-],
-"2025|SB 1274": [
-"Criminal Procedure"
 ],
 "2025|SB 1275": [
 "Administration of Government"
@@ -57183,18 +56742,13 @@
 "Labor and Employment"
 ],
 "2025|SB 1277": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Courts of Record",
-"Criminal Procedure"
+"Civil Remedies and Procedure"
 ],
 "2025|SB 1279": [
 "Health"
 ],
 "2025|SB 1280": [
-"Crimes and Offenses Generally",
-"Taxation",
-"Trade and Commerce"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 1281": [
 "Public Service Companies"
@@ -57203,12 +56757,13 @@
 "Insurance"
 ],
 "2025|SB 1283": [
-"Administration of Government",
-"Civil Remedies and Procedure",
 "Prisons and Other Methods of Correction"
 ],
 "2025|SB 1284": [
 "Educational Institutions"
+],
+"2025|SB 1285": [
+"Professions and Occupations"
 ],
 "2025|SB 1286": [
 "Insurance"
@@ -57232,12 +56787,7 @@
 "Pensions, Benefits, and Retirement"
 ],
 "2025|SB 1293": [
-"Education",
-"Educational Institutions",
-"Professions and Occupations"
-],
-"2025|SB 1294": [
-"Health"
+"Persons With Disabilities"
 ],
 "2025|SB 1295": [
 "Domestic Relations"
@@ -57248,15 +56798,6 @@
 "2025|SB 1302": [
 "Motor Vehicles"
 ],
-"2025|SB 1303": [
-"Civil Remedies and Procedure",
-"Education",
-"Health",
-"Professions and Occupations"
-],
-"2025|SB 1304": [
-"Behavioral Health and Developmental Services"
-],
 "2025|SB 1305": [
 "Taxation"
 ],
@@ -57264,9 +56805,7 @@
 "Taxation"
 ],
 "2025|SB 1307": [
-"Education",
-"Elections",
-"Taxation"
+"Education"
 ],
 "2025|SB 1308": [
 "Motor Vehicles"
@@ -57287,7 +56826,6 @@
 "Housing"
 ],
 "2025|SB 1314": [
-"Health",
 "Insurance"
 ],
 "2025|SB 1315": [
@@ -57296,36 +56834,20 @@
 "2025|SB 1316": [
 "Public Service Companies"
 ],
-"2025|SB 1317": [
-"Conservation"
-],
-"2025|SB 1318": [
-"Professions and Occupations"
-],
-"2025|SB 1320": [
-"Education",
-"Professions and Occupations"
-],
 "2025|SB 1321": [
 "Taxation"
 ],
-"2025|SB 1322": [
+"2025|SB 1323": [
 "Administration of Government"
 ],
-"2025|SB 1324": [
-"Crimes and Offenses Generally",
-"Health"
-],
 "2025|SB 1327": [
-"Courts Not of Record",
-"Courts of Record"
+"Courts Not of Record"
 ],
 "2025|SB 1328": [
 "Health"
 ],
 "2025|SB 1329": [
-"Crimes and Offenses Generally",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 1330": [
 "Property and Conveyances"
@@ -57334,10 +56856,7 @@
 "Courts Not of Record"
 ],
 "2025|SB 1332": [
-"Administration of Government",
-"Crimes and Offenses Generally",
-"Motor Vehicles",
-"State Corporation Commission"
+"Motor Vehicles"
 ],
 "2025|SB 1334": [
 "Courts Not of Record"
@@ -57345,20 +56864,20 @@
 "2025|SB 1335": [
 "Conservation"
 ],
-"2025|SB 1336": [
-"Public Service Companies"
+"2025|SB 1337": [
+"Conservation"
 ],
 "2025|SB 1339": [
 "Trade and Commerce"
-],
-"2025|SB 1340": [
-"Health"
 ],
 "2025|SB 1341": [
 "Taxation"
 ],
 "2025|SB 1342": [
 "Public Service Companies"
+],
+"2025|SB 1343": [
+"Taxation"
 ],
 "2025|SB 1344": [
 "Housing"
@@ -57384,15 +56903,11 @@
 "2025|SB 1352": [
 "Professions and Occupations"
 ],
-"2025|SB 1354": [
-"Education"
-],
 "2025|SB 1355": [
 "Criminal Procedure"
 ],
 "2025|SB 1356": [
-"Property and Conveyances",
-"Trade and Commerce"
+"Property and Conveyances"
 ],
 "2025|SB 1357": [
 "Administration of Government"
@@ -57401,18 +56916,12 @@
 "Public Service Companies"
 ],
 "2025|SB 1359": [
-"Health"
+"Insurance"
+],
+"2025|SB 136": [
+"Administration of Government"
 ],
 "2025|SB 1360": [
-"Professions and Occupations"
-],
-"2025|SB 1361": [
-"Crimes and Offenses Generally"
-],
-"2025|SB 1362": [
-"Civil Remedies and Procedure"
-],
-"2025|SB 1363": [
 "Professions and Occupations"
 ],
 "2025|SB 1364": [
@@ -57422,40 +56931,22 @@
 "Conservation"
 ],
 "2025|SB 1366": [
-"Health"
-],
-"2025|SB 1367": [
 "Professions and Occupations"
 ],
-"2025|SB 1368": [
-"Educational Institutions"
-],
 "2025|SB 1369": [
-"Professions and Occupations",
 "Taxation"
 ],
 "2025|SB 137": [
 "Public Service Companies"
 ],
-"2025|SB 1370": [
-"Education"
-],
 "2025|SB 1371": [
 "Trade and Commerce"
 ],
-"2025|SB 1372": [
-"Courts Not of Record",
-"Welfare (Social Services)"
-],
 "2025|SB 1373": [
-"Public Service Companies"
+"Administration of Government"
 ],
 "2025|SB 1376": [
 "Trade and Commerce"
-],
-"2025|SB 1377": [
-"Behavioral Health and Developmental Services",
-"Education"
 ],
 "2025|SB 1378": [
 "Taxation"
@@ -57466,34 +56957,26 @@
 "2025|SB 1380": [
 "Education"
 ],
-"2025|SB 1381": [
-"Behavioral Health and Developmental Services"
-],
 "2025|SB 1382": [
 "Education"
 ],
 "2025|SB 1383": [
 "Health"
 ],
-"2025|SB 1384": [
-"Health",
-"Prisons and Other Methods of Correction"
-],
 "2025|SB 1386": [
-"Military and Emergency Laws"
+"Administration of Government"
+],
+"2025|SB 1388": [
+"Professions and Occupations"
 ],
 "2025|SB 1389": [
 "Taxation"
-],
-"2025|SB 1390": [
-"Health"
 ],
 "2025|SB 1391": [
 "Administration of Government"
 ],
 "2025|SB 1392": [
-"Crimes and Offenses Generally",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 1393": [
 "Health"
@@ -57516,9 +56999,6 @@
 "2025|SB 140": [
 "Administration of Government"
 ],
-"2025|SB 1400": [
-"Property and Conveyances"
-],
 "2025|SB 1401": [
 "Labor and Employment"
 ],
@@ -57532,10 +57012,6 @@
 "Education"
 ],
 "2025|SB 1406": [
-"Administration of Government",
-"Welfare (Social Services)"
-],
-"2025|SB 1407": [
 "Administration of Government"
 ],
 "2025|SB 1408": [
@@ -57548,17 +57024,13 @@
 "Motor Vehicles"
 ],
 "2025|SB 1412": [
-"Civil Remedies and Procedure",
-"Corporations",
-"Criminal Procedure"
+"Corporations"
 ],
 "2025|SB 1413": [
 "Education"
 ],
 "2025|SB 1415": [
-"Contracts",
-"Health",
-"Military and Emergency Laws"
+"Contracts"
 ],
 "2025|SB 1416": [
 "Motor Vehicles"
@@ -57566,32 +57038,25 @@
 "2025|SB 1418": [
 "Health"
 ],
-"2025|SB 1419": [
-"Professions and Occupations"
-],
 "2025|SB 1420": [
 "Criminal Procedure"
 ],
-"2025|SB 1421": [
-"Civil Remedies and Procedure"
-],
 "2025|SB 1423": [
 "Taxation"
-],
-"2025|SB 1424": [
-"Property and Conveyances"
 ],
 "2025|SB 1425": [
 "Taxation"
 ],
 "2025|SB 1426": [
-"Taxation"
+"Corporations"
 ],
 "2025|SB 1427": [
 "Administration of Government"
 ],
+"2025|SB 1428": [
+"Motor Vehicles"
+],
 "2025|SB 1430": [
-"Labor and Employment",
 "Military and Emergency Laws"
 ],
 "2025|SB 1431": [
@@ -57627,6 +57092,9 @@
 "2025|SB 1443": [
 "Taxation"
 ],
+"2025|SB 1444": [
+"Conservation"
+],
 "2025|SB 1445": [
 "Motor Vehicles"
 ],
@@ -57636,14 +57104,8 @@
 "2025|SB 1447": [
 "Insurance"
 ],
-"2025|SB 1449": [
-"Public Service Companies"
-],
 "2025|SB 1450": [
 "Trade and Commerce"
-],
-"2025|SB 1451": [
-"Health"
 ],
 "2025|SB 1453": [
 "Financial Institutions and Services"
@@ -57666,9 +57128,6 @@
 "2025|SB 1460": [
 "Criminal Procedure"
 ],
-"2025|SB 1461": [
-"Health"
-],
 "2025|SB 1462": [
 "Education"
 ],
@@ -57679,12 +57138,10 @@
 "Taxation"
 ],
 "2025|SB 1466": [
-"Administration of Government",
-"Courts of Record",
 "Criminal Procedure"
 ],
 "2025|SB 1467": [
-"Aviation"
+"Conservation"
 ],
 "2025|SB 1468": [
 "Military and Emergency Laws"
@@ -57693,8 +57150,7 @@
 "Elections"
 ],
 "2025|SB 1470": [
-"Courts of Record",
-"General Assembly"
+"Courts of Record"
 ],
 "2025|SB 1471": [
 "Administration of Government"
@@ -57705,17 +57161,14 @@
 "2025|SB 1473": [
 "Administration of Government"
 ],
-"2025|SB 1474": [
-"Administration of Government"
-],
-"2025|SB 1475": [
-"Professions and Occupations"
-],
 "2025|SB 1476": [
-"Courts of Record"
+"Taxation"
 ],
 "2025|SB 1478": [
 "Educational Institutions"
+],
+"2025|SB 1479": [
+"Criminal Procedure"
 ],
 "2025|SB 1481": [
 "Agriculture, Animal Care and Food"
@@ -57727,7 +57180,6 @@
 "Agriculture, Animal Care and Food"
 ],
 "2025|SB 1484": [
-"Administration of Government",
 "Health"
 ],
 "2025|SB 1485": [
@@ -57748,6 +57200,9 @@
 "2025|SB 1491": [
 "Education"
 ],
+"2025|SB 1492": [
+"Taxation"
+],
 "2025|SB 1493": [
 "Health"
 ],
@@ -57765,6 +57220,9 @@
 ],
 "2025|SB 170": [
 "Education"
+],
+"2025|SB 171": [
+"Public Service Companies"
 ],
 "2025|SB 181": [
 "Education"
@@ -57823,9 +57281,6 @@
 "2025|SB 280": [
 "Civil Remedies and Procedure"
 ],
-"2025|SB 285": [
-"Public Service Companies"
-],
 "2025|SB 289": [
 "Conservation"
 ],
@@ -57834,6 +57289,9 @@
 ],
 "2025|SB 302": [
 "Trade and Commerce"
+],
+"2025|SB 304": [
+"Public Service Companies"
 ],
 "2025|SB 31": [
 "Agriculture, Animal Care and Food"
@@ -57846,6 +57304,9 @@
 ],
 "2025|SB 318": [
 "Education"
+],
+"2025|SB 322": [
+"Elections"
 ],
 "2025|SB 328": [
 "Pensions, Benefits, and Retirement"
@@ -57931,6 +57392,9 @@
 "2025|SB 451": [
 "Conservation"
 ],
+"2025|SB 457": [
+"Taxation"
+],
 "2025|SB 459": [
 "Taxation"
 ],
@@ -58009,6 +57473,9 @@
 "2025|SB 61": [
 "Professions and Occupations"
 ],
+"2025|SB 612": [
+"Criminal Procedure"
+],
 "2025|SB 617": [
 "Taxation"
 ],
@@ -58081,6 +57548,9 @@
 "2025|SB 694": [
 "Crimes and Offenses Generally"
 ],
+"2025|SB 697": [
+"Public Service Companies"
+],
 "2025|SB 698": [
 "Conservation"
 ],
@@ -58109,14 +57579,16 @@
 "Insurance"
 ],
 "2025|SB 738": [
-"Education",
-"Public Service Companies"
+"Education"
 ],
 "2025|SB 739": [
 "Professions and Occupations"
 ],
 "2025|SB 740": [
 "Educational Institutions"
+],
+"2025|SB 741": [
+"Motor Vehicles"
 ],
 "2025|SB 742": [
 "Educational Institutions"
@@ -58127,12 +57599,8 @@
 "2025|SB 744": [
 "Crimes and Offenses Generally"
 ],
-"2025|SB 745": [
-"Professions and Occupations"
-],
 "2025|SB 746": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 747": [
 "Courts Not of Record"
@@ -58149,14 +57617,11 @@
 "2025|SB 751": [
 "Domestic Relations"
 ],
-"2025|SB 752": [
-"Professions and Occupations"
-],
 "2025|SB 753": [
 "Education"
 ],
 "2025|SB 754": [
-"Health"
+"Trade and Commerce"
 ],
 "2025|SB 755": [
 "Education"
@@ -58176,8 +57641,8 @@
 "2025|SB 760": [
 "Elections"
 ],
-"2025|SB 761": [
-"Courts Not of Record"
+"2025|SB 762": [
+"Education"
 ],
 "2025|SB 763": [
 "Taxation"
@@ -58185,17 +57650,14 @@
 "2025|SB 764": [
 "Elections"
 ],
-"2025|SB 765": [
-"Behavioral Health and Developmental Services"
-],
 "2025|SB 766": [
 "Administration of Government"
 ],
 "2025|SB 767": [
-"Educational Institutions"
+"Military and Emergency Laws"
 ],
 "2025|SB 768": [
-"Education"
+"Behavioral Health and Developmental Services"
 ],
 "2025|SB 769": [
 "Trade and Commerce"
@@ -58210,29 +57672,16 @@
 "Welfare (Social Services)"
 ],
 "2025|SB 775": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
 "Elections"
 ],
-"2025|SB 776": [
-"Motor Vehicles"
-],
-"2025|SB 777": [
-"Administration of Government",
-"Housing"
-],
 "2025|SB 778": [
-"Courts Not of Record",
-"Crimes and Offenses Generally"
+"Courts Not of Record"
 ],
 "2025|SB 779": [
 "Public Service Companies"
 ],
 "2025|SB 780": [
 "Insurance"
-],
-"2025|SB 781": [
-"Crimes and Offenses Generally"
 ],
 "2025|SB 782": [
 "Taxation"
@@ -58254,9 +57703,6 @@
 ],
 "2025|SB 789": [
 "Taxation"
-],
-"2025|SB 791": [
-"Educational Institutions"
 ],
 "2025|SB 792": [
 "Education"
@@ -58286,7 +57732,7 @@
 "Crimes and Offenses Generally"
 ],
 "2025|SB 804": [
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 805": [
 "Domestic Relations"
@@ -58334,7 +57780,7 @@
 "Behavioral Health and Developmental Services"
 ],
 "2025|SB 820": [
-"Professions and Occupations"
+"Education"
 ],
 "2025|SB 821": [
 "Health"
@@ -58343,13 +57789,13 @@
 "Education"
 ],
 "2025|SB 823": [
-"Public Service Companies"
+"Conservation"
 ],
 "2025|SB 824": [
 "State Corporation Commission"
 ],
 "2025|SB 825": [
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 827": [
 "Administration of Government"
@@ -58361,11 +57807,13 @@
 "Education"
 ],
 "2025|SB 830": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2025|SB 832": [
 "Housing"
+],
+"2025|SB 833": [
+"Elections"
 ],
 "2025|SB 834": [
 "Alcoholic Beverage Control Act"
@@ -58379,11 +57827,11 @@
 "2025|SB 838": [
 "Behavioral Health and Developmental Services"
 ],
+"2025|SB 839": [
+"Public Service Companies"
+],
 "2025|SB 840": [
 "Labor and Employment"
-],
-"2025|SB 842": [
-"Health"
 ],
 "2025|SB 843": [
 "Health"
@@ -58394,9 +57842,6 @@
 "2025|SB 845": [
 "Taxation"
 ],
-"2025|SB 846": [
-"Domestic Relations"
-],
 "2025|SB 847": [
 "Crimes and Offenses Generally"
 ],
@@ -58405,9 +57850,6 @@
 ],
 "2025|SB 849": [
 "Crimes and Offenses Generally"
-],
-"2025|SB 850": [
-"Public Service Companies"
 ],
 "2025|SB 852": [
 "Motor Vehicles"
@@ -58419,7 +57861,7 @@
 "Trade and Commerce"
 ],
 "2025|SB 855": [
-"Administration of Government"
+"Education"
 ],
 "2025|SB 856": [
 "Elections"
@@ -58436,14 +57878,8 @@
 "2025|SB 860": [
 "Professions and Occupations"
 ],
-"2025|SB 861": [
-"Crimes and Offenses Generally"
-],
 "2025|SB 862": [
 "Taxation"
-],
-"2025|SB 863": [
-"Crimes and Offenses Generally"
 ],
 "2025|SB 864": [
 "Trade and Commerce"
@@ -58460,14 +57896,14 @@
 "2025|SB 868": [
 "Alcoholic Beverage Control Act"
 ],
-"2025|SB 869": [
-"Persons With Disabilities"
-],
 "2025|SB 870": [
 "Behavioral Health and Developmental Services"
 ],
 "2025|SB 871": [
 "Taxation"
+],
+"2025|SB 872": [
+"Education"
 ],
 "2025|SB 874": [
 "Taxation"
@@ -58477,9 +57913,6 @@
 ],
 "2025|SB 876": [
 "Administration of Government"
-],
-"2025|SB 877": [
-"Prisons and Other Methods of Correction"
 ],
 "2025|SB 878": [
 "General Assembly"
@@ -58497,41 +57930,24 @@
 "Professions and Occupations"
 ],
 "2025|SB 883": [
-"Courts Not of Record",
-"Crimes and Offenses Generally",
-"Domestic Relations"
+"Crimes and Offenses Generally"
 ],
 "2025|SB 884": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Domestic Relations",
 "Property and Conveyances"
 ],
 "2025|SB 885": [
-"Behavioral Health and Developmental Services"
-],
-"2025|SB 886": [
-"Crimes and Offenses Generally"
+"Administration of Government"
 ],
 "2025|SB 887": [
 "Public Service Companies"
 ],
-"2025|SB 888": [
-"Crimes and Offenses Generally"
-],
 "2025|SB 889": [
 "Trade and Commerce"
-],
-"2025|SB 890": [
-"Agriculture, Animal Care and Food"
 ],
 "2025|SB 891": [
 "Crimes and Offenses Generally"
 ],
 "2025|SB 892": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Criminal Procedure",
 "Insurance"
 ],
 "2025|SB 893": [
@@ -58574,7 +57990,6 @@
 "Elections"
 ],
 "2025|SB 907": [
-"Administration of Government",
 "Agriculture, Animal Care and Food"
 ],
 "2025|SB 908": [
@@ -58593,7 +58008,6 @@
 "Health"
 ],
 "2025|SB 913": [
-"Administration of Government",
 "Contracts"
 ],
 "2025|SB 914": [
@@ -58606,24 +58020,19 @@
 "Agriculture, Animal Care and Food"
 ],
 "2025|SB 917": [
-"Labor and Employment",
-"Professions and Occupations"
+"Labor and Employment"
 ],
 "2025|SB 918": [
 "Crimes and Offenses Generally"
 ],
 "2025|SB 919": [
-"Motor Vehicles"
-],
-"2025|SB 920": [
-"Health"
-],
-"2025|SB 921": [
-"Agriculture, Animal Care and Food",
-"Professions and Occupations"
+"Labor and Employment"
 ],
 "2025|SB 922": [
 "Property and Conveyances"
+],
+"2025|SB 923": [
+"Conservation"
 ],
 "2025|SB 924": [
 "Crimes and Offenses Generally"
@@ -58634,11 +58043,11 @@
 "2025|SB 926": [
 "Crimes and Offenses Generally"
 ],
-"2025|SB 927": [
-"Administration of Government"
-],
 "2025|SB 928": [
 "Pensions, Benefits, and Retirement"
+],
+"2025|SB 930": [
+"Conservation"
 ],
 "2025|SB 931": [
 "Crimes and Offenses Generally"
@@ -58646,24 +58055,25 @@
 "2025|SB 934": [
 "Property and Conveyances"
 ],
+"2025|SB 935": [
+"Elections"
+],
 "2025|SB 936": [
 "Criminal Procedure"
 ],
 "2025|SB 937": [
-"Administration of Government",
-"Welfare (Social Services)"
+"Administration of Government"
 ],
 "2025|SB 938": [
-"Crimes and Offenses Generally"
-],
-"2025|SB 939": [
 "Crimes and Offenses Generally"
 ],
 "2025|SB 940": [
 "Elections"
 ],
+"2025|SB 941": [
+"Crimes and Offenses Generally"
+],
 "2025|SB 942": [
-"Aviation",
 "Taxation"
 ],
 "2025|SB 943": [
@@ -58685,8 +58095,7 @@
 "Motor Vehicles"
 ],
 "2025|SB 949": [
-"Administration of Government",
-"Conservation"
+"Administration of Government"
 ],
 "2025|SB 950": [
 "Pensions, Benefits, and Retirement"
@@ -58697,12 +58106,6 @@
 "2025|SB 952": [
 "Crimes and Offenses Generally"
 ],
-"2025|SB 953": [
-"Professions and Occupations"
-],
-"2025|SB 954": [
-"Crimes and Offenses Generally"
-],
 "2025|SB 955": [
 "Education"
 ],
@@ -58710,9 +58113,6 @@
 "Criminal Procedure"
 ],
 "2025|SB 957": [
-"Courts Not of Record",
-"Crimes and Offenses Generally",
-"Criminal Procedure",
 "Domestic Relations"
 ],
 "2025|SB 959": [
@@ -58724,16 +58124,8 @@
 "2025|SB 960": [
 "Public Service Companies"
 ],
-"2025|SB 961": [
-"Motor Vehicles"
-],
 "2025|SB 962": [
-"Administration of Government",
-"Contracts"
-],
-"2025|SB 963": [
-"Civil Remedies and Procedure",
-"Criminal Procedure"
+"Administration of Government"
 ],
 "2025|SB 964": [
 "Labor and Employment"
@@ -58750,18 +58142,17 @@
 "2025|SB 968": [
 "Education"
 ],
-"2025|SB 969": [
-"Mines and Mining"
-],
 "2025|SB 970": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Administration of Government"
 ],
 "2025|SB 971": [
 "Taxation"
 ],
 "2025|SB 973": [
 "Mines and Mining"
+],
+"2025|SB 974": [
+"Motor Vehicles"
 ],
 "2025|SB 975": [
 "Housing"
@@ -58796,6 +58187,9 @@
 "2025|SB 986": [
 "Crimes and Offenses Generally"
 ],
+"2025|SB 987": [
+"Conservation"
+],
 "2025|SB 988": [
 "Elections"
 ],
@@ -58808,8 +58202,11 @@
 "2025|SB 991": [
 "Elections"
 ],
+"2025|SB 992": [
+"Public Service Companies"
+],
 "2025|SB 993": [
-"Professions and Occupations"
+"Educational Institutions"
 ],
 "2025|SB 994": [
 "Elections"
@@ -58826,14 +58223,6 @@
 "2025|SB 998": [
 "Labor and Employment"
 ],
-"2025|SB 999": [
-"Civil Remedies and Procedure",
-"Courts of Record",
-"Criminal Procedure"
-],
-"2026S1|HB 30": [
-"Administration of Government"
-],
 "2026|HB 1": [
 "Labor and Employment"
 ],
@@ -58842,6 +58231,12 @@
 ],
 "2026|HB 100": [
 "Wills, Trusts, and Fiduciaries"
+],
+"2026|HB 1000": [
+"Taxation"
+],
+"2026|HB 1001": [
+"Educational Institutions"
 ],
 "2026|HB 1002": [
 "Public Service Companies"
@@ -58853,7 +58248,6 @@
 "Taxation"
 ],
 "2026|HB 1005": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 1006": [
@@ -58863,8 +58257,7 @@
 "Insurance"
 ],
 "2026|HB 1008": [
-"Motor Vehicles",
-"Taxation"
+"Motor Vehicles"
 ],
 "2026|HB 1009": [
 "Administration of Government"
@@ -58876,16 +58269,13 @@
 "Education"
 ],
 "2026|HB 1011": [
-"Education",
-"Taxation"
+"Education"
 ],
 "2026|HB 1012": [
 "Motor Vehicles"
 ],
 "2026|HB 1014": [
-"Behavioral Health and Developmental Services",
-"Elections",
-"Wills, Trusts, and Fiduciaries"
+"Elections"
 ],
 "2026|HB 1015": [
 "Crimes and Offenses Generally"
@@ -58896,17 +58286,14 @@
 "2026|HB 1017": [
 "Education"
 ],
-"2026|HB 1019": [
-"Administration of Government",
+"2026|HB 1018": [
 "Health"
 ],
-"2026|HB 1020": [
-"Civil Remedies and Procedure",
-"Crimes and Offenses Generally"
+"2026|HB 1019": [
+"Health"
 ],
 "2026|HB 1021": [
-"Housing",
-"Welfare (Social Services)"
+"Housing"
 ],
 "2026|HB 1022": [
 "Trade and Commerce"
@@ -58914,8 +58301,8 @@
 "2026|HB 1023": [
 "Education"
 ],
-"2026|HB 1026": [
-"Professions and Occupations"
+"2026|HB 1025": [
+"Health"
 ],
 "2026|HB 1027": [
 "Crimes and Offenses Generally"
@@ -58933,7 +58320,10 @@
 "Prisons and Other Methods of Correction"
 ],
 "2026|HB 1031": [
-"Conservation"
+"Public Service Companies"
+],
+"2026|HB 1032": [
+"Motor Vehicles"
 ],
 "2026|HB 1034": [
 "Crimes and Offenses Generally"
@@ -58956,9 +58346,6 @@
 "2026|HB 1040": [
 "Educational Institutions"
 ],
-"2026|HB 1041": [
-"Prisons and Other Methods of Correction"
-],
 "2026|HB 1042": [
 "Housing"
 ],
@@ -58966,18 +58353,13 @@
 "Housing"
 ],
 "2026|HB 1044": [
-"Administration of Government",
 "Contracts"
 ],
 "2026|HB 1045": [
 "Alcoholic Beverage Control Act"
 ],
 "2026|HB 1046": [
-"Administration of Government",
 "Contracts"
-],
-"2026|HB 1047": [
-"Administration of Government"
 ],
 "2026|HB 1048": [
 "Fisheries and Habitat of the Tidal Waters"
@@ -59009,14 +58391,8 @@
 "2026|HB 1060": [
 "Welfare (Social Services)"
 ],
-"2026|HB 1061": [
-"Housing"
-],
 "2026|HB 1062": [
 "Public Service Companies"
-],
-"2026|HB 1063": [
-"Health"
 ],
 "2026|HB 1065": [
 "Public Service Companies"
@@ -59031,8 +58407,6 @@
 "Educational Institutions"
 ],
 "2026|HB 107": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
 "Insurance"
 ],
 "2026|HB 1070": [
@@ -59041,14 +58415,10 @@
 "2026|HB 1071": [
 "Education"
 ],
-"2026|HB 1073": [
-"State Corporation Commission"
-],
 "2026|HB 1074": [
 "Taxation"
 ],
 "2026|HB 1075": [
-"Public Service Companies",
 "State Corporation Commission"
 ],
 "2026|HB 1076": [
@@ -59063,9 +58433,6 @@
 "2026|HB 1079": [
 "Public Service Companies"
 ],
-"2026|HB 108": [
-"Administration of Government"
-],
 "2026|HB 1080": [
 "Taxation"
 ],
@@ -59076,18 +58443,19 @@
 "Crimes and Offenses Generally"
 ],
 "2026|HB 1084": [
-"Crimes and Offenses Generally",
 "Criminal Procedure"
 ],
 "2026|HB 1085": [
 "Administration of Government"
 ],
 "2026|HB 1086": [
-"Administration of Government",
 "Contracts"
 ],
 "2026|HB 1088": [
 "Welfare (Social Services)"
+],
+"2026|HB 1089": [
+"Administration of Government"
 ],
 "2026|HB 109": [
 "Agriculture, Animal Care and Food"
@@ -59105,17 +58473,13 @@
 "Property and Conveyances"
 ],
 "2026|HB 1094": [
-"Taxation"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 1095": [
 "Education"
 ],
 "2026|HB 1096": [
 "Criminal Procedure"
-],
-"2026|HB 1097": [
-"Education",
-"Health"
 ],
 "2026|HB 1099": [
 "Education"
@@ -59124,13 +58488,7 @@
 "Behavioral Health and Developmental Services"
 ],
 "2026|HB 110": [
-"Crimes and Offenses Generally",
 "Motor Vehicles"
-],
-"2026|HB 1100": [
-"Civil Remedies and Procedure",
-"Labor and Employment",
-"Taxation"
 ],
 "2026|HB 1101": [
 "Education"
@@ -59143,9 +58501,6 @@
 ],
 "2026|HB 1104": [
 "Health"
-],
-"2026|HB 1105": [
-"Behavioral Health and Developmental Services"
 ],
 "2026|HB 1106": [
 "Public Service Companies"
@@ -59163,8 +58518,7 @@
 "Elections"
 ],
 "2026|HB 1110": [
-"Agriculture, Animal Care and Food",
-"Fisheries and Habitat of the Tidal Waters"
+"Agriculture, Animal Care and Food"
 ],
 "2026|HB 1111": [
 "Civil Remedies and Procedure"
@@ -59177,9 +58531,6 @@
 ],
 "2026|HB 1114": [
 "Military and Emergency Laws"
-],
-"2026|HB 1115": [
-"Health"
 ],
 "2026|HB 1117": [
 "Professions and Occupations"
@@ -59206,7 +58557,6 @@
 "Motor Vehicles"
 ],
 "2026|HB 1127": [
-"Public Service Companies",
 "State Corporation Commission"
 ],
 "2026|HB 1128": [
@@ -59219,7 +58569,7 @@
 "Elections"
 ],
 "2026|HB 1130": [
-"Education"
+"Labor and Employment"
 ],
 "2026|HB 1131": [
 "Elections"
@@ -59246,8 +58596,7 @@
 "Professions and Occupations"
 ],
 "2026|HB 114": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 1141": [
 "Public Service Companies"
@@ -59268,20 +58617,19 @@
 "Education"
 ],
 "2026|HB 1147": [
-"Educational Institutions",
-"Professions and Occupations"
+"Educational Institutions"
 ],
 "2026|HB 1150": [
-"Crimes and Offenses Generally"
+"Elections"
 ],
 "2026|HB 1151": [
 "Public Service Companies"
 ],
-"2026|HB 1153": [
-"Education"
+"2026|HB 1154": [
+"Conservation"
 ],
 "2026|HB 1155": [
-"Corporations"
+"Taxation"
 ],
 "2026|HB 1156": [
 "Taxation"
@@ -59322,12 +58670,17 @@
 "2026|HB 1168": [
 "Education"
 ],
+"2026|HB 1169": [
+"Administration of Government"
+],
+"2026|HB 1170": [
+"Criminal Procedure"
+],
 "2026|HB 1171": [
 "Education"
 ],
 "2026|HB 1173": [
-"Administration of Government",
-"Health"
+"Administration of Government"
 ],
 "2026|HB 1174": [
 "Welfare (Social Services)"
@@ -59335,21 +58688,11 @@
 "2026|HB 1175": [
 "Public Service Companies"
 ],
-"2026|HB 1176": [
-"Professions and Occupations"
-],
 "2026|HB 1177": [
 "Property and Conveyances"
 ],
-"2026|HB 1178": [
-"Trade and Commerce"
-],
 "2026|HB 1179": [
 "Taxation"
-],
-"2026|HB 118": [
-"Civil Remedies and Procedure",
-"Criminal Procedure"
 ],
 "2026|HB 1180": [
 "Taxation"
@@ -59370,7 +58713,7 @@
 "Elections"
 ],
 "2026|HB 1186": [
-"Education"
+"Trade and Commerce"
 ],
 "2026|HB 1187": [
 "Education"
@@ -59378,14 +58721,8 @@
 "2026|HB 1188": [
 "General Assembly"
 ],
-"2026|HB 1189": [
-"Military and Emergency Laws"
-],
 "2026|HB 119": [
 "Housing"
-],
-"2026|HB 1190": [
-"Health"
 ],
 "2026|HB 1191": [
 "Public Service Companies"
@@ -59414,11 +58751,11 @@
 "2026|HB 12": [
 "Taxation"
 ],
-"2026|HB 120": [
-"Public Service Companies"
-],
 "2026|HB 1201": [
 "Health"
+],
+"2026|HB 1202": [
+"Motor Vehicles"
 ],
 "2026|HB 1203": [
 "Motor Vehicles"
@@ -59450,11 +58787,13 @@
 "2026|HB 1211": [
 "Taxation"
 ],
+"2026|HB 1212": [
+"Public Service Companies"
+],
 "2026|HB 1213": [
 "Elections"
 ],
 "2026|HB 1214": [
-"Health",
 "Insurance"
 ],
 "2026|HB 1215": [
@@ -59463,15 +58802,8 @@
 "2026|HB 1216": [
 "Labor and Employment"
 ],
-"2026|HB 1218": [
-"Labor and Employment"
-],
 "2026|HB 1219": [
-"Aviation",
-"Criminal Procedure"
-],
-"2026|HB 122": [
-"Trade and Commerce"
+"Aviation"
 ],
 "2026|HB 1220": [
 "Motor Vehicles"
@@ -59483,21 +58815,19 @@
 "Welfare (Social Services)"
 ],
 "2026|HB 1223": [
-"Health",
-"Professions and Occupations"
+"Health"
 ],
 "2026|HB 1224": [
 "Motor Vehicles"
 ],
 "2026|HB 1225": [
-"Public Service Companies"
+"Motor Vehicles"
 ],
 "2026|HB 1226": [
-"Educational Institutions",
 "Motor Vehicles"
 ],
 "2026|HB 1227": [
-"Housing"
+"Administration of Government"
 ],
 "2026|HB 1228": [
 "Insurance"
@@ -59505,22 +58835,14 @@
 "2026|HB 1229": [
 "Education"
 ],
-"2026|HB 123": [
-"Courts Not of Record"
-],
 "2026|HB 1230": [
-"Aviation",
 "Taxation"
 ],
 "2026|HB 1231": [
-"Aviation"
+"Conservation"
 ],
 "2026|HB 1232": [
 "General Assembly"
-],
-"2026|HB 1233": [
-"Courts of Record",
-"Crimes and Offenses Generally"
 ],
 "2026|HB 1235": [
 "Courts of Record"
@@ -59535,14 +58857,13 @@
 "Agriculture, Animal Care and Food"
 ],
 "2026|HB 124": [
-"Courts Not of Record",
 "Crimes and Offenses Generally"
 ],
 "2026|HB 1240": [
 "Health"
 ],
 "2026|HB 1241": [
-"Motor Vehicles"
+"Administration of Government"
 ],
 "2026|HB 1242": [
 "Education"
@@ -59557,8 +58878,7 @@
 "Prisons and Other Methods of Correction"
 ],
 "2026|HB 1247": [
-"Administration of Government",
-"Professions and Occupations"
+"Administration of Government"
 ],
 "2026|HB 1248": [
 "Trade and Commerce"
@@ -59576,7 +58896,6 @@
 "Trade and Commerce"
 ],
 "2026|HB 1252": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 1253": [
@@ -59613,12 +58932,10 @@
 "Trade and Commerce"
 ],
 "2026|HB 1263": [
-"Health",
-"Insurance",
 "Labor and Employment"
 ],
 "2026|HB 1266": [
-"Conservation"
+"Administration of Government"
 ],
 "2026|HB 1267": [
 "Pensions, Benefits, and Retirement"
@@ -59657,12 +58974,9 @@
 "Education"
 ],
 "2026|HB 1279": [
-"Housing",
-"Religious and Charitable Matters; Cemeteries"
+"Housing"
 ],
 "2026|HB 128": [
-"Courts Not of Record",
-"Courts of Record",
 "Criminal Procedure"
 ],
 "2026|HB 1280": [
@@ -59677,9 +58991,6 @@
 "2026|HB 1284": [
 "Health"
 ],
-"2026|HB 1285": [
-"Health"
-],
 "2026|HB 1286": [
 "Crimes and Offenses Generally"
 ],
@@ -59689,18 +59000,11 @@
 "2026|HB 1288": [
 "Motor Vehicles"
 ],
-"2026|HB 1289": [
-"Administration of Government",
-"Educational Institutions"
-],
 "2026|HB 129": [
 "Game, Inland Fisheries, and Boating"
 ],
 "2026|HB 1290": [
 "Motor Vehicles"
-],
-"2026|HB 1291": [
-"Professions and Occupations"
 ],
 "2026|HB 1292": [
 "Behavioral Health and Developmental Services"
@@ -59724,18 +59028,16 @@
 "Criminal Procedure"
 ],
 "2026|HB 13": [
-"Health",
-"Taxation"
+"Health"
 ],
 "2026|HB 130": [
 "Health"
 ],
 "2026|HB 1300": [
-"Trade and Commerce"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 1301": [
-"Education",
-"Health"
+"Education"
 ],
 "2026|HB 1302": [
 "Crimes and Offenses Generally"
@@ -59743,18 +59045,8 @@
 "2026|HB 1303": [
 "Crimes and Offenses Generally"
 ],
-"2026|HB 1304": [
-"Behavioral Health and Developmental Services"
-],
-"2026|HB 1305": [
-"Professions and Occupations"
-],
 "2026|HB 1306": [
 "Pensions, Benefits, and Retirement"
-],
-"2026|HB 1307": [
-"Civil Remedies and Procedure",
-"Financial Institutions and Services"
 ],
 "2026|HB 1308": [
 "Contracts"
@@ -59763,19 +59055,13 @@
 "Financial Institutions and Services"
 ],
 "2026|HB 131": [
-"Education",
 "Educational Institutions"
 ],
 "2026|HB 1310": [
 "Education"
 ],
 "2026|HB 1311": [
-"Administration of Government",
-"Labor and Employment",
-"Persons With Disabilities"
-],
-"2026|HB 1312": [
-"Educational Institutions"
+"Administration of Government"
 ],
 "2026|HB 1313": [
 "Professions and Occupations"
@@ -59784,16 +59070,13 @@
 "Civil Remedies and Procedure"
 ],
 "2026|HB 1315": [
-"Courts Not of Record",
-"Crimes and Offenses Generally",
-"Professions and Occupations"
+"Courts Not of Record"
 ],
 "2026|HB 1317": [
 "Insurance"
 ],
 "2026|HB 1318": [
-"Health",
-"Professions and Occupations"
+"Health"
 ],
 "2026|HB 132": [
 "Education"
@@ -59808,18 +59091,13 @@
 "Trade and Commerce"
 ],
 "2026|HB 1325": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 1326": [
 "Prisons and Other Methods of Correction"
 ],
-"2026|HB 1327": [
-"Courts Not of Record",
-"Welfare (Social Services)"
-],
 "2026|HB 1328": [
-"Conservation"
+"Elections"
 ],
 "2026|HB 1329": [
 "Prisons and Other Methods of Correction"
@@ -59836,14 +59114,8 @@
 "2026|HB 1332": [
 "Health"
 ],
-"2026|HB 1333": [
-"Professions and Occupations"
-],
 "2026|HB 1334": [
 "Military and Emergency Laws"
-],
-"2026|HB 1336": [
-"Persons With Disabilities"
 ],
 "2026|HB 1337": [
 "Health"
@@ -59863,6 +59135,9 @@
 "2026|HB 1341": [
 "Taxation"
 ],
+"2026|HB 1342": [
+"Elections"
+],
 "2026|HB 1343": [
 "Alcoholic Beverage Control Act"
 ],
@@ -59873,8 +59148,7 @@
 "Education"
 ],
 "2026|HB 1346": [
-"Domestic Relations",
-"Welfare (Social Services)"
+"Domestic Relations"
 ],
 "2026|HB 1347": [
 "Crimes and Offenses Generally"
@@ -59892,12 +59166,7 @@
 "Taxation"
 ],
 "2026|HB 1352": [
-"Crimes and Offenses Generally",
-"Education",
-"Motor Vehicles"
-],
-"2026|HB 1353": [
-"Health"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 1354": [
 "Educational Institutions"
@@ -59906,11 +59175,9 @@
 "Labor and Employment"
 ],
 "2026|HB 1357": [
-"Administration of Government",
 "Health"
 ],
 "2026|HB 1358": [
-"Property and Conveyances",
 "Taxation"
 ],
 "2026|HB 1359": [
@@ -59920,19 +59187,15 @@
 "Health"
 ],
 "2026|HB 1360": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 1361": [
-"Civil Remedies and Procedure",
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 1362": [
 "Taxation"
 ],
 "2026|HB 1363": [
-"Courts Not of Record",
 "Domestic Relations"
 ],
 "2026|HB 1364": [
@@ -59940,9 +59203,6 @@
 ],
 "2026|HB 1365": [
 "Fisheries and Habitat of the Tidal Waters"
-],
-"2026|HB 1366": [
-"Welfare (Social Services)"
 ],
 "2026|HB 1367": [
 "Education"
@@ -59953,20 +59213,14 @@
 "2026|HB 137": [
 "Taxation"
 ],
-"2026|HB 1370": [
-"Behavioral Health and Developmental Services",
-"Persons With Disabilities"
-],
 "2026|HB 1371": [
 "Motor Vehicles"
 ],
 "2026|HB 1372": [
-"Labor and Employment",
-"Taxation"
+"Labor and Employment"
 ],
 "2026|HB 1373": [
-"Education",
-"Elections"
+"Education"
 ],
 "2026|HB 1374": [
 "Educational Institutions"
@@ -59989,44 +59243,34 @@
 "2026|HB 138": [
 "Education"
 ],
-"2026|HB 1380": [
-"Behavioral Health and Developmental Services"
-],
-"2026|HB 1382": [
-"Domestic Relations"
-],
 "2026|HB 1383": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2026|HB 1384": [
 "Elections"
 ],
 "2026|HB 1385": [
-"Administration of Government",
 "Educational Institutions"
 ],
 "2026|HB 1386": [
 "Motor Vehicles"
 ],
 "2026|HB 1387": [
-"Education"
+"Motor Vehicles"
 ],
 "2026|HB 1389": [
 "Insurance"
 ],
 "2026|HB 139": [
-"Education",
-"Pensions, Benefits, and Retirement"
+"Education"
 ],
 "2026|HB 1390": [
 "Insurance"
 ],
 "2026|HB 1391": [
-"Health"
+"Professions and Occupations"
 ],
 "2026|HB 1392": [
-"Crimes and Offenses Generally",
 "Prisons and Other Methods of Correction"
 ],
 "2026|HB 1393": [
@@ -60042,8 +59286,7 @@
 "Agriculture, Animal Care and Food"
 ],
 "2026|HB 1398": [
-"Administration of Government",
-"Health"
+"Administration of Government"
 ],
 "2026|HB 1399": [
 "Motor Vehicles"
@@ -60051,47 +59294,32 @@
 "2026|HB 14": [
 "Property and Conveyances"
 ],
-"2026|HB 140": [
-"General Assembly"
-],
 "2026|HB 1400": [
-"Behavioral Health and Developmental Services",
 "Insurance"
 ],
 "2026|HB 1401": [
 "Eminent Domain"
 ],
-"2026|HB 1402": [
-"Health"
-],
 "2026|HB 1403": [
-"Administration of Government",
 "Health"
 ],
-"2026|HB 1405": [
-"Welfare (Social Services)"
-],
-"2026|HB 1406": [
-"Domestic Relations"
+"2026|HB 1404": [
+"Administration of Government"
 ],
 "2026|HB 1407": [
 "Crimes and Offenses Generally"
 ],
 "2026|HB 1408": [
-"Domestic Relations",
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 1409": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 141": [
 "Administration of Government"
 ],
 "2026|HB 1410": [
-"Education",
-"Persons With Disabilities"
+"Education"
 ],
 "2026|HB 1411": [
 "Criminal Procedure"
@@ -60102,25 +59330,11 @@
 "2026|HB 1413": [
 "Criminal Procedure"
 ],
-"2026|HB 1414": [
-"Education",
-"Professions and Occupations",
-"Welfare (Social Services)"
-],
-"2026|HB 1415": [
-"Housing"
-],
 "2026|HB 1417": [
 "Motor Vehicles"
 ],
-"2026|HB 1418": [
-"Health"
-],
 "2026|HB 1419": [
 "Elections"
-],
-"2026|HB 1420": [
-"Labor and Employment"
 ],
 "2026|HB 1421": [
 "Prisons and Other Methods of Correction"
@@ -60128,19 +59342,17 @@
 "2026|HB 1422": [
 "Taxation"
 ],
+"2026|HB 1423": [
+"Welfare (Social Services)"
+],
 "2026|HB 1424": [
 "Health"
 ],
 "2026|HB 1426": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Courts of Record"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 1427": [
 "Crimes and Offenses Generally"
-],
-"2026|HB 1428": [
-"Health"
 ],
 "2026|HB 1429": [
 "Alcoholic Beverage Control Act"
@@ -60156,6 +59368,9 @@
 ],
 "2026|HB 1432": [
 "Criminal Procedure"
+],
+"2026|HB 1433": [
+"Administration of Government"
 ],
 "2026|HB 1434": [
 "Health"
@@ -60173,7 +59388,6 @@
 "Administration of Government"
 ],
 "2026|HB 1439": [
-"Contracts",
 "Professions and Occupations"
 ],
 "2026|HB 1441": [
@@ -60189,8 +59403,7 @@
 "Public Service Companies"
 ],
 "2026|HB 1446": [
-"Education",
-"Professions and Occupations"
+"Education"
 ],
 "2026|HB 1447": [
 "Corporations"
@@ -60200,11 +59413,6 @@
 ],
 "2026|HB 1449": [
 "Taxation"
-],
-"2026|HB 145": [
-"Administration of Government",
-"Taxation",
-"Trade and Commerce"
 ],
 "2026|HB 1450": [
 "Insurance"
@@ -60228,11 +59436,10 @@
 "Motor Vehicles"
 ],
 "2026|HB 1458": [
-"Administration of Government",
-"Health"
+"Administration of Government"
 ],
 "2026|HB 146": [
-"Education"
+"Administration of Government"
 ],
 "2026|HB 1460": [
 "Education"
@@ -60253,13 +59460,15 @@
 "Agriculture, Animal Care and Food"
 ],
 "2026|HB 1467": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 1468": [
 "Insurance"
 ],
 "2026|HB 1469": [
+"Motor Vehicles"
+],
+"2026|HB 147": [
 "Motor Vehicles"
 ],
 "2026|HB 1470": [
@@ -60280,20 +59489,11 @@
 "2026|HB 1475": [
 "Conservation"
 ],
-"2026|HB 1476": [
-"Administration of Government",
-"Courts Not of Record",
-"Criminal Procedure"
-],
 "2026|HB 1477": [
 "Conservation"
 ],
 "2026|HB 1478": [
 "Health"
-],
-"2026|HB 1479": [
-"Civil Remedies and Procedure",
-"Motor Vehicles"
 ],
 "2026|HB 1480": [
 "Motor Vehicles"
@@ -60302,8 +59502,6 @@
 "Labor and Employment"
 ],
 "2026|HB 1482": [
-"Civil Remedies and Procedure",
-"Crimes and Offenses Generally",
 "Criminal Procedure"
 ],
 "2026|HB 1483": [
@@ -60316,33 +59514,25 @@
 "Courts of Record"
 ],
 "2026|HB 1486": [
-"Education",
-"Public Service Companies"
+"Education"
 ],
 "2026|HB 1487": [
-"Public Service Companies",
-"Taxation"
+"Public Service Companies"
 ],
 "2026|HB 1488": [
 "Pensions, Benefits, and Retirement"
 ],
-"2026|HB 1489": [
-"Administration of Government",
-"Health"
-],
 "2026|HB 149": [
-"Criminal Procedure",
-"Prisons and Other Methods of Correction"
+"Criminal Procedure"
 ],
 "2026|HB 1490": [
-"Administration of Government",
 "Welfare (Social Services)"
 ],
 "2026|HB 1491": [
 "Public Service Companies"
 ],
 "2026|HB 1492": [
-"Crimes and Offenses Generally"
+"Criminal Procedure"
 ],
 "2026|HB 1493": [
 "Administration of Government"
@@ -60366,12 +59556,10 @@
 "Housing"
 ],
 "2026|HB 150": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 1500": [
-"Civil Remedies and Procedure",
-"Criminal Procedure"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 1501": [
 "Professions and Occupations"
@@ -60381,9 +59569,6 @@
 ],
 "2026|HB 1503": [
 "Education"
-],
-"2026|HB 1504": [
-"Health"
 ],
 "2026|HB 1506": [
 "Trade and Commerce"
@@ -60397,11 +59582,11 @@
 "2026|HB 1509": [
 "Housing"
 ],
-"2026|HB 1510": [
-"Wills, Trusts, and Fiduciaries"
+"2026|HB 151": [
+"Crimes and Offenses Generally"
 ],
 "2026|HB 1511": [
-"Health"
+"Welfare (Social Services)"
 ],
 "2026|HB 1512": [
 "Public Service Companies"
@@ -60409,26 +59594,14 @@
 "2026|HB 1513": [
 "Wills, Trusts, and Fiduciaries"
 ],
-"2026|HB 1516": [
-"Wills, Trusts, and Fiduciaries"
-],
-"2026|HB 1518": [
-"Professions and Occupations",
-"Property and Conveyances"
-],
 "2026|HB 1520": [
-"Administration of Government",
-"Labor and Employment"
+"Administration of Government"
 ],
 "2026|HB 1521": [
 "Trade and Commerce"
 ],
 "2026|HB 1522": [
-"Health",
 "Welfare (Social Services)"
-],
-"2026|HB 1523": [
-"Health"
 ],
 "2026|HB 1524": [
 "Crimes and Offenses Generally"
@@ -60443,15 +59616,10 @@
 "Taxation"
 ],
 "2026|HB 1528": [
-"Elections",
 "General Assembly"
 ],
 "2026|HB 1529": [
-"Administration of Government",
 "Taxation"
-],
-"2026|HB 153": [
-"Public Service Companies"
 ],
 "2026|HB 1530": [
 "Trade and Commerce"
@@ -60478,15 +59646,7 @@
 "Administration of Government"
 ],
 "2026|HB 162": [
-"Elections",
-"Professions and Occupations"
-],
-"2026|HB 163": [
-"Courts of Record",
-"Property and Conveyances"
-],
-"2026|HB 164": [
-"Housing"
+"Elections"
 ],
 "2026|HB 165": [
 "Professions and Occupations"
@@ -60496,10 +59656,6 @@
 ],
 "2026|HB 168": [
 "Elections"
-],
-"2026|HB 169": [
-"Administration of Government",
-"Military and Emergency Laws"
 ],
 "2026|HB 17": [
 "Criminal Procedure"
@@ -60516,18 +59672,11 @@
 "2026|HB 173": [
 "Prisons and Other Methods of Correction"
 ],
-"2026|HB 174": [
-"Housing",
-"Property and Conveyances"
-],
 "2026|HB 175": [
 "Taxation"
 ],
 "2026|HB 176": [
 "Administration of Government"
-],
-"2026|HB 177": [
-"Financial Institutions and Services"
 ],
 "2026|HB 178": [
 "Education"
@@ -60547,13 +59696,8 @@
 "2026|HB 183": [
 "Housing"
 ],
-"2026|HB 184": [
-"Health",
-"Insurance",
-"State Corporation Commission"
-],
-"2026|HB 185": [
-"Civil Remedies and Procedure"
+"2026|HB 187": [
+"Elections"
 ],
 "2026|HB 188": [
 "Taxation"
@@ -60562,21 +59706,10 @@
 "Education"
 ],
 "2026|HB 19": [
-"Courts Not of Record",
 "Crimes and Offenses Generally"
 ],
-"2026|HB 190": [
-"Crimes and Offenses Generally",
-"Financial Institutions and Services"
-],
-"2026|HB 191": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Welfare (Social Services)"
-],
 "2026|HB 192": [
-"Courts Not of Record",
-"Motor Vehicles"
+"Courts Not of Record"
 ],
 "2026|HB 193": [
 "Prisons and Other Methods of Correction"
@@ -60587,21 +59720,23 @@
 "2026|HB 195": [
 "Education"
 ],
-"2026|HB 196": [
-"Housing"
-],
 "2026|HB 197": [
 "Courts of Record"
+],
+"2026|HB 198": [
+"Administration of Government"
 ],
 "2026|HB 199": [
 "Education"
 ],
 "2026|HB 2": [
-"Public Service Companies",
-"Welfare (Social Services)"
+"Public Service Companies"
 ],
 "2026|HB 20": [
 "Labor and Employment"
+],
+"2026|HB 200": [
+"Taxation"
 ],
 "2026|HB 201": [
 "Education"
@@ -60616,15 +59751,10 @@
 "Pensions, Benefits, and Retirement"
 ],
 "2026|HB 206": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2026|HB 207": [
 "Taxation"
-],
-"2026|HB 209": [
-"Health",
-"Prisons and Other Methods of Correction"
 ],
 "2026|HB 21": [
 "Trade and Commerce"
@@ -60633,14 +59763,16 @@
 "Education"
 ],
 "2026|HB 211": [
-"Administration of Government",
-"Welfare (Social Services)"
+"Education"
 ],
 "2026|HB 212": [
 "Elections"
 ],
 "2026|HB 213": [
 "Elections"
+],
+"2026|HB 214": [
+"Conservation"
 ],
 "2026|HB 215": [
 "Elections"
@@ -60661,8 +59793,7 @@
 "Insurance"
 ],
 "2026|HB 221": [
-"Civil Remedies and Procedure",
-"Courts Not of Record"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 222": [
 "Health"
@@ -60670,26 +59801,14 @@
 "2026|HB 223": [
 "Criminal Procedure"
 ],
-"2026|HB 224": [
-"Domestic Relations",
-"Welfare (Social Services)"
-],
-"2026|HB 225": [
-"Behavioral Health and Developmental Services"
-],
 "2026|HB 226": [
 "Housing"
 ],
 "2026|HB 227": [
 "Insurance"
 ],
-"2026|HB 228": [
-"Professions and Occupations"
-],
 "2026|HB 229": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally",
-"Health"
+"Behavioral Health and Developmental Services"
 ],
 "2026|HB 23": [
 "Elections"
@@ -60715,20 +59834,17 @@
 "2026|HB 236": [
 "Education"
 ],
-"2026|HB 237": [
-"Conservation",
-"General Assembly"
-],
 "2026|HB 238": [
-"Administration of Government",
 "Labor and Employment"
+],
+"2026|HB 239": [
+"Taxation"
 ],
 "2026|HB 24": [
 "Crimes and Offenses Generally"
 ],
 "2026|HB 240": [
-"Behavioral Health and Developmental Services",
-"Criminal Procedure"
+"Behavioral Health and Developmental Services"
 ],
 "2026|HB 241": [
 "Motor Vehicles"
@@ -60737,29 +59853,16 @@
 "Public Service Companies"
 ],
 "2026|HB 243": [
-"Administration of Government",
-"Corporations",
-"Taxation"
+"Administration of Government"
 ],
 "2026|HB 244": [
-"Courts Not of Record",
-"Crimes and Offenses Generally",
-"Prisons and Other Methods of Correction"
+"Courts Not of Record"
 ],
 "2026|HB 245": [
-"Courts Not of Record",
-"Criminal Procedure"
-],
-"2026|HB 246": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally"
+"Courts Not of Record"
 ],
 "2026|HB 247": [
-"Criminal Procedure",
-"Persons With Disabilities"
-],
-"2026|HB 248": [
-"Behavioral Health and Developmental Services"
+"Criminal Procedure"
 ],
 "2026|HB 25": [
 "Public Service Companies"
@@ -60770,20 +59873,14 @@
 "2026|HB 251": [
 "Crimes and Offenses Generally"
 ],
-"2026|HB 252": [
-"Conservation",
-"Property and Conveyances"
-],
 "2026|HB 253": [
-"Administration of Government",
-"Education"
+"Administration of Government"
 ],
 "2026|HB 254": [
 "Education"
 ],
 "2026|HB 255": [
-"Administration of Government",
-"Education"
+"Administration of Government"
 ],
 "2026|HB 256": [
 "Conservation"
@@ -60792,17 +59889,12 @@
 "Conservation"
 ],
 "2026|HB 258": [
-"Education",
-"Welfare (Social Services)"
-],
-"2026|HB 259": [
 "Education"
 ],
 "2026|HB 26": [
 "Criminal Procedure"
 ],
 "2026|HB 260": [
-"Labor and Employment",
 "Public Service Companies"
 ],
 "2026|HB 261": [
@@ -60811,11 +59903,11 @@
 "2026|HB 263": [
 "Education"
 ],
+"2026|HB 264": [
+"General Assembly"
+],
 "2026|HB 265": [
 "Education"
-],
-"2026|HB 266": [
-"Administration of Government"
 ],
 "2026|HB 268": [
 "Criminal Procedure"
@@ -60830,15 +59922,12 @@
 "Conservation"
 ],
 "2026|HB 271": [
-"Administration of Government",
-"Taxation",
-"Trade and Commerce"
+"Administration of Government"
 ],
 "2026|HB 272": [
 "Taxation"
 ],
 "2026|HB 273": [
-"Civil Remedies and Procedure",
 "Criminal Procedure"
 ],
 "2026|HB 275": [
@@ -60863,8 +59952,7 @@
 "Health"
 ],
 "2026|HB 281": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 282": [
 "Taxation"
@@ -60873,10 +59961,6 @@
 "Welfare (Social Services)"
 ],
 "2026|HB 284": [
-"Public Service Companies",
-"State Corporation Commission"
-],
-"2026|HB 285": [
 "Public Service Companies"
 ],
 "2026|HB 286": [
@@ -60889,7 +59973,7 @@
 "Education"
 ],
 "2026|HB 289": [
-"Property and Conveyances"
+"Public Service Companies"
 ],
 "2026|HB 29": [
 "Administration of Government"
@@ -60897,16 +59981,11 @@
 "2026|HB 290": [
 "Education"
 ],
-"2026|HB 292": [
-"Agriculture, Animal Care and Food",
-"Conservation"
-],
 "2026|HB 293": [
 "Corporations"
 ],
 "2026|HB 294": [
-"Crimes and Offenses Generally",
-"Prisons and Other Methods of Correction"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 295": [
 "Crimes and Offenses Generally"
@@ -60923,20 +60002,11 @@
 "2026|HB 299": [
 "Education"
 ],
-"2026|HB 3": [
-"Administration of Government",
-"Housing"
-],
 "2026|HB 30": [
 "Administration of Government"
 ],
 "2026|HB 300": [
-"Administration of Government",
-"Educational Institutions"
-],
-"2026|HB 301": [
-"Health",
-"Welfare (Social Services)"
+"Administration of Government"
 ],
 "2026|HB 302": [
 "Motor Vehicles"
@@ -60944,26 +60014,8 @@
 "2026|HB 303": [
 "Domestic Relations"
 ],
-"2026|HB 304": [
-"Financial Institutions and Services"
-],
 "2026|HB 305": [
 "Administration of Government"
-],
-"2026|HB 306": [
-"Wills, Trusts, and Fiduciaries"
-],
-"2026|HB 307": [
-"Wills, Trusts, and Fiduciaries"
-],
-"2026|HB 308": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Taxation"
-],
-"2026|HB 309": [
-"Behavioral Health and Developmental Services",
-"Health"
 ],
 "2026|HB 31": [
 "Education"
@@ -60972,8 +60024,7 @@
 "Motor Vehicles"
 ],
 "2026|HB 312": [
-"Motor Vehicles",
-"Trade and Commerce"
+"Motor Vehicles"
 ],
 "2026|HB 313": [
 "Administration of Government"
@@ -60984,28 +60035,17 @@
 "2026|HB 316": [
 "Corporations"
 ],
-"2026|HB 317": [
-"Crimes and Offenses Generally",
-"Public Service Companies"
-],
 "2026|HB 318": [
-"Prisons and Other Methods of Correction"
+"Administration of Government"
 ],
 "2026|HB 319": [
-"Administration of Government",
 "Elections"
 ],
 "2026|HB 32": [
 "Behavioral Health and Developmental Services"
 ],
 "2026|HB 320": [
-"Motor Vehicles"
-],
-"2026|HB 322": [
-"Agriculture, Animal Care and Food"
-],
-"2026|HB 325": [
-"Behavioral Health and Developmental Services"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 326": [
 "Property and Conveyances"
@@ -61017,9 +60057,7 @@
 "Insurance"
 ],
 "2026|HB 329": [
-"Housing",
-"Property and Conveyances",
-"Trade and Commerce"
+"Housing"
 ],
 "2026|HB 33": [
 "Taxation"
@@ -61037,9 +60075,7 @@
 "Education"
 ],
 "2026|HB 334": [
-"Education",
-"Elections",
-"Taxation"
+"Education"
 ],
 "2026|HB 336": [
 "Administration of Government"
@@ -61053,32 +60089,20 @@
 "2026|HB 339": [
 "Labor and Employment"
 ],
-"2026|HB 34": [
-"Crimes and Offenses Generally",
-"Military and Emergency Laws"
-],
-"2026|HB 340": [
-"Health"
-],
 "2026|HB 341": [
 "Taxation"
 ],
 "2026|HB 342": [
-"Courts of Record",
-"Criminal Procedure"
+"Courts of Record"
 ],
 "2026|HB 343": [
 "Motor Vehicles"
-],
-"2026|HB 344": [
-"Property and Conveyances"
 ],
 "2026|HB 345": [
 "Taxation"
 ],
 "2026|HB 346": [
-"Administration of Government",
-"Public Service Companies"
+"Administration of Government"
 ],
 "2026|HB 347": [
 "Military and Emergency Laws"
@@ -61090,8 +60114,7 @@
 "Prisons and Other Methods of Correction"
 ],
 "2026|HB 350": [
-"Civil Remedies and Procedure",
-"Professions and Occupations"
+"Courts Not of Record"
 ],
 "2026|HB 351": [
 "Motor Vehicles"
@@ -61099,35 +60122,22 @@
 "2026|HB 352": [
 "Housing"
 ],
-"2026|HB 353": [
-"Insurance"
-],
 "2026|HB 354": [
 "Administration of Government"
 ],
 "2026|HB 355": [
-"Behavioral Health and Developmental Services",
 "Education"
 ],
 "2026|HB 356": [
 "Housing"
 ],
-"2026|HB 357": [
-"Criminal Procedure"
-],
-"2026|HB 358": [
-"Health",
-"Insurance"
-],
 "2026|HB 359": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2026|HB 36": [
 "Education"
 ],
 "2026|HB 360": [
-"Agriculture, Animal Care and Food",
 "Trade and Commerce"
 ],
 "2026|HB 361": [
@@ -61137,8 +60147,7 @@
 "Education"
 ],
 "2026|HB 364": [
-"Civil Remedies and Procedure",
-"Courts Not of Record"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 365": [
 "Motor Vehicles"
@@ -61147,8 +60156,7 @@
 "Conservation"
 ],
 "2026|HB 368": [
-"Administration of Government",
-"Conservation"
+"Administration of Government"
 ],
 "2026|HB 369": [
 "Public Service Companies"
@@ -61157,8 +60165,7 @@
 "Persons With Disabilities"
 ],
 "2026|HB 371": [
-"General Assembly",
-"Public Service Companies"
+"General Assembly"
 ],
 "2026|HB 372": [
 "Taxation"
@@ -61167,12 +60174,10 @@
 "Health"
 ],
 "2026|HB 374": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 375": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 376": [
 "Health"
@@ -61184,15 +60189,10 @@
 "Taxation"
 ],
 "2026|HB 379": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 38": [
-"Behavioral Health and Developmental Services",
 "Education"
-],
-"2026|HB 381": [
-"Health"
 ],
 "2026|HB 382": [
 "Education"
@@ -61206,16 +60206,10 @@
 "2026|HB 385": [
 "Alcoholic Beverage Control Act"
 ],
-"2026|HB 388": [
+"2026|HB 386": [
 "Conservation"
 ],
 "2026|HB 389": [
-"Fisheries and Habitat of the Tidal Waters"
-],
-"2026|HB 39": [
-"Property and Conveyances"
-],
-"2026|HB 390": [
 "Fisheries and Habitat of the Tidal Waters"
 ],
 "2026|HB 392": [
@@ -61225,16 +60219,13 @@
 "Insurance"
 ],
 "2026|HB 395": [
-"Property and Conveyances",
-"Public Service Companies",
-"Trade and Commerce"
+"Public Service Companies"
 ],
 "2026|HB 396": [
 "Crimes and Offenses Generally"
 ],
 "2026|HB 397": [
-"Conservation",
-"Public Service Companies"
+"Conservation"
 ],
 "2026|HB 398": [
 "Trade and Commerce"
@@ -61254,9 +60245,6 @@
 "2026|HB 401": [
 "Administration of Government"
 ],
-"2026|HB 402": [
-"Agriculture, Animal Care and Food"
-],
 "2026|HB 403": [
 "Taxation"
 ],
@@ -61270,8 +60258,7 @@
 "Trade and Commerce"
 ],
 "2026|HB 409": [
-"Education",
-"Motor Vehicles"
+"Education"
 ],
 "2026|HB 41": [
 "Elections"
@@ -61288,6 +60275,9 @@
 "2026|HB 413": [
 "Education"
 ],
+"2026|HB 414": [
+"Education"
+],
 "2026|HB 416": [
 "Education"
 ],
@@ -61295,7 +60285,10 @@
 "Educational Institutions"
 ],
 "2026|HB 418": [
-"Conservation"
+"Housing"
+],
+"2026|HB 419": [
+"Taxation"
 ],
 "2026|HB 420": [
 "Public Service Companies"
@@ -61316,7 +60309,7 @@
 "Health"
 ],
 "2026|HB 427": [
-"Education"
+"Administration of Government"
 ],
 "2026|HB 428": [
 "Education"
@@ -61325,22 +60318,19 @@
 "Public Service Companies"
 ],
 "2026|HB 43": [
-"Crimes and Offenses Generally",
 "Health"
 ],
 "2026|HB 430": [
 "Educational Institutions"
 ],
 "2026|HB 431": [
-"Health",
-"Persons With Disabilities"
+"Health"
 ],
 "2026|HB 433": [
 "Health"
 ],
 "2026|HB 434": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 436": [
 "Educational Institutions"
@@ -61348,44 +60338,32 @@
 "2026|HB 437": [
 "Insurance"
 ],
-"2026|HB 438": [
-"Courts Not of Record"
-],
-"2026|HB 439": [
-"Corporations"
-],
 "2026|HB 44": [
 "Elections"
 ],
 "2026|HB 440": [
-"Civil Remedies and Procedure"
+"Motor Vehicles"
 ],
 "2026|HB 441": [
 "Courts of Record"
 ],
+"2026|HB 442": [
+"General Assembly"
+],
 "2026|HB 443": [
-"Courts Not of Record",
-"Courts of Record"
-],
-"2026|HB 444": [
-"Civil Remedies and Procedure"
-],
-"2026|HB 445": [
-"Civil Remedies and Procedure"
+"Courts Not of Record"
 ],
 "2026|HB 446": [
-"Eminent Domain"
+"Administration of Government"
+],
+"2026|HB 447": [
+"Courts of Record"
 ],
 "2026|HB 448": [
 "Courts of Record"
 ],
 "2026|HB 449": [
-"Civil Remedies and Procedure",
-"Courts of Record",
-"Trade and Commerce"
-],
-"2026|HB 450": [
-"Health"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 451": [
 "Professions and Occupations"
@@ -61406,22 +60384,19 @@
 "Corporations"
 ],
 "2026|HB 459": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 46": [
 "Courts Not of Record"
 ],
 "2026|HB 460": [
-"Administration of Government",
-"Trade and Commerce"
+"Administration of Government"
 ],
 "2026|HB 461": [
 "Education"
 ],
 "2026|HB 462": [
-"Education",
-"Insurance"
+"Education"
 ],
 "2026|HB 463": [
 "Administration of Government"
@@ -61430,15 +60405,13 @@
 "Housing"
 ],
 "2026|HB 465": [
-"Professions and Occupations"
+"Education"
 ],
 "2026|HB 466": [
-"Public Service Companies",
 "State Corporation Commission"
 ],
 "2026|HB 468": [
-"Education",
-"Persons With Disabilities"
+"Education"
 ],
 "2026|HB 47": [
 "Taxation"
@@ -61473,10 +60446,6 @@
 "2026|HB 480": [
 "Elections"
 ],
-"2026|HB 481": [
-"Behavioral Health and Developmental Services",
-"Insurance"
-],
 "2026|HB 482": [
 "Prisons and Other Methods of Correction"
 ],
@@ -61490,15 +60459,12 @@
 "Administration of Government"
 ],
 "2026|HB 486": [
-"Crimes and Offenses Generally"
+"Health"
 ],
 "2026|HB 487": [
-"Conservation",
-"Fisheries and Habitat of the Tidal Waters"
+"Conservation"
 ],
 "2026|HB 488": [
-"Civil Remedies and Procedure",
-"Labor and Employment",
 "Taxation"
 ],
 "2026|HB 49": [
@@ -61520,8 +60486,10 @@
 "Administration of Government"
 ],
 "2026|HB 495": [
-"Behavioral Health and Developmental Services",
 "Education"
+],
+"2026|HB 496": [
+"Taxation"
 ],
 "2026|HB 497": [
 "Education"
@@ -61539,18 +60507,19 @@
 "Public Service Companies"
 ],
 "2026|HB 504": [
-"Taxation",
-"Trade and Commerce"
+"Taxation"
+],
+"2026|HB 505": [
+"Elections"
 ],
 "2026|HB 506": [
 "Agriculture, Animal Care and Food"
 ],
-"2026|HB 507": [
+"2026|HB 508": [
 "Conservation"
 ],
-"2026|HB 508": [
-"Agriculture, Animal Care and Food",
-"Conservation"
+"2026|HB 509": [
+"Property and Conveyances"
 ],
 "2026|HB 51": [
 "Elections"
@@ -61558,36 +60527,25 @@
 "2026|HB 510": [
 "Wills, Trusts, and Fiduciaries"
 ],
-"2026|HB 512": [
-"Administration of Government",
-"Conservation"
-],
 "2026|HB 513": [
-"Administration of Government",
 "Health"
 ],
 "2026|HB 514": [
 "Administration of Government"
 ],
 "2026|HB 515": [
-"Financial Institutions and Services",
 "Taxation"
 ],
 "2026|HB 516": [
 "Insurance"
 ],
-"2026|HB 517": [
-"Education"
-],
 "2026|HB 518": [
 "Trade and Commerce"
 ],
 "2026|HB 519": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 52": [
-"Conservation",
 "Fisheries and Habitat of the Tidal Waters"
 ],
 "2026|HB 520": [
@@ -61602,6 +60560,9 @@
 "2026|HB 524": [
 "Taxation"
 ],
+"2026|HB 525": [
+"Insurance"
+],
 "2026|HB 526": [
 "Education"
 ],
@@ -61612,14 +60573,13 @@
 "Civil Remedies and Procedure"
 ],
 "2026|HB 529": [
-"Administration of Government",
 "Health"
 ],
 "2026|HB 53": [
 "Education"
 ],
 "2026|HB 530": [
-"Administration of Government"
+"Professions and Occupations"
 ],
 "2026|HB 531": [
 "Health"
@@ -61633,6 +60593,9 @@
 "2026|HB 534": [
 "Education"
 ],
+"2026|HB 536": [
+"Taxation"
+],
 "2026|HB 537": [
 "Health"
 ],
@@ -61640,10 +60603,7 @@
 "Civil Remedies and Procedure"
 ],
 "2026|HB 539": [
-"Education"
-],
-"2026|HB 54": [
-"Administration of Government"
+"Motor Vehicles"
 ],
 "2026|HB 540": [
 "Crimes and Offenses Generally"
@@ -61655,21 +60615,16 @@
 "Health"
 ],
 "2026|HB 543": [
-"Conservation",
-"Taxation"
+"Conservation"
 ],
 "2026|HB 544": [
-"Education",
 "General Assembly"
 ],
-"2026|HB 546": [
-"Education"
+"2026|HB 545": [
+"Motor Vehicles"
 ],
 "2026|HB 548": [
-"Behavioral Health and Developmental Services",
-"Health",
-"Professions and Occupations",
-"Wills, Trusts, and Fiduciaries"
+"Behavioral Health and Developmental Services"
 ],
 "2026|HB 549": [
 "Conservation"
@@ -61678,27 +60633,25 @@
 "Motor Vehicles"
 ],
 "2026|HB 550": [
-"Taxation",
-"Trade and Commerce"
+"Taxation"
 ],
 "2026|HB 551": [
-"Administration of Government",
-"Labor and Employment"
+"Administration of Government"
+],
+"2026|HB 552": [
+"Conservation"
 ],
 "2026|HB 553": [
 "Prisons and Other Methods of Correction"
 ],
 "2026|HB 554": [
-"Administration of Government",
-"Labor and Employment"
+"Administration of Government"
 ],
 "2026|HB 555": [
-"Civil Remedies and Procedure",
-"Courts of Record"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 556": [
-"Domestic Relations",
-"Health"
+"Domestic Relations"
 ],
 "2026|HB 557": [
 "Taxation"
@@ -61716,15 +60669,13 @@
 "Administration of Government"
 ],
 "2026|HB 561": [
-"Crimes and Offenses Generally",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 562": [
 "Public Service Companies"
 ],
 "2026|HB 563": [
-"Public Service Companies",
-"Taxation"
+"Public Service Companies"
 ],
 "2026|HB 564": [
 "Motor Vehicles"
@@ -61735,16 +60686,11 @@
 "2026|HB 566": [
 "Taxation"
 ],
-"2026|HB 567": [
-"Courts Not of Record",
-"Courts of Record"
-],
 "2026|HB 568": [
 "Education"
 ],
 "2026|HB 569": [
-"Administration of Government",
-"Labor and Employment"
+"Contracts"
 ],
 "2026|HB 57": [
 "Motor Vehicles"
@@ -61753,48 +60699,28 @@
 "Motor Vehicles"
 ],
 "2026|HB 573": [
-"Health"
+"Professions and Occupations"
 ],
 "2026|HB 574": [
-"Administration of Government",
-"Professions and Occupations"
+"Administration of Government"
 ],
 "2026|HB 575": [
-"Administration of Government",
-"Professions and Occupations"
+"Administration of Government"
 ],
 "2026|HB 576": [
 "Administration of Government"
 ],
-"2026|HB 577": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
-"Professions and Occupations"
-],
 "2026|HB 578": [
 "Welfare (Social Services)"
 ],
-"2026|HB 579": [
-"Professions and Occupations"
-],
 "2026|HB 58": [
 "Professions and Occupations"
-],
-"2026|HB 580": [
-"Administration of Government",
-"Crimes and Offenses Generally"
-],
-"2026|HB 581": [
-"Civil Remedies and Procedure"
 ],
 "2026|HB 582": [
 "Motor Vehicles"
 ],
 "2026|HB 583": [
 "Taxation"
-],
-"2026|HB 584": [
-"Education"
 ],
 "2026|HB 585": [
 "Pensions, Benefits, and Retirement"
@@ -61809,17 +60735,13 @@
 "Taxation"
 ],
 "2026|HB 59": [
-"Behavioral Health and Developmental Services",
-"Elections",
-"General Assembly"
+"Elections"
 ],
 "2026|HB 592": [
 "Education"
 ],
 "2026|HB 593": [
-"Civil Remedies and Procedure",
-"Courts Not of Record",
-"Courts of Record"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 594": [
 "Housing"
@@ -61837,28 +60759,22 @@
 "Health"
 ],
 "2026|HB 60": [
-"Health",
 "Insurance"
 ],
 "2026|HB 600": [
 "Property and Conveyances"
 ],
 "2026|HB 601": [
-"Civil Remedies and Procedure",
-"Financial Institutions and Services"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 602": [
 "Persons With Disabilities"
-],
-"2026|HB 603": [
-"Health"
 ],
 "2026|HB 604": [
 "Civil Remedies and Procedure"
 ],
 "2026|HB 605": [
-"Health",
-"Labor and Employment"
+"Health"
 ],
 "2026|HB 606": [
 "Health"
@@ -61870,41 +60786,34 @@
 "Motor Vehicles"
 ],
 "2026|HB 609": [
-"Corporations",
-"Taxation"
+"Corporations"
 ],
 "2026|HB 61": [
-"Administration of Government",
-"Trade and Commerce"
+"Administration of Government"
+],
+"2026|HB 611": [
+"Public Service Companies"
 ],
 "2026|HB 612": [
-"Domestic Relations"
+"Elections"
 ],
 "2026|HB 613": [
-"Education"
-],
-"2026|HB 614": [
 "Education"
 ],
 "2026|HB 615": [
 "Public Service Companies"
 ],
 "2026|HB 616": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 617": [
 "Public Service Companies"
 ],
 "2026|HB 618": [
-"Administration of Government",
 "Insurance"
 ],
-"2026|HB 619": [
-"Fisheries and Habitat of the Tidal Waters"
-],
 "2026|HB 620": [
-"Administration of Government"
+"General Assembly"
 ],
 "2026|HB 621": [
 "Property and Conveyances"
@@ -61925,17 +60834,13 @@
 "Crimes and Offenses Generally"
 ],
 "2026|HB 627": [
-"Health",
-"Labor and Employment"
+"Health"
 ],
 "2026|HB 628": [
 "Public Service Companies"
 ],
 "2026|HB 629": [
 "Crimes and Offenses Generally"
-],
-"2026|HB 63": [
-"Administration of Government"
 ],
 "2026|HB 630": [
 "Elections"
@@ -61945,6 +60850,9 @@
 ],
 "2026|HB 632": [
 "Welfare (Social Services)"
+],
+"2026|HB 633": [
+"Public Service Companies"
 ],
 "2026|HB 634": [
 "Public Service Companies"
@@ -61956,8 +60864,6 @@
 "Labor and Employment"
 ],
 "2026|HB 637": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
 "Professions and Occupations"
 ],
 "2026|HB 638": [
@@ -61973,12 +60879,10 @@
 "Elections"
 ],
 "2026|HB 641": [
-"Conservation",
-"Taxation"
+"Conservation"
 ],
 "2026|HB 642": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Administration of Government"
 ],
 "2026|HB 643": [
 "Education"
@@ -61990,32 +60894,12 @@
 "Fisheries and Habitat of the Tidal Waters"
 ],
 "2026|HB 646": [
-"Agriculture, Animal Care and Food",
 "Motor Vehicles"
-],
-"2026|HB 647": [
-"Education"
-],
-"2026|HB 648": [
-"Crimes and Offenses Generally"
 ],
 "2026|HB 649": [
-"Motor Vehicles"
-],
-"2026|HB 65": [
-"Administration of Government",
-"Agriculture, Animal Care and Food"
-],
-"2026|HB 650": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
 "Elections"
 ],
 "2026|HB 651": [
-"Welfare (Social Services)"
-],
-"2026|HB 652": [
-"Health",
 "Welfare (Social Services)"
 ],
 "2026|HB 653": [
@@ -62025,13 +60909,9 @@
 "Trade and Commerce"
 ],
 "2026|HB 655": [
-"Conservation",
 "Housing"
 ],
 "2026|HB 656": [
-"Administration of Government",
-"Behavioral Health and Developmental Services",
-"Health",
 "Insurance"
 ],
 "2026|HB 658": [
@@ -62041,8 +60921,7 @@
 "Insurance"
 ],
 "2026|HB 66": [
-"Administration of Government",
-"Health"
+"Administration of Government"
 ],
 "2026|HB 660": [
 "Criminal Procedure"
@@ -62050,25 +60929,17 @@
 "2026|HB 661": [
 "Motor Vehicles"
 ],
-"2026|HB 662": [
-"Crimes and Offenses Generally"
-],
 "2026|HB 664": [
 "Health"
 ],
 "2026|HB 665": [
-"Financial Institutions and Services",
-"Trade and Commerce"
+"Financial Institutions and Services"
 ],
 "2026|HB 667": [
-"Courts Not of Record",
-"Welfare (Social Services)"
+"Courts Not of Record"
 ],
 "2026|HB 668": [
 "Behavioral Health and Developmental Services"
-],
-"2026|HB 67": [
-"Labor and Employment"
 ],
 "2026|HB 670": [
 "Labor and Employment"
@@ -62077,7 +60948,7 @@
 "Civil Remedies and Procedure"
 ],
 "2026|HB 672": [
-"Trade and Commerce"
+"Conservation"
 ],
 "2026|HB 673": [
 "Agriculture, Animal Care and Food"
@@ -62085,20 +60956,17 @@
 "2026|HB 674": [
 "Health"
 ],
-"2026|HB 675": [
-"Labor and Employment"
-],
 "2026|HB 676": [
 "Insurance"
 ],
 "2026|HB 677": [
-"Insurance",
-"Property and Conveyances",
-"Trade and Commerce"
+"Property and Conveyances"
 ],
 "2026|HB 678": [
-"Housing",
 "Property and Conveyances"
+],
+"2026|HB 679": [
+"Public Service Companies"
 ],
 "2026|HB 68": [
 "Taxation"
@@ -62106,15 +60974,10 @@
 "2026|HB 680": [
 "Administration of Government"
 ],
-"2026|HB 681": [
-"Criminal Procedure"
-],
 "2026|HB 682": [
 "Insurance"
 ],
 "2026|HB 684": [
-"Criminal Procedure",
-"Education",
 "Motor Vehicles"
 ],
 "2026|HB 686": [
@@ -62139,8 +61002,7 @@
 "Crimes and Offenses Generally"
 ],
 "2026|HB 693": [
-"Administration of Government",
-"Labor and Employment"
+"Administration of Government"
 ],
 "2026|HB 694": [
 "Crimes and Offenses Generally"
@@ -62157,19 +61019,23 @@
 "2026|HB 698": [
 "Administration of Government"
 ],
+"2026|HB 699": [
+"Agriculture, Animal Care and Food"
+],
 "2026|HB 7": [
-"Civil Remedies and Procedure"
+"Criminal Procedure"
 ],
 "2026|HB 70": [
-"Administration of Government",
 "Conservation"
 ],
 "2026|HB 700": [
 "Crimes and Offenses Generally"
 ],
 "2026|HB 701": [
-"Health",
-"Insurance"
+"Health"
+],
+"2026|HB 702": [
+"Criminal Procedure"
 ],
 "2026|HB 703": [
 "Taxation"
@@ -62179,9 +61045,6 @@
 ],
 "2026|HB 705": [
 "Education"
-],
-"2026|HB 706": [
-"Administration of Government"
 ],
 "2026|HB 707": [
 "Administration of Government"
@@ -62193,18 +61056,16 @@
 "Elections"
 ],
 "2026|HB 710": [
-"Agriculture, Animal Care and Food",
-"Conservation",
-"Property and Conveyances"
+"Administration of Government"
 ],
-"2026|HB 712": [
-"Health"
+"2026|HB 711": [
+"Conservation"
 ],
 "2026|HB 713": [
 "Trade and Commerce"
 ],
 "2026|HB 714": [
-"Property and Conveyances"
+"Conservation"
 ],
 "2026|HB 715": [
 "Labor and Employment"
@@ -62237,11 +61098,7 @@
 "Education"
 ],
 "2026|HB 726": [
-"Criminal Procedure",
 "Prisons and Other Methods of Correction"
-],
-"2026|HB 727": [
-"Welfare (Social Services)"
 ],
 "2026|HB 728": [
 "Health"
@@ -62252,17 +61109,11 @@
 "2026|HB 73": [
 "Courts Not of Record"
 ],
+"2026|HB 730": [
+"Agriculture, Animal Care and Food"
+],
 "2026|HB 731": [
-"Persons With Disabilities"
-],
-"2026|HB 733": [
-"Conservation",
-"Property and Conveyances"
-],
-"2026|HB 735": [
-"Agriculture, Animal Care and Food",
-"Housing",
-"Trade and Commerce"
+"Motor Vehicles"
 ],
 "2026|HB 736": [
 "Insurance"
@@ -62291,15 +61142,11 @@
 "2026|HB 746": [
 "Professions and Occupations"
 ],
+"2026|HB 747": [
+"Conservation"
+],
 "2026|HB 748": [
 "Education"
-],
-"2026|HB 749": [
-"Agriculture, Animal Care and Food"
-],
-"2026|HB 75": [
-"Crimes and Offenses Generally",
-"Health"
 ],
 "2026|HB 750": [
 "Pensions, Benefits, and Retirement"
@@ -62320,7 +61167,7 @@
 "Education"
 ],
 "2026|HB 756": [
-"Health"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 757": [
 "Trade and Commerce"
@@ -62328,17 +61175,11 @@
 "2026|HB 758": [
 "Trade and Commerce"
 ],
-"2026|HB 759": [
-"Property and Conveyances"
-],
 "2026|HB 76": [
 "Welfare (Social Services)"
 ],
 "2026|HB 760": [
 "Taxation"
-],
-"2026|HB 761": [
-"Agriculture, Animal Care and Food"
 ],
 "2026|HB 762": [
 "Motor Vehicles"
@@ -62347,27 +61188,19 @@
 "Insurance"
 ],
 "2026|HB 764": [
-"Persons With Disabilities",
+"Persons With Disabilities"
+],
+"2026|HB 766": [
 "Public Service Companies"
+],
+"2026|HB 767": [
+"Conservation"
 ],
 "2026|HB 768": [
 "Domestic Relations"
 ],
-"2026|HB 769": [
-"Crimes and Offenses Generally"
-],
-"2026|HB 77": [
-"Motor Vehicles"
-],
 "2026|HB 770": [
 "Public Service Companies"
-],
-"2026|HB 771": [
-"Motor Vehicles"
-],
-"2026|HB 772": [
-"Administration of Government",
-"Labor and Employment"
 ],
 "2026|HB 773": [
 "Elections"
@@ -62382,11 +61215,10 @@
 "Military and Emergency Laws"
 ],
 "2026|HB 777": [
-"Administration of Government",
-"Contracts"
+"Administration of Government"
 ],
 "2026|HB 779": [
-"Property and Conveyances"
+"Public Service Companies"
 ],
 "2026|HB 78": [
 "Elections"
@@ -62395,7 +61227,7 @@
 "Educational Institutions"
 ],
 "2026|HB 781": [
-"Administration of Government"
+"Elections"
 ],
 "2026|HB 782": [
 "Health"
@@ -62412,8 +61244,14 @@
 "2026|HB 786": [
 "Education"
 ],
+"2026|HB 787": [
+"Public Service Companies"
+],
 "2026|HB 788": [
 "Motor Vehicles"
+],
+"2026|HB 789": [
+"Administration of Government"
 ],
 "2026|HB 79": [
 "Property and Conveyances"
@@ -62424,19 +61262,11 @@
 "2026|HB 793": [
 "Prisons and Other Methods of Correction"
 ],
-"2026|HB 794": [
-"Health"
-],
 "2026|HB 795": [
-"Insurance",
-"Professions and Occupations"
+"Insurance"
 ],
 "2026|HB 796": [
-"Health",
-"Professions and Occupations"
-],
-"2026|HB 797": [
-"Administration of Government"
+"Health"
 ],
 "2026|HB 798": [
 "Property and Conveyances"
@@ -62454,13 +61284,16 @@
 "Trade and Commerce"
 ],
 "2026|HB 801": [
-"Conservation"
+"Housing"
+],
+"2026|HB 802": [
+"Housing"
 ],
 "2026|HB 803": [
 "Property and Conveyances"
 ],
 "2026|HB 805": [
-"Conservation"
+"Taxation"
 ],
 "2026|HB 806": [
 "Housing"
@@ -62472,8 +61305,7 @@
 "Insurance"
 ],
 "2026|HB 809": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 81": [
 "Administration of Government"
@@ -62490,14 +61322,8 @@
 "2026|HB 814": [
 "Education"
 ],
-"2026|HB 815": [
-"Health",
-"Labor and Employment",
-"Professions and Occupations"
-],
-"2026|HB 817": [
-"Civil Remedies and Procedure",
-"Health"
+"2026|HB 816": [
+"Public Service Companies"
 ],
 "2026|HB 818": [
 "Motor Vehicles"
@@ -62508,9 +61334,6 @@
 "2026|HB 82": [
 "Elections"
 ],
-"2026|HB 820": [
-"Housing"
-],
 "2026|HB 821": [
 "Motor Vehicles"
 ],
@@ -62518,15 +61341,13 @@
 "Trade and Commerce"
 ],
 "2026|HB 826": [
-"General Assembly",
-"Insurance"
+"General Assembly"
 ],
 "2026|HB 827": [
 "Financial Institutions and Services"
 ],
 "2026|HB 828": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 829": [
 "Health"
@@ -62535,17 +61356,12 @@
 "Administration of Government"
 ],
 "2026|HB 830": [
-"Health",
 "Insurance"
 ],
 "2026|HB 832": [
 "Education"
 ],
-"2026|HB 833": [
-"Motor Vehicles"
-],
 "2026|HB 834": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|HB 835": [
@@ -62555,9 +61371,6 @@
 "Education"
 ],
 "2026|HB 837": [
-"Courts Not of Record",
-"Housing",
-"Insurance",
 "Property and Conveyances"
 ],
 "2026|HB 838": [
@@ -62576,9 +61389,7 @@
 "Professions and Occupations"
 ],
 "2026|HB 842": [
-"Administration of Government",
-"Contracts",
-"Trade and Commerce"
+"Contracts"
 ],
 "2026|HB 843": [
 "Fisheries and Habitat of the Tidal Waters"
@@ -62593,8 +61404,7 @@
 "Conservation"
 ],
 "2026|HB 848": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 849": [
 "Education"
@@ -62606,9 +61416,7 @@
 "Administration of Government"
 ],
 "2026|HB 852": [
-"Courts Not of Record",
-"Courts of Record",
-"Criminal Procedure"
+"Courts Not of Record"
 ],
 "2026|HB 853": [
 "Criminal Procedure"
@@ -62641,11 +61449,7 @@
 "Crimes and Offenses Generally"
 ],
 "2026|HB 863": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
-],
-"2026|HB 864": [
-"Trade and Commerce"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 865": [
 "Health"
@@ -62657,21 +61461,13 @@
 "Civil Remedies and Procedure"
 ],
 "2026|HB 869": [
-"Administration of Government",
 "Contracts"
 ],
 "2026|HB 87": [
 "Health"
 ],
-"2026|HB 870": [
-"Professions and Occupations"
-],
 "2026|HB 871": [
 "Crimes and Offenses Generally"
-],
-"2026|HB 872": [
-"Courts Not of Record",
-"Courts of Record"
 ],
 "2026|HB 873": [
 "Education"
@@ -62685,33 +61481,17 @@
 "2026|HB 877": [
 "Education"
 ],
-"2026|HB 878": [
-"Health"
-],
-"2026|HB 879": [
-"Welfare (Social Services)"
-],
 "2026|HB 88": [
 "Agriculture, Animal Care and Food"
-],
-"2026|HB 882": [
-"Administration of Government"
 ],
 "2026|HB 884": [
 "Public Service Companies"
 ],
 "2026|HB 885": [
-"Courts Not of Record",
-"Courts of Record",
-"Motor Vehicles"
+"Courts Not of Record"
 ],
 "2026|HB 886": [
-"Civil Remedies and Procedure",
-"Health",
-"Professions and Occupations"
-],
-"2026|HB 888": [
-"Motor Vehicles"
+"Civil Remedies and Procedure"
 ],
 "2026|HB 889": [
 "Public Service Companies"
@@ -62722,9 +61502,11 @@
 "2026|HB 890": [
 "Motor Vehicles"
 ],
+"2026|HB 891": [
+"Public Service Companies"
+],
 "2026|HB 892": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 893": [
 "Public Service Companies"
@@ -62742,8 +61524,7 @@
 "Taxation"
 ],
 "2026|HB 898": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 899": [
 "Conservation"
@@ -62757,25 +61538,17 @@
 "2026|HB 900": [
 "Taxation"
 ],
-"2026|HB 901": [
-"Courts Not of Record",
-"Criminal Procedure"
-],
 "2026|HB 902": [
 "Financial Institutions and Services"
 ],
 "2026|HB 903": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 905": [
-"Courts of Record",
-"Domestic Relations",
-"Professions and Occupations"
+"Courts of Record"
 ],
 "2026|HB 906": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|HB 908": [
 "Motor Vehicles"
@@ -62783,13 +61556,8 @@
 "2026|HB 909": [
 "Elections"
 ],
-"2026|HB 91": [
-"Juvenile Justice"
-],
 "2026|HB 910": [
-"Crimes and Offenses Generally",
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 911": [
 "Motor Vehicles"
@@ -62830,9 +61598,6 @@
 "2026|HB 922": [
 "Housing"
 ],
-"2026|HB 923": [
-"Labor and Employment"
-],
 "2026|HB 924": [
 "Education"
 ],
@@ -62840,14 +61605,13 @@
 "Administration of Government"
 ],
 "2026|HB 928": [
-"Property and Conveyances"
+"Public Service Companies"
 ],
 "2026|HB 929": [
 "Wills, Trusts, and Fiduciaries"
 ],
 "2026|HB 93": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 930": [
 "Labor and Employment"
@@ -62859,8 +61623,7 @@
 "General Assembly"
 ],
 "2026|HB 933": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|HB 934": [
 "Alcoholic Beverage Control Act"
@@ -62878,22 +61641,12 @@
 "Education"
 ],
 "2026|HB 942": [
-"Courts Not of Record",
-"Domestic Relations",
-"Welfare (Social Services)"
-],
-"2026|HB 943": [
-"Criminal Procedure"
+"Courts Not of Record"
 ],
 "2026|HB 944": [
 "Labor and Employment"
 ],
-"2026|HB 945": [
-"Public Service Companies"
-],
 "2026|HB 946": [
-"Housing",
-"Property and Conveyances",
 "Taxation"
 ],
 "2026|HB 947": [
@@ -62906,12 +61659,10 @@
 "Labor and Employment"
 ],
 "2026|HB 95": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|HB 950": [
-"Aviation",
-"Criminal Procedure"
+"Aviation"
 ],
 "2026|HB 951": [
 "Housing"
@@ -62920,12 +61671,10 @@
 "Housing"
 ],
 "2026|HB 954": [
-"Financial Institutions and Services",
 "Taxation"
 ],
 "2026|HB 955": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2026|HB 956": [
 "Taxation"
@@ -62934,8 +61683,7 @@
 "Education"
 ],
 "2026|HB 958": [
-"Corporations",
-"Taxation"
+"Corporations"
 ],
 "2026|HB 959": [
 "Taxation"
@@ -62959,8 +61707,7 @@
 "Elections"
 ],
 "2026|HB 965": [
-"Administration of Government",
-"Elections"
+"Administration of Government"
 ],
 "2026|HB 966": [
 "Elections"
@@ -62972,8 +61719,7 @@
 "Elections"
 ],
 "2026|HB 969": [
-"Criminal Procedure",
-"Health"
+"Taxation"
 ],
 "2026|HB 970": [
 "Professions and Occupations"
@@ -62986,9 +61732,6 @@
 ],
 "2026|HB 973": [
 "Health"
-],
-"2026|HB 974": [
-"Criminal Procedure"
 ],
 "2026|HB 975": [
 "Alcoholic Beverage Control Act"
@@ -63017,9 +61760,6 @@
 "2026|HB 984": [
 "Trade and Commerce"
 ],
-"2026|HB 985": [
-"Taxation"
-],
 "2026|HB 986": [
 "Insurance"
 ],
@@ -63030,9 +61770,6 @@
 "Administration of Government"
 ],
 "2026|HB 989": [
-"Crimes and Offenses Generally"
-],
-"2026|HB 99": [
 "Crimes and Offenses Generally"
 ],
 "2026|HB 990": [
@@ -63059,9 +61796,6 @@
 "2026|HB 997": [
 "Insurance"
 ],
-"2026|HB 998": [
-"Health"
-],
 "2026|HB 999": [
 "Administration of Government"
 ],
@@ -63069,9 +61803,6 @@
 "Labor and Employment"
 ],
 "2026|SB 10": [
-"Labor and Employment"
-],
-"2026|SB 100": [
 "Labor and Employment"
 ],
 "2026|SB 101": [
@@ -63086,24 +61817,17 @@
 "2026|SB 105": [
 "Education"
 ],
-"2026|SB 106": [
-"Crimes and Offenses Generally"
-],
 "2026|SB 107": [
 "Civil Remedies and Procedure"
 ],
 "2026|SB 108": [
-"Education",
-"Public Service Companies"
+"Education"
 ],
 "2026|SB 109": [
 "Education"
 ],
 "2026|SB 110": [
 "Education"
-],
-"2026|SB 111": [
-"Crimes and Offenses Generally"
 ],
 "2026|SB 112": [
 "Administration of Government"
@@ -63117,6 +61841,9 @@
 "2026|SB 115": [
 "Crimes and Offenses Generally"
 ],
+"2026|SB 116": [
+"Public Service Companies"
+],
 "2026|SB 117": [
 "Education"
 ],
@@ -63126,15 +61853,11 @@
 "2026|SB 12": [
 "Motor Vehicles"
 ],
-"2026|SB 120": [
-"Labor and Employment"
-],
 "2026|SB 121": [
 "Labor and Employment"
 ],
 "2026|SB 122": [
-"Education",
-"Health"
+"Education"
 ],
 "2026|SB 124": [
 "Motor Vehicles"
@@ -63146,29 +61869,13 @@
 "Elections"
 ],
 "2026|SB 128": [
-"Labor and Employment"
-],
-"2026|SB 129": [
-"Administration of Government",
-"Taxation",
-"Trade and Commerce"
+"Health"
 ],
 "2026|SB 13": [
 "Motor Vehicles"
 ],
-"2026|SB 130": [
-"Public Service Companies"
-],
 "2026|SB 131": [
 "Health"
-],
-"2026|SB 132": [
-"Agriculture, Animal Care and Food",
-"Housing"
-],
-"2026|SB 133": [
-"Health",
-"Welfare (Social Services)"
 ],
 "2026|SB 134": [
 "Education"
@@ -63177,12 +61884,7 @@
 "Motor Vehicles"
 ],
 "2026|SB 136": [
-"Criminal Procedure",
-"Prisons and Other Methods of Correction"
-],
-"2026|SB 137": [
-"Crimes and Offenses Generally",
-"Health"
+"Criminal Procedure"
 ],
 "2026|SB 139": [
 "Taxation"
@@ -63190,29 +61892,17 @@
 "2026|SB 14": [
 "Alcoholic Beverage Control Act"
 ],
-"2026|SB 140": [
-"Behavioral Health and Developmental Services"
-],
 "2026|SB 141": [
 "Civil Remedies and Procedure"
-],
-"2026|SB 142": [
-"Agriculture, Animal Care and Food"
 ],
 "2026|SB 143": [
 "Taxation"
 ],
 "2026|SB 144": [
-"Courts Not of Record",
 "Crimes and Offenses Generally"
 ],
 "2026|SB 145": [
-"Criminal Procedure",
-"Education",
-"Motor Vehicles"
-],
-"2026|SB 146": [
-"Courts Not of Record"
+"Criminal Procedure"
 ],
 "2026|SB 147": [
 "Education"
@@ -63223,6 +61913,9 @@
 "2026|SB 149": [
 "Administration of Government"
 ],
+"2026|SB 15": [
+"Motor Vehicles"
+],
 "2026|SB 150": [
 "Motor Vehicles"
 ],
@@ -63232,8 +61925,13 @@
 "2026|SB 154": [
 "Pensions, Benefits, and Retirement"
 ],
+"2026|SB 156": [
+"Motor Vehicles"
+],
+"2026|SB 157": [
+"Taxation"
+],
 "2026|SB 158": [
-"Courts Not of Record",
 "Courts of Record"
 ],
 "2026|SB 159": [
@@ -63243,17 +61941,13 @@
 "Education"
 ],
 "2026|SB 160": [
-"Courts Not of Record"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 161": [
 "Insurance"
 ],
 "2026|SB 162": [
-"Crimes and Offenses Generally",
 "Elections"
-],
-"2026|SB 163": [
-"Agriculture, Animal Care and Food"
 ],
 "2026|SB 164": [
 "Insurance"
@@ -63280,37 +61974,28 @@
 "Labor and Employment"
 ],
 "2026|SB 171": [
-"Behavioral Health and Developmental Services",
-"Courts Not of Record",
-"Education",
-"Health"
+"Behavioral Health and Developmental Services"
 ],
 "2026|SB 172": [
 "Insurance"
 ],
 "2026|SB 173": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally",
-"Health"
+"Behavioral Health and Developmental Services"
 ],
 "2026|SB 174": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2026|SB 175": [
-"Agriculture, Animal Care and Food",
-"Motor Vehicles",
 "Public Service Companies"
 ],
 "2026|SB 176": [
 "Elections"
 ],
-"2026|SB 177": [
-"Health",
-"Trade and Commerce"
-],
 "2026|SB 178": [
 "Professions and Occupations"
+],
+"2026|SB 179": [
+"Conservation"
 ],
 "2026|SB 18": [
 "Courts Not of Record"
@@ -63333,18 +62018,11 @@
 "2026|SB 185": [
 "Criminal Procedure"
 ],
-"2026|SB 186": [
-"Agriculture, Animal Care and Food"
-],
 "2026|SB 187": [
 "Taxation"
 ],
 "2026|SB 188": [
 "Health"
-],
-"2026|SB 189": [
-"Civil Remedies and Procedure",
-"Trade and Commerce"
 ],
 "2026|SB 19": [
 "Education"
@@ -63362,9 +62040,7 @@
 "Administration of Government"
 ],
 "2026|SB 196": [
-"Education",
-"Educational Institutions",
-"General Assembly"
+"Education"
 ],
 "2026|SB 197": [
 "Conservation"
@@ -63394,8 +62070,7 @@
 "Motor Vehicles"
 ],
 "2026|SB 205": [
-"Behavioral Health and Developmental Services",
-"Persons With Disabilities"
+"Behavioral Health and Developmental Services"
 ],
 "2026|SB 206": [
 "Courts Not of Record"
@@ -63410,8 +62085,7 @@
 "Prisons and Other Methods of Correction"
 ],
 "2026|SB 21": [
-"Administration of Government",
-"Juvenile Justice"
+"Administration of Government"
 ],
 "2026|SB 210": [
 "Behavioral Health and Developmental Services"
@@ -63426,8 +62100,7 @@
 "Education"
 ],
 "2026|SB 214": [
-"Education",
-"General Assembly"
+"Administration of Government"
 ],
 "2026|SB 215": [
 "Labor and Employment"
@@ -63442,33 +62115,28 @@
 "Prisons and Other Methods of Correction"
 ],
 "2026|SB 219": [
-"Civil Remedies and Procedure",
 "Motor Vehicles"
 ],
 "2026|SB 22": [
-"Educational Institutions",
-"Professions and Occupations"
+"Educational Institutions"
 ],
 "2026|SB 220": [
 "Education"
 ],
 "2026|SB 221": [
-"Education",
 "Motor Vehicles"
 ],
 "2026|SB 222": [
 "Prisons and Other Methods of Correction"
 ],
-"2026|SB 223": [
-"Public Service Companies"
+"2026|SB 224": [
+"Taxation"
 ],
 "2026|SB 225": [
 "Administration of Government"
 ],
 "2026|SB 226": [
-"Administration of Government",
-"Education",
-"Taxation"
+"Education"
 ],
 "2026|SB 227": [
 "Civil Remedies and Procedure"
@@ -63477,14 +62145,12 @@
 "Insurance"
 ],
 "2026|SB 229": [
-"Civil Remedies and Procedure",
-"Trade and Commerce"
+"Civil Remedies and Procedure"
 ],
 "2026|SB 23": [
 "Criminal Procedure"
 ],
 "2026|SB 230": [
-"Courts Not of Record",
 "Criminal Procedure"
 ],
 "2026|SB 231": [
@@ -63512,7 +62178,6 @@
 "Health"
 ],
 "2026|SB 24": [
-"Civil Remedies and Procedure",
 "Criminal Procedure"
 ],
 "2026|SB 240": [
@@ -63525,16 +62190,10 @@
 "Educational Institutions"
 ],
 "2026|SB 243": [
-"Administration of Government",
-"Persons With Disabilities",
-"Welfare (Social Services)"
+"Administration of Government"
 ],
 "2026|SB 245": [
-"Education",
-"Trade and Commerce"
-],
-"2026|SB 246": [
-"Corporations"
+"Education"
 ],
 "2026|SB 247": [
 "Health"
@@ -63546,16 +62205,13 @@
 "Public Service Companies"
 ],
 "2026|SB 25": [
-"Labor and Employment"
+"Public Service Companies"
 ],
 "2026|SB 250": [
-"Property and Conveyances",
-"Public Service Companies",
-"Trade and Commerce"
+"Public Service Companies"
 ],
 "2026|SB 251": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 252": [
 "Public Service Companies"
@@ -63567,51 +62223,43 @@
 "Public Service Companies"
 ],
 "2026|SB 255": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 256": [
-"Trade and Commerce"
+"Conservation"
 ],
 "2026|SB 257": [
-"Insurance",
-"Professions and Occupations"
+"Insurance"
 ],
 "2026|SB 258": [
-"Administration of Government",
-"Health"
+"Administration of Government"
 ],
 "2026|SB 259": [
-"Administration of Government",
-"Behavioral Health and Developmental Services"
+"Administration of Government"
 ],
-"2026|SB 260": [
-"Persons With Disabilities"
+"2026|SB 261": [
+"Agriculture, Animal Care and Food"
 ],
 "2026|SB 263": [
-"Administration of Government",
-"Trade and Commerce"
+"Contracts"
 ],
 "2026|SB 264": [
 "Education"
 ],
 "2026|SB 265": [
-"Crimes and Offenses Generally",
-"Education"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 266": [
 "Agriculture, Animal Care and Food"
 ],
 "2026|SB 267": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 268": [
 "Taxation"
 ],
 "2026|SB 269": [
-"Behavioral Health and Developmental Services",
-"Professions and Occupations"
+"Behavioral Health and Developmental Services"
 ],
 "2026|SB 27": [
 "Trade and Commerce"
@@ -63626,9 +62274,6 @@
 "Crimes and Offenses Generally"
 ],
 "2026|SB 273": [
-"Courts Not of Record",
-"Housing",
-"Insurance",
 "Property and Conveyances"
 ],
 "2026|SB 274": [
@@ -63643,9 +62288,6 @@
 "2026|SB 277": [
 "Elections"
 ],
-"2026|SB 278": [
-"Professions and Occupations"
-],
 "2026|SB 279": [
 "Professions and Occupations"
 ],
@@ -63659,17 +62301,13 @@
 "Professions and Occupations"
 ],
 "2026|SB 283": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 284": [
 "Education"
 ],
 "2026|SB 285": [
 "Housing"
-],
-"2026|SB 286": [
-"Administration of Government"
 ],
 "2026|SB 288": [
 "Labor and Employment"
@@ -63682,14 +62320,6 @@
 ],
 "2026|SB 291": [
 "Health"
-],
-"2026|SB 293": [
-"Aviation"
-],
-"2026|SB 294": [
-"Civil Remedies and Procedure",
-"Housing",
-"Property and Conveyances"
 ],
 "2026|SB 295": [
 "Education"
@@ -63710,12 +62340,10 @@
 "Administration of Government"
 ],
 "2026|SB 301": [
-"Civil Remedies and Procedure",
-"Financial Institutions and Services"
+"Civil Remedies and Procedure"
 ],
 "2026|SB 302": [
-"Agriculture, Animal Care and Food",
-"Taxation"
+"Agriculture, Animal Care and Food"
 ],
 "2026|SB 304": [
 "Pensions, Benefits, and Retirement"
@@ -63729,28 +62357,22 @@
 "2026|SB 307": [
 "Crimes and Offenses Generally"
 ],
-"2026|SB 308": [
-"Health"
-],
 "2026|SB 309": [
-"Education",
-"Motor Vehicles"
+"Education"
 ],
 "2026|SB 31": [
 "Public Service Companies"
 ],
 "2026|SB 310": [
-"Public Service Companies",
 "State Corporation Commission"
 ],
 "2026|SB 311": [
-"Domestic Relations"
+"Elections"
 ],
 "2026|SB 312": [
 "Crimes and Offenses Generally"
 ],
 "2026|SB 313": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|SB 314": [
@@ -63759,19 +62381,8 @@
 "2026|SB 315": [
 "Trade and Commerce"
 ],
-"2026|SB 316": [
-"Courts of Record",
-"Property and Conveyances"
-],
-"2026|SB 317": [
-"Behavioral Health and Developmental Services"
-],
 "2026|SB 318": [
-"Administration of Government",
 "Contracts"
-],
-"2026|SB 319": [
-"Health"
 ],
 "2026|SB 320": [
 "Motor Vehicles"
@@ -63780,57 +62391,31 @@
 "Motor Vehicles"
 ],
 "2026|SB 322": [
-"Administration of Government",
-"Elections"
+"Administration of Government"
 ],
 "2026|SB 323": [
 "Crimes and Offenses Generally"
 ],
 "2026|SB 324": [
-"Administration of Government",
 "Contracts"
 ],
-"2026|SB 325": [
-"Housing",
-"Property and Conveyances"
-],
 "2026|SB 326": [
-"Administration of Government",
 "Contracts"
 ],
 "2026|SB 327": [
 "Public Service Companies"
 ],
-"2026|SB 328": [
-"Housing"
-],
-"2026|SB 329": [
-"Courts of Record",
-"Crimes and Offenses Generally"
-],
 "2026|SB 33": [
 "Education"
-],
-"2026|SB 330": [
-"Courts of Record",
-"Prisons and Other Methods of Correction"
 ],
 "2026|SB 331": [
 "Professions and Occupations"
 ],
 "2026|SB 332": [
-"Health"
-],
-"2026|SB 333": [
-"Public Service Companies"
-],
-"2026|SB 335": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally"
+"Professions and Occupations"
 ],
 "2026|SB 336": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 337": [
 "Military and Emergency Laws"
@@ -63839,38 +62424,33 @@
 "Trade and Commerce"
 ],
 "2026|SB 339": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 34": [
-"Behavioral Health and Developmental Services",
-"Elections",
-"Wills, Trusts, and Fiduciaries"
+"Elections"
 ],
 "2026|SB 340": [
-"Agriculture, Animal Care and Food",
 "Conservation"
 ],
 "2026|SB 341": [
-"Education"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 342": [
-"Conservation",
-"Eminent Domain"
+"Conservation"
 ],
 "2026|SB 345": [
-"Persons With Disabilities",
-"Wills, Trusts, and Fiduciaries"
+"Persons With Disabilities"
 ],
 "2026|SB 346": [
-"Conservation",
 "Housing"
+],
+"2026|SB 347": [
+"Conservation"
 ],
 "2026|SB 348": [
 "Crimes and Offenses Generally"
 ],
 "2026|SB 349": [
-"Housing",
 "Property and Conveyances"
 ],
 "2026|SB 35": [
@@ -63879,14 +62459,7 @@
 "2026|SB 350": [
 "Elections"
 ],
-"2026|SB 351": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
-"Elections"
-],
 "2026|SB 352": [
-"Civil Remedies and Procedure",
-"Crimes and Offenses Generally",
 "Criminal Procedure"
 ],
 "2026|SB 353": [
@@ -63898,9 +62471,6 @@
 "2026|SB 356": [
 "Administration of Government"
 ],
-"2026|SB 357": [
-"Administration of Government"
-],
 "2026|SB 358": [
 "Insurance"
 ],
@@ -63909,9 +62479,6 @@
 ],
 "2026|SB 36": [
 "Welfare (Social Services)"
-],
-"2026|SB 360": [
-"Crimes and Offenses Generally"
 ],
 "2026|SB 361": [
 "Insurance"
@@ -63923,7 +62490,7 @@
 "Motor Vehicles"
 ],
 "2026|SB 364": [
-"Administration of Government"
+"Taxation"
 ],
 "2026|SB 365": [
 "Trade and Commerce"
@@ -63938,83 +62505,58 @@
 "Elections"
 ],
 "2026|SB 369": [
-"Civil Remedies and Procedure",
-"Courts of Record"
-],
-"2026|SB 37": [
-"Civil Remedies and Procedure",
-"Crimes and Offenses Generally"
+"Civil Remedies and Procedure"
 ],
 "2026|SB 370": [
 "Labor and Employment"
 ],
 "2026|SB 371": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 372": [
 "Labor and Employment"
 ],
 "2026|SB 373": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|SB 374": [
 "Health"
 ],
-"2026|SB 375": [
-"Taxation"
-],
 "2026|SB 376": [
-"Motor Vehicles",
-"Public Service Companies"
+"Motor Vehicles"
 ],
 "2026|SB 377": [
 "Public Service Companies"
 ],
 "2026|SB 378": [
-"Health",
-"Insurance",
 "Labor and Employment"
 ],
 "2026|SB 379": [
 "Crimes and Offenses Generally"
 ],
 "2026|SB 38": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 380": [
-"Corporations",
-"Taxation"
+"Corporations"
 ],
 "2026|SB 381": [
 "Educational Institutions"
 ],
 "2026|SB 383": [
-"Agriculture, Animal Care and Food",
-"Conservation",
-"Property and Conveyances"
-],
-"2026|SB 384": [
 "Administration of Government"
 ],
 "2026|SB 387": [
-"Conservation"
+"Elections"
 ],
 "2026|SB 388": [
-"Housing",
-"Religious and Charitable Matters; Cemeteries"
+"Housing"
 ],
 "2026|SB 389": [
 "Motor Vehicles"
 ],
 "2026|SB 39": [
 "Education"
-],
-"2026|SB 390": [
-"Administration of Government",
-"Agriculture, Animal Care and Food"
 ],
 "2026|SB 391": [
 "Crimes and Offenses Generally"
@@ -64023,11 +62565,7 @@
 "Health"
 ],
 "2026|SB 393": [
-"Conservation",
-"Taxation"
-],
-"2026|SB 394": [
-"Education"
+"Conservation"
 ],
 "2026|SB 395": [
 "Behavioral Health and Developmental Services"
@@ -64048,16 +62586,10 @@
 "Public Service Companies"
 ],
 "2026|SB 400": [
-"Taxation",
-"Trade and Commerce"
-],
-"2026|SB 401": [
-"Trade and Commerce"
+"Taxation"
 ],
 "2026|SB 402": [
-"Insurance",
-"Property and Conveyances",
-"Trade and Commerce"
+"Property and Conveyances"
 ],
 "2026|SB 403": [
 "Trade and Commerce"
@@ -64065,13 +62597,8 @@
 "2026|SB 404": [
 "Trade and Commerce"
 ],
-"2026|SB 405": [
-"Health",
-"Labor and Employment",
-"Professions and Occupations"
-],
 "2026|SB 407": [
-"Public Service Companies"
+"Motor Vehicles"
 ],
 "2026|SB 408": [
 "Religious and Charitable Matters; Cemeteries"
@@ -64081,6 +62608,9 @@
 ],
 "2026|SB 41": [
 "Motor Vehicles"
+],
+"2026|SB 410": [
+"Insurance"
 ],
 "2026|SB 411": [
 "Health"
@@ -64092,18 +62622,16 @@
 "Insurance"
 ],
 "2026|SB 414": [
-"Administration of Government",
-"Fisheries and Habitat of the Tidal Waters"
+"Administration of Government"
+],
+"2026|SB 415": [
+"Administration of Government"
 ],
 "2026|SB 416": [
-"Criminal Procedure",
-"Persons With Disabilities"
+"Criminal Procedure"
 ],
 "2026|SB 417": [
 "Trade and Commerce"
-],
-"2026|SB 418": [
-"Professions and Occupations"
 ],
 "2026|SB 419": [
 "Pensions, Benefits, and Retirement"
@@ -64136,17 +62664,10 @@
 "Education"
 ],
 "2026|SB 429": [
-"Administration of Government",
 "Health"
-],
-"2026|SB 43": [
-"Public Service Companies"
 ],
 "2026|SB 430": [
 "Administration of Government"
-],
-"2026|SB 431": [
-"Educational Institutions"
 ],
 "2026|SB 432": [
 "Financial Institutions and Services"
@@ -64181,11 +62702,10 @@
 "2026|SB 442": [
 "Courts Not of Record"
 ],
-"2026|SB 444": [
-"Crimes and Offenses Generally"
+"2026|SB 443": [
+"Public Service Companies"
 ],
 "2026|SB 445": [
-"Educational Institutions",
 "Motor Vehicles"
 ],
 "2026|SB 446": [
@@ -64198,7 +62718,7 @@
 "Public Service Companies"
 ],
 "2026|SB 449": [
-"Administration of Government"
+"Elections"
 ],
 "2026|SB 45": [
 "Motor Vehicles"
@@ -64206,15 +62726,11 @@
 "2026|SB 450": [
 "Education"
 ],
-"2026|SB 451": [
-"Civil Remedies and Procedure"
-],
 "2026|SB 452": [
-"Labor and Employment",
-"Taxation"
+"Labor and Employment"
 ],
-"2026|SB 453": [
-"Health"
+"2026|SB 454": [
+"Public Service Companies"
 ],
 "2026|SB 455": [
 "Motor Vehicles"
@@ -64227,9 +62743,6 @@
 ],
 "2026|SB 458": [
 "Public Service Companies"
-],
-"2026|SB 459": [
-"Trade and Commerce"
 ],
 "2026|SB 46": [
 "Elections"
@@ -64252,9 +62765,6 @@
 "2026|SB 468": [
 "Courts Not of Record"
 ],
-"2026|SB 47": [
-"Crimes and Offenses Generally"
-],
 "2026|SB 470": [
 "Public Service Companies"
 ],
@@ -64268,8 +62778,7 @@
 "Fisheries and Habitat of the Tidal Waters"
 ],
 "2026|SB 475": [
-"Courts Not of Record",
-"Courts of Record"
+"Courts Not of Record"
 ],
 "2026|SB 476": [
 "Insurance"
@@ -64284,11 +62793,9 @@
 "Corporations"
 ],
 "2026|SB 48": [
-"Housing",
-"Property and Conveyances"
+"Housing"
 ],
 "2026|SB 480": [
-"Crimes and Offenses Generally",
 "Criminal Procedure"
 ],
 "2026|SB 481": [
@@ -64304,22 +62811,13 @@
 "Public Service Companies"
 ],
 "2026|SB 489": [
-"Financial Institutions and Services",
-"Trade and Commerce"
+"Financial Institutions and Services"
 ],
 "2026|SB 49": [
-"Elections"
-],
-"2026|SB 490": [
-"Housing"
+"Administration of Government"
 ],
 "2026|SB 491": [
 "Education"
-],
-"2026|SB 492": [
-"Administration of Government",
-"Educational Institutions",
-"Professions and Occupations"
 ],
 "2026|SB 493": [
 "Trade and Commerce"
@@ -64327,24 +62825,17 @@
 "2026|SB 494": [
 "Educational Institutions"
 ],
-"2026|SB 495": [
-"Courts Not of Record",
-"Criminal Procedure"
-],
 "2026|SB 496": [
-"Crimes and Offenses Generally",
 "Motor Vehicles"
 ],
 "2026|SB 497": [
 "Public Service Companies"
 ],
 "2026|SB 498": [
-"Education",
 "General Assembly"
 ],
-"2026|SB 5": [
-"Administration of Government",
-"Housing"
+"2026|SB 50": [
+"Administration of Government"
 ],
 "2026|SB 500": [
 "Insurance"
@@ -64391,20 +62882,17 @@
 "2026|SB 513": [
 "Behavioral Health and Developmental Services"
 ],
-"2026|SB 514": [
-"Behavioral Health and Developmental Services"
-],
 "2026|SB 515": [
-"General Assembly",
 "Public Service Companies"
 ],
 "2026|SB 516": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
+],
+"2026|SB 517": [
+"Motor Vehicles"
 ],
 "2026|SB 518": [
-"Administration of Government",
-"Labor and Employment"
+"Contracts"
 ],
 "2026|SB 519": [
 "Conservation"
@@ -64416,16 +62904,12 @@
 "Health"
 ],
 "2026|SB 522": [
-"Conservation",
-"Taxation"
+"Conservation"
 ],
 "2026|SB 523": [
 "Insurance"
 ],
 "2026|SB 524": [
-"Administration of Government",
-"Behavioral Health and Developmental Services",
-"Health",
 "Insurance"
 ],
 "2026|SB 526": [
@@ -64434,11 +62918,6 @@
 "2026|SB 527": [
 "Trade and Commerce"
 ],
-"2026|SB 528": [
-"Behavioral Health and Developmental Services",
-"Crimes and Offenses Generally",
-"Criminal Procedure"
-],
 "2026|SB 529": [
 "Education"
 ],
@@ -64446,9 +62925,10 @@
 "Motor Vehicles"
 ],
 "2026|SB 530": [
-"Administration of Government",
-"Elections",
-"General Assembly"
+"Administration of Government"
+],
+"2026|SB 531": [
+"Public Service Companies"
 ],
 "2026|SB 532": [
 "Alcoholic Beverage Control Act"
@@ -64460,11 +62940,9 @@
 "Behavioral Health and Developmental Services"
 ],
 "2026|SB 535": [
-"Health",
-"Insurance"
+"Health"
 ],
 "2026|SB 536": [
-"Civil Remedies and Procedure",
 "Insurance"
 ],
 "2026|SB 537": [
@@ -64476,17 +62954,8 @@
 "2026|SB 54": [
 "Elections"
 ],
-"2026|SB 540": [
-"Civil Remedies and Procedure",
-"Wills, Trusts, and Fiduciaries"
-],
 "2026|SB 542": [
-"Agriculture, Animal Care and Food",
-"Crimes and Offenses Generally",
-"Criminal Procedure"
-],
-"2026|SB 543": [
-"Agriculture, Animal Care and Food"
+"Administration of Government"
 ],
 "2026|SB 544": [
 "Elections"
@@ -64509,9 +62978,6 @@
 "2026|SB 551": [
 "Public Service Companies"
 ],
-"2026|SB 552": [
-"Public Service Companies"
-],
 "2026|SB 554": [
 "Public Service Companies"
 ],
@@ -64522,8 +62988,7 @@
 "Administration of Government"
 ],
 "2026|SB 559": [
-"Crimes and Offenses Generally",
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 56": [
 "Administration of Government"
@@ -64535,7 +63000,7 @@
 "Education"
 ],
 "2026|SB 562": [
-"Conservation"
+"Public Service Companies"
 ],
 "2026|SB 563": [
 "Education"
@@ -64543,12 +63008,8 @@
 "2026|SB 564": [
 "Welfare (Social Services)"
 ],
-"2026|SB 567": [
-"Labor and Employment"
-],
 "2026|SB 568": [
-"Education",
-"Public Service Companies"
+"Education"
 ],
 "2026|SB 569": [
 "Labor and Employment"
@@ -64560,17 +63021,13 @@
 "Criminal Procedure"
 ],
 "2026|SB 571": [
-"Conservation",
-"Persons With Disabilities"
+"Conservation"
 ],
 "2026|SB 572": [
 "Taxation"
 ],
 "2026|SB 573": [
 "Motor Vehicles"
-],
-"2026|SB 574": [
-"Professions and Occupations"
 ],
 "2026|SB 575": [
 "Contracts"
@@ -64586,9 +63043,6 @@
 ],
 "2026|SB 58": [
 "Elections"
-],
-"2026|SB 580": [
-"Behavioral Health and Developmental Services"
 ],
 "2026|SB 582": [
 "Elections"
@@ -64612,8 +63066,6 @@
 "Conservation"
 ],
 "2026|SB 59": [
-"Criminal Procedure",
-"Education",
 "Motor Vehicles"
 ],
 "2026|SB 590": [
@@ -64629,8 +63081,7 @@
 "Insurance"
 ],
 "2026|SB 594": [
-"Insurance",
-"Motor Vehicles"
+"Insurance"
 ],
 "2026|SB 595": [
 "Motor Vehicles"
@@ -64638,19 +63089,11 @@
 "2026|SB 596": [
 "Health"
 ],
-"2026|SB 597": [
-"Civil Remedies and Procedure",
-"Labor and Employment",
-"Taxation"
-],
 "2026|SB 598": [
 "Public Service Companies"
 ],
 "2026|SB 6": [
 "Elections"
-],
-"2026|SB 60": [
-"Prisons and Other Methods of Correction"
 ],
 "2026|SB 600": [
 "Military and Emergency Laws"
@@ -64664,18 +63107,11 @@
 "2026|SB 604": [
 "Crimes and Offenses Generally"
 ],
-"2026|SB 605": [
-"Professions and Occupations"
-],
 "2026|SB 606": [
 "Administration of Government"
 ],
 "2026|SB 607": [
 "Education"
-],
-"2026|SB 608": [
-"Health",
-"Prisons and Other Methods of Correction"
 ],
 "2026|SB 609": [
 "Administration of Government"
@@ -64687,15 +63123,10 @@
 "Administration of Government"
 ],
 "2026|SB 611": [
-"Administration of Government",
-"Labor and Employment"
+"Administration of Government"
 ],
 "2026|SB 612": [
 "Taxation"
-],
-"2026|SB 613": [
-"Civil Remedies and Procedure",
-"Professions and Occupations"
 ],
 "2026|SB 614": [
 "Alcoholic Beverage Control Act"
@@ -64710,8 +63141,7 @@
 "Conservation"
 ],
 "2026|SB 618": [
-"Courts Not of Record",
-"Courts of Record"
+"Courts Not of Record"
 ],
 "2026|SB 619": [
 "Public Service Companies"
@@ -64719,14 +63149,8 @@
 "2026|SB 62": [
 "Criminal Procedure"
 ],
-"2026|SB 620": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Taxation"
-],
 "2026|SB 621": [
-"Public Service Companies",
-"State Corporation Commission"
+"Public Service Companies"
 ],
 "2026|SB 622": [
 "Insurance"
@@ -64735,7 +63159,6 @@
 "Crimes and Offenses Generally"
 ],
 "2026|SB 626": [
-"Administration of Government",
 "Insurance"
 ],
 "2026|SB 627": [
@@ -64759,14 +63182,8 @@
 "2026|SB 632": [
 "Elections"
 ],
-"2026|SB 633": [
-"Health"
-],
 "2026|SB 634": [
 "Criminal Procedure"
-],
-"2026|SB 635": [
-"Military and Emergency Laws"
 ],
 "2026|SB 637": [
 "Administration of Government"
@@ -64775,29 +63192,19 @@
 "Taxation"
 ],
 "2026|SB 639": [
-"Education",
-"Motor Vehicles"
-],
-"2026|SB 64": [
-"Courts Not of Record",
-"Juvenile Justice"
+"Education"
 ],
 "2026|SB 640": [
-"Administration of Government",
 "Welfare (Social Services)"
 ],
-"2026|SB 641": [
-"Health"
-],
 "2026|SB 642": [
-"Health",
 "Insurance"
 ],
 "2026|SB 643": [
 "Crimes and Offenses Generally"
 ],
 "2026|SB 644": [
-"Administration of Government"
+"Labor and Employment"
 ],
 "2026|SB 645": [
 "Conservation"
@@ -64806,11 +63213,9 @@
 "General Assembly"
 ],
 "2026|SB 647": [
-"Aviation",
-"Criminal Procedure"
+"Aviation"
 ],
 "2026|SB 649": [
-"Property and Conveyances",
 "Taxation"
 ],
 "2026|SB 65": [
@@ -64821,10 +63226,6 @@
 ],
 "2026|SB 651": [
 "Public Service Companies"
-],
-"2026|SB 652": [
-"Insurance",
-"State Corporation Commission"
 ],
 "2026|SB 653": [
 "Domestic Relations"
@@ -64842,7 +63243,6 @@
 "Crimes and Offenses Generally"
 ],
 "2026|SB 658": [
-"Administration of Government",
 "Elections"
 ],
 "2026|SB 66": [
@@ -64852,8 +63252,7 @@
 "Property and Conveyances"
 ],
 "2026|SB 661": [
-"Crimes and Offenses Generally",
-"Taxation"
+"Administration of Government"
 ],
 "2026|SB 662": [
 "Taxation"
@@ -64870,14 +63269,10 @@
 "2026|SB 666": [
 "Housing"
 ],
-"2026|SB 667": [
-"Labor and Employment"
-],
 "2026|SB 668": [
 "Health"
 ],
 "2026|SB 669": [
-"Health",
 "Insurance"
 ],
 "2026|SB 67": [
@@ -64890,9 +63285,7 @@
 "Administration of Government"
 ],
 "2026|SB 673": [
-"Crimes and Offenses Generally",
-"Education",
-"Public Service Companies"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 674": [
 "Taxation"
@@ -64907,21 +63300,18 @@
 "Health"
 ],
 "2026|SB 678": [
-"Education",
-"Persons With Disabilities"
+"Education"
 ],
 "2026|SB 679": [
 "Administration of Government"
 ],
 "2026|SB 680": [
-"Health",
-"Professions and Occupations"
+"Health"
+],
+"2026|SB 681": [
+"Conservation"
 ],
 "2026|SB 682": [
-"Health",
-"Persons With Disabilities"
-],
-"2026|SB 683": [
 "Health"
 ],
 "2026|SB 684": [
@@ -64931,15 +63321,13 @@
 "Education"
 ],
 "2026|SB 686": [
-"Motor Vehicles",
-"Public Service Companies"
+"Motor Vehicles"
 ],
 "2026|SB 688": [
 "Elections"
 ],
 "2026|SB 689": [
-"Crimes and Offenses Generally",
-"Welfare (Social Services)"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 69": [
 "Public Service Companies"
@@ -64950,12 +63338,8 @@
 "2026|SB 691": [
 "State Corporation Commission"
 ],
-"2026|SB 692": [
-"Education"
-],
 "2026|SB 693": [
-"Insurance",
-"Motor Vehicles"
+"Insurance"
 ],
 "2026|SB 694": [
 "Taxation"
@@ -64978,15 +63362,11 @@
 "2026|SB 7": [
 "Taxation"
 ],
-"2026|SB 70": [
-"Courts Not of Record"
-],
 "2026|SB 700": [
 "Public Service Companies"
 ],
 "2026|SB 701": [
-"Administration of Government",
-"Taxation"
+"Administration of Government"
 ],
 "2026|SB 702": [
 "Taxation"
@@ -64997,21 +63377,14 @@
 "2026|SB 705": [
 "Administration of Government"
 ],
-"2026|SB 706": [
-"Health"
-],
 "2026|SB 707": [
-"Agriculture, Animal Care and Food",
-"Professions and Occupations"
+"Agriculture, Animal Care and Food"
 ],
 "2026|SB 708": [
 "Professions and Occupations"
 ],
 "2026|SB 709": [
 "Trade and Commerce"
-],
-"2026|SB 71": [
-"Health"
 ],
 "2026|SB 710": [
 "Taxation"
@@ -65023,10 +63396,7 @@
 "Taxation"
 ],
 "2026|SB 713": [
-"Prisons and Other Methods of Correction"
-],
-"2026|SB 714": [
-"Criminal Procedure"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 715": [
 "Courts of Record"
@@ -65040,13 +63410,8 @@
 "2026|SB 718": [
 "Military and Emergency Laws"
 ],
-"2026|SB 719": [
-"Administration of Government",
-"Conservation"
-],
 "2026|SB 72": [
-"Public Service Companies",
-"Welfare (Social Services)"
+"Public Service Companies"
 ],
 "2026|SB 720": [
 "Motor Vehicles"
@@ -65064,8 +63429,7 @@
 "Education"
 ],
 "2026|SB 725": [
-"Courts of Record",
-"Taxation"
+"Courts of Record"
 ],
 "2026|SB 726": [
 "Courts of Record"
@@ -65077,10 +63441,7 @@
 "Professions and Occupations"
 ],
 "2026|SB 729": [
-"Housing"
-],
-"2026|SB 73": [
-"Education"
+"Administration of Government"
 ],
 "2026|SB 730": [
 "Taxation"
@@ -65088,23 +63449,20 @@
 "2026|SB 732": [
 "Taxation"
 ],
+"2026|SB 733": [
+"Administration of Government"
+],
 "2026|SB 734": [
 "Financial Institutions and Services"
 ],
 "2026|SB 735": [
 "Behavioral Health and Developmental Services"
 ],
-"2026|SB 736": [
-"Civil Remedies and Procedure",
-"Health"
-],
 "2026|SB 737": [
-"Administration of Government",
-"Labor and Employment"
+"Administration of Government"
 ],
 "2026|SB 738": [
-"Health",
-"Professions and Occupations"
+"Health"
 ],
 "2026|SB 739": [
 "Administration of Government"
@@ -65117,10 +63475,6 @@
 ],
 "2026|SB 741": [
 "Insurance"
-],
-"2026|SB 743": [
-"Crimes and Offenses Generally",
-"Public Service Companies"
 ],
 "2026|SB 745": [
 "Insurance"
@@ -65138,8 +63492,7 @@
 "Crimes and Offenses Generally"
 ],
 "2026|SB 75": [
-"Behavioral Health and Developmental Services",
-"Courts Not of Record"
+"Behavioral Health and Developmental Services"
 ],
 "2026|SB 750": [
 "Administration of Government"
@@ -65149,9 +63502,6 @@
 ],
 "2026|SB 752": [
 "Public Service Companies"
-],
-"2026|SB 753": [
-"Civil Remedies and Procedure"
 ],
 "2026|SB 756": [
 "Taxation"
@@ -65175,9 +63525,7 @@
 "Taxation"
 ],
 "2026|SB 764": [
-"Crimes and Offenses Generally",
-"Criminal Procedure",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 765": [
 "Crimes and Offenses Generally"
@@ -65186,8 +63534,7 @@
 "Taxation"
 ],
 "2026|SB 767": [
-"Motor Vehicles",
-"Trade and Commerce"
+"Motor Vehicles"
 ],
 "2026|SB 768": [
 "Conservation"
@@ -65208,11 +63555,7 @@
 "Financial Institutions and Services"
 ],
 "2026|SB 775": [
-"Insurance",
-"Professions and Occupations"
-],
-"2026|SB 776": [
-"Criminal Procedure"
+"Insurance"
 ],
 "2026|SB 777": [
 "Public Service Companies"
@@ -65221,7 +63564,6 @@
 "Crimes and Offenses Generally"
 ],
 "2026|SB 779": [
-"Courts of Record",
 "Eminent Domain"
 ],
 "2026|SB 78": [
@@ -65229,6 +63571,9 @@
 ],
 "2026|SB 780": [
 "Courts Not of Record"
+],
+"2026|SB 781": [
+"Public Service Companies"
 ],
 "2026|SB 782": [
 "Corporations"
@@ -65240,16 +63585,13 @@
 "Education"
 ],
 "2026|SB 786": [
-"Corporations",
-"Taxation",
-"Trade and Commerce"
+"Corporations"
 ],
 "2026|SB 787": [
 "Military and Emergency Laws"
 ],
 "2026|SB 788": [
-"Alcoholic Beverage Control Act",
-"Taxation"
+"Alcoholic Beverage Control Act"
 ],
 "2026|SB 789": [
 "Trade and Commerce"
@@ -65270,9 +63612,7 @@
 "Courts of Record"
 ],
 "2026|SB 794": [
-"Civil Remedies and Procedure",
-"Criminal Procedure",
-"Health"
+"Civil Remedies and Procedure"
 ],
 "2026|SB 795": [
 "Professions and Occupations"
@@ -65299,7 +63639,6 @@
 "Conservation"
 ],
 "2026|SB 803": [
-"Crimes and Offenses Generally",
 "Housing"
 ],
 "2026|SB 804": [
@@ -65317,9 +63656,6 @@
 "2026|SB 809": [
 "Alcoholic Beverage Control Act"
 ],
-"2026|SB 81": [
-"Motor Vehicles"
-],
 "2026|SB 810": [
 "Criminal Procedure"
 ],
@@ -65330,7 +63666,7 @@
 "Criminal Procedure"
 ],
 "2026|SB 813": [
-"Health"
+"Professions and Occupations"
 ],
 "2026|SB 814": [
 "Conservation"
@@ -65339,9 +63675,7 @@
 "Education"
 ],
 "2026|SB 816": [
-"Administration of Government",
-"Labor and Employment",
-"Persons With Disabilities"
+"Administration of Government"
 ],
 "2026|SB 817": [
 "Education"
@@ -65352,9 +63686,6 @@
 "2026|SB 82": [
 "Courts of Record"
 ],
-"2026|SB 820": [
-"Education"
-],
 "2026|SB 821": [
 "General Assembly"
 ],
@@ -65362,25 +63693,19 @@
 "Education"
 ],
 "2026|SB 823": [
-"Contracts",
 "Professions and Occupations"
 ],
 "2026|SB 824": [
 "Education"
 ],
 "2026|SB 827": [
-"Public Service Companies",
-"Taxation"
+"Public Service Companies"
 ],
 "2026|SB 828": [
 "Taxation"
 ],
 "2026|SB 829": [
 "Taxation"
-],
-"2026|SB 83": [
-"Courts Not of Record",
-"Courts of Record"
 ],
 "2026|SB 831": [
 "Elections"
@@ -65389,8 +63714,7 @@
 "Motor Vehicles"
 ],
 "2026|SB 833": [
-"Crimes and Offenses Generally",
-"Motor Vehicles"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 834": [
 "Taxation"
@@ -65408,18 +63732,10 @@
 "Trade and Commerce"
 ],
 "2026|SB 86": [
-"Trade and Commerce"
-],
-"2026|SB 87": [
-"Health"
+"Crimes and Offenses Generally"
 ],
 "2026|SB 88": [
-"Behavioral Health and Developmental Services",
-"Elections",
-"General Assembly"
-],
-"2026|SB 89": [
-"Conservation"
+"Elections"
 ],
 "2026|SB 9": [
 "Taxation"
@@ -65427,32 +63743,20 @@
 "2026|SB 90": [
 "Education"
 ],
-"2026|SB 91": [
-"Administration of Government",
-"Educational Institutions"
-],
 "2026|SB 92": [
-"Education",
-"Educational Institutions"
+"Education"
 ],
 "2026|SB 93": [
-"Financial Institutions and Services",
-"Taxation"
-],
-"2026|SB 94": [
-"Public Service Companies"
+"Financial Institutions and Services"
 ],
 "2026|SB 95": [
-"Crimes and Offenses Generally"
+"Motor Vehicles"
 ],
 "2026|SB 96": [
 "Taxation"
 ],
 "2026|SB 97": [
 "Education"
-],
-"2026|SB 98": [
-"Military and Emergency Laws"
 ],
 "2026|SB 99": [
 "Insurance"

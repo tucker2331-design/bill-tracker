@@ -16,7 +16,7 @@ source, so 2023 bills are neither matched nor used as earlier versions. INTERNAL
 Standard #3 call: a summary is official LIS content, but similarity is a derived, probabilistic claim.
 """
 from __future__ import annotations
-import sys, os, re, io, csv, glob, zipfile, math, collections
+import sys, os, re, io, csv, glob, gzip, html, zipfile, math, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -28,9 +28,39 @@ STOP = set("the a an of to and or in on for by with as at be is are this that su
            "which its it who under than other not no".split())
 
 
+STATE = os.path.join(HERE, "..", "historical_cache", "va")       # the state's own Summaries.csv, 2025 onward (fetch.py)
+WHOLE = .98                                                      # a session holds this share of its bills' filed summaries, or none are used
+ABSORBED = re.compile(r"(?i)incorporated into")                  # a sentence added later, once another bill had taken this one in
+
+
+def _filed(session):
+    """(session, 'HB 12') -> filed summary, from the state's file. It keeps every version; Open States keeps only the latest from 2025 on."""
+    path = os.path.join(STATE, session + "1", "Summaries.csv.gz")
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    with gzip.open(path, "rt", encoding="utf-8", errors="replace") as fh:
+        for r in csv.DictReader(fh):
+            m = re.match(r"(HB|SB)0*(\d+)$", r["SUM_BILNO"].strip())
+            if m and r["SUMMARY_TYPE"].strip() == "SUMMARY AS INTRODUCED":
+                text = html.unescape(re.sub(r"<[^>]+>", " ", r["SUMMARY_TEXT"]))
+                out[(session, f"{m[1]} {m[2]}")] = re.sub(r"\s+", " ", text).strip()
+    return out
+
+
+def whole(out, bills):
+    """Only sessions where (nearly) every bill has its filed summary, and {session: (held, bills)} for the ones left out.
+
+    Part of a session is worse than none. In 2026 Open States had the filed summary of 99% of the bills that failed and 17% of those that
+    passed, because it keeps only the latest one, so a missing summary gave the answer away (docs/testing/first_vote.md)."""
+    held = collections.Counter(k[0] for k in out)
+    short = {s: (held[s], n) for s, n in bills.items() if held[s] < WHOLE * n}
+    return {k: v for k, v in out.items() if k[0] not in short}, short
+
+
 def summaries():
     """(session, 'HB 12') -> introduced summary text. Rows whose note is 'title' are the title again."""
-    out = {}
+    out, bills = {}, collections.Counter()
     for z in sorted(glob.glob(os.path.join(ZIPS, "VA_20*.zip"))):
         s = os.path.basename(z)[3:-4]
         if not s[:4].isdigit() or int(s[:4]) < 2017 or "S" in s:
@@ -42,14 +72,20 @@ def summaries():
             continue
         ident = {r["id"]: r["identifier"] for r in csv.DictReader(io.TextIOWrapper(
             zf.open([n for n in names if n.endswith("_bills.csv")][0]), "utf-8"))}
+        mine = {b for b in ident.values() if b[:3] in ("HB ", "SB ")}
+        bills[s] = len(mine)
+        out.update({k: v for k, v in _filed(s).items() if k[1] in mine})
         for r in csv.DictReader(io.TextIOWrapper(zf.open(ab[0]), "utf-8")):
             note = (r["note"] or "").lower()
             if "introduced" not in note:
                 continue
             b = ident.get(r["bill_id"], "")
-            if b[:3] in ("HB ", "SB "):
+            if b in mine:
                 out.setdefault((s, b), r["abstract"])
-    return out
+    out, short = whole(out, bills)
+    for s, (held, n) in sorted(short.items()):
+        print(f"[summary_memory] WARN DATA_ANOMALY: {s} has filed summaries for {held} of {n} bills, so none of that session's are used")
+    return {k: " ".join(x for x in re.split(r"(?<=\.)\s+", v) if not ABSORBED.search(x)) for k, v in out.items()}
 
 
 def shingles(text, title):
