@@ -32,7 +32,7 @@ Approved by the owner 2026-12-29, each only once it covers up no real problem (*
 | 1 | Virginia's calendar keeps its bill actions | Dec 31 | Jan 8 | PR 428, [[state/open_anti_patterns]] #22 |
 | 2 | Virginia's committees read from the state's action codes | Jan 1 | Jan 8 | [[state/open_anti_patterns]] #23 |
 | 3 | Virginia's House committee agendas, read as empty today | Jan 2 | Jan 3 | the bug hunt |
-| 4 | Virginia's Members lists for 2027 bills | after 1 and 2 | Jan 8 | PR 421, [[ideas/war_room_scoping]] |
+| 4 | Virginia's Members lists for 2027 bills | once the forecast scores settle; first free clean day, even after opening week (coordinator, Dec 30) | none | PR 421, [[ideas/war_room_scoping]] |
 | 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
 | Dec 31, after 1 | A failed refresh no longer shows on the pages; old stars and links open the bill they were made for (project files `no-broken-pages/`) | after PR 437 and 428, a bot review, and the owner's yes to a few words | Jan 5 | the bug hunt releases it |
 
