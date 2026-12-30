@@ -1,8 +1,8 @@
 ---
 tags: [workflow, review, quality]
-updated: 2026-12-29
+updated: 2026-12-30
 status: active
-open_loop: The lock reports but does not block yet. Left: set up the approval step, then require `merge-lock` on main and set `ON = True` in `tools/merge_lock/rules.py`.
+open_loop: The lock reports but does not block yet. Left: the owner's one sitting (below), then require `merge-lock` on main and set `ON = True` in `tools/merge_lock/rules.py`.
 answers: how do we know every change was reviewed | why can't I merge | what does merge-lock check | how does the owner say yes to a change | what if the review bots are out of quota | how do I ship an urgent fix | can a thread get around the lock
 ---
 
@@ -46,7 +46,20 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 - **Threads act on GitHub as the owner, who runs the repo.** A thread that set out to break the lock could try to change GitHub's rules, or add a workflow that writes its own
   pass and merge in the seconds before the lock answers. So `watch` judges every merge again afterwards from the facts, checks that GitHub still enforces the rules, and tells Slack.
   It is there to stop mistakes and shortcuts, not someone determined.
+- **The lock has to sign as an app of its own.** Every job on GitHub shares one account, `github-actions`, so with a pass from that account any pull request that may write checks could write a green one. GitHub
+  has no setting that takes that power from pull requests, but a rule can demand the check from one named app. The app's key sits in the environment `merge-lock`, which opens only to jobs running main's code.
+  The owner's yes is written by the same app. `watch` checks after each merge that the rule and the key's guard are still as they should be. The four other required checks still come from the shared account: the
+  lock counts every red one, so a forged green beside it changes nothing.
 - If the repo goes private, check first that the plan still allows rules on branches and approval steps ([[ideas/going_private]]).
+
+## The owner's one sitting (about ten minutes, once)
+Names of buttons are from GitHub's guides and from memory; none of it could be tried from here.
+1. **Make the app.** Open the ready-filled link in the thread, press *Create GitHub App*. Note the *App ID*. Press *Generate a private key*; a file downloads. Under *Install App*, install it on `bill-tracker` only.
+2. **Give the lock its key.** Repository *Settings*, *Environments*, `merge-lock`: under *Deployment branches and tags* choose *Selected branches and tags* and add `main`, first. Then add the secret `MERGE_LOCK_KEY`: the whole text of the
+   downloaded file. Delete the file afterwards. Under *Secrets and variables*, *Actions*, *Variables*, add the repository variable `MERGE_LOCK_APP`: the App ID.
+3. **Make the yes step.** *Environments*, *New environment*, `tucker-yes`: tick *Required reviewers* and pick yourself; untick *Allow administrators to bypass*; leave *Prevent self-review* unticked; same branch rule, `main`.
+4. **Press Approve** once on the practice pull request, so the last attacks can run.
+5. **Switch it on**, only after a thread says every attack was refused: *Settings*, *Rules*, *Rulesets*, "Checks must pass", add the check `merge-lock` with the app as its source.
 
 ## Where it is
 `tools/merge_lock/`: `rules.py` the rules, `gather.py` reads GitHub, `proof.py` and `words.mjs` find the two facts that need the code (run by
@@ -61,7 +74,7 @@ open or merged on December 29 after the lock was written, the proof and new-word
 ## Attacked on GitHub itself, December 29 (pull request 435, closed unmerged)
 Refused each time, with the reason written on the pull request: no proof, an ignored finding, a red check, code changed after the review, new words on screen, a stylesheet edit, an edited check, a deleted test, a
 stand-in job carrying a real check's name, and a job that may write checks. **The one weak spot showed too:** that last job wrote its own green `merge-lock`, which stood for 20 seconds until the lock looked again
-and turned it red. Nothing honest does this, and `watch` would report a merge made in that gap. Closing it fully needs the pass to come from a GitHub app of our own.
+and turned it red. Nothing honest does this. Closed in code on December 30 by giving the lock its own app (above); it takes effect once the owner has made the app.
 
 Not tried on GitHub yet: the owner's click (its approval step doesn't exist), a bot's comment edited by hand, and the block itself.
 

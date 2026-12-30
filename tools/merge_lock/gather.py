@@ -8,12 +8,15 @@
 Runs from main's copy, never the pull request's: the pull request is fetched as data and none of it is executed."""
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
+import urllib.request
 
 import yaml
 
@@ -23,6 +26,8 @@ import rules  # noqa: E402
 REPO = os.environ.get("GITHUB_REPOSITORY", "tucker2331-design/bill-tracker")
 OWNER = REPO.split("/")[0]
 OWNER_ENV = "tucker-yes"        # a GitHub environment that only the owner may approve
+LOCK_ENV = "merge-lock"         # the one that holds the key of our own GitHub app; only jobs running main's code may open it
+APP = os.environ.get("MERGE_LOCK_APP", "").strip()          # that app's number. GitHub takes the pass from it alone, and no pull request job can write as it
 CODEX, GEMINI = "chatgpt-codex-connector[bot]", "gemini-code-assist[bot]"
 STATE = re.compile(r"<!-- codex-review-state:v1 (\{.*?\}) *-->", re.S)
 
@@ -112,7 +117,9 @@ def workflow(text: str) -> tuple[list[tuple[str, str]], list[str]]:
                 powers.append("doesn't say what it may do (add a `permissions:` block)")
             elif may == "write-all" or (isinstance(may, dict) and "write" in (may.get("checks"), may.get("statuses"))):
                 powers.append("may write checks")
-            if "environment" in who and OWNER_ENV in str(who["environment"]):
+            if (where := str(who.get("environment", ""))) and (LOCK_ENV in where or "${{" in where):       # a name worked out while running could be either
+                powers.append("could reach the lock's own key")
+            if OWNER_ENV in where:
                 powers.append("uses the owner's approval step")
         for _, x in names:       # a name filled in while running is fine only when what is fixed in it rules out a check's name
             shape = "".join(".*" if part.startswith("${{") else re.escape(part) for part in re.split(r"(\$\{\{.*?\}\})", x))
@@ -213,13 +220,18 @@ def undoes(main: str, head: str) -> bool:
     return any(patch_of(m, f"{m}^1") == now for m in merges[:-1])
 
 
+def ours(app: dict) -> bool:
+    """Written by the lock itself? Once it has its own app, nothing GitHub's shared runner account wrote counts: any job could be behind that."""
+    return str(app.get("id")) == APP if APP else app["slug"] == rules.MACHINE
+
+
 def owner_yes(head: str, main: str, now: str) -> str:
-    """The change the owner said yes to, from the record the lock wrote after the owner's click (merge_lock.yml, job `ask`). Looked for on every
+    """The change the owner said yes to, from the record the lock wrote after the owner's click (merge_lock.yml, job `record`). Looked for on every
     commit of the pull request, so a later notes-only commit or a merge of main doesn't lose it."""
     for sha in run("git", "rev-list", "--first-parent", "-40", head, f"^{main}").split():
         for c in api(f"commits/{sha}/check-runs?check_name=owner-yes&filter=all", "check_runs"):
             m = re.search(r"patch:([0-9a-f]{40})", c["output"].get("summary") or "")
-            if c["name"] == "owner-yes" and c["app"]["slug"] == rules.MACHINE and c["conclusion"] == "success" and m and \
+            if c["name"] == "owner-yes" and ours(c["app"]) and c["conclusion"] == "success" and m and \
                     (m[1] == now or only_main_moved(sha, head, main) and patch(sha, main) == m[1]):
                 return now
     return ""
@@ -269,9 +281,40 @@ def say(v: dict) -> tuple[str, str, str]:
     return "failure", f"{title}: {len(lines)} thing(s) to settle", "\n".join(lines) + ("" if v["no"] or v["wait"] else "\n\nTo ask, comment `/ask-owner`, one plain sentence saying what the yes covers, and a picture if it shows on a page.")
 
 
+def signed(app: str, key: str, now: int) -> str:
+    """The short note, signed with our app's key, that GitHub swaps for a pass to write (RS256, good for five minutes)."""
+    def b64(x: bytes) -> str:
+        return base64.urlsafe_b64encode(x).rstrip(b"=").decode()
+    body = b64(b'{"alg":"RS256","typ":"JWT"}') + "." + b64(json.dumps({"iat": now - 60, "exp": now + 300, "iss": app}).encode())
+    with tempfile.NamedTemporaryFile("w", suffix=".pem") as fh:        # readable by this user only, gone afterwards
+        fh.write(key.strip() + "\n")
+        fh.flush()
+        r = subprocess.run(["openssl", "dgst", "-sha256", "-sign", fh.name], input=body.encode(), capture_output=True, timeout=30)
+    if r.returncode:
+        raise RuntimeError("the key of the lock's app can't be used (is the whole file pasted, first and last line included?)")
+    return body + "." + b64(r.stdout)
+
+
+def as_app(path: str, token: str, data: dict | None = None) -> dict:
+    """One call to GitHub as our app. Not through `gh`, whose error messages could print the token."""
+    ask = urllib.request.Request(f"https://api.github.com/{path}", data=json.dumps(data).encode() if data is not None else None, headers={
+        "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "merge-lock"})
+    with urllib.request.urlopen(ask, timeout=60) as r:
+        return json.loads(r.read())
+
+
 def write_check(name: str, head: str, conclusion: str, title: str, text: str) -> None:
-    run("gh", "api", f"repos/{REPO}/check-runs", "--input", "-", data=json.dumps(
-        {"name": name, "head_sha": head, "status": "completed", "conclusion": conclusion, "output": {"title": title, "summary": text}}))
+    data = {"name": name, "head_sha": head, "status": "completed", "conclusion": conclusion, "output": {"title": title, "summary": text}}
+    key = os.environ.get("MERGE_LOCK_KEY", "")
+    if bool(key) != bool(APP):
+        raise RuntimeError("the lock's app has a number but no key, or a key but no number")          # never fall back: a pass from the shared account would look real
+    if not key:
+        run("gh", "api", f"repos/{REPO}/check-runs", "--input", "-", data=json.dumps(data))
+        return
+    note = signed(APP, key, int(time.time()))
+    place = as_app(f"repos/{REPO}/installation", note)
+    token = as_app(f"app/installations/{place['id']}/access_tokens", note, {"repositories": [REPO.split("/")[1]], "permissions": {"checks": "write"}})["token"]
+    as_app(f"repos/{REPO}/check-runs", token, data)
 
 
 def main(argv: list[str]) -> int:

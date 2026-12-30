@@ -29,6 +29,7 @@ jobs:
       || (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0].number)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: {name: merge-lock, deployment: false}        # holds the key of the lock's own app; GitHub opens it only to jobs running main's code
     concurrency:              # one at a time for each pull request, and the newest waiting one looks last, so an old answer can't land on top
       group: merge-lock-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
       cancel-in-progress: false
@@ -54,6 +55,8 @@ jobs:
         id: look
         env:
           GH_TOKEN: ${{ github.token }}
+          MERGE_LOCK_APP: ${{ vars.MERGE_LOCK_APP }}
+          MERGE_LOCK_KEY: ${{ secrets.MERGE_LOCK_KEY }}
           COMMENT: ${{ github.event.comment.body }}
           NUMBER: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
         shell: bash           # so a crash isn't hidden behind `tee`
@@ -71,6 +74,18 @@ jobs:
     concurrency:
       group: merge-lock-ask-${{ github.event.issue.number }}
       cancel-in-progress: true
+    permissions: {}
+    steps:
+      - run: echo "Approved. The next job checks who pressed it, and writes it down."
+
+  record:                     # apart from `ask`, because a job can open one environment only, and this one needs the lock's key
+    needs: [judge, ask]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: {name: merge-lock, deployment: false}
+    concurrency:
+      group: merge-lock-${{ github.event.issue.number }}
+      cancel-in-progress: false
     permissions:
       contents: read
       pull-requests: read
@@ -84,9 +99,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: pip install --quiet pyyaml==6.0.2
-      - name: Record the yes for this exact change
+      - name: Record the yes for this exact change, and judge again
         env:
           GH_TOKEN: ${{ github.token }}
+          MERGE_LOCK_APP: ${{ vars.MERGE_LOCK_APP }}
+          MERGE_LOCK_KEY: ${{ secrets.MERGE_LOCK_KEY }}
           NUMBER: ${{ needs.judge.outputs.number }}
           ASKED_HEAD: ${{ needs.judge.outputs.head }}
           ASKED_PATCH: ${{ needs.judge.outputs.patch }}
@@ -112,6 +129,7 @@ jobs:
       - name: Judge what just merged again
         env:
           GH_TOKEN: ${{ github.token }}
+          MERGE_LOCK_APP: ${{ vars.MERGE_LOCK_APP }}
           SAY: ${{ runner.temp }}/say.txt
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}

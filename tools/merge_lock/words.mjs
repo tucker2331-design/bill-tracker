@@ -36,7 +36,9 @@ function browserOnly(n, file) {
   const f = call.expression.getText(file), [first, second] = call.arguments;
   if (/\.(add|remove)EventListener$/.test(f) || /^localStorage\.(get|set|remove)Item$/.test(f) || f === "navigator.locks.request" || /^new URLSearchParams\(.*\)\.(get|has)$/s.test(f)) return first === n;
   if (!/^(fetch|apiFetch)$/.test(f) || !second || !ts.isObjectLiteralExpression(second)) return false;
-  return second.properties.some((p) => ts.isPropertyAssignment(p) && ["method", "headers", "cache", "mode", "credentials"].includes(p.name.getText(file)) && inside(n, p));
+  let at = n;                 // only a value written straight into the settings; one that is also kept, or handed on, may be shown
+  while (ts.isPropertyAssignment(at.parent) || (ts.isObjectLiteralExpression(at.parent) && at.parent !== second)) at = at.parent;
+  return at.parent === second && ["method", "headers", "cache", "mode", "credentials"].includes(at.name?.getText(file));
 }
 
 /** Only a value read out: a text, `e`, `e.message`, or a template of those. Anything that runs or keeps something is not. */
@@ -100,7 +102,7 @@ function textsOf(file, all) {
     if (ts.isCallExpression(n) && /^(console\.|new Error|import$|require$)/.test(n.expression.getText(file))) return;
     if (ts.isNewExpression(n) && /Error$/.test(n.expression.getText(file))) { if (!neverShown(n, all)) n.arguments?.forEach(visit); return; }
     if (ts.isJsxAttribute(n) && HIDDEN.has(n.name.getText(file))) return;
-    if ((ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) && browserOnly(n, file)) return;
+    if ((ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) && browserOnly(n, file)) { ts.forEachChild(n, visit); return; }       // what is worked out inside it still counts
     if (ts.isJsxText(n)) put(n.text);
     else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
       const own = shownAt(n, file);

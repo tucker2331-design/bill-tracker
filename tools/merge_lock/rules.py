@@ -39,25 +39,30 @@ def is_live(path: str) -> bool:
 
 
 def same_run(old: str, new: str) -> bool:
-    """Every command of the old step still runs, as it was and in the same order; what is new is only tests we can recognise."""
-    def bare(x: str) -> str:
-        return x[:-4] if x.endswith("; do") and TEST_IN_LIST.fullmatch(x) else x[:-2] if TEST_IN_LIST.fullmatch(x) else x
-    was, now = [x.strip() for x in old.splitlines()], [x.strip() for x in new.splitlines()]
+    """Every command of the old step still runs, to the letter and in the same order; what is new is only tests we can recognise."""
+    if old == new:
+        return True
+    if "<<" in old:            # another language may be written inside it, where a new line can mean anything
+        return False
+
+    def bare(x: str) -> str:           # a test in a list, without what follows it: it need not stay last
+        return re.sub(r"( \\|; do)$", "", x) if TEST_IN_LIST.fullmatch(x.lstrip()) else x
+    was, now = old.splitlines(), new.splitlines()
     if sum(x.endswith("; do") for x in was) != sum(x.endswith("; do") for x in now):
         return False
     i = 0
     for n, line in enumerate(now):
-        before = now[n - 1] if n else ""
+        before, short = now[n - 1].lstrip() if n else "", line.lstrip()
         if i < len(was) and bare(line) == bare(was[i]):
             i += 1
         elif i < len(was) and " && " in was[i] and \
                 [x for x in line.split(" && ") if x in was[i].split(" && ") or not re.fullmatch(r"node worker/test_\w+\.mjs", x)] == was[i].split(" && "):
             i += 1
-        elif TEST_IN_LIST.fullmatch(line):
+        elif TEST_IN_LIST.fullmatch(short):
             if not (before == "for t in \\" or (TEST_IN_LIST.fullmatch(before) and before.endswith("\\"))):
                 return False
         else:
-            own = LINE_OF_ITS_OWN.fullmatch(line)
+            own = LINE_OF_ITS_OWN.fullmatch(short)
             if not own or before.endswith("\\") or (own["made"] and own["made"] in old):
                 return False
     return i == len(was)
