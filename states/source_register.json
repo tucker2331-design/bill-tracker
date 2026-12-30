@@ -375,19 +375,19 @@
   {
    "id": "VA.search_api",
    "state": "VA",
-   "source": "LIS advanced legislation search (bill list)",
+   "source": "LIS advanced legislation search (each bill's class: legislation, commending, memorial)",
    "assumes": [
-    "it returns the session's bill list"
+    "asked for bills by number, at most 1,000 at once, it returns each of them with its class (it ignores page numbers)"
    ],
-   "breaks_when": "A short list would drop bills.",
+   "breaks_when": "Bills lose their class and ceremonial ones mix with the rest. No bill is lost: the bill list comes from elsewhere.",
    "watched_by": [
     {
-     "by": "publish_breaker.py",
-     "what": "no bill job publishes a smaller list inside a session"
+     "by": "bill_tracker.py",
+     "what": "class_missing: bills of this session with no class, 0 is the only healthy value (warns, and a Health row)"
     }
    ],
    "freshness_watched": false,
-   "unwatched": "Shrinking is caught; a list that stops growing is not.",
+   "unwatched": "A class LIS changes later is taken as given.",
    "kind": "feed",
    "urls": [
     "lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync"
