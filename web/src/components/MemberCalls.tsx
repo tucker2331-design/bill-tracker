@@ -21,7 +21,8 @@ export function MemberCalls({ bill, sessionCode, without }: { bill: Bill; sessio
   const day = (d: string) => formatDate(d, "date", STATE.timezone);
   const list = memberList(res, bill, sessionCode, day), c = list.calls;
   const age = listsAge(res, sessionCode, Date.now(), day);
-  const say = <><p className={list.bad ? "mc-say bad" : "mc-say"}>{list.say}.</p>{age && <p className="mc-say bad">{age}</p>}</>;
+  const say = <><p className="mc-say">{list.say}.</p>{age && <p className="mc-say">{age}</p>}</>;
+  if (!list.say) return <>{without}</>;   // we could not read it: no line, and never "none"
   if (!c) return <div className="mc"><h3 className="h">Members</h3>{say}{without}</div>;
   const called = c.members.filter((m) => m.call !== "cant_call"), cant = c.members.filter((m) => m.call === "cant_call");
   const s = res.status === "ok" ? res.summary : null;

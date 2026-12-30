@@ -3,7 +3,7 @@ tags: [architecture, war-room, predictions]
 updated: 2026-12-29
 status: active
 answers: how does the Members list fill for a new session | why does a bill say "can't call" | why does a bill have no member list | what happens to the lists when their job stops | how often do the member lists update | how accurate are the live member calls | when does a House bill get its list
-open_loop: approved 2026-12-29 on condition it meets the standards; goes live after the calendar and committee-code changes, by Jan 13. Watch the first real vote of 2027
+open_loop: two gaps reach no alarm yet (an unreadable row, a missing reasons cell); accuracy figures here are too high until the forecast fix is merged; approved 2026-12-29 on condition it meets the standards; goes live after the calendar and committee-code changes, by Jan 13. Watch the first real vote of 2027
 ---
 
 # The War Room's Members list, during a session
@@ -31,11 +31,14 @@ one more cell beside the lists (`tools/calibration/list_status.py`): a reason fo
 | What happens | What the War Room says |
 |---|---|
 | The bill isn't there yet (no committee, no subcommittee, other chamber, a resolution, new since the last run) | the reason, in grey |
-| Trouble at our end (committee not on the state's list, room with nobody listed, a new kind of member, a member we can't match or have no party for, no answer from the model, a row or the whole tab unreadable, reason missing) | the reason, in red. Slack hears once per bill |
-| The job has not finished for two days, or a re-read failed | a red line with the date the lists were last checked |
-| Voted on, names not out | says so; red and to Slack after 3 days |
+| Trouble at our end with one bill (committee not on the state's list, room with nobody listed, a new kind of member, a member we can't match or have no party for, no answer from the model) | "No forecast for this bill". Slack hears which and why, once per bill |
+| We could not read the lists, one row, or the reasons | no Members line: "none" would be a guess. An earlier good read stays up |
+| The job has not finished for two days | the date the lists were last checked, in grey. The job's own alarm rings |
+| Voted on, names not out | says so. To Slack after 3 days |
 | Voted on something else (to strike, combine or send it on, or fewer than five voters: 73 of the 2,094 bills voted on in 2026) | says so |
 | Voted since this morning's run, or moved to another committee | says so, from the bill's own row |
+
+**No line here says our side failed** (owner, 2026-12-29: "why are you crafting messages to tell us the site is broken? how about it doesnt break in the first place"). Until then trouble was described on the page in red.
 
 One bill's trouble no longer stops the others: the good lists are written and the run still ends red. The whole run writes nothing when calls stop being right, when voters are not the people listed, or when most of the open lists vanish at once. All 23 cases were planted in a real browser on 2026-12-29.
 
@@ -76,5 +79,5 @@ model stays exactly as it was locked. On the same votes the fuller history was s
 | A vote's code names its room (`H14003V12`: committee 14, subcommittee 3) | LIS changes the pattern | committees not recognised are counted and alarmed |
 | LIS's action code names the committee where its committee field is blank or wrong (`committee_ref`) | LIS renumbers its codes | a code not on LIS's own committee list is ignored, and the field is used as before |
 | The roster is current | LIS is late after a reshuffle | voters not on the list are counted for every finished bill (`voters_not_listed`) |
-| LIS's vote number joins votes to bills. `HISTORY.CSV` has been frozen since July 30, 2026; the per-bill action list carries the number too (all 829 recorded votes on our tab, 2026-12-29, were in LIS's vote file; 828 had the same count) | LIS drops the number, or its vote file stops as well | the bill reads "voted on; who voted how isn't out yet", then red and to Slack after 3 days |
-| Google's CSV of the tab starts with our header | A tab holding only text: Google folds rows into the header and the page finds no lists (seen on the preview tab, 2026-12-28) | counts are written as numbers (`test_serve_calls.py`) and the page now says the header is one row; a header that doesn't match reads "could not be loaded", in red |
+| LIS's vote number joins votes to bills. `HISTORY.CSV` has been frozen since July 30, 2026; the per-bill action list carries the number too (all 829 recorded votes on our tab, 2026-12-29, were in LIS's vote file; 828 had the same count) | LIS drops the number, or its vote file stops as well | the bill reads "voted on; who voted how isn't out yet", and Slack is told after 3 days |
+| Google's CSV of the tab starts with our header | A tab holding only text: Google folds rows into the header and the page finds no lists (seen on the preview tab, 2026-12-28) | counts are written as numbers (`test_serve_calls.py`) and the page now says the header is one row; a header that doesn't match is not used |

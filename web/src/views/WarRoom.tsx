@@ -117,7 +117,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         {filter.positions !== "ready" && <span className="muted wl-pos-why">{POS_WHY[filter.positions]}</span>}
       </div>
 
-      {age && <p className="wl-cal-err">{age}</p>}
+      {age && <p className="mc-say">{age}</p>}
 
       {STATE.features.calendar && <>
       <div className="wl-grp"><span>This week · {filterWords(filter)}</span>
@@ -186,8 +186,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
         The week: the meeting schedule, each meeting with the bills it lists. Members: the vote model's calls for the
         room's first vote — {STATE.memberCalls.rule}
-        {sum ? <> {testWords(sum)}</>
-          : <> How often they were right could not be read.</>}
+        {sum && <> {testWords(sum)}</>}
         {" "}Position and contacts: your team's own entries.
       </div>
       ) : (
@@ -218,16 +217,17 @@ function Card({ b, list, sessionCode, predictions, contacts }: { b: Bill; list: 
 
 // The member bar, labelled in the card itself (owner 2026-12-21: the colour key at the top was "very unobvious"):
 // the Members line says how many yes votes the room needs; under it the bar, and under the bar each colour's own count.
-// A bill with no list says why, and red means the trouble is ours; a list says whether it is a forecast or from before a vote.
+// A bill with no list says why, or draws no line when we could not read it; a list says whether it is a forecast or from before a vote.
 function MemberBar({ list }: { list: MemberList | null }) {
   if (!list) return <><dt>Members</dt><dd>Loading…</dd></>;
+  if (!list.say) return null;
   const c = list.calls;
-  if (!c) return <><dt>Members</dt><dd className={list.bad ? "bad" : undefined}>{list.say}</dd></>;
+  if (!c) return <><dt>Members</dt><dd>{list.say}</dd></>;
   const tick = c.ballots ? (100 * c.yesNeeded) / c.ballots : 0;
   return (
     <>
       <dt>Members</dt><dd>needs {c.yesNeeded} yes of {c.ballots}{list.kind === "open" && STATE.memberCalls.cardNote}</dd>
-      <dd className={list.bad ? "full bad" : "full"}>{list.say}</dd>
+      <dd className="full">{list.say}</dd>
       <dd className="full">
         <span className="bar" aria-hidden="true">
           {c.calledYes > 0 && <i className="yes" style={{ flex: c.calledYes }} />}

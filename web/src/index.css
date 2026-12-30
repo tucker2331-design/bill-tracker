@@ -830,7 +830,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 /* ── Member calls with evidence, on the bill page (P23). Calls are small-caps text; a member opens to the
    model's own inputs as k-of-n. ── */
 .mc-say { margin: 0 0 4px; color: var(--ink-soft); font-size: 13px; }
-.mc-say.bad, .wl-card .kv dd.bad { color: var(--stale); }
 .mc-sum { margin: 4px 0 8px; color: var(--ink-soft); font-size: 13px; }
 .mc-sub { margin: 10px 0 4px; font-size: 12px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; }
 .mc-m { border-top: .5px solid var(--line); }

@@ -21,7 +21,7 @@ import json
 CELL, COLUMN = "N1", 13
 LATE_DAYS = 3
 CELL_LIMIT = 49_000                    # a Google Sheets cell holds 50,000 characters; 4,000 bills need about 30,000
-# ours to fix, not a stage a bill passes through: shown in red, and Slack is told about each bill once
+# ours to fix, not a stage a bill passes through: so Slack is told about each bill once and the page says only "No forecast for this bill"
 TROUBLE = {"committee_not_listed", "committee_not_in_feed", "room_without_members", "role_not_recognised", "member_not_in_directory", "member_without_a_party", "model_gave_no_row"}
 VANISHED_MIN = 10
 

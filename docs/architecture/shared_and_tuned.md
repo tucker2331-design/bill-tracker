@@ -36,7 +36,7 @@ table is shared: the same in every state.**
 | The source's short name | every screen |
 | The source's full name | Today; Today: the pipeline map; Calendar; Search; War Room list; War Room bill page; Legislator list and the older member page; Legislator page |
 | Who publishes committee members | Search; War Room bill page; Legislator list and the older member page; Legislator page |
-| The legislator page's wording | Legislator page |
+| The legislator page's wording | War Room bill page; Legislator page |
 | Which outside checks exist | Health |
 | Which counts the state's own job checks | Health |
 | Which days the data job runs | Health |

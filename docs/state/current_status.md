@@ -34,7 +34,7 @@ Approved by the owner 2026-12-29, each only once it covers up no real problem (*
 | 3 | Virginia's House committee agendas, read as empty today | Jan 2 | Jan 3 | the bug hunt |
 | 4 | Virginia's Members lists for 2027 bills | after 1 and 2 | Jan 8 | PR 421, [[ideas/war_room_scoping]] |
 | 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
-| any time | Stars and links keep their session (project files `stars-by-session/`, patch 0001); their new words, and saying so when a refresh fails (0002, 0003), wait for the owner's yes to the pictures | before Jan 5 | Jan 5 | the bug hunt releases it |
+| Dec 31, after 1 | A failed refresh no longer shows on the pages; old stars and links open the bill they were made for (project files `no-broken-pages/`) | after PR 437 and 428, a bot review, and the owner's yes to a few words | Jan 5 | the bug hunt releases it |
 
 Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record and co-sponsor lists (PRs 416 and 417), the legislator page fixes (PR 418).
 **Order and how to undo each:** [[state/release_order_2027]]. **Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].

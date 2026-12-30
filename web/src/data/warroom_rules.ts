@@ -28,7 +28,7 @@ export interface CallsSummary {
 }
 
 export type CallsLoad =
-  | { status: "ok"; byBill: Map<string, BillCalls>; summary: CallsSummary | null; lists: ListStatus | null; unreadable: Set<string>; kept?: boolean }
+  | { status: "ok"; byBill: Map<string, BillCalls>; summary: CallsSummary | null; lists: ListStatus | null; unreadable: Set<string> }
   | { status: "unavailable"; reason: "no_tab" | "bad_header" | "empty" };
 
 /** Why each open bill without a list has none, and when the lists were last checked (tools/calibration/list_status.py). */
@@ -113,7 +113,7 @@ export function parseCallsGrid(rows: string[][]): CallsLoad {
     if (seenKeys.has(key)) { duplicateKeys.add(key); bad.add(key); continue; }
     seenKeys.add(key);
     const m = members(r[10]);
-    if (!m) { bad.add(key); continue; }       // the page says so on that bill
+    if (!m) { bad.add(key); continue; }       // that bill shows no Members line
     const counts = r.slice(4, 10).map(int);
     const [ballots, yesNeeded, calledYes, calledNo, cantCall, actualYes] = counts;
     if (!r[1]?.trim() || counts.length !== 6 || counts.some(n => n < 0) || ballots !== m.length
@@ -127,7 +127,7 @@ export function parseCallsGrid(rows: string[][]): CallsLoad {
     });
   }
   for (const key of duplicateKeys) byBill.delete(key);
-  if (bad.size) console.warn(`War_Room_Calls: ${bad.size} bill(s) unreadable; each says so on its card and page.`);
+  if (bad.size) console.warn(`War_Room_Calls: ${bad.size} bill(s) unreadable; those bills show no Members line.`);
   return { status: "ok", byBill, summary: summary(head[SUMMARY_COL]), lists: listStatus(head[STATUS_COL]), unreadable: bad };
 }
 
@@ -149,13 +149,15 @@ export function parseCountsGrid(rows: string[][]): CallsLoad {
       || yesNeeded < 1 || yesNeeded > ballots || calledYes + calledNo + cantCall !== ballots) { bad.add(key); byBill.delete(key); continue; }
     byBill.set(key, { bill, session, room: (r[2] || "").trim(), voteDate: (r[3] || "").trim(), ballots, yesNeeded, calledYes, calledNo, cantCall, actualYes, members: [] });
   }
-  if (bad.size) console.warn(`War_Room_Calls: ${bad.size} bill(s) unreadable; each says so on its card and page.`);
+  if (bad.size) console.warn(`War_Room_Calls: ${bad.size} bill(s) unreadable; those bills show no Members line.`);
   return { status: "ok", byBill, summary: summary(head[10]), lists: listStatus(head[11]), unreadable: bad };
 }
 
 // Why there is no list, one sentence for each reason the jobs give (list_status.py; a test compares the two sets). `ours` =
-// something is wrong at our end, shown in red; the rest are stages a bill passes through.
-export const NO_LIST: Record<string, { say: string; ours?: true }> = {
+// something is wrong at our end: our alarm says what (list_status.new_trouble), and the page says only that there is no
+// forecast (owner, 2026-12-29: "why are you crafting messages to tell us the site is broken?"). The rest are stages a bill passes through.
+const NO_FORECAST = "No forecast for this bill";
+export const NO_LIST: Record<string, { say: string; ours?: never } | { ours: true }> = {
   no_committee_yet: { say: "Not in a committee yet" },
   not_in_a_committee: { say: "Not waiting in a committee now" },
   no_subcommittee_yet: { say: "Waiting for a subcommittee; that room votes first" },
@@ -164,64 +166,63 @@ export const NO_LIST: Record<string, { say: string; ours?: true }> = {
   voted_before_listed: { say: "It was voted on before a forecast was made" },
   already_voted_in_this_chamber: { say: "This chamber's committee has already voted" },
   not_modelled: { say: "Forecasts are for bills, not resolutions" },
-  committee_not_listed: { say: "Its committee isn't on the state's own list, so we don't know who votes", ours: true },
-  committee_not_in_feed: { say: "Its committee isn't on the state's own list, so we don't know who votes", ours: true },
-  room_without_members: { say: "The state lists no members for the room it is in", ours: true },
-  role_not_recognised: { say: "The room has a kind of member we don't recognize, so we don't know who votes", ours: true },
-  member_not_in_directory: { say: "Someone in the room isn't in our list of members, so the forecast would be short", ours: true },
-  member_without_a_party: { say: "Someone in the room is in neither party, or we have no party for them, and the forecast can't place them", ours: true },
-  model_gave_no_row: { say: "The forecast came back without an answer for this bill", ours: true },
+  committee_not_listed: { ours: true },
+  committee_not_in_feed: { ours: true },
+  room_without_members: { ours: true },
+  role_not_recognised: { ours: true },
+  member_not_in_directory: { ours: true },
+  member_without_a_party: { ours: true },
+  model_gave_no_row: { ours: true },
 };
 const STALE_HOURS = 48;                       // the jobs run daily
 
 export interface MemberList {
   calls: BillCalls | null;
-  /** Why there is no list, or what the list is: a forecast, or what was forecast before a vote that has happened. */
+  /** Why there is no list, or what the list is: a forecast, or what was forecast before a vote that has happened. "" = we
+   *  could not read it, so the page draws no Members line: "none" would be a guess. */
   say: string;
-  /** Something is wrong, not just early. */
-  bad: boolean;
+  /** Something is wrong at our end: which kind, for our own count. Never drawn. "" = nothing is. */
+  trouble: string;
   /** "open": a forecast. "past": the bill has been voted on. "none": no list. */
   kind: "open" | "past" | "none";
 }
 
-const none = (say: string, bad = false): MemberList => ({ calls: null, say, bad, kind: "none" });
+const none = (say: string, trouble = ""): MemberList => ({ calls: null, say, trouble, kind: "none" });
 
 /** What the page says about one bill's members. Every way to have no list has its own answer; none reads like another. */
 export function memberList(load: CallsLoad, b: { bill: string; outcome: string; lastCommittee: string; latestVote: { date: string } }, sessionCode: string,
   day: (key: string) => string = (k) => k): MemberList {
-  if (load.status !== "ok") return none("The forecasts could not be loaded", true);
+  if (load.status !== "ok") return none("", "not loaded");
   const year = /^(\d{4})(?:1|_0)$/.exec(sessionCode)?.[1];
   if (!year) return none("Forecasts are for regular sessions only");
   const s = load.lists && load.lists.session === year ? load.lists : null;
   const calls = callsFor(load.byBill, b.bill, sessionCode);
   if (calls) {
-    if (calls.voteDate) return { calls, say: `Voted ${day(calls.voteDate)}. Forecast from before the vote; open a member to see how they voted`, bad: false, kind: "past" };
-    if (s?.late.has(b.bill)) return { calls, say: "It has been voted on, and the state still hasn't said who voted how. Forecast from before the vote", bad: true, kind: "past" };
-    if (s?.waiting.has(b.bill)) return { calls, say: "It has been voted on; who voted how isn't out yet. Forecast from before the vote", bad: false, kind: "past" };
-    if (s?.otherVote.has(b.bill)) return { calls, say: "Its recorded vote was not one this forecast is for: to strike it, combine it or send it on, or by fewer than five members", bad: false, kind: "past" };
-    if (DECIDED.has(b.outcome)) return { calls, say: "Decided. Forecast from before, with no recorded vote to compare", bad: false, kind: "past" };
+    if (calls.voteDate) return { calls, say: `Voted ${day(calls.voteDate)}. Forecast from before the vote; open a member to see how they voted`, trouble: "", kind: "past" };
+    if (s?.waiting.has(b.bill) || s?.late.has(b.bill)) return { calls, say: "It has been voted on; who voted how isn't out yet. Forecast from before the vote", trouble: "", kind: "past" };
+    if (s?.otherVote.has(b.bill)) return { calls, say: "Its recorded vote was not one this forecast is for: to strike it, combine it or send it on, or by fewer than five members", trouble: "", kind: "past" };
+    if (DECIDED.has(b.outcome)) return { calls, say: "Decided. Forecast from before, with no recorded vote to compare", trouble: "", kind: "past" };
     const voted = dateKeyOf(b.latestVote.date);  // the bill job runs all day, the forecast once: a vote since then
-    if (s && voted && voted >= plusDays(s.checkedUtc.slice(0, 10), -1)) return { calls, say: `Voted on ${day(voted)}, after this forecast was made`, bad: false, kind: "past" };
+    if (s && voted && voted >= plusDays(s.checkedUtc.slice(0, 10), -1)) return { calls, say: `Voted on ${day(voted)}, after this forecast was made`, trouble: "", kind: "past" };
     const room = calls.room.split(" · ")[0];
-    if (b.lastCommittee && room !== b.lastCommittee) return { calls, say: `Forecast for ${room}, but the bill is now in ${b.lastCommittee}`, bad: true, kind: "open" };
-    return { calls, say: "Forecast, not votes", bad: false, kind: "open" };
+    if (b.lastCommittee && room !== b.lastCommittee) return { calls, say: `Forecast for ${room}, but the bill is now in ${b.lastCommittee}`, trouble: "", kind: "open" };
+    return { calls, say: "Forecast, not votes", trouble: "", kind: "open" };
   }
-  if (load.unreadable.has(`${year}|${b.bill}`)) return none("This bill's forecast could not be read", true);
-  if (!load.lists) return none("No forecast, and the reason is missing", true);
+  if (load.unreadable.has(`${year}|${b.bill}`)) return none("", "unreadable");
+  if (!load.lists) return none("", "no reasons cell");
   if (!s) return none("No forecasts have been made for this session yet");
-  const why = s.none.get(b.bill);
-  if (why) return NO_LIST[why] ? none(NO_LIST[why].say, !!NO_LIST[why].ours) : none(`No forecast, for a reason this page doesn't know (${why})`, true);
+  const why = s.none.get(b.bill), known = why ? NO_LIST[why] : undefined;
+  if (why) return known && !known.ours ? none(known.say) : none(NO_FORECAST, known ? why : "unknown reason");
   if (DECIDED.has(b.outcome)) return none("Decided before a forecast was made");
   return none("New since the forecasts were last made");
 }
 
-/** One line for the whole page when the lists on it may be old, "" when they are fresh. Red. */
+/** The date the lists were last checked, once that is more than two days ago; "" when they are fresh. A plain fact: the
+ *  job's own alarm has told us it stopped. */
 export function listsAge(load: CallsLoad, sessionCode: string, now: number, day: (iso: string) => string): string {
-  if (load.status !== "ok") return "";         // each bill says it could not be loaded
-  if (load.kept) return "The forecasts could not be read again just now, so these are the ones loaded earlier.";
-  const s = load.lists;
+  const s = load.status === "ok" ? load.lists : null;
   if (!s || !sessionCode.startsWith(s.session)) return "";
-  return now - Date.parse(s.checkedUtc) > STALE_HOURS * 3_600_000 ? `The forecasts were last checked ${day(s.checkedUtc)} and may be out of date.` : "";
+  return now - Date.parse(s.checkedUtc) > STALE_HOURS * 3_600_000 ? `Forecasts last checked ${day(s.checkedUtc)}.` : "";
 }
 
 /** The calls for one of the app's bills. The tab keys sessions by their first year ("2026"); the app uses the source's

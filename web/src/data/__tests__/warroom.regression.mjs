@@ -126,7 +126,7 @@ const st = (over = {}) => JSON.stringify({ session: "2026", checked_utc: "2026-0
 const load = (cell, rows = [grid[1]]) => parseCallsGrid([[...CALLS_HEADER, "", head[12], cell], ...rows]);
 const bl = (bill, over = {}) => ({ bill, outcome: "in_progress", lastCommittee: "Rules", latestVote: { date: "" }, ...over });
 const open_ = [...grid[1]]; open_[3] = ""; open_[9] = "0"; open_[10] = JSON.stringify(JSON.parse(mem).map((m) => ({ ...m, actual: "" })));
-const says = (l, b, code = "20261") => { const x = memberList(l, b, code); return [x.kind, x.bad, x.say]; };
+const says = (l, b, code = "20261") => { const x = memberList(l, b, code); return [x.kind, x.trouble, x.say]; };
 const seen = {
   "failed load": says({ status: "unavailable", reason: "no_tab" }, bl("HB1")),
   "stage": says(load(st()), bl("HB1")),
@@ -146,24 +146,26 @@ const seen = {
   "names late": says(load(st({ waiting: "HB1515", late: "HB1515" }), [open_]), bl("HB1515")),
   "another kind of vote": says(load(st({ other_vote: "HB1515" }), [open_]), bl("HB1515")),
 };
-is("no two of them read alike", new Set(Object.values(seen).map((x) => x[2])).size, Object.keys(seen).length);
-is("red is only what is wrong", Object.entries(seen).filter(([, x]) => x[1]).map(([k]) => k),
-  ["failed load", "our fault", "a reason the page has no words for", "no reason cell", "unreadable row", "wrong room", "names late"]);
+const ours = Object.entries(seen).filter(([, x]) => x[1]);
+is("each kind of trouble at our end is told apart for our count", ours.map(([k, x]) => [k, x[1]]),
+  [["failed load", "not loaded"], ["our fault", "role_not_recognised"], ["a reason the page has no words for", "unknown reason"], ["no reason cell", "no reasons cell"], ["unreadable row", "unreadable"]]);
+is("and never described to a visitor: no line, or that there is no forecast", [...new Set(ours.map(([, x]) => x[2]))].sort(), ["", "No forecast for this bill"]);
+const facts = Object.entries(seen).filter(([k, x]) => !x[1] && k !== "names late");
+is("no two facts read alike", new Set(facts.map(([, x]) => x[2])).size, facts.length);
 is("only a list still waiting for its vote is called a forecast", Object.entries(seen).filter(([, x]) => x[0] === "open").map(([k]) => k), ["forecast", "wrong room"]);
 is("an old vote in another chamber does not end a forecast", says(load(st(), [open_]), bl("HB1515", { latestVote: { date: "1/20/2026" } }))[0], "open");
 const day = (x) => x.slice(0, 10), at = (h) => Date.parse("2026-02-05T10:00:00Z") + h * 3600e3;
 is("checked yesterday: no warning", listsAge(load(st()), "20261", at(47), day), "");
 is("not checked for two days: says the date", listsAge(load(st()), "20261", at(49), day).includes("2026-02-05"), true);
-is("a kept read says so", listsAge({ ...load(st()), kept: true }, "20261", at(1), day).length > 0, true);
 is("a cell that is not a status is no status", load(JSON.stringify({ session: "2026", checked_utc: "soon", none: {} })).lists, null);
 is("a second row for a bill in the counts reading withholds both", (() => { const g = parseCountsGrid([[...CALLS_HEADER.slice(0, 10), head[12], st()], grid[1].slice(0, 10), grid[1].slice(0, 10)]); return [g.byBill.size, [...g.unreadable], g.lists.none.get("HB1")]; })(), [0, ["2026|HB1515"], "no_committee_yet"]);
 // the jobs' reasons and the page's sentences are the same set
 const { readFileSync } = await import("node:fs");
 const jobs = ["tools/calibration/live_calls.py", "tools/calibration/pa/pa_live_calls.py"].map((f) => readFileSync(new URL(`../../../../${f}`, import.meta.url), "utf8")).join("\n");
 const given = new Set([...jobs.matchAll(/why\[bill\] = "(\w+)"(?: if [^\n]*? else "(\w+)")?/g)].flatMap((x) => [x[1], x[2]]).concat([...jobs.matchAll(/none\.update\(\{b: "(\w+)"/g)].map((x) => x[1])).filter((x) => x && x !== "voted"));
-is("every reason a job gives has a sentence, and no sentence is unused", [...given].sort(), Object.keys(NO_LIST).sort());
+is("the page knows every reason a job gives, and no other", [...given].sort(), Object.keys(NO_LIST).sort());
 const trouble = new Set(/TROUBLE = \{([^}]*)\}/.exec(readFileSync(new URL("../../../../tools/calibration/list_status.py", import.meta.url), "utf8"))[1].match(/\w+/g));
-is("red on the page = told to Slack", Object.keys(NO_LIST).filter((k) => NO_LIST[k].ours).sort(), [...trouble].sort());
+is("what the page leaves to our alarm = told to Slack", Object.keys(NO_LIST).filter((k) => NO_LIST[k].ours).sort(), [...trouble].sort());
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);
