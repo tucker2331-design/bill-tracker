@@ -170,15 +170,16 @@ export function Copatrons({ list }: { list: Bill["copatrons"] }) {
 // loading, "no summary from LIS", "not available right now".
 export function Summary({ bill, lisUrl }: { bill: string; lisUrl: string }) {
   const [res, setRes] = useState<SummaryResult | undefined>(undefined);
+  const feed = useFeedOrAway();
   const [opened, setOpened] = useState(false);
   const [showOthers, setShowOthers] = useState(false);
   useEffect(() => {
     if (!opened) return;
     // Keyed by bill at the call site, so a new bill remounts with fresh state (no reset-in-effect).
     let alive = true;
-    loadSummary(bill).then((r) => { if (alive) setRes(r); });
+    loadSummary(bill, feed).then((r) => { if (alive) setRes(r); });
     return () => { alive = false; };
-  }, [bill, opened]);
+  }, [bill, opened, feed]);
 
   let body;
   if (res === undefined) body = <p className="muted sum-text">Loading summary…</p>;
