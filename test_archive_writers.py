@@ -13,6 +13,7 @@ MAY = {
     "tools/session_archive/registry.py": "names the first archive workbook; opens nothing",
     "tools/session_archive/restore_revision.py": "by hand only; renames, never deletes",
     "tools/session_archive/saved_tabs.py": "by itself only reads it; `mend`, by hand, puts a damaged tab back",
+    "tools/session_archive/outside_copy.py": "reads it, with reading rights only",
     "tools/session_archive/compact_archive.py": "every month; takes off columns it has checked are empty",
     "tools/verification/sustainability_audit.py": "reads sizes",
 }

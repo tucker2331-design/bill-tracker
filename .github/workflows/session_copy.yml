@@ -6,15 +6,16 @@ name: "ALL · Archive · Update — save a session before it ends"
 # `check` reads every copy back. `history` lists Google's own saved versions of a sheet; both write nothing. `recover` saves the
 # finished session one of those versions holds, in the same places and with the same proof. `rebuild` builds a finished Virginia
 # session's bill list again from the state's data (tools/session_archive/rebuild_va.py); `rebuild-check` does the same and writes nothing.
+# `outside-practice` packs a second copy for a place outside Google, searches it for anything private and restores from it; it reads only and uploads nothing.
 # `drill`, `mend` and `accept` are for a damaged saved tab: tools/session_archive/saved_tabs.py, docs/architecture/session_restore.md.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "save | check | history | recover | rebuild-check | rebuild | drill | mend | accept"
+        description: "save | check | history | recover | rebuild-check | rebuild | drill | mend | accept | outside-practice"
         type: choice
         default: save
-        options: [save, check, history, recover, rebuild-check, rebuild, drill, mend, accept]
+        options: [save, check, history, recover, rebuild-check, rebuild, drill, mend, accept, outside-practice]
       state:
         description: "which state's sheet"
         type: choice
@@ -93,3 +94,9 @@ jobs:
           PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
           CA_SPREADSHEET_ID: ${{ secrets.CA_SPREADSHEET_ID }}
         run: python3 tools/session_archive/saved_tabs.py "$MODE"
+      - name: Practise the copy outside Google (nothing is uploaded)
+        if: ${{ inputs.mode == 'outside-practice' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+        run: python3 tools/session_archive/outside_copy.py practice
