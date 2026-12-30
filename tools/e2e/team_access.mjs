@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-const { chromium } = createRequire(import.meta.url)("playwright");   // the preinstalled browser, as live_refresh.mjs does
+const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url)("playwright");   // the preinstalled browser, as live_refresh.mjs does
 import worker from "../../worker/index.js";
 import { COOKIE, createSession } from "../../worker/session.js";
 import { fakeDb } from "../../worker/fake_team_d1.mjs";
@@ -39,8 +39,8 @@ let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(ok ? "PASS" : "FAIL", name, detail); };
 const b = await chromium.launch();
 const pageAs = async (email) => {
-  // A profile on file, so the first-run form (a modal) is not open over the screen under test.
-  if (!DB.users.has(email)) DB.users.set(email, { display_name: email.split("@")[0], home_state: "VA" });
+  // A complete profile on file (state/profile.ts: two names and both districts), so the first-run form (a modal) is not open over the screen under test.
+  if (!DB.users.has(email)) DB.users.set(email, { display_name: `${email.split("@")[0]} Tester`, home_state: "VA", district_house: "1", district_senate: "1" });
   const sc = await createSession(DB, email, email.split("@")[0], Date.now());
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   await ctx.addCookies([{ name: COOKIE, value: sc.split(";")[0].split("=")[1], domain: "localhost", path: "/",
@@ -100,6 +100,17 @@ try {
   t = await text(val);
   check("invite link: the volunteer is in", /War Room/.test(t), t.slice(0, 120));
   check("…and the secret is gone from the URL", !val.url().includes("invite="), val.url());
+
+  // 4b. The connection drops while the link is being accepted: the link is not lost, the next visit uses it.
+  const dee = await pageAs("dee@example.org");
+  await dee.route(/api\/team\/join/, (r) => r.abort(), { times: 1 });
+  await dee.goto(link.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`));
+  await dee.waitForSelector("text=not on the Virginia team", { timeout: 8000 }).catch(() => {});
+  check("a dropped connection: not in yet, and the secret is gone from the URL", !/War Room/.test(await text(dee)) && !dee.url().includes("invite="));
+  await dee.goto(`http://localhost:${PORT}/`);
+  await dee.waitForSelector("nav", { timeout: 8000 }).catch(() => {});
+  check("…the next visit joins with the same link", /War Room/.test(await text(dee)));
+  check("…and the browser has let go of the secret", (await dee.evaluate(() => localStorage.getItem("bt.invite"))) === null);
 
   // 5. A one-use link, spent: the next person is told why, and stays out.
   const one = await (await fetch(`http://localhost:${PORT}/api/team/invites`, { method: "POST",

@@ -216,7 +216,9 @@ and contact log), but it is one click and need not be the owner. `worker/teamdb.
   in Cloudflare. It was deliberately NOT made the owner list: that would have silently given every volunteer already
   on it the power to make admins. If D1 is down, people on either list still get in; nobody else does.
 - **Everyone else** is a `team_members` row per (state, email): `active` (member / admin), `pending` (asked to join),
-  `declined` (cannot ask again; an invite still works), `removed` (may ask again). Every request re-checks the row,
+  `declined` (cannot ask again), `removed` (may ask again). Either can come back with an invite link made AFTER the
+  admin's no; a link made before it never works for them (2026-12-30), and the links an admin made stop working when they are removed or are no longer an admin.
+  Someone taken off a Cloudflare list is not covered: turn their links off on the Team tab. Every request re-checks the row,
   so a removal cuts access at once, cookie or not.
 - **Invite links:** an admin picks how many people (1, 5, 25) and how long (1, 7, 14 days; hard caps 100 / 14). Only the
   SHA-256 of the secret is stored. The secret rides in the URL fragment (`/#invite=…`), which browsers never send to a
@@ -227,8 +229,8 @@ and contact log), but it is one click and need not be the owner. `worker/teamdb.
   written to `team_audit`.
 - **Screens:** a signed-in non-member sees a join panel (ask to join with a note; pending; declined; a bad link in
   words), never the broken app. Admins and owners get a **Team** tab. A pending page opens by itself once approved.
-- **Tests:** `worker/test_teamdb.mjs` (50 route checks, fake D1), `test_team_sql.py` (every statement on real SQLite;
-  migration == Worker DDL), `tools/e2e/team_access.mjs` (the whole flow in a browser).
+- **Tests:** `worker/test_teamdb.mjs` (80 route checks, fake D1), `test_team_sql.py` (every statement on real SQLite;
+  migration == Worker DDL), `tools/e2e/team_access.mjs` (the whole flow in a browser, on every change).
 
 ## AUTH DECISION 2026-07-27 — Cloudflare Access REJECTED on pricing model, not price
 
