@@ -3,4 +3,4 @@ The coordinator asked for two proofs: that a saved session can really be put bac
 - **Decided:** only files a person has read may name the archive workbook, and a check fails on a new one, [[architecture/session_restore]]
 - **Learned:** Google hands old versions over as Excel files, which cut tab names at 31 letters and drop half of a Windows line end; what a tab holds has to decide, not its name, [[architecture/session_restore]]
 - **Ideas:** none
-- **Left over:** release on January 3; every saved session is in one Google account and nowhere else, [[architecture/session_restore]]
+- **Left over:** release on January 3; every saved session is in one Google account and nowhere else; a locked copy outside it is proposed, a plain one on public GitHub is ruled out, [[architecture/session_restore]]

@@ -2,6 +2,7 @@
 tags: [architecture, archive, alerting, restore]
 updated: 2026-12-30
 status: active
+open_loop: a second copy of the saved sessions outside Google, locked, waits for a yes
 answers: a saved session is damaged, what do I do | how do I restore a saved tab | what watches the saved sessions | what if someone deletes a saved tab | which jobs can write to the archive | can we really get an old session back | what does SAVED_SESSIONS in Slack mean
 ---
 
@@ -39,7 +40,7 @@ Google hands an old version over as an Excel file. That cuts a tab's name at 31 
 ## What we could not get back
 Today, nothing. What could still go wrong:
 - **Google decides how long old versions last.** Tabs marked "from Google's older versions" depend on that. A look every day is what keeps the gap short.
-- **Everything is in one Google account.** If the account itself were lost, so would every saved session. No copy is held anywhere else.
+- **Everything is in one Google account.** If the account itself were lost, so would every saved session. No copy is held anywhere else. A second copy outside Google is being planned (2026-12-30): 15 tabs, about 4.8 MB packed, for Virginia, Pennsylvania and California, without members' emails and office phones. **It can't be a plain file on GitHub:** the repo is public and the owner wants everything behind sign-in ([[architecture/verification_durability]], 2026-09-28), because Virginia's terms may not allow republishing. The proposal is a locked (encrypted) copy; nothing is uploaded until that is agreed.
 - **California before 2025-26 and Virginia's bill lists before 2026** were never saved, so there is nothing to restore.
 - A tab made and lost between two daily looks was never on the list. The log of the job that made it names it.
 
