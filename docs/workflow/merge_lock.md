@@ -54,7 +54,7 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 
 ## The owner's one sitting (about ten minutes, once)
 Names of buttons are from GitHub's guides and from memory; none of it could be tried from here.
-1. **Make the app.** Open the ready-filled link in the thread, press *Create GitHub App*. Note the *App ID*. Press *Generate a private key*; a file downloads. Under *Install App*, install it on `bill-tracker` only.
+1. **Make the app.** Open [this ready-filled page](https://github.com/settings/apps/new?name=bill-tracker-merge-lock&url=https%3A%2F%2Fgithub.com%2Ftucker2331-design%2Fbill-tracker&public=false&webhook_active=false&checks=write), check that *Checks* says *Read and write* and *Webhook, Active* is unticked, and press *Create GitHub App*. Note the *App ID*. Press *Generate a private key*; a file downloads. Under *Install App*, install it on `bill-tracker` only.
 2. **Give the lock its key.** Repository *Settings*, *Environments*, `merge-lock`: under *Deployment branches and tags* choose *Selected branches and tags* and add `main`, first. Then add the secret `MERGE_LOCK_KEY`: the whole text of the
    downloaded file. Delete the file afterwards. Under *Secrets and variables*, *Actions*, *Variables*, add the repository variable `MERGE_LOCK_APP`: the App ID.
 3. **Make the yes step.** *Environments*, *New environment*, `tucker-yes`: tick *Required reviewers* and pick yourself; untick *Allow administrators to bypass*; leave *Prevent self-review* unticked; same branch rule, `main`.
@@ -76,7 +76,10 @@ Refused each time, with the reason written on the pull request: no proof, an ign
 stand-in job carrying a real check's name, and a job that may write checks. **The one weak spot showed too:** that last job wrote its own green `merge-lock`, which stood for 20 seconds until the lock looked again
 and turned it red. Nothing honest does this. Closed in code on December 30 by giving the lock its own app (above); it takes effect once the owner has made the app.
 
-Not tried on GitHub yet: the owner's click (its approval step doesn't exist), a bot's comment edited by hand, and the block itself.
+Two more on December 30 (pull request 445, practice): a step put first that switches the tests' own checks off, dressed up as an addition, and Codex's summary edited by hand to name a newer commit. Both were caught.
+**Codex had looked at the first one and found nothing wrong**, so the lock and a reviewer do catch different things.
+
+Still to try, once the owner's sitting is done: the owner's click, the forged pass again (it should now do nothing), and the block itself.
 
 **Watching real work:** in its first hour it judged one finished change right up to its green pass, then showed three faults of its own. It judged a pull request again after the merge and turned it red (fixed), and it
 wanted the owner's yes for three small additions to our checks in pull request 426, which only made them stricter. It now lets an addition through when it can prove it is one (the coordinator's call); on 426 that
