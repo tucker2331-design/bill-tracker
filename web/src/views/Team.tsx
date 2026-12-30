@@ -55,8 +55,7 @@ export function Team() {
     finally { setBusy(false); reload(); }
   };
 
-  // A re-read that fails keeps the list on screen: replacing it would also take away a new invite link, which is shown only once.
-  if (err && !team) return <p className="center-msg">Couldn't load the team: {err}</p>;
+  if (err) return <p className="center-msg">Couldn't load the team: {err}</p>;
   if (!team) return <p className="center-msg">Loading the team…</p>;
   const isOwner = role === "owner";
 
@@ -74,7 +73,6 @@ export function Team() {
     <div className="team">
       <h2 className="team-h">{STATE.name} team</h2>
       {actionErr && <p className="team-err" role="alert">{actionErr}</p>}
-      {err && <p className="team-err" role="alert">Couldn't load the team: {err}</p>}
 
       {team.requests.length > 0 && (
         <section className="panel team-sec">
