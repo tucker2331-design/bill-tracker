@@ -115,6 +115,11 @@ def committee_name_for_code(code):
     Committee API each cycle, so a name imported once at module load would keep serving the static fallback."""
     return _cw.COMMITTEE_CODE_MAP.get(str(code).strip().upper(), "")
 
+def committee_code_for_id(lis_id):
+    """LIS's internal committee number ("26") -> its code ("S05"), or "". Read live, like committee_name_for_code."""
+    return _cw.COMMITTEE_ID_TO_CODE.get(str(lis_id).strip(), "")
+
+
 def blob_last_modified(url):
     """The Last-Modified LIS sent for a blob this process fetched and accepted (safe_fetch_csv records it only after
     the body passes its completeness and marker checks), or None. Read live: the dict fills as files are fetched.
@@ -124,4 +129,4 @@ def blob_last_modified(url):
 
 __all__ = ["safe_fetch_csv", "get_armored_session", "get_active_session_info", "build_committee_maps",
            "resolve_committee_from_refid", "notify_slack", "session_follow_gate", "HEADERS", "SPREADSHEET_ID",
-           "normalize_session_code", "committee_name_for_code", "fetch_bill_events", "blob_last_modified"]
+           "normalize_session_code", "committee_name_for_code", "committee_code_for_id", "fetch_bill_events", "blob_last_modified"]

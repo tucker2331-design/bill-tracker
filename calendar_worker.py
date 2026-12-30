@@ -8,6 +8,7 @@ import hashlib
 import requests
 import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
+import bill_events_fill   # the actions LIS's bulk history file is missing, already fetched by the bill job
 import feed_liveness   # source-owned publication clocks; no additional requests
 import sheet_replace   # a tab is replaced in ONE request (assumptions_audit #179)
 import pandas as pd
@@ -19,7 +20,8 @@ import traceback
 import urllib.parse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import pytz
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -88,7 +90,7 @@ def notify_slack(text):
 # copies. Sheet1 values do NOT change; bumped because the pre-push audit (#96) cannot tell a read-only use of an
 # output anchor from an output change, and a recompute costs one cycle with no extra LIS calls. Conservative, not
 # a claim that output moved.
-WORKER_OUTPUT_LOGIC_VERSION = "2026-12-20.1"   # VOTE.CSV liveness metric/alerts, independent of empty HISTORY; prior 2026-12-16.1
+WORKER_OUTPUT_LOGIC_VERSION = "2026-12-29.1"   # actions missing from HISTORY.CSV come from Bill_Events, and LIS's action code places them; prior 2026-12-20.1
 
 
 def _sha(*parts):
@@ -257,6 +259,7 @@ def _compute_stm_shared_sig(active_session, df_docket, vote_id_set, api_schedule
         "v=" + WORKER_OUTPUT_LOGIC_VERSION,
         "sess=" + str(active_session),
         "dock=" + _df_content_hash(df_docket),
+        "comm=" + _sha(json.dumps([sorted(COMMITTEE_CODE_MAP.items()), sorted(COMMITTEE_ID_TO_CODE.items())])),   # they place a row
         "vote=" + (_sha("\x1f".join(sorted(vote_id_set))) if vote_id_set else "EMPTY"),
         "sched=" + _sha("\x1f".join(
             f"{k}|{sorted((api_schedule_map.get(k) or {}).items())}" for k in sorted(api_schedule_map))),
@@ -601,6 +604,7 @@ _STATIC_COMMITTEE_CODE_MAP = {
     "S13": "Senate Courts of Justice",
 }
 COMMITTEE_CODE_MAP = dict(_STATIC_COMMITTEE_CODE_MAP)  # Will be replaced at runtime
+COMMITTEE_ID_TO_CODE = {}   # LIS's internal CommitteeID -> "S05", from the same live list; empty until it is read
 
 # === PARENT COMMITTEE MAP ===
 # Maps CommitteeNumber -> parent CommitteeNumber (from API ParentCommitteeID).
@@ -670,6 +674,7 @@ def build_committee_maps(http_session, session_code, alert_fn=None):
 
             if comm_id is not None:
                 committee_id_to_number[comm_id] = code
+                COMMITTEE_ID_TO_CODE[str(comm_id)] = code
 
             if parent_id is not None:
                 # Store parent_id temporarily; resolve to code after all committees loaded
@@ -1809,6 +1814,200 @@ def _workbook_cell_headroom(spreadsheet, col_count):
     except Exception:
         return None
     return max(0, (LEGEVENT_WORKBOOK_CELL_CEILING - total_cells) // max(1, col_count))
+
+
+# Two columns only the rows taken from the per-bill list have (HISTORY.CSV has neither): LIS's action code, and where the
+# action sent the bill ("H02" on to a committee, "sub" = to a subcommittee of the committee in the code, or blank).
+ACTION_CODE_COL, SENT_TO_COL, POINTS_AT_COL = "EventCode", "SentTo", "PointsAt"
+# What LIS says an action points at, where that alone makes it paperwork (structural_router rules 2 and 3), never a meeting. Not "Subcommittee": 2 of
+# 549 such actions carry a recorded vote (2026-12-29), so those wait for LIS's full record; of 1,764 of these three kinds, none does.
+PAPERWORK_KINDS = ("Committee", "LegislationText", "LegislationFile")
+
+
+def _route_from_own_fields(action_code, points_at):
+    """The router's verdict from the action's own LIS fields, for a bill whose full record is not fetched yet (500 a run). "" when they don't settle
+    it. Without it a rush of new bills reads as rows LIS gave no class."""
+    if not isinstance(points_at, str) or points_at not in PAPERWORK_KINDS:
+        return ""
+    return _route_event({"EventCode": action_code, "ReferenceType": points_at}).route
+
+
+def committee_of_action_code(code):
+    """The committee LIS's action code names ("S0594" = Senate committee 05), or None when it names none we know. The
+    evidence, and what breaks it, is beside bill_tracker._committee_of_action_code."""
+    m = re.fullmatch(r"([HS]\d\d)\d\d", str(code or ""))
+    return COMMITTEE_CODE_MAP.get(m.group(1)) if m else None
+
+
+def _place_key(refid, action_code, sent_to, points_at=""):
+    """Everything that decides which committee an action is shown in, for the per-bill fingerprint: LIS correcting any one of them alone must count
+    as a change. A row with no action code (LIS's own history file) keeps the bare refid, as before."""
+    code = str(action_code or "")
+    if not re.fullmatch(r"[A-Z]\w+", code):     # blank, or pandas' "nan"
+        return refid
+    to, kind = ("" if pd.isna(v) else str(v or "") for v in (sent_to, points_at))
+    return f"{refid}|{code}|{to}|{kind}"
+
+
+def _event_date(text):
+    """A LIS history date ("1/30/2026", or "2026-01-30") -> date, or None when unreadable."""
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})|(\d{4})-(\d\d)-(\d\d)", str(text).strip())
+    if not m:
+        return None
+    month, day, year = (m[1], m[2], m[3]) if m[1] else (m[5], m[6], m[4])
+    try:
+        return date(int(year), int(month), int(day))
+    except ValueError:          # a day that does not exist; the caller counts every None
+        return None
+
+
+# The actions the last fill added: (bill, event). Kept here and never in the table's `attrs`: pandas copies attrs again for every row it reads,
+# so a run's time grew with the square of the actions (2,269 of them: 73 s for work that takes 0.6 s; hours by February). Found 2026-12-30.
+FILLED_EVENTS = []
+
+
+def fill_history_from_bill_events(df_past, grid, session_code):
+    """Add the actions LIS's HISTORY.CSV is missing. Returns (frame, rows_added, unreadable_cache_rows).
+
+    WHY: LIS stopped updating HISTORY.CSV on 2026-07-30 in every session (assumptions_audit #181). The bill job already
+    reads the missing actions from LIS's per-bill event list and keeps them in the `Bill_Events` tab; without them the
+    calendar would show meetings and no bill actions at all from the first day of the 2027 session. Costs no request
+    to LIS. If the file starts moving again its rows win and these fall away (strictly newer only).
+
+    ASSUMES the bill job is running: when it is not, its own Health reading and heartbeat say so."""
+    FILLED_EVENTS.clear()
+    cache, unreadable = bill_events_fill.load_cache(grid, session_code)
+    if df_past.empty:
+        df_past = pd.DataFrame(columns=["Bill_id", "History_date", "History_description", "History_refid"])
+    cols = list(df_past.columns)
+    bill_col = next((c for c in cols if 'bill' in c.lower()), None)
+    date_col = next((c for c in cols if 'date' in c.lower()), None)
+    desc_col = next((c for c in cols if 'desc' in c.lower() or 'action' in c.lower()), None)
+    refid_col = next((c for c in cols if 'ref' in c.lower()), None)
+    if not (bill_col and date_col and desc_col):
+        raise ValueError(f"HISTORY.CSV columns not recognised: {cols[:8]}")
+    newest = {}
+    for bill, when in zip(df_past[bill_col], df_past[date_col]):
+        bill, day = str(bill).replace(' ', '').upper(), _event_date(when)
+        if day is not None and (bill not in newest or day > newest[bill]):
+            newest[bill] = day
+    rows = bill_events_fill.rows_newer_than(cache, newest, _event_date)
+    if not rows:
+        return df_past, 0, unreadable
+    added = pd.DataFrame([{bill_col: b, date_col: d, desc_col: t, ACTION_CODE_COL: e.get("event_code", ""),
+                           SENT_TO_COL: "sub" if str(e.get("to")).startswith("Subcommittee:") else
+                           bill_events_fill.onward_code(e, lambda n: COMMITTEE_ID_TO_CODE.get(n, "")),
+                           POINTS_AT_COL: str(e.get("to") or "").partition(":")[0],
+                           **({refid_col: r} if refid_col else {})}
+                          for b, d, t, r, e in rows], columns=[*cols, ACTION_CODE_COL, SENT_TO_COL, POINTS_AT_COL])
+    out = pd.concat([df_past, added], ignore_index=True) if len(df_past) else added
+    FILLED_EVENTS.extend((b, e) for b, _d, _t, _r, e in rows)
+    return out, len(rows), unreadable
+
+
+FLOOR_LOOKBACK_DAYS, FLOOR_GRACE_DAYS = 10, 2
+
+
+def floor_days_without_actions(met, acted, today, convenes, last_day):
+    """The recent days a chamber met on the floor and the calendar has no action by it: [(date, "House")], and how many chamber-days
+    were judged. `met` and `acted` hold (date, "House"/"Senate"). ONE such day is a failure, whatever the cause: a frozen file
+    (HISTORY.CSV, July to December 2026, rang nothing), a dead job, a changed date format, one chamber's list missing.
+    MEASURED: 65 chamber-days in 2025 (fewest actions 90) and 91 in 2026 (fewest 14), none without. Days under FLOOR_GRACE_DAYS old
+    are left out, because the nightly file has not held them yet. Only the followed session's own sitting days count
+    (`convenes` to `last_day`): a special session's actions are kept under its own code (the one empty day of 2026, April 23).
+    CAN'T SEE a day whose list is thin but not empty: bills_behind_the_bill_page and Health's history_behind_lis compare bill by bill."""
+    if convenes is None:
+        return [], 0
+    judged = {(d, c) for d, c in met if FLOOR_GRACE_DAYS <= (today - d).days <= FLOOR_LOOKBACK_DAYS
+              and d >= convenes and (last_day is None or d <= last_day)}
+    return sorted(judged - set(acted)), len(judged)
+
+
+def bills_behind_the_bill_page(df_past, header, bills, last_actions, session_code):
+    """(bills whose newest action on our own bill page is newer than any on the calendar, bills compared). The page is written from
+    LIS's nightly bills file and per-bill lists by the bill job, and Health checks IT against LIS, so together nothing LIS has dated can be
+    missing here unseen, whichever step lost it (a bill too long to save, an unreadable row, an empty tab). Raises when the page
+    can't be compared: another session's, or its columns moved."""
+    payload = next((v for v in (_json_dict(c) for c in header) if "universe_count" in v), {})
+    if payload.get("session_code") != session_code:
+        raise ValueError(f"the bill page holds session {payload.get('session_code') or 'unknown'}, the calendar {session_code}")
+    if len(header) < 11 or header[0] != "Bill" or header[10] != "Last Action":
+        raise ValueError(f"the bill page's columns moved: {header[:11]}")
+    bill_col = next(c for c in df_past.columns if 'bill' in c.lower())
+    date_col = next(c for c in df_past.columns if 'date' in c.lower())
+    newest = {}
+    for bill, when in zip(df_past[bill_col], df_past[date_col]):
+        bill, day = str(bill).replace(' ', '').upper(), _event_date(when)
+        if day is not None and day > newest.get(bill, datetime.min.date()):
+            newest[bill] = day
+    dated = {b: _event_date(d) for b, d in zip(bills, last_actions) if b and str(d).strip()}
+    unread = sorted(b for b, d in dated.items() if d is None)
+    if unread:
+        raise ValueError(f"{len(unread)} date(s) on the bill page can't be read (e.g. {unread[:3]})")
+    if not dated:
+        raise ValueError("the bill page has no dated bill")
+    return sorted(b for b, d in dated.items() if newest.get(b, datetime.min.date()) < d), len(dated)
+
+
+def _json_dict(text):
+    try:
+        v = json.loads(text)
+    except (TypeError, ValueError):
+        return {}
+    return v if isinstance(v, dict) else {}
+
+
+def read_missing_actions(sheet, df_file, session_code, wait=time.sleep):
+    """HISTORY.CSV plus the actions it lacks, checked against the bill page. Returns (frame, rows_added, unreadable, behind, compared).
+    The bill job writes the page and then the actions, seconds apart, so a bill that looks behind is read once more after a minute."""
+    page = sheet.worksheet("Bill_Tracker")
+    top, names, dates = sheets_retry.call_with_retry(lambda: page.batch_get(["A1:AZ1", "A2:A", "K2:K"]), label="Bill_Tracker read")
+    header, bills = (top[0] if top else []), [r[0] if r else "" for r in names]
+    last = [r[0] if r else "" for r in dates] + [""] * len(bills)    # Sheets leaves off blank cells at the end
+    for last_try in (False, True):
+        grid = sheets_retry.call_with_retry(sheet.worksheet(bill_events_fill.EVENTS_TAB).get_all_values, label="Bill_Events read")
+        df, filled, bad = fill_history_from_bill_events(df_file, grid, session_code)
+        behind, compared = bills_behind_the_bill_page(df, header, bills, last, session_code)
+        if not behind or last_try:
+            return df, filled, bad, behind, compared
+        wait(60)
+
+
+def bills_on_the_files_last_day(df_file, age_min, now_utc):
+    """Bills whose newest row in a FROZEN history file is dated the day the file was last written, or later. The file is written in the
+    evening, so later actions of that day may be missing, and a comparison by date can't see it. [] while the file is alive (the next
+    night's copy completes the day). None on 2026-12-29: its last action is 2026-03-11 and it stopped on 2026-07-29."""
+    if df_file.empty or age_min < feed_liveness.STALE_AFTER.total_seconds() / 60:
+        return []
+    written = (now_utc - timedelta(minutes=age_min)).astimezone(ZoneInfo("America/New_York")).date()
+    bill_col = next(c for c in df_file.columns if 'bill' in c.lower())
+    date_col = next(c for c in df_file.columns if 'date' in c.lower())
+    return sorted({str(b).replace(' ', '').upper() for b, w in zip(df_file[bill_col], df_file[date_col])
+                   if (_event_date(w) or written - timedelta(days=1)) >= written})
+
+
+AGENDA_LOOKBACK_DAYS, AGENDA_MIN_BILLS, AGENDA_MIN_SHARE = 14, 20, 0.9
+
+
+def meetings_we_did_not_list(voted, docket_memory, today):
+    """Past committee meetings that voted on bills none of which we had listed for that day, and each chamber's share.
+    `voted` = {(date text, committee name): {bills with a recorded committee vote}}. Returns (unlisted, {chamber: (listed, voted)}).
+
+    WHY: LIS's docket file covers the Senate only; House agendas come from the House's own pages. In 2026 we found bills on 1 of
+    341 of those pages and nothing said so: 0 of 1,701 House committee votes had been listed ahead, 2,281 of 2,303 Senate ones had."""
+    unlisted, share = [], {}
+    for (day, committee), bills in sorted(voted.items()):
+        d = _event_date(day)
+        if d is None or not 0 < (today - d).days <= AGENDA_LOOKBACK_DAYS:
+            continue
+        rooms = docket_memory.get(day, {})
+        listed = {b for b in bills if any(committee.lower() == str(c).strip().lower() for c in rooms.get(b, []))}
+        chamber = committee.split(" ")[0]
+        a, n = share.get(chamber, (0, 0))
+        share[chamber] = (a + len(listed), n + len(bills))
+        if not listed:
+            unlisted.append((day, committee, len(bills)))
+    return unlisted, share
 
 
 def _hash_history_rows_for_bill(rows: list[tuple]) -> str:
@@ -4126,6 +4325,11 @@ def run_sequential_turing_machine(df_past, *,
             if refid_col:
                 raw_refid = str(row.get(refid_col, '')).strip()
                 refid_committee, refid_source = resolve_committee_from_refid(raw_refid)
+            # A row from the per-bill list carries LIS's action code, which names the committee even where the refid is
+            # blank ("Assigned HAPP sub") or wrong. Without it such a row falls back to where the bill was last seen.
+            coded_committee = committee_of_action_code(row.get(ACTION_CODE_COL))
+            refid_committee = coded_committee or refid_committee
+            sent_to = str(row.get(SENT_TO_COL) or "") if coded_committee else ""
 
             # PHASE 2: Text-based resolution via LOCAL_LEXICON (fallback)
             lexicon_committee = None
@@ -4204,7 +4408,12 @@ def run_sequential_turing_machine(df_past, *,
                     else:
                         outcome_text = f"⚠️ [COMMITTEE_DRIFT: Origin State was {memory_room}] " + outcome_text
 
-                if is_referral and "from" not in outcome_lower:
+                if sent_to == "sub":     # assigned to a subcommittee of the committee LIS's code names
+                    event_location = bill_locations[bill_num] = coded_committee
+                elif sent_to in COMMITTEE_CODE_MAP:   # acted here, and LIS says which committee has the bill now
+                    event_location = coded_committee
+                    bill_locations[bill_num] = COMMITTEE_CODE_MAP[sent_to]
+                elif is_referral and "from" not in outcome_lower:
                     # Floor to Committee Referral
                     event_location = bill_locations[bill_num]
                     bill_locations[bill_num] = matched_committee # Update target
@@ -4689,7 +4898,7 @@ def run_sequential_turing_machine(df_past, *,
             legislation_event_cache=_legislation_event_cache,
             ministerial_codes=_ministerial_codes,
             admin_recovery_index=_admin_recovery_index,
-        )
+        ) or _route_from_own_fields(row.get(ACTION_CODE_COL), row.get(POINTS_AT_COL))
         if legevent_route == "meeting":
             source_miss_counts["legevent_route_meeting"] += 1
         elif legevent_route == "admin":
@@ -4965,7 +5174,15 @@ def run_calendar_update():
         # `history_window_counted` is a separate presence flag (pre-push #15): 0/0/0 from a cycle that never
         # reached the filter must not read as "the file was empty".
         "history_window_counted": False,
-        "history_rows_file": 0,        # rows in the downloaded HISTORY.CSV (after the bill-column parse)
+        "history_rows_file": 0,        # HISTORY.CSV rows plus history_rows_filled, before the window
+        "calendar_actions_behind": -1, # bills whose newest action on the bill page the calendar lacks; -1 = not judged, and an alert says why
+        "calendar_actions_compared": 0,
+        "calendar_floor_days_silent": 0,   # recent days a chamber met with no action by it; 0 = healthy
+        "calendar_floor_days_judged": 0,   # ... out of this many
+        "history_last_day_unproven": 0,    # bills whose newest action is as new as a frozen HISTORY.CSV itself
+        "bills_place_unknown": 0,      # bills whose place now is unknown: a committee number we don't know, or a referral with no target
+        "meetings_unlisted": -1,       # recent committee meetings whose bills we never listed ahead
+        "history_rows_filled": 0,      # actions HISTORY.CSV lacks, added from Bill_Events; -1 = could not be read
         "history_rows_before_window": 0,
         "history_rows_after_window": 0,
         "history_rows_undated": 0,     # HistoryDate unparseable: dropped by the filter, now counted + alerted
@@ -6869,6 +7086,56 @@ def run_calendar_update():
             dedup_key="history_csv_fetch_empty",
         )
 
+    # The actions HISTORY.CSV is missing (frozen at LIS since 2026-07-30), from the tab the bill job keeps.
+    source_miss_counts["history_last_day_unproven"] = len(_unproven := bills_on_the_files_last_day(
+        df_past, source_miss_counts.get("history_blob_age_min", -1), datetime.now(timezone.utc)))
+    if _unproven:
+        push_system_alert(f"HISTORY.CSV stopped updating, and {len(_unproven)} bill(s) acted on the day it stopped (e.g. {_unproven[:5]}). "
+                          f"Later actions of that same day may be missing.",
+                          status="WARN", category="API_FAILURE", severity="WARN", dedup_key="history_last_day_unproven")
+    try:
+        df_past, _filled, _events_bad, _behind, _compared = read_missing_actions(sheet, df_past, _session_code_5d)
+        source_miss_counts.update(history_rows_filled=_filled, calendar_actions_behind=len(_behind), calendar_actions_compared=_compared)
+        if _behind:
+            push_system_alert(f"{len(_behind)} of {_compared} bills have a newer action on their own page than on the calendar "
+                              f"(e.g. {', '.join(_behind[:5])}). The calendar is missing actions.",
+                              status="CRITICAL", category="DATA_ANOMALY", severity="CRITICAL", dedup_key="calendar_actions_behind")
+        print(f"🧩 {_filled} action(s) HISTORY.CSV lacks were added from {bill_events_fill.EVENTS_TAB}; "
+              f"{_compared - len(_behind)} of {_compared} bills are as new as their own page.")
+        _lost = bill_events_fill.places_unknown(FILLED_EVENTS, lambda c: COMMITTEE_CODE_MAP.get(c, ""),
+                                                lambda n: COMMITTEE_ID_TO_CODE.get(n, ""))
+        source_miss_counts["bills_place_unknown"] = len(_lost)
+        if _lost:
+            push_system_alert(f"{len(_lost)} bill(s): LIS's own fields don't say which committee has the bill now ({'; '.join(_lost[:5])}). "
+                              f"The calendar shows it where it last acted.",
+                              status="WARN", category="COMMITTEE_DRIFT", severity="WARN", dedup_key="bills_place_unknown")
+        if _events_bad:
+            push_system_alert(f"{bill_events_fill.EVENTS_TAB}: {_events_bad} row(s) unreadable; those bills' newest "
+                              f"actions may be missing from the calendar this cycle.",
+                              status="WARN", category="DATA_ANOMALY", severity="WARN",
+                              dedup_key="history_fill_unreadable")
+    except (gspread.exceptions.GSpreadException, requests.exceptions.RequestException, ValueError) as _fill_err:
+        source_miss_counts["history_rows_filled"] = -1
+        push_system_alert(f"The actions missing from HISTORY.CSV could not be added and checked "
+                          f"({type(_fill_err).__name__}: {_fill_err}); bill actions newer than that file are not on "
+                          f"the calendar this cycle.",
+                          status="CRITICAL", category="API_FAILURE", severity="CRITICAL", dedup_key="history_fill_failed")
+
+    _date_col = next((c for c in df_past.columns if 'date' in c.lower()), None)
+    _text_col = next((c for c in df_past.columns if 'desc' in c.lower() or 'action' in c.lower()), None)
+    _met = {(day, ch) for d, chs in convene_times.items() if (day := _event_date(d)) for ch, v in chs.items()
+            if (api_schedule_map.get(f"{d}_{v.get('Name', '')}") or {}).get("Status") != "CANCELLED"}
+    _acted = {(_event_date(d), {"H ": "House", "S ": "Senate"}.get(str(t)[:2])) for d, t in
+              (zip(df_past[_date_col], df_past[_text_col]) if _date_col and _text_col else ())}
+    _silent, _judged = floor_days_without_actions(_met, _acted, _today_naive.date(), (session_data or {}).get("convenes"),
+                                                  (session_data or {}).get("last_day"))
+    source_miss_counts.update(calendar_floor_days_silent=len(_silent), calendar_floor_days_judged=_judged)
+    if _silent:
+        push_system_alert(f"The calendar has no action by a chamber on {len(_silent)} of {_judged} recent days it met "
+                          f"({', '.join(f'{c} {d}' for d, c in _silent[:6])}). A source has stopped or lost a day.",
+                          status="CRITICAL", category="API_FAILURE", severity="CRITICAL",
+                          dedup_key="calendar_floor_days_silent")
+
     # Initialize LegEvent persistent cache state UNCONDITIONALLY here,
     # before the HISTORY-dependent block. The cache loads from Google
     # Sheets (LegEvent_Bills + LegEvent_Events tabs), not from HISTORY.CSV
@@ -7097,6 +7364,29 @@ def run_calendar_update():
               f"({source_miss_counts['history_rows_before_window']} before, "
               f"{source_miss_counts['history_rows_after_window']} after, {_undated} undated; "
               f"newest {source_miss_counts['history_newest_date'] or 'none'})")
+
+        # Were the bills a committee voted on listed for that meeting beforehand? (docket file + agenda pages)
+        _voted = {}
+        if not refid_col:   # meetings_unlisted stays -1, "not judged"
+            push_system_alert("The history has no reference column this run, so committee votes can't be read and no meeting was checked for bills we "
+                              "had not listed. LIS may have renamed the column.", status="WARN", category="DATA_ANOMALY", severity="WARN",
+                              dedup_key="agenda_share::no_refid")
+        for _bill, _day, _ref in zip(df_past['CleanBill'], df_past['ParsedDate'], df_past[refid_col]) if refid_col else ():
+            _full = re.match(r"([HS]\d{1,2})V\d+$", str(_ref).strip())     # the full committee's recorded vote, not a subcommittee's
+            _room = resolve_committee_from_refid(_full.group(0))[0] if _full else None
+            if _room:
+                _voted.setdefault((_day.strftime('%Y-%m-%d'), _room), set()).add(_bill)
+        _unlisted, _share = meetings_we_did_not_list(_voted, docket_memory, _today_naive.date())
+        source_miss_counts["meetings_unlisted"] = len(_unlisted) if refid_col else -1
+        source_miss_counts["agenda_bills_listed"] = {c: f"{a} of {n}" for c, (a, n) in _share.items()}
+        for _ch, (_a, _n) in _share.items():
+            _thin = _n >= AGENDA_MIN_BILLS and _a < _n * AGENDA_MIN_SHARE
+            _miss = [f"{c} {d} ({k} bills)" for d, c, k in _unlisted if c.startswith(_ch)]
+            if _thin or _miss:
+                push_system_alert(f"{_ch} committees voted on {_n} bills in the last {AGENDA_LOOKBACK_DAYS} days; we had listed {_a} of them for "
+                                  f"the meeting beforehand. Meetings with none listed: {', '.join(_miss[:5]) or 'no whole meeting'}.",
+                                  status="WARN" if _thin else "INFO", category="DATA_ANOMALY", severity="WARN" if _thin else "INFO",
+                                  dedup_key=f"agenda_share::{_ch}")
 
         # ============================================================
         # PR-C2 Part C: HISTORY-vs-witness reconciliation (gap recovery)
@@ -7358,7 +7648,7 @@ def run_calendar_update():
                     d = hr["ParsedDate"].strftime("%Y-%m-%d") if pd.notna(hr.get("ParsedDate")) else ""
                     o = str(hr.get(desc_col, "") or "")
                     r = str(hr.get(refid_col, "") or "") if refid_col else ""
-                    rows_tuple.append((d, o, r))
+                    rows_tuple.append((d, o, _place_key(r, hr.get(ACTION_CODE_COL), hr.get(SENT_TO_COL), hr.get(POINTS_AT_COL))))
                 legevent_history_hashes[bill_str] = _hash_history_rows_for_bill(rows_tuple)
 
         legevent_queue, legevent_tiers = _build_legevent_refresh_queue(

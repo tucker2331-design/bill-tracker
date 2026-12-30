@@ -3896,7 +3896,7 @@ never show beside a meeting, countdowns used the viewer's clock instead of the l
 Labels: VA · bills · silent · looking
 
 **Found 2026-12-29 in the log of the first bill run after the alarm fixes.** To save downloads, the jobs ask LIS for a file only if it changed. When it hasn't, the answer leaves out the file's date, and the freshness check reads that date. So the one case the
-check exists for, a file that no longer moves, came out as "could not be judged" (7 of the 7 runs where nothing had changed since the last one, December 28 and 29). The calendar job's own reading went blank the same way, with no word. **Fix:** the date is saved with the file's bytes and
+check exists for, a file that no longer moves, came out as "could not be judged" (7 of the 7 runs where nothing had changed since the last one, December 28 and 29). The calendar job's own reading went blank the same way, with no word. **It hid a real one:** the history file, frozen since July 30, dropped out of the count as "absent" while the others passed, so Health showed no frozen file; the first run with the fix named it, 152 days behind. **Fix:** the date is saved with the file's bytes and
 used when the answer is "unchanged": same bytes, same date. A copy saved without a date is downloaded once more. **Pattern:** a saving that skips work can also skip the evidence a check needs. The test: `tools/verification/test_blob_cache.py`, cases 6 and 7.
 
 ## 232. The check on lost columns and committee lists believed anything it saw three times

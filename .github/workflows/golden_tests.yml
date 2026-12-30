@@ -156,6 +156,7 @@ jobs:
             test_state_va_goldens.py \
             test_docket_ingest.py \
             test_bill_events_fill.py \
+            test_calendar_fill.py \
             test_feed_liveness.py \
             test_reconcile_votes.py \
             test_bill_class_pages.py \

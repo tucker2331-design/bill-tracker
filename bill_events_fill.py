@@ -28,6 +28,7 @@ a state without one simply never fills, and `history_behind_lis` still reports t
 """
 import datetime
 import json
+import re
 from typing import Any, Callable, Dict, List, Tuple
 
 EVENTS_TAB = "Bill_Events"
@@ -146,6 +147,75 @@ def merge(hist_by_bill: Dict[str, list], cache: Dict[str, Dict[str, Any]], unive
             filled_bills += 1
             rows_added += len(add)
     return {"events_filled_bills": filled_bills, "events_rows_added": rows_added}
+
+
+def rows_newer_than(cache: Dict[str, Dict[str, Any]], newest: Dict[str, Any], parse_date: Callable) -> List[Tuple[str, str, str, str, dict]]:
+    """The cached events the state's bulk history file lacks, as that file's own columns: (bill, date, description,
+    refid), plus the event itself. `newest[bill]` is the bill's newest date in the file (absent = the file has nothing for it, so every event
+    counts). Same rule as `merge`: strictly after, so a row the file already has is never repeated.
+
+    The description carries the event's chamber letter in front ("H Left in Committee Rules"), because that is how the
+    file writes it. An event whose chamber the state left blank, or that we could not read ("?"), gets none."""
+    out = []
+    for bill in sorted(cache):
+        last = newest.get(bill)
+        for e in cache[bill]["events"]:
+            day = parse_date(e.get("date", ""))
+            if day is None or (last is not None and day <= last):
+                continue
+            code = e.get("code", "")
+            text = e.get("action", "")
+            out.append((bill, e["date"], f"{code} {text}" if code in ("H", "S") else text, e.get("refid", ""), e))
+    return out
+
+
+# LIS's action number for "referred from one committee to another", the one onward move often made by voice vote.
+_REFER_ONWARD = "14"
+
+
+def onward_code(row: Dict[str, Any], code_for_id: Callable[[str], str]) -> str:
+    """The committee an action sent the bill ON to, as LIS's code ("H02"), or "".
+
+    "Reported from Agriculture and referred to Appropriations" is one action in LIS's per-bill list. HISTORY.CSV wrote a
+    second row for where the bill went; the list names it by LIS's own number in what the action points at ("Vote:26").
+    `code_for_id` turns that number into a code from LIS's live committee list.
+
+    Guards, none of which reads the words: the action's code names a DIFFERENT committee of the SAME chamber, and the row
+    carries that committee's recorded vote, or is LIS's own refer-onward action. A failed motion points onward too
+    (SB228, 2/4/2026) and has neither; "Left in ..." rows carry a plain committee code instead, slips included.
+    MEASURED on the re-read bills of 2026 and 2027 (testing/va_calendar_fill): never a committee other than the one the words
+    name. Anything unknown gives "": the bill then stays where it last acted until its next action."""
+    m = re.fullmatch(r"([HS]\d\d)(\d\d)", str(row.get("event_code") or ""))
+    refid = str(row.get("refid") or "")
+    if not m or not (re.match(r"[HS]\d+V\d+$", refid) or (m.group(2) == _REFER_ONWARD and not refid)):
+        return ""
+    code = code_for_id(str(row.get("to") or "").rpartition(":")[2]) or ""
+    ok = re.fullmatch(r"[HS]\d\d", code) and code != m.group(1) and code[0] == m.group(1)[0]
+    return code if ok else ""
+
+
+def places_unknown(events: List[Tuple[str, Dict[str, Any]]], name_for_code: Callable[[str], str],
+                   code_for_id: Callable[[str], str]) -> List[str]:
+    """Bills LIS's fields don't place, as "HB1 (why)"; a check only, nothing shown depends on it. `events` = (bill, event) in order.
+      * an action whose code carries a committee number we don't know. Committee numbers are under 40 (all 5,176 events on
+        2026-12-29: committees 01 to 24, everything else 40 and up); "Committee Referral Pending" points at a blank committee.
+      * the bill's LAST committee action says in words that it went on to another committee, and `onward_code` finds none (HB1465:
+        LIS pointed at the vote, not the committee). The words only raise the count; a later committee action settles it."""
+    out, onward = {}, {}
+    for bill, e in events:
+        m = re.fullmatch(r"([HS]\d\d)\d\d", str(e.get("event_code") or ""))
+        if not m or int(m.group(1)[1:]) >= 40:
+            continue
+        to = str(e.get("to") or "")
+        if to == "Committee:":
+            continue
+        if not name_for_code(m.group(1)):
+            out[bill] = f"unknown committee number {m.group(1)}"
+        sub_vote = re.match(r"[HS]\d{4,}V", str(e.get("refid") or ""))
+        said = re.search(r"referred to ", str(e.get("action") or ""), re.I) and not to.startswith("Committee:") and not sub_vote
+        onward[bill] = bool(said) and not onward_code(e, code_for_id)
+    out.update({b: "sent on, committee not given" for b, lost in onward.items() if lost and b not in out})
+    return [f"{b} ({why})" for b, why in sorted(out.items())]
 
 
 def count_behind(source: Dict[str, Dict[str, Any]], hist_by_bill: Dict[str, list], parse_date: Callable,

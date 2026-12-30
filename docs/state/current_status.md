@@ -15,6 +15,7 @@ Everyday commands: [[workflow/how_do_i]]. Every idea, built or not, is in [[idea
 - **Live sites:** Virginia (https://bill-tracker.tucker2331.workers.dev), Pennsylvania, California. New York collects data
   but has no site. Order: finish Virginia, then bring each state level with it ([[ideas/product_identity]]).
 - **Virginia calendar:** 0 known errors against LIS since 2026-06-06. The 2027 session convenes **2027-01-13**.
+  Bill actions now come from the bill job, because LIS's history file stopped ([[testing/va_two_sources]]). House committee agendas are read as empty, being fixed before January 13 ([[state/open_anti_patterns]] #29).
 - **Sheets:** VA·Live `1PQD…JGKM` · VA·Archive `1AA-d…QeA` · VA·Ops `1X7wa4b…`.
 
 ## NOW (at most 3)
@@ -54,7 +55,6 @@ Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record 
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| **Virginia calendar would show no bill actions from January 13:** let it use the actions the bill job already has, and ring when floor days have none? Same-day speed is a second question | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania's 2027 votes on member pages need the new Open States file link (goes in `legislators/pa_job.py`). Until then the pages show no 2027 votes; nothing breaks | after Jan 5, once Open States lists the session | [[knowledge/session_rollover_2026_27]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |
 | Allow the finished 2027 Virginia session to be read, or member pages lose it when 2028 opens | Nov 2027 | [[state/open_anti_patterns]] #25 |
