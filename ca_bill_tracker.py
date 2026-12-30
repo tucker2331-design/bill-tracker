@@ -156,6 +156,9 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
             pending.append(("action_where_status", action_where.ACTION_WHERE_TAB, lambda: action_where.write(sheet, where_grid) and None))
             print(f"::warning::CA {action_where.ACTION_WHERE_TAB} write failed ({type(e).__name__}: {e}); "
                   f"What's new shows actions without where they happened")
+    not_kept = ""   # why the old committee list has no copy, when it needed one
+    if roster is not None or old_roster:
+        not_kept = session_copy.keep_members(sheet, "CA", ROSTER_TAB, ca_roster.roster_rows(roster or []), comp.get("roster_session"))
     if roster is not None:
         rrows = ca_roster.roster_rows(roster)
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, rrows, width=8)   # ONE request (audit #179)
@@ -170,6 +173,8 @@ def write(records, comp, sheet, calendar=None, roster=None, where_grid=None, leg
             pending.append(("legislators_status", LEGISLATORS_TAB, lambda: members.write_tab(sheet, legislators, LEGISLATORS_TAB)))
             print(f"::warning::CA {LEGISLATORS_TAB} write failed ({type(e).__name__}: {e}); the previous tab stays")
     failed = sheets_retry.settle(pending, comp, (gspread.exceptions.APIError, gspread.exceptions.GSpreadException), "CA")
+    if not_kept:   # fails the run, so Slack is told; the new list is on the site as before
+        failed = [*failed, f"{ROSTER_TAB} copy"]
     try:
         mh = sheet.worksheet(METRICS_TAB)
     except gspread.exceptions.WorksheetNotFound:

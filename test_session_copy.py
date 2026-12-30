@@ -4,6 +4,8 @@ import copy
 import datetime
 import itertools
 import json
+import os
+import sys
 
 import gspread
 
@@ -240,6 +242,36 @@ for bad in (datetime.datetime(2026, 1, 1), "x" * C.XLSX_CELL):
     except C.NotSaved:
         refused = True
     ok(refused, "a cell the old version can't give back exactly is refused, never guessed")
+
+
+class Web:
+    """Drive: the list leaves version 126 out this time; asked for by id, it is there."""
+    def get(self, url, timeout=None, params=None):
+        answer = type("R", (), {"status_code": 200, "text": "File not found"})()
+        if url.endswith("/revisions/126"):
+            answer.json = lambda: {"exportLinks": {C.XLSX: "https://export"}}
+        elif url == "https://export":
+            answer.content = b"the file"
+        else:
+            answer.status_code = 404
+        return answer
+
+
+class OldBook(dict):     # openpyxl's workbook, which only the copy job installs
+    sheetnames = ["Bill_Tracker"]
+
+    def __getitem__(self, name):
+        return type("Tab", (), {"iter_rows": lambda self, values_only: iter([("Bill", None, "x"), (None, None, None)])})()
+
+
+sys.modules["openpyxl"] = type("openpyxl", (), {"load_workbook": staticmethod(lambda f, **k: OldBook() if f.read() == b"the file" else None)})
+ok(C._version(Web(), "sheet", "126") == {"Bill_Tracker": [["Bill", None, "x"]]}, "a version missing from Google's list still opens by its id")
+try:
+    C._version(Web(), "sheet", "7")
+    refused = ""
+except SystemExit as e:
+    refused = str(e)
+ok("can't be opened (HTTP 404: File not found)" in refused, "one that is gone is refused in Google's own words")
 ok(C.session_in([["Bill", "{not json}"]], "session_code") == "" and C.session_in([], "session_code") == "", "no session is named")
 
 live, archive = world()
@@ -255,5 +287,45 @@ except C.NotSaved:
 ok(stopped, "...or the job stops")
 live.tabs[0].grid = [["Bill"]]
 ok(ring(live, prior=None) == OK and C.gate(OK, None, "PA", None, "2027_0", 1, TODAY) == OK, "a first run has nothing to save")
+# A committee list is saved before a new one can leave one of its committees with nobody
+HEAD = ["Chamber", "CommitteeKey", "Committee", "MemberId", "Member"]
+FULL = [HEAD, ["House", "k1", "Rules", "1", "A"], ["House", "k1", "Rules", "2", "B"], ["Senate", "k2", "Rules", "3", "C"], ["House", "k3", "Education", "4", "D"]]
+
+
+def listed(book):
+    return [t.title for t in book.tabs if "Committee_Roster" in t.title]
+
+
+live, archive = world()
+members = live.worksheet("Committee_Roster")
+members.grid = copy.deepcopy(FULL)
+ok(C.keep_members(live, "PA", "Committee_Roster", FULL[:2] + FULL[3:], "2025_0") == "" and not listed(archive), "a member leaves, no committee does: no copy needed")
+ok(C.keep_members(live, "PA", "Committee_Roster", FULL[:3] + FULL[4:], "2025_0") == "" and len(listed(archive)) == 1, "one chamber's Rules is gone, the other's is not: saved")
+ok(C.read(copies(archive, "Committee_Roster")[0]) == FULL and members.grid == FULL, "whole, and the list itself is left to its job")
+ok(C.keep_members(live, "PA", "Committee_Roster", [HEAD], "2025_0") == "" and len(listed(archive)) == 1, "an emptied list, already saved: no second copy")
+members.grid = members.grid[:3]
+ok(C.keep_members(live, "PA", "Committee_Roster", [HEAD], None) == "" and listed(archive)[-1].startswith("PA unknown Committee_Roster"), "no session known: saved as unknown")
+live, archive = world()
+live.worksheet("Committee_Roster").grid = copy.deepcopy(FULL)
+archive.damage = lambda g: g[:-1]
+ok("does not match" in C.keep_members(live, "PA", "Committee_Roster", [HEAD], "2025_0"), "a copy that fails says so, and the caller fails its run")
+live.tabs = [t for t in live.tabs if t.title != "Committee_Roster"]
+ok(C.keep_members(live, "PA", "Committee_Roster", FULL, "2025_0") == "", "a state's first list has nothing to save")
+
+# A finished Virginia session built again from the state's data (tools/session_archive/rebuild_va.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "session_archive"))
+import rebuild_va as RV  # noqa: E402
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "goldens", "va_bill_records_20261.json"), encoding="utf-8") as f:
+    golden = json.load(f)
+laid = RV.grid(golden["sample"] if isinstance(golden["sample"], list) else list(golden["sample"].values()), {"session_code": "20261"})
+ok(laid[0].index(json.dumps({"session_code": "20261"})) == 26 and C.session_in(laid, "session_code") == "20261", "laid out as the live tab: the summary at AA1")
+good = {"session_code": "20261", "universe_count": 5, "records_written": 5, "history_behind_lis": 0}
+ok(RV.problems("20261", "20271", good) == [], "a whole list of a finished session may be saved")
+for change, why in (({"records_written": 4}, "a bill is missing"), ({"records_written": 0, "universe_count": 0}, "no bills at all"),
+                    ({"session_code": "20271"}, "LIS answered for another session"), ({"history_behind_lis": 3}, "bills lack their latest action"),
+                    ({"history_behind_lis": None}, "nobody knows how many do")):
+    ok(len(RV.problems("20261", "20271", dict(good, **change))) == 1, f"refused: {why}")
+ok(RV.problems("20271", "20271", dict(good, session_code="20271")) and RV.problems("20261", "", good), "the live session, or an unknown one, is refused")
+
 ok(all(isinstance(C._where(s)[0], str) for s in ("VA", "PA", "CA")), "each site's sheet id is found")
 print(f"session_copy: {n} checks passed")

@@ -4,22 +4,23 @@ name: "ALL · Archive · Update — save a session before it ends"
 # compares it cell for cell, and keeps the bill list where the state's site can read it. No good copy is ever replaced. The bill jobs do the same by themselves in the moment
 # before a new session replaces the old one, and refuse to replace it if the copy fails (session_copy.py `gate`).
 # `check` reads every copy back. `history` lists Google's own saved versions of a sheet; both write nothing. `recover` saves the
-# finished session one of those versions holds, in the same places and with the same proof.
+# finished session one of those versions holds, in the same places and with the same proof. `rebuild` builds a finished Virginia
+# session's bill list again from the state's data (tools/session_archive/rebuild_va.py); `rebuild-check` does the same and writes nothing.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "save | check | history | recover"
+        description: "save | check | history | recover | rebuild-check | rebuild"
         type: choice
         default: save
-        options: [save, check, history, recover]
+        options: [save, check, history, recover, rebuild-check, rebuild]
       state:
         description: "which state's sheet"
         type: choice
         default: PA
         options: [PA, NY, CA, VA]
       revision:
-        description: "history: a version id, to see what it holds; recover: the version to save"
+        description: "history: a version id, to see what it holds; recover: the version to save; rebuild: the Virginia session, such as 20261"
         type: string
         default: ""
 
@@ -40,7 +41,36 @@ jobs:
         with:
           python-version: "3.10"
       - run: pip install --quiet -c constraints.txt gspread google-auth requests openpyxl
+      - name: Restore the Virginia files already downloaded
+        if: startsWith(inputs.mode, 'rebuild')
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lis_blob_cache
+            .va_finished_events.json
+          key: va-finished-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            va-finished-
+      - name: Build a finished Virginia session again
+        if: startsWith(inputs.mode, 'rebuild')
+        env:
+          PYTHONUNBUFFERED: "1"
+          SESSION: ${{ inputs.revision }}
+          MODE: ${{ inputs.mode }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+        run: |
+          pip install --quiet -c constraints.txt pandas pytz beautifulsoup4 pdfplumber
+          python3 tools/session_archive/rebuild_va.py $([ "$MODE" = rebuild-check ] && echo --check)
+      - name: Keep the Virginia files for the next run   # after a refusal too: that is when the next run needs them
+        if: ${{ always() && startsWith(inputs.mode, 'rebuild') }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lis_blob_cache
+            .va_finished_events.json
+          key: va-finished-${{ github.run_id }}-${{ github.run_attempt }}
       - name: ${{ inputs.mode }} ${{ inputs.state }}
+        if: ${{ !startsWith(inputs.mode, 'rebuild') }}
         env:
           PYTHONUNBUFFERED: "1"
           STATE: ${{ inputs.state }}
