@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Lock session_memory.py for the 2027 test, and score it once the session is over. Virginia only; internal research.
 
-  python3 tools/calibration/session_memory_2027.py freeze HISTORY.json.gz    write frozen/prereg_2027_session_memory.json (refuses to overwrite)
-  python3 tools/calibration/session_memory_2027.py score VOTES.pkl           votes() of the 2027 rows with arm C's forecasts, and their bills
+  python3 tools/calibration/session_memory_2027.py freeze HISTORY.json.gz [weekly]    write the locked file under frozen/ (refuses to overwrite)
+  python3 tools/calibration/session_memory_2027.py score VOTES.pkl [weekly]           votes() of the 2027 rows with that forecast, and their bills
 
-The history file holds every first vote of 2021 to 2026 by bill and party: what was forecast (arm C on full member records; a
+Two locks, scored side by side: on arm C, and with "weekly" on arm B, the same forecast without its booster step (docs/testing/first_vote.md, 2026-12-30).
+The history file holds every first vote of 2021 to 2026 by bill and party: what was forecast (that arm on full member records; a
 simpler stand-in for 2021) and what happened. 2027 needs nothing else from the past.
 """
 from __future__ import annotations
@@ -21,14 +22,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import session_memory as SM  # noqa: E402
 
-SPEC = os.path.join(HERE, "frozen", "prereg_2027_session_memory.json")
-HISTORY = os.path.join(HERE, "frozen", "session_memory_history.json.gz")
+LOCKS = {"boosted": ("arm C", "booster_2027.predict_boosted", ("blend_2027.py", "booster_2027.py"), ""),
+         "weekly": ("arm B", "blend_2027.predict_online", ("blend_2027.py",), "_weekly")}
 FIELDS = ("session", "bill", "party", "date", "room", "p", "y", "title", "sponsor", "subcommittee")
 
 
 def sha(path) -> str:
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
+
+
+def files(lock: str) -> tuple[str, str]:
+    """(locked file, history file)"""
+    end = LOCKS[lock][3]
+    return os.path.join(HERE, "frozen", f"prereg_2027_session_memory{end}.json"), os.path.join(HERE, "frozen", f"session_memory_history{end}.json.gz")
 
 
 def votes(rows, chances, rc, corpus_bills):
@@ -46,38 +53,43 @@ def votes(rows, chances, rc, corpus_bills):
     return out, bills
 
 
-def history() -> list:
-    with gzip.open(HISTORY, "rt", encoding="utf-8") as f:
+def history(lock: str = "boosted") -> list:
+    with gzip.open(files(lock)[1], "rt", encoding="utf-8") as f:
         return [dict(zip(FIELDS, r)) for r in json.load(f)]
 
 
-def freeze(path) -> None:
-    if os.path.exists(SPEC):
-        raise SystemExit(f"{SPEC} is already locked")
+def freeze(path, lock="boosted") -> None:
+    arm, fn, code, _ = LOCKS[lock]
+    locked, past = files(lock)
+    if os.path.exists(locked):
+        raise SystemExit(f"{locked} is already locked")
     with gzip.open(path, "rb") as f:
         raw = f.read()
-    with open(HISTORY, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as z:
+    with open(past, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as z:
         z.write(raw)
     spec = {"test_year": 2027, "frozen_on": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
-            "against": "arm C (booster_2027.predict_boosted) on VENUE_FIX rows with full member records, same votes",
-            "primary": "log-loss z on hard votes (arm C within .31 of a half), each bill counted once; pass = 2 or more",
+            "against": f"{arm} ({fn}) on VENUE_FIX rows with full member records, same votes",
+            "primary": f"log-loss z on hard votes ({arm} within .31 of a half), each bill counted once; pass = 2 or more",
             "also_report": "hard votes called right; calls at 81% sure and how many were wrong",
             "weights": {"keys": SM.KEYS, "title": SM.TITLE, "alike": SM.ALIKE, "lag_days": SM.LAG_DAYS},
-            "sha256": {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(HISTORY)}}
-    with open(SPEC, "w", encoding="utf-8") as f:
+            "forecast_code_sha256": {f: sha(os.path.join(HERE, f)) for f in code},
+            "sha256": {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(past)}}
+    with open(locked, "w", encoding="utf-8") as f:
         json.dump(spec, f, indent=1, sort_keys=True)
-    print("locked", SPEC)
+    print("locked", locked)
 
 
-def score(path) -> dict:
-    with open(SPEC, encoding="utf-8") as f:
+def score(path, lock="boosted") -> dict:
+    locked, past = files(lock)
+    with open(locked, encoding="utf-8") as f:
         spec = json.load(f)
-    now = {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(HISTORY)}
-    if now != spec["sha256"]:
+    now = {"session_memory.py": sha(os.path.join(HERE, "session_memory.py")), "history": sha(past)}
+    code = {f: sha(os.path.join(HERE, f)) for f in spec.get("forecast_code_sha256", {})}
+    if now != spec["sha256"] or code != spec.get("forecast_code_sha256", {}):
         raise SystemExit("the locked code or history changed; score with the locked copy from git")
     with open(path, "rb") as f:
         v, bills = pickle.load(f)
-    s = SM.Setup(history() + SM.blocks(v, bills), str(spec["test_year"]))
+    s = SM.Setup(history(lock) + SM.blocks(v, bills), str(spec["test_year"]))
     done = [x for x in v if x[7] is not None]
     r = SM.score(done, SM.adjust(done, s.now, s.shift()))
     print(json.dumps(r, indent=1))
@@ -85,4 +97,4 @@ def score(path) -> dict:
 
 
 if __name__ == "__main__":
-    {"freeze": freeze, "score": score}[sys.argv[1]](sys.argv[2])
+    {"freeze": freeze, "score": score}[sys.argv[1]](*sys.argv[2:])

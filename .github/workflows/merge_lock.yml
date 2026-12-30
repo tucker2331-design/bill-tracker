@@ -99,6 +99,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: pip install --quiet pyyaml==6.0.2
+      - name: Tell Slack that Approve was pressed      # first: if Slack can't be told, this job stops here and the yes doesn't count
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SAY: ${{ runner.temp }}/say.txt
+          COMMENT: ${{ github.event.comment.body }}
+          NUMBER: ${{ needs.judge.outputs.number }}
+        run: |
+          python3 -u tools/merge_lock/gather.py "$NUMBER" --tell
+          python3 -u tools/forecast_log/watch.py say
       - name: Record the yes for this exact change, and judge again
         env:
           GH_TOKEN: ${{ github.token }}

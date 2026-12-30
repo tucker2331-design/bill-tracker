@@ -3,7 +3,7 @@ tags: [testing, calibration, prediction, members, war-room]
 updated: 2026-12-30
 status: active
 open_loop: The gain from the AI bill-reading checklist is unproven until it is rerun on even inputs (last section). A layer that learns from the session's own surprises passed on 2023 and is locked for 2027 (last section): score it after the 2027 session. Also remaining: carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
-answers: why were the 2025 and 2026 scores too high | which prediction scores are the right ones | what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
+answers: should we keep the session booster | why were the 2025 and 2026 scores too high | which prediction scores are the right ones | what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
 ---
 
 # Predicting every legislator's FIRST vote on a bill
@@ -1477,8 +1477,23 @@ From 2025 on, our copy of the bills held two things mostly for bills that ended 
 | Weekly refit | 82.5% / 68.7% / 10,702 (830) | 81.5% / 65.4% / 13,242 (942) | 4.9, 4.9 |
 | Weekly refit and booster (locked) | 82.6% / 68.5% / 11,087 (908) | 81.5% / 65.2% / 13,243 (930) | 2.9, 3.7 |
 
-- **The booster adds nothing we can prove** over the refit alone (z 0.9 and 0.2), so its gains above came mostly from the flaw. Both stay registered for 2027 and will be scored side by side.
+- **The booster adds nothing we can prove** over the refit alone (z 0.9 and 0.2), so its gains above came mostly from the flaw. Tested on every session in the next section.
 - **Locked again for 2027:** `frozen/prereg_2027_even_inputs.json`. Same code and settings, repaired rows.
 
 **What stands:** the party's next vote (70.1% to 73.5%, and 73.8% to 74.8%), which reads titles and never summaries or subjects ([[testing/next_party_vote]]); the money committee; everything in Pennsylvania; 2024 and earlier; and 2023.
 **What is unproven:** the AI checklist's gain (84.9% to 86.0% in 2026). It was measured on the flawed scores, and the checklists had read full summaries where the forecast had none.
+
+## Drop the booster, keep the weekly refit (2026-12-30): recommended for 2027
+The booster was approved on "if they are going to consistently improve accuracy then yes". On even inputs it doesn't, in any session we can test:
+
+| Session | z against the refit alone | Member votes right | Calls (wrong): refit | With booster | The extra calls, right |
+|---|---|---|---|---|---|
+| 2022 | -1.3 | 79.4% to 79.4% | 9,746 (780) | 10,163 (881) | 78% of 540 |
+| 2023 | 1.0 | 78.3% to 78.3% | 11,842 (1,438) | 11,825 (1,431) | 74% of 105 |
+| 2024 | -0.6 | 79.2% to 79.1% | 10,576 (940) | 10,558 (930) | 6 votes only |
+| 2025 | 0.9 | 82.5% to 82.6% | 10,702 (830) | 11,087 (908) | 79% of 469 |
+| 2026 | 0.2 | 81.5% to 81.5% | 13,242 (942) | 13,243 (930) | 81% of 75 |
+
+- **Why it matters:** the calls it adds are right about 8 times in 10, while our other calls are right more than 9 in 10. A volunteer can't tell them apart.
+- **The layer that learns from surprises does as well or better without it:** hard z 4.7, 3.8, 2.7, 4.1 and 1.2 in 2022 to 2026 (with it: 4.7, 3.7, 2.6, 3.8 and 1.0). Hard votes 68.1% to 68.6%, 62.3% to 65.9%, 66.5% to 67.7%, 68.7% to 69.6%, and 65.4% to 66.6%.
+- **Locked beside the old one:** `frozen/prereg_2027_session_memory_weekly.json` and its history file. Both versions will be scored in 2027. Nothing on a site has changed: the War Room replay still uses the booster until its page next changes.
