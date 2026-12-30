@@ -1466,8 +1466,8 @@ From 2025 on, our copy of the bills held two things mostly for bills that ended 
 | Calls (wrong) | 10,501 (666) | **11,087 (908)** | 14,425 (688) | **13,243 (930)** |
 | Calls right | 93.7% | **91.8%** | 95.2% | **93.0%** |
 
-- **The 2026 replay in the War Room** (22,163 votes): 13,386 of 14,096 calls right (95.0%) becomes **11,982 of 12,854 (93.2%)**.
-- **District inputs** are left out of these runs (the files could not be reached), as in the 2026-12-28 runs they replace.
+- **The 2026 replay in the War Room** (22,163 votes): 13,386 of 14,096 calls right (95.0%) becomes **12,005 of 12,894 (93.1%)**, as run on GitHub with the district files.
+- **District inputs** are left out of the table above (the files could not be reached), as in the 2026-12-28 runs they replace.
 
 **Does relearning every week during the session still help?** Yes.
 

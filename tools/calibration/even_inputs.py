@@ -5,7 +5,7 @@ Found 2026-12-29 (docs/testing/first_vote.md, "Two inputs gave 2025 and 2026 awa
 far more often for one outcome than the other. A forecast that relearns weekly picks such a hint up, so 2025 and 2026 scored better than they should have.
 
   hints(rows)            every input's lean toward bills that passed, by session, against the sessions before it. An input that suddenly leans is a hint
-  python3 tools/calibration/even_inputs.py check ROWS.pkl     prints the largest; exit 1 when one passes LIMIT
+  python3 tools/calibration/even_inputs.py check ROWS.pkl     prints the largest; exit 1 when one passes LIMIT or a session could not be judged
   python3 tools/calibration/even_inputs.py subjects           2025 and 2026 subjects from the labeller alone, for every bill, into subject_labels.json
 
 Assumption: a real change in how a session votes moves an input's lean by less than LIMIT. Measured on the repaired rows the largest was .108;
@@ -45,14 +45,16 @@ def lean(rows, names) -> np.ndarray | None:
     return np.array(out)
 
 
-def hints(rows, sessions) -> list:
-    """[(how far outside the earlier sessions, input, session)], largest first. The first two sessions only set the usual spread."""
+def hints(rows, sessions) -> tuple[list, list]:
+    """([(how far outside the earlier sessions, input, session)], largest first; [sessions it could not judge]).
+    The first two sessions only set the usual spread."""
     names = [k for k, v in rows[0].items() if k not in SKIP and isinstance(v, (int, float, np.number))]
-    got, out = {}, []
+    got, out, unjudged = {}, [], []
     for s in sessions:
         now = lean([r for r in rows if r["yr"] == s and r["y"] >= 0], names)
         if now is None:
             print(f"[even_inputs] WARN DATA_ANOMALY: too few decided bills to judge {s}")
+            unjudged.append(s)
             continue
         if len(got) >= 2:
             old = np.array(list(got.values()))
@@ -61,7 +63,7 @@ def hints(rows, sessions) -> list:
             if far.max() > LIMIT:
                 continue                                         # a session with a hint must not widen what counts as usual
         got[s] = now
-    return sorted(out, reverse=True)
+    return sorted(out, reverse=True), unjudged
 
 
 def subjects() -> dict:
@@ -95,10 +97,10 @@ def main(argv) -> int:
         return 0
     with open(argv[1], "rb") as f:
         rows = pickle.load(f)
-    found = hints(rows, [s for s in sorted({r["yr"] for r in rows}) if s >= 2021])       # summaries start in 2021
+    found, unjudged = hints(rows, [s for s in sorted({r["yr"] for r in rows}) if s >= 2021])       # summaries start in 2021
     for far, name, session in found[:10]:
         print(f"{'HINT' if far > LIMIT else 'ok':5}{far:.3f}  {name}  {session}")
-    return int(not found or found[0][0] > LIMIT)
+    return int(not found or found[0][0] > LIMIT or bool(unjudged))
 
 
 if __name__ == "__main__":

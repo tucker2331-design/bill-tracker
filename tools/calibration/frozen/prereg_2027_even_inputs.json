@@ -24,17 +24,18 @@
  },
  "expected_from_2025_2026": {
   "repeat": {
-   "call_wrong": 872,
-   "calls": 12854,
+   "call_wrong": 889,
+   "calls": 12894,
    "n": 22163
   }
  },
+ "expected_note": "the 2026 replay as run on GitHub (run 52646434786), where the district files can be read; without them 12,854 calls, 872 wrong",
  "frozen_on": "2026-12-30",
  "pairs_with_sha256": {
   "prereg_2027_venuefix.json": "0467645247f7572bb79782e4395c7dd8d7b910dc4e8464db15602dd71ff28a44"
  },
  "primary": "member accuracy, hardest third (|p-.5| < .31), calls and wrong calls -- C_fixed vs reference_fixed",
- "rows": "as prereg_2027_venuefix.json, with summary_memory.py's whole sessions and even subject labels; district inputs were not reachable and are left out",
+ "rows": "as prereg_2027_venuefix.json, with summary_memory.py's whole sessions and even subject labels; train_rows_sha256 and with_full_member_records are without the district inputs, which were not reachable here",
  "test_year": 2027,
  "train_rows_sha256": "555e9c1b3a45437fefa74f69e7ad92b5a551d92c1e2ed199a0da2b92d054db6c",
  "venue_rule": {

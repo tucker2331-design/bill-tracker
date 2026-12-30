@@ -5,8 +5,10 @@ import contextlib
 import io
 import json
 import os
+import pickle
 import random
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "calibration"))
@@ -59,21 +61,29 @@ class Hints(unittest.TestCase):
     YEARS = (2021, 2022, 2024, 2025)
 
     def test_an_input_held_only_for_bills_that_passed_is_named(self):
-        far, name, session = EI.hints(made_up(hint_in=2025), self.YEARS)[0]
+        far, name, session = EI.hints(made_up(hint_in=2025), self.YEARS)[0][0]
         self.assertEqual((name, session), ("label", 2025))
         self.assertGreater(far, EI.LIMIT)
 
     def test_an_even_input_is_not(self):
-        self.assertLess(EI.hints(made_up(), self.YEARS)[0][0], EI.LIMIT)
+        self.assertLess(EI.hints(made_up(), self.YEARS)[0][0][0], EI.LIMIT)
 
     def test_a_session_with_a_hint_does_not_hide_the_next_one(self):
         rows = made_up(hint_in=2024) + [{**r, "yr": 2026, "bill": (2026, r["bill"][1])} for r in made_up(hint_in=2025) if r["yr"] == 2025]
-        self.assertIn(("label", 2026), [(n, s) for far, n, s in EI.hints(rows, self.YEARS + (2026,)) if far > EI.LIMIT])
+        self.assertIn(("label", 2026), [(n, s) for far, n, s in EI.hints(rows, self.YEARS + (2026,))[0] if far > EI.LIMIT])
 
     def test_too_few_bills_is_said_and_not_passed(self):
         with contextlib.redirect_stdout(io.StringIO()) as said:
-            self.assertEqual(EI.hints([r for r in made_up() if r["bill"][1] < 50], self.YEARS), [])
+            self.assertEqual(EI.hints([r for r in made_up() if r["bill"][1] < 50], self.YEARS), ([], list(self.YEARS)))
         self.assertIn("too few decided bills to judge 2025", said.getvalue())
+
+    def test_a_session_it_could_not_judge_fails_the_check(self):
+        rows = [r for r in made_up() if r["yr"] != 2025 or r["bill"][1] < 50]
+        for given, code in ((made_up(), 0), (rows, 1)):
+            with tempfile.NamedTemporaryFile(suffix=".pkl") as f, contextlib.redirect_stdout(io.StringIO()):
+                pickle.dump(given, f)
+                f.flush()
+                self.assertEqual(EI.main(["check", f.name]), code)
 
     def test_2025_and_2026_subjects_are_the_labellers_own(self):
         with open(os.path.join(os.path.dirname(EI.__file__), "subject_labels.json"), encoding="utf-8") as f:
