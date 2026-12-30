@@ -17,11 +17,23 @@ import rules  # noqa: E402
 def still_on(got: list[dict]) -> list[str]:
     """What GitHub itself enforces on main right now, against what must be there."""
     need = {c["context"] for r in got if r["type"] == "required_status_checks" for c in r["parameters"]["required_status_checks"]
-            if c.get("integration_id") == 15368}           # GitHub's own runner, so no other app can give the pass
+            if str(c.get("integration_id")) == (G.APP if c["context"] == "merge-lock" else "15368")}     # the pass from our own app only, the rest from GitHub's runner
     want = [*rules.REQUIRED, *(["merge-lock"] if rules.ON else [])]
     out = [f"GitHub no longer requires {x} before a merge" for x in want if x not in need]
     kinds = {r["type"] for r in got}
     return out + [f"GitHub no longer blocks {what} main" for t, what in (("deletion", "deleting"), ("non_fast_forward", "rewriting")) if t not in kinds]
+
+
+def key_safe() -> list[str]:
+    """The lock's key must open only to jobs running main's code; otherwise a pull request could write its own pass."""
+    if not G.APP:
+        return ["the lock has no app of its own, so a pull request could write its own pass"]
+    try:
+        may = json.loads(G.run("gh", "api", f"repos/{G.REPO}/environments/{G.LOCK_ENV}")).get("deployment_branch_policy") or {}
+        names = [(b["name"], b.get("type", "branch")) for b in G.api(f"environments/{G.LOCK_ENV}/deployment-branch-policies", "branch_policies")]
+    except (RuntimeError, KeyError) as e:
+        return [f"the settings that guard the lock's key could not be read ({str(e)[-80:]})"]
+    return [] if may.get("custom_branch_policies") and names == [("main", "branch")] else ["the lock's key can be opened from somewhere other than main"]
 
 
 def landed(before: str, after: str) -> list[str]:
@@ -44,7 +56,7 @@ def landed(before: str, after: str) -> list[str]:
 def main(argv: list[str]) -> int:
     bad, past = still_on(json.loads(G.run("gh", "api", f"repos/{G.REPO}/rules/branches/main"))), landed(*argv)
     if rules.ON:
-        bad += past
+        bad += key_safe() + past
     else:
         print("\n".join(["The lock is not switched on yet, so this is only noted:", *past]))
     for b in bad:

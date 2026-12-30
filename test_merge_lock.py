@@ -53,6 +53,7 @@ class Hub:
     def __init__(self, head):
         self.head, self.comments, self.reviews, self.inline, self.edits, self.posted, self.merged = head, [], [], [], {}, [], None
         self.checks, self.old_checks, self.env, self.clicks, self.down = [], {}, None, [], ""
+        self.key_from = [{"name": "main", "type": "branch"}]
         self.ruleset = [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "required_status_checks", "parameters": {
             "required_status_checks": [{"context": c, "integration_id": 15368} for c in rules.REQUIRED]}}]
         for c in (*rules.REQUIRED, "proof", "words", "read-words"):
@@ -60,7 +61,7 @@ class Hub:
 
     def check(self, name, conclusion="success", app="github-actions", status="completed", summary="", title=""):
         self.checks = [c for c in self.checks if (c["name"], c["app"]["slug"]) != (name, app)]
-        self.checks.append({"name": name, "app": {"slug": app}, "status": status, "conclusion": conclusion, "started_at": "2026-12-29T00:00:00Z",
+        self.checks.append({"name": name, "app": {"slug": app, "id": 777 if app == "our-lock" else 15368}, "status": status, "conclusion": conclusion, "started_at": "2026-12-29T00:00:00Z",
                             "id": len(self.checks) + len(self.posted) + 1, "output": {"title": title, "summary": summary}})
 
     def codex(self, sha, status="completed", login=G.CODEX, kind="Bot", edited=None):
@@ -91,7 +92,11 @@ class Hub:
                 self.check("owner-yes", summary=p["output"]["summary"])
             return "{}"
         if path == "pulls/7":
-            return json.dumps({"base": {"ref": "main"}, "head": {"sha": self.head}})
+            return json.dumps({"state": "closed" if self.merged else "open", "base": {"ref": "main"}, "head": {"sha": self.head}})
+        if path.startswith(f"environments/{G.LOCK_ENV}/"):
+            return json.dumps({"branch_policies": self.key_from})
+        if path == f"environments/{G.LOCK_ENV}":
+            return json.dumps({"deployment_branch_policy": {"custom_branch_policies": True}})
         if path.startswith("environments/"):
             if self.env is None:
                 raise RuntimeError("HTTP 404")
@@ -214,6 +219,7 @@ h = good(); h.checks.append({**h.checks[0], "id": 98, "conclusion": "cancelled"}
 h = good(); h.check("web-build", "cancelled"); refused("a check that was only ever stopped", h, "web-build ended as cancelled")
 h = good(); h.check("web-build", None, status="in_progress"); refused("a check is still running", h, "web-build is still running")
 h = good(); h.checks = h.checks[1:]; refused("a check never ran", h, "has not run")
+h = good(); h.check("nudge", None, status="in_progress"); allowed("our own reminder job still running", h)
 h = good(); h.check("web-build", "skipped"); refused("a needed check was skipped", h, "web-build ended as skipped")
 h = good(); h.checks = [c for c in h.checks if c["name"] != "web-build"]; h.check("web-build", app="some-other-app"); refused("another app gave the pass", h, "web-build has not run")
 h = good(); h.check("proof", "failure", title=""); refused("no test proves it", h, "No test in it fails on the old code")
@@ -231,7 +237,35 @@ h = good({"tools/merge_lock/rules.py": "x = 1\n"}); refused("the lock itself was
 h = good({"attic/prepush_audit.py": START["tools/prepush_audit.py"], "tools/prepush_audit.py": None}); refused("a check was moved away", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("test_b.py;", "test_b.py \\\n            test_c.py;")}); allowed("a test was added at the end of the list", h)
 h = good({".github/workflows/structural_tests.yml": STEPS.replace(" \\\n            test_b.py;", ";")}); refused("the last test was dropped from the list", h, "a check that guards our work")
+PATHS = STEPS.replace("name: s\n", "name: s\non:\n  pull_request:\n    paths:\n      - 'a.py'\n")
+allowed("one more path is watched, with a note beside it", good({".github/workflows/structural_tests.yml": PATHS.replace("      - 'a.py'\n", "      - 'a.py'\n      - 'b/**'   # its other half\n")},
+                                                               start={".github/workflows/structural_tests.yml": PATHS}))
 allowed("a test was added to the list", good({".github/workflows/structural_tests.yml": STEPS.replace("test_a.py \\\n", "test_a.py \\\n            test_c.py \\\n")}))
+WF = ".github/workflows/structural_tests.yml"
+SAVE = "      - if: failure()\n        run: echo save the pictures\n"
+FULL_STEPS = STEPS.replace("  web-build: {}", SAVE + "  web-build:\n    steps:\n      - run: |\n          npm ci\n          node web/tools/ts2mjs.mjs web/src/data/a.ts /tmp/a.mjs\n          node a.regression.mjs\n"
+                            "      - run: node worker/test_a.mjs && node worker/test_b.mjs")
+NEW_STEP = "      - run: python3 more.py\n"
+for name, old, new in (("a new step after the checks, before the one that only runs on failure", SAVE, NEW_STEP + SAVE), ("a new job", "  prepush-audit: {}", "  extra: {}\n  prepush-audit: {}"),
+                       ("a new website test", "          node a.regression.mjs\n", "          node a.regression.mjs\n          node web/tools/ts2mjs.mjs web/src/data/b.ts /tmp/b.mjs\n          node b.regression.mjs   # b\n"),
+                       ("a new worker test", "test_b.mjs", "test_b.mjs && node worker/test_c.mjs"),
+                       ("a new worker test between two others", "test_a.mjs", "test_a.mjs && node worker/test_c.mjs")):
+    allowed(f"a real addition: {name}", good({WF: FULL_STEPS.replace(old, new, 1)}, start={WF: FULL_STEPS}))
+for name, old, new in (("a step put first, which switches the tests' own checks off", "    steps:\n", "    steps:\n      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV\n"),
+                       ("a step told not to count", "      - run: |", "      - continue-on-error: true\n        run: |"), ("a step switched off", "      - run: |", "      - if: false\n        run: |"),
+                       ("a job that only runs after another", "  structural-tests:\n", "  structural-tests:\n    needs: extra\n"),
+                       ("a list cut short, the rest left lying below it", "test_a.py \\\n", "test_a.py; do\n          echo; done\n          for t in \\\n            test_c.py \\\n"),
+                       ("a line that swallows the next test", "          npm ci\n", "          npm ci \\\n"), ("an early way out", "          npm ci\n", "          npm ci\n          exit 0\n"),
+                       ("a new file made over one a test reads", "          node a.regression.mjs\n", "          node web/tools/ts2mjs.mjs web/src/data/easy.ts /tmp/a.mjs\n          node a.regression.mjs\n"),
+                       ("a worker test taken out for two new ones", "node worker/test_a.mjs", "node worker/test_c.mjs && node worker/test_d.mjs"), ("a worker test whose failure is forgiven", "test_b.mjs", "test_b.mjs || true"), ("a new setting for the whole file", "name: s\n", "name: s\nenv: {PYTHONOPTIMIZE: 1}\n"),
+                       ("two tests swapped for one, one added", "test_a.py \\\n", "test_c.py \\\n            test_d.py \\\n")):
+    ok(old in FULL_STEPS and new != old, name)
+    refused(f"a weakening dressed up as an addition: {name}", good({WF: FULL_STEPS.replace(old, new, 1)}, start={WF: FULL_STEPS}), "a check that guards our work")
+PY = "permissions: {}\njobs:\n  x:\n    steps:\n      - run: |\n          python3 - <<'E'\n          if off:\n              pass\n          assert ok\n          E\n"
+for name, old, new in (("a check moved under an `if` in Python written inside a step", "          assert ok", "              assert ok"), ("a line slipped into it", "          assert ok", "          node a.regression.mjs\n          assert ok")):
+    refused(f"a weakening dressed up as an addition: {name}", good({WF: PY.replace(old, new)}, start={WF: PY}), "a check that guards our work")
+refused("a path taken off the list as another goes on", good({WF: PATHS.replace("'a.py'", "'b.py'")}, start={WF: PATHS}), "a check that guards our work")
+refused("a path that shuts others out", good({WF: PATHS.replace("      - 'a.py'\n", "      - 'a.py'\n      - '!a.py'\n")}, start={WF: PATHS}), "a check that guards our work")
 allowed("a brand new check", good({"tools/future_dates.py": "x = 1\n"}))
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:\n", "    steps:\n      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV\n")}); refused("a step put first, which switches the tests' checks off", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:", "    continue-on-error: true\n    steps:")}); refused("a check told not to count", h, "a check that guards our work")
@@ -282,6 +316,7 @@ for part in ("comments", "reviews", "check-runs"):
     h = good(); h.down = part; refused(f"GitHub didn't answer about {part}", h, "could not read this pull request")
     judge(h, "--post") if part != "check-runs" else None
     ok(part == "check-runs" or h.posted[-1]["conclusion"] == "failure", "the refusal is written on the pull request")
+h = good(); h.merged = True; code, said = judge(h, "--post"); ok(code == 0 and not h.posted and "no longer open" in said, "a merged pull request keeps its last verdict")
 h = good(); judge(h, "--post"); ok(h.posted[-1]["name"] == "merge-lock" and h.posted[-1]["conclusion"] == "success" and h.posted[-1]["head_sha"] == h.head, "a pass is written on the last commit")
 
 # ── the proof, run for real on a change ──
@@ -317,6 +352,13 @@ const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input
   ['const L = {yes: "yes", no: "no"}', 'const L = {yes: "aye", no: "no"}', "aye"], ['f({kind: "a_b"})', 'f({kind: "c_d"})', ""],
   ['<p>{opt("full", "All")}</p>', '<p>{opt("full", "everything")}</p>', "everything"], ['const a = ["open"]', 'const a = ["shut"]', "shut"]];
 for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
+const hidden = ['window.addEventListener("storage", go)', 'fetch("/api/x", { method: "POST", headers: { "Content-Type": "application/json" } })', 'navigator.locks.request("bt-trouble", go)',
+  'new URLSearchParams(q).get("tab")', "localStorage.setItem(`${K}.unreadable`, v)", 'console.warn("Not saved here", `${k} is lost`, e)'];
+const shown = ['say("storage", go)', 'say({ method: "POST" })', 'fetch("/api/x", { body: "Hello there" })', 'fetch("/api/x", { headers: H }).catch(() => say("Lost it"))', "<p>{`${n}.bills`}</p>", 'i18n.get("Save")',
+  "const label = `${n}.bills`", 'console.log(setErr("Visible message"))', "localStorage.setItem(K, `${n}.bills`)", 'localStorage.setItem(`${setErr("Visible message")}`, v)', 'fetch("/api/x", { headers: { A: (label = "Please sign in") } })',
+  'fetch("/api/x", { method: say("Hello there") })', 'try { throw new Error("no luck"); } catch (e) { console.warn(e); }', 'try { throw new Error((setErr("Visible message"), "internal_failure")); } catch {}'];
+for (const c of hidden) if (texts(c).length) { console.error(c, "gave", texts(c)); process.exit(1); }
+for (const c of shown) if (!texts(c).length) { console.error(c, "gave nothing"); process.exit(1); }
 console.log("words ok " + cases.length);
 """ % ROOT
 if "--words" in sys.argv:
@@ -333,7 +375,8 @@ def after(hub):
 
 
 rules.ON = True
-FULL = [{"context": c, "integration_id": 15368} for c in (*rules.REQUIRED, "merge-lock")]
+FULL = [{"context": c, "integration_id": 777 if c == "merge-lock" else 15368} for c in (*rules.REQUIRED, "merge-lock")]
+G.APP = "777"
 h = good(); h.ruleset[2]["parameters"]["required_status_checks"] = FULL; code, said = after(h); ok(code == 0, f"a clean merge is quiet: {said}")
 h = change(CODE); h.ruleset[2]["parameters"]["required_status_checks"] = FULL; h.check("merge-lock"); code, said = after(h)
 ok(code == 1 and "merged without passing" in said and "No reviewer" in said, f"PLANTED: a forged pass is noticed after the merge: {said}")
@@ -345,6 +388,42 @@ h = good(); h.ruleset[2]["parameters"]["required_status_checks"] = FULL; git("up
 with contextlib.redirect_stdout(io.StringIO()) as out:
     code = W.main([b, git("rev-parse", "HEAD")])
 ok(code == 1 and "with no pull request" in out.getvalue(), "PLANTED: a commit straight to main")
+
+for name, change_it, say in (("the pass may come from GitHub's shared account, so from any job", lambda h: h.ruleset[2]["parameters"].update(required_status_checks=[{**c, "integration_id": 15368} for c in FULL]), "requires merge-lock"),
+                             ("the key opens on other branches", lambda h: h.key_from.append({"name": "*", "type": "branch"}), "other than main"),
+                             ("the key opens on a tag called main", lambda h: h.key_from.append({"name": "main", "type": "tag"}), "other than main"),
+                             ("the key's guard can't be read", lambda h: setattr(h, "down", "environments/"), "could not be read"),
+                             ("the lock lost its app", lambda h: setattr(G, "APP", ""), "no app of its own")):
+    h = good(); h.ruleset[2]["parameters"]["required_status_checks"] = FULL; change_it(h); code, said = after(h); ok(code == 1 and say in said, f"PLANTED: {name}: {said}")
+
+# ── writing as our own app ──
+pem = subprocess.run(["openssl", "genrsa", "2048"], capture_output=True, text=True).stdout
+calls: list = []
+G.as_app = lambda path, token, data=None: calls.append((path, token, data)) or {"id": 5, "token": "T"}
+G.APP = "777"; os.environ["MERGE_LOCK_KEY"] = pem; h = good(); judge(h, "--post")
+ok([c[0].split("/")[-1] for c in calls] == ["installation", "access_tokens", "check-runs"] and calls[2][1] == "T" and not h.posted, "the pass is written as our app, never as the shared account")
+ok(calls[1][2] == {"repositories": [G.REPO.split("/")[1]], "permissions": {"checks": "write"}}, "and with no more power than that")
+top, body, sig = calls[0][1].split(".")
+with tempfile.TemporaryDirectory() as d:
+    with open(d + "/k", "w", encoding="utf-8") as fh:
+        fh.write(pem)
+    with open(d + "/s", "wb") as fb:
+        fb.write(G.base64.urlsafe_b64decode(sig + "=="))
+    r = subprocess.run(["openssl", "dgst", "-sha256", "-prverify", d + "/k", "-signature", d + "/s"], input=f"{top}.{body}".encode(), capture_output=True)
+ok(r.returncode == 0, "the signature is good")
+for app, key, why in (("777", "", "a number but no key"), ("", pem, "a key but no number"), ("777", "half a key", "can't be used")):
+    G.APP = app; os.environ["MERGE_LOCK_KEY"] = key
+    try:
+        judge(h, "--post"); said = "nothing was said"
+    except RuntimeError as e:
+        said = str(e)
+    ok((why in said or "or a key but no number" in said) and not h.posted, f"PLANTED: {why}: {said}")
+del os.environ["MERGE_LOCK_KEY"]
+G.APP = "777"; h = good(LOOK); h.check("owner-yes", summary="patch:" + G.patch(h.head, "main")); refused("a job wrote the owner's yes from the shared account", h, "it changes how a page looks")
+h.check("owner-yes", app="our-lock", summary="patch:" + G.patch(h.head, "main")); allowed("the yes our own app wrote", h)
+G.APP = ""
+for where in ("merge-lock", "{name: merge-lock, deployment: false}", "'${{ github.head_ref }}'"):
+    refused(f"a job that reaches for the lock's key: {where}", good({".github/workflows/new.yml": f"permissions: {{}}\njobs:\n  x:\n    environment: {where}\n"}), "could reach the lock's own key")
 
 # ── our own workflows, as they are today ──
 os.chdir(ROOT)
