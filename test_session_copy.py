@@ -327,5 +327,28 @@ for change, why in (({"records_written": 4}, "a bill is missing"), ({"records_wr
     ok(len(RV.problems("20261", "20271", dict(good, **change))) == 1, f"refused: {why}")
 ok(RV.problems("20271", "20271", dict(good, session_code="20271")) and RV.problems("20261", "", good), "the live session, or an unknown one, is refused")
 
+# A carried bill's closing action is only in the next session's list (LIS, HB9, read 2026-12-30: 5 actions under 20261, 7 under 20271)
+import datetime as _dt  # noqa: E402
+def _day(text): return _dt.datetime.strptime(text, "%m/%d/%Y").date() if text else None
+def _act(day, what): return {"action": what, "date": day, "refid": "", "code": "H"}
+OWN = [_act("2/2/2026", "Subcommittee recommends continuing to 2027 (Voice Vote)"), _act("2/6/2026", "Continued to 2027 in Rules (Voice Vote)")]
+NEXT = [_act("2/2/2026", "Subcommittee recommends continuing to 2028 (Voice Vote)"), _act("2/6/2026", "Continued to 2027 in Rules (Voice Vote)"),
+        _act("7/21/2026", "Continued from last session"), _act("11/17/2026", "Left in Committee Rules")]
+LAST, IDS = {"HB9": _dt.date(2026, 11, 17), "HB1": _dt.date(2026, 2, 6), "HB2": _dt.date(2026, 11, 17)}, {"HB9": 98631, "HB1": 1, "HB2": 2}
+def _cache(): return {b: {"sig": "s", "events": list(OWN)} for b in LAST}
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, lambda i: NEXT + [_act("1/20/2027", "Reported from Rules")], _day, 150)
+ok([e["action"] for e in held["HB9"]["events"]] == [e["action"] for e in OWN + NEXT[2:]], "the closing action is added once, and nothing from 2027's own work")
+ok(held["HB1"]["events"] == OWN and (told["asked"], told["bills_completed"], told["left_to_ask"]) == (2, 2, 0), "a bill already whole is not asked for")
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, lambda i: NEXT, _day, 1)
+ok((told["asked"], told["left_to_ask"]) == (1, 1) and held["HB9"]["events"] == OWN, "the limit holds, and the rest are counted")
+def _down(i): raise OSError("LIS is down")
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, _down, _day, 150)
+ok(len(told["failed"]) == 2 and told["bills_completed"] == 0 and held == _cache(), "a failed look-up is counted and changes nothing")
+told = RV.later_actions(held, LAST, IDS, lambda i: OWN, _day, 150)
+ok(told["bills_completed"] == 0 and held["HB9"]["events"] == OWN, "a next session without the action either leaves the bill behind, so it is refused")
+
 ok(all(isinstance(C._where(s)[0], str) for s in ("VA", "PA", "CA")), "each site's sheet id is found")
 print(f"session_copy: {n} checks passed")
