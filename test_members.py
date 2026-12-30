@@ -129,6 +129,9 @@ ok(M.chamber_since([R("House", "", "2024-01-08"), R("House", "2024-01-10")], "Ho
 ok(M.chamber_since([R("House", "2018-01-10", "2024-01-09"), R("Senate", "2024-01-10")], "Senate", "2026-12-20")
    == "2024-01-10", "service in the other chamber does not count (Senator since 2024)")
 ok(M.chamber_since([R("House", "2018-01-10", "2020-01-01")], "House", "2026-12-20") == "", "not serving: blank")
+ok(M.chamber_since([R("House", "2023"), R("Senate", "2011-01-05", "2022-11-30")], "House", "2026-12-20") == ""
+   and M.chamber_since([R("House", "2022-12-01"), R("House", "2011", "2022-11")], "House", "2026-12-20") == "",
+   "a date that is only a year or month: not on record, and the bill job does not stop")
 em = M.person(va_rec | {"email": " del@house.virginia.gov "}, M.va_keys)
 ok(em.email == "del@house.virginia.gov" and M.person(va_rec, M.va_keys).email == "", "email read and trimmed")
 g = M.directory_gaps(rv)

@@ -165,6 +165,14 @@ def person(d: dict, key_fn: Callable[[dict], Set[str]]) -> Optional[Person]:
                   parties=_parties(d))
 
 
+def _full_date(text: str) -> bool:
+    try:
+        datetime.date.fromisoformat(text[:10])
+        return True
+    except ValueError:
+        return False
+
+
 def chamber_since(roles: List[Tuple[str, str, str, str]], chamber: str, today: str) -> str:
     """The first day of the member's UNBROKEN service in `chamber` up to `today` (ISO), or "" when it is not on record.
 
@@ -180,8 +188,8 @@ def chamber_since(roles: List[Tuple[str, str, str, str]], chamber: str, today: s
     import datetime as _dt
     mine = sorted((r for r in roles if r[0] == chamber), key=lambda r: (r[2] or "0000", r[3] or "9999"))
     now = [r for r in mine if (r[2] or "0000") <= today and (not r[3] or r[3] >= today)]
-    if not now:
-        return ""
+    if not now or any(d and not _full_date(d) for r in mine for d in r[2:4]):
+        return ""       # a date that is only a year or a month can't be counted from: not on record, counted like the rest
     cur = now[-1]
     while True:
         if not cur[2]:
