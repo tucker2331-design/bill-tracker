@@ -3,7 +3,7 @@ tags: [state, live]
 updated: 2026-12-30
 status: active
 answers: what fixes are built and not live yet | which bugs were found but are still waiting to be released | what order do the bug hunt fixes go in
-open_loop: seven sets of fixes are built and tested, and not live yet
+open_loop: eight sets of fixes are built and tested, and not live yet
 ---
 
 # Fixes built and waiting
@@ -13,7 +13,8 @@ Found by reading code nobody had gone back over since it shipped. Each is a patc
 | Patch | What a visitor would have seen | When |
 |---|---|---|
 | `invite_links.patch` | An old invite link that explains nothing. A removed teammate getting back in with the link they joined with | Dec 31, after the Virginia calendar change is clean (Jan 1 at the latest); not waiting for PR 437; released by the review thread |
-| `search_and_california.patch` | Names with accents not found in Search. California: the wrong latest vote on a day with several, and a hearing listed twice. The calendar's week arrows dead when next week's meetings fall early in it. A Pennsylvania committee listed twice for one day losing its second agenda. A bill or legislator's contact log cut at 200 entries. The Team page losing a new invite link, and Today keeping yesterday's date, after one failed read or one night. A member's year-only start date stopping a bill job. A yes to a position question left open on one bill saving on another. No sign-in button after one missed read, until a reload. A Virginia bill's summary never updating in an open tab | Jan 2, after Pennsylvania's Jan 1 job change has a clean run; taken back out that evening if not clean; same thread |
+| `search_and_california.reviewed.patch` (the review thread's version, with its additions) | Names with accents not found in Search. California: the wrong latest vote on a day with several, and a hearing listed twice. The calendar's week arrows dead when next week's meetings fall early in it. A Pennsylvania committee listed twice for one day losing its second agenda. A bill or legislator's contact log cut at 200 entries. The Team page losing a new invite link, and Today keeping yesterday's date, after one failed read or one night. A member's year-only start date stopping a bill job. A yes to a position question left open on one bill saving on another. No sign-in button after one missed read, until a reload. A Virginia bill's summary never updating in an open tab | Jan 2, after Pennsylvania's Jan 1 job change has a clean run; taken back out that evening if not clean; same thread |
+| `quiet_failures.patch` | Nothing on screen. After 60 days with no work on the code, GitHub would have switched off every state's jobs and their guard. A missing Virginia subcommittee meeting would not have raised the alarm. One empty Pennsylvania seat would have stopped the election results job every day | asked for a slot on Dec 30; best before Jan 13, when Virginia opens |
 | `war_room_0004.patch` | War Room entries typed on an old page | after PR 428, and the owner's yes on its words |
 | `house_agenda_fix.patch` | No bills on a Virginia House committee's meeting (340 of 341 pages read as empty) | Jan 7 |
 | `missing_columns_2027-01-07.patch` | "Not vetoed" or "no hearing" on every Virginia bill when a state file is damaged, renamed or thrown away ([[state/open_anti_patterns]] #31) | Jan 7 |
@@ -21,3 +22,5 @@ Found by reading code nobody had gone back over since it shipped. Each is a patc
 | `virginia_resolutions.patch` | Passed resolutions shown as waiting for the Governor (1,216 of 1,216 in 2026) | Jan 9, if the owner says yes to "Adopted" |
 
 **Not known:** whether anyone saved a position on the wrong bill, or came back through an old link. The team databases can only be read from Cloudflare. Two count-only queries are ready in the project's files, `bug-hunt/two_count_only_checks.sql`.
+
+**Also open:** two ways the Virginia calendar job can drop a real meeting: one LIS lists twice with no description, and a second meeting of the same body that day with the same description. Sent on Dec 30 to the thread that owns `calendar_worker.py`.
