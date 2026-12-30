@@ -74,6 +74,16 @@ export const VA: StateConfig = {
   ],
   timezone: "America/New_York",
   sessionYears: 1,
+  // A regular session in an odd year continues the even year's bills under the same numbers. Measured on Open States'
+  // files, 2018 to 2027: 206, 385, 166, 405 and 443 numbers shared, always the same bill. A special session does not:
+  // HB5001 (2020 special, then 2021) and HR601 (2024 special, then 2025) were two different bills, so it keeps its own.
+  // ASSUMES LIS's code for a regular session is the year and a 1. If that breaks, the session gets its own span: last
+  // year's stars stop showing but stay saved, and no star reaches another bill. va.regression.mjs holds the cases.
+  billNumbering: (session) => {
+    const y = /^(\d{4})1$/.exec(session)?.[1];
+    return y ? `${+y - (+y % 2)}-${+y - (+y % 2) + 1}` : session;
+  },
+  oldStarsFrom: "2026-2027",
   crossoverBySession: {
     "20261": "2026-02-17", // 2026 Regular Session — Tue Feb 17 (last day to act in house of origin)
   },

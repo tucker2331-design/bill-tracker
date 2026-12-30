@@ -1,0 +1,6 @@
+## [2026-12-30] audit | A second read of the January 1 and January 4 releases before they ship
+Read the update speeds release (January 4) and the Pennsylvania release (January 1) line by line as a second reviewer. The first had two faults, both fixed: a false outage alarm on the first day after session, and one Slack message every 15 minutes while LIS is silent. The release thread then saw that one steadily broken bill could hide a real outage; that is fixed too. The Pennsylvania release showed no fault: run on that day's files with nothing written, its 5,290 of 5,290 bills matched the live tab in every column except the member links and the time stamp.
+- **Decided:** none by the owner
+- **Learned:** an alarm that names samples needs its own fixed name for "the same problem", and a source going silent needs a different name from a few rows failing. Each fix and its day: [[state/fixes_waiting]]
+- **Ideas:** none
+- **Left over:** not covered by that run: the Pennsylvania release's member links, which need the Open States files (read only as code). Not checked: whether LIS's own page opens under the 2027 session for the 443 bills carried over from 2026 (LIS's class search said "nothing" for them under that session); that needs a Virginia lookup, and this job has used its share. No review bot has seen these patches ([[state/fixes_waiting]])

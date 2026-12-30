@@ -104,7 +104,7 @@ async function load(key: string, session: string, quiet = false) {
     // The D1 CHECK constraint makes this impossible today; if it ever happens the enum drifted -- say so.
     if (dropped) console.warn(`Positions: ${dropped} row(s) with a stance outside ${STANCES.join("/")} were not shown.`);
     set({ status: "ready", byBill: m, key });
-    trackPositioned(m.keys());   // a bill with a team position shows under Tracking (state/tracking.ts)
+    trackPositioned(session, m.keys());   // a bill with a team position shows under Tracking (state/tracking.ts)
   } catch (e) {
     console.warn(quiet ? "Positions: background re-read failed; keeping what is on screen" : "Positions: load failed", e);
     if (!quiet && snap.key === key) set({ status: "error", byBill: EMPTY, key });
@@ -161,7 +161,7 @@ export async function savePosition(session: string, bill: string, change: { stan
   if (stance || involved) {
     const moved = !old || old.stance !== stance;
     m.set(bill, { stance, involved, updatedAt: moved ? new Date().toISOString() : old.updatedAt, updatedBy: moved ? by : old.updatedBy });
-    trackPositioned([bill], true);
+    trackPositioned(session, [bill], true);
   } else m.delete(bill);
   set({ ...snap, byBill: m });
 }
