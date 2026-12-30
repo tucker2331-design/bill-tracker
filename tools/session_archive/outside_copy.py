@@ -65,6 +65,11 @@ def _print(text: str) -> str:
     return hashlib.sha256(text.strip().lower().encode("utf-8")).hexdigest()[:12]
 
 
+def shape(cell: Any) -> str:
+    """What a cell looks like without saying it: letters as a, digits as 0."""
+    return repr(re.sub(r"[A-Za-z]", "a", re.sub(r"\d", "0", str(cell)))[:60])
+
+
 def kind(name: str) -> str:
     """Which list of columns a saved tab must have; '' for the tabs that stay in Google; an unknown one is refused."""
     if STAYS.match(name):
@@ -83,9 +88,9 @@ def listed(name: str, tab: str, grid: Grid) -> Grid:
     cols = next((c for c in SHAPES[tab] if head[:len(c)] == c and all(C._own_note(x) or STAMP.match(str(x)) for x in head[len(c):])), None)
     if cols is None:
         raise Private(f"'{name}' does not have exactly the columns on the list")
-    wide = next((i for i, r in enumerate(grid[1:], 2) if len(r) > len(cols)), 0)
-    if wide:
-        raise Private(f"'{name}' row {wide} has a cell beyond its columns")
+    beyond = [f"row {i}, column {j}: {shape(c)}" for i, r in enumerate(grid[1:], 2) for j, c in enumerate(r[len(cols):], len(cols) + 1) if not STAMP.match(str(c))]
+    if beyond:
+        raise Private(f"'{name}' has {len(beyond)} cell(s) beyond its columns: {'; '.join(beyond[:12])}")
     out = {cols.index(c) for c in LEFT_OUT.get(tab, ())}
     return C.tidy([grid[0]] + [["" if i in out else c for i, c in enumerate(r)] for r in grid[1:]])
 
