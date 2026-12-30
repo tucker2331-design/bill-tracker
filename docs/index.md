@@ -62,6 +62,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[knowledge/campaign_finance_source]] — ELECT bulk CSVs (1999→now) replace VPAP; the "go to the agency, not the aggregator" rule
 - [[knowledge/election_results_sources]] — **Elections section of the legislator page (owner 2026-12-20: keep it until a state has no viable source).** PA: OpenElections precinct CSVs (structured; licence + accuracy checks left). VA: official ELECT hosts not reachable here; OpenElections VA stale at 2020; Wikipedia is text → not for the page.
 - [[workflow/branching_rules]] — when to reuse vs create a branch (PR state decides)
+- [[workflow/how_do_i]] — the everyday commands: read the live sheets, run a test or a job, ship a change, where keys live
 - [[workflow/push_and_pr]] — after every commit: push, open PR, return link
 - [[workflow/deploy_cloudflare_pages]] — **how each site is published (Cloudflare Workers), which pushes rebuild it, and how to skip the needless builds**
 - [[workflow/source_miss_visibility]] — mandatory rule: no silent fallback on a source miss
