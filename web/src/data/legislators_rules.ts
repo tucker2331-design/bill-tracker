@@ -238,8 +238,15 @@ function chamberMatches(word: string, chamber: string, labels: Record<string, st
   return names.some((n) => n === word || n.startsWith(word) || `${n[0]}d` === word);
 }
 
+/**
+ * Text as a search compares it: lower case, accents dropped, and the curly apostrophe a phone types made straight. So
+ * "perez" finds Sasha Pérez and "O’Mara" finds O'Mara. Only for comparing; names are always shown as the source has them.
+ */
+export const searchText = (s: string): string =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[\u2018\u2019\u02BC]/g, "'").toLowerCase();
+
 export function findMembers(list: Legislator[], query: string, labels: Record<string, string> = {}): Legislator[] {
-  const q = query.trim().toLowerCase();
+  const q = searchText(query.trim());
   if (!q) return [];
   const serving = list.filter((l) => l.serving);
   const dq = districtQuery(q);
@@ -250,7 +257,7 @@ export function findMembers(list: Legislator[], query: string, labels: Record<st
   }
   const words = q.split(/\s+/);
   return serving
-    .filter((l) => { const n = l.name.toLowerCase(); return words.every((w) => n.includes(w)); })
+    .filter((l) => { const n = searchText(l.name); return words.every((w) => n.includes(w)); })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

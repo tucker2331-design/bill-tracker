@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { APP_NAME, REQUIRE_SIGN_IN } from "../config";
-import { initSignIn, useAuthReady, useIdentity } from "../state/auth";
+import { initSignIn, whenSignInLoads, useAuthReady, useIdentity } from "../state/auth";
 import { hasInviteInHash } from "../state/team";
 import { STATE } from "../states";
 
@@ -34,7 +34,8 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
       if (alive) setFailed(e?.message || "Sign-in is unavailable right now.");
     });
     return () => { alive = false; };
-  }, [open, ready]);
+  }, [open, ready, failed]);
+  useEffect(() => (failed && !open ? whenSignInLoads(() => setFailed(null)) : undefined), [failed, open]);
 
   if (open) return <>{children}</>;
   if (!ready) {

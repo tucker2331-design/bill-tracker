@@ -43,23 +43,28 @@ export function typeLabel(t: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-const _cache = new Map<string, Promise<SummaryResult>>();
+// Cached per session and bill (bill numbers start over each session), and per EPOCH (state/live.ts), like every other tab the workers write: an open page asks again after a new
+// worker cycle or after being away, so LIS's newer summary shows without a reload.
+const _cache = new Map<string, { epoch: number; p: Promise<SummaryResult> }>();
+const _lastGood = new Map<string, SummaryResult>();
 
-export function loadSummary(bill: string): Promise<SummaryResult> {
+export function loadSummary(sessionCode: string, bill: string, epoch: number): Promise<SummaryResult> {
   const id = bill.replace(/\s/g, "").toUpperCase();
   if (!/^[A-Z]+\d+$/.test(id)) return Promise.resolve({ status: "unavailable" });   // never interpolate junk into a query
-  const hit = _cache.get(id);
-  if (hit) return hit;
-  const p = _load(id).catch((e) => {
+  const key = `${sessionCode}|${id}`;
+  const hit = _cache.get(key);
+  if (hit && hit.epoch === epoch) return hit.p;
+  const p: Promise<SummaryResult> = _load(id).catch((e) => {
     console.warn(`Summaries: read failed for ${id}`, e);
     return { status: "unavailable" } as SummaryResult;
   }).then((r) => {
+    if (r.status !== "unavailable") { _lastGood.set(key, r); return r; }
     // an "unavailable" answer (a 503, a tab that does not exist yet, a thrown read) must not stick for the
     // session: evict it so reopening the bill retries (Codex #240). Real answers stay cached.
-    if (r.status === "unavailable") _cache.delete(id);
-    return r;
+    if (_cache.get(key)?.p === p) _cache.delete(key);
+    return _lastGood.get(key) ?? r;   // a re-read that fails keeps what the person was reading
   });
-  _cache.set(id, p);
+  _cache.set(key, { epoch, p });
   return p;
 }
 

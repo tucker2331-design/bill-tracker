@@ -6,7 +6,7 @@ export default async ({ page, base, shot }) => {
   const yes = async (label) => { await page.click(`.pos-ask button:has-text("${label}")`); await page.waitForSelector(".pos-ask", { state: "detached" }); };
   const pick = async (meaning) => { await page.click(".pos-now .gtoggle"); await page.click(`.pos-opt:has-text("${meaning}")`); };
   await page.goto(`${base}/war-room`, { waitUntil: "networkidle" });
-  const HREF = await page.locator("a.wl-card").first().getAttribute("href");   // the first live bill on the list, in any state
+  const [HREF, NEXT] = await page.locator("a.wl-card").evaluateAll((x) => x.slice(0, 2).map((e) => e.getAttribute("href")));   // the first live bill on the list, in any state
   console.log(`  bill ${HREF}`);
   await page.goto(base + HREF, { waitUntil: "networkidle" });
   must(await now() === "No position set", "a new bill has no position");
@@ -26,6 +26,12 @@ export default async ({ page, base, shot }) => {
   must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the phone page doesn't scroll sideways");
   await page.locator(".pos").scrollIntoViewIfNeeded(); await shot("bill_page_phone");
   await page.setViewportSize({ width: 1280, height: 900 });
+  // a question left open on one bill must not follow the person to another: a yes there would change the wrong bill
+  const go = async (h) => { await page.evaluate((x) => { history.pushState({}, "", x); dispatchEvent(new PopStateEvent("popstate")); }, h); await page.waitForTimeout(400); };
+  await go(NEXT); await go(HREF); await page.click(".pos-inv");
+  must(await page.locator(".pos-ask").count() === 1, "a question is open on the first bill");
+  await page.goBack(); await page.waitForTimeout(400);
+  must(page.url().endsWith(NEXT) && await page.locator(".pos-ask").count() === 0, "Back to the other bill closes it");
   await page.goto(`${base}/war-room`, { waitUntil: "networkidle" });
   await page.click('.wl-head button:has-text("Involved")'); await page.waitForTimeout(500);
   await shot("list_involved");

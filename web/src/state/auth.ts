@@ -20,7 +20,7 @@
 //     reload or a long break keeps you signed in. If the session cannot be created (D1 down) we keep the token
 //     and behave exactly as before: degraded, never locked out.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { GOOGLE_CLIENT_ID } from "../config";
 import { START_WAITS_S, retryableStatus, withRetry } from "../data/retry";
@@ -120,6 +120,7 @@ function readClaims(jwt: string): { email?: string; name?: string; given_name?: 
 }
 
 let scriptPromise: Promise<void> | null = null;
+const SCRIPT_WAITS_S = [1, 2];   // short: where an extension blocks Google the person is told after 3 seconds
 // Google's library warns that repeated initialize() calls mean "only the last instance will be used", which
 // is the kind of last-writer-wins behaviour that produces an unreproducible sign-in bug. React StrictMode
 // re-runs effects in dev, so this WILL happen without a guard. Initialise once per page.
@@ -128,17 +129,21 @@ let initialised = false;
 /** Load Google's script once. Rejects on failure so the caller can say "sign-in unavailable" out loud. */
 function loadGsi(): Promise<void> {
   if (scriptPromise) return scriptPromise;
-  scriptPromise = new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${GSI_SRC}"]`)) return resolve();
+  // A tab that opens before the network is up misses the first read: try again before saying anything. A failure is not
+  // kept, so the next ask (the network back, or a return to the tab) starts over instead of needing a reload.
+  scriptPromise = withRetry(loadScriptOnce, () => false, SCRIPT_WAITS_S).catch((e) => { scriptPromise = null; throw e; });
+  return scriptPromise;
+}
+function loadScriptOnce(): Promise<void> {
+  return new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = GSI_SRC;
     s.async = true;
     s.defer = true;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Google sign-in script failed to load"));
+    s.onerror = () => { s.remove(); reject(new Error("Google sign-in script failed to load")); };
     document.head.appendChild(s);
   });
-  return scriptPromise;
 }
 
 /**
@@ -176,6 +181,16 @@ export async function initSignIn(target: HTMLElement): Promise<void> {
   g.accounts.id.renderButton(target, { theme: "outline", size: "large", text: "signin_with" });
 }
 
+/** After sign-in could not load: ask again when the network comes back or the person returns to the tab, and call
+ *  `ready` once it loads. Until then what is on screen stays. Returns the way to stop. */
+export function whenSignInLoads(ready: () => void): () => void {
+  let on = true;
+  const stop = () => { on = false; window.removeEventListener("online", ask); window.removeEventListener("focus", ask); };
+  const ask = () => { loadGsi().then(() => { if (on) { stop(); ready(); } }, (e) => console.warn("sign-in still unavailable:", e)); };
+  window.addEventListener("online", ask); window.addEventListener("focus", ask);
+  return stop;
+}
+
 /** The slice of Google Identity Services this file uses — typed, so a renamed call fails the build, not the user. */
 interface GsiId {
   initialize: (o: Record<string, unknown>) => void;
@@ -201,24 +216,16 @@ export function signOut(): void {
 
 /** Whether the existing-session check has finished. */
 export function useAuthReady(): boolean {
-  const [r, setR] = useState<boolean>(ready);
-  useEffect(() => {
-    readyListeners.add(setR);
-    void restoreSession();
-    return () => { readyListeners.delete(setR); };
-  }, []);
-  return r;
+  useEffect(() => { void restoreSession(); }, []);
+  return useSyncExternalStore(onReady, () => ready);
 }
+const onReady = (l: () => void) => { readyListeners.add(l); return () => { readyListeners.delete(l); }; };
 
 /** Current identity, re-rendering on sign-in/out. */
 export function useIdentity(): Identity | null {
-  const [id, setId] = useState<Identity | null>(current);
-  useEffect(() => {
-    listeners.add(setId);
-    return () => { listeners.delete(setId); };
-  }, []);
-  return id;
+  return useSyncExternalStore(onIdentity, () => current);
 }
+const onIdentity = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 /**
  * `fetch` with the bearer token attached.

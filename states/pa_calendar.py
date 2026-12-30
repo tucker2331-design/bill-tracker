@@ -69,16 +69,26 @@ def meeting_rows(meetings: Iterable[dict], roster_display: Dict[str, str], bill_
                                                         # chamber's feed) the roster does not list: a rename/new room
              "calendar_no_bills_not_from_source": 0}    # a "no bills listed" card whose raw Bills field was NOT empty
     seen = set()
+    meetings = list(meetings)
+
+    def key_of(m: dict) -> tuple:
+        return (m["date"], roster_display.get(m["committee"].upper()) or m["committee"], m["time"])
+    entries: Dict[tuple, List[dict]] = {}
+    for m in meetings:
+        entries.setdefault(key_of(m), []).append(m)
     for m in meetings:
         if not m["date"]:
             stats["calendar_meeting_dates_unreadable"] += 1
             continue   # counted: an undatable meeting cannot be placed on a day
         name = roster_display.get(m["committee"].upper())
-        key = (m["date"], name or m["committee"], m["time"])
+        key = key_of(m)
         if key in seen:
-            stats["calendar_meetings_duplicate"] += 1   # the same agency meeting in both chambers' feeds
-            continue   # counted: written once
+            # The same agency meeting in both chambers' feeds, or a committee listed twice for one day at "Call of Chair". Written once,
+            # with the bills of every entry: a second agenda dropped here would lose its bills without a word.
+            stats["calendar_meetings_duplicate"] += 1
+            continue
         seen.add(key)
+        same = entries[key]
         if name is None:
             stats["calendar_meetings_not_a_committee"] += 1   # an agency, or a committee the roster does not list
             # A chamber committee is named by its chamber in that chamber's own feed ("HOUSE APPROPRIATIONS" in the
@@ -91,14 +101,14 @@ def meeting_rows(meetings: Iterable[dict], roster_display: Dict[str, str], bill_
         base = dict(Date=m["date"], Time=m["time"], SortTime=_sort_time(m["time"]), Committee=name,
                     Source="PA committee schedule RSS", Origin=ORIGIN_MEETING, ScheduleClass="committee")
         bills = []
-        for ref in m["bills"]:
+        for ref in dict.fromkeys(r for x in same for r in x["bills"]):
             b = A.normalize_bill_ref(ref)
             if b is None or b not in bill_ids:
                 stats["calendar_agenda_bills_unmatched"] += 1   # counted; written as the source spells it
             bills.append(b or ref)
         if not bills:
             stats["calendar_meetings_without_bills"] += 1
-            if m.get("bills_raw", ""):   # the source listed something, yet no bill row: never a silent empty card
+            if any(x.get("bills_raw", "") for x in same):   # the source listed something, yet no bill row: never a silent empty card
                 stats["calendar_no_bills_not_from_source"] += 1
             rows.append(_row(**base, DiagnosticHint="no_bills_listed"))
         for i, b in enumerate(bills, 1):

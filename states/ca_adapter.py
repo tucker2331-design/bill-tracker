@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import collections
 import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import session_gate
 
@@ -85,6 +85,26 @@ def _seat(seat_of: Dict[Tuple[str, str], Tuple[str, str, str]], author: Optional
     if author is None:
         return ("", "", "")
     return seat_of.get(((author["HOUSE"] or "").upper()[:1], author["NAME"]), ("", "", author["NAME"]))
+
+
+def latest_votes(rows: Iterable[dict]) -> Dict[str, dict]:
+    """BILL_ID -> its latest vote. VOTE_DATE_TIME holds only the day, and the file is not in vote order (AB1830,
+    2026-08-13: vote 2 is listed before vote 1). So: the last vote at each place that day by the source's own
+    VOTE_DATE_SEQ, then, between places, the one the source recorded last (TRANS_UPDATE), because a sequence number
+    counts votes at one place only. Assumes two committees' votes are recorded in the order they were taken; the source
+    has no other field for it. Pure."""
+    def seq(v: dict) -> Tuple[str, int]:
+        return (v["VOTE_DATE_TIME"], int(v["VOTE_DATE_SEQ"] or 0))
+    place: Dict[Tuple[str, str], dict] = {}
+    for v in rows:
+        k = (v["BILL_ID"], v["LOCATION_CODE"])
+        if k not in place or seq(v) >= seq(place[k]):
+            place[k] = v
+    out: Dict[str, dict] = {}
+    for (bid, _loc), v in place.items():
+        if bid not in out or (v["VOTE_DATE_TIME"], v["TRANS_UPDATE"]) >= (out[bid]["VOTE_DATE_TIME"], out[bid]["TRANS_UPDATE"]):
+            out[bid] = v
+    return out
 
 
 def committee_names(ex: Export) -> Dict[str, str]:
@@ -170,11 +190,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
                 {"A": "House", "S": "Senate"}.get(lg["HOUSE_TYPE"], ""), "".join(ch for ch in lg["DISTRICT"] if ch.isdigit()),
                 lg.get("LAST_NAME") or lg["AUTHOR_NAME"])
     sponsor_seats: Dict[str, List[Tuple[str, str, str]]] = {}
-    votes: Dict[str, dict] = {}
-    for sv in ex.rows("BILL_SUMMARY_VOTE_TBL"):
-        k = sv["BILL_ID"]
-        if k in bills and sv["VOTE_DATE_TIME"] >= votes.get(k, {}).get("VOTE_DATE_TIME", ""):
-            votes[k] = sv
+    votes = latest_votes(sv for sv in ex.rows("BILL_SUMMARY_VOTE_TBL") if sv["BILL_ID"] in bills)
     # a committee's house, from every history row that names it (the structural truth the code-prefix rule is checked on)
     for rows_ in hist.values():
         for h in rows_:
@@ -184,9 +200,16 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     agenda, _dup = agenda_index(ex.rows("COMMITTEE_AGENDA_TBL"), today.isoformat())
     hearings: Dict[str, List[dict]] = collections.defaultdict(list)
     hearing_src, hearing_table_absent = hearing_rows(ex, agenda, today.isoformat())
+    set_for = set()          # the source lists a bill twice for one hearing at times (1 of 922 on the 2025-26 sample)
+    listed_twice = 0
     for ch in hearing_src:
         d = _date(ch["HEARING_DATE"])
+        slot = (ch["BILL_ID"], ch["LOCATION_CODE"], d)
         if ch["BILL_ID"] in bills and d >= today.isoformat():
+            if slot in set_for:
+                listed_twice += 1       # shown once, and counted
+                continue
+            set_for.add(slot)
             hearings[ch["BILL_ID"]].append({"date": d, "committee": coms.label(ch["LOCATION_CODE"]),
                                             "time": slot_time(agenda.get((ch["LOCATION_CODE"], d)))})
     unclassified: Dict[str, int] = collections.Counter()
@@ -321,6 +344,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
         "universe_count": len(bills),
         # 1 = no COMMITTEE_HEARING_TBL.dat and no committee meeting scheduled from today (a new session's first weeks)
         "hearing_table_absent": int(hearing_table_absent),
+        "hearings_listed_twice": listed_twice,
         # history rows naming a bill BILL_TBL does not hold (current session, regular) — a structural join miss
         "in_history_not_in_universe": sorted(orphans)[:50],
         "in_history_not_in_universe_count": len(orphans),
