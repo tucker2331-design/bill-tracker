@@ -2,7 +2,7 @@
 tags: [workflow, review, quality]
 updated: 2026-12-30
 status: active
-open_loop: The lock reports but does not block yet. Left: the words check counts a text format name (`normalize("NFD")`, pull request 453) as words on screen, so it would ask the owner for nothing; setting it up (below), then require `merge-lock` on main and set `ON = True` in `tools/merge_lock/rules.py`.
+open_loop: The lock reports but does not block yet. Left: the words check counts a text format name (`normalize("NFD")`, pull request 453) as words on screen, so it would ask the owner for nothing (fixed and tested; the patch is `merge-lock/words-check-nfd.patch` in the project's files, for the next lock change); setting it up (below), then require `merge-lock` on main and set `ON = True` in `tools/merge_lock/rules.py`.
 answers: how do we know every change was reviewed | why can't I merge | what does merge-lock check | how does the owner say yes to a change | what if the review bots are out of quota | how do I ship an urgent fix | can a thread get around the lock
 ---
 
