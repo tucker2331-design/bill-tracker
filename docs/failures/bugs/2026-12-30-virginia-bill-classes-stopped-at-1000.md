@@ -1,0 +1,7 @@
+## [2026-12-30] Virginia's bill classes stopped at the first 1,000 bills, and the first fix did not work
+Labels: VA · bills · assumed · looking
+**What was wrong.** The class ("Commending Resolution", "Legislation") keeps ceremonial bills apart from real ones. LIS gives at most 1,000 bills per answer. The fix of 2026-12-20 asked for page 2, 3 and 4, tested only against a pretend LIS that has pages. The real one ignores the page number, so 1,000 of 2026's 3,645 bills had a class. Our own notes had recorded that in July (#113 in [[failures/assumptions_audit]]).
+**Who saw it.** Nobody yet: 2027 has under 1,000 bills until about mid-January. `class_missing` would have warned.
+**Fix.** `bill_tracker.fetch_bill_classes` asks for its own bills by number, 1,000 at a time, the way LIS's own screens do. **Proof on LIS, 2026-12-30:** old and new code side by side on the live 2027 list: all 118 bills that had a class keep the same one, and the 443 carried over from 2026 get theirs. On 2026: 3,637 of 3,645, and all 1,000 known before are the same. LIS does not list the other 8 ([[knowledge/lis_api_reference]]). A group that fails costs only its own bills. Same number of calls. Test: `test_bill_class_pages.py`, whose pretend LIS now ignores the page number too.
+Also: `class_missing` left out every bill marked carried over, so a finished session's own 446 would never have been counted. It now goes by whether LIS lists the bill under this session.
+**Rule.** A fix for how a source behaves is proven on the source, not on our imitation of it.

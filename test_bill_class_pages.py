@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""LegislationClass paging (audit #192). Offline, fake LIS.
+"""Every bill gets its LegislationClass, however many there are (audit #192). Offline, fake LIS.
 
 Measured 2026-12-14 (VA bill job log, session 20261): "LegislationClass: 1000 of 3645 bills classified". LIS caps a
-page at PageSize; the job read page 1 only, so 2,645 bills showed ungrouped all session."""
+answer at PageSize; the job read page 1 only, so 2,645 bills showed ungrouped all session. Asking for page 2 did not
+help (2026-12-30): LIS ignores the page number. The bills are asked for by number instead."""
 import json
 import sys
 
@@ -29,53 +30,60 @@ class Resp:
 
 
 class LIS:
-    """Pages like LIS: PageSize rows per call. ignore_page=True models a LIS that ignores PageNumber."""
-    def __init__(self, n, ignore_page=False, fail_on=None):
+    """Like LIS (measured 2026-12-30): answers the bills NAMED in the request, at most PageSize of them, and ignores
+    PageNumber. A bill can come back twice, as LIS really does (1,122 rows for 1,000 bills)."""
+    def __init__(self, n, ignore_list=False, fail_on=None):
         self.rows = [{"LegislationNumber": f"HB{i}", "LegislationClass": "Legislation"} for i in range(1, n + 1)]
-        self.ignore_page, self.fail_on, self.calls = ignore_page, fail_on, 0
+        self.ignore_list, self.fail_on, self.calls = ignore_list, fail_on, 0
 
     def post(self, url, headers=None, json=None, timeout=None):
         import json as _j
         self.calls += 1
-        pg = _j.loads(headers["X-Pagination"])
-        if pg["PageNumber"] == self.fail_on:
+        if self.calls == self.fail_on:
             return Resp(None, status=503)
-        lo = 0 if self.ignore_page else (pg["PageNumber"] - 1) * pg["PageSize"]
-        return Resp({"Legislations": self.rows[lo:lo + pg["PageSize"]]})
+        named = {x.strip() for f in json.get("LegislationNumbers") or [] for x in f["LegislationNumber"].split(",")}
+        rows = [r for r in self.rows if self.ignore_list or not named or r["LegislationNumber"] in named]
+        if not rows:
+            return Resp(None, status=204)
+        rows = rows[:_j.loads(headers["X-Pagination"])["PageSize"]]
+        return Resp({"Legislations": rows + rows[:3]})
+
+
+def bills(n):
+    return [f"HB{i}" for i in range(1, n + 1)]
+
+
+def read(lis, asked):
+    cls, not_listed, groups, note = bt.fetch_bill_classes(lis, "20261", asked)
+    return len(cls), groups, lis.calls, note, len(not_listed)
 
 
 print("a full session (3,645 bills, as 20261)")
-lis = LIS(3645)
-cls, pages, note = bt.fetch_bill_classes(lis, "20261", 3645)
-check("every bill classified (was 1,000)", len(cls), 3645)
-check("four pages, four calls", (pages, lis.calls), (4, 4))
-check("no note", note, "")
+check("every bill classified in four calls (was 1,000 bills)", read(LIS(3645), bills(3645)), (3645, 4, 4, "", 0))
+print("an exact multiple, and a small session")
+check("2,000 bills: two calls", read(LIS(2000), bills(2000)), (2000, 2, 2, "", 0))
+check("300 bills: one call", read(LIS(300), bills(300)), (300, 1, 1, "", 0))
+check("no bills: no call", read(LIS(300), []), (0, 0, 0, "", 0))
 
-print("an exact multiple: 2,000 bills")
-lis = LIS(2000)
-cls, pages, note = bt.fetch_bill_classes(lis, "20271", 2000)
-check("all 2,000; the empty third page ends it", (len(cls), lis.calls), (2000, 3))
+print("bills LIS lists under their old session (carried over)")
+check("have no class and are named as not listed here; not an error", read(LIS(1000), bills(1443)), (1000, 2, 2, "", 443))
 
-print("a small session (300 bills, as 20262)")
-lis = LIS(300)
-check("one call", (len(bt.fetch_bill_classes(lis, "20262", 300)[0]), lis.calls), (300, 1))
+print("LIS ignores the list and sends whatever it likes")
+n, groups, calls, note, gone = read(LIS(3645, ignore_list=True), bills(3645)[1000:])
+check("nothing we did not ask for is used", n, 0)
+check("and says so, for every group; no bill is taken as carried from it", (note.count("LIS ignored the list"), gone), (3, 0))
 
-print("LIS ignores PageNumber (returns page 1 again)")
-lis = LIS(3645, ignore_page=True)
-cls, pages, note = bt.fetch_bill_classes(lis, "20261", 3645)
-check("stops at the repeat; keeps page 1", (len(cls), pages), (1000, 1))
-check("and says so", "LIS ignored PageNumber" in note, True)
+print("one group fails")
+n, groups, calls, note, gone = read(LIS(3645, fail_on=2), bills(3645))
+check("only its own bills go without", (n, groups, calls), (2645, 3, 4))
+check("they count as missing, not as carried", gone, 0)
+check("and it is named", note, "group 2: HTTP 503, not a JSON object")
 
-print("page 2 fails")
-lis = LIS(3645, fail_on=2)
-cls, pages, note = bt.fetch_bill_classes(lis, "20261", 3645)
-check("keeps what was read (fail-open)", (len(cls), pages), (1000, 1))
-check("and names the page", note.startswith("page 2: HTTP 503"), True)
-
-print("the loop is bounded by the universe")
-lis = LIS(10_000)
-bt.fetch_bill_classes(lis, "20261", 1500)
-check("1,500 bills -> at most 2 pages asked", lis.calls, 2)
+print("which bills without a class are a problem")
+recs = [{"bill": b, "legislation_class": c} for b, c in (("HB1", "Legislation"), ("HB2", ""), ("HB3", ""), ("HB4", ""))]
+meta = {"HB2": {"carried_over": True}, "HB3": {"carried_over": True}, "HB4": {"carried_over": False}}
+check("carried in from last session: counted apart; its own bill that moves on, and any other: missing",
+      bt.class_gaps(recs, meta, {"HB2", "HB4"}), {"class_missing": 2, "class_missing_carried": 1})
 
 if FAILURES:
     print(f"\nFAILED {len(FAILURES)}: {FAILURES}")

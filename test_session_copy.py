@@ -321,10 +321,18 @@ laid = RV.grid(golden["sample"] if isinstance(golden["sample"], list) else list(
 ok(laid[0].index(json.dumps({"session_code": "20261"})) == 26 and C.session_in(laid, "session_code") == "20261", "laid out as the live tab: the summary at AA1")
 good = {"session_code": "20261", "universe_count": 5, "records_written": 5, "history_behind_lis": 0}
 ok(RV.problems("20261", "20271", good) == [], "a whole list of a finished session may be saved")
-for change, why in (({"records_written": 4}, "a bill is missing"), ({"records_written": 0, "universe_count": 0}, "no bills at all"),
+for change, why in (({"records_written": 4}, "a bill is missing"),
+                    ({"records_written": 0, "universe_count": 0}, "no bills at all"),
                     ({"session_code": "20271"}, "LIS answered for another session"), ({"history_behind_lis": 3}, "bills lack their latest action"),
                     ({"history_behind_lis": None}, "nobody knows how many do")):
     ok(len(RV.problems("20261", "20271", dict(good, **change))) == 1, f"refused: {why}")
+def _classed(n, blank=()): return [{"bill": f"HB{i}", "legislation_class": "" if f"HB{i}" in blank else "Legislation"} for i in range(n)]
+ok(RV.class_problems(_classed(1000), set(), "") == [], "every bill has its class")
+ok(RV.class_problems(_classed(1000, {"HB7"}), {"HB7"}, "") == [], "one LIS was asked for and does not list: saved as unknown")
+ok(RV.class_problems(_classed(1000, {"HB7", "HB8"}), {"HB7"}, "")[0].startswith("1 of 1000 bills lack their class, such as ['HB8']"), "one LIS lists without a class is refused, and named")
+ok(len(RV.class_problems(_classed(1000), set(), "group 2: HTTP 503")) == 1 and len(RV.class_problems(_classed(9), None, "")) == 1, "a list not read whole is refused")
+gone = {f"HB{i}" for i in range(11)}
+ok(len(RV.class_problems(_classed(1000, gone), gone, "")) == 1, "LIS leaving out more than 1% is a broken list, refused")
 ok(RV.problems("20271", "20271", dict(good, session_code="20271")) and RV.problems("20261", "", good), "the live session, or an unknown one, is refused")
 
 # A carried bill's closing action is only in the next session's list (LIS, HB9, read 2026-12-30: 5 actions under 20261, 7 under 20271)
