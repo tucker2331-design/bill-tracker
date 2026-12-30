@@ -55,7 +55,7 @@ Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record 
 | Transcripts: go on with "Watch this bill" (House video, opens at your bill)? | none | [[testing/committee_transcripts]] |
 | Data jobs and research scripts name this repository when they contact outside sites: keep, or use a plain name? | none | [[knowledge/pa_bill_history_xml]] |
 | Set `OWNER_EMAILS` on each site: until then nobody can approve a request or make an invite link | next new teammate | [[ideas/state_admin_role]] |
-| **Virginia calendar would show no bill actions from January 13:** let it use the actions the bill job already has, and ring when floor days have none? Same-day speed is a second question | Jan 13 | [[state/open_anti_patterns]] #22 |
+| **Virginia calendar would show no bill actions from January 13:** let it use the actions the bill job already has, and ring when floor days have none? (Votes showing the same afternoon: fix built, planned Jan 10, [[state/fixes_waiting]]) | Jan 13 | [[state/open_anti_patterns]] #22 |
 | Pennsylvania's 2027 votes on member pages need the new Open States file link (goes in `legislators/pa_job.py`). Until then the pages show no 2027 votes; nothing breaks | after Jan 5, once Open States lists the session | [[knowledge/session_rollover_2026_27]] |
 | Show dead carried-over bills as one folded line? | none | [[ideas/carryover_session_display]] |
 | Allow the finished 2027 Virginia session to be read, or member pages lose it when 2028 opens | Nov 2027 | [[state/open_anti_patterns]] #25 |
