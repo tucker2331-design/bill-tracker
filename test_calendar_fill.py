@@ -2,7 +2,9 @@
 """The calendar's bill actions when LIS's HISTORY.CSV is frozen (open_anti_patterns #22). Offline; real rows of HB1016,
 HB111 and SB102 (2026 and 2027 sessions), trimmed."""
 import datetime
+import glob
 import json
+import re
 import sys
 
 import pandas as pd
@@ -52,8 +54,11 @@ check("only actions newer than the file, plus every action of a bill it lacks", 
     ("SB102", "7/21/2026", "S Continued from last session"), ("SB102", "11/17/2026", "S Left in Finance and Appropriations"),
     ("SB102", "11/18/2026", "Governor's Action Deadline")]))
 check("the file's own rows are untouched", out[COLS].head(2).values.tolist(), FILE.values.tolist())
+check("PLANTED: nothing rides on the table, or pandas copies it again for every row read and the run takes hours", (out.attrs, len(cw.FILLED_EVENTS)), ({}, n))
 again, n2, _ = cw.fill_history_from_bill_events(out[COLS].copy(), grid(), "20271")
 check("a file that has them already gains nothing", (n2, len(again)), (0, 7))
+check("no job hangs data on a table that way", [f for f in glob.glob("*.py") + glob.glob("states/*.py") if re.search(r"\.attrs\b", open(f, encoding="utf-8").read())
+                                                and not f.startswith("test_")], [])
 check("an empty file still gives a calendar", cw.fill_history_from_bill_events(pd.DataFrame(), grid(), "20271")[1], 6)
 check("another session's actions never enter", cw.fill_history_from_bill_events(FILE.copy(), grid("20261"), "20271")[1], 0)
 check("an unreadable saved row is counted",

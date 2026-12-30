@@ -1861,6 +1861,11 @@ def _event_date(text):
         return None
 
 
+# The actions the last fill added: (bill, event). Kept here and never in the table's `attrs`: pandas copies attrs again for every row it reads,
+# so a run's time grew with the square of the actions (2,269 of them: 73 s for work that takes 0.6 s; hours by February). Found 2026-12-30.
+FILLED_EVENTS = []
+
+
 def fill_history_from_bill_events(df_past, grid, session_code):
     """Add the actions LIS's HISTORY.CSV is missing. Returns (frame, rows_added, unreadable_cache_rows).
 
@@ -1870,6 +1875,7 @@ def fill_history_from_bill_events(df_past, grid, session_code):
     to LIS. If the file starts moving again its rows win and these fall away (strictly newer only).
 
     ASSUMES the bill job is running: when it is not, its own Health reading and heartbeat say so."""
+    FILLED_EVENTS.clear()
     cache, unreadable = bill_events_fill.load_cache(grid, session_code)
     if df_past.empty:
         df_past = pd.DataFrame(columns=["Bill_id", "History_date", "History_description", "History_refid"])
@@ -1895,7 +1901,7 @@ def fill_history_from_bill_events(df_past, grid, session_code):
                            **({refid_col: r} if refid_col else {})}
                           for b, d, t, r, e in rows], columns=[*cols, ACTION_CODE_COL, SENT_TO_COL, POINTS_AT_COL])
     out = pd.concat([df_past, added], ignore_index=True) if len(df_past) else added
-    out.attrs["filled_events"] = [(b, e) for b, _d, _t, _r, e in rows]
+    FILLED_EVENTS.extend((b, e) for b, _d, _t, _r, e in rows)
     return out, len(rows), unreadable
 
 
@@ -7096,7 +7102,7 @@ def run_calendar_update():
                               status="CRITICAL", category="DATA_ANOMALY", severity="CRITICAL", dedup_key="calendar_actions_behind")
         print(f"🧩 {_filled} action(s) HISTORY.CSV lacks were added from {bill_events_fill.EVENTS_TAB}; "
               f"{_compared - len(_behind)} of {_compared} bills are as new as their own page.")
-        _lost = bill_events_fill.places_unknown(df_past.attrs.get("filled_events", []), lambda c: COMMITTEE_CODE_MAP.get(c, ""),
+        _lost = bill_events_fill.places_unknown(FILLED_EVENTS, lambda c: COMMITTEE_CODE_MAP.get(c, ""),
                                                 lambda n: COMMITTEE_ID_TO_CODE.get(n, ""))
         source_miss_counts["bills_place_unknown"] = len(_lost)
         if _lost:
