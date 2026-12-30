@@ -54,7 +54,10 @@ LEFT_OUT = {"Legislators": ("Offices (JSON)", "Email")}        # members' phone 
 STAYS = re.compile(r"^(?:C7_1a_\w+|NY \S+ .+|Sheet1)$")          # an old internal test, a state with no site, and the workbook's empty first tab
 STAMP = re.compile(r"^(?:|verified:\d{5}|ADJOURNED|ACTIVE|ONLINE|\d{0,5}|[0-9a-f]{64}|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$")   # what our own jobs stamp beside the columns
 LOOK = {"email": re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "phone": re.compile(r"(?<![\d.])(?:\+?1[ .-]?)?(?:\(\d{3}\) ?|\d{3}[ .-])\d{3}[ .-]\d{4}(?!\d)")}
-ALLOWED: Dict[str, str] = {}     # fingerprint of the found text: why it may stay
+# fingerprint of the found text: why it may stay. Read 2026-12-30: contact lines the state itself printed in its public meeting notices
+ALLOWED: Dict[str, str] = {
+    "78e32ccff05a": "an organization's address in one 2025 Virginia meeting notice", "35c5dfb4c450": "its phone number, in the same notice",
+    "fc50386d28c8": "a Virginia Senate office address, in one meeting notice of 2025 and one of 2026"}
 
 
 class Private(RuntimeError):
