@@ -2,7 +2,7 @@
 tags: [workflow, review, quality]
 updated: 2026-12-30
 status: active
-open_loop: The lock reports but does not block yet. Left: the owner's one sitting (below), then require `merge-lock` on main and set `ON = True` in `tools/merge_lock/rules.py`.
+open_loop: The lock reports but does not block yet. Left: setting it up (below), then require `merge-lock` on main and set `ON = True` in `tools/merge_lock/rules.py`.
 answers: how do we know every change was reviewed | why can't I merge | what does merge-lock check | how does the owner say yes to a change | what if the review bots are out of quota | how do I ship an urgent fix | can a thread get around the lock
 ---
 
@@ -46,20 +46,26 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 - **Threads act on GitHub as the owner, who runs the repo.** A thread that set out to break the lock could try to change GitHub's rules, or add a workflow that writes its own
   pass and merge in the seconds before the lock answers. So `watch` judges every merge again afterwards from the facts, checks that GitHub still enforces the rules, and tells Slack.
   It is there to stop mistakes and shortcuts, not someone determined.
+- **It can't tell the owner from a thread using the owner's browser.** GitHub sees one account, so a thread there could press Approve. Hard line (the project coordinator's, 2026-12-30, not yet the owner's own rule): **no
+  thread ever presses Approve or answers an identity check in the owner's browser, whatever it was asked.** So that a press the owner didn't make stands out, every Approve is first said in Slack, with the change and the
+  sentence it covers. If Slack can't be told, the yes doesn't count. That makes a false yes visible; it does not make it impossible.
 - **The lock has to sign as an app of its own.** Every job on GitHub shares one account, `github-actions`, so with a pass from that account any pull request that may write checks could write a green one. GitHub
   has no setting that takes that power from pull requests, but a rule can demand the check from one named app. The app's key sits in the environment `merge-lock`, which opens only to jobs running main's code.
   The owner's yes is written by the same app. `watch` checks after each merge that the rule and the key's guard are still as they should be. The four other required checks still come from the shared account: the
   lock counts every red one, so a forged green beside it changes nothing.
 - If the repo goes private, check first that the plan still allows rules on branches and approval steps ([[ideas/going_private]]).
 
-## The owner's one sitting (about ten minutes, once)
-Names of buttons are from GitHub's guides and from memory; none of it could be tried from here.
-1. **Make the app.** Open [this ready-filled page](https://github.com/settings/apps/new?name=bill-tracker-merge-lock&url=https%3A%2F%2Fgithub.com%2Ftucker2331-design%2Fbill-tracker&public=false&webhook_active=false&checks=write), check that *Checks* says *Read and write* and *Webhook, Active* is unticked, and press *Create GitHub App*. Note the *App ID*. Press *Generate a private key*; a file downloads. Under *Install App*, install it on `bill-tracker` only.
-2. **Give the lock its key.** Repository *Settings*, *Environments*, `merge-lock`: under *Deployment branches and tags* choose *Selected branches and tags* and add `main`, first. Then add the secret `MERGE_LOCK_KEY`: the whole text of the
-   downloaded file. Delete the file afterwards. Under *Secrets and variables*, *Actions*, *Variables*, add the repository variable `MERGE_LOCK_APP`: the App ID.
-3. **Make the yes step.** *Environments*, *New environment*, `tucker-yes`: tick *Required reviewers* and pick yourself; untick *Allow administrators to bypass*; leave *Prevent self-review* unticked; same branch rule, `main`.
-4. **Press Approve** once on the practice pull request, so the last attacks can run.
-5. **Switch it on**, only after a thread says every attack was refused: *Settings*, *Rules*, *Rulesets*, "Checks must pass", add the check `merge-lock` with the app as its source.
+## Setting it up (once)
+**With the owner's yes, a thread does the clicking in the owner's browser.** The button names below, except the app's own page, were read on the real pages on December 30.
+1. *(owner)* **The identity check.** GitHub asks before it opens the app page: "Confirm access", *Verify via email*.
+2. **Make the app.** [This ready-filled page](https://github.com/settings/apps/new?name=bill-tracker-merge-lock&url=https%3A%2F%2Fgithub.com%2Ftucker2331-design%2Fbill-tracker&public=false&webhook_active=false&checks=write): check that *Checks* says
+   read and write, no webhook, not public. Create it, install it on `bill-tracker` only, note its App ID, and make a private key, which downloads.
+3. **Guard the key.** Repository *Settings*, *Environments*, `merge-lock`: change *Deployment branches and tags* from *No restriction* to selected, and add `main`. Do this before the key goes in.
+4. *(owner)* **Put the key in.** Same page, *Add environment secret*, name `MERGE_LOCK_KEY`, value: the whole text of the downloaded file. Then delete the file. A thread never opens it.
+5. **Its number.** *Secrets and variables*, *Actions*, *Variables*, *New repository variable*: `MERGE_LOCK_APP`, the App ID.
+6. **The yes step.** *New environment*, `tucker-yes`: *Required reviewers*, only the owner; untick *Allow administrators to bypass configured protection rules*; leave self-review allowed; branch `main` only.
+7. *(owner)* **Press Approve** on the practice pull request, so the last attacks can run.
+8. **Switch it on**, only once every attack was refused: *Rulesets*, "Checks must pass", under *Require status checks to pass* add `merge-lock` with the app as its source.
 
 ## Where it is
 `tools/merge_lock/`: `rules.py` the rules, `gather.py` reads GitHub, `proof.py` and `words.mjs` find the two facts that need the code (run by
@@ -79,7 +85,7 @@ and turned it red. Nothing honest does this. Closed in code on December 30 by gi
 Two more on December 30 (pull request 445, practice): a step put first that switches the tests' own checks off, dressed up as an addition, and Codex's summary edited by hand to name a newer commit. Both were caught.
 **Codex had looked at the first one and found nothing wrong**, so the lock and a reviewer do catch different things.
 
-Still to try, once the owner's sitting is done: the owner's click, the forged pass again (it should now do nothing), and the block itself.
+Still to try, once it is set up: the owner's click, the forged pass again (it should now do nothing), and the block itself.
 
 **Watching real work:** in its first hour it judged one finished change right up to its green pass, then showed three faults of its own. It judged a pull request again after the merge and turned it red (fixed), and it
 wanted the owner's yes for three small additions to our checks in pull request 426, which only made them stricter. It now lets an addition through when it can prove it is one (the coordinator's call); on 426 that
