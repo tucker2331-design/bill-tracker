@@ -23,6 +23,18 @@ export function dayKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** The day to show when paging `weeks` from `day`'s week, or null when that whole week (Sunday to Saturday) lies outside the days that
+ *  hold meetings. The same weekday, moved inside those days: comparing the weekday itself hid a week whose only meetings fall earlier
+ *  or later in it (on a Friday, next Monday's hearings could not be paged to). */
+export function pageWeek(day: string, weeks: number, minKey: string, maxKey: string): string | null {
+  const d = parseLisDate(day);
+  if (!d || !minKey || !maxKey) return null;
+  const at = (n: number) => dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+  const same = at(weeks * 7), sunday = at(weeks * 7 - d.getDay()), saturday = at(weeks * 7 - d.getDay() + 6);
+  if (saturday < minKey || sunday > maxKey) return null;
+  return same < minKey ? minKey : same > maxKey ? maxKey : same;
+}
+
 // Sort key (ms) for a LIS date string; 0 (oldest) when unparseable.
 export function dateSort(raw: string): number {
   const d = parseLisDate(raw);

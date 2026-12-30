@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { formatDate, legislativeDay, legislativeInstant } from '/tmp/dates.mjs';
+import { formatDate, legislativeDay, legislativeInstant, pageWeek } from '/tmp/dates.mjs';
 const east = 'America/New_York', west = 'America/Los_Angeles';
 const instant = new Date('2027-01-01T05:30:00Z');
 assert.equal(legislativeDay(instant, east), '2027-01-01');
@@ -26,4 +26,13 @@ assert.equal(legislativeInstant('2027-01-14', 9 * 60 + 30, west).toISOString(), 
 assert.equal(legislativeInstant('2027-03-14', 9 * 60, east).toISOString(), '2027-03-14T13:00:00.000Z');  // clocks moved that morning
 assert.equal(legislativeInstant('2027-03-13', 23 * 60, east).toISOString(), '2027-03-14T04:00:00.000Z');  // and not yet the night before
 assert.equal(legislativeInstant('2027-02-31', 60, east), null);
-console.log('22 date/legislative-clock regressions passed');
+// Paging weeks: a week with a meeting anywhere in it can be reached; one wholly outside the days that hold meetings can't.
+// Friday Jan 15, the last meeting on Tuesday Jan 19, the first on Wednesday Jan 6.
+assert.equal(pageWeek('2027-01-15', 1, '2027-01-06', '2027-01-19'), '2027-01-19');
+assert.equal(pageWeek('2027-01-11', -1, '2027-01-06', '2027-01-19'), '2027-01-06');
+assert.equal(pageWeek('2027-01-13', -1, '2027-01-06', '2027-01-19'), '2027-01-06');
+assert.equal(pageWeek('2027-01-19', 1, '2027-01-06', '2027-01-19'), null);
+assert.equal(pageWeek('2027-01-06', -1, '2027-01-06', '2027-01-19'), null);
+assert.equal(pageWeek('2027-03-10', 1, '2027-01-06', '2027-04-19'), '2027-03-17');   // across the clock change
+assert.equal(pageWeek('2027-01-15', 1, '', ''), null);
+console.log('29 date/legislative-clock regressions passed');

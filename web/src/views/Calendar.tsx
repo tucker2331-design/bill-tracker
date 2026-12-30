@@ -6,7 +6,7 @@ import { CROSSOVER_BY_SESSION, type Meeting } from "../data/calendar";
 import { useCalendar } from "../state/useCalendar";
 import { CalendarStale } from "../components/common";
 import { useBillFilter, filterWords, filterMeetings } from "../state/filter";
-import { parseLisDate, dayKey, formatDate, legislativeDay } from "../data/dates";
+import { parseLisDate, dayKey, formatDate, legislativeDay, pageWeek } from "../data/dates";
 import { Info, SourcesFoot } from "../components/Sources";
 import { SOURCES } from "../data/sources";
 
@@ -198,14 +198,8 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
   const weekKeys = new Set(weekDays.map(dayKey));
 
   // Week nav, clamped to the data range so we never page into an empty void beyond the session.
-  const prevKey = dayKey(addDays(focusedDate, -7));
-  const nextKey = dayKey(addDays(focusedDate, 7));
-  const canPrev = !!cal.minKey && prevKey >= cal.minKey;
-  const canNext = nextKey <= cal.maxKey;
-  const shiftWeek = (delta: number) => {
-    const k = dayKey(addDays(focusedDate, delta * 7));
-    if (k >= cal.minKey && k <= cal.maxKey) setFocusedDay(k);
-  };
+  const prevKey = pageWeek(dayKey(focusedDate), -1, cal.minKey, cal.maxKey);
+  const nextKey = pageWeek(dayKey(focusedDate), 1, cal.minKey, cal.maxKey);
   const jumpTo = (key: string | null) => { if (key) setFocusedDay(key); };
 
   // Mini-month grid (compact): 6×7 from the Sunday on/before the 1st. Browsing the mini does NOT change the
@@ -231,9 +225,9 @@ export function Calendar({ bills, sessionCode, onOpen, calRefresh = 0 }: {
       {error && <CalendarStale why={error} />}
       <div className="cal-top">
         <div className="cal-nav">
-          <button className="cal-step" onClick={() => shiftWeek(-1)} disabled={!canPrev} aria-label="Previous week">‹</button>
+          <button className="cal-step" onClick={() => jumpTo(prevKey)} disabled={!prevKey} aria-label="Previous week">‹</button>
           <h2 className="cal-title">{weekLabel}<Info src={SOURCES.meetings} /></h2>
-          <button className="cal-step" onClick={() => shiftWeek(1)} disabled={!canNext} aria-label="Next week">›</button>
+          <button className="cal-step" onClick={() => jumpTo(nextKey)} disabled={!nextKey} aria-label="Next week">›</button>
           <span className="muted cal-count">{weekMeetingCount.toLocaleString()} meeting{weekMeetingCount === 1 ? "" : "s"} this week{filter.active ? ` · ${filterWords(filter)}` : ""}</span>
         </div>
         <div className="cal-actions">
