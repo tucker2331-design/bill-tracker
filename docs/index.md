@@ -23,6 +23,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[state/status_archive_2026H1]] — frozen pre-B-1 history (accuracy + product narrative through 2026-07-06); reference only
 - [[state/next_session]] — ⚠️ ARCHIVED (S-6): stale duplicate "what's next"; superseded by current_status
 - [[state/fixes_waiting]] — fixes built and tested, not live yet, and when each goes out
+- [[state/joining_january_fixes]] — where the waiting January fixes clash, and what to keep when joining them
 - [[state/open_anti_patterns]] — known silent failures still in the code
 - [[state/resolved_anti_patterns]] — the fixed ones, numbers unchanged; reference only
 - [[state/health_gauge_calibration_plan]] — ⚠️ ARCHIVED: the June 2026 plan for the Health gauges; reference only
