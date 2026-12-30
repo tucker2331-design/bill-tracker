@@ -68,5 +68,5 @@ Not tried on GitHub yet: the owner's click (its approval step doesn't exist), a 
 **Watching real work:** in its first hour it judged one finished change right up to its green pass, then showed three faults of its own. It judged a pull request again after the merge and turned it red (fixed), and it
 wanted the owner's yes for three small additions to our checks in pull request 426, which only made them stricter. It now lets an addition through when it can prove it is one (the coordinator's call); on 426 that
 settles the two workflows, and it would still ask about `prepush_audit.py`, where a function was added and a line reworded.
-The bug hunt thread found the third: on pull request 437 it counted 12 new texts though no page gained a word. Event names, request settings and errors that only reach the console no longer count. Three code words still do (`gaveup`,
-`unreached`, `unknown`); written `like_this` they would not.
+The bug hunt thread found the third: on pull request 437 it counted 12 new texts though no page gained a word. Event names, request settings and errors that only reach the console no longer count. Three code words (`gaveup`,
+`unreached`, `unknown`) and one storage key still do; written `like_this` they would not.

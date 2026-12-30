@@ -29,15 +29,19 @@ function inCode(n, file) {
 const inside = (n, box) => { for (let at = n; at; at = at.parent) if (at === box) return true; return false; };
 const nearest = (n, is) => { let at = n.parent; while (at && !is(at)) at = at.parent; return at; };
 
-/** Words only the browser reads: an event's name, a lock's name, a page address's setting, how a request is made. Known by where they sit. */
+/** Words only the browser reads: an event's name, a lock's name, the name something is saved under, a page address's setting, how a request is made. Known by where they sit. */
 function browserOnly(n, file) {
   const call = nearest(n, (x) => ts.isCallExpression(x) || ts.isFunctionLike(x));
   if (!call || !ts.isCallExpression(call)) return false;
   const f = call.expression.getText(file), [first, second] = call.arguments;
-  if (/\.(add|remove)EventListener$/.test(f) || f === "navigator.locks.request" || /^new URLSearchParams\(.*\)\.(get|has)$/s.test(f)) return first === n;
+  if (/\.(add|remove)EventListener$/.test(f) || /^localStorage\.(get|set|remove)Item$/.test(f) || f === "navigator.locks.request" || /^new URLSearchParams\(.*\)\.(get|has)$/s.test(f)) return first === n;
   if (!/^(fetch|apiFetch)$/.test(f) || !second || !ts.isObjectLiteralExpression(second)) return false;
   return second.properties.some((p) => ts.isPropertyAssignment(p) && ["method", "headers", "cache", "mode", "credentials"].includes(p.name.getText(file)) && inside(n, p));
 }
+
+/** Only a value read out: a text, `e`, `e.message`, or a template of those. Anything that runs or keeps something is not. */
+const plain = (a) => ts.isStringLiteralLike(a) || ts.isIdentifier(a) || (ts.isPropertyAccessExpression(a) && ts.isIdentifier(a.expression))
+  || (ts.isTemplateExpression(a) && a.templateSpans.every((s) => plain(s.expression)));
 
 /** A `try` whose `catch` does nothing with the error but write it to the console. */
 function quiet(t) {
@@ -45,7 +49,7 @@ function quiet(t) {
   if (!c || (v && !ts.isIdentifier(v))) return false;
   let ok = true;
   const look = (n) => {
-    if (ts.isCallExpression(n) && /^console\.\w+$/.test(n.expression.getText())) return;
+    if (ts.isCallExpression(n) && /^console\.\w+$/.test(n.expression.getText())) { n.arguments.filter((a) => !plain(a)).forEach(look); return; }
     if (v && ts.isIdentifier(n) && n.text === v.text) ok = false;
     ts.forEachChild(n, look);
   };
@@ -102,10 +106,7 @@ function textsOf(file, all) {
       const own = shownAt(n, file);
       const word = /^[\p{L}'’-]+[.…!?]?$/u.test(n.text) && !/\p{Ll}\p{Lu}/u.test(n.text);          // one plain word, not aCodeName or a_code_name
       if (own || /\s/.test(n.text.trim()) || (word && (!inCode(n, file) || /^\p{Lu}\p{Ll}/u.test(n.text)))) put(n.text);
-    } else if (ts.isTemplateExpression(n)) {
-      const t = [n.head.text, ...n.templateSpans.map((s) => "{}" + s.literal.text)].join("");
-      if (shownAt(n, file) || !/^\{\}\.[a-z]+$/.test(t)) put(t);          // `${key}.unreadable` is a name something is saved under
-    }
+    } else if (ts.isTemplateExpression(n)) put([n.head.text, ...n.templateSpans.map((s) => "{}" + s.literal.text)].join(""));
     ts.forEachChild(n, visit);
   };
   visit(file);

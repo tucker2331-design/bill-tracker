@@ -346,9 +346,10 @@ const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input
 for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
 const F = 'async function send() { throw new Error("no luck"); }\\n', G = 'export function read() { throw new Error("no luck"); }';
 const hidden = ['window.addEventListener("storage", go)', 'fetch("/api/x", { method: "POST", headers: { "Content-Type": "application/json" } })', 'navigator.locks.request("bt-trouble", go)',
-  'new URLSearchParams(q).get("tab")', "put(`${K}.unreadable`, v)", 'async function a() { try { throw new Error("no luck"); } catch (e) { console.warn("lost", e); } }',
+  'new URLSearchParams(q).get("tab")', "localStorage.setItem(`${K}.unreadable`, v)", 'async function a() { try { throw new Error("no luck"); } catch (e) { console.warn("lost", e); } }',
   F + 'async function a() { try { await send(); } catch (e) { console.warn("lost", e); } }', F + 'async function a() { try { await navigator.locks.request("x_y", send); } catch { b(); } }'];
-const shown = ['say("storage", go)', 'say({ method: "POST" })', 'fetch("/api/x", { body: "Hello there" })', 'fetch("/api/x", { headers: H }).catch(() => say("Lost it"))', "<p>{`${n}.bills`}</p>", 'i18n.get("Save")',
+const shown = ['say("storage", go)', 'say({ method: "POST" })', 'fetch("/api/x", { body: "Hello there" })', 'fetch("/api/x", { headers: H }).catch(() => say("Lost it"))', "<p>{`${n}.bills`}</p>", "const label = `${n}.bills`", "localStorage.setItem(K, `${n}.bills`)", 'async function a() { try { throw new Error("no luck"); } catch (e) { console.log(setErr(e.message)); } }',
+  'async function a() { try { throw new Error("no luck"); } catch (e) { console.log(last = e); } }', 'i18n.get("Save")',
   'async function a() { try { throw new Error("no luck"); } catch (e) { setErr(e.message); } }', F + 'async function a() { try { return send(); } catch (e) { console.warn(e); } }',
   F + 'async function a() { try { await send(); } catch (e) { console.warn(e); throw e; } }', F + 'async function a() { try { await send(); } catch (e) { console.warn(e); } }\\nasync function b() { await send(); }',
   F + 'async function a() { try { go(async () => { await send(); }); } catch (e) { console.warn(e); } }', F + 'async function a() { try { x(); } catch { await send(); } }', F + "const again = send;",
