@@ -3,7 +3,7 @@
 
 What runs, and nothing else:
   * rows   = venue_fix's rebuild (ballot-count venue, case law #146 -- NEVER the text-derived venue);
-  * model  = booster_2027.predict_boosted (arm C), the exact code pinned by frozen/prereg_2027_even_inputs.json --
+  * model  = booster_2027.predict_boosted (arm C), the exact code pinned by frozen/prereg_2027_filed_only.json --
              the pinned hashes are re-checked before anything is served, and a mismatch serves NOTHING;
   * a CALL = |p - .5| >= .31 (the pre-registered edge); otherwise "cant_call". No AI checklist (Standard #3).
   * evidence per member = the counts the model was fed, as k-of-n (P26): this patron's bills, this room,
@@ -32,9 +32,10 @@ os.environ["VENUE_FIX"] = "1"                      # before content_votes is imp
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import venue_fix as VF                             # noqa: E402  points first_vote's caches at the VENUE_FIX rows
 import first_vote as FV                            # noqa: E402
+import blend_2027 as BL                            # noqa: E402
 import booster_2027 as BC                          # noqa: E402
 
-SPEC = os.path.join(HERE, "frozen", "prereg_2027_even_inputs.json")
+SPEC = os.path.join(HERE, "frozen", "prereg_2027_filed_only.json")
 CALL_EDGE = 0.31                                   # pre-registered: a call only when |p - .5| >= .31
 TAB = "War_Room_Calls"
 HEADER = ["Bill", "Session", "Room", "VoteDate", "Ballots", "YesNeeded", "CalledYes", "CalledNo", "CantCall",
@@ -153,6 +154,9 @@ def main(argv):
         print("⚠️ [DATA_ANOMALY] [serve_calls] the replay differs from the frozen expectation; served counts are the "
               "replay's own (computed from the served calls), and the difference is stamped in the summary.")
     if "--dry" in argv:
+        _, t = bill_rows(te, BL.predict_online(tr, te, vd))        # the lock holds both versions' figures; a trial run is where they come from
+        print(json.dumps({"without the booster (arm B_fixed)": {"ballots": t["ballots"], "called": t["yes"] + t["no"], "called_right": t["right"],
+                                                                 "votes_with_calls": t["votes_with_calls"], "votes_mostly_wrong": t["votes_mostly_wrong"]}}))
         return 0
     if not os.environ.get("GCP_CREDENTIALS"):
         print("❌ [serve_calls] GCP_CREDENTIALS unset -- cannot write the tab.")

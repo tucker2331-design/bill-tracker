@@ -1,12 +1,24 @@
 ---
 tags: [testing, calibration, prediction, party, committee]
-updated: 2026-12-28
+updated: 2026-12-30
 status: active
 answers: how will the other party vote on my bill next | which bills are hard to predict and can we do better | does it matter who voted yes in committee | does amending a bill win over the other party | will Republicans turn on my bill | will Democrats turn on my bill | which members should I call after the committee vote | does a member who voted no in committee vote no on the floor | does learning from older sessions help | does updating the forecast during the session help
 open_loop: works, not on the site; demo waiting for the owner (tools/design_mocks/desktop/war_room_next_stop.html); going live needs it rebuilt on LIS codes, not action wording; and `next_party_vote.py score2027` scores the locked forecast after the 2027 session
 ---
 
 # How will each party vote the next time? (2026-12-26)
+
+> **Corrected 2026-12-30: the gain is real but smaller than the tables below say.** Our bill list was copied after each session, so its titles, twins and co-sponsors held a little of the result ([[testing/first_vote]], "The corrected scores"). On bills as filed (`filed_only.py`):
+>
+> | Hard bills, other party | Below | As filed |
+> |---|---|---|
+> | Side called right, today's vote only, then ours | 70.1% to 73.5% (z 5.7) | **69.6% to 72.8% (z 4.5)** |
+> | 2024, 2025, 2026 (z) | 2.8, 2.9, 4.2 | 3.7, 1.3, 2.6 |
+> | At 70% sure | 86% of 883 | 85% of 795 |
+> | Learning again each week | 73.8% to 74.8% (z 5.1) | 72.9% to 73.1% (z 4.1): better chances, hardly more sides right |
+> | A member's next vote, 2025 and 2026 | 93.3%, 93.6% | 93.3%, 93.6% (floor calls 97.0%, 96.8%) |
+>
+> The lift no longer passes in 2025 alone. After the 2027 session, `filed_only.py score2027` scores both locked forecasts on bills as filed.
 
 Owner: *"im thinking of the bills that r really hard for us to predict rn"* and *"keep trying stuff"*. The transcript studies learned from about 1,500
 hearings with captions. This one learns from **every committee approval since 2023: 12,771**, with no AI and no transcripts.
@@ -114,7 +126,7 @@ chamber's committee, because many bills pass the floor in a block with no vote o
 So: **name members for a floor vote; for a money committee show only the committee's own chance** ([[testing/money_committee]]). An average hides this, so any member forecast
 must also be counted by vote. Giving the member model the money committee's chance helped but did not cure it.
 
-**The calls already on the site** (a bill's first vote, `serve_calls.py`, 2026 replay run again 2026-12-26 without writing): right on 13,365 of 14,070 (95.0%; **corrected 2026-12-30 to 12,005 of 12,894, 93.1%**, [[testing/first_vote]]), and most calls wrong on 78 of 1,767
+**The calls already on the site** (a bill's first vote, `serve_calls.py`, 2026 replay run again 2026-12-26 without writing): right on 13,365 of 14,070 (95.0%; **corrected 2026-12-30 to 12,125 of 13,064, 92.8%**, [[testing/first_vote]]), and most calls wrong on 78 of 1,767
 votes (4.4%). Sound, so nothing changes there; the count is now in every run. The replay is 26 calls off its locked numbers (14,096), 4 off in October. The locked code is the same; the likely
 cause is the numpy version fixed this month (not proven).
 

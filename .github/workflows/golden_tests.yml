@@ -161,6 +161,7 @@ jobs:
             test_bill_class_pages.py \
             test_pa_bill_tracker.py \
             test_session_memory.py \
+            test_recommended.py \
             test_summary_memory.py \
             tools/calibration/test_transcript_party.py \
             tools/calibration/test_committee_hearings.py \

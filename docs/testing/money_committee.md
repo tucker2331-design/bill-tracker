@@ -1,6 +1,6 @@
 ---
 tags: [testing, calibration, prediction, committee, fiscal]
-updated: 2026-12-26
+updated: 2026-12-30
 status: active
 answers: will the money committee kill my bill | will my bill pass the other chamber | will the governor veto my bill | if my bill is on the agenda will it be heard | what time will my bill come up | why did my bill die in Finance after everyone voted yes | which bills does Senate Finance shelve
 open_loop: works, not on the site; a demo is the next step, and `money_committee.py score2027` scores the locked forecast after the 2027 session
@@ -21,6 +21,9 @@ approved ([[testing/transcript_prediction]] "Third study"). Nothing here needs a
 - **Last step:** does the policy hearing's talk (cost words, who spoke) add to the best version? 2026 only, five folds.
 
 ## Result: yes, this one can be forecast (2026-12-26)
+
+> **Run again 2026-12-30 on bills as filed** ([[testing/first_vote]], "The corrected scores"): gain +0.045 instead of +0.053, z 7.4 instead of 8.1, ranks right 0.71 instead of 0.75. It stands, a little weaker. Senate Finance alone z 6.8, House Appropriations 3.1.
+> "50 to 70%" came out at 56%. The cost estimate still adds nothing provable (z 1.0 and 1.2). The tables below are the first run.
 
 `tools/calibration/money_committee.py`. 2,936 bills, 2020 to 2026; 2,299 scored, each from earlier years only.
 Source: Open States action records for Virginia ([[knowledge/openstates_bulk_va]]).

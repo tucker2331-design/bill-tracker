@@ -1,0 +1,92 @@
+{
+ "arms": {
+  "B_fixed": {
+   "fn": "blend_2027.predict_online",
+   "note": "recommended: the same forecast without the booster step",
+   "rows": "VENUE_FIX"
+  },
+  "C_fixed": {
+   "fn": "booster_2027.predict_boosted",
+   "rows": "VENUE_FIX"
+  },
+  "reference_fixed": {
+   "depth": 6,
+   "fn": "gbm.GBM",
+   "lr": 0.03,
+   "rounds": 260,
+   "rows": "VENUE_FIX"
+  }
+ },
+ "code_sha256": {
+  "blend_2027.py": "4ff7b04a1101030c20972094307b6a3876d0baf88a1ea102ff628bacdb6854f7",
+  "booster_2027.py": "d2c05e8c7aa53b44c228a85ef3d1b330ea208bef78a85e0cc35017db884d07c4",
+  "content_votes.py": "262c880e787eca27fe4da40ee7b92553e2d3cd046b6292af2ff570ad00eef956",
+  "first_vote.py": "0e9568deb6846e0e2e85858d4103526bd043134b6df3ceeb431c36a43497c758",
+  "gbm.py": "6112966ff67d61e9f3687dfdd48eafb5e237e5fce166f7dd9027790a84dec099",
+  "subject_labels.json": "a9db824c235ab0378cdffd89e6be153025710a6bcbe67e4c78bb0549cd803097",
+  "summary_memory.py": "2091118617746ec5a4b54a28d5d9d5f00a5aa79f21b1dc25c15c93358a120911",
+  "text_party.py": "63c37d47830a0d09437af470f53a7d32a4f7b28b2971b43ca7bf78832233c698",
+  "venue_fix.py": "e9bc5341e445840a1cc01d8579e56bf353ba6b67b4a47e5e3eb50c5eee537302"
+ },
+ "expected_from_2025_2026": {
+  "repeat": {
+   "call_wrong": 939,
+   "calls": 13064,
+   "n": 22163
+  },
+  "repeat_B_fixed": {
+   "call_wrong": 943,
+   "calls": 13042,
+   "n": 22163
+  }
+ },
+ "expected_note": "the 2026 replay as run on GitHub, where the district files can be read (dry runs); repeat is C_fixed, the version the page shows until PR 421",
+ "frozen_on": "2026-12-30",
+ "pairs_with_sha256": {
+  "prereg_2027_even_inputs.json": "8175de794bb04ef2de24b49cc962124f99a5fd8c24fd8b1bc41e13e92a0d6ff4",
+  "prereg_2027_venuefix.json": "0467645247f7572bb79782e4395c7dd8d7b910dc4e8464db15602dd71ff28a44"
+ },
+ "primary": "member accuracy, hardest third (|p-.5| < .31), calls and wrong calls -- B_fixed and C_fixed vs reference_fixed, and B_fixed vs C_fixed",
+ "rows": "as prereg_2027_even_inputs.json, with first_vote.merged_later, twins by filed text and summary_memory.as_filed; train_rows_sha256 and with_full_member_records are without the district inputs, which were not reachable here",
+ "test_year": 2027,
+ "train_rows_sha256": "0c729a76bf69bcb880675be1a5e91b32e16a4a0cff882fcc9db35d1b9af1c21d",
+ "venue_rule": {
+  "floor_min": 30,
+  "room_max": 22
+ },
+ "why": "The even-inputs rows still held four things written after the result: 'identical to' and 'incorporated into' sentences and title lines in filed summaries, sponsors gained by a later merger, and twins matched on rewritten titles (docs/testing/first_vote.md, 2026-12-30). Same settings, rows as filed.",
+ "with_full_member_records": {
+  "B_fixed": {
+   "2025": {
+    "calls": 10813,
+    "hard": 0.6816,
+    "member": 0.8237,
+    "votes": 18285,
+    "wrong": 845
+   },
+   "2026": {
+    "calls": 13357,
+    "hard": 0.6561,
+    "member": 0.8166,
+    "votes": 22587,
+    "wrong": 969
+   }
+  },
+  "C_fixed": {
+   "2025": {
+    "calls": 11124,
+    "hard": 0.6781,
+    "member": 0.8253,
+    "votes": 18285,
+    "wrong": 890
+   },
+   "2026": {
+    "calls": 13347,
+    "hard": 0.654,
+    "member": 0.8157,
+    "votes": 22587,
+    "wrong": 965
+   }
+  }
+ }
+}
