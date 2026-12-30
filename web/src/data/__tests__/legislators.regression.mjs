@@ -7,7 +7,7 @@
  */
 import {
   parseLegislatorsGrid, LEGISLATORS_HEADER, billsOf, originOf, outOfCommittee, passedChamber, becameLaw,
-  repeatCosigners, sponsorsTheySign, crossPartyBills, seatsOf, idsOf, kOfN, MIN_SHARED, findMembers, districtQuery, patronShort, seatOptions,
+  repeatCosigners, sponsorsTheySign, crossPartyBills, seatsOf, idsOf, kOfN, MIN_SHARED, findMembers, searchText, districtQuery, patronShort, seatOptions,
 } from "/tmp/legislators_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
@@ -151,6 +151,13 @@ is("a name, any word order, any case", ids(findMembers(dirList, "able ann")), ["
 is("a name fragment", ids(findMembers(dirList, "hill")), ["2002"]);
 is("only serving members", ids(findMembers(dirList, "ely")), []);
 is("blank finds nothing", findMembers(dirList, "  "), []);
+// Real names, 2026-12-30: 6 California members have an accent or an apostrophe in their name, 5 in Pennsylvania, 3 in Virginia.
+const spelled = [["3001", "Sasha Pérez"], ["3002", "María Elena Durazo"], ["3003", "Jenn O'Mara"], ["3004", "Mark González"]]
+  .map(([id, name]) => ({ ...r.byId.get("1003"), id, name, district: "9" }));
+is("typed without its accent", [ids(findMembers(spelled, "Sasha Perez")), ids(findMembers(spelled, "maria durazo"))], [["3001"], ["3002"]]);
+is("typed with its accent, whole or as letter plus mark", [ids(findMembers(spelled, "Pérez")), ids(findMembers(spelled, "Pe\u0301rez"))], [["3001"], ["3001"]]);
+is("a phone's curly apostrophe", ids(findMembers(spelled, "O\u2019Mara")), ["3003"]);
+is("a bill's sponsor compares the same way", searchText("AB 1 Housing Mark González").includes(searchText("GONZALEZ")), true);
 is("a bill number finds no member", ids(findMembers(dirList, "HB 72")), []);
 is("two words before the number is not a district", districtQuery("house rules 3"), null);
 

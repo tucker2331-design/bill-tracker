@@ -92,6 +92,27 @@ r2, c2 = ca_adapter.run_intake(ca_pubinfo.Export(os.path.join(SAMPLE, "pubinfo_s
 check("records are stamped as of the export, not as of our check",
       all(r["data_as_of_utc"] == "2026-11-18T05:23:00Z" for r in r2) and c2["checked_at_utc"] == "2026-11-18T21:00:00Z")
 
+# --- the latest vote of a day, and a hearing the source lists twice (bug hunt, 2026-12-30) ---------------------------
+_votes = list(ex.rows("BILL_SUMMARY_VOTE_TBL"))
+_latest = ca_adapter.latest_votes(_votes)
+_top = [v for v in _votes if v["BILL_ID"] == "202520260AB1830" and v["VOTE_DATE_TIME"][:10] == "2026-08-13"]
+check("the sample still lists AB1830's second vote before its first (the case this rule is for)",
+      [v["VOTE_DATE_SEQ"] for v in _top] == ["2", "1"], str(_top))
+check("the latest vote of a day at one place is the source's last by number, not the last in the file",
+      _latest["202520260AB1830"]["VOTE_DATE_SEQ"] == "2", str(_latest["202520260AB1830"]))
+check("two committees on one day: the vote recorded last, though both are numbered 1, in either file order",
+      all(ca_adapter.latest_votes(vs)["202520260AB1819"]["LOCATION_CODE"] == "CX13" for vs in (_votes, _votes[::-1])))
+_seen: dict = {}
+for h in ex.rows("COMMITTEE_HEARING_TBL"):
+    _k = (h["BILL_ID"], h["LOCATION_CODE"], h["HEARING_DATE"][:10])
+    _seen[_k] = _seen.get(_k, 0) + 1
+_twice = [k for k, n in _seen.items() if n > 1]
+check("the sample still holds a hearing listed twice", len(_twice) == 1, str(_twice))
+_day = datetime.date.fromisoformat(_twice[0][2])
+_early, _ = ca_adapter.run_intake(ex, _day, "2026-11-18T21:00:00Z")
+_dupes = [r["bill"] for r in _early if len({(u["date"], u["committee"]) for u in r["upcoming"]}) != len(r["upcoming"])]
+check("a hearing the source lists twice shows once on the bill", not _dupes, str(_dupes))
+
 
 # P1: a malformed row in a universe table (BILL_TBL / BILL_HISTORY_TBL) refuses publication; elsewhere it is counted.
 def _corrupt(table):

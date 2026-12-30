@@ -686,9 +686,10 @@
    "source": "leginfo bulk downloads (pubinfo yearly and daily zips)",
    "assumes": [
     "a daily zip is published every day of the week (pubinfo_daily_<Day>.zip, all seven present, measured 2026-12-20)",
-    "the yearly zip is the session's full load"
+    "the yearly zip is the session's full load",
+    "VOTE_DATE_SEQ numbers one place's votes in order, and votes at two places on one day are recorded (TRANS_UPDATE) in the order they were taken"
    ],
-   "breaks_when": "A stale daily zip passes the outside checks (our copy matches it).",
+   "breaks_when": "A stale daily zip passes the outside checks (our copy matches it). Two committees vote on one bill the same day and are recorded out of order: the bill shows the earlier tally.",
    "watched_by": [
     {
      "by": "tools/verification/state_checks.py",
@@ -703,7 +704,7 @@
      "what": "liveness row: the newest daily zip's Last-Modified must be under 2 days old (feed_liveness.py)"
     }
    ],
-   "unwatched": "Its CONTENT is not refereed: a zip republished daily with frozen rows passes.",
+   "unwatched": "Its CONTENT is not refereed: a zip republished daily with frozen rows passes. Nothing checks the order of two committees' votes on one day (1 bill of 223 with votes in the 2025-26 sample).",
    "freshness_watched": true,
    "kind": "feed",
    "urls": [

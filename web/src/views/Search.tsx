@@ -3,7 +3,7 @@ import { chamberLabel, originChamber, STATE, billLabel } from "../states";
 import type { Bill, Outcome, Chamber } from "../data/types";
 import { BillBox } from "../components/BillBox";
 import { splitByClass, ceremonialLabel } from "../data/billclass";
-import { findMembers, type Legislator } from "../data/legislators";
+import { findMembers, searchText, type Legislator } from "../data/legislators";
 import { detailPath, linkProps, listPath } from "../state/router";
 import { CHAMBER_LABELS } from "./Legislator";
 import { useLegislators } from "../data/legislators";
@@ -120,10 +120,10 @@ export function Search({ bills, onOpen }: { bills: Bill[]; onOpen: (b: Bill) => 
   // a pill that would empty the page shows 0 and is greyed out).
   type F = { originCh: Ch; nowCh: Ch; outcomes: Set<Outcome>; crossedOnly: boolean };
   const cur: F = { originCh, nowCh, outcomes, crossedOnly };
-  const needle = q.trim().toLowerCase();
+  const needle = searchText(q.trim());
   // Each bill's search text, built once per data load (Gemini #342: never per keystroke).
   const hays = useMemo(() => new Map(bills.map((b) =>
-    [b.bill, `${b.bill} ${billLabel(b.bill)} ${b.title ?? ""} ${b.patron ?? ""} ${b.lastCommittee ?? ""}`.toLowerCase()])), [bills]);
+    [b.bill, searchText(`${b.bill} ${billLabel(b.bill)} ${b.title ?? ""} ${b.patron ?? ""} ${b.lastCommittee ?? ""}`)])), [bills]);
   const matches = (b: Bill, f: F) => {
     if (f.originCh && billOrigin(b) !== f.originCh) return false;
     if (f.nowCh && b.chamber !== f.nowCh) return false;
