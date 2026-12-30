@@ -98,6 +98,8 @@ def _sha() -> str:
 
 
 def main(argv) -> None:
+    if len(argv) != 2 or argv[0] not in ("freeze", "score"):
+        raise SystemExit(__doc__)
     with open(argv[1], "rb") as f:
         votes = pickle.load(f)
     if argv[0] == "freeze":

@@ -1,6 +1,6 @@
 {
  "against": "blend_2027.predict_online on prereg_2027_filed_only.json rows, same votes",
- "code_sha256": "a887114c070ebedf4c27aaa38f0b35440912101cd32f7b2241eada91321870fd",
+ "code_sha256": "1f6c775beb7c8b0d082e57d8ebd377d68231fa2e65ebe627d90f02a87bfb7040",
  "earlier sessions, each learned from those before it": {
   "2024": {
    "bills": 46,

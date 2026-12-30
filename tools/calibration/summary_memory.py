@@ -33,7 +33,10 @@ WHOLE = .98                                                      # a session hol
 # Sentences Virginia adds to the filing summary later, once the result is known: "This bill is identical to SB 12" (only bills that passed),
 # "This bill was incorporated into HB 34" (only bills that died). Any sentence naming another bill goes too. even_inputs.py wording is the check.
 LATER = re.compile(r"(?i)\bidentical to\b|\bincorporate[sd]?\s+into\b|\b(?:HB|SB|HJ|SJ|HR|SR|house bill|senate bill)\s*(?:no\.\s*)?\d+")
-SENTENCE = re.compile(r"(?<=\.)\s*(?=[A-Z'\"])")                # the space after a full stop is sometimes missing
+# Where a sentence ends. The space after its full stop is sometimes missing, so "U.S. Route 58", "Robert E. Lee" and "Fishback v. Commonwealth" need care:
+# no break after one capital letter or a short form, unless "This" or "The" follows, or the letter names a class ("Schedule I. Adds ...").
+SENTENCE = re.compile(r"(?:(?<=\.)(?<!\b[A-Z]\.)(?<![a-z][A-Z]\.)(?<!\bv\.)(?<!\b[JS]r\.)(?<!\b[DM]r\.)(?<!\bM[st]\.)(?<!\bSt\.)(?<!\bNo\.)(?<!\bVa\.)(?<!\bL\.L\.C\.)"
+                      r"|(?<=\.)(?=\s+(?:This|The)\b)|(?<=Schedule [A-Z]\.)|(?<=Class [A-Z]\.)|(?<=Part [A-Z]\.))\s*(?=[A-Z'\"])")
 
 
 def _filed(session):

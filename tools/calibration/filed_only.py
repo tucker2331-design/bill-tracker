@@ -46,13 +46,13 @@ def install() -> None:
     whole, d = corpus.load(), FV.assemble()
     bills, n = as_filed(whole["bills"], d["rc"], d["nb"], SM.summaries(heading=True))
     print("[filed_only]", dict(n))
-    corpus.load = lambda *a, **k: {**whole, "bills": bills}
+    corpus.load = FV.load = lambda *a, **k: {**whole, "bills": bills}       # first_vote took its own copy of the name when it was imported
 
 
 def main(argv) -> None:
+    install()                                    # before the tests are imported, so that none of them keeps the old list
     import next_party_vote as N
     import next_party_vote_weekly as W
-    install()
     if argv == ["party"]:
         N.main()
     elif argv == ["weekly"]:

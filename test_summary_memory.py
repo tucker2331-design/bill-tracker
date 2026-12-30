@@ -118,6 +118,12 @@ class Hints(unittest.TestCase):
                 "This bill was incorporated into HB 3. This bill incorporates House Bill 5.")
         self.assertEqual(SM.as_filed(text), "Creates a fund. This bill is a recommendation of the Boyd-Graves Conference. Repeals \u00a7 2.2-34 of the Code.")
 
+    def test_a_full_stop_inside_a_name_does_not_end_the_title(self):
+        for heading in ("Issuance of bonds for the U.S. Route 58 Corridor Development Program.", "National Statuary Hall; removal of Robert E. Lee statue.", "Bridges; Arland D. Williams, Jr. Memorial Bridge.",
+                        "Agreements; approval of theU.S. Secretary of Health.", "Voting; decision in Fishback v. Commonwealth.", "Drug Control Act; Schedule I.", "Trade with the U.S."):
+            for gap in (" ", "") if not heading.endswith("U.S.") else (" ",):
+                self.assertEqual(SM.as_filed(f"{heading}{gap}The bill creates a fund.", heading=False), "The bill creates a fund.", heading)
+
     def test_wording_only_one_result_carries_is_named_even_when_it_is_there_every_year(self):
         texts, passed = {}, {}
         for s in ("2024", "2025"):

@@ -103,7 +103,7 @@ def merged_later(corpus, rc):
         for d_, t, _c in bill["actions"]:
             m = MERGED.search(t)
             into = (s, f"{m[1].upper()} {m[2]}") if m else None
-            if into in corpus and into in rc and d_ >= rc[into][0][0]:
+            if into in corpus and into in rc and (d_ or "9999") >= rc[into][0][0]:      # no date: taken as later
                 out[into].add(bill["chief"])
     return out
 
