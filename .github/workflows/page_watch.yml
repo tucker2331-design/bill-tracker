@@ -1,0 +1,55 @@
+name: "ALL · Health · Watch — the daily page check ran"
+
+# Posts to Slack when the daily page check (page_check.yml) has not finished for a day and a half, or finished without managing to say what it found: a job that never starts
+# can't say so itself (docs/testing/page_check.md). Started by Virginia's calendar job finishing, whatever its result, because Cloudflare's clock starts that one. No schedule of
+# its own, on purpose: GitHub's scheduler is what it watches. The same message goes out once a day at most (the marker below). It touches no state source.
+on:
+  workflow_run:
+    workflows: ["VA · Calendar · Update"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read      # to read page_check.yml's run list and steps
+
+concurrency:
+  group: page-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Did the last page check finish and say what it found?
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SAY: ${{ runner.temp }}/say.txt
+        run: python3 -u tools/page_check/report.py look
+      - name: Was this already sent today?
+        id: marker
+        if: ${{ steps.look.outputs.key != '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .page_watch
+          key: page-watch-${{ steps.look.outputs.day }}-${{ steps.look.outputs.key }}
+      - name: Tell Slack
+        id: say
+        if: ${{ steps.look.outputs.key != '' && steps.marker.outputs.cache-hit != 'true' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SAY: ${{ runner.temp }}/say.txt
+        run: |
+          python3 -u tools/page_check/report.py say
+          mkdir -p .page_watch && date -u +%FT%TZ > .page_watch/told
+      - name: Remember that it was sent
+        if: ${{ steps.say.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .page_watch
+          key: page-watch-${{ steps.look.outputs.day }}-${{ steps.look.outputs.key }}

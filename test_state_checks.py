@@ -191,4 +191,27 @@ ok(S.pa_session_to_check(_L, "", None, _no) == "2027_0", "the sheet names no ses
 ok(S.pa_session_to_check(_L, "2023_0", _d(2027, 1, 9), _no) == "2027_0", "a session no longer listed: the newest")
 ok(S.last_look({"checked_at_utc": "2027-01-06T03:00:00Z"}) == _d(2027, 1, 5) and S.last_look({}) is None, "the job's last look, on Pennsylvania's day")
 
+# --- Pennsylvania's titles arrive with web codes in them (12 of 5,290 on 2026-12-29) and the site shows the characters
+import states.pa_fetch as _PF  # noqa: E402
+_EXPORT = """<x totalDocuments="3" exportDate="12/29/2026 1:00:00 PM">""" + "".join(
+    f"<bill><body>H</body><type>B</type><number>{n}</number><shortTitle>{t}</shortTitle></bill>"
+    for n, t in (("1", "Amnesty &amp;#8211; Former HB 1969"), ("2", "Aid&amp;nbsp;for schools"), ("3", "Roads &amp;#8211; repair"))) + "</x>"
+
+
+class _Pages:
+    def __init__(self, *_a): pass
+    def get(self, url): return b"documentType=BillHistoryData&amp;session=2025_0"
+
+
+_was = _PF.PoliteFetcher, S._pa_export
+try:
+    _PF.PoliteFetcher, S._pa_export = _Pages, lambda f, session: S.ET.fromstring(_EXPORT)
+    _src, _, _ = S.load_pa()
+finally:
+    _PF.PoliteFetcher, S._pa_export = _was
+_pub = {"HB1": pub_bill(title="Amnesty \u2013 Former HB 1969", patron="", history=()), "HB2": pub_bill(title="Aid for schools", patron="", history=()),
+        "HB3": pub_bill(title="Roads \u2013 closure", patron="", history=())}
+_diff = [str(x) for x in S.compare(_src, T0, _pub, T0, True)["accuracy"] if "title" in str(x)]
+ok(len(_diff) == 1 and "HB3" in _diff[0], f"coded titles match what the site shows; PLANTED: the really different one is named: {_diff}")
+
 print(f"test_state_checks: {_checks} checks passed")

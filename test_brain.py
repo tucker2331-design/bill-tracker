@@ -32,6 +32,21 @@ FINDABLE = {
     "which designs did the owner approve": "workflow/approved_designs",
     "what stops a job from publishing half the bills": "architecture/publish_breaker",
     "how do we name jobs": "ideas/naming_standardization",
+    # What a newcomer asks first (2026-12-30: 30 asked, about half landed on the wrong page)
+    "how do I run the tests": "workflow/how_do_i",
+    "how do I look at the live sheet": "workflow/how_do_i",
+    "where are the passwords and keys kept": "workflow/how_do_i",
+    "how do I write a log entry": "workflow/how_do_i",
+    "how do I add a database change": "workflow/how_do_i",
+    "which review bots work and how do I ask for a review": "workflow/how_do_i",
+    "how do I start a job": "workflow/job_brief",
+    "how does a site change go live": "workflow/deploy_cloudflare_pages",
+    "how does sign in work": "architecture/verification_durability",
+    "when does Virginia start": "knowledge/session_rollover_2026_27",
+    "where are last session's bills": "architecture/session_archive",
+    "how do I fix a red job": "architecture/scheduled_jobs",
+    "why is a bill on the wrong committee": "state/open_anti_patterns",
+    "what may I send to Slack": "architecture/alerting",
 }
 fails = []
 
@@ -314,6 +329,23 @@ ok("the job skill carries no hook", "\nhooks:" not in skill.split("\n---", 1)[0]
 
 # --- only the owner makes a standing rule
 import prepush_audit  # noqa: E402
+
+half: list = []
+prepush_audit.check_half_merged(half)
+ok("no file in the repo is half merged", half == [])
+half = []
+with tempfile.TemporaryDirectory() as _d:      # one planted in a small repo of its own
+    _here = os.getcwd()
+    os.chdir(_d)
+    try:
+        subprocess.run(["git", "init", "-q"], check=True)
+        with open("note.md", "w", encoding="utf-8") as _f:
+            _f.write("a\n" + "<" * 7 + " HEAD\nb\n" + "=" * 7 + "\nc\n" + ">" * 7 + " origin/main\n")
+        subprocess.run(["git", "add", "."], check=True)
+        prepush_audit.check_half_merged(half)
+    finally:
+        os.chdir(_here)
+ok("a half-merged file is refused, both marks named", len(half) == 2)
 
 
 def rules(**changes):

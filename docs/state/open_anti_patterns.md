@@ -1,8 +1,8 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-29
+updated: 2026-12-30
 status: active
-answers: what known problems are still in the code | what known problems are still open | which silent failures are not fixed yet
+answers: what known problems are still in the code | what known problems are still open | which silent failures are not fixed yet | why is a bill on the wrong committee
 ---
 
 # Open Anti-Patterns in Code
@@ -40,11 +40,8 @@ This page is the counterpart to [[failures/gemini_review_patterns]] but for debt
 
 ## 21. Bill class covers only new bills after a rollover, with no Health counter (found 2026-12-17)
 
-**Status:** partly resolved-in-PR#332 (2026-12-20): the Health counter exists ("Bills of this session LIS gave no
-class", `class_missing`, carried bills counted apart in `class_missing_carried`), and scoping found a worse bug behind
-it: the class list was read one page deep (1,000 of 3,645 in 2026, [[failures/assumptions_audit]] #192, fixed). **Still
-open:** the 443 carried bills' class (LIS lists it under 20261; one paged call per run for a list that never changes
-needs a cache first). **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
+**Status:** resolved 2026-12-30. The Health counter exists since PR#332 (`class_missing`). The class list is now asked for by bill number, so every bill gets its class: on the live 2027 list 561 of 561, the 443 carried over included
+([[failures/bugs/2026-12-30-virginia-bill-classes-stopped-at-1000]]). The first fix (#192) asked for pages, which LIS ignores. **Still to watch:** a few resolutions LIS never lists there (8 of 3,645 in 2026) would keep the counter above 0 in a session.
 
 `bill_tracker.py` (~line 756) asks `LegislationSearch` for the session's classes. In 20271 it returns only the 58
 bills introduced in 2027, so the 443 bills carried over from 2026 have a blank Class. The count is printed to the
@@ -120,10 +117,6 @@ Cause and general fix: [[failures/assumptions_audit]] #222. Not only Guzman: Has
 Health check with a limit of 0, and is not one. **Today's values:** all 0 in Virginia's live numbers. In the saved samples of the other two, only California has any: 2 floor votes with no session listed and 1 sponsor with no party.
 **Visible?** No. **Stopped from growing:** the tests of all three jobs refuse a new count nobody sees. **Fix plan:** one Health line per state, "Other rows the job could not read", with the names behind it; it changes Health, so it is a demo and
 the owner's yes first. **Linked from** [[state/current_status]].
-
-## 30. Nothing opens every page (found 2026-12-29)
-61 legislator pages showed an error and no alarm rang ([[failures/assumptions_audit]] #226). Opening every bill and member page took about a minute for Virginia, one for California and several for Pennsylvania. A daily run that catches this is being built, for January 5.
-Health's bad-data stop switch also read "armed" when its cell could not be read; it says "no answer" since 2026-12-29.
 
 ## How this page is kept current
 

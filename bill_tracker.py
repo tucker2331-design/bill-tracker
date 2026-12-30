@@ -41,6 +41,7 @@ import gspread
 import sheets_retry   # Sheets 429: wait and retry, counted (2026-11-01 lost writes)
 import sheet_replace   # a tab is replaced in ONE request (audit #179)
 import publish_breaker   # never publish a smaller bill list within a session
+import session_copy   # a finished session is saved before a new one replaces it
 import pytz
 import pandas as pd
 from html.parser import HTMLParser
@@ -821,48 +822,61 @@ def _fill_history_from_events(http_session, blob_code, universe, bills_meta, his
     return stats
 
 
-CLASS_PAGE = 1000   # bills per LegislationSearch page (LIS caps a page; measured 2026-12-14: 1,000 of 3,645 on page 1)
+CLASS_PAGE = 1000   # bills per LegislationSearch call (LIS caps an answer; measured 2026-12-14: 1,000 of 3,645)
 
 
-def fetch_bill_classes(http_session, blob_code, n_universe):
-    """{bill number: LIS LegislationClass}, pages read, note. FAIL-OPEN: any failure returns what was read so far
-    with the reason in `note` (the UI then shows those bills ungrouped; a blank class is an honest absence).
+def fetch_bill_classes(http_session, blob_code, bills):
+    """{bill number: LIS LegislationClass}, bills LIS does not list under this session, groups read, note. FAIL-OPEN: a group that fails leaves its bills without a
+    class and the reason in `note` (the UI then shows those bills ungrouped; a blank class is an honest absence).
 
-    PAGED (audit #192): LIS returns at most CLASS_PAGE bills per call. The job used to ask for page 1 only, and on
-    2026-12-14 (session 20261) classified 1,000 of 3,645 bills. Pages are read until one comes back short, bounded by
-    the universe (never more pages than the bill count needs). That LIS honours PageNumber is checked each run: a page
-    that repeats a bill already seen stops the loop and is reported, never read as new bills."""
-    bill_class, pages, note, seen = {}, 0, "", set()
-    try:
-        for page in range(1, n_universe // CLASS_PAGE + 2):
+    ASKED BY BILL NUMBER, CLASS_PAGE at a time (audit #192). LIS answers at most CLASS_PAGE bills per call and IGNORES
+    PageNumber (measured 2026-12-30 on 20261: page 2 repeats page 1, so 1,000 of 3,645 bills had a class). Its own
+    screens name the bills they want instead, in one comma-separated LegislationNumber; so do we, from the session's own
+    bill list. ASSUMES LIS keeps honouring that list: a bill nobody asked for in an answer is dropped and reported, and
+    a bill left out shows in `class_missing` (Health)."""
+    bill_class, not_listed, groups, notes = {}, set(), 0, []
+    for at in range(0, len(bills), CLASS_PAGE):
+        ask, where = bills[at:at + CLASS_PAGE], f"group {at // CLASS_PAGE + 1}"
+        try:
             resp = http_session.post(
                 STATE.urls["legislation_search"],
                 headers={**HEADERS, "Content-Type": "application/json; charset=utf-8",
-                         "X-Pagination": json.dumps({"PageNumber": page, "PageSize": CLASS_PAGE})},
-                json={"SessionCode": blob_code}, timeout=30)
+                         "X-Pagination": json.dumps({"PageNumber": 1, "PageSize": CLASS_PAGE})},
+                json={"SessionCode": blob_code, "LegislationNumbers": [{"LegislationNumber": ",".join(ask)}]}, timeout=30)
+            if resp.status_code == 204:   # LIS's "none of these" (knowledge/lis_api_reference): carried bills are listed under their old session
+                groups += 1
+                not_listed.update(ask)
+                continue
             if not (resp.status_code == 200 and resp.content[:1] == b"{"):
-                note = f"page {page}: HTTP {resp.status_code}, not a JSON object"
-                break
-            items = resp.json().get("Legislations") or []
-            nums = [str(b.get("LegislationNumber") or "").strip() for b in items]
-            if seen & set(nums):
-                note = f"page {page} repeats bills from an earlier page: LIS ignored PageNumber"
-                break
-            seen.update(nums)
-            pages += 1
-            for n, b in zip(nums, items):
-                c = str(b.get("LegislationClass") or "").strip()
-                if n and c:
-                    bill_class[n] = c
-            if len(items) < CLASS_PAGE:
-                break
-        print(f"📑 LegislationClass: {len(bill_class)} of {n_universe} bills classified ({pages} page(s))"
-              + (f" — {note}" if note else ""))
-    except Exception as e:
-        # Surfaced, never swallowed (Standard #4). A blank class is an honest absence, not a wrong label.
-        note = f"fetch failed: {type(e).__name__}: {e}"[:300]
-        print(f"⚠️  LegislationClass fetch failed ({e}); bills will carry no class this cycle.")
-    return bill_class, pages, note
+                notes.append(f"{where}: HTTP {resp.status_code}, not a JSON object")
+                continue
+            got = {str(b.get("LegislationNumber") or "").strip(): str(b.get("LegislationClass") or "").strip()
+                   for b in resp.json().get("Legislations") or []}
+        except Exception as e:
+            # Surfaced, never swallowed (Standard #4). A blank class is an honest absence, not a wrong label.
+            notes.append(f"{where}: fetch failed: {type(e).__name__}: {e}"[:300])
+            continue
+        groups += 1
+        strays = len(got.keys() - set(ask))
+        if strays:
+            notes.append(f"{where}: {strays} bill(s) we did not ask for: LIS ignored the list")
+        else:
+            not_listed.update(n for n in ask if n not in got)
+        bill_class.update({n: got[n] for n in ask if got.get(n)})
+    note = "; ".join(notes)
+    print(f"📑 LegislationClass: {len(bill_class)} of {len(bills)} bills classified ({groups} group(s))"
+          + (f" — ⚠️  {note}" if note else ""))
+    return bill_class, not_listed, groups, note
+
+
+def class_gaps(records, bills_meta, not_listed):
+    """How many bills have no class, in two counts. class_missing: LIS should have classified them this session and did
+    not (0 is the only healthy value). class_missing_carried: carried in from the last session, so LIS answered and left
+    them out, because it lists them under THAT session; shown, not a failure. The carried-over flag alone is not enough:
+    a finished session puts it on its OWN bills that move on (446 in 2026), and those need a class too."""
+    without = [r["bill"] for r in records if not r["legislation_class"]]
+    carried_in = sum(1 for b in without if b in not_listed and (bills_meta.get(b) or {}).get("carried_over"))
+    return {"class_missing": len(without) - carried_in, "class_missing_carried": carried_in}
 
 
 def build_bill_records(http_session, session_code, extras=None):
@@ -908,7 +922,7 @@ def build_bill_records(http_session, session_code, extras=None):
         print(f"⚠️ Session display-name lookup failed ({_sess_err}) — the header will show the raw code. "
               f"Bill data is unaffected.")
 
-    # 1b) LEGISLATION CLASS — one extra POST per 1,000 bills (LIS pages the list; see PAGED below).
+    # 1b) LEGISLATION CLASS — one extra POST per 1,000 bills (see fetch_bill_classes, audit #192).
     #
     # WHY A SECOND CALL: the universe endpoint above carries `LegislationTypeCode` (R/B/J) which separates
     # resolutions from bills but NOT a commending resolution from a substantive one — SR2001 ("2026 Special
@@ -921,8 +935,11 @@ def build_bill_records(http_session, session_code, extras=None):
     #
     # FAIL-OPEN: a failure here leaves every class blank and the UI shows one ungrouped list — the product
     # it is today. It must NEVER block the write, because a grouping nicety is not worth losing a cycle.
-    # PAGED: see fetch_bill_classes (audit #192).
-    bill_class, class_pages, class_note = fetch_bill_classes(http_session, blob_code, len(universe))
+    bill_class, class_not_listed, class_pages, class_note = fetch_bill_classes(
+        http_session, blob_code,
+        list(dict.fromkeys(n for n in (str(b.get("LegislationNumber") or "").strip() for b in universe) if n)))
+    if extras is not None:
+        extras["class_not_listed"] = {_clean_bill(n) for n in class_not_listed}   # for whoever must know WHY a class is blank (rebuild_va.py)
 
     # 2) HISTORY (guarded) → per-bill rows WITH the refid (needed for the structural position).
     hist_df = safe_fetch_csv(_blob_url(blob_code, "HISTORY.CSV"))
@@ -1183,14 +1200,9 @@ def build_bill_records(http_session, session_code, extras=None):
         # than our newest history row, counted AFTER the event fill. 0 is the only healthy value. It does not care
         # WHY a bill is behind, so it also catches the next unknown way a source goes stale.
         **fill_stats,
-        # LIS's class coverage (open_anti_patterns #21, audit #192). class_missing counts bills LIS should have
-        # classified this session and did not: a bill carried over from the last session is listed under THAT session,
-        # so those are counted apart (class_missing_carried), shown, and not a failure of this session's list.
+        # LIS's class coverage (open_anti_patterns #21, audit #192): see class_gaps.
         "class_classified": sum(1 for r in records if r["legislation_class"]),
-        "class_missing": sum(1 for r in records if not r["legislation_class"]
-                             and not (bills_meta.get(r["bill"]) or {}).get("carried_over")),
-        "class_missing_carried": sum(1 for r in records if not r["legislation_class"]
-                                     and (bills_meta.get(r["bill"]) or {}).get("carried_over")),
+        **class_gaps(records, bills_meta, class_not_listed),
         "class_pages": class_pages,
         "class_note": class_note,
         "in_history_not_in_universe": sorted(history_bills - universe_bills),  # should be empty
@@ -1403,6 +1415,10 @@ def write_bill_tracker(records, completeness):
         prior_payload, completeness.get("session_code"), completeness.get("records_written", len(records)),
         state=STATE.code, today=CYCLE_START_UTC.astimezone(pytz.timezone(STATE.timezone)).date(),
         new_bills=[r[0] for r in rows[1:]], published=lambda: ws.col_values(1)[1:])
+    _held_ok, _held_why, _held = session_copy.gate(
+        (_held_ok, _held_why, _held), ws, STATE.code, prior_payload, completeness.get("session_code"),
+        completeness.get("records_written", len(records)),
+        CYCLE_START_UTC.astimezone(pytz.timezone(STATE.timezone)).date(), skip=STATE.session_copy_skip)
     if not _held_ok:
         publish_breaker.hold(ws, completeness_cell, prior_payload, _held, _held_why,
                              CYCLE_START_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"))
@@ -1563,7 +1579,7 @@ def run_bill_tracker():
                    f"{completeness['events_fetch_failed']} fetches failed this run.")
         if completeness["class_missing"]:
             _alert("WARN", "DATA_ANOMALY", f"LegislationClass: {completeness['class_missing']} bill(s) of this session "
-                                           f"have no class from LIS ({completeness['class_pages']} page(s) read"
+                                           f"have no class from LIS ({completeness['class_pages']} group(s) read"
                                            f"{'; ' + completeness['class_note'] if completeness['class_note'] else ''}); "
                                            f"they show ungrouped.")
         if completeness["feeds_stale"]:

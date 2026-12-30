@@ -1,6 +1,6 @@
 ---
 tags: [failures, caselaw]
-updated: 2026-12-29
+updated: 2026-12-30
 status: active
 answers: has this bug happened before | why did a number on the site come out wrong
 ---
@@ -3595,6 +3595,10 @@ says so), and keeps what it read if a later page fails. New payload counters `cl
 session), `class_pages`, `class_note`; Health row "Bills of this session LIS gave no class". The golden fixture now
 pages like LIS; re-captured with the proof that records are byte-identical (`test_state_va_goldens.py` history).
 Tests: `test_bill_class_pages.py`.
+
+**That fix did not work, and is replaced (2026-12-30).** LIS ignores PageNumber: page 2 repeats page 1 (two runs on
+20261; #113 had already recorded it). LIS's own screens name the bills they want, so the job now does too, 1,000 per call:
+[[failures/bugs/2026-12-30-virginia-bill-classes-stopped-at-1000]].
 
 **Lesson.** A page size is a ceiling, not a promise that everything fits. Any paged call reads until a short page and
 counts what it got against the total it expected; and a fake source in a test must enforce the same limits as the

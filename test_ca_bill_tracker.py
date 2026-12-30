@@ -195,8 +195,16 @@ check("every problem the job counts is seen by somebody (tools/unread_counts.py)
 sn = Sheet()
 J.write(records, dict(comp), sn, calendar, roster, where_grid)
 J.publish_breaker.judge = lambda *a, **k: (True, "ok", None)
-J.write(records, {**c2, "session_code": "next"}, sn, None, None)
+J.session_copy.gate = lambda verdict, *a, **k: verdict   # what it saves is test_session_copy.py's job
+saved = []
+J.session_copy.keep_members = lambda sheet, state, tab, new, session: saved.append((len(sheet.worksheet(tab).get_values()), len(new), session)) or ""
+check("nothing failed: the run is green", J.write(records, {**c2, "session_code": "next"}, sn, None, None) == [])
 check("a new session without a list clears the last one's", len(sn.tabs["Committee_Roster"].cells["A1"]) == 1)
+check("... after the old list was offered for saving, as its own session's", len(saved) == 1 and saved[0][0] > 1 and saved[0][1:] == (1, "20252026"), str(saved))
+J.session_copy.keep_members = lambda *a: "Outage: no copy"
+check("a copy that fails: the new list is still written, and the run fails so Slack is told",
+      J.write(records, dict(comp), sn, calendar, roster, where_grid) == ["Committee_Roster copy"]
+      and len(sn.tabs["Committee_Roster"].cells["A1"]) > 1)
 
 print(f"\n{FAILS} failed" if FAILS else "\nall passed")
 sys.exit(1 if FAILS else 0)

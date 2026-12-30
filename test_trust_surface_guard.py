@@ -176,9 +176,22 @@ ok({"bill_tracker.yml", "calendar_worker.yml", "trust_surface_guard.yml", "incid
    "Virginia keeps its own jobs and the shared guard + ledger")
 ok(not (va & {"pa_bill_tracker.yml", "ca_bill_tracker.yml", "ny_bill_tracker.yml"}), "no other state's bill job on VA")
 ok("forecast_log.yml" not in va, "Pennsylvania's forecast record is not on VA's surface")
-for st, own in (("PA", "pa_bill_tracker.yml"), ("CA", "ca_bill_tracker.yml"), ("NY", "ny_bill_tracker.yml")):
+for st, own in (("PA", {"pa_bill_tracker.yml", "pa_legislators.yml", "pa_elections.yml"}), ("CA", {"ca_bill_tracker.yml"}), ("NY", {"ny_bill_tracker.yml"})):
     got = {fn for fn, *_ in T.scheduled_workflows(state=st)}
-    ok(got == {own, "state_checks.yml", "state_guard.yml", "state_incident_ledger.yml"}, f"{st} surface: {sorted(got)}")
+    ok(got == own | {"state_checks.yml", "state_guard.yml", "state_incident_ledger.yml"}, f"{st} surface: {sorted(got)}")
+ok("page_check.yml" not in va, "the page check tells Slack itself, and page_watch.yml watches it")
+# 2026-12-29: Pennsylvania's member and election jobs sat on Virginia's list, the mistake of audit #153 again. A job's title starts with the state it
+# belongs to (tools/workflow_names.py), so the title decides: on that state's list and no other. Watched another way = said here, by name.
+WATCHED_ELSEWHERE = {"forecast_log.yml": "forecast_watch.yml tells Slack"}
+surfaces = {"VA": va, **{st: {fn for fn, *_ in T.scheduled_workflows(state=st)} for st in T.STATE_SURFACES}}
+_wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".github", "workflows")
+for fn in sorted(os.listdir(_wf)):
+    with open(os.path.join(_wf, fn), encoding="utf-8") as fh:
+        text = fh.read()
+    home = text.split('name: "', 1)[-1].split(" ")[0]
+    if home in surfaces and "\n  schedule:\n" in text and fn not in WATCHED_ELSEWHERE:
+        on = sorted(st for st, jobs in surfaces.items() if fn in jobs)
+        ok(on == [home], f"{fn} is {home}'s job, so it is on {home}'s Health and no other (found on {on})")
 # Codex #285: another state's machinery is never on Virginia's surface, and Virginia's own guard/ledger workflows hold
 # no other state's step — so no other state's failure can fail a workflow Virginia watches.
 ok(not (va & {"state_guard.yml", "state_incident_ledger.yml"}), "the other states' guard + ledger are off VA's surface")
