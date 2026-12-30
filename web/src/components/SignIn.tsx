@@ -10,7 +10,7 @@
 // clicks, nothing happens, and they conclude the product is broken rather than that sign-in is blocked.
 
 import { useEffect, useRef, useState } from "react";
-import { initSignIn, signOut, useIdentity } from "../state/auth";
+import { initSignIn, whenSignInLoads, signOut, useIdentity } from "../state/auth";
 
 export function SignIn() {
   const identity = useIdentity();
@@ -26,7 +26,8 @@ export function SignIn() {
       if (alive) setFailed(e?.message || "sign-in unavailable");
     });
     return () => { alive = false; };
-  }, [identity]);
+  }, [identity, failed]);
+  useEffect(() => (failed && !identity ? whenSignInLoads(() => setFailed(null)) : undefined), [failed, identity]);
 
   if (identity) {
     return (

@@ -297,7 +297,8 @@ function AppMain() {
             {billId && !selected && <p className="center-msg">{billId} is not in this session's bill list.</p>}
             {tab === "search" && <Search bills={visible} onOpen={open} />}
             {tab === "warroom" && !warRoomBill && !member && !memberList && <WarRoom bills={data.bills} sessionCode={data.sessionCode} />}
-            {warRoomBill && <WarRoomBill id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
+            {/* key: one page per bill, so a question open on one can never be answered on the next */}
+            {warRoomBill && <WarRoomBill key={warRoomBill} id={warRoomBill} bills={data.bills} sessionCode={data.sessionCode} />}
             {member && <LegislatorV6 key={member} id={member} bills={data.bills} onBare={setBare} />}
             {memberList && <LegislatorList bills={data.bills} />}
             {tab === "health" && <Health completeness={data.completeness} dataAsOf={data.dataAsOf} unrecognisedOutcomes={data.unrecognisedOutcomes} />}
