@@ -87,6 +87,17 @@ def ask_next_session(bt, http, session, live, cache, cap):
     return later_actions(cache, latest, ids, lambda i: bt._ADAPTER.fetch_bill_events(http, i, live), bt._parse_date, cap)
 
 
+def keep_lists(path, cache, session):
+    """Write the bills' own action lists down for the next run. No `cache` means the run failed before reading the old file into it: leave that."""
+    if cache is None:
+        return
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows, too_long = bill_events_fill.cache_rows(cache, session, set(cache), now)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(rows, f)
+    print(f"{len(rows) - 1} bills' own action lists kept for the next run, {too_long} too long to keep")
+
+
 def main(argv):
     import bill_tracker as bt
     from lis_authorization import is_historical_authorized
@@ -103,19 +114,18 @@ def main(argv):
         with open(path, encoding="utf-8") as f:
             kept = json.load(f)
     extras = {"events_cache_grid": kept}
-    records, summary = bt.build_bill_records(http, session, extras)
-    spare = bill_events_fill.FETCHES_PER_RUN - (summary.get("events_fetched") or 0) - (summary.get("events_fetch_failed") or 0)
-    if live > session and summary.get("history_behind_lis") and not summary.get("events_backlog") and spare > 0:
-        asked = ask_next_session(bt, http, session, live, extras["events_cache"], spare)
-        print(f"asked session {live} for the actions {session} lacks: {json.dumps(asked)}")
-        # Not built again here: the look-up limit is counted inside one build, so a second would get it afresh. The next run uses these.
-        print(f"{asked['bills_completed']} bills now have their latest action; run again to build with them")
-    rows, too_long = bill_events_fill.cache_rows(extras.get("events_cache") or {}, session, {r["bill"] for r in records}, summary["checked_at_utc"])
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(rows, f)
+    try:
+        records, summary = bt.build_bill_records(http, session, extras)
+        spare = bill_events_fill.FETCHES_PER_RUN - (summary.get("events_fetched") or 0) - (summary.get("events_fetch_failed") or 0)
+        if live > session and summary.get("history_behind_lis") and not summary.get("events_backlog") and spare > 0:
+            asked = ask_next_session(bt, http, session, live, extras["events_cache"], spare)
+            print(f"asked session {live} for the actions {session} lacks: {json.dumps(asked)}")
+            # Not built again here: the look-up limit is counted inside one build, so a second would get it afresh. The next run uses these.
+            print(f"{asked['bills_completed']} bills now have their latest action; run again to build with them")
+    finally:   # whatever failed, and wherever: what was read is kept, so the next run never asks LIS for it again
+        keep_lists(path, extras.get("events_cache"), session)
     print(json.dumps({k: summary.get(k) for k in SHOW}, indent=1))
     print("outcomes:", json.dumps(collections.Counter(r["outcome"] for r in records), sort_keys=True))
-    print(f"{len(rows) - 1} bills' own action lists kept for the next run, {too_long} too long to keep")
     wrong = problems(session, live, summary)
     for w in wrong:
         print(f"::{'warning' if '--check' in argv else 'error'}::{w}")

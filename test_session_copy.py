@@ -353,15 +353,21 @@ ok(told["bills_completed"] == 0 and held["HB9"]["events"] == OWN, "a next sessio
 # One run: one build, and no more look-ups than the limit, failures counted too
 import tempfile  # noqa: E402
 import types  # noqa: E402
-def _run(fetched, failed, backlog):
+def _run(fetched, failed, backlog, breaks=""):
     calls = {"builds": 0, "spare": None}
     def build(http, session, extras):
         calls["builds"] += 1
+        if breaks == "at once":
+            raise OSError("LIS is down")
         extras["events_cache"] = _cache()
+        if breaks == "in the build":
+            raise RuntimeError("an empty file")
         return [], {"session_code": session, "universe_count": 3, "records_written": 3, "history_behind_lis": 2, "events_fetched": fetched,
                     "events_fetch_failed": failed, "events_backlog": backlog, "checked_at_utc": ""}
     def ask(bt, http, session, live, cache, cap):
         calls["spare"] = cap
+        if breaks == "asking":
+            raise OSError("LIS is down")
         return {"bills_completed": 1}
     real, before = (sys.modules.get("bill_tracker"), RV.ask_next_session), dict(os.environ)
     sys.modules["bill_tracker"] = types.SimpleNamespace(get_armored_session=lambda: None, build_bill_records=build,
@@ -369,8 +375,16 @@ def _run(fetched, failed, backlog):
     RV.ask_next_session = ask
     try:
         with tempfile.TemporaryDirectory() as d:
-            os.environ.update(SESSION="20261", EVENTS_FILE=os.path.join(d, "e.json"))
-            calls["exit"] = RV.main([])
+            path = os.path.join(d, "e.json")
+            with open(path, "w", encoding="utf-8") as kept:
+                json.dump([["Bill"], ["HB77"]], kept)
+            os.environ.update(SESSION="20261", EVENTS_FILE=path)
+            try:
+                calls["exit"] = RV.main([])
+            except (OSError, RuntimeError):
+                calls["exit"] = "failed"
+            with open(path, encoding="utf-8") as kept:
+                calls["kept"] = [r[0] for r in json.load(kept)[1:]]
     finally:
         RV.ask_next_session = real[1]
         os.environ.clear()
@@ -379,8 +393,11 @@ def _run(fetched, failed, backlog):
         if real[0]:
             sys.modules["bill_tracker"] = real[0]
     return calls
-ok(_run(0, 149, 0) == {"builds": 1, "spare": 1, "exit": 1}, "failed look-ups use up the limit, the list is built once, and is refused while bills are behind")
+ok(_run(0, 149, 0) == {"builds": 1, "spare": 1, "exit": 1, "kept": ["HB1", "HB2", "HB9"]}, "failed look-ups use up the limit, the list is built once, and is refused while bills are behind")
 ok(_run(150, 0, 0)["spare"] is None and _run(10, 0, 5)["spare"] is None, "no look-ups left, or bills still waiting: the next session isn't asked")
+for breaks, kept in (("in the build", ["HB1", "HB2", "HB9"]), ("asking", ["HB1", "HB2", "HB9"]), ("at once", ["HB77"])):
+    got = _run(10, 0, 0, breaks)
+    ok(got["exit"] == "failed" and got["kept"] == kept, f"a run that breaks {breaks} fails, and what was read is kept")
 
 ok(all(isinstance(C._where(s)[0], str) for s in ("VA", "PA", "CA")), "each site's sheet id is found")
 print(f"session_copy: {n} checks passed")
