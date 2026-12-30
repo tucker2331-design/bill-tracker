@@ -104,25 +104,35 @@ def look(archive, ops, state_sheet, today: str, pause=time.sleep) -> Tuple[List[
     there = {w.title: w for w in archive.worksheets()}
     for name in sorted(set(known) - set(there)):
         wrong.append(f"'{name}' is gone (it had {known[name][1]:,} rows)")
-    for name, ws in sorted(there.items()):
-        grid = C.read(ws)
-        if sound(name, grid) or name in known and exactly(grid) != known[name][0]:
-            pause(90)                       # a bill job may be writing this very copy: it is done, or it has failed, by the second look
-            grid = C.read(ws)
-        why, now = sound(name, grid), exactly(grid)
+
+    def read(names):         # what the look needs of each tab, not its cells: every tab at once would be a million of them
+        return {t: (sound(t, g), exactly(g), len(g)) for t in names for g in [C.read(there[t])]}
+    seen = read(sorted(there))
+    odd = [t for t, (why, now, _n) in seen.items() if why or t in known and now != known[t][0]]
+    if odd:                  # a bill job may be writing a copy: it is done, or it has failed, by the second look. ONE wait, however many are odd
+        pause(90)
+        seen.update(read(odd))
+    for name, (why, now, rows) in seen.items():
         if name in known and now != known[name][0]:
             had = known[name][1]
-            why = f"shrank from {had:,} to {len(grid):,} rows" if len(grid) < had else f"changed (it had {had:,} rows, now {len(grid):,})"
+            why = f"shrank from {had:,} to {rows:,} rows" if rows < had else f"changed (it had {had:,} rows, now {rows:,})"
         if why:
             wrong.append(f"'{name}' {why}")
         elif name not in known:
-            new[name] = (now, len(grid), today)
-    for (state, session), prints in sorted(bill_copies(set(known) | set(there)).items()):
-        page = next((w for w in state_sheet(state).worksheets() if w.title == f"{C.SITE_TAB} {session}"), None)
-        why = judge_page(state, session, C.read(page) if page else None, prints)
-        if why:
-            wrong.append(why)
-    return wrong, new
+            new[name] = (now, rows, today)
+    pages = bill_copies(set(known) | set(there))
+
+    def judge(keys):
+        out = {}
+        for state, session in keys:
+            page = next((w for w in state_sheet(state).worksheets() if w.title == f"{C.SITE_TAB} {session}"), None)
+            out[state, session] = judge_page(state, session, C.read(page) if page else None, pages[state, session])
+        return {k: why for k, why in out.items() if why}
+    bad = judge(sorted(pages))
+    if bad:                  # the pages' copy is written after the archive's: a new session's first minutes look like this
+        pause(90)
+        bad = judge(bad)
+    return wrong + list(bad.values()), new
 
 
 def message(wrong: List[str], url: str, broke: str = "") -> str:

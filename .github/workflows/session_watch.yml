@@ -41,6 +41,8 @@ jobs:
           python-version: "3.10"
       - name: Look at every saved tab
         id: look
+        timeout-minutes: 14          # ends before the job does, so a look that hangs can still be told
+        continue-on-error: true      # the last step makes the run red
         if: ${{ steps.marker.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch' }}
         env:
           PYTHONUNBUFFERED: "1"
@@ -55,15 +57,27 @@ jobs:
           python3 tools/session_archive/saved_tabs.py watch
           mkdir -p .session_watch && date -u +%FT%TZ > .session_watch/looked
           test ! -s "$SAY" || echo "tell=yes" >> "$GITHUB_OUTPUT"
+      - name: Say that the look died
+        id: died
+        if: ${{ steps.look.outcome == 'failure' }}
+        env:
+          SAY: ${{ runner.temp }}/say.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p .session_watch && date -u +%FT%TZ > .session_watch/died
+          echo "WARN [SAVED_SESSIONS/API_FAILURE] today's look at the saved sessions was stopped before it finished, so nobody knows if they are whole. $RUN_URL" > "$SAY"
       - name: Tell Slack
-        if: ${{ steps.look.outputs.tell == 'yes' }}
+        if: ${{ steps.look.outputs.tell == 'yes' || steps.died.outcome == 'success' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SAY: ${{ runner.temp }}/say.txt
         run: python3 -u tools/forecast_log/watch.py say
       - name: Remember that today's look is done
-        if: ${{ steps.look.outcome == 'success' && steps.marker.outputs.cache-hit != 'true' }}
+        if: ${{ (steps.look.outcome == 'success' || steps.died.outcome == 'success') && steps.marker.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: .session_watch
           key: session-watch-${{ steps.day.outputs.day }}
+      - name: A look that died is a red run
+        if: ${{ steps.look.outcome == 'failure' }}
+        run: exit 1

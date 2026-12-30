@@ -84,6 +84,16 @@ a.drop(BILLS)
 va.drop("Bill_Tracker 20261")
 ok(len(look(a, o, va)[0]) == 2, "both copies of the bills lost: both ring, because the list remembers the archive's")
 
+a, o, va = world()
+for t in a.worksheets():
+    t.grid = t.grid[:1]
+waits: list = []
+ok(len(look(a, o, va, waits.append)[0]) == 3 and len(waits) == 1, "every tab damaged: all told, after one wait, or the job runs out of time before it can say so")
+
+a, o, va = world()
+va.drop("Bill_Tracker 20261")
+ok(not look(a, o, va, lambda _s: setattr(va.add_worksheet("Bill_Tracker 20261", 5, 5), "grid", FULL))[0], "a site's copy written a moment after the archive's is fine")
+
 # a new copy is added by itself; a half-made one is looked at again, and rings only if it stays that way
 a, o, va = world()
 late = f"PA 2025_0 Members 20270105 {C.fingerprint(ROSTER)}"
