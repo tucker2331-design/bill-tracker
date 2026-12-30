@@ -11,3 +11,5 @@ from our own saved list. The list of added actions was attached to the table as 
 - **So it can't come back:** `test_calendar_fill.py` checks that nothing rides on the table, and that no job attaches data to a table this way.
 - **Proof the calendar is the same:** the release before the fix (913e8379) and after it, on the same simulated data (January 13, 2027, state file frozen), two runs six hours apart:
   149 and 165 seconds against 3 and 3. All 1,819 and 1,853 calendar rows match cell for cell, and so does every other tab; only the clock times each run stamps on itself differ.
+- **Again on the version that ships** (December 30, with everything on main): the same code with only this fix taken out, against it, January 13, 14 and 15, 2027, state file
+  frozen, up to 743 added actions. All 14 tabs match on all three days (341, 491 and 706 calendar rows); only clock times differ. 8 seconds against 2.
