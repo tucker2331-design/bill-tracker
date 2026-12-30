@@ -1,0 +1,76 @@
+{
+ "against": "blend_2027.predict_online on prereg_2027_filed_only.json rows, same votes",
+ "code_sha256": "a887114c070ebedf4c27aaa38f0b35440912101cd32f7b2241eada91321870fd",
+ "earlier sessions, each learned from those before it": {
+  "2024": {
+   "bills": 46,
+   "calls, wrong": [
+    [
+     10530,
+     959
+    ],
+    [
+     10628,
+     970
+    ]
+   ],
+   "hard right": [
+    0.6659,
+    0.6693
+   ],
+   "z": 3.1,
+   "z hard": 3.1
+  },
+  "2025": {
+   "bills": 86,
+   "calls, wrong": [
+    [
+     10808,
+     843
+    ],
+    [
+     10970,
+     859
+    ]
+   ],
+   "hard right": [
+    0.6816,
+    0.6845
+   ],
+   "z": 3.7,
+   "z hard": 2.4
+  },
+  "2026": {
+   "bills": 113,
+   "calls, wrong": [
+    [
+     13372,
+     975
+    ],
+    [
+     13576,
+     1003
+    ]
+   ],
+   "hard right": [
+    0.6561,
+    0.6593
+   ],
+   "z": 3.4,
+   "z hard": 1.9
+  }
+ },
+ "frozen_on": "2026-12-30",
+ "learned_from": [
+  "2022",
+  "2024",
+  "2025",
+  "2026"
+ ],
+ "nudge": {
+  "other party": 1.05,
+  "sponsor's party": 1.4
+ },
+ "primary": "z over all votes, each bill counted once; pass = 2 or more",
+ "test_year": 2027
+}

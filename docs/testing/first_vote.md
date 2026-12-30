@@ -3,7 +3,7 @@ tags: [testing, calibration, prediction, members, war-room]
 updated: 2026-12-30
 status: active
 open_loop: The gain from the AI bill-reading checklist is unproven until it is rerun on clean inputs, which needs paid AI calls. A layer that learns from the session's own surprises passed on 2023 and is locked for 2027 ("What our misses share"): score it after the 2027 session. Also remaining: carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
-answers: what are the corrected scores | was 2024 affected too | what in a bill's record is written after the result | should we keep the session booster | why were the 2025 and 2026 scores too high | which prediction scores are the right ones | what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
+answers: do bills from a state commission do better | what are the corrected scores | was 2024 affected too | what in a bill's record is written after the result | should we keep the session booster | why were the 2025 and 2026 scores too high | which prediction scores are the right ones | what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
 ---
 
 # Predicting every legislator's FIRST vote on a bill
@@ -1501,7 +1501,19 @@ The booster was approved on "if they are going to consistently improve accuracy 
 - **The layer that learns from surprises does as well without it:** hard z 4.0, 3.9, 4.2, 5.1 and 1.2 in 2022 to 2026 (with it: 4.0, 3.9, 4.3, 4.7 and 1.1).
 - Nothing on a site has changed yet: the War Room replay still uses the booster until its page next changes.
 
-## Two signals worth a proper test (2026-12-30, 19 screened on corrected inputs)
-Screened by asking what the votes we get wrong have in common. Nineteen tries means one or two would look good by luck, so neither is used yet.
-- **A state commission, council or conference recommended the bill.** The sentence is there at filing (19 of 2027's early bills have it). A nudge learned from earlier sessions: hard votes 66.6% to 66.9% in 2024 (z 2.3), 68.2% to 68.5% in 2025 (2.4), 65.6% to 65.9% in 2026 (1.9).
-- **A session's first weeks lean to yes more than forecast** (z 5.3, 3.3, 1.3 and 2.5 in 2022, 2024, 2025 and 2026, on the inputs before the last four fixes). Not yet tried in the forecast.
+## Bills a state commission recommended (2026-12-30, `recommended.py`): locked for 2027
+Nineteen facts about the votes we get wrong were screened on the corrected inputs. Two stood out; one held up in the forecast.
+
+**Kept: the filed summary says a state commission, council, conference or similar body recommended the bill.** Such bills do better than we say. A nudge to yes, learned only from earlier sessions, on top of the weekly refit:
+
+| Session | Bills | z, all votes | z, hard votes | Hard votes right | Calls (wrong) |
+|---|---|---|---|---|---|
+| 2024 | 46 | 3.1 | 3.1 | 66.6% to 66.9% | 10,530 (959) to 10,628 (970) |
+| 2025 | 86 | 3.7 | 2.4 | 68.2% to 68.5% | 10,808 (843) to 10,970 (859) |
+| 2026 | 113 | 3.4 | 1.9 | 65.6% to 65.9% | 13,372 (975) to 13,576 (1,003) |
+
+- **Small, about 0.3 points of the hard votes**, and it still counts on top of the layer that learns from surprises (z 3.0, 3.5 and 3.2). It came out of nineteen tries on these same sessions, so the fair test is 2027: `frozen/prereg_2027_recommended.json`.
+- **Not a hint added later:** 19 of the 348 filed summaries we hold for 2027 say it already (5%), against 5% to 6% of bills voted on in 2025 and 2026.
+- It reads wording, so it is internal research only (Standard 3).
+
+**Dropped: a session's first weeks lean to yes more than forecast.** True afterwards (2.8 to 6.9 points in the first week), but a correction learned from earlier sessions gains nothing (z -0.4, 0.0 and -0.4) and adds calls that are right less often.
