@@ -4,6 +4,7 @@ Run: python3 test_live_calls.py   (no network, no zips, no credentials)
 """
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "calibration"))
@@ -130,6 +131,8 @@ live = {"voters": 1000, "voters_not_listed": 20, "calls_scored": 2000, "calls_ri
 ok(L.alarms(live) == [], "a normal day is quiet")
 ok(L.alarms({**live, "voters_not_listed": 101}) and L.alarms({**live, "calls_right": 1699}), "wrong rooms or wrong calls fail the run")
 ok(L.alarms({**live, "voters": 100, "voters_not_listed": 50}) == [], "too few ballots to judge")
+install = re.search(r"pip install.*", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".github", "workflows", "war_room_calls.yml"), encoding="utf-8").read())[0]
+ok("scipy" in install, "the job installs what the input check needs (it is imported inside a function, so only a full run would tell)")
 ok("give results away" in L.alarms({**live, "inputs_that_hint": ["has_summary 2027 0.59"]})[0], "an input that knows how bills ended stops the run")
 ok(L.alarms({**live, "sessions_too_early_to_judge": [2027]}) == [], "this session is too early to judge in January: shown, not alarmed")
 ok(L.alarms({**live, "sessions_too_early_to_judge": [2025, 2027]}), "a finished session that can't be judged is not passed as fine")

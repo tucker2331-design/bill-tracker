@@ -54,7 +54,7 @@ jobs:
           python-version: "3.11"
       # pandas..pdfplumber: the live run reads LIS through states/va_lis (calendar_worker's guarded session)
       - name: Install
-        run: pip install --quiet -c constraints.txt numpy gspread google-auth requests pandas pytz beautifulsoup4 pdfplumber
+        run: pip install --quiet -c constraints.txt numpy scipy gspread google-auth requests pandas pytz beautifulsoup4 pdfplumber
       - name: Restore the Open States zips (pinned bytes; ~670 MB)
         uses: actions/cache@v4
         with:
