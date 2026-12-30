@@ -61,7 +61,7 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Next-stop forecast on the War Room bill page (Virginia) | Demo | shown to the owner 2026-12-28; waiting for a yes or no | [[testing/next_party_vote]] |
 | Similar bills in other states, as a percent | Demo | shown on the HB 1515 draft; needs its data feed before it can go on the page | [[architecture/text_similarity]] |
 | Changes tab: what changed on a bill, and when | Approved | waits for the 2027 session | [[architecture/change_ledger]] |
-| "Days without an incident" counter | Approved | scoped, not built | [[architecture/incident_counter]] |
+| "Days without an incident" counter | Live | on every site's Health page; showing it elsewhere is the owner's later call | [[architecture/incident_counter]] |
 | Master site for the whole network | Paused | needs its own demo first | [[ideas/executive_site]] |
 | New York site | Approved | after Pennsylvania's rollover | [[ideas/state_baseline_parity]] |
 | Site-wide redesign | Paused | owner's explicit go-ahead only | [[state/status_archive_2026H2]] |

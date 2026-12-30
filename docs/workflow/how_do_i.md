@@ -21,7 +21,7 @@ Each site's spreadsheet can be read without a key while it is still shared by li
 | The archive of finished sessions, and Virginia's records of its own jobs | `calendar_worker.py`, `SESSION_ARCHIVE_ID` and `OPS_WORKBOOK_ID` |
 
 - **Trap:** a tab name that doesn't exist gives you the *first* tab, with no error. Check that row 1's summary (column AA) names the session you wanted.
-- A finished session: the tab `Bill_Tracker <session>` ([[architecture/session_archive]]).
+- A finished session: the tab `Bill_Tracker <session>` ([[architecture/session_archive]]). Damaged or gone: [[architecture/session_restore]].
 - Before a change that rewrites data, save this file; after it, save it again and compare the rows. That is the proof.
 
 ## Run the tests

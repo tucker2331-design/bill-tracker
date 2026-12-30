@@ -1,8 +1,8 @@
 ---
 tags: [architecture, trust, incident, health, parity, plan, owner-decision]
-updated: 2026-07-17
+updated: 2026-12-30
 status: active
-open_loop: UNBLOCKED + fully scoped 2026-07-17 — definition = the owner's sentence, display = Health-first, guards = the three named, verification = FIRE DRILLS on the real ledger (owner killed the scratch-workbook idea: "don't build fake sandboxes"). Scoping pass 2 found 8 more issues (flood/dedup via open-incident semantics, guard credentials — all three guard workflows are creds-free today, denominator display, drill exclusion). WIRING IS THE NEXT ENGINEERING PR, build order inside. Public promotion of the number stays a later owner call.
+open_loop: built and on Health; still open are the weekly comparison of a few bill pages with LIS (P3, not built) and the owner's later choice about showing the number outside Health
 answers: how is days since an incident counted
 ---
 
@@ -11,7 +11,12 @@ answers: how is days since an incident counted
 The trust claim expands from "never wrong" to **"never less than LIS"** ([[ideas/lobbyist_jtbd_ideation]]
 §8b). The visible artifact is a **"N days since a data incident"** counter. Build-wave TASK 2, phases P1–P3.
 
-## What is BUILT vs GATED
+> **Checked 2026-12-30: this is built.** The checks open and close incidents by themselves (`accuracy_sentinel.py`, `completeness_tripwire.py`,
+> `reconcile_votes.py`, `trust_surface_guard.py`), a practice alarm runs through `incident_ledger.yml`, each state has its own record
+> (`state_incident_ledger.yml`), and Health shows the days (`web/src/data/incidents.ts`). Where this page says gated, unwired or "next
+> engineering PR", read it as the design as it stood in July. The owner's definitions and the meaning of red still hold.
+
+## What is BUILT vs GATED (as of July 2026)
 
 - ✅ **BUILT + proven now:** `tools/incident_log/log.py` — the append-only `Incident_Log` mechanism +
   `record_incident()` (FAIL-OPEN, closed class vocabulary) + genesis-aware `days_since` math. 9 offline
@@ -318,7 +323,7 @@ appear, THAT alerts (the alarm's alarm).
 8. **Pre-genesis history:** incidents before genesis (e.g. the July 0→66 regression) are NOT backfilled — the
    genesis row's honest meaning is "monitoring began here." The counter never claims cleanliness it didn't measure.
 
-## Wiring plan (READY — the next engineering PR, in this order)
+## Wiring plan (done; kept for the reasons)
 1. `log.py`: add `_drill` class + exclusion in `latest_incident_end`/counts; **open-incident dedup + close-on-PASS**
    helpers; manual-intervention CLI subcommand (`record accuracy "…" manual`); goldens for all three behaviors.
 2. **Seed the genesis row** (one CI run auto-creates tab + epoch). **Every un-seeded day is thrown-away provable

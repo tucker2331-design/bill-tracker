@@ -1,11 +1,13 @@
 ---
 tags: [architecture, audit, scalability, standards]
 updated: 2026-07-10
-status: active
+status: complete
 answers: does the calendar meet our eight standards | what debt is left in the calendar engine
 ---
 
 # Scalability & Sustainability Audit — Standards Compliance
+
+> **Two audits from June 2026, kept as they were.** What came of each gap is noted under "Actionable fixes". Today's rules are in `CLAUDE.md`.
 
 A standing assessment of the calendar subsystem against the 8 Non-Negotiable Engineering Standards (CLAUDE.md). Re-run and date-stamp this after any architecturally-significant change. Owner's question that prompted it (2026-06-03): *"is everything scalable, sustainable, long-term, and 0-maintenance?"* Re-run 2026-06-07 at owner's request after the Section-9 → 0 work block ("make sure it checks off all of our sustainability demands").
 

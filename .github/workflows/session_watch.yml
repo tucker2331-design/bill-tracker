@@ -1,0 +1,83 @@
+name: "ALL · Archive · Watch — saved sessions are still whole"
+
+# Once a day, reads every saved tab of every finished session and compares it with the list of what was saved; tells Slack when one changed,
+# shrank or is gone (docs/architecture/session_restore.md). Started by Virginia's calendar job finishing, whatever its result, because Cloudflare's
+# clock starts that one; no schedule of its own, so there is no second thing that can fail to start. The marker below makes it one look a day.
+# It is saved only when Slack took any message, so one it refused is sent at the next start. A look that could not be done is told too.
+# It reads our own sheets only, writes only its own list, and touches no state source.
+on:
+  workflow_run:
+    workflows: ["VA · Calendar · Update"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-watch     # its own: sharing session_copy.yml's would let a look push a waiting save out of the queue
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: What day is it?
+        id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Was today's look done?
+        id: marker
+        uses: actions/cache/restore@v4
+        with:
+          path: .session_watch
+          key: session-watch-${{ steps.day.outputs.day }}
+      - uses: actions/setup-python@v5
+        if: ${{ steps.marker.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch' }}
+        with:
+          python-version: "3.10"
+      - name: Look at every saved tab
+        id: look
+        timeout-minutes: 14          # ends before the job does, so a look that hangs can still be told
+        continue-on-error: true      # the last step makes the run red
+        if: ${{ steps.marker.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          NY_SPREADSHEET_ID: ${{ secrets.NY_SPREADSHEET_ID }}
+          PA_SPREADSHEET_ID: ${{ secrets.PA_SPREADSHEET_ID }}
+          CA_SPREADSHEET_ID: ${{ secrets.CA_SPREADSHEET_ID }}
+          SAY: ${{ runner.temp }}/say.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          pip install --quiet -c constraints.txt gspread google-auth requests
+          python3 tools/session_archive/saved_tabs.py watch
+          mkdir -p .session_watch && date -u +%FT%TZ > .session_watch/looked
+          test ! -s "$SAY" || echo "tell=yes" >> "$GITHUB_OUTPUT"
+      - name: Say that the look died
+        id: died
+        if: ${{ steps.look.outcome == 'failure' }}
+        env:
+          SAY: ${{ runner.temp }}/say.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p .session_watch && date -u +%FT%TZ > .session_watch/died
+          echo "WARN [SAVED_SESSIONS/API_FAILURE] today's look at the saved sessions was stopped before it finished, so nobody knows if they are whole. $RUN_URL" > "$SAY"
+      - name: Tell Slack
+        if: ${{ steps.look.outputs.tell == 'yes' || steps.died.outcome == 'success' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SAY: ${{ runner.temp }}/say.txt
+        run: python3 -u tools/forecast_log/watch.py say
+      - name: Remember that today's look is done
+        if: ${{ (steps.look.outcome == 'success' || steps.died.outcome == 'success') && steps.marker.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .session_watch
+          key: session-watch-${{ steps.day.outputs.day }}
+      - name: A look that died is a red run
+        if: ${{ steps.look.outcome == 'failure' }}
+        run: exit 1

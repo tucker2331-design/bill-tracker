@@ -88,6 +88,7 @@ One run does each state separately, so one state's trouble never marks another.
 |---|---|---|---|
 | **ALL · Health · Check — every page opens** `page_check.yml` | Opens every bill, war room and member page of each site on today's data and looks for blank, broken or wrong ones 🔔 | Some pages are broken, or the run couldn't open them all. The Slack message names the pages | Open one of the named pages on the live site. [[testing/page_check]] |
 | **ALL · Health · Watch — the daily page check ran** `page_watch.yml` | Sends a Slack message if the page check didn't run or stopped partway 🔔 | The watcher itself broke | Check by hand that today's page check ran |
+| **ALL · Archive · Watch — saved sessions are still whole** `session_watch.yml` | Once a day reads every saved tab of every finished session and compares it with what was saved 🔔 | The look broke, or Slack didn't take its message. A damaged tab is a Slack message, not a red run | [[architecture/session_restore]] |
 
 ## How we work
 | Job | What it does | What red means | What to do |

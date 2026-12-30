@@ -1,12 +1,15 @@
 ---
 tags: [testing, va, data-quality, health, sustainability, active]
-updated: 2026-06-25
-status: active
-answers: is Virginia's data clean
+updated: 2026-12-30
+status: complete
+answers: what did the June 2026 audit of Virginia's data find
 scope: va
 ---
 
 # VA Data-Quality Audit — the "clean sustainable data" optimization
+
+> **A finished audit from June 2026; its numbers are from that day.** Whether the data is clean today is on the site's Health page, and
+> how Health decides is in [[architecture/state_health]]. The "Health-tab gaps" list below is what was missing then, not now.
 
 Owner (2026-06-25): **clean, sustainable data is the top priority** — VA is the STANDARD for every future
 state, so its data must be impeccable before we generalize. The Health tab surfaced some "slightly
