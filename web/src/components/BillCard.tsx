@@ -168,7 +168,7 @@ export function Copatrons({ list }: { list: Bill["copatrons"] }) {
 // number is already the short summary, so the full text is one tap away rather than on the card. It is fetched
 // only when first opened, so a card that is never expanded costs no request. Three states, never merged:
 // loading, "no summary from LIS", "not available right now".
-export function Summary({ bill, lisUrl }: { bill: string; lisUrl: string }) {
+export function Summary({ bill, sessionCode, lisUrl }: { bill: string; sessionCode: string; lisUrl: string }) {
   const [res, setRes] = useState<SummaryResult | undefined>(undefined);
   const feed = useFeedOrAway();
   const [opened, setOpened] = useState(false);
@@ -177,9 +177,9 @@ export function Summary({ bill, lisUrl }: { bill: string; lisUrl: string }) {
     if (!opened) return;
     // Keyed by bill at the call site, so a new bill remounts with fresh state (no reset-in-effect).
     let alive = true;
-    loadSummary(bill, feed).then((r) => { if (alive) setRes(r); });
+    loadSummary(sessionCode, bill, feed).then((r) => { if (alive) setRes(r); });
     return () => { alive = false; };
-  }, [bill, opened, feed]);
+  }, [bill, sessionCode, opened, feed]);
 
   let body;
   if (res === undefined) body = <p className="muted sum-text">Loading summary…</p>;

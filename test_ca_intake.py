@@ -109,9 +109,10 @@ for h in ex.rows("COMMITTEE_HEARING_TBL"):
 _twice = [k for k, n in _seen.items() if n > 1]
 check("the sample still holds a hearing listed twice", len(_twice) == 1, str(_twice))
 _day = datetime.date.fromisoformat(_twice[0][2])
-_early, _ = ca_adapter.run_intake(ex, _day, "2026-11-18T21:00:00Z")
+_early, _earlyc = ca_adapter.run_intake(ex, _day, "2026-11-18T21:00:00Z")
 _dupes = [r["bill"] for r in _early if len({(u["date"], u["committee"]) for u in r["upcoming"]}) != len(r["upcoming"])]
-check("a hearing the source lists twice shows once on the bill", not _dupes, str(_dupes))
+check("a hearing the source lists twice shows once on the bill, and is counted",
+      not _dupes and _earlyc["hearings_listed_twice"] == 1, str((_dupes, _earlyc["hearings_listed_twice"])))
 
 
 # P1: a malformed row in a universe table (BILL_TBL / BILL_HISTORY_TBL) refuses publication; elsewhere it is counted.

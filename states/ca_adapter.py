@@ -201,10 +201,14 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
     hearings: Dict[str, List[dict]] = collections.defaultdict(list)
     hearing_src, hearing_table_absent = hearing_rows(ex, agenda, today.isoformat())
     set_for = set()          # the source lists a bill twice for one hearing at times (1 of 922 on the 2025-26 sample)
+    listed_twice = 0
     for ch in hearing_src:
         d = _date(ch["HEARING_DATE"])
         slot = (ch["BILL_ID"], ch["LOCATION_CODE"], d)
-        if ch["BILL_ID"] in bills and d >= today.isoformat() and slot not in set_for:
+        if ch["BILL_ID"] in bills and d >= today.isoformat():
+            if slot in set_for:
+                listed_twice += 1       # shown once, and counted
+                continue
             set_for.add(slot)
             hearings[ch["BILL_ID"]].append({"date": d, "committee": coms.label(ch["LOCATION_CODE"]),
                                             "time": slot_time(agenda.get((ch["LOCATION_CODE"], d)))})
@@ -340,6 +344,7 @@ def build_records(ex: Export, today: datetime.date, now_utc: str,
         "universe_count": len(bills),
         # 1 = no COMMITTEE_HEARING_TBL.dat and no committee meeting scheduled from today (a new session's first weeks)
         "hearing_table_absent": int(hearing_table_absent),
+        "hearings_listed_twice": listed_twice,
         # history rows naming a bill BILL_TBL does not hold (current session, regular) — a structural join miss
         "in_history_not_in_universe": sorted(orphans)[:50],
         "in_history_not_in_universe_count": len(orphans),

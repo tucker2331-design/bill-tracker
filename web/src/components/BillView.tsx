@@ -51,7 +51,7 @@ export function BillFacts({ bill, sessionCode }: { bill: Bill; sessionCode: stri
       <NextMeeting bill={bill} />
       {(STATE.features.summaries || link) && (
         <div className="bv-more">
-          {STATE.features.summaries && <Summary key={`summary-${bill.bill}`} bill={bill.bill} lisUrl={link} />}
+          {STATE.features.summaries && <Summary key={`summary-${sessionCode}-${bill.bill}`} bill={bill.bill} sessionCode={sessionCode} lisUrl={link} />}
           {link && <a href={link} target="_blank" rel="noopener noreferrer">Bill on {SOURCE} ↗</a>}
         </div>
       )}
