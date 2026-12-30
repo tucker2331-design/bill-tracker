@@ -40,14 +40,8 @@ This page is the counterpart to [[failures/gemini_review_patterns]] but for debt
 
 ## 21. Bill class covers only new bills after a rollover, with no Health counter (found 2026-12-17)
 
-**Status:** partly resolved-in-PR#332 (2026-12-20): the Health counter exists ("Bills of this session LIS gave no
-class", `class_missing`, carried bills counted apart in `class_missing_carried`), and scoping found a worse bug behind
-it: the class list was read one page deep (1,000 of 3,645 in 2026, [[failures/assumptions_audit]] #192, fixed). **Still
-open:** the 443 carried bills' class (LIS lists it under 20261; one paged call per run for a list that never changes
-needs a cache first). **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
-
-**The #192 fix does not work (measured 2026-12-30, two runs on session 20261):** LIS ignored `PageNumber`. Page 2 came back with bills of page 1, so 1,000 of 3,645 were classified again. In 2027 the list will stop at 1,000
-once the session has more bills than that. It is not silent: `class_missing` warns above 0 and the log names the reason. **Needs:** another way to ask for the rest, found by looking at what LIS's own search page sends.
+**Status:** resolved 2026-12-30. The Health counter exists since PR#332 (`class_missing`). The class list is now asked for by bill number, so every bill gets its class: on the live 2027 list 561 of 561, the 443 carried over included
+([[failures/bugs/2026-12-30-virginia-bill-classes-stopped-at-1000]]). The first fix (#192) asked for pages, which LIS ignores. **Still to watch:** a few resolutions LIS never lists there (8 of 3,645 in 2026) would keep the counter above 0 in a session.
 
 `bill_tracker.py` (~line 756) asks `LegislationSearch` for the session's classes. In 20271 it returns only the 58
 bills introduced in 2027, so the 443 bills carried over from 2026 have a blank Class. The count is printed to the

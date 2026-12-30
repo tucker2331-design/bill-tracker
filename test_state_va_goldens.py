@@ -26,6 +26,9 @@ Re-captured 2026-12-20 (LegislationClass paging, audit #192): the fixture now pa
 job asks for page 2 (one more POST, its X-Pagination recorded) and five new counters (class_classified, class_missing,
 class_missing_carried, class_pages, class_note) join the payload. Records are byte-identical; proven by hashing the new
 output without those keys and without the page-2 call, which matches the previous golden exactly.
+Re-captured 2026-12-30 (classes asked by bill number, audit #192): the class calls name their bills, so there are four
+of them for 3,645 bills, and class_pages reads 4 (was 2). Every record and every other counter is unchanged; proven by
+running this fixture on the code before and after and comparing all but those two.
 
 Re-capture ONLY when an output change is intended (and bump WORKER_OUTPUT_LOGIC_VERSION, audit #96):
     python3 test_state_va_goldens.py --write
@@ -112,12 +115,14 @@ class _Http:
         return _Resp({"Legislations": self.universe})
 
     def post(self, url, **kw):
-        # Pages like LIS (audit #192): PageSize bills per call, PageNumber from the X-Pagination header.
-        self.calls.append(["POST", url, kw.get("json"), (kw.get("headers") or {}).get("X-Pagination")])
+        # Like LIS (audit #192): the bills named in the request, at most PageSize per call; PageNumber does nothing.
+        asked = kw["json"]["LegislationNumbers"][0]["LegislationNumber"].split(",")
+        self.calls.append(["POST", url, kw["json"]["SessionCode"], f"{len(asked)} bills, {asked[0]} to {asked[-1]}",
+                           (kw.get("headers") or {}).get("X-Pagination")])
         pg = json.loads((kw.get("headers") or {}).get("X-Pagination") or '{"PageNumber": 1, "PageSize": 1000}')
+        named = set(asked)
         rows = [{"LegislationNumber": u["LegislationNumber"], "LegislationClass": "Bill"} for u in self.universe[::2]]
-        lo = (pg["PageNumber"] - 1) * pg["PageSize"]
-        return _Resp({"Legislations": rows[lo:lo + pg["PageSize"]]})
+        return _Resp({"Legislations": [r for r in rows if r["LegislationNumber"] in named][:pg["PageSize"]]})
 
 
 class _FrozenDT(_dt.datetime):

@@ -30,7 +30,25 @@ from bill_rows import bill_tracker_rows  # noqa: E402
 
 SUMMARY_COL = 26   # AA, where the live tab keeps its summary (bill_tracker.COMPLETENESS_CELL); the pages find it there
 SHOW = ("session_code", "session_display", "universe_count", "records_written", "history_behind_lis", "history_behind_lis_of", "events_due",
-        "events_fetched", "events_fetch_failed", "events_backlog", "outcome_unverified", "outcome_impeached", "patron_missing", "checked_at_utc")
+        "events_fetched", "events_fetch_failed", "events_backlog", "outcome_unverified", "outcome_impeached", "patron_missing", "class_classified", "class_note", "checked_at_utc")
+
+
+NOT_LISTED_LIMIT = 0.01   # share of a session LIS's class list may leave out before we call the list broken. Measured 2026-12-30: 8 of 3,645 (0.2%)
+
+
+def class_problems(records, not_listed, note):
+    """Why this list may not be saved for want of classes. [] when every bill has one, or LIS was asked for it by name and does not list it
+    (2026: HR2002 to HR2009, resolutions laid on the Speaker's table). Those stay blank, which reads as unknown, and `main` names them."""
+    without = {r["bill"] for r in records if not r["legislation_class"]}
+    unread, unlisted = without - set(not_listed or ()), without & set(not_listed or ())
+    out = []
+    if note or not_listed is None:
+        out.append(f"the class list was not read whole: {note or 'nobody knows which bills it left out'}")
+    if unread:
+        out.append(f"{len(unread)} of {len(records)} bills lack their class, such as {sorted(unread)[:5]}")
+    if len(unlisted) > NOT_LISTED_LIMIT * len(records):
+        out.append(f"LIS leaves {len(unlisted)} of {len(records)} bills out of its class list, more than a few")
+    return out
 
 
 def grid(records, summary):
@@ -126,7 +144,9 @@ def main(argv):
         keep_lists(path, extras.get("events_cache"), session)
     print(json.dumps({k: summary.get(k) for k in SHOW}, indent=1))
     print("outcomes:", json.dumps(collections.Counter(r["outcome"] for r in records), sort_keys=True))
-    wrong = problems(session, live, summary)
+    unlisted = sorted({r["bill"] for r in records if not r["legislation_class"]} & (extras.get("class_not_listed") or set()))
+    print(f"class unknown, LIS does not list them: {len(unlisted)} {unlisted[:20]}")
+    wrong = problems(session, live, summary) + class_problems(records, extras.get("class_not_listed"), summary.get("class_note"))
     for w in wrong:
         print(f"::{'warning' if '--check' in argv else 'error'}::{w}")
     if "--check" in argv or wrong:

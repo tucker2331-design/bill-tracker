@@ -136,6 +136,10 @@ POST https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAs
   `Session/api/GetSessionListAsync`; never hardcode — Standard #1/#5).
 - **Response `X-Pagination` header** carries `TotalCount`/`TotalPages`/`HasNext` — the count is available
   without walking pages, which is exactly what the Search facet counts need (PL-2 information scent).
+- **⚠ `PageNumber` is ignored** (measured 2026-07 and 2026-12-30): page 2 repeats page 1, and an answer holds at most 1,000
+  bills. For more, name the bills, as LIS's own screens do: `{"SessionCode": "20261", "LegislationNumbers":
+  [{"LegislationNumber": "HB1,HB2,..."}]}`. Asked for the last 1,000 of 2026's 3,645 bills on 2026-12-30: all 1,000 came back,
+  none extra, some twice (1,122 rows). `SessionCode` works here as well as `SessionID`. Asked for all 3,645 in four calls: 3,637 came back. The other 8, HR2002 to HR2009 (commending and memorial resolutions laid on the Speaker's table), are in LIS's bill list but not in this search, also when asked for alone (204).
 - **⚠ Zero results return HTTP 204 with an EMPTY BODY, not 200 with `[]`.** A naive `json.loads(resp)` raises.
   Read `TotalCount` from the header and treat 204 as a legitimate empty set — **not** an error and **not** a
   missing subject. Same class as the sentinel-value confusions in [[failures/assumptions_audit]] #53.
