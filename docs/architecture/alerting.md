@@ -1,8 +1,8 @@
 ---
 tags: [architecture, alerting, observability]
-updated: 2026-12-29
+updated: 2026-12-30
 status: active
-answers: how do we get told when a job fails | where do alerts go
+answers: how do we get told when a job fails | where do alerts go | what may I send to Slack | which Slack do alerts go to
 ---
 
 # Alerting & Bug-Notification Protocol

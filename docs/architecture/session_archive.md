@@ -2,7 +2,7 @@
 tags: [architecture, capacity, archive, trends]
 updated: 2026-12-30
 status: active
-answers: where do old sessions go when a new one starts | is the finished session saved before the new one replaces it | can I still see last session's bills | where does an old star or link find its bill | how do I get an older version of a sheet back | what if the copy of the old session fails
+answers: where do old sessions go when a new one starts | is the finished session saved before the new one replaces it | can I still see last session's bills | where does an old star or link find its bill | how do I get an older version of a sheet back | what if the copy of the old session fails | where are last session's bills | where are the 2026 bills
 ---
 
 # Session Archive — preserve every session's output for trend analysis

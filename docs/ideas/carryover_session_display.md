@@ -2,7 +2,7 @@
 tags: [ideas, va, session-rollover, display]
 updated: 2026-12-20
 status: active
-answers: what happens to bills carried into the next session
+answers: what happens to bills carried into the next session | what does carried over mean
 ---
 
 # Carried-over bills in a new session
