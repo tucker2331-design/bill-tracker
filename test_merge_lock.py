@@ -352,21 +352,13 @@ const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input
   ['const L = {yes: "yes", no: "no"}', 'const L = {yes: "aye", no: "no"}', "aye"], ['f({kind: "a_b"})', 'f({kind: "c_d"})', ""],
   ['<p>{opt("full", "All")}</p>', '<p>{opt("full", "everything")}</p>', "everything"], ['const a = ["open"]', 'const a = ["shut"]', "shut"]];
 for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
-const F = 'async function send() { throw new Error("no luck"); }\\n', G = 'export function read() { throw new Error("no luck"); }';
 const hidden = ['window.addEventListener("storage", go)', 'fetch("/api/x", { method: "POST", headers: { "Content-Type": "application/json" } })', 'navigator.locks.request("bt-trouble", go)',
-  'new URLSearchParams(q).get("tab")', "localStorage.setItem(`${K}.unreadable`, v)", 'async function a() { try { throw new Error("no luck"); } catch (e) { console.warn("lost", e); } }',
-  F + 'async function a() { try { await send(); } catch (e) { console.warn("lost", e); } }', F + 'async function a() { try { await navigator.locks.request("x_y", send); } catch { b(); } }'];
-const shown = ['say("storage", go)', 'say({ method: "POST" })', 'fetch("/api/x", { body: "Hello there" })', 'fetch("/api/x", { headers: H }).catch(() => say("Lost it"))', "<p>{`${n}.bills`}</p>", "const label = `${n}.bills`", "localStorage.setItem(K, `${n}.bills`)", 'localStorage.setItem(`${setErr("Visible message")}`, v)', 'fetch("/api/x", { headers: { A: (label = "Please sign in") } })', 'fetch("/api/x", { method: say("Hello there") })', 'async function a() { try { throw new Error("no luck"); } catch (e) { console.log(setErr(e.message)); } }',
-  'async function a() { try { throw new Error("no luck"); } catch (e) { console.log(last = e); } }', 'i18n.get("Save")',
-  'async function a() { try { throw new Error("no luck"); } catch (e) { setErr(e.message); } }', F + 'async function a() { try { return send(); } catch (e) { console.warn(e); } }',
-  F + 'async function a() { try { await send(); } catch (e) { console.warn(e); throw e; } }', F + 'async function a() { try { await send(); } catch (e) { console.warn(e); } }\\nasync function b() { await send(); }',
-  F + 'async function a() { try { go(async () => { await send(); }); } catch (e) { console.warn(e); } }', F + 'async function a() { try { x(); } catch { await send(); } }', F + "const again = send;",
-  'function a() { try { throw new Error("no luck"); } finally { b(); } }', F, 'throw new Error("no luck")'];
+  'new URLSearchParams(q).get("tab")', "localStorage.setItem(`${K}.unreadable`, v)", 'console.warn("Not saved here", `${k} is lost`, e)'];
+const shown = ['say("storage", go)', 'say({ method: "POST" })', 'fetch("/api/x", { body: "Hello there" })', 'fetch("/api/x", { headers: H }).catch(() => say("Lost it"))', "<p>{`${n}.bills`}</p>", 'i18n.get("Save")',
+  "const label = `${n}.bills`", 'console.log(setErr("Visible message"))', "localStorage.setItem(K, `${n}.bills`)", 'localStorage.setItem(`${setErr("Visible message")}`, v)', 'fetch("/api/x", { headers: { A: (label = "Please sign in") } })',
+  'fetch("/api/x", { method: say("Hello there") })', 'try { throw new Error("no luck"); } catch (e) { console.warn(e); }', 'try { throw new Error((setErr("Visible message"), "internal_failure")); } catch {}'];
 for (const c of hidden) if (texts(c).length) { console.error(c, "gave", texts(c)); process.exit(1); }
 for (const c of shown) if (!texts(c).length) { console.error(c, "gave nothing"); process.exit(1); }
-const quietly = 'import { read } from "./g"; function a() { try { return read(); } catch (e) { console.error(e); return []; } }';
-for (const [files, n] of [[[G, quietly], 0], [[hidden.at(-1), 'function b(send) { send(); }'], 0], [[hidden.at(-1) + ' export { send };'], 1], [[G, quietly, 'import { read as r } from "./g"; <p>{r()}</p>'], 1], [[G, quietly, 'import * as g from "./g"; g.read()'], 1], [[G, quietly, 'export { read } from "./g";'], 1]])
-  if (texts(...files).length !== n) { console.error(files.at(-1), "gave", texts(...files), "wanted", n); process.exit(1); }
 console.log("words ok " + cases.length);
 """ % ROOT
 if "--words" in sys.argv:

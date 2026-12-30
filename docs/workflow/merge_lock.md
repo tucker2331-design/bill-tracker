@@ -40,7 +40,7 @@ the skills are not notes. An exact undo of one of the last 50 merges needs no re
 - It proves a reviewer looked, not that the reviewer was right. Two bots read the same way miss the same bugs ([[workflow/reviewer_strategy]]).
 - A test that fails only because a new file didn't exist yet counts as proof, though it says little. A test made weaker but not deleted is left to the reviewer.
 - Proof covers the change, not other code that reads the same value. PR 422 proved itself and still would have made an outside check call 12 right titles wrong; `test_outside_check_agrees.py` now covers that kind.
-- `words` sees text in the sites' code (`web/src`). When it can't prove nobody sees a word, it counts it: the text of a thrown error counts unless every caller only writes it to the console, and a lone word used
+- `words` sees text in the sites' code (`web/src`). When it can't prove nobody sees a word, it counts it: the text of a thrown error always counts, since some pages print what they catch, and a lone word used
   as a code counts unless it is written `like_this`. A layout moved around in code with no new words, stylesheet or design file is not noticed, and neither are words sent by `worker/`.
 - It depends on GitHub starting it. It uses `workflow_run` and `issue_comment`, because GitHub announced it blocks `pull_request_target` on public repos from December 2, 2026. If it never starts there is no pass, so nothing merges.
 - **Threads act on GitHub as the owner, who runs the repo.** A thread that set out to break the lock could try to change GitHub's rules, or add a workflow that writes its own
@@ -81,5 +81,5 @@ Not tried on GitHub yet: the owner's click (its approval step doesn't exist), a 
 **Watching real work:** in its first hour it judged one finished change right up to its green pass, then showed three faults of its own. It judged a pull request again after the merge and turned it red (fixed), and it
 wanted the owner's yes for three small additions to our checks in pull request 426, which only made them stricter. It now lets an addition through when it can prove it is one (the coordinator's call); on 426 that
 settles the two workflows, and it would still ask about `prepush_audit.py`, where a function was added and a line reworded.
-The bug hunt thread found the third: on pull request 437 it counted 12 new texts though no page gained a word. Event names, request settings and errors that only reach the console no longer count. Three code words (`gaveup`,
+The bug hunt thread found the third: on pull request 437 it counted 12 new texts though no page gained a word. Event names and request settings no longer count. Its three thrown errors, three code words (`gaveup`,
 `unreached`, `unknown`) and one storage key still do; written `like_this` they would not.
