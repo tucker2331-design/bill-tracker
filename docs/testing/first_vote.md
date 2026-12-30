@@ -2,13 +2,13 @@
 tags: [testing, calibration, prediction, members, war-room]
 updated: 2026-12-30
 status: active
-open_loop: The gain from the AI bill-reading checklist is unproven until it is rerun on even inputs (last section). A layer that learns from the session's own surprises passed on 2023 and is locked for 2027 (last section): score it after the 2027 session. Also remaining: carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
-answers: should we keep the session booster | why were the 2025 and 2026 scores too high | which prediction scores are the right ones | what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
+open_loop: The gain from the AI bill-reading checklist is unproven until it is rerun on clean inputs, which needs paid AI calls. A layer that learns from the session's own surprises passed on 2023 and is locked for 2027 ("What our misses share"): score it after the 2027 session. Also remaining: carried-over bills lack a summary-wording score (HB 1515) — fix before member cards ship; the bill-level consensus-kill warning and co-patron pattern are ready to design into the War Room (owner decision).
+answers: what are the corrected scores | was 2024 affected too | what in a bill's record is written after the result | should we keep the session booster | why were the 2025 and 2026 scores too high | which prediction scores are the right ones | what do our wrong predictions have in common | does the forecast learn during the session | do our Virginia percentages match reality | when should we say "can't call" | how likely is a yes count | how accurate are our vote predictions | how do we predict a legislator's vote
 ---
 
 # Predicting every legislator's FIRST vote on a bill
 
-> **Every 2025 and 2026 score on this page dated before 2026-12-30 is too high** (bills' summaries and subjects gave results away). The right ones are in "Two missing inputs gave 2025 and 2026 away", at the end. 2024 and earlier stand.
+> **Every score on this page from before 2026-12-30 is a little too high, in every session, and 2025 and 2026 most** (bills' summaries, subjects, titles and sponsor lists gave results away). The right ones are in "The corrected scores", at the end.
 
 Owner, 2026-09-25: *"focus on the first committee vote score or sub or what ever the first vote a bill hits bc
 after that we know its a lot easier… becareful not to build something thats accurate when its least useful…
@@ -1354,17 +1354,17 @@ The locked model learned without 86,850 old votes ([[failures/assumptions_audit]
 | 2025 | 83.64% of 17,506 | 83.37% (z -5.2) | 779 more, 84.6% right; 39 bills never forecast before |
 | 2026 | 84.94% of 22,083 | 84.82% (z -0.6) | 504 more, 87.9% right; 33 bills never forecast before |
 
-- **The scores reported above stood at the time; the 2025 and 2026 ones were corrected on 2026-12-30 (last section).** The fuller history does not make old calls better, and may make them slightly worse. A simpler model run three times saw nothing in 2025 and a small loss in 2026 (z -3.4), and repeat runs of one
+- **The scores reported above stood at the time; all were corrected on 2026-12-30 ("The corrected scores").** The fuller history does not make old calls better, and may make them slightly worse. A simpler model run three times saw nothing in 2025 and a small loss in 2026 (z -3.4), and repeat runs of one
   model differ by about as much, so the loss is not proven either.
 - **Recommended for 2027:** keep the locked model's answer wherever it has one, and use the full history only for the members and bills it cannot call. That adds coverage and cannot cost accuracy on the rest.
 
 ## Do Virginia's stated chances mean what they say? (2026-12-28)
-Full-history run: 18,285 votes in 2025, 22,587 in 2026. Bullets marked * were redone on even inputs on 2026-12-30 and still hold; the others are from the flawed run.
-- * **Overall yes:** said 73.7%, got 74.0% in 2025; said 73.9%, got 73.6% in 2026. In tenths the average gap is 2.3 and 2.1 points. Votes given 90% or more came in at 96% in both.
+Full-history run: 18,285 votes in 2025, 22,587 in 2026. Bullets marked * were redone on 2026-12-30 on the corrected inputs, without the booster, and still hold; the others are from the flawed run.
+- * **Overall yes:** said 73.5%, got 74.0% in 2025; said 74.0%, got 73.6% in 2026. In tenths the average gap is 2.4 and 1.6 points. Votes given 90% or more came in at 95.5% and 96.1%.
 - **Weakest: the other party in full committee.** Said 60.3%, got 64.8% in 2025, then said 59.5%, got 56.2% in 2026. The miss changes direction, so there is no fixed correction to make.
 - **Members in a room move together.** The number of yes votes in a room swings about twice as widely as it would if members decided separately (2.2 and 2.1 times), and a range built on separate decisions that should hold 80% of the
   time held 58% and 67%. **So never show a likely range for a yes count by adding up members' chances**; it would look far surer than it is.
-- * 20 bills hold 208 of the 908 wrong calls in 2025, and 204 of 930 in 2026.
+- * 20 bills hold 194 of the 843 wrong calls in 2025, and 209 of 975 in 2026.
 
 ## The "can't call" line again, on honest venues (2026-12-28)
 Can another rule make fewer wrong calls while making as many? Eight versions of three ideas, on 10,501 calls in 2025 and 14,425 in 2026 (the flawed run; not repeated since).
@@ -1395,15 +1395,15 @@ A quicker stand-in model, 2024 to 2026, each year learned from earlier ones, two
 Same lesson as before: what is left to find is what a bill does and what was agreed about it, not more facts about how it was filed.
 
 ## What our misses share, and a layer that learns from it (2026-12-29, `session_memory.py`)
-**How the votes we missed or could not call went** (locked forecast, full member records, even inputs):
+**How the votes we missed or could not call went** (weekly refit, full member records, corrected inputs; a party is "whole" when all its members in the room voted alike):
 
 | How the vote went | 2025: bills | Of the votes we would not call, right | Wrong calls | 2026: bills | Right | Wrong calls |
 |---|---|---|---|---|---|---|
-| Everyone yes | 803 | 79% | 104 | 919 | 78% | 60 |
-| Parties opposed | 545 | 70% | 210 | 682 | 66% | 226 |
-| Split inside a party, mostly yes | 126 | 61% | 69 | 175 | 64% | 86 |
-| Split inside a party, mostly no | 43 | 51% | 119 | 36 | 41% | 85 |
-| **Everyone no** | 146 | **41%** | **406 of 908** | 210 | **36%** | **473 of 930** |
+| Everyone yes | 803 | 80% | 99 | 919 | 79% | 70 |
+| Parties opposed, each whole | 398 | 74% | 93 | 472 | 71% | 102 |
+| Split inside a party, mostly yes | 222 | 59% | 130 | 338 | 62% | 178 |
+| Split inside a party, mostly no | 94 | 57% | 149 | 83 | 51% | 156 |
+| **Everyone no** | 146 | **35%** | **372 of 843** | 210 | **35%** | **469 of 975** |
 
 - **A member breaking from their own party is only 7% to 8% of the misses on votes we could not call.** The rest is a whole party block going the other way. "Everyone no" is mostly tabled, struck from the docket or continued.
 - **What two missed blocks have in common** (how alike their surprises are, 0 none, 1 the same; the other party's hard votes, 2021 to 2026 without 2023; 2025 and 2026 here are from the flawed run):
@@ -1423,19 +1423,22 @@ forecast and changes nothing in it. Weights were chosen on 2022 and 2024.
 
 | Session | z, hard votes | Hard votes called right | Calls (wrong) | |
 |---|---|---|---|---|
-| 2022 | 4.7 | 68.3% to 68.7% | 9,780 (793) to 10,563 (886) | chosen on |
-| 2024 | 2.6 | 66.7% to 67.6% | 10,594 (969) to 11,175 (1,050) | chosen on |
-| 2025 | 3.8 | 68.5% to 68.9% | 11,087 (908) to 11,431 (905) | checked, even inputs |
-| 2026 | 1.0 | 65.2% to 66.3% | 13,243 (930) to 13,396 (918) | checked, even inputs |
-| 2023 | 3.7 | 62.3% to 66.3% (see below) | 11,825 (1,431) to 10,552 (1,069) | set aside, run once |
+| 2022 | 4.0 | 67.5% to 67.9% | 9,726 (830) to 10,603 (965) | chosen on |
+| 2024 | 4.2 | 66.6% to 67.7% | 10,530 (959) to 11,182 (1,043) | chosen on |
+| 2025 | 5.1 | 68.2% to 69.5% | 10,808 (843) to 11,227 (817) | checked |
+| 2026 | 1.2 | 65.6% to 66.2% | 13,372 (975) to 13,533 (978) | checked |
+| 2023 | 3.9 | 62.3% to 66.2% (see below) | 11,703 (1,453) to 10,404 (1,091) | set aside, run once |
 
-- **What to expect in 2027: about 0.4 to 1.2 points more of the hard votes called right.** The four ordinary sessions gave 0.4, 0.9, 0.4 and 1.2 points. Resampling bills gives 90% ranges of -0.5 to 1.2 (2025) and 0.3 to 2.0 (2026), so a single session could show nothing.
-  **The evidence is weaker than first written:** 2025 and 2026 gave z 5.4 and 4.2 on the flawed scores, 3.8 and 1.0 on even inputs. The four together still pass. This is small and steady, not a breakthrough.
+Weekly refit without the booster, corrected inputs, titles as filed (2026-12-30).
+
+- **What to expect in 2027: about 0.5 to 1.3 points more of the hard votes called right.** The four ordinary sessions gave 0.5, 1.1, 1.3 and 0.6 points. This is small and steady, not a breakthrough, and a single session could show nothing (2026's z is 1.2).
+- With the latest titles in place of the filed ones the gain looks bigger (hard z 4.8, 4.0, 4.5, 5.1 and 2.1), because titles are rewritten when a bill moves. The table above is the honest one.
+- The lines below were worked out before the correction. They explain the layer; their exact figures were not run again.
 - **It passed on 2023**, the session kept aside for this (needed 2, got 3.7; [[testing/outside_sources]]), but **its 4 points are not the size to expect.** The locked forecast leaned too far to yes all through 2023: on hard votes it said
   60% and got 52%. It was not few votes (7,137 hard votes), one bad week (both main halves of the session gained) or a handful of bills (166 helped, 105 hurt), though Senate Education and Health gave 125 of the 281 net votes.
   One correction per chamber, chosen with hindsight, would have given 3 or more of the 4 points by itself (67.1%). On top of that correction the layer adds 1.3 points in 2023 (z 3.1), and 0.5, 0.8, 1.2 and 0.4 in 2022, 2024, 2025 and 2026.
   Much of the lean comes from what we do not hold for 2023 (where members stand, twin bills, summaries): 2025 rerun without the same inputs leans to yes by 5 points on hard votes (said 60%, got 54%), against 8 in 2023.
-- **Locked for 2027:** `frozen/prereg_2027_session_memory.json` and its history file. `session_memory_2027.py score` was rehearsed on a simulated 2027 (2026's votes with the year changed).
+- **Locked for 2027:** `frozen/prereg_2027_session_memory_weekly_filed.json` and its history file (recommended), beside three others: the first lock, and versions with the booster. `session_memory_2027.py score` was rehearsed on a simulated 2027 (2026's votes with the year changed).
 - **It is not luck, and not a leak.** Shuffling titles between bills loses half the gain or more in every year. Leaving out the other chamber's twin barely changes it. In 2022 and 2024, where we hold every title as filed, filed titles gain as much as the latest ones
   (hard z 4.0 and 2.9, against 4.6 and 2.5 with the weights then in use). A test changes one day's votes and checks that no forecast for that day or an earlier one moves.
 - The checks in the next two lines, and the meeting ceiling, used the flawed 2025 and 2026 scores; their 2022 and 2024 parts stand.
@@ -1445,55 +1448,60 @@ forecast and changes nothing in it. Weights were chosen on 2022 and 2024.
 - **Reads titles, so internal research only** (Standard 3).
 - **Tried in Pennsylvania and dropped:** last session's surprises on the same sponsor, room and law, on top of round 6. Hard z 2.7, 0.1 and 1.7 in 2021-22, 2023-24 and 2025-26. The 2023 change of House majority broke it.
 
-## Two missing inputs gave 2025 and 2026 away (2026-12-30, `even_inputs.py`)
-From 2025 on, our copy of the bills held two things mostly for bills that ended one way. The forecast learned "missing" as a clue to the result.
+## The corrected scores (2026-12-30, `even_inputs.py`)
+**Virginia first votes, learned from earlier years only, every member we hold, no district files. These replace every earlier score.** "Hard" is a vote we would not call; a call is made at 81% sure.
 
-| Held for | 2024, passed / failed | 2025 | 2026 |
-|---|---|---|---|
-| The summary as filed | 100% / 100% | 42% / 100% | 17% / 99% |
-| Official subjects | 87% / 88% | 55% / 0% | 83% / 17% |
-
-- **Cause:** Open States keeps only the newest summary of each bill from 2025 on, and Virginia's service lists subjects mainly for bills that passed.
-- **Fix:** summaries come from Virginia's own `Summaries.csv`, and a session with under 98% of them is not used at all. Subjects for 2025 and 2026 come from our own labeller for every bill.
-- **Check that would notice:** `even_inputs.py check` compares every input's gaps with how bills ended. The worst was .59 before and .108 after, against a limit of .12.
-
-**Virginia first votes, full member records, even inputs. These replace every earlier 2025 and 2026 score:**
-
-| | 2025 before | 2025 now | 2026 before | 2026 now |
+| Session (votes) | Members' votes right | Hard votes right | Calls (wrong) | Calls right |
 |---|---|---|---|---|
-| Member votes right | 83.4% | **82.6%** | 84.9% | **81.5%** |
-| Hard votes right | 69.6% | **68.5%** | 66.6% | **65.2%** |
-| Calls (wrong) | 10,501 (666) | **11,087 (908)** | 14,425 (688) | **13,243 (930)** |
-| Calls right | 93.7% | **91.8%** | 95.2% | **93.0%** |
+| 2022 (20,568) | 78.8% | 67.5% | 9,726 (830) | 91.5% |
+| 2023 (18,962), fewer inputs held | 77.9% | 62.3% | 11,703 (1,453) | 87.6% |
+| 2024 (20,475) | 79.1% | 66.6% | 10,530 (959) | 90.9% |
+| **2025 (18,285)** | **82.4%** | **68.2%** | **10,808 (843)** | **92.2%** |
+| **2026 (22,587)** | **81.6%** | **65.6%** | **13,372 (975)** | **92.7%** |
 
-- **The 2026 replay in the War Room** (22,163 votes): 13,386 of 14,096 calls right (95.0%) becomes **12,005 of 12,894 (93.1%)**, as run on GitHub with the district files.
-- **District inputs** are left out of the table above (the files could not be reached), as in the 2026-12-28 runs they replace.
+First published, with the booster: 2025 83.4%, 69.6%, 10,501 calls (666 wrong); 2026 84.9%, 66.6%, 14,425 (688 wrong).
 
-**Does relearning every week during the session still help?** Yes.
+**What gave results away.** Six things in our copy of the bills, all fixed:
 
-| | 2025: member / hard / calls (wrong) | 2026 | z against none |
-|---|---|---|---|
-| No relearning | 81.9% / 68.1% / 10,533 (831) | 81.3% / 65.3% / 13,171 (944) | |
-| Weekly refit | 82.5% / 68.7% / 10,702 (830) | 81.5% / 65.4% / 13,242 (942) | 4.9, 4.9 |
-| Weekly refit and booster (locked) | 82.6% / 68.5% / 11,087 (908) | 81.5% / 65.2% / 13,243 (930) | 2.9, 3.7 |
+| In a bill's record | Passed / failed | Sessions |
+|---|---|---|
+| The summary as filed was missing | held for 42% / 100% in 2025, 17% / 99% in 2026 | 2025, 2026 |
+| Official subjects were missing | 55% / 0% in 2025, 83% / 17% in 2026 | 2025, 2026 |
+| "This bill is identical to HB 12", added to the filed summary after the bill passed | 161 / 0, 116 / 0, 140 / 0, 148 / 3, 5 / 0 bills | 2020, 2022, 2024, 2025, 2026 |
+| The sponsor of a bill merged in later, listed as a co-sponsor with no date | only bills that live on; 428 sponsors | 2020 on |
+| The twin in the other chamber, matched by title: titles are rewritten to match once a bill moves | small | 2020 on |
+| The summary's own title line, cut only where the bill's title had not changed since | left in for 64% / 54% | 2020 on |
 
-- **The booster adds nothing we can prove** over the refit alone (z 0.9 and 0.2), so its gains above came mostly from the flaw. Tested on every session in the next section.
-- **Locked again for 2027:** `frozen/prereg_2027_even_inputs.json`. Same code and settings, repaired rows.
+- **The first two were found on 2026-12-29 and the other four a day later**, after we had written that 2024 and older scores "stand". They did not: 2022 and 2024 lose 0.1 to 0.6 points.
+- **Fixes:** Virginia's own `Summaries.csv`, and no summaries at all for a session with under 98% of them. Late sentences and title lines are cut (`summary_memory.as_filed`). Our own labeller gives every 2025 and 2026 bill its subjects. Twins are matched
+  by filed text, and sponsors gained by a merger on or after the first vote are left out (`first_vote.merged_later`).
+- **Two checks run before any score is believed.** `even_inputs.py check` compares every input's lean with earlier sessions (largest now .108, limit .12). `even_inputs.py wording` looks at each session alone for a phrase nearly only one result carries,
+  because a hint that is there every year never looks like a change: 53 phrases on the old text, none now.
+- **One false alarm, sorted by cause and not by moving the limit:** counts of votes on earlier days can't know a bill's result, but move when other committees vote first. They are shown and counted; anything read off the bill itself, or any input nobody has placed yet, still stops the run.
+- **Not covered:** hints in a form we have not thought of. The clean test is 2027, where every input is saved before the vote.
 
-**What stands:** the party's next vote (70.1% to 73.5%, and 73.8% to 74.8%), which reads titles and never summaries or subjects ([[testing/next_party_vote]]); the money committee; everything in Pennsylvania; 2024 and earlier; and 2023.
-**What is unproven:** the AI checklist's gain (84.9% to 86.0% in 2026). It was measured on the flawed scores, and the checklists had read full summaries where the forecast had none.
+**What still stands, a little smaller, on bills as filed** (`filed_only.py`): the party's next vote, 69.4% to 72.7% on hard bills ([[testing/next_party_vote]]); the money committee ([[testing/money_committee]]); a member's next vote, 93.3% and 93.5%. Pennsylvania reads none of these inputs.
+**Still unproven:** the AI checklist's gain. It was measured on the flawed scores, and rerunning it needs paid AI calls.
+
+**Does relearning every week during the session help?** Yes (z 4.9 and 4.9 in 2025 and 2026, measured after the first two fixes and before the other four).
+
+**Locked again for 2027:** `frozen/prereg_2027_filed_only.json`, with and without the booster. The two earlier locks stay beside it.
 
 ## Drop the booster, keep the weekly refit (2026-12-30): recommended for 2027
-The booster was approved on "if they are going to consistently improve accuracy then yes". On even inputs it doesn't, in any session we can test:
+The booster was approved on "if they are going to consistently improve accuracy then yes". On corrected inputs it doesn't, in any session we can test:
 
-| Session | z against the refit alone | Member votes right | Calls (wrong): refit | With booster | The extra calls, right |
-|---|---|---|---|---|---|
-| 2022 | -1.3 | 79.4% to 79.4% | 9,746 (780) | 10,163 (881) | 78% of 540 |
-| 2023 | 1.0 | 78.3% to 78.3% | 11,842 (1,438) | 11,825 (1,431) | 74% of 105 |
-| 2024 | -0.6 | 79.2% to 79.1% | 10,576 (940) | 10,558 (930) | 6 votes only |
-| 2025 | 0.9 | 82.5% to 82.6% | 10,702 (830) | 11,087 (908) | 79% of 469 |
-| 2026 | 0.2 | 81.5% to 81.5% | 13,242 (942) | 13,243 (930) | 81% of 75 |
+| Session | z against the refit alone | Calls (wrong): refit | With booster | The extra calls, right |
+|---|---|---|---|---|
+| 2022, 2023 | it never switched on | | the same | |
+| 2024 | -0.4 | 10,530 (959) | 10,512 (950) | 8 votes only |
+| 2025 | -0.2 | 10,808 (843) | 11,161 (903) | 80% of 432 |
+| 2026 | 0.2 | 13,372 (975) | 13,349 (968) | 83% of 66 |
 
 - **Why it matters:** the calls it adds are right about 8 times in 10, while our other calls are right more than 9 in 10. A volunteer can't tell them apart.
-- **The layer that learns from surprises does as well or better without it:** hard z 4.7, 3.8, 2.7, 4.1 and 1.2 in 2022 to 2026 (with it: 4.7, 3.7, 2.6, 3.8 and 1.0). Hard votes 68.1% to 68.6%, 62.3% to 65.9%, 66.5% to 67.7%, 68.7% to 69.6%, and 65.4% to 66.6%.
-- **Locked beside the old one:** `frozen/prereg_2027_session_memory_weekly.json` and its history file. Both versions will be scored in 2027. Nothing on a site has changed: the War Room replay still uses the booster until its page next changes.
+- **The layer that learns from surprises does as well without it:** hard z 4.0, 3.9, 4.2, 5.1 and 1.2 in 2022 to 2026 (with it: 4.0, 3.9, 4.3, 4.7 and 1.1).
+- Nothing on a site has changed yet: the War Room replay still uses the booster until its page next changes.
+
+## Two signals worth a proper test (2026-12-30, 19 screened on corrected inputs)
+Screened by asking what the votes we get wrong have in common. Nineteen tries means one or two would look good by luck, so neither is used yet.
+- **A state commission, council or conference recommended the bill.** The sentence is there at filing (19 of 2027's early bills have it). A nudge learned from earlier sessions: hard votes 66.6% to 66.9% in 2024 (z 2.3), 68.2% to 68.5% in 2025 (2.4), 65.6% to 65.9% in 2026 (1.9).
+- **A session's first weeks lean to yes more than forecast** (z 5.3, 3.3, 1.3 and 2.5 in 2022, 2024, 2025 and 2026, on the inputs before the last four fixes). Not yet tried in the forecast.

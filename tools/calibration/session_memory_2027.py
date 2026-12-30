@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Lock session_memory.py for the 2027 test, and score it once the session is over. Virginia only; internal research.
 
-  python3 tools/calibration/session_memory_2027.py freeze HISTORY.json.gz [weekly]    write the locked file under frozen/ (refuses to overwrite)
-  python3 tools/calibration/session_memory_2027.py score VOTES.pkl [weekly]           votes() of the 2027 rows with that forecast, and their bills
+  python3 tools/calibration/session_memory_2027.py freeze HISTORY.json.gz [lock]    write the locked file under frozen/ (refuses to overwrite)
+  python3 tools/calibration/session_memory_2027.py score VOTES.pkl [lock]             votes() of the 2027 rows with that forecast, and their bills
 
-Two locks, scored side by side: on arm C, and with "weekly" on arm B, the same forecast without its booster step (docs/testing/first_vote.md, 2026-12-30).
+Four locks, scored side by side (docs/testing/first_vote.md, 2026-12-30): "boosted" on arm C and "weekly" on arm B, the same forecast without its booster
+step; and both again with "_filed", whose history holds only what each bill said when filed. "weekly_filed" is the recommended one: score it on rows
+and titles as filed (summary_memory.summaries(heading=True) gives the title line).
 The history file holds every first vote of 2021 to 2026 by bill and party: what was forecast (that arm on full member records; a
 simpler stand-in for 2021) and what happened. 2027 needs nothing else from the past.
 """
@@ -23,7 +25,9 @@ sys.path.insert(0, HERE)
 import session_memory as SM  # noqa: E402
 
 LOCKS = {"boosted": ("arm C", "booster_2027.predict_boosted", ("blend_2027.py", "booster_2027.py"), ""),
-         "weekly": ("arm B", "blend_2027.predict_online", ("blend_2027.py",), "_weekly")}
+         "weekly": ("arm B", "blend_2027.predict_online", ("blend_2027.py",), "_weekly"),
+         "boosted_filed": ("arm C", "booster_2027.predict_boosted", ("blend_2027.py", "booster_2027.py"), "_boosted_filed"),
+         "weekly_filed": ("arm B", "blend_2027.predict_online", ("blend_2027.py",), "_weekly_filed")}
 FIELDS = ("session", "bill", "party", "date", "room", "p", "y", "title", "sponsor", "subcommittee")
 
 

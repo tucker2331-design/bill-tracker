@@ -43,7 +43,7 @@ class Memory(unittest.TestCase):
         self.assertTrue(all(abs(a[k] - b[k]) < 1e-9 for k in a if when[k[0]] <= day))
         self.assertTrue(any(abs(a[k] - b[k]) > 1e-3 for k in a if when[k[0]] > day))
 
-    def test_both_2027_locks_still_match_their_code_and_history(self):
+    def test_every_2027_lock_still_match_their_code_and_history(self):
         seen = set()
         for lock in S27.LOCKS:
             locked, past = S27.files(lock)
@@ -54,7 +54,7 @@ class Memory(unittest.TestCase):
             for name, was in {**spec.get("forecast_code_sha256", {}), "session_memory.py": spec["sha256"]["session_memory.py"]}.items():
                 self.assertEqual(was, S27.sha(os.path.join(os.path.dirname(S27.__file__), name)), name)
             self.assertEqual({r["session"] for r in S27.history(lock)}, {"2021", "2022", "2023", "2024", "2025", "2026"})
-        self.assertEqual(len(seen), 2)
+        self.assertEqual(len(seen), 4)
 
     def test_a_vote_not_yet_taken_can_be_forecast_and_teaches_nothing(self):
         votes, bills = made_up()

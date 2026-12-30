@@ -30,7 +30,10 @@ STOP = set("the a an of to and or in on for by with as at be is are this that su
 
 STATE = os.path.join(HERE, "..", "historical_cache", "va")       # the state's own Summaries.csv, 2025 onward (fetch.py)
 WHOLE = .98                                                      # a session holds this share of its bills' filed summaries, or none are used
-ABSORBED = re.compile(r"(?i)incorporated into")                  # a sentence added later, once another bill had taken this one in
+# Sentences Virginia adds to the filing summary later, once the result is known: "This bill is identical to SB 12" (only bills that passed),
+# "This bill was incorporated into HB 34" (only bills that died). Any sentence naming another bill goes too. even_inputs.py wording is the check.
+LATER = re.compile(r"(?i)\bidentical to\b|\bincorporate[sd]?\s+into\b|\b(?:HB|SB|HJ|SJ|HR|SR|house bill|senate bill)\s*(?:no\.\s*)?\d+")
+SENTENCE = re.compile(r"(?<=\.)\s*(?=[A-Z'\"])")                # the space after a full stop is sometimes missing
 
 
 def _filed(session):
@@ -58,8 +61,10 @@ def whole(out, bills):
     return {k: v for k, v in out.items() if k[0] not in short}, short
 
 
-def summaries():
-    """(session, 'HB 12') -> introduced summary text. Rows whose note is 'title' are the title again."""
+def summaries(heading=False):
+    """(session, 'HB 12') -> introduced summary text. Rows whose note is 'title' are the title again.
+    heading: keep the opening title line. Readers used to cut it by matching the bill's title, which is rewritten when a bill moves, so it stayed
+    in for 64% of the bills that passed and 54% of those that failed."""
     out, bills = {}, collections.Counter()
     for z in sorted(glob.glob(os.path.join(ZIPS, "VA_20*.zip"))):
         s = os.path.basename(z)[3:-4]
@@ -85,7 +90,14 @@ def summaries():
     out, short = whole(out, bills)
     for s, (held, n) in sorted(short.items()):
         print(f"[summary_memory] WARN DATA_ANOMALY: {s} has filed summaries for {held} of {n} bills, so none of that session's are used")
-    return {k: " ".join(x for x in re.split(r"(?<=\.)\s+", v) if not ABSORBED.search(x)) for k, v in out.items()}
+    return {k: as_filed(v, heading) for k, v in out.items()}
+
+
+def as_filed(text, heading=True):
+    """The summary without the sentences added after filing, or the page codes an edit leaves behind ("&nbsp;", in 29 bills of 2020, all passed)."""
+    text = re.sub(r"\s+", " ", html.unescape(text))
+    parts = [x.strip() for x in SENTENCE.split(text) if x.strip()]
+    return " ".join(x for x in (parts if heading or len(parts) < 2 else parts[1:]) if not LATER.search(x))
 
 
 def shingles(text, title):

@@ -88,6 +88,26 @@ def _rate(s, n, prior, a):
     return (s + a * prior) / (n + a)
 
 
+MERGED = re.compile(r"incorporated (?:by|into).*?\b(HB|SB)\s?(\d+)", re.I)
+TWIN = .6                                                # filed summaries this alike, one in each chamber, are the same bill
+
+
+def merged_later(corpus, rc):
+    """{(session, bill): sponsors it gained by swallowing another bill on or after its own first vote}.
+
+    Virginia then lists the swallowed bill's sponsor as a co-sponsor, with no date, and only bills that live on swallow others:
+    428 of 453 such sponsors joined that late (2020-2026). Assumes no other late joiners: in 2025 the list matched the filed bill on
+    all 1,663 checked (copatron_leak_check.py), and 2026 numbers its few late ones apart."""
+    out = collections.defaultdict(set)
+    for (s, b), bill in corpus.items():
+        for d_, t, _c in bill["actions"]:
+            m = MERGED.search(t)
+            into = (s, f"{m[1].upper()} {m[2]}") if m else None
+            if into in corpus and into in rc and d_ >= rc[into][0][0]:
+                out[into].add(bill["chief"])
+    return out
+
+
 def features(future=None):
     """future: optional [(session, bill, venue, [(who, party)], date)] -- votes that have NOT happened, scored
     from the state after the LAST recorded day (y = -1). Used for forward predictions (e.g. 2027 carryovers)."""
@@ -97,6 +117,7 @@ def features(future=None):
     corpus = {(r["session"], r["bill"]): r for r in load()["bills"]}
     party, person = _party_lookup()
     rc, nb = D["rc"], D["nb"]
+    late = merged_later(corpus, rc)
     events = collections.defaultdict(list)
     for (s, b), lst in rc.items():
         for i, (date, vo, vid, ven, ballots) in enumerate(lst):
@@ -138,8 +159,9 @@ def features(future=None):
                 continue
             R = first_room(bill) or "?"
             P = person(bill["chief"]) or bill["chief"]
-            patrons = {P} | {person(c) or c for c in bill["cops"]}
-            copc = collections.Counter(p for p in bill["cop_parties"] if p in PARTIES)
+            cops = [(c, p) for c, p in zip(bill["cops"], bill["cop_parties"]) if c not in late[(s, b)]]
+            patrons = {P} | {person(c) or c for c, _ in cops}
+            copc = collections.Counter(p for _, p in cops if p in PARTIES)
             # content, date-filtered: neighbours' roll calls strictly before today
             no_w = w = 0.0
             psup = {p: [0.0, 0.0] for p in PARTIES}
@@ -207,7 +229,7 @@ def features(future=None):
                    "wait": min(_days(refd[0], date), 60) / 60 if refd else 0.0,
                    "day": min(max((_dt.date.fromisoformat(date[:10]) - start).days, -60), 90) / 90,
                    "senior": min(int(s[:4]) - (bill.get("chief_first_year") or int(s[:4])), 30) / 30,
-                   "n_cops": min(len(bill["cops"]), 40) / 40,
+                   "n_cops": min(len(cops), 40) / 40,
                    "pat_in_room": int(mroom[(P, R, "n")] > 0)}
             SR = subroom_of(bill, date) if ven == "sub" else None
             RK = SR or R                                   # the room this vote actually sits in
@@ -249,7 +271,7 @@ def features(future=None):
                     "c_party": cp if cp is not None else 0.5, "dev": dev, "has_mem": int(bool(ms and ms[1])),
                     "is_patron": int(who in patrons), "own_cops": min(copc.get(pp, 0), 10) / 10,
                     "other_cops": min(sum(v for k, v in copc.items() if k != pp), 10) / 10,
-                    "companion": int(bool(bill.get("companion"))),
+                    "companion": int(comp_sim >= TWIN),         # by filed text: titles are rewritten to match once a bill moves
                     "rm_has": int(rm[pp][1] > 0),
                     "rm_party": rm[pp][0] / rm[pp][1] if rm[pp][1] else 0.5,
                     "rm_other": (rm[[q for q in PARTIES if q != pp][0]][0] / rm[[q for q in PARTIES if q != pp][0]][1])

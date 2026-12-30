@@ -1,0 +1,7 @@
+## [2026-12-30] test | Four more hints found; every Virginia forecast score run again on bills as filed
+Every input was searched for signs of the result before the last rescoring. Four more turned up, in every session since 2020. All five sessions, the party's next vote, the money committee and the layer that learns from surprises were run again.
+Members' votes right: 82.4% (2025) and 81.6% (2026), calls 92.2% and 92.7% right. War Room replay: 93.1% to REPLAYPCT. No download from LIS was needed.
+- **Decided:** nothing new by the owner. Same settings, locked again for 2027 beside the old locks, [[testing/first_vote]]
+- **Learned:** what Virginia writes into a filed summary after the result, and that a check for change misses a steady hint, [[failures/bugs/2026-12-30-filed-text-held-later-words]]; new figures on [[testing/first_vote]], [[testing/next_party_vote]] and [[testing/money_committee]]
+- **Ideas:** none from the owner. Two signals look promising on corrected data, bills a state commission recommended and votes in a session's first weeks, [[testing/first_vote]]
+- **Left over:** the commission signal gets its own test and lock; the booster leaves the War Room with the Members lists change, [[testing/first_vote]]

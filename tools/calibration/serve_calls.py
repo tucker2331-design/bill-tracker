@@ -3,7 +3,7 @@
 
 What runs, and nothing else:
   * rows   = venue_fix's rebuild (ballot-count venue, case law #146 -- NEVER the text-derived venue);
-  * model  = booster_2027.predict_boosted (arm C), the exact code pinned by frozen/prereg_2027_even_inputs.json --
+  * model  = booster_2027.predict_boosted (arm C), the exact code pinned by frozen/prereg_2027_filed_only.json --
              the pinned hashes are re-checked before anything is served, and a mismatch serves NOTHING;
   * a CALL = |p - .5| >= .31 (the pre-registered edge); otherwise "cant_call". No AI checklist (Standard #3).
   * evidence per member = the counts the model was fed, as k-of-n (P26): this patron's bills, this room,
@@ -34,7 +34,7 @@ import venue_fix as VF                             # noqa: E402  points first_vo
 import first_vote as FV                            # noqa: E402
 import booster_2027 as BC                          # noqa: E402
 
-SPEC = os.path.join(HERE, "frozen", "prereg_2027_even_inputs.json")
+SPEC = os.path.join(HERE, "frozen", "prereg_2027_filed_only.json")
 CALL_EDGE = 0.31                                   # pre-registered: a call only when |p - .5| >= .31
 TAB = "War_Room_Calls"
 HEADER = ["Bill", "Session", "Room", "VoteDate", "Ballots", "YesNeeded", "CalledYes", "CalledNo", "CantCall",
