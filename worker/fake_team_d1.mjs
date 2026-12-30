@@ -12,8 +12,9 @@ export function fakeDb() {
   const users = new Map([["vol@example.org", { display_name: "Val", district_house: "12" }]]);
   let broken = false;
   let failOn = null;           // a regex: the next statement matching it throws (to prove a batch rolls back)
-  const claimable = (hash, state, now) => invites.find((i) => i.token_hash === hash && i.state === state
-    && i.revoked_at == null && i.expires_at > now && i.uses < i.max_uses);
+  const claimable = (hash, state, now, email) => invites.find((i) => i.token_hash === hash && i.state === state
+    && i.revoked_at == null && i.expires_at > now && i.uses < i.max_uses
+    && !audit.some((x) => x.state === state && x.target === email && /^(member_remove|request_decline)$/.test(x.action) && x.at >= i.created_at));
   const prepare = (sql) => {
     const q = sql.replace(/\s+/g, " ").trim();
     let a = [];
@@ -29,7 +30,7 @@ export function fakeDb() {
         if (/^UPDATE sessions/.test(q)) return { meta: {} };
         if (/^INSERT INTO team_members .* SELECT \?1, \?2, 'member', 'active'/.test(q)) {
           const [state, email, hash, now] = a;
-          if (!claimable(hash, state, now)) return { meta: { changes: 0 } };
+          if (!claimable(hash, state, now, email)) return { meta: { changes: 0 } };
           const k = `${state}|${email}`, old = members.get(k);
           members.set(k, { state, email, role: "member", status: "active", via: "invite", updated_at: now,
             updated_by: email, name: old?.name ?? null, note: old?.note ?? null, requested_at: old?.requested_at ?? null });
@@ -37,11 +38,11 @@ export function fakeDb() {
         }
         if (/^INSERT INTO team_audit .* SELECT \?1, \?4, \?2, 'join_invite'/.test(q)) {
           const [state, email, hash, now] = a;
-          if (!claimable(hash, state, now)) return { meta: { changes: 0 } };
-          audit.push({ state, actor: email, action: "join_invite", target: email, detail: null });
+          if (!claimable(hash, state, now, email)) return { meta: { changes: 0 } };
+          audit.push({ state, at: now, actor: email, action: "join_invite", target: email, detail: null });
           return { meta: { changes: 1 } };
         }
-        if (/^INSERT INTO team_audit/.test(q)) { audit.push({ state: a[0], actor: a[2], action: a[3], target: a[4], detail: a[5] }); return { meta: {} }; }
+        if (/^INSERT INTO team_audit/.test(q)) { audit.push({ state: a[0], at: a[1], actor: a[2], action: a[3], target: a[4], detail: a[5] }); return { meta: {} }; }
         if (/^INSERT INTO team_members/.test(q)) {
           const [state, email, role, status, name, note, via, requested_at, updated_at, updated_by] = a;
           const k = `${state}|${email}`, old = members.get(k);
@@ -51,8 +52,8 @@ export function fakeDb() {
           return { meta: { changes: 1 } };
         }
         if (/^UPDATE team_invites SET uses = uses \+ 1/.test(q)) {
-          const [state, , hash, now] = a;
-          const inv = claimable(hash, state, now);
+          const [state, email, hash, now] = a;
+          const inv = claimable(hash, state, now, email);
           if (inv) inv.uses++;
           return { meta: { changes: inv ? 1 : 0 } };
         }
@@ -60,6 +61,10 @@ export function fakeDb() {
           const [id, token_hash, state, created_by, created_at, expires_at, max_uses] = a;
           invites.push({ id, token_hash, state, created_by, created_at, expires_at, max_uses, uses: 0, revoked_at: null });
           return { meta: { changes: 1 } };
+        }
+        if (/^UPDATE team_invites SET revoked_at = \? WHERE created_by/.test(q)) {
+          for (const i of invites) if (i.created_by === a[1] && i.state === a[2] && i.revoked_at == null) i.revoked_at = a[0];
+          return { meta: {} };
         }
         if (/^UPDATE team_invites SET revoked_at/.test(q)) {
           const [now, id, state] = a;
@@ -105,7 +110,7 @@ export function fakeDb() {
   // D1 batch() is ONE transaction: every statement commits or none does. The fake keeps that promise by snapshotting
   // and restoring on a throw, so a test can prove a failed write leaves nothing half-done.
   const batch = async (stmts) => {
-    const snap = { members: new Map([...members].map(([k, v]) => [k, { ...v }])), uses: invites.map((i) => i.uses),
+    const snap = { members: new Map([...members].map(([k, v]) => [k, { ...v }])), uses: invites.map((i) => [i.uses, i.revoked_at]),
       audit: audit.length };
     try {
       const outs = [];
@@ -113,7 +118,7 @@ export function fakeDb() {
       return outs;
     } catch (err) {
       members.clear(); for (const [k, v] of snap.members) members.set(k, v);
-      invites.forEach((i, n) => { i.uses = snap.uses[n] ?? i.uses; });
+      invites.forEach((i, n) => { if (snap.uses[n]) [i.uses, i.revoked_at] = snap.uses[n]; });
       audit.length = snap.audit;
       throw err;
     }

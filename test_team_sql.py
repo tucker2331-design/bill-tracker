@@ -143,7 +143,10 @@ ok(join("b@j.org", 500) == 0 and members() == [("a@j.org", "active", "invite")] 
 ok(join("c@j.org", 2000) == 0 and len(members()) == 1, "an expired link adds nobody")
 db.execute("INSERT INTO team_members VALUES ('PA','d@j.org','admin','removed','Dee','n','added',NULL,1,'o')")
 db.execute("UPDATE team_invites SET max_uses = 5 WHERE id='i2'")
-ok(join("d@j.org", 500) == 1, "a removed person can rejoin with a link")
+db.execute("INSERT INTO team_audit (state, at, actor, action, target) VALUES ('PA', 5, 'o', 'member_remove', 'd@j.org')")
+ok(join("d@j.org", 500) == 0, "a removed person cannot rejoin with a link made before the removal")
+db.execute("UPDATE team_invites SET created_at = 6 WHERE id='i2'")
+ok(join("d@j.org", 500) == 1, "a removed person can rejoin with a link made after it")
 row = db.execute("SELECT role, status, name FROM team_members WHERE email='d@j.org'").fetchone()
 ok(row == ("member", "active", "Dee"), f"…as a plain member, keeping their name ({row})")
 # Gemini (#305): users.email is written by sign-in, not by us -- the roster join must not lose a profile on case.

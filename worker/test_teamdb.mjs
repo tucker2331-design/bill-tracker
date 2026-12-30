@@ -98,6 +98,7 @@ is("live invites listed without secrets", list.body.invites.every((i) => !("toke
 is("a member cannot approve", (await call(env, vol, "/team/decide", { method: "POST", body: { email: "eve@example.org", decision: "approve" } })).status, 403);
 is("owner declines", (await call(env, owner, "/team/decide", { method: "POST", body: { email: "eve@example.org", decision: "decline" } })).body.status, "declined");
 is("declined cannot ask again", (await call(env, eve, "/team/request", { method: "POST", body: {} })).body.reason, "declined");
+await new Promise((r) => setTimeout(r, 3));   // a link made in the very same millisecond as the no counts as before it, the safe way round; no person is that quick
 const again = await call(env, owner, "/team/invites", { method: "POST", body: {} });
 is("…but an invite still works for her", (await call(env, eve, "/team/join", { method: "POST", body: { token: again.body.token } })).status, 201);
 
@@ -110,6 +111,43 @@ is("…stored lowercased", env.DB.members.has("PA|new@example.org"), true);
 is("admin removes a member", (await call(env, vol, "/team/members?email=vol2@example.org", { method: "DELETE" })).status, 200);
 is("removed member is out at once (same cookie)", (await call(env, vol2, "/bill-positions?state=PA")).status, 403);
 is("removed member may ask again", (await call(env, vol2, "/team/request", { method: "POST", body: {} })).status, 201);
+// Someone an admin turned away cannot come back through a link that was already out there, whatever they do first.
+{
+  const wait = () => new Promise((ok) => setTimeout(ok, 3));       // a link and a removal are never the same millisecond here
+  const join = async (who, link) => { const r = await call(env, who, "/team/join", { method: "POST", body: { token: link.body.token } }); return [r.status, r.body.reason ?? null]; };
+  const link = () => call(env, owner, "/team/invites", { method: "POST", body: { max_uses: 5 } });
+  const kim = await signIn(env, "kim@example.org"), lee = await signIn(env, "lee@example.org"), meg = await signIn(env, "meg@example.org");
+  const old = await link(); await wait();
+  is("kim joins with a 5-use link", await join(kim, old), [201, null]);
+  env.DB.failNext(/^INSERT INTO team_audit/);
+  is("a removal whose record fails -> 500", (await call(env, owner, "/team/members?email=kim@example.org", { method: "DELETE" })).status, 500);
+  is("…and nothing changed: she is still on the team", (await call(env, kim, "/bill-positions?state=PA&session=1")).status, 200);
+  await call(env, owner, "/team/members?email=kim@example.org", { method: "DELETE" });
+  is("removed, the same link does not let her back in", await join(kim, old), [410, "invalid"]);
+  is("…and spends no use", env.DB.invites.find((i) => i.id === old.body.id).uses, 1);
+  await call(env, kim, "/team/request", { method: "POST", body: {} });
+  is("…nor after asking to join", await join(kim, old), [410, "invalid"]);
+  is("…she is still out", (await call(env, kim, "/bill-positions?state=PA&session=1")).status, 403);
+  await call(env, lee, "/team/request", { method: "POST", body: {} });
+  await call(env, owner, "/team/decide", { method: "POST", body: { email: "lee@example.org", decision: "decline" } });
+  is("someone declined cannot use a link that was already out", await join(lee, old), [410, "invalid"]);
+  is("everyone else still can", await join(meg, old), [201, null]);
+  await wait();
+  is("a link made after the removal lets her in", await join(kim, await link()), [201, null]);
+  await call(env, owner, "/team/members", { method: "PUT", body: { email: "meg@example.org", role: "admin" } });
+  const kept = await call(env, meg, "/team/invites", { method: "POST", body: { max_uses: 5 } });
+  await call(env, owner, "/team/members?email=meg@example.org", { method: "DELETE" });
+  is("the links a removed admin made stop working", await join(lee, kept), [410, "revoked"]);
+  const ned = await signIn(env, "ned@example.org"), ona = await signIn(env, "ona@example.org");
+  await call(env, owner, "/team/members", { method: "POST", body: { email: "ned@example.org" } });
+  await call(env, owner, "/team/members", { method: "PUT", body: { email: "ned@example.org", role: "admin" } });
+  const hers = await link(), his = await call(env, ned, "/team/invites", { method: "POST", body: { max_uses: 5 } });
+  await call(env, owner, "/team/members", { method: "PUT", body: { email: "ned@example.org", role: "admin" } });
+  is("an admin who stays an admin keeps their links", env.DB.invites.find((i) => i.id === his.body.id).revoked_at, null);
+  await call(env, owner, "/team/members", { method: "PUT", body: { email: "ned@example.org", role: "member" } });
+  is("the links of someone no longer an admin stop working", await join(ona, his), [410, "revoked"]);
+  is("…and nobody else's do", await join(ona, hers), [201, null]);
+}
 is("nobody acts on an owner", (await call(env, vol, `/team/members?email=${OWNER}`, { method: "DELETE" })).status, 403);
 is("nobody changes their own access", (await call(env, vol, "/team/members?email=vol@example.org", { method: "DELETE" })).status, 400);
 is("bad email -> 400", (await call(env, vol, "/team/members", { method: "POST", body: { email: "not-an-email" } })).status, 400);
