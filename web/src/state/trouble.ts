@@ -4,51 +4,36 @@
 import { apiFetch } from "./auth";
 
 export type Ending = "unreached" | "gaveup" | "unsaved";
-const KEY = "bt.trouble", SENDING = "bt.trouble.sending", EVERY_MS = 60_000, MAX_KINDS = 40;
+// EACH FAILURE IS ITS OWN RECORD, under its own id, never changed after it is written. Every open tab shares this storage,
+// so a running total here was miscounted three different ways (docs/failures/lessons/2026-12-29-two-tabs-sent-the-same-count.md).
+// With nothing shared to change, any tab may send any record, twice if need be: the server keeps each id once.
+const PREFIX = "bt.trouble.", EVERY_MS = 60_000, MAX_HELD = 1000, PER_REPORT = 200;
 
-const held = (): Record<string, number> => {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
-};
-const keep = (v: Record<string, number>) => {
-  try { if (Object.keys(v).length) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); }
-  catch (e) { console.warn("trouble count not kept:", e); }
-};
+const held = (): string[] => Object.keys(localStorage).filter((k) => k.startsWith(PREFIX));
 
 export function note(what: string, how: Ending): void {
-  const v = held(), k = `${what}|${how}`;
-  if (!(k in v) && Object.keys(v).length >= MAX_KINDS) return;
-  keep({ ...v, [k]: Math.min(1000, (v[k] || 0) + 1) });
+  try {
+    if (held().length >= MAX_HELD) { console.warn("trouble not kept, too much is waiting:", what, how); return; }
+    localStorage.setItem(PREFIX + crypto.randomUUID(), `${what}|${how}`);
+  } catch (e) { console.warn("trouble not kept:", what, how, e); }
 }
-
-/** The report on its way: fixed, with an id, until the server has answered, so sending it again can't count it twice. */
-interface Report { id: string; items: { what: string; how: string; n: number }[] }
-const sending = (): Report | null => {
-  try { const r = JSON.parse(localStorage.getItem(SENDING) || "null"); return r && typeof r.id === "string" && Array.isArray(r.items) ? r : null; } catch { return null; }
-};
 
 let sentAt = 0, busy = false;
 /** Called after a read that worked: the server can be reached, so hand over what is held. At most once a minute. */
 export async function tell(now = Date.now()): Promise<void> {
-  if (busy || now - sentAt < EVERY_MS || (!sending() && !Object.keys(held()).length)) return;
-  busy = true; sentAt = now;
+  if (busy || now - sentAt < EVERY_MS) return;
+  busy = true;
   try {
-    // what is held is shared by every open tab: one sends at a time, so no failure is counted twice
-    if (navigator.locks) await navigator.locks.request("bt-trouble", send); else await send();
+    const keys = held().slice(0, PER_REPORT);
+    if (!keys.length) return;
+    sentAt = now;
+    const items = keys.map((k) => { const v = localStorage.getItem(k) ?? "", at = v.lastIndexOf("|"); return { id: k.slice(PREFIX.length), what: v.slice(0, at), how: v.slice(at + 1) }; })
+      .filter((i) => i.how);   // gone since the line above: another tab has just sent it
+    if (!items.length) return;
+    const res = await apiFetch("/api/trouble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) });
+    if (!res.ok && res.status !== 400) throw new Error(`HTTP ${res.status}`);   // 400: refused and logged there; keeping it would block the rest
+    for (const i of items) localStorage.removeItem(PREFIX + i.id);
   } catch (e) {
     console.warn("trouble count not sent; it goes with the next one:", e);
   } finally { busy = false; }
-}
-
-async function send(): Promise<void> {
-  let report = sending();   // read here: another tab may have sent it while this one waited its turn
-  if (!report) {
-    const v = held(), keys = Object.keys(v);
-    if (!keys.length) return;
-    report = { id: crypto.randomUUID(), items: keys.map((k) => { const at = k.lastIndexOf("|"); return { what: k.slice(0, at), how: k.slice(at + 1), n: v[k] }; }) };
-    localStorage.setItem(SENDING, JSON.stringify(report));   // throws where storage is full: then nothing is sent, and the counts stay held
-    keep({});
-  }
-  const res = await apiFetch("/api/trouble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(report) });
-  if (!res.ok && res.status !== 400) throw new Error(`HTTP ${res.status}`);   // 400: not a report this server knows; keeping it would block the next
-  localStorage.removeItem(SENDING);
 }

@@ -195,8 +195,8 @@ async function handleApi(request, env, url, ctx) {
   // A page telling us about failures our server could not see (worker/trouble.js): counts only, nothing about the person.
   if (request.method === "POST" && path === "/trouble") {
     const v = validateReport(await request.json().catch(() => null));
-    if (v.error) return json({ error: v.error }, 400);
-    await saveReport(env, v);
+    if (v.error) { console.error("trouble_refused", v.error); return json({ error: v.error }, 400); }   // the page drops it, so say so here
+    await saveReport(env, v.items);
     return json({ ok: true });
   }
 

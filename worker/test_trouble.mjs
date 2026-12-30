@@ -33,17 +33,20 @@ await countRead(env, "Sheet1", "failed", T + 91 * 24 * H);
 is("rows older than 90 days go", env.DB.sql.prepare("SELECT COUNT(*) AS n FROM site_trouble WHERE hour < '2027-02'").get().n, 0);
 
 env = fresh();
-const ID = "0b9c6d1e-report-1", report = validateReport({ id: ID, items: [{ what: "contacts", how: "gaveup", n: 2 }, { what: "Sheet1", how: "unreached", n: 1 }] });
-await saveReport(env, report, T);
-is("a page's report is added", pick(await lastDay(env, T)), [0, 0, 0, 0, 1, 2, 0]);
-await saveReport(env, report, T + H);
-is("sent again because our answer was lost: still counted once", pick(await lastDay(env, T + H)), [0, 0, 0, 0, 1, 2, 0]);
-await saveReport(env, { ...report, id: "0b9c6d1e-report-2" }, T + H);
-is("another report with the same numbers is its own", pick(await lastDay(env, T + H)), [0, 0, 0, 0, 2, 4, 0]);
-is("a report without an id is refused", typeof validateReport({ items: [{ what: "x", how: "gaveup", n: 1 }] }).error, "string");
-for (const [n, body] of [["nothing", null], ["no list", {}], ["an empty list", { items: [] }], ["an ending only the server sees", { items: [{ what: "x", how: "failed", n: 1 }] }],
-  ["text in the name", { items: [{ what: "HB17: called <b>", how: "gaveup", n: 1 }] }], ["a silly number", { items: [{ what: "x", how: "gaveup", n: 1e9 }] }], ["too many", { items: Array(41).fill({ what: "x", how: "gaveup", n: 1 }) }]]) {
-  is(`refused: ${n}`, typeof validateReport(body && { id: ID, ...body }).error, "string"); }
+const item = (id, what, how) => ({ id: `0b9c6d1e-${id}`, what, how });
+const A = item(1, "contacts", "gaveup"), B = item(2, "contacts", "gaveup"), C = item(3, "Sheet1", "unreached");
+await saveReport(env, validateReport({ items: [A, C] }).items, T);
+is("what a page tells us is added", pick(await lastDay(env, T)), [0, 0, 0, 0, 1, 1, 0]);
+await saveReport(env, [A, B, C], T + H);
+is("told twice, by two tabs or because our answer was lost: only the new one is added", pick(await lastDay(env, T + H)), [0, 0, 0, 0, 1, 2, 0]);
+await countRead(env, "contacts", "failed", T + H);
+is("our own counts and the pages' add up by thing read", (await lastDay(env, T + H)).where.contacts, { failed: 1, gaveup: 2 });
+await saveReport(env, [item(4, "Sheet1", "gaveup")], T + 91 * 24 * H);
+is("what pages told us goes after 90 days too", env.DB.sql.prepare("SELECT COUNT(*) AS n FROM site_report").get().n, 1);
+for (const [n, body] of [["nothing", null], ["no list", {}], ["an empty list", { items: [] }], ["no id", { items: [{ what: "x", how: "gaveup" }] }], ["an ending only the server sees", { items: [item(5, "x", "failed")] }],
+  ["text in the name", { items: [item(5, "HB17: called <b>", "gaveup")] }], ["a name that is not text", { items: [item(5, ["x"], "gaveup")] }], ["too many", { items: Array(201).fill(A) }]]) {
+  is(`refused: ${n}`, typeof validateReport(body).error, "string"); }
+is("nowhere to store it: an error, so the page keeps it", await saveReport({}, [A], T).then(() => "saved", () => "threw"), "threw");
 is("a database that can't be read is unknown, not zero", await lastDay({ DB: { prepare() { throw new Error("down"); } }, BILL_TRACKER_STATE: "PA" }, T), null);
 
 // through the real sheet route

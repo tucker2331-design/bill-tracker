@@ -11,9 +11,11 @@ CREATE TABLE IF NOT EXISTS site_trouble (
   PRIMARY KEY (hour, state, what, how)
 );
 
--- which page reports were already added, so one sent twice counts once
+-- one row per failure a page told us about, under the id the page gave it, so one that arrives twice is one row
 CREATE TABLE IF NOT EXISTS site_report (
   id    TEXT PRIMARY KEY CHECK (length(id) BETWEEN 8 AND 64),
   hour  TEXT NOT NULL,
-  added INTEGER NOT NULL DEFAULT 0
+  state TEXT NOT NULL CHECK (state GLOB '[A-Z][A-Z]'),
+  what  TEXT NOT NULL,
+  how   TEXT NOT NULL CHECK (how IN ('unreached','gaveup','unsaved'))
 );
