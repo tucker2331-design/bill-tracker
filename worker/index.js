@@ -196,7 +196,7 @@ async function handleApi(request, env, url, ctx) {
   if (request.method === "POST" && path === "/trouble") {
     const v = validateReport(await request.json().catch(() => null));
     if (v.error) return json({ error: v.error }, 400);
-    await saveReport(env, v.rows);
+    await saveReport(env, v);
     return json({ ok: true });
   }
 

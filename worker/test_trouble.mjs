@@ -1,7 +1,7 @@
 /** Counting failed reads (worker/trouble.js), on a REAL SQLite engine. Run: node worker/test_trouble.mjs (Node 22.5+) */
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { TROUBLE_SQL, __resetTroubleForTest, countRead, lastDay, saveReport, validateReport } from "./trouble.js";
+import { REPORT_SQL, TROUBLE_SQL, __resetTroubleForTest, countRead, lastDay, saveReport, validateReport } from "./trouble.js";
 import { handleSheet } from "./sheets.js";
 
 let pass = 0, fail = 0;
@@ -16,8 +16,8 @@ const T = Date.parse("2027-01-05T12:30:00Z"), H = 3_600_000;
 const pick = (d) => [d.read, d.again, d.copy, d.failed, d.unreached, d.gaveup, d.unsaved];
 console.error = () => {};
 
-const file = fs.readFileSync(new URL("../migrations/0007_site_trouble.sql", import.meta.url), "utf8").replace(/^--.*$/gm, "").replace(/;/g, "").trim();
-is("the migration is the statement the code runs", file, TROUBLE_SQL);
+const file = fs.readFileSync(new URL("../migrations/0007_site_trouble.sql", import.meta.url), "utf8").replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean);
+is("the migration is what the code runs", file, [TROUBLE_SQL, REPORT_SQL]);
 
 let env = fresh();
 is("nothing counted reads as zero, not as unknown", pick(await lastDay(env, T)), [0, 0, 0, 0, 0, 0, 0]);
@@ -33,11 +33,17 @@ await countRead(env, "Sheet1", "failed", T + 91 * 24 * H);
 is("rows older than 90 days go", env.DB.sql.prepare("SELECT COUNT(*) AS n FROM site_trouble WHERE hour < '2027-02'").get().n, 0);
 
 env = fresh();
-await saveReport(env, validateReport({ items: [{ what: "contacts", how: "gaveup", n: 2 }, { what: "Sheet1", how: "unreached", n: 1 }] }).rows, T);
+const ID = "0b9c6d1e-report-1", report = validateReport({ id: ID, items: [{ what: "contacts", how: "gaveup", n: 2 }, { what: "Sheet1", how: "unreached", n: 1 }] });
+await saveReport(env, report, T);
 is("a page's report is added", pick(await lastDay(env, T)), [0, 0, 0, 0, 1, 2, 0]);
+await saveReport(env, report, T + H);
+is("sent again because our answer was lost: still counted once", pick(await lastDay(env, T + H)), [0, 0, 0, 0, 1, 2, 0]);
+await saveReport(env, { ...report, id: "0b9c6d1e-report-2" }, T + H);
+is("another report with the same numbers is its own", pick(await lastDay(env, T + H)), [0, 0, 0, 0, 2, 4, 0]);
+is("a report without an id is refused", typeof validateReport({ items: [{ what: "x", how: "gaveup", n: 1 }] }).error, "string");
 for (const [n, body] of [["nothing", null], ["no list", {}], ["an empty list", { items: [] }], ["an ending only the server sees", { items: [{ what: "x", how: "failed", n: 1 }] }],
   ["text in the name", { items: [{ what: "HB17: called <b>", how: "gaveup", n: 1 }] }], ["a silly number", { items: [{ what: "x", how: "gaveup", n: 1e9 }] }], ["too many", { items: Array(41).fill({ what: "x", how: "gaveup", n: 1 }) }]]) {
-  is(`refused: ${n}`, typeof validateReport(body).error, "string"); }
+  is(`refused: ${n}`, typeof validateReport(body && { id: ID, ...body }).error, "string"); }
 is("a database that can't be read is unknown, not zero", await lastDay({ DB: { prepare() { throw new Error("down"); } }, BILL_TRACKER_STATE: "PA" }, T), null);
 
 // through the real sheet route

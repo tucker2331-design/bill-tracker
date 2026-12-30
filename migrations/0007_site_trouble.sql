@@ -1,5 +1,5 @@
 -- How often the site's reads fail for visitors, and how each ended: counts per hour, nothing about a person or a bill.
--- ADDITIVE. worker/trouble.js runs this same statement before first use, so a deploy that lands before this file is applied
+-- ADDITIVE. worker/trouble.js runs these same statements before first use, so a deploy that lands before this file is applied
 -- still works; applying it is harmless either way. worker/test_trouble.mjs holds the two copies equal.
 
 CREATE TABLE IF NOT EXISTS site_trouble (
@@ -9,4 +9,11 @@ CREATE TABLE IF NOT EXISTS site_trouble (
   how   TEXT NOT NULL CHECK (how IN ('read','again','copy','failed','unreached','gaveup','unsaved')),
   n     INTEGER NOT NULL,
   PRIMARY KEY (hour, state, what, how)
+);
+
+-- which page reports were already added, so one sent twice counts once
+CREATE TABLE IF NOT EXISTS site_report (
+  id    TEXT PRIMARY KEY CHECK (length(id) BETWEEN 8 AND 64),
+  hour  TEXT NOT NULL,
+  added INTEGER NOT NULL DEFAULT 0
 );
