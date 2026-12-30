@@ -1,8 +1,8 @@
 ---
 tags: [architecture, capacity, archive, trends]
-updated: 2026-12-16
+updated: 2026-12-29
 status: active
-answers: where do old sessions go when a new one starts
+answers: where do old sessions go when a new one starts | is the finished session saved before the new one replaces it | can I still see last session's bills | where does an old star or link find its bill | how do I get an older version of a sheet back | what if the copy of the old session fails
 ---
 
 # Session Archive — preserve every session's output for trend analysis
@@ -11,6 +11,21 @@ The [[verification_durability|sustainability audit]] CAPACITY check found the li
 workbook ("Test Mastermind") at ~79.7% of Google Sheets' **10M-cell-per-workbook**
 cap. The resolution is **separation, not deletion**: each kind of data gets the right
 home, and every session is kept (owner requirement, 2026-06-14).
+
+## Every state, every tab: saved before it is replaced (2026-12-29)
+Each state's sheet holds one session, and a new session replaces every tab. Until now only Virginia's calendar was saved. California's 2025-26 tabs were replaced on 2026-12-14 with no copy.
+
+`session_copy.py` writes every tab that holds a session into the archive workbook, reads each copy back and compares every cell. A copy is locked and named `<State> <session> <tab> <date> <fingerprint>`, the last part being worked out from the data itself, so a good copy proves itself and one left half made is found and finished by the next run. There is no separate list to keep right.
+- **By itself:** each bill job (Virginia, Pennsylvania, California, New York) saves the finished session in the moment before a new one replaces it.
+- **If the copy is missing, partial or can't be made:** nothing is replaced. The finished session stays on the site, Health's `publish_held_runs` turns red, and the next run tries again. New York also sends Slack a message.
+- **The pages' copy:** the sites can read only their own state's sheet, so the bill list is also kept there, whole, as `Bill_Tracker <session>` (for example `Bill_Tracker 2025_0`), under the same proof and the same refusal. A page must check that row 1's summary names the session it asked for: Google answers a missing tab with the first tab. A list that lacks one of its bills never replaces it. New York has no site, so it has none.
+- **By hand:** the job `ALL · Archive · Update` (`session_copy.yml`): `save` makes a copy now, `check` reads every copy back and compares it with its name, `history` lists Google's own old versions, and `recover` saves the finished session one of them holds. Google drops old versions within days on a busy sheet.
+- **Committee lists, inside a session too:** when a new list would leave a committee with nobody, the old list is saved first (`keep_members`; Virginia and California now, Pennsylvania with its January 1 release). It decides nothing about the new list, which `shape_watch` still judges. A copy that fails makes the run fail, so Slack is told.
+- **Virginia, built again:** `rebuild-check` builds a finished session's list from the state's data and writes nothing; `rebuild` also saves it, only when every bill is there with its latest action.
+- **Nothing is deleted.** A tab that changed gets a second copy beside the first, so an emptied tab can't replace a good copy.
+- **Left out:** our own logs, Virginia's caches, and Virginia's calendar, which its own job saves (below). A tab nobody has listed is copied.
+- **Can't see:** another job moving its own tab to the new session before the bill job does. A copy made ahead of time covers that.
+- **Room:** the archive workbook is shared by every state. When a tab doesn't fit, it refuses before copying anything of that tab, and the new session waits.
 
 ## The two kinds of data (opposite needs)
 - **Working / regenerable scratch** — `API_Cache`, the LegEvent cache, `Schedule_Witness`.

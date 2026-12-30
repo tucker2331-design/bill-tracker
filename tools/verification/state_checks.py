@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import collections
 import datetime as _dt
+import html as _html
 import io
 import json
 import os
@@ -223,7 +224,9 @@ def load_pa(published: str = "", looked: Optional[_dt.date] = None) -> Tuple[Dic
             bad_dates += not d
             actions.append((d, norm(a.findtext("fullAction"))))
         bills[f"{body}{typ}{int(num)}"] = {
-            "title": norm(b.findtext("shortTitle")),
+            # the export writes some characters as web codes ("&#8211;"); the site shows the character. Decoded here on its own, not
+            # with the adapter's function, so a mistake there still shows as a difference.
+            "title": norm(_html.unescape(b.findtext("shortTitle") or "")),
             "patrons": {norm(min(seq)[1])} if seq else {""},
             "actions": actions,
             "updated": parse_us_stamp(b.get("lastUpdate", "")),

@@ -15,6 +15,7 @@ on:
       - 'states/**'
       - 'goldens/**'
       - 'pa_bill_tracker.py'
+      - 'ny_bill_tracker.py'   # its outside check must agree (test_outside_check_agrees.py)
       - 'ca_bill_tracker.py'
       - 'va_legislators.py'
       - 'pa_legislators.py'
@@ -27,14 +28,19 @@ on:
       - 'constraints.txt'   # every job's package versions
       - 'sheet_replace.py'
       - 'publish_breaker.py'
+      - 'session_copy.py'
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'session_gate.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
+      - 'tools/page_check/**'
+      - '.github/workflows/page_check.yml'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
+      - 'tools/merge_lock/**'
+      - '.github/workflows/**'
       - 'tools/session_archive/**'
       - 'tools/votes/**'
       - 'tools/future_dates.py'
@@ -51,6 +57,7 @@ on:
       - 'states/**'
       - 'goldens/**'
       - 'pa_bill_tracker.py'
+      - 'ny_bill_tracker.py'   # its outside check must agree (test_outside_check_agrees.py)
       - 'ca_bill_tracker.py'
       - 'va_legislators.py'
       - 'pa_legislators.py'
@@ -64,11 +71,16 @@ on:
       - 'lis_authorization.py'
       - 'lis_session.py'
       - 'session_gate.py'
+      - 'session_copy.py'
       - 'tools/verification/**'
       - 'tools/verify_site/**'
+      - 'tools/page_check/**'
+      - '.github/workflows/page_check.yml'
       - 'web/src/data/types.ts'   # shape_watch reads the site's enums from it
       - 'tools/incident_log/**'
       - 'structural_router.py'
+      - 'tools/merge_lock/**'
+      - '.github/workflows/**'
       - 'tools/session_archive/**'
       - 'tools/votes/**'
       - 'tools/future_dates.py'
@@ -96,7 +108,7 @@ jobs:
       - name: Install worker deps
         run: |
           python -m pip install --upgrade pip
-          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn
+          pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn pytest==8.3.5
       - name: Run golden + pure-logic tests
         env:
           PYTHONUNBUFFERED: "1"
@@ -115,7 +127,10 @@ jobs:
             test_health_quiet.py \
             test_sheet_replace.py \
             test_forecast_log.py \
+            test_page_check.py \
+            test_merge_lock.py \
             test_publish_breaker.py \
+            test_session_copy.py \
             lis_authorization_test.py \
             session_rollover_test.py \
             test_session_gate.py \
@@ -132,6 +147,7 @@ jobs:
             test_site_probe.py \
             test_health_read.py \
             test_state_checks.py \
+            test_outside_check_agrees.py \
             test_bill_outcome_provenance.py \
             test_bill_tracker_cells.py \
             test_bill_summaries.py \
@@ -192,6 +208,6 @@ jobs:
           python-version: '3.10'
           cache: pip
       - name: Install worker deps and the clock mover
-        run: pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn libfaketime
+        run: pip install -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn libfaketime pytest==8.3.5
       - name: Every test on five later dates
         run: python3 -u tools/future_dates.py

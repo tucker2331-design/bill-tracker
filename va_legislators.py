@@ -29,6 +29,7 @@ import json
 import os
 import sys
 
+import session_copy   # a committee list that would lose a committee is saved first
 from states import members
 
 SHEET = os.environ.get("VA_SPREADSHEET_ID", "1PQDtaTTUeYv781bx4_ZiehcvbEmUt8t7jFmZYJoJGKM")   # a sheet id: static config
@@ -133,13 +134,9 @@ def fetch_roster(legislator_rows, values):
 ROSTER_MARK = "J1"   # which session the saved list is from; beside the table, where the site and the shape alarm read no column
 
 
-def drop_older_roster(sheet, session):
-    """No new list for `session`: keep the saved one, unless its mark names an OLDER session, whose members must not stand on this
-    session's committees (assumptions_audit #223, #224). Returns that older session, or "". A list with no mark is kept."""
+def list_session(sheet):
+    """The session the saved committee list is from, by its own mark. "" when there is no list, no mark, or one that does not read."""
     import gspread
-
-    import sheet_replace
-    from states import va_roster
     try:
         ws = sheet.worksheet(ROSTER_TAB)
     except gspread.exceptions.WorksheetNotFound:
@@ -148,12 +145,23 @@ def drop_older_roster(sheet, session):
     try:
         was = str(json.loads(raw).get("list_session") or "") if raw else ""
     except (ValueError, AttributeError):
-        print(f"::warning::{ROSTER_TAB}: the mark at {ROSTER_MARK} does not read ({raw!r}); the saved list is kept")
+        print(f"::warning::{ROSTER_TAB}: the mark at {ROSTER_MARK} does not read ({raw!r}); its session is unknown")
         return ""
-    if not was or not session or was >= session:
-        return ""
-    sheet_replace.replace_tab(ws, va_roster.roster_rows([]), width=8, cells={ROSTER_MARK: ""})
     return was
+
+
+def drop_older_roster(sheet, session):
+    """No new list for `session`: keep the saved one, unless its mark names an OLDER session, whose members must not stand on this
+    session's committees (assumptions_audit #223, #224). Returns (that older session or "", why it has no copy or ""). A list with no
+    mark is kept."""
+    import sheet_replace
+    from states import va_roster
+    was = list_session(sheet)
+    if not was or not session or was >= session:
+        return "", ""
+    not_kept = session_copy.keep_members(sheet, "VA", ROSTER_TAB, va_roster.roster_rows([]), was)
+    sheet_replace.replace_tab(sheet.worksheet(ROSTER_TAB), va_roster.roster_rows([]), width=8, cells={ROSTER_MARK: ""})
+    return was, not_kept
 
 
 def fetch_member_stats(legislator_rows, values):
@@ -240,18 +248,20 @@ def main(argv):
     if dry or sheet is None:
         return 1 if roster_failed or stats_failed else 0
     import sheet_replace
+    not_kept = ""   # why the old committee list has no copy, when it needed one
     if roster_grid is None:
-        dropped = drop_older_roster(sheet, roster_stats.get("roster_session", ""))
+        dropped, not_kept = drop_older_roster(sheet, roster_stats.get("roster_session", ""))
         if dropped:
             print(f"::warning::{ROSTER_TAB}: the members of {dropped} are not shown for {roster_stats['roster_session']}")
     else:
+        not_kept = session_copy.keep_members(sheet, "VA", ROSTER_TAB, roster_grid, list_session(sheet))
         sheet_replace.replace_or_create(sheet, ROSTER_TAB, roster_grid, width=8,   # ONE request (audit #179)
                                         cells={ROSTER_MARK: json.dumps({"list_session": roster_stats.get("roster_session", "")})})
         print(f"{ROSTER_TAB}: ok ({roster_stats['roster_seats']} seats, {roster_stats['roster_committees']} committees)")
     if stats_grid is not None:
         sheet_replace.replace_or_create(sheet, STATS_TAB, stats_grid)   # ONE request; every column (no stale "Stats 2")
         print(f"{STATS_TAB}: ok ({ms_stats['member_stats_rows']} members, sessions {ms_stats['member_stats_sessions']})")
-    return 0 if status == "ok" and not roster_failed and not stats_failed else 1
+    return 0 if status == "ok" and not roster_failed and not stats_failed and not not_kept else 1
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,76 @@
+name: "ALL · Code · Test — proof and new words"
+
+# The two facts the merge lock can't get by reading alone (docs/workflow/merge_lock.md). It runs the pull request's own code, so it may read
+# the repo and nothing else, and it never judges: merge_lock.yml does, from main's copy.
+#   proof   red = no test in the change fails on the old code and passes on the new
+#   words   red = the change puts new or changed words on screen. Red is not a fault: it means the owner is asked
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install what our tests use
+        run: |
+          pip install --quiet -c constraints.txt pandas requests gspread google-auth pytz beautifulsoup4 pdfplumber pyyaml scikit-learn pytest==8.3.5
+          npm ci --prefix web --silent
+      - name: The lock's own tests, with the ones that need the site's packages
+        run: python3 -u test_merge_lock.py --words
+      - name: A changed test fails on the old code and passes on the new
+        run: python3 -u tools/merge_lock/proof.py "origin/${{ github.base_ref }}"
+
+  # Reading and answering are two jobs, so a reading that broke is never taken for "new words, ask the owner": then `words` is skipped, which is a no.
+  read-words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.read.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web --silent
+      - name: Are there new or changed words on screen?
+        id: read
+        shell: bash
+        run: |
+          node tools/merge_lock/words.mjs "origin/${{ github.base_ref }}" --count found.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "new=$(cat found.txt)" >> "$GITHUB_OUTPUT"
+
+  words:
+    needs: read-words
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: No new words on screen (the job read-words lists them)
+        env:
+          NEW: ${{ needs.read-words.outputs.new }}
+        run: echo "$NEW new or changed text(s)" && test "$NEW" = 0

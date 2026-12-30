@@ -190,6 +190,20 @@ sn, new_session = Sheet(), {**ce, "session_code": "2027_0"}
 J.write(records, dict(comp), sn, roster, calendar, where_grid)
 J.write(re_, dict(ce), sn, None)
 check("an empty feed within the session keeps the list", held_list(sn) == 1026)
+sv = Sheet()   # a new session arrives and the finished one can't be saved
+J.write(records, dict(comp), sv, roster, calendar, where_grid)
+before = dict(sv.tabs["Bill_Tracker"].cells), dict(sv.tabs[J.CALENDAR_TAB].cells)
+def _fails(*a):
+    raise J.session_copy.NotSaved("half the rows arrived")
+WS.spreadsheet, _save, J.session_copy.save = None, J.session_copy.save, _fails
+J.write(records, {**comp, "session_code": "2027_0"}, sv, roster, calendar, where_grid)
+J.session_copy.save = _save
+check("the finished session is not replaced until it is saved: every bill and meeting stays, and Health counts it",
+      sv.tabs["Bill_Tracker"].cells["A1"] == before[0]["A1"] and sv.tabs[J.CALENDAR_TAB].cells == before[1]
+      and payload_of(sv)["session_code"] == "2025_0" and payload_of(sv)["publish_held_runs"] == 1
+      and payload_of(sv)["publish_held"]["kind"] == J.session_copy.HELD, payload_of(sv).get("publish_breaker"))
+_gate = J.session_copy.gate
+J.session_copy.gate = lambda verdict, *a, **k: verdict   # what it saves is test_session_copy.py's job
 _judge, _replace = J.publish_breaker.judge, J.sheet_replace.replace_or_create
 J.publish_breaker.judge = lambda *a, **k: (True, "ok", None)   # which session may publish is the breaker's own test
 for what, bills, payload, fresh in (("the new list", records, {**comp, "session_code": "2027_0"}, roster), ("clearing", re_, dict(new_session), None)):
@@ -208,7 +222,7 @@ check("... and the next run clears it, and says so",
       held_list(sn) == 0 and "not shown for 2027_0" in payload_of(sn)["roster_status"], payload_of(sn)["roster_status"])
 J.write(records, {**comp, "session_code": "2027_0"}, sn, roster)
 check("the new session's own list is shown and noted", held_list(sn) == 1026 and payload_of(sn)["roster_session"] == "2027_0")
-J.publish_breaker.judge = _judge
+J.publish_breaker.judge, J.session_copy.gate = _judge, _gate
 
 
 r2, c2, ro2, cal2, _wg2 = J.build(RosterDown(), now=NOW)

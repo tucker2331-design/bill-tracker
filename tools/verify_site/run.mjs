@@ -8,6 +8,7 @@
 // Every page is opened at desktop and phone width and FAILS on: a script error, a console error, a failed request to
 // our own server, sideways scrolling, or an empty page. --steps runs your own clicks after that: the file exports
 // default async ({ page, base, shot }) => {...} and throws when something is wrong.
+// --json <file> also saves what was found, written only once everything has been opened: no file means it stopped partway.
 // Exit 0 = every page and step passed; 1 = something failed (listed); 2 = could not run.
 import fs from "node:fs"; import http from "node:http"; import path from "node:path";
 import { createRequire } from "node:module"; import { DatabaseSync } from "node:sqlite";
@@ -54,7 +55,8 @@ const ASSETS = { fetch: async (req) => {
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, "index.html");
   return new Response(fs.readFileSync(f), { headers: { "content-type": TYPES[path.extname(f)] || "application/octet-stream" } });
 } };
-const env = { GOOGLE_CLIENT_ID: "local-check", TEAM_EMAILS: EMAIL, OWNER_EMAILS: EMAIL, DB, ASSETS, BILL_TRACKER_STATE: STATE, SPREADSHEET_ID: sheet };
+const env = { GOOGLE_CLIENT_ID: "local-check", TEAM_EMAILS: EMAIL, OWNER_EMAILS: EMAIL, DB, ASSETS, BILL_TRACKER_STATE: STATE, SPREADSHEET_ID: sheet,
+  ...(process.env.GCP_CREDENTIALS && { GCP_SA_JSON: process.env.GCP_CREDENTIALS }) };   // in GitHub: read the sheet the way the live site does
 const server = http.createServer(async (req, res) => {
   try {
     const chunks = []; for await (const c of req) chunks.push(c);
@@ -70,7 +72,8 @@ const session = (await createSession(DB, EMAIL, "Check Person", Date.now())).spl
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
-const problems = [];
+const problems = []; let stepsSaid = null;
+const problem = (where, what) => problems.push({ where, what });
 const SIZES = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } };
 async function open(size) {
   const ctx = await browser.newContext({ viewport: SIZES[size] });
@@ -107,20 +110,21 @@ await Promise.all(Object.keys(SIZES).map(async (size) => {   // both widths at o
     const file = path.join(OUT, `${size}_${route.replace(/\W+/g, "_").replace(/^_|_$/g, "") || "today"}.png`);
     await page.screenshot({ path: file });
     console.log(`${seen.length ? "FAIL" : "ok  "} ${size.padEnd(7)} ${route}  ${file}`);
-    for (const s of new Set(seen)) { console.log(`       ${s}`); problems.push(`${size} ${route}: ${s}`); }
+    for (const s of new Set(seen)) { console.log(`       ${s}`); problem(`${size} ${route}`, s); }
     await ctx.close();
   }
 }));
 if (arg("steps")) {
   const { page, seen, ctx } = await open("desktop");
   try {
-    await (await import(pathToFileURL(path.resolve(arg("steps"))))).default({ page, base,
+    stepsSaid = await (await import(pathToFileURL(path.resolve(arg("steps"))))).default({ state: STATE, problem, page, base,
       shot: (name) => page.screenshot({ path: path.join(OUT, `${name}.png`) }) });
   } catch (e) { seen.push(`step failed: ${e.message.split("\n")[0]}`); }
-  for (const s of new Set(seen)) problems.push(`steps: ${s}`);
+  for (const s of new Set(seen)) problem("steps", s);
   console.log(`${seen.length ? "FAIL" : "ok  "} steps ${seen.join(" | ")}`);
   await ctx.close();
 }
 await browser.close(); server.close();
+if (arg("json")) fs.writeFileSync(arg("json"), JSON.stringify({ state: STATE, steps: stepsSaid ?? null, problems }));
 console.log(problems.length ? `\n${problems.length} problem(s)` : "\nevery page passed");
 process.exit(problems.length ? 1 : 0);

@@ -60,6 +60,11 @@ VA = StateConfig(
         "SUMMARY AS ENACTED WITH GOVERNOR'S RECOMMENDATION": 3,
     },
     adapter="states.va_lis",
+    # Sheet1 is saved by the calendar job itself (calendar_worker._archive_completed_session); the rest are caches it can
+    # rebuild from LIS, or old test tabs.
+    session_copy_skip=("Sheet1", "API_Cache", "Agenda_Cache", "LegEvent_Bills", "LegEvent_Events", "STM_Bill_Cache",
+                       "Schedule_Witness", "War_Room_Calls_Preview", "C7_1b_FV_BillEvents", "C7_1b_FV_Summary",
+                       "C7_1b_FV_Verdicts", "C7_1d_BillEvents", "C7_1d_DataQuality", "C7_1d_RowVerdicts", "C7_1d_Summary"),
 )
 
 

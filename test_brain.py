@@ -315,6 +315,23 @@ ok("the job skill carries no hook", "\nhooks:" not in skill.split("\n---", 1)[0]
 # --- only the owner makes a standing rule
 import prepush_audit  # noqa: E402
 
+half: list = []
+prepush_audit.check_half_merged(half)
+ok("no file in the repo is half merged", half == [])
+half = []
+with tempfile.TemporaryDirectory() as _d:      # one planted in a small repo of its own
+    _here = os.getcwd()
+    os.chdir(_d)
+    try:
+        subprocess.run(["git", "init", "-q"], check=True)
+        with open("note.md", "w", encoding="utf-8") as _f:
+            _f.write("a\n" + "<" * 7 + " HEAD\nb\n" + "=" * 7 + "\nc\n" + ">" * 7 + " origin/main\n")
+        subprocess.run(["git", "add", "."], check=True)
+        prepush_audit.check_half_merged(half)
+    finally:
+        os.chdir(_here)
+ok("a half-merged file is refused, both marks named", len(half) == 2)
+
 
 def rules(**changes):
     files, out = {}, []
