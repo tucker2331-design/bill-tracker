@@ -7,6 +7,7 @@ import { parseLisDate, dateSort, dayKey } from "../data/dates";
 import { OutcomeChip } from "../components/common";
 import { CalendarSliver } from "../components/CalendarSliver";
 import { useCalendar } from "../state/useCalendar";
+import { useFeedOrAway } from "../state/live";
 import { loadActionWhere, feedLines, whereLabels, type BillWhere } from "../data/action_where";
 import { Timeline } from "./Timeline";
 import { Info, SourcesFoot } from "../components/Sources";
@@ -64,7 +65,10 @@ export function Landing({ bills, onOpen, calRefresh = 0, sessionCode }: { bills:
   }, [bills]);
 
   const [dayIdx, setDayIdx] = useState(0);
-  const [nowMs] = useState(() => Date.now()); // stable per mount — for the off-season "staleness" check below
+  // Read on every draw, not once: a page left open overnight said yesterday's date under "Today". Coming back
+  // to the tab (or a newer feed) draws this page again.
+  useFeedOrAway();
+  const nowMs = new Date().getTime();
   const [feedRef, feedHasMore] = useScrollCue<HTMLDivElement>();   // drives the "more below" cue on the What's-new panel
 
   // Build the (day, bill, action) → meeting-time index from the calendar (cached load, shared with the sliver).
