@@ -3,6 +3,7 @@
 
   python3 tools/merge_lock/gather.py <number>            print the verdict, write nothing
   python3 tools/merge_lock/gather.py <number> --post     also write the check (only the workflow does this)
+  python3 tools/merge_lock/gather.py <number> --tell     write to $SAY the Slack line that says Approve was pressed (only the workflow, before --yes)
   python3 tools/merge_lock/gather.py <number> --yes      record the owner's click on this run, then judge again (only the workflow)
 
 Runs from main's copy, never the pull request's: the pull request is fetched as data and none of it is executed."""
@@ -317,8 +318,21 @@ def write_check(name: str, head: str, conclusion: str, title: str, text: str) ->
     as_app(f"repos/{REPO}/check-runs", token, data)
 
 
+def pressed(n: int, title: str, comment: str) -> str:
+    """What Slack says each time Approve is pressed, so that a press the owner didn't make stands out. The lock itself can't tell who was at their browser."""
+    def plain(x: str, most: int) -> str:            # no links, pings or line breaks from a title or a comment
+        x = " ".join(re.sub(r"!\[[^\]]*\]\([^)]*\)|<[^>]*>|/ask-owner|[<>&*_`~]", " ", x.split("\n---")[0]).split())
+        return x if len(x) <= most else x[:most].rstrip() + " (cut short)"
+    return (f"Approve was pressed for pull request {n}, \"{plain(title, 120)}\". It covers: {plain(comment, 300) or 'nothing was written'}. "
+            f"If that wasn't you, say so in the project now. https://github.com/{REPO}/pull/{n}")
+
+
 def main(argv: list[str]) -> int:
     n = int(argv[0])
+    if "--tell" in argv:
+        with open(os.environ["SAY"], "w", encoding="utf-8") as fh:
+            fh.write(pressed(n, json.loads(run("gh", "api", f"repos/{REPO}/pulls/{n}"))["title"], os.environ.get("COMMENT", "")))
+        return 0
     try:
         if json.loads(run("gh", "api", f"repos/{REPO}/pulls/{n}"))["state"] != "open":
             print(f"PR {n} is no longer open: nothing left to judge, and its last verdict stays as it was")       # watch.py looks at what merged

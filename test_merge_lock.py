@@ -425,6 +425,11 @@ G.APP = ""
 for where in ("merge-lock", "{name: merge-lock, deployment: false}", "'${{ github.head_ref }}'"):
     refused(f"a job that reaches for the lock's key: {where}", good({".github/workflows/new.yml": f"permissions: {{}}\njobs:\n  x:\n    environment: {where}\n"}), "could reach the lock's own key")
 
+# ── every Approve is said out loud ──
+t = G.pressed(7, "New <!channel> *title*", "/ask-owner The bill list turns red. ![x](https://x.test/a.png)\n\n---\n_Generated_")
+ok('pull request 7, "New title"' in t and "It covers: The bill list turns red. ." not in t and "The bill list turns red." in t and "<" not in t and "Generated" not in t and "/pull/7" in t, t)
+ok("cut short" in G.pressed(7, "x" * 500, "") and "nothing was written" in G.pressed(7, "x", "/ask-owner"), "a long title is cut, a missing sentence is said")
+
 # ── our own workflows, as they are today ──
 os.chdir(ROOT)
 for f in sorted(os.listdir(".github/workflows")):
@@ -434,4 +439,7 @@ for f in sorted(os.listdir(".github/workflows")):
 with open(".github/workflows/merge_lock.yml", encoding="utf-8") as fh:
     text = fh.read()
 ok("pull_request:" not in text and "pull_request_target:" not in text and "head.sha" not in text and "head.ref" not in text, "the judge never runs from, or checks out, the pull request's copy")
+steps = G.yaml.safe_load(text)["jobs"]["record"]["steps"]; runs = [s.get("run", "") for s in steps]
+tell, note = [next(i for i, r in enumerate(runs) if f in r) for f in ("watch.py say", "--yes")]
+ok(tell < note and not any({"if", "continue-on-error"} & set(s) for s in steps), "Slack is told before the yes is written, and a failure there stops it")
 print(f"ok: {N[0]} checks")
