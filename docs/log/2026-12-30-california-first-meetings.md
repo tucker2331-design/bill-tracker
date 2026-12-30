@@ -3,4 +3,4 @@ California's job would have stopped once the state listed its first January meet
 - **Decided:** none
 - **Learned:** the hearing table first appears weeks after the first listed meeting; a committee vote or a "set for hearing" row is the sign it must exist. Release day on [[state/fixes_waiting]], the full story in the patch's own bug page
 - **Ideas:** none
-- **Left over:** the patch needs a release day before January 4 and a bot review; the seats and roll-call patches need rebasing over it. On [[state/fixes_waiting]]
+- **Left over:** the patch needs a release day before January 4 and a bot review; the seats and roll-call patches need rebasing over it. On [[state/fixes_waiting]]. No outside check covers Pennsylvania's or California's calendar, [[testing/state_outside_checks]]

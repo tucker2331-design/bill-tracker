@@ -47,6 +47,7 @@ Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record 
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
 | Health: a line per state for the daily check that opens every page (it tells Slack already)? | none | [[testing/page_check]] |
 | Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
+| Health: a line per state for a check that Pennsylvania's and California's calendars match their source? Nothing outside the job compares them today | none | [[testing/state_outside_checks]] |
 | Health: how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |
 | An alarm when a serving member has no party on record (the general fix behind the missing Guzman votes is built) | Jan 13 | [[state/open_anti_patterns]] #26 |
