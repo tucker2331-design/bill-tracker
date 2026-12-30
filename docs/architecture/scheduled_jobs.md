@@ -39,6 +39,7 @@ starts them late, is in [[knowledge/lis_api_safety]]. A check fails if a job tha
 | **VA · Calendar · Update** `calendar_worker.yml` | Reads the state's meetings, agendas and actions and writes the calendar 🔔 | One bad run holds the old calendar. Three held runs in a row fail loudly: the calendar is stuck | Read which limit was passed ([[architecture/alerting]]), then compare those rows with the state's site. [[architecture/calendar_pipeline]] |
 | **VA · Bills · Update** `bill_tracker.yml` | Writes the bill list, sponsors, summaries and outcomes 🔔 | The list is getting old, or a run wanted to publish fewer bills than before and was held | Held: [[architecture/publish_breaker]]. Otherwise the table above |
 | **VA · Legislators · Update** `va_legislators.yml` | Writes the member directory, committee members and each member's numbers 🔔 | Member pages keep yesterday's numbers | Look at which part failed: Open States' member list, or the state's committee list |
+| **VA · War Room · Update** `war_room_calls.yml` | Each morning, forecasts how each member of a bill's committee will vote, and scores it once they have 🔔 | The lists stay as they were. The page says in red when they are too old | See which source it names. Nothing is written when one can't be read. How it works: [[architecture/war_room_lists]] |
 
 ## Virginia: the checks
 | Job | What it does | What red means | What to do |

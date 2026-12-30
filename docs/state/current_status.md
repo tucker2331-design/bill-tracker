@@ -22,8 +22,7 @@ Everyday commands: [[workflow/how_do_i]]. Every idea, built or not, is in [[idea
   there, and the filing lock works there through a plugin on the owner's account. Left: switch on the merge lock, which only reports so far ([[workflow/merge_lock]]); compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
-- **Pennsylvania member vote calls:** the other agent's job; research done, live feed and serving open
-  ([[ideas/state_baseline_parity]]).
+- **Pennsylvania member vote calls:** built and tested, no schedule, nothing on the site ([[testing/pa_member_calls]]). Approved 2026-12-29 once it meets the standards. Open: the 2027 committees being named, and how far the vote source runs behind in session ([[knowledge/pa_votes_sources]])
 
 ## Going live before the sessions open
 Approved by the owner 2026-12-29, each only once it covers up no real problem (*"yk my expectations and standards apply them and get it done"*). One at a time, a full clean day of runs with Health read between them, and a review of the exact final version.
@@ -33,12 +32,13 @@ Approved by the owner 2026-12-29, each only once it covers up no real problem (*
 | 1 | Virginia's calendar keeps its bill actions | Dec 31 | Jan 8 | PR 428, [[state/open_anti_patterns]] #22 |
 | 2 | Virginia's committees read from the state's action codes | Jan 2 | Jan 8 | [[state/open_anti_patterns]] #23 |
 | 3 | Virginia's House committee agendas, read as empty today | Jan 7 | Jan 10 | the bug hunt |
-| 4 | Virginia's Members lists for 2027 bills | after 1 and 2 | Jan 8 | PR 421, [[ideas/war_room_scoping]] |
+| 4 | Virginia's Members lists for 2027 bills | once the forecast scores settle; first free clean day, even after opening week (coordinator, Dec 30) | none | PR 421, [[ideas/war_room_scoping]] |
 | 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
+| Dec 31, after 1 | A failed refresh no longer shows on the pages; old stars and links open the bill they were made for (project files `no-broken-pages/`) | after PR 437 and 428, a bot review, and the owner's yes to a few words | Jan 5 | the bug hunt releases it |
 
 A new session replaces the old one only after the old one is saved and checked, in every state ([[architecture/session_archive]]).
 Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record and co-sponsor lists (PRs 416 and 417), the legislator page fixes (PR 418).
-**Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].
+**Order and how to undo each:** [[state/release_order_2027]]. **Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].
 
 ## NEXT: waiting on the owner
 | Decision or step | Needed by | Where |
@@ -68,6 +68,7 @@ Smaller owner steps (Slack webhook, sheet access, database updates, deleting a b
 before asking: [[state/status_archive_2026H2]].
 
 ## READY (approved, in order; anything visible still gets its demo first)
+0. Virginia's Members lists: approved 2026-12-29 on condition they meet the standards. Go live after the calendar and committee-code changes, by January 13 ([[architecture/war_room_lists]], [[state/release_order_2027]]).
 1. Legislator page: how a member voted on bills the team supports or opposes. Demo made, waiting for the owner ([[ideas/legislator_portfolio]] §8).
 2. Content checks on each source once sessions run ([[architecture/state_source_register]]).
 3. File renames, phase 2 ([[ideas/naming_standardization]]).

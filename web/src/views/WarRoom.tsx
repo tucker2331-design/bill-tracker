@@ -31,7 +31,8 @@ import { SOURCES } from "../data/sources";
 import { SOURCE } from "../config";
 import { STATE, chamberLabel, billLabel } from "../states";
 import {
-  loadCalls, callsFor, laneBills, dayCount, daySlots, dateKeyOf, type BillCalls, type CallsLoad,
+  loadCalls, callsFor, laneBills, dayCount, daySlots, dateKeyOf, type CallsLoad,
+  testWords, memberList, listsAge, type MemberList,
 } from "../data/warroom";
 
 const shortDate = (key: string) => formatDate(key, "date", STATE.timezone);
@@ -78,13 +79,15 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
       or switch to <b>All</b> at the top to see every bill.</p>;
   }
 
-  const cards = (key: string, items: { bill: string; calls: BillCalls | null }[]) => {
+  const listOf = (b: Bill) => (predictions && calls ? memberList(calls, b, sessionCode, shortDate) : null);
+  const age = predictions && calls ? listsAge(calls, sessionCode, Date.now(), shortDate) : "";
+  const cards = (key: string, items: { bill: string }[]) => {
     const n = all ? (shown[key] ?? PAGE) : items.length;
     return (
       <>
         <div className="wl-cards two">
-          {items.slice(0, n).map(({ bill, calls: c }) =>
-            <Card key={bill} b={billOf.get(bill)!} calls={c} sessionCode={sessionCode} predictions={predictions} contacts={!all} />)}
+          {items.slice(0, n).map(({ bill }) =>
+            <Card key={bill} b={billOf.get(bill)!} list={listOf(billOf.get(bill)!)} sessionCode={sessionCode} predictions={predictions} contacts={!all} />)}
         </div>
         {items.length > n && (
           <button type="button" className="wl-more" onClick={() => setShown((s) => ({ ...s, [key]: n + PAGE }))}>
@@ -113,6 +116,8 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         </span>
         {filter.positions !== "ready" && <span className="muted wl-pos-why">{POS_WHY[filter.positions]}</span>}
       </div>
+
+      {age && <p className="mc-say">{age}</p>}
 
       {STATE.features.calendar && <>
       <div className="wl-grp"><span>This week · {filterWords(filter)}</span>
@@ -146,7 +151,7 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
       {day && shownDays ? (
         <DayTimeline dateKey={day} meetings={shownDays.get(day) ?? []} onBack={() => setDay(null)}
           card={(bill) => { const b = billOf.get(bill);
-            return b ? <Card key={bill} b={b} calls={byBill ? callsFor(byBill, bill, sessionCode) : null} sessionCode={sessionCode} predictions={predictions} contacts={!all} />
+            return b ? <Card key={bill} b={b} list={listOf(b)} sessionCode={sessionCode} predictions={predictions} contacts={!all} />
               : <div key={bill} className="wl-card"><b>{billLabel(bill)}</b> <span className="muted">is on this agenda but not in this session's bill list</span></div>; }}
           emptyWords={filter.active ? `none of ${filterWords(filter)}` : "no hearings"} />
       ) : <>
@@ -180,10 +185,8 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
         bill-number order.
         <br /><br /><b>Where each card's facts come from.</b> Status, where it is, next hearing and last action: {SOURCE}.
         The week: the meeting schedule, each meeting with the bills it lists. Members: the vote model's calls for the
-        room's first vote — yes or no only when the chance is at least 81 in 100 either way, otherwise can't call.
-        {sum ? <> In the {sum.testYear} replay, calls were right {sum.calledRight.toLocaleString()} of {sum.called.toLocaleString()};
-          {" "}{sum.cantCall.toLocaleString()} of {sum.ballots.toLocaleString()} votes were can't call.</>
-          : <> No calls are served right now, so every member reads can't call.</>}
+        room's first vote — {STATE.memberCalls.rule}
+        {sum && <> {testWords(sum)}</>}
         {" "}Position and contacts: your team's own entries.
       </div>
       ) : (
@@ -198,14 +201,14 @@ export function WarRoom({ bills, sessionCode }: { bills: Bill[]; sessionCode: st
   );
 }
 
-function Card({ b, calls, sessionCode, predictions, contacts }: { b: Bill; calls: BillCalls | null; sessionCode: string; predictions: boolean; contacts: boolean }) {
+function Card({ b, list, sessionCode, predictions, contacts }: { b: Bill; list: MemberList | null; sessionCode: string; predictions: boolean; contacts: boolean }) {
   const next = nextUpcoming(b.upcoming, legislativeDay(new Date(), STATE.timezone), dateKeyOf);
   return (
     <a className="wl-card" {...linkProps(warRoomBillPath(b.bill))}>
       <div className="lc"><BillCardStart bill={b} inLink /></div>
       <dl className="kv">
         {next && <><dt>Next</dt><dd className="when">{shortDate(dateKeyOf(next.date)) || next.date}{next.committee ? ` · ${next.committee}` : ""}</dd></>}
-        {predictions && b.outcome !== "signed" && b.outcome !== "vetoed" && <MemberBar c={calls} />}
+        {predictions && b.outcome !== "signed" && b.outcome !== "vetoed" && <MemberBar list={list} />}
       </dl>
       <TeamRow bill={b.bill} sessionCode={sessionCode} contacts={contacts} />
     </a>
@@ -214,12 +217,17 @@ function Card({ b, calls, sessionCode, predictions, contacts }: { b: Bill; calls
 
 // The member bar, labelled in the card itself (owner 2026-12-21: the colour key at the top was "very unobvious"):
 // the Members line says how many yes votes the room needs; under it the bar, and under the bar each colour's own count.
-function MemberBar({ c }: { c: BillCalls | null }) {
-  if (!c) return <><dt>Members</dt><dd>can't call · no member calls for this bill</dd></>;
+// A bill with no list says why, or draws no line when we could not read it; a list says whether it is a forecast or from before a vote.
+function MemberBar({ list }: { list: MemberList | null }) {
+  if (!list) return <><dt>Members</dt><dd>Loading…</dd></>;
+  if (!list.say) return null;
+  const c = list.calls;
+  if (!c) return <><dt>Members</dt><dd>{list.say}</dd></>;
   const tick = c.ballots ? (100 * c.yesNeeded) / c.ballots : 0;
   return (
     <>
-      <dt>Members</dt><dd>needs {c.yesNeeded} yes of {c.ballots}</dd>
+      <dt>Members</dt><dd>needs {c.yesNeeded} yes of {c.ballots}{list.kind === "open" && STATE.memberCalls.cardNote}</dd>
+      <dd className="full">{list.say}</dd>
       <dd className="full">
         <span className="bar" aria-hidden="true">
           {c.calledYes > 0 && <i className="yes" style={{ flex: c.calledYes }} />}
@@ -228,7 +236,7 @@ function MemberBar({ c }: { c: BillCalls | null }) {
           <span className="need" style={{ left: `${tick}%` }} />
         </span>
         <span className="ml">
-          <span className="lg"><i className="sw yes" />{c.calledYes} yes</span><span className="lg"><i className="sw no" />{c.calledNo} no</span>
+          <span className="lg"><i className="sw yes" />{c.calledYes} yes</span>{STATE.memberCalls.callsNo && <span className="lg"><i className="sw no" />{c.calledNo} no</span>}
           <span className="lg"><i className="sw cant" />{c.cantCall} can't call</span><span className="lg"><i className="sw tick" />needed</span>
         </span>
       </dd>

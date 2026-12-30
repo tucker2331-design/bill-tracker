@@ -1,0 +1,192 @@
+{
+ "roll_calls_on_unknown_bills": 0,
+ "yes_at": 0.81,
+ "sessions": {
+  "2021_0": {
+   "votes": 740,
+   "members_voting": 9230,
+   "always_yes": {
+    "right": 8586,
+    "of": 9230
+   },
+   "called_yes": {
+    "right": 7679,
+    "of": 7908
+   },
+   "called_yes_other_party": {
+    "right": 2126,
+    "of": 2272
+   },
+   "other_party": 3594,
+   "no_votes": 644,
+   "no_votes_among_cant_call": 415,
+   "if_we_called_no": {
+    "right": 3,
+    "of": 3
+   },
+   "means_what_it_says": [
+    {
+     "said": "0% to 25%",
+     "yes": 3,
+     "of": 39
+    },
+    {
+     "said": "25% to 50%",
+     "yes": 74,
+     "of": 244
+    },
+    {
+     "said": "50% to 70%",
+     "yes": 189,
+     "of": 339
+    },
+    {
+     "said": "70% to 81%",
+     "yes": 186,
+     "of": 245
+    },
+    {
+     "said": "81% to 90%",
+     "yes": 326,
+     "of": 390
+    },
+    {
+     "said": "90% to 95%",
+     "yes": 638,
+     "of": 685
+    },
+    {
+     "said": "95% to 100%",
+     "yes": 7170,
+     "of": 7288
+    }
+   ],
+   "votes_with_calls": 740,
+   "votes_where_most_calls_were_wrong": 3
+  },
+  "2023_0": {
+   "votes": 1408,
+   "members_voting": 27594,
+   "always_yes": {
+    "right": 24208,
+    "of": 27594
+   },
+   "called_yes": {
+    "right": 20652,
+    "of": 21580
+   },
+   "called_yes_other_party": {
+    "right": 6744,
+    "of": 7145
+   },
+   "other_party": 12890,
+   "no_votes": 3386,
+   "no_votes_among_cant_call": 2458,
+   "if_we_called_no": {
+    "right": 32,
+    "of": 66
+   },
+   "means_what_it_says": [
+    {
+     "said": "0% to 25%",
+     "yes": 99,
+     "of": 295
+    },
+    {
+     "said": "25% to 50%",
+     "yes": 578,
+     "of": 1477
+    },
+    {
+     "said": "50% to 70%",
+     "yes": 1070,
+     "of": 1893
+    },
+    {
+     "said": "70% to 81%",
+     "yes": 1195,
+     "of": 1521
+    },
+    {
+     "said": "81% to 90%",
+     "yes": 1589,
+     "of": 1958
+    },
+    {
+     "said": "90% to 95%",
+     "yes": 3054,
+     "of": 3292
+    },
+    {
+     "said": "95% to 100%",
+     "yes": 16623,
+     "of": 17158
+    }
+   ],
+   "votes_with_calls": 1406,
+   "votes_where_most_calls_were_wrong": 23
+  },
+  "2025_0": {
+   "votes": 1497,
+   "members_voting": 32316,
+   "always_yes": {
+    "right": 28288,
+    "of": 32316
+   },
+   "called_yes": {
+    "right": 23224,
+    "of": 23948
+   },
+   "called_yes_other_party": {
+    "right": 7110,
+    "of": 7362
+   },
+   "other_party": 15311,
+   "no_votes": 4028,
+   "no_votes_among_cant_call": 3304,
+   "if_we_called_no": {
+    "right": 139,
+    "of": 240
+   },
+   "means_what_it_says": [
+    {
+     "said": "0% to 25%",
+     "yes": 242,
+     "of": 738
+    },
+    {
+     "said": "25% to 50%",
+     "yes": 1413,
+     "of": 2896
+    },
+    {
+     "said": "50% to 70%",
+     "yes": 1483,
+     "of": 2346
+    },
+    {
+     "said": "70% to 81%",
+     "yes": 1340,
+     "of": 1732
+    },
+    {
+     "said": "81% to 90%",
+     "yes": 2564,
+     "of": 2884
+    },
+    {
+     "said": "90% to 95%",
+     "yes": 3907,
+     "of": 4063
+    },
+    {
+     "said": "95% to 100%",
+     "yes": 17339,
+     "of": 17657
+    }
+   ],
+   "votes_with_calls": 1490,
+   "votes_where_most_calls_were_wrong": 27
+  }
+ }
+}

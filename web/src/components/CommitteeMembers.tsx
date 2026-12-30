@@ -22,8 +22,11 @@ export function CommitteeMembers({ lastCommittee, chamber }: { lastCommittee: st
   }
   if (!res) return null;
   if (res.status !== "ok") {
+    // no seat listed at all, in a state whose lists end with the session: named again when the new one organizes. Any
+    // other failure is ours: the committee alone, and our alarm hears of it.
+    const between = res.reason === "no_rows" && STATE.legislatorPage?.rosterEmpty;
     return <div className="metarow"><span className="k">Committee</span>
-      <span className="muted">{lastCommittee} · member list unavailable right now</span></div>;
+      <span className="muted">{lastCommittee}{between ? " · members not named yet" : ""}</span></div>;
   }
   const c = rosterFor(res.byKey, lastCommittee);
   if (!c) {

@@ -131,6 +131,7 @@ class Person:
     email: str = ""
     aliases: Tuple[str, ...] = ()                # every other spelling Open States lists for this person
     parties: List[Tuple[str, str, str]] = field(default_factory=list)   # (party letter, start, end) — members switch
+    links: Tuple[str, ...] = ()                  # every page Open States lists; an old chamber's official page stays here
 
 
 def _parties(d: dict) -> List[Tuple[str, str, str]]:
@@ -162,7 +163,7 @@ def person(d: dict, key_fn: Callable[[dict], Set[str]]) -> Optional[Person]:
     return Person(ocd_id=d["id"], name=str(d["name"]), keys=key_fn(d), surnames={surname(n) for n in names} - {""},
                   party=_party(d), roles=roles, offices=offices, page=links[0] if links else "",
                   email=str(email).strip() if isinstance(email, str) else "", aliases=tuple(names[1:]),
-                  parties=_parties(d))
+                  parties=_parties(d), links=tuple(links))
 
 
 def chamber_since(roles: List[Tuple[str, str, str, str]], chamber: str, today: str) -> str:

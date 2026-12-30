@@ -19,6 +19,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 
 ## State (live trackers — read these to know what's happening NOW)
 - [[state/current_status]] — **▶️ START HERE: the one-page live status — NOW / waiting on the owner / READY / RECENTLY LANDED (MOVE-only)**
+- [[state/release_order_2027]] — the order the changes waiting on the owner go live in, how to undo each, what was rehearsed
 - [[state/status_archive_2026H2]] — the long status page as it stood 2026-12-24; reference only
 - [[state/status_archive_2026H1]] — frozen pre-B-1 history (accuracy + product narrative through 2026-07-06); reference only
 - [[state/next_session]] — ⚠️ ARCHIVED (S-6): stale duplicate "what's next"; superseded by current_status
@@ -84,6 +85,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 ## Architecture
 - [[ny/architecture/bill_pipeline]] — New York OpenLeg bill engine pipeline and source-to-field mapping
 - [[ny/architecture/calendar_source_options]] — New York calendar source options
+- [[knowledge/pa_votes_sources]] — where Pennsylvania's committee and floor votes come from, who voted which way, and how the copy we use was checked
 - [[knowledge/pa_bill_history_xml]] — **Pennsylvania source contract, measured on a real download (2026-10-31): robots/terms, the hourly ZIP export (59-verb closed vocabulary), committee-schedule RSS, honest PA stages; intake adapter + goldens**
 - [[architecture/multi_state_config]] — **every state assumption behind one config (Standard #6), built 2026-10-31: `states/` (Python) + `web/src/states/` (SPA); VA proven byte-identical on a real 2026 sample**
 - [[architecture/post_c8_hardening]] — **ACTIVE: three grounded post-C8.4 hardening solutions (G-code drift alert, structural meeting_unsourced, unconfirmed rolling baseline)**
@@ -138,6 +140,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[testing/transcript_prediction]] — do committee transcripts improve predictions: the plan (fixed first), every try, the result.
 - [[testing/influence_and_sources]] — **SOURCES CHECKED (robots + terms) AND INFLUENCE TESTED ON BILL FATE.** Committee video/captions exist but House (Sliq), Senate (Granicus) and YouTube all forbid automated collection; CEL effectiveness data forbids use without permission (method rebuilt instead). Network, chair-tie and effectiveness scores add nothing to fate forecasts; the chair co-sponsoring the bill is a +22-point same-patron gap. Gemini's scores replicated.
 - [[testing/pa_replication]] — **Virginia's tests re-run on Pennsylvania (2026-11-17/18):** batch 1 (16 export tests) + batch 2 (roster) done; element-value test; drafting-room tests; batch 3 (member votes); **bill fate round 4 (2026-12-28): will a bill get out of committee, without a leak found in rounds 2 and 3.**
+- [[testing/pa_member_calls]] — how right Pennsylvania's member vote calls are, why it never calls a no, and what happens when a chamber changes hands
 - [[ideas/going_private]] — **to-do (2026-11-19):** making the GitHub repo private: what breaks (Actions minutes, the VA Health page), the full-history key scan (clean), and common AI-built-app holes checked against our Worker, sheets, Streamlit and CI.
 - [[ideas/executive_site]] — **brainstorm (2026-11-19):** one site over every state; why it should exist (24 places to check today), the operator vs VOT legislative-manager lenses, sections, build sketch, F1–F3 decisions.
 - [[ideas/state_admin_role]] — **to-do:** per-state admin (state lead) role — team sign-ins, each person's districts, full Health.
@@ -198,6 +201,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[failures/meeting_unsourced_regression]] — ✅ RESOLVED post-mortem: the 0→66 was an UnboundLocalError in the agenda-links block wearing an "LIS API failed" costume (audit #105); three wrong diagnoses, fixed+hardened in #214, §9 re-merged in #215.
 - [[failures/assumptions_audit]] — every busted assumption and its fix (source of truth for "why we did that"), numbered. Newer bugs each have a file in `docs/failures/bugs/`, which needs no line here
 - [[failures/bug_trends]] — every state's bugs counted by kind, part, state and who found them, and what stops each kind
+- [[architecture/war_room_lists]] — how the War Room Members list fills itself during a Virginia session, when a bill has none, and how right the calls are
 - [[architecture/shared_and_tuned]] — which parts of the site are the same everywhere and which are tuned per state, by screen
 - [[failures/gemini_review_patterns]] — recurring mistakes caught in external code review (pre-push checklist), numbered. Newer ones each have a file in `docs/failures/lessons/`, which needs no line here
 - [[failures/pr22_post_mortem]] — framework-level lesson: we were measuring only the bugs we wanted to see

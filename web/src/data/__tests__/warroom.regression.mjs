@@ -4,7 +4,7 @@
  * Run:  node web/tools/ts2mjs.mjs web/src/data/warroom_rules.ts /tmp/warroom_rules.mjs \
  *         && node web/src/data/__tests__/warroom.regression.mjs
  */
-import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount, daySlots } from "/tmp/warroom_rules.mjs";
+import { parseCallsGrid, callsFor, groupOf, sortGroup, dateKeyOf, CALLS_HEADER, laneBills, dayCount, daySlots, testWords, parseCountsGrid, billQuery, memberList, listsAge, NO_LIST } from "/tmp/warroom_rules.mjs";
 let pass = 0, fail = 0;
 const is = (n, g, w) => { const ok = JSON.stringify(g) === JSON.stringify(w);
   console.log(`  ${ok ? "ok  " : "FAIL"} ${n}${ok ? "" : `  got ${JSON.stringify(g)} want ${JSON.stringify(w)}`}`); ok ? pass++ : fail++; };
@@ -102,6 +102,70 @@ is("timeline: unresolved first, then morning first; no-bill meetings left out",
 is("timeline: same hour, opposite chambers side by side", [slots[2].House.length, slots[2].Senate.length], [2, 1]);
 is("timeline: same chamber, same hour stack (option B), by name", slots[2].House.map((m) => m.committee), ["House Courts of Justice", "House Education"]);
 is("timeline: a joint meeting is kept, across both", slots[1].both.map((m) => m.committee), ["Joint Rules"]);
+
+is("the test line says what was tested, and that earlier calls do worse",
+  testWords({ mode: "replay", testYear: 2026, testLabel: "2026", callEdge: 0.31, ballots: 22163, called: 14092, calledRight: 13393, cantCall: 8071, bills: 1989, generatedUtc: "" }),
+  "Tested on 2026, the evening before each vote: calls were right 13,393 of 14,092; 8,071 of 22,163 votes were can't call. Calls made further ahead are right less often.");
+is("a header with rows folded into it (gviz, all-text tab) is refused, not half read",
+  parseCallsGrid([CALLS_HEADER.map((h) => `${h} HB1 HB2`)]).status, "unavailable");
+
+// ---- a tab too big to load whole (Pennsylvania): the list reads counts, a bill page reads its own row
+const S = JSON.stringify({ mode: "live", test_year: 2025, test_label: "2025 and 2026", call_edge: 0.31, ballots: 5, called: 3, called_right: 2, cant_call: 2, bills: 1 });
+const cHead = [...CALLS_HEADER.slice(0, 10), S];
+const row = ["HB20", "2027", "House HEALTH", "", "26", "14", "14", "0", "12", "0", ""];
+const cg = parseCountsGrid([cHead, row, ["", "", ""], ["HB21", "2027", "House HEALTH", "", "26", "14", "14", "0", "11", "0", ""], ["HB22", "2027", "House HEALTH", "", "", "14", "14", "0", "12", "0", ""]]);
+is("counts tab parses, and a row whose counts don't add up or are missing is withheld", [cg.status, cg.byBill.size], ["ok", 1]);
+is("Pennsylvania's regular session code finds its row", callsFor(cg.byBill, "HB20", "2027_0")?.calledYes, 14);
+is("Pennsylvania's special session never borrows it", callsFor(cg.byBill, "HB20", "2027_1"), null);
+is("the wrong tab is refused", parseCountsGrid([["Date"], ["x"]]).status, "unavailable");
+is("a two-year test names both years", testWords(cg.summary).startsWith("Tested on 2025 and 2026, "), true);
+is("a bill number can't break out of the query", billQuery("HB1' or A != '"), "select * where A = 'HB1A'");
+
+// ── every way to have no list says its own thing, and a forecast never looks like a vote (owner's standard test, 2026-12-29) ──
+const st = (over = {}) => JSON.stringify({ session: "2026", checked_utc: "2026-02-05T10:00:00Z", none: { no_committee_yet: "HB1 HB2", role_not_recognised: "HB3", new_reason: "HB4" }, waiting: "", late: "", ...over });
+const load = (cell, rows = [grid[1]]) => parseCallsGrid([[...CALLS_HEADER, "", head[12], cell], ...rows]);
+const bl = (bill, over = {}) => ({ bill, outcome: "in_progress", lastCommittee: "Rules", latestVote: { date: "" }, ...over });
+const open_ = [...grid[1]]; open_[3] = ""; open_[9] = "0"; open_[10] = JSON.stringify(JSON.parse(mem).map((m) => ({ ...m, actual: "" })));
+const says = (l, b, code = "20261") => { const x = memberList(l, b, code); return [x.kind, x.trouble, x.say]; };
+const seen = {
+  "failed load": says({ status: "unavailable", reason: "no_tab" }, bl("HB1")),
+  "stage": says(load(st()), bl("HB1")),
+  "our fault": says(load(st()), bl("HB3")),
+  "a reason the page has no words for": says(load(st()), bl("HB4")),
+  "no reason cell": says(load(""), bl("HB1")),
+  "another session's cell": says(load(st({ session: "2025" })), bl("HB1")),
+  "special session": says(load(st()), bl("HB1"), "20262"),
+  "new bill": says(load(st()), bl("HB99")),
+  "decided": says(load(st()), bl("HB99", { outcome: "dead" })),
+  "unreadable row": says(load(st(), [["HB5", "2026", "Rules", "", "1", "1", "0", "0", "1", "0", "{oops"]]), bl("HB5")),
+  "voted, scored": says(load(st()), bl("HB1515")),
+  "forecast": says(load(st(), [open_]), bl("HB1515")),
+  "wrong room": says(load(st(), [open_]), bl("HB1515", { lastCommittee: "Finance" })),
+  "voted since": says(load(st(), [open_]), bl("HB1515", { latestVote: { date: "2/5/2026" } })),
+  "names not out": says(load(st({ waiting: "HB1515" }), [open_]), bl("HB1515")),
+  "names late": says(load(st({ waiting: "HB1515", late: "HB1515" }), [open_]), bl("HB1515")),
+  "another kind of vote": says(load(st({ other_vote: "HB1515" }), [open_]), bl("HB1515")),
+};
+const ours = Object.entries(seen).filter(([, x]) => x[1]);
+is("each kind of trouble at our end is told apart for our count", ours.map(([k, x]) => [k, x[1]]),
+  [["failed load", "not loaded"], ["our fault", "role_not_recognised"], ["a reason the page has no words for", "unknown reason"], ["no reason cell", "no reasons cell"], ["unreadable row", "unreadable"]]);
+is("and never described to a visitor: no line, or that there is no forecast", [...new Set(ours.map(([, x]) => x[2]))].sort(), ["", "No forecast for this bill"]);
+const facts = Object.entries(seen).filter(([k, x]) => !x[1] && k !== "names late");
+is("no two facts read alike", new Set(facts.map(([, x]) => x[2])).size, facts.length);
+is("only a list still waiting for its vote is called a forecast", Object.entries(seen).filter(([, x]) => x[0] === "open").map(([k]) => k), ["forecast", "wrong room"]);
+is("an old vote in another chamber does not end a forecast", says(load(st(), [open_]), bl("HB1515", { latestVote: { date: "1/20/2026" } }))[0], "open");
+const day = (x) => x.slice(0, 10), at = (h) => Date.parse("2026-02-05T10:00:00Z") + h * 3600e3;
+is("checked yesterday: no warning", listsAge(load(st()), "20261", at(47), day), "");
+is("not checked for two days: says the date", listsAge(load(st()), "20261", at(49), day).includes("2026-02-05"), true);
+is("a cell that is not a status is no status", load(JSON.stringify({ session: "2026", checked_utc: "soon", none: {} })).lists, null);
+is("a second row for a bill in the counts reading withholds both", (() => { const g = parseCountsGrid([[...CALLS_HEADER.slice(0, 10), head[12], st()], grid[1].slice(0, 10), grid[1].slice(0, 10)]); return [g.byBill.size, [...g.unreadable], g.lists.none.get("HB1")]; })(), [0, ["2026|HB1515"], "no_committee_yet"]);
+// the jobs' reasons and the page's sentences are the same set
+const { readFileSync } = await import("node:fs");
+const jobs = ["tools/calibration/live_calls.py", "tools/calibration/pa/pa_live_calls.py"].map((f) => readFileSync(new URL(`../../../../${f}`, import.meta.url), "utf8")).join("\n");
+const given = new Set([...jobs.matchAll(/why\[bill\] = "(\w+)"(?: if [^\n]*? else "(\w+)")?/g)].flatMap((x) => [x[1], x[2]]).concat([...jobs.matchAll(/none\.update\(\{b: "(\w+)"/g)].map((x) => x[1])).filter((x) => x && x !== "voted"));
+is("the page knows every reason a job gives, and no other", [...given].sort(), Object.keys(NO_LIST).sort());
+const trouble = new Set(/TROUBLE = \{([^}]*)\}/.exec(readFileSync(new URL("../../../../tools/calibration/list_status.py", import.meta.url), "utf8"))[1].match(/\w+/g));
+is("what the page leaves to our alarm = told to Slack", Object.keys(NO_LIST).filter((k) => NO_LIST[k].ours).sort(), [...trouble].sort());
 
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);

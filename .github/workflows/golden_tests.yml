@@ -153,6 +153,8 @@ jobs:
             test_bill_summaries.py \
             test_copatrons_fetch.py \
             test_serve_calls.py \
+            test_live_calls.py \
+            tools/calibration/pa/test_pa_live_calls.py \
             test_state_va_goldens.py \
             test_docket_ingest.py \
             test_bill_events_fill.py \
