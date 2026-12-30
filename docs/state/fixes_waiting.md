@@ -13,9 +13,9 @@ Found by reading code nobody had gone back over since it shipped. Each is a patc
 | Patch | What a visitor would have seen | When |
 |---|---|---|
 | `invite_links.patch` | An old invite link that explains nothing | after PR 437 |
-| `search_and_california.patch` | Names with accents not found in Search. California: the wrong latest vote on a day with several, and a hearing listed twice. The calendar's week arrows dead when next week's meetings fall early in it. A Pennsylvania committee listed twice for one day losing its second agenda. A bill or legislator's contact log cut at 200 entries. A member's year-only start date stopping a bill job | after the invite links |
+| `search_and_california.patch` | Names with accents not found in Search. California: the wrong latest vote on a day with several, and a hearing listed twice. The calendar's week arrows dead when next week's meetings fall early in it. A Pennsylvania committee listed twice for one day losing its second agenda. A bill or legislator's contact log cut at 200 entries. The Team page losing a new invite link, and Today keeping yesterday's date, after one failed read or one night. A member's year-only start date stopping a bill job | after the invite links |
 | `war_room_0004.patch` | War Room entries typed on an old page | after PR 428, and the owner's yes on its words |
 | `house_agenda_fix.patch` | No bills on a Virginia House committee's meeting (340 of 341 pages read as empty) | Jan 7 |
 | `missing_columns_2027-01-07.patch` | "Not vetoed" or "no hearing" on every Virginia bill when a state file is damaged, renamed or thrown away ([[state/open_anti_patterns]] #31) | Jan 7 |
-| `house_hearings_on_bills.patch` | "No hearing yet" in the War Room on a House bill that has one | after the House agendas |
+| `house_hearings_on_bills.patch` | "No hearing yet" in the War Room on a House bill that has one | Jan 8 |
 | `virginia_resolutions.patch` | Passed resolutions shown as waiting for the Governor (1,216 of 1,216 in 2026) | Jan 9, if the owner says yes to "Adopted" |
