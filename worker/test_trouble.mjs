@@ -33,17 +33,20 @@ await countRead(env, "Sheet1", "failed", T + 91 * 24 * H);
 is("rows older than 90 days go", env.DB.sql.prepare("SELECT COUNT(*) AS n FROM site_trouble WHERE hour < '2027-02'").get().n, 0);
 
 env = fresh();
-const item = (id, what, how) => ({ id: `0b9c6d1e-${id}`, what, how });
+const item = (id, what, how, age = 0) => ({ id: `0b9c6d1e-${id}`, what, how, age });
 const A = item(1, "contacts", "gaveup"), B = item(2, "contacts", "gaveup"), C = item(3, "Sheet1", "unreached");
 await saveReport(env, validateReport({ items: [A, C] }).items, T);
 is("what a page tells us is added", pick(await lastDay(env, T)), [0, 0, 0, 0, 1, 1, 0]);
 await saveReport(env, [A, B, C], T + H);
 is("told twice, by two tabs or because our answer was lost: only the new one is added", pick(await lastDay(env, T + H)), [0, 0, 0, 0, 1, 2, 0]);
+await saveReport(env, [item(6, "Sheet1", "gaveup", 30 * H), item(7, "Sheet1", "gaveup", 5 * H)], T + H);
+is("a failure told to us days later counts on the day it happened", [(await lastDay(env, T + H)).gaveup, (await lastDay(env, T - 24 * H)).gaveup], [3, 4]);
+env.DB.sql.exec("DELETE FROM site_report WHERE id IN ('0b9c6d1e-6','0b9c6d1e-7')");
 await countRead(env, "contacts", "failed", T + H);
 is("our own counts and the pages' add up by thing read", (await lastDay(env, T + H)).where.contacts, { failed: 1, gaveup: 2 });
 await saveReport(env, [item(4, "Sheet1", "gaveup")], T + 91 * 24 * H);
 is("what pages told us goes after 90 days too", env.DB.sql.prepare("SELECT COUNT(*) AS n FROM site_report").get().n, 1);
-for (const [n, body] of [["nothing", null], ["no list", {}], ["an empty list", { items: [] }], ["no id", { items: [{ what: "x", how: "gaveup" }] }], ["an ending only the server sees", { items: [item(5, "x", "failed")] }],
+for (const [n, body] of [["nothing", null], ["no list", {}], ["an empty list", { items: [] }], ["no id", { items: [{ what: "x", how: "gaveup", age: 0 }] }], ["no age", { items: [{ ...A, age: undefined }] }], ["an age that is not a number", { items: [{ ...A, age: "5" }] }], ["a time to come", { items: [{ ...A, age: -1 }] }], ["an ending only the server sees", { items: [item(5, "x", "failed")] }],
   ["text in the name", { items: [item(5, "HB17: called <b>", "gaveup")] }], ["a name that is not text", { items: [item(5, ["x"], "gaveup")] }], ["too many", { items: Array(201).fill(A) }]]) {
   is(`refused: ${n}`, typeof validateReport(body).error, "string"); }
 is("nowhere to store it: an error, so the page keeps it", await saveReport({}, [A], T).then(() => "saved", () => "threw"), "threw");

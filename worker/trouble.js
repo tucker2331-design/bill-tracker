@@ -82,17 +82,21 @@ export function validateReport(body) {
   const items = body?.items;
   if (!Array.isArray(items) || !items.length || items.length > REPORT_MAX) return { error: `items must be a list of 1 to ${REPORT_MAX}` };
   for (const i of items) {
-    if (typeof i?.id !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(i.id) || typeof i.what !== "string" || !WHAT.test(i.what) || !FROM_PAGE.has(i.how)) return { error: "an item is not one we know" };
+    if (typeof i?.id !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(i.id) || typeof i.what !== "string" || !WHAT.test(i.what) || !FROM_PAGE.has(i.how)
+        || !Number.isSafeInteger(i.age) || i.age < 0) return { error: "an item is not one we know" };
   }
-  return { items: items.map(({ id, what, how }) => ({ id, what, how })) };
+  return { items: items.map(({ id, what, how, age }) => ({ id, what, how, age })) };
 }
+/** Each failure is filed under the hour it happened, which may be days ago: someone can close the page and come back later.
+ *  The page sends its age, not its time, so a visitor's wrong clock doesn't matter. */
 export async function saveReport(env, items, now = Date.now()) {
   if (!works(env)) throw new Error("nowhere to store a report");   // the page keeps it and asks again
   await ready(env);
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO site_report (id, hour, state, what, how)
-       SELECT json_extract(value, '$.id'), ?1, ?2, json_extract(value, '$.what'), json_extract(value, '$.how') FROM json_each(?3) WHERE true
-       ON CONFLICT (id) DO NOTHING`).bind(hourOf(now), env.BILL_TRACKER_STATE, JSON.stringify(items)),
+       SELECT json_extract(value, '$.id'), json_extract(value, '$.hour'), ?1, json_extract(value, '$.what'), json_extract(value, '$.how') FROM json_each(?2) WHERE true
+       ON CONFLICT (id) DO NOTHING`).bind(env.BILL_TRACKER_STATE,
+      JSON.stringify(items.map(({ id, what, how, age }) => ({ id, what, how, hour: hourOf(now - Math.min(age, (KEEP_DAYS + 1) * 86_400_000)) })))),
     env.DB.prepare("DELETE FROM site_report WHERE hour < ?").bind(tooOld(now)),
   ]);
 }

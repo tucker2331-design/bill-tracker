@@ -4,7 +4,7 @@
 export default async ({ page, base }) => {
   const c = page.context(); let posts = 0, loseAnswer = false, during = null;
   let n = 0; const run = Date.now();
-  const plant = (p) => p.evaluate((id) => localStorage.setItem("bt.trouble." + id, "Sheet1|gaveup"), `verify-${run}-${++n}`);
+  const plant = (p) => p.evaluate((id) => localStorage.setItem("bt.trouble." + id, `${Date.now()}|Sheet1|gaveup`), `verify-${run}-${++n}`);
   await c.route(/api\/trouble/, async (r) => {
     posts++;
     if (during) { const p = during; during = null; await plant(p); }

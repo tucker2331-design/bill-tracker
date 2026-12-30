@@ -8,3 +8,5 @@ Labels: ALL · site · assumed · review
 **Its third review found a way to lose one.** A failure in one tab, written while another tab was clearing the list it had just sent, was wiped with it. Three findings, one cause: a running total that every tab may change.
 **Fix.** No total and no lock. Each failure is its own record with its own id, never changed after it is written; the server keeps one row per id. `count_once.mjs` plants all three cases.
 **Rule.** The second finding with the same root is the sign to remove the root, not to add a guard.
+**Its fourth review: right count, wrong day.** A failure kept until the visitor came back two days later was filed under the hour we heard of it, so an old outage would show as today's. Each record now carries when it was written, and the page sends its age.
+**Rule.** Something that can wait before it is sent must carry when it happened, not only what.

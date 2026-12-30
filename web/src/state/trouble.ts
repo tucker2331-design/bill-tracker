@@ -14,7 +14,8 @@ const held = (): string[] => Object.keys(localStorage).filter((k) => k.startsWit
 export function note(what: string, how: Ending): void {
   try {
     if (held().length >= MAX_HELD) { console.warn("trouble not kept, too much is waiting:", what, how); return; }
-    localStorage.setItem(PREFIX + crypto.randomUUID(), `${what}|${how}`);
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(PREFIX + id, `${Date.now()}|${what}|${how}`);
   } catch (e) { console.warn("trouble not kept:", what, how, e); }
 }
 
@@ -27,7 +28,7 @@ export async function tell(now = Date.now()): Promise<void> {
     const keys = held().slice(0, PER_REPORT);
     if (!keys.length) return;
     sentAt = now;
-    const items = keys.map((k) => { const v = localStorage.getItem(k) ?? "", at = v.lastIndexOf("|"); return { id: k.slice(PREFIX.length), what: v.slice(0, at), how: v.slice(at + 1) }; })
+    const items = keys.map((k) => { const [at, what, how] = (localStorage.getItem(k) ?? "").split("|"); return { id: k.slice(PREFIX.length), what, how, age: Math.max(0, now - Number(at)) }; })
       .filter((i) => i.how);   // gone since the line above: another tab has just sent it
     if (!items.length) return;
     const res = await apiFetch("/api/trouble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) });
