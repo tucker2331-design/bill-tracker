@@ -2,8 +2,8 @@
 tags: [architecture, archive, alerting, restore]
 updated: 2026-12-30
 status: active
-open_loop: a second copy of the saved sessions outside Google, locked, waits for a yes
-answers: a saved session is damaged, what do I do | how do I restore a saved tab | what watches the saved sessions | what if someone deletes a saved tab | which jobs can write to the archive | can we really get an old session back | what does SAVED_SESSIONS in Slack mean
+open_loop: where a second copy outside Google should live waits for the owner; nothing is uploaded
+answers: a saved session is damaged, what do I do | how do I restore a saved tab | what watches the saved sessions | what if someone deletes a saved tab | which jobs can write to the archive | can we really get an old session back | what does SAVED_SESSIONS in Slack mean | is there a copy outside Google | what would a private backup need from the owner
 ---
 
 # A saved session is damaged: how we know, and how to put it back
@@ -40,9 +40,26 @@ Google hands an old version over as an Excel file. That cuts a tab's name at 31 
 ## What we could not get back
 Today, nothing. What could still go wrong:
 - **Google decides how long old versions last.** Tabs marked "from Google's older versions" depend on that. A look every day is what keeps the gap short.
-- **Everything is in one Google account.** If the account itself were lost, so would every saved session. No copy is held anywhere else. A second copy outside Google is being planned (2026-12-30): 15 tabs, about 4.8 MB packed, for Virginia, Pennsylvania and California, without members' emails and office phones. **It can't be a plain file on GitHub:** the repo is public and the owner wants everything behind sign-in ([[architecture/verification_durability]], 2026-09-28), because Virginia's terms may not allow republishing. The proposal is a locked (encrypted) copy; nothing is uploaded until that is agreed.
+- **Everything is in one Google account.** If the account itself were lost, so would every saved session. No copy is held anywhere else. See the next section.
 - **California before 2025-26 and Virginia's bill lists before 2026** were never saved, so there is nothing to restore.
 - A tab made and lost between two daily looks was never on the list. The log of the job that made it names it.
+
+## A second copy outside Google (built and practised, nothing uploaded)
+`outside_copy.py` packs the saved sessions into one file, searches it for anything private, and brings every tab back from that file alone. It has no way to send the file anywhere. Run it with mode `outside-practice` of `session_copy.yml`. **2026-12-30: 20 of 20 tabs came back with every cell the same, 6.5 MB** ([run](https://github.com/tucker2331-design/bill-tracker/actions/runs/52692207393)).
+
+- **What goes in is a list, never "everything but".** Only known kinds of tab, with exactly the known columns. A new column or a new kind of tab stops the pack until a person has read it.
+- **Left out:** members' emails and office phone numbers (their cells are emptied), New York, and an old internal test. Team positions, notes and contacts are not in these sheets at all.
+- **Then every cell of the finished file is searched** for email addresses, phone numbers and keys. Three texts are allowed by their fingerprint, all printed by Virginia in public meeting notices. One more stops the pack.
+- **What the search can't see:** a private sentence typed into an existing column, with no address, number or key in it. No job of ours writes one there.
+
+**Where it goes is the owner's choice,** because a file anyone can download can't be taken back. A plain file on this public repo is ruled out: the owner wants everything behind sign-in ([[architecture/verification_durability]], 2026-09-28).
+
+| Choice | What the owner does | What it risks |
+|---|---|---|
+| A private GitHub repository | Says yes, lets Claude's GitHub app reach it, makes one key that can write to that repository only, and pastes it into this repo's secrets. About three minutes, and again when the key runs out if it has an end date | Whoever gets into the owner's GitHub account can read it |
+| A locked file in public, opened with the Google key GitHub already holds | Nothing | A leaked key opens every copy already downloaded. If that key is lost or replaced, older copies can't be opened, so it fails in the very accident it is for |
+
+The key steps come from a web search; GitHub's own help pages could not be opened from here, so check them on the screen when the time comes. Sending the file is not built, and waits for the choice.
 
 ## Who can write to the saved tabs
 Every job signs in as the same Google user, so the lock on a tab stops people, not our jobs. What stops a job is that it doesn't know the workbook. `test_archive_writers.py` lists the only files that may, with what each does, and fails on a new one until a person has read it. Two run by themselves:
