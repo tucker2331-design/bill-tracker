@@ -2,7 +2,7 @@
 tags: [architecture, verification, reliability, durability, standards]
 updated: 2026-09-28
 status: active
-answers: what guards run every day and week | how do team access and invite links work
+answers: what guards run every day and week | how do team access and invite links work | how does sign in work
 ---
 
 # Verification & Durability — How Accuracy Survives the Session Boundary

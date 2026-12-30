@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tools/calibration/session_memory.py: only earlier days count, and the fast arithmetic equals the plain one."""
 import datetime
+import json
 import os
 import random
 import sys
@@ -10,6 +11,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "calibration"))
 import session_memory as SM  # noqa: E402
+import session_memory_2027 as S27  # noqa: E402
 
 
 def made_up(n=60, seed=1):
@@ -40,6 +42,19 @@ class Memory(unittest.TestCase):
         when = {v[1]: v[4] for v in votes}
         self.assertTrue(all(abs(a[k] - b[k]) < 1e-9 for k in a if when[k[0]] <= day))
         self.assertTrue(any(abs(a[k] - b[k]) > 1e-3 for k in a if when[k[0]] > day))
+
+    def test_both_2027_locks_still_match_their_code_and_history(self):
+        seen = set()
+        for lock in S27.LOCKS:
+            locked, past = S27.files(lock)
+            with open(locked, encoding="utf-8") as f:
+                spec = json.load(f)
+            self.assertEqual(spec["sha256"]["history"], S27.sha(past))
+            seen.add(spec["sha256"]["history"])
+            for name, was in {**spec.get("forecast_code_sha256", {}), "session_memory.py": spec["sha256"]["session_memory.py"]}.items():
+                self.assertEqual(was, S27.sha(os.path.join(os.path.dirname(S27.__file__), name)), name)
+            self.assertEqual({r["session"] for r in S27.history(lock)}, {"2021", "2022", "2023", "2024", "2025", "2026"})
+        self.assertEqual(len(seen), 2)
 
     def test_a_vote_not_yet_taken_can_be_forecast_and_teaches_nothing(self):
         votes, bills = made_up()

@@ -291,14 +291,17 @@ class _Tab:
         self.mark = data[1]["values"][0][0]
 
 
+_keep, J.session_copy.keep_members = J.session_copy.keep_members, lambda sheet, state, tab, new, was: "no copy"   # test_session_copy.py tests it
 for mark, session, want, left in (('{"list_session": "20271"}', "20281", "20271", 1), ('{"list_session": "20281"}', "20281", "", 2),
                                   ('{"list_session": "20281"}', "20271", "", 2), ("", "20281", "", 2), ("garbage", "20281", "", 2),
                                   ('{"list_session": "20271"}', "", "", 2)):
     tab = _Tab(mark)
     book = type("Book", (), {"worksheet": lambda self, name, t=tab: t})()
-    ok(J.drop_older_roster(book, session) == want and len(tab.rows) == left,
+    ok(J.drop_older_roster(book, session) == (want, "no copy" if want else "") and len(tab.rows) == left,
        f"saved list marked {mark or 'nothing'}, session {session or 'unknown'}: {'dropped' if want else 'kept'}")
     ok(not want or (tab.rows[0][0] == "Chamber" and tab.mark == ""), "a dropped list leaves its header and no mark")
+
+J.session_copy.keep_members = _keep
 
 print(f"PASS  test_va_roster.py ({_n} checks)")
 print(json.dumps({"checks": _n}))

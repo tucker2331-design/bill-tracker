@@ -204,6 +204,36 @@ def save(sheet, state: str, session: str, now: datetime.datetime, skip: Sequence
     return out
 
 
+def _committees(grid: Sequence[Sequence[Any]]) -> set:
+    """(chamber, committee) of every row of a committee list."""
+    if not grid or "Committee" not in grid[0] or "Chamber" not in grid[0]:
+        return set()
+    ch, co = list(grid[0]).index("Chamber"), list(grid[0]).index("Committee")
+    return {(str(r[ch]), str(r[co])) for r in grid[1:] if len(r) > max(ch, co) and str(r[co]).strip()}
+
+
+def keep_members(sheet, state: str, tab: str, new: Sequence[Sequence[Any]], session: Any) -> str:
+    """Called just before the committee list `tab` is replaced by `new`: when a committee on it would be left with nobody, the list is
+    saved first, so a wrong answer can be undone (Pennsylvania's feed emptied it on 2026-12-02 and no copy was left, assumptions_audit
+    #178). `session`: whose members the saved list holds. It decides nothing about the list itself (shape_watch judges that): the caller
+    goes on either way. Returns "" or why it could not be saved, which the caller must make fail the run."""
+    import gspread
+    try:
+        old = read(sheet.worksheet(tab))
+        gone = _committees(old) - _committees(new)
+        if not gone:
+            return ""
+        code = str(session or "")
+        for line in save(sheet, state, code if session_gate.opens(state, code) else UNKNOWN, datetime.datetime.now(datetime.timezone.utc), (), {tab: old}):
+            print(f"::warning::{state} {tab}: {len(gone)} committee(s) are not on the new list, so the old one was saved first. {line}")
+        return ""
+    except gspread.exceptions.WorksheetNotFound:   # the first list this state ever had
+        return ""
+    except (NotSaved, ValueError, *_google_errors()) as e:
+        print(f"::error::DATA_ANOMALY {state} {tab}: the old list was replaced without a copy ({type(e).__name__}: {e})")
+        return f"{type(e).__name__}: {e}"
+
+
 def gate(verdict: Tuple[bool, str, Optional[Dict[str, Any]]], ws, state: str, prior: Optional[Dict[str, Any]], session: Any, count: int,
          today: datetime.date, session_key: str = "session_code", skip: Sequence[str] = ()):
     """publish_breaker.judge's verdict, turned into a refusal when a new session is about to replace one that is not safely saved.
@@ -268,17 +298,20 @@ def _versions(web, sid: str) -> List[Dict[str, Any]]:
 
 def _version(web, sid: str, revision: str) -> Dict[str, List[List[Any]]]:
     """Every tab one saved version holds."""
-    link = next(((v.get("exportLinks") or {}).get("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                 for v in _versions(web, sid) if str(v["id"]) == revision), None)
-    r = web.get(link, timeout=300) if link else None
-    if r is None or r.status_code != 200:
-        raise SystemExit(f"::error::version {revision} can't be opened ({'no link' if r is None else r.status_code})")
+    # Asked for by its id: Google groups versions afresh on every listing, so one seen a minute ago may be missing from the next.
+    r = web.get(f"https://www.googleapis.com/drive/v3/files/{sid}/revisions/{revision}", timeout=60, params={"fields": "id,modifiedTime,exportLinks"})
+    link = (r.json().get("exportLinks") or {}).get(XLSX) if r.status_code == 200 else None
+    if link:
+        r = web.get(link, timeout=300)
+    if not link or r.status_code != 200:
+        raise SystemExit(f"::error::version {revision} can't be opened (HTTP {r.status_code}: {r.text[:300]})")
     import io
     import openpyxl
     book = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
     return {name: tidy(book[name].iter_rows(values_only=True)) for name in book.sheetnames}
 
 
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 XLSX_CELL = 32767   # the longest text an xlsx cell can hold; Google's own cells hold 50,000
 
 

@@ -22,6 +22,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[state/status_archive_2026H2]] — the long status page as it stood 2026-12-24; reference only
 - [[state/status_archive_2026H1]] — frozen pre-B-1 history (accuracy + product narrative through 2026-07-06); reference only
 - [[state/next_session]] — ⚠️ ARCHIVED (S-6): stale duplicate "what's next"; superseded by current_status
+- [[state/fixes_waiting]] — fixes built and tested, not live yet, and when each goes out
 - [[state/open_anti_patterns]] — known silent failures still in the code
 - [[state/resolved_anti_patterns]] — the fixed ones, numbers unchanged; reference only
 - [[state/health_gauge_calibration_plan]] — ⚠️ ARCHIVED: the June 2026 plan for the Health gauges; reference only
@@ -62,6 +63,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[knowledge/campaign_finance_source]] — ELECT bulk CSVs (1999→now) replace VPAP; the "go to the agency, not the aggregator" rule
 - [[knowledge/election_results_sources]] — **Elections section of the legislator page (owner 2026-12-20: keep it until a state has no viable source).** PA: OpenElections precinct CSVs (structured; licence + accuracy checks left). VA: official ELECT hosts not reachable here; OpenElections VA stale at 2020; Wikipedia is text → not for the page.
 - [[workflow/branching_rules]] — when to reuse vs create a branch (PR state decides)
+- [[workflow/how_do_i]] — the everyday commands: read the live sheets, run a test or a job, ship a change, where keys live
 - [[workflow/push_and_pr]] — after every commit: push, open PR, return link
 - [[workflow/deploy_cloudflare_pages]] — **how each site is published (Cloudflare Workers), which pushes rebuild it, and how to skip the needless builds**
 - [[workflow/source_miss_visibility]] — mandatory rule: no silent fallback on a source miss
@@ -149,7 +151,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[testing/next_party_vote]] — **HOW EACH PARTY VOTES NEXT, after a committee approves a bill.** First real gain on hard bills: 70.1% to 73.5% right (z 5.7, 1,307 bills, 2024-26 year-ahead), and 86% right on the half it is 70% sure of. Who voted yes matters more than how many. No AI, no transcripts; locked for 2027.
 - [[testing/money_committee]] — **WILL THE MONEY COMMITTEE SHELVE IT, and every later gate** (other chamber, governor, law). Year-ahead z 8.1 on 2,299 bills, no AI and no transcripts; locked for 2027. The governor forecast fails in a new governor's first year. Also: is a bill on the agenda heard that day (Senate 92%), and why its start time cannot be forecast.
 - [[testing/bill_fate]] — **WHETHER A BILL GETS OUT OF ITS FIRST COMMITTEE, predicted at filing** (advanced / killed / continued / withdrawn / merged / never taken up). Locked 2026 test: log loss 1.00 vs 1.07 baseline, advance AUC 0.80 vs 0.68; 80%+ chance → 96 in 100 advanced. Majority party rolled on 1.4-2.4% of committee votes vs 20-32% for the minority.
-- [[testing/first_vote]] · [[testing/panel_2026-09-29]] (five-perspective panel) — **LOCKED 2026 TEST SCORED ONCE: 85.9% (84.9-86.8), room outcome 91.5%, Likely 95 / Leans 66 / Toss-up 54 in 100.** **EVERY LEGISLATOR'S FIRST VOTE ON A BILL, predicted before it happens. Train 2020-24, tune 2025, 2026 LOCKED. 86.2% vs a 73.9% baseline (other-party 80.7% vs 57.4%; party position 84.0%). Ceiling with perfect party positions 97.3% — so 95% means ~97% party positions. Five traps caught incl. a direction bug that had 1,262 roll calls backwards.**
+- [[testing/first_vote]] · [[testing/panel_2026-09-29]] (five-perspective panel) — **CORRECTED 2026-12-30: 2025 and 2026 scores were too high; right ones are 82.6% and 81.5% of member votes, calls 91.8% and 93.0% right (last section).** Before that: **LOCKED 2026 TEST SCORED ONCE: 85.9% (84.9-86.8), room outcome 91.5%, Likely 95 / Leans 66 / Toss-up 54 in 100.** **EVERY LEGISLATOR'S FIRST VOTE ON A BILL, predicted before it happens. Train 2020-24, tune 2025, 2026 LOCKED. 86.2% vs a 73.9% baseline (other-party 80.7% vs 57.4%; party position 84.0%). Ceiling with perfect party positions 97.3% — so 95% means ~97% party positions. Five traps caught incl. a direction bug that had 1,262 roll calls backwards.**
 - [[testing/outside_sources]] — which free outside sources could improve the vote forecasts, what was tested, and the rule that keeps one session untouched
 - [[testing/page_check]] — the daily run that opens every page of every site and tells Slack what is broken, and how a missed day is noticed
 - [[testing/forecast_log]] — how each 2027 forecast will be saved before the vote, sealed, scored and watched; rehearsed on past sessions, daily for Pennsylvania

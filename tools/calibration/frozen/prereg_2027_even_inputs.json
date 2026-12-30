@@ -1,0 +1,62 @@
+{
+ "arms": {
+  "C_fixed": {
+   "fn": "booster_2027.predict_boosted",
+   "rows": "VENUE_FIX"
+  },
+  "reference_fixed": {
+   "depth": 6,
+   "fn": "gbm.GBM",
+   "lr": 0.03,
+   "rounds": 260,
+   "rows": "VENUE_FIX"
+  }
+ },
+ "code_sha256": {
+  "blend_2027.py": "4ff7b04a1101030c20972094307b6a3876d0baf88a1ea102ff628bacdb6854f7",
+  "booster_2027.py": "d2c05e8c7aa53b44c228a85ef3d1b330ea208bef78a85e0cc35017db884d07c4",
+  "content_votes.py": "262c880e787eca27fe4da40ee7b92553e2d3cd046b6292af2ff570ad00eef956",
+  "first_vote.py": "2435caad7603bb31873d135c22bc8efae5c31ccf498405a892749d1e1298b4c8",
+  "gbm.py": "6112966ff67d61e9f3687dfdd48eafb5e237e5fce166f7dd9027790a84dec099",
+  "subject_labels.json": "28d4b422be9bff1aabc6d16535736a2c5b7ab5de341e25cdba81b0875e7e2aba",
+  "summary_memory.py": "16f87876a82cddfd0539c107b58cc560f4ace1a0c0aedda119b4f2bbe92a01cf",
+  "venue_fix.py": "e9bc5341e445840a1cc01d8579e56bf353ba6b67b4a47e5e3eb50c5eee537302"
+ },
+ "expected_from_2025_2026": {
+  "repeat": {
+   "call_wrong": 889,
+   "calls": 12894,
+   "n": 22163
+  }
+ },
+ "expected_note": "the 2026 replay as run on GitHub (run 52646434786), where the district files can be read; without them 12,854 calls, 872 wrong",
+ "frozen_on": "2026-12-30",
+ "pairs_with_sha256": {
+  "prereg_2027_venuefix.json": "0467645247f7572bb79782e4395c7dd8d7b910dc4e8464db15602dd71ff28a44"
+ },
+ "primary": "member accuracy, hardest third (|p-.5| < .31), calls and wrong calls -- C_fixed vs reference_fixed",
+ "rows": "as prereg_2027_venuefix.json, with summary_memory.py's whole sessions and even subject labels; train_rows_sha256 and with_full_member_records are without the district inputs, which were not reachable here",
+ "test_year": 2027,
+ "train_rows_sha256": "555e9c1b3a45437fefa74f69e7ad92b5a551d92c1e2ed199a0da2b92d054db6c",
+ "venue_rule": {
+  "floor_min": 30,
+  "room_max": 22
+ },
+ "why": "2025 and 2026 filed summaries and official subjects were held mostly for one result, so those sessions' scores and the lessons learned from them were wrong (docs/testing/first_vote.md, 2026-12-30). Same code and settings, repaired rows.",
+ "with_full_member_records": {
+  "2025": {
+   "calls": 11087,
+   "hard": 0.6852,
+   "member": 0.8264,
+   "votes": 18285,
+   "wrong": 908
+  },
+  "2026": {
+   "calls": 13243,
+   "hard": 0.6518,
+   "member": 0.8148,
+   "votes": 22587,
+   "wrong": 930
+  }
+ }
+}

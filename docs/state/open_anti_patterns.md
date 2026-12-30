@@ -1,15 +1,15 @@
 ---
 tags: [state, live, debt, anti-pattern]
-updated: 2026-12-29
+updated: 2026-12-30
 status: active
-answers: what known problems are still in the code | what known problems are still open | which silent failures are not fixed yet
+answers: what known problems are still in the code | what known problems are still open | which silent failures are not fixed yet | why is a bill on the wrong committee
 ---
 
 # Open Anti-Patterns in Code
 
 > **Open:** #10 (theoretical), #21 (bill class for carried bills, partly fixed), #22 (same-day Virginia actions, decide before
 > Jan 13), #23 (Virginia events naming the wrong committee), #24 (alarms that cannot clear by themselves), #25 (Virginia's member
-> pages lose 2027 when 2028 opens), #26 (members with no party dropped from vote calls), #27 (counts nobody reads).
+> pages lose 2027 when 2028 opens), #26 (members with no party dropped from vote calls), #27 (counts nobody reads), #31 (Virginia's hearing file thrown away).
 >
 > **Fixed, moved to [[state/resolved_anti_patterns]] with their numbers kept:** #1 to #9 and #13 to #20. #28 too. There is no #11 or #12.
 
@@ -40,11 +40,8 @@ This page is the counterpart to [[failures/gemini_review_patterns]] but for debt
 
 ## 21. Bill class covers only new bills after a rollover, with no Health counter (found 2026-12-17)
 
-**Status:** partly resolved-in-PR#332 (2026-12-20): the Health counter exists ("Bills of this session LIS gave no
-class", `class_missing`, carried bills counted apart in `class_missing_carried`), and scoping found a worse bug behind
-it: the class list was read one page deep (1,000 of 3,645 in 2026, [[failures/assumptions_audit]] #192, fixed). **Still
-open:** the 443 carried bills' class (LIS lists it under 20261; one paged call per run for a list that never changes
-needs a cache first). **Severity:** `INFO` (fails open to one ungrouped list; no wrong label reaches users).
+**Status:** resolved 2026-12-30. The Health counter exists since PR#332 (`class_missing`). The class list is now asked for by bill number, so every bill gets its class: on the live 2027 list 561 of 561, the 443 carried over included
+([[failures/bugs/2026-12-30-virginia-bill-classes-stopped-at-1000]]). The first fix (#192) asked for pages, which LIS ignores. **Still to watch:** a few resolutions LIS never lists there (8 of 3,645 in 2026) would keep the counter above 0 in a session.
 
 `bill_tracker.py` (~line 756) asks `LegislationSearch` for the session's classes. In 20271 it returns only the 58
 bills introduced in 2027, so the 443 bills carried over from 2026 have a blank Class. The count is printed to the
@@ -125,6 +122,12 @@ the owner's yes first. **Linked from** [[state/current_status]].
 **Where:** `web/src/state/routes.ts`: `/bills/HB17` and `/war-room/HB17` carry the number only. **What:** after a two-year session changes, a link someone saved or sent opens a different bill with the same number, and nothing says so. California's
 links changed meaning on 2026-12-14; Pennsylvania's do about 2027-01-05. The War Room also does not say when stars belong to an earlier session or match no bill in the list (they are kept, [[failures/bugs/2026-12-29-stars-without-a-session]]).
 **Fix plan:** old stars and links open the right bill from a saved copy of last session, before January 5. No message on the page: the owner, 2026-12-29, "how about it doesnt break in the first place". **Visible?** No.
+
+## 31. Virginia's hearing file is thrown away on every read (found 2026-12-30)
+
+**Where:** `calendar_worker.safe_fetch_csv`, called for `DOCKET.CSV` by `bill_tracker.py` and `calendar_worker.py`. **What:** the download keeps a file only if it holds one of three words (`BillNumber`, `HistoryDate`, `Committee`). The real file opens `Com_no, Doc_date, Doc_no, Bill_no` and holds none, so 0 of the 2,525 rows of the 2026 file get through, and all of them do with the file's own words. Every bill then says it has no hearing. The calendar also looks for a column named like "comm", which the file lacks. **Severity:** `CRITICAL` from January 13. **Visible?** No.
+**Fix plan:** the bill job's half is built and tested, for January 7, with three alarms ([[state/fixes_waiting]]). The calendar's half changes its rows, so it is measured on the 2026 session first.
+**Also:** the file covers the Senate only (0 House rows of 4,550 in 2025 and 2026), so the War Room would put every House bill under "No hearing yet". Built: the bill job takes House hearings from the calendar, once House agendas are read (#29). **Linked from** [[state/current_status]].
 
 ## How this page is kept current
 

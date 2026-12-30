@@ -4,6 +4,8 @@ import copy
 import datetime
 import itertools
 import json
+import os
+import sys
 
 import gspread
 
@@ -240,6 +242,36 @@ for bad in (datetime.datetime(2026, 1, 1), "x" * C.XLSX_CELL):
     except C.NotSaved:
         refused = True
     ok(refused, "a cell the old version can't give back exactly is refused, never guessed")
+
+
+class Web:
+    """Drive: the list leaves version 126 out this time; asked for by id, it is there."""
+    def get(self, url, timeout=None, params=None):
+        answer = type("R", (), {"status_code": 200, "text": "File not found"})()
+        if url.endswith("/revisions/126"):
+            answer.json = lambda: {"exportLinks": {C.XLSX: "https://export"}}
+        elif url == "https://export":
+            answer.content = b"the file"
+        else:
+            answer.status_code = 404
+        return answer
+
+
+class OldBook(dict):     # openpyxl's workbook, which only the copy job installs
+    sheetnames = ["Bill_Tracker"]
+
+    def __getitem__(self, name):
+        return type("Tab", (), {"iter_rows": lambda self, values_only: iter([("Bill", None, "x"), (None, None, None)])})()
+
+
+sys.modules["openpyxl"] = type("openpyxl", (), {"load_workbook": staticmethod(lambda f, **k: OldBook() if f.read() == b"the file" else None)})
+ok(C._version(Web(), "sheet", "126") == {"Bill_Tracker": [["Bill", None, "x"]]}, "a version missing from Google's list still opens by its id")
+try:
+    C._version(Web(), "sheet", "7")
+    refused = ""
+except SystemExit as e:
+    refused = str(e)
+ok("can't be opened (HTTP 404: File not found)" in refused, "one that is gone is refused in Google's own words")
 ok(C.session_in([["Bill", "{not json}"]], "session_code") == "" and C.session_in([], "session_code") == "", "no session is named")
 
 live, archive = world()
@@ -255,5 +287,125 @@ except C.NotSaved:
 ok(stopped, "...or the job stops")
 live.tabs[0].grid = [["Bill"]]
 ok(ring(live, prior=None) == OK and C.gate(OK, None, "PA", None, "2027_0", 1, TODAY) == OK, "a first run has nothing to save")
+# A committee list is saved before a new one can leave one of its committees with nobody
+HEAD = ["Chamber", "CommitteeKey", "Committee", "MemberId", "Member"]
+FULL = [HEAD, ["House", "k1", "Rules", "1", "A"], ["House", "k1", "Rules", "2", "B"], ["Senate", "k2", "Rules", "3", "C"], ["House", "k3", "Education", "4", "D"]]
+
+
+def listed(book):
+    return [t.title for t in book.tabs if "Committee_Roster" in t.title]
+
+
+live, archive = world()
+members = live.worksheet("Committee_Roster")
+members.grid = copy.deepcopy(FULL)
+ok(C.keep_members(live, "PA", "Committee_Roster", FULL[:2] + FULL[3:], "2025_0") == "" and not listed(archive), "a member leaves, no committee does: no copy needed")
+ok(C.keep_members(live, "PA", "Committee_Roster", FULL[:3] + FULL[4:], "2025_0") == "" and len(listed(archive)) == 1, "one chamber's Rules is gone, the other's is not: saved")
+ok(C.read(copies(archive, "Committee_Roster")[0]) == FULL and members.grid == FULL, "whole, and the list itself is left to its job")
+ok(C.keep_members(live, "PA", "Committee_Roster", [HEAD], "2025_0") == "" and len(listed(archive)) == 1, "an emptied list, already saved: no second copy")
+members.grid = members.grid[:3]
+ok(C.keep_members(live, "PA", "Committee_Roster", [HEAD], None) == "" and listed(archive)[-1].startswith("PA unknown Committee_Roster"), "no session known: saved as unknown")
+live, archive = world()
+live.worksheet("Committee_Roster").grid = copy.deepcopy(FULL)
+archive.damage = lambda g: g[:-1]
+ok("does not match" in C.keep_members(live, "PA", "Committee_Roster", [HEAD], "2025_0"), "a copy that fails says so, and the caller fails its run")
+live.tabs = [t for t in live.tabs if t.title != "Committee_Roster"]
+ok(C.keep_members(live, "PA", "Committee_Roster", FULL, "2025_0") == "", "a state's first list has nothing to save")
+
+# A finished Virginia session built again from the state's data (tools/session_archive/rebuild_va.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "session_archive"))
+import rebuild_va as RV  # noqa: E402
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "goldens", "va_bill_records_20261.json"), encoding="utf-8") as f:
+    golden = json.load(f)
+laid = RV.grid(golden["sample"] if isinstance(golden["sample"], list) else list(golden["sample"].values()), {"session_code": "20261"})
+ok(laid[0].index(json.dumps({"session_code": "20261"})) == 26 and C.session_in(laid, "session_code") == "20261", "laid out as the live tab: the summary at AA1")
+good = {"session_code": "20261", "universe_count": 5, "records_written": 5, "history_behind_lis": 0}
+ok(RV.problems("20261", "20271", good) == [], "a whole list of a finished session may be saved")
+for change, why in (({"records_written": 4}, "a bill is missing"),
+                    ({"records_written": 0, "universe_count": 0}, "no bills at all"),
+                    ({"session_code": "20271"}, "LIS answered for another session"), ({"history_behind_lis": 3}, "bills lack their latest action"),
+                    ({"history_behind_lis": None}, "nobody knows how many do")):
+    ok(len(RV.problems("20261", "20271", dict(good, **change))) == 1, f"refused: {why}")
+def _classed(n, blank=()): return [{"bill": f"HB{i}", "legislation_class": "" if f"HB{i}" in blank else "Legislation"} for i in range(n)]
+ok(RV.class_problems(_classed(1000), set(), "") == [], "every bill has its class")
+ok(RV.class_problems(_classed(1000, {"HB7"}), {"HB7"}, "") == [], "one LIS was asked for and does not list: saved as unknown")
+ok(RV.class_problems(_classed(1000, {"HB7", "HB8"}), {"HB7"}, "")[0].startswith("1 of 1000 bills lack their class, such as ['HB8']"), "one LIS lists without a class is refused, and named")
+ok(len(RV.class_problems(_classed(1000), set(), "group 2: HTTP 503")) == 1 and len(RV.class_problems(_classed(9), None, "")) == 1, "a list not read whole is refused")
+gone = {f"HB{i}" for i in range(11)}
+ok(len(RV.class_problems(_classed(1000, gone), gone, "")) == 1, "LIS leaving out more than 1% is a broken list, refused")
+ok(RV.problems("20271", "20271", dict(good, session_code="20271")) and RV.problems("20261", "", good), "the live session, or an unknown one, is refused")
+
+# A carried bill's closing action is only in the next session's list (LIS, HB9, read 2026-12-30: 5 actions under 20261, 7 under 20271)
+import datetime as _dt  # noqa: E402
+def _day(text): return _dt.datetime.strptime(text, "%m/%d/%Y").date() if text else None
+def _act(day, what): return {"action": what, "date": day, "refid": "", "code": "H"}
+OWN = [_act("2/2/2026", "Subcommittee recommends continuing to 2027 (Voice Vote)"), _act("2/6/2026", "Continued to 2027 in Rules (Voice Vote)")]
+NEXT = [_act("2/2/2026", "Subcommittee recommends continuing to 2028 (Voice Vote)"), _act("2/6/2026", "Continued to 2027 in Rules (Voice Vote)"),
+        _act("7/21/2026", "Continued from last session"), _act("11/17/2026", "Left in Committee Rules")]
+LAST, IDS = {"HB9": _dt.date(2026, 11, 17), "HB1": _dt.date(2026, 2, 6), "HB2": _dt.date(2026, 11, 17)}, {"HB9": 98631, "HB1": 1, "HB2": 2}
+def _cache(): return {b: {"sig": "s", "events": list(OWN)} for b in LAST}
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, lambda i: NEXT + [_act("1/20/2027", "Reported from Rules")], _day, 150)
+ok([e["action"] for e in held["HB9"]["events"]] == [e["action"] for e in OWN + NEXT[2:]], "the closing action is added once, and nothing from 2027's own work")
+ok(held["HB1"]["events"] == OWN and (told["asked"], told["bills_completed"], told["left_to_ask"]) == (2, 2, 0), "a bill already whole is not asked for")
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, lambda i: NEXT, _day, 1)
+ok((told["asked"], told["left_to_ask"]) == (1, 1) and held["HB9"]["events"] == OWN, "the limit holds, and the rest are counted")
+def _down(i): raise OSError("LIS is down")
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, _down, _day, 150)
+ok(len(told["failed"]) == 2 and told["bills_completed"] == 0 and held == _cache(), "a failed look-up is counted and changes nothing")
+told = RV.later_actions(held, LAST, IDS, lambda i: OWN, _day, 150)
+ok(told["bills_completed"] == 0 and held["HB9"]["events"] == OWN, "a next session without the action either leaves the bill behind, so it is refused")
+
+# One run: one build, and no more look-ups than the limit, failures counted too
+import tempfile  # noqa: E402
+import types  # noqa: E402
+def _run(fetched, failed, backlog, breaks=""):
+    calls = {"builds": 0, "spare": None}
+    def build(http, session, extras):
+        calls["builds"] += 1
+        if breaks == "at once":
+            raise OSError("LIS is down")
+        extras["events_cache"] = _cache()
+        if breaks == "in the build":
+            raise RuntimeError("an empty file")
+        return [], {"session_code": session, "universe_count": 3, "records_written": 3, "history_behind_lis": 2, "events_fetched": fetched,
+                    "events_fetch_failed": failed, "events_backlog": backlog, "checked_at_utc": ""}
+    def ask(bt, http, session, live, cache, cap):
+        calls["spare"] = cap
+        if breaks == "asking":
+            raise OSError("LIS is down")
+        return {"bills_completed": 1}
+    real, before = (sys.modules.get("bill_tracker"), RV.ask_next_session), dict(os.environ)
+    sys.modules["bill_tracker"] = types.SimpleNamespace(get_armored_session=lambda: None, build_bill_records=build,
+                                                        get_active_session_info=lambda h: ({"code": "20271"}, True, None))
+    RV.ask_next_session = ask
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "e.json")
+            with open(path, "w", encoding="utf-8") as kept:
+                json.dump([["Bill"], ["HB77"]], kept)
+            os.environ.update(SESSION="20261", EVENTS_FILE=path)
+            try:
+                calls["exit"] = RV.main([])
+            except (OSError, RuntimeError):
+                calls["exit"] = "failed"
+            with open(path, encoding="utf-8") as kept:
+                calls["kept"] = [r[0] for r in json.load(kept)[1:]]
+    finally:
+        RV.ask_next_session = real[1]
+        os.environ.clear()
+        os.environ.update(before)
+        sys.modules.pop("bill_tracker")
+        if real[0]:
+            sys.modules["bill_tracker"] = real[0]
+    return calls
+ok(_run(0, 149, 0) == {"builds": 1, "spare": 1, "exit": 1, "kept": ["HB1", "HB2", "HB9"]}, "failed look-ups use up the limit, the list is built once, and is refused while bills are behind")
+ok(_run(150, 0, 0)["spare"] is None and _run(10, 0, 5)["spare"] is None, "no look-ups left, or bills still waiting: the next session isn't asked")
+for breaks, kept in (("in the build", ["HB1", "HB2", "HB9"]), ("asking", ["HB1", "HB2", "HB9"]), ("at once", ["HB77"])):
+    got = _run(10, 0, 0, breaks)
+    ok(got["exit"] == "failed" and got["kept"] == kept, f"a run that breaks {breaks} fails, and what was read is kept")
+
 ok(all(isinstance(C._where(s)[0], str) for s in ("VA", "PA", "CA")), "each site's sheet id is found")
 print(f"session_copy: {n} checks passed")

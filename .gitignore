@@ -86,3 +86,4 @@ tools/calibration/ca/.*.pkl
 .env.*
 .dev.vars
 .streamlit/secrets.toml
+.va_finished_events.json

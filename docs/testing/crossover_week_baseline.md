@@ -1,7 +1,7 @@
 ---
 tags: [testing, baseline, metric, crossover]
 updated: 2026-07-06
-status: active
+status: archived
 answers: what was the first accuracy test of the calendar
 ---
 
