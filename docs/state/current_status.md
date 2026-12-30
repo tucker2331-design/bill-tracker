@@ -19,7 +19,7 @@ Every idea, built or not, is in [[ideas/idea_list]]. The long version of this pa
 
 ## NOW (at most 3)
 - **How we work:** the Claude project "Bill Tracker" took over on 2026-12-28, one thread per job. The `job` skill loads
-  there, and the filing lock works there through a plugin on the owner's account. Left: compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
+  there, and the filing lock works there through a plugin on the owner's account. Left: switch on the merge lock, which only reports so far ([[workflow/merge_lock]]); compare usage after a few jobs ([[workflow/project_setup]], [[workflow/how_we_work_audit]]).
 - **Redlines:** early R&D. The 60-bill test is **called off** (owner): don't run it. Two halves: finding the language to protect without expert knowledge, and noticing
   a change that guts it. No screens yet. Stage 1 of 6, not passed: a normal AI chat already does the first half well ([[testing/redlines_stage1]], [[knowledge/customers_own_ai]], [[workflow/rnd_stages]], [[ideas/drafting_war_room]] §12).
 - **Pennsylvania member vote calls:** built and tested, no schedule, nothing on the site ([[testing/pa_member_calls]]). Approved 2026-12-29 once it meets the standards. Open: the 2027 committees being named, and how far the vote source runs behind in session ([[knowledge/pa_votes_sources]])
@@ -36,6 +36,7 @@ Approved by the owner 2026-12-29, each only once it covers up no real problem (*
 | 5 | Pennsylvania's Members lists | once its 2027 committees are named | none | PR 421, [[ideas/state_baseline_parity]] |
 | Dec 31, after 1 | A failed refresh no longer shows on the pages; old stars and links open the bill they were made for (project files `no-broken-pages/`) | after PR 437 and 428, a bot review, and the owner's yes to a few words | Jan 5 | the bug hunt releases it |
 
+A new session replaces the old one only after the old one is saved and checked, in every state ([[architecture/session_archive]]).
 Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record and co-sponsor lists (PRs 416 and 417), the legislator page fixes (PR 418).
 **Order and how to undo each:** [[state/release_order_2027]]. **Dates:** Pennsylvania opens Jan 5, New York Jan 6, Virginia **Jan 13**. What to look at on each day: [[knowledge/session_rollover_2026_27]]. A job is red: [[architecture/scheduled_jobs]].
 
@@ -44,6 +45,7 @@ Already live: Pennsylvania's alarm fixes (PRs 411 and 424), the forecast record 
 |---|---|---|
 | Redlines: build no tool for finding the language (six questions in any AI chat do it), and narrow the other half to watching for changes? Recommended yes | none | [[testing/redlines_stage1]] |
 | R&D: yes or changes to the tests at each of the six stages | none | [[workflow/rnd_stages]] |
+| Health: a line per state for the daily check that opens every page (it tells Slack already)? | none | [[testing/page_check]] |
 | Health: one line per state for problems the jobs count and nobody sees? | none | [[state/open_anti_patterns]] #27 |
 | Health: how to show a Pennsylvania committee list its own feed has not filled yet | none | [[architecture/state_health]] |
 | Two demos to say yes or no to: [next-stop forecasts on the War Room bill page](https://claude.ai/artifact/M47gbFCAtNkXpHuPUt7qbr) (Virginia); [how a legislator voted on our bills](https://claude.ai/artifact/D9pBzSuXv5jRWLwPkuxcAo) | none | [[testing/next_party_vote]], [[ideas/legislator_portfolio]] §8 |

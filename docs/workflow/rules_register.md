@@ -77,6 +77,7 @@ The old file is kept whole: [[workflow/claude_md_archive_2026-12-24]].
 | Same branch while open, new one after merge | Don't split or strand fixes | Two fixes landed on dead branches (#40) | C | judgment |
 | Batch small fixes | Fewer rounds, fewer tokens | Owner, 2026-12-21 | C | judgment |
 | Answer reviewers with a commit | They don't read replies | [[workflow/bot_review_fold_in]] | C | judgment |
+| Nothing merges unless its final version was reviewed, answered and proven | "how can we make sure that systemically all of our pushes are up to standard so they cant be pushed or committed unless they are" (2026-12-29) | 15 of 51 changes had code no reviewer saw in its final form | [[workflow/merge_lock]] | machine: `merge-lock`, reporting only until it is switched on |
 | Save lessons in `docs/`, lesson before fix | One memory, nothing lost | [[workflow/persistent_memory]] | C table | index and links by machine |
 | Run the `job` skill first; file before stopping | "we need some kind of internal lock bc not every thread will end with a github push" (2026-12-24) | Notes from talk and research threads would vanish | C top, `job` skill | machine: `tools/hooks/filing_gate.py`, in sessions on this one repo, and by plugin in project threads |
 | Every job's log entry answers Decided, Learned, Ideas, Left over | A thread can't end with things unsaved | One written answer per kind of loss | C save, `job` skill | machine: `prepush-audit` (that it was answered, not that it is complete) |

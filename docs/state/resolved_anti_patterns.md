@@ -321,6 +321,10 @@ the same shape as #172.
 the sheet's session and `--session` differ, and pass the derived code from the workflow. LIS authorization for 2027
 (`assert_lis_authorized`) must be settled first: the MinutesBook API is LIS API surface.
 
+## 30. Nothing opens every page (found 2026-12-29)
+61 legislator pages showed an error and no alarm rang ([[failures/assumptions_audit]] #226). Opening every bill and member page took about a minute for Virginia, one for California and several for Pennsylvania. **Status:** resolved 2026-12-29: a daily run opens them all and tells Slack ([[testing/page_check]]).
+Health's bad-data stop switch also read "armed" when its cell could not be read; it says "no answer" since 2026-12-29.
+
 ## 28. "The same three times, so it must be real" still settles two checks (found 2026-12-29)
 **Status:** resolved 2026-12-29: [[failures/assumptions_audit]] #232.
 **Where:** `tools/verification/shape_watch.py`: a column missing from the site's table, and a shorter roster or member list, stop failing after 3 identical checks. **What:** a real loss that stays the same goes quiet (#24, points 1 and 2, fixed

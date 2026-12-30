@@ -125,10 +125,14 @@ ok(out3 == {"HB1": before} and n3["waiting_for_ballots"] == 1 and n3["voted_befo
 gone, n4 = L.merge({"HB1": before}, {}, [], "2027")
 ok(not gone and n4["dropped_no_longer_open"] == 1, "a bill that died without a vote loses its list, counted")
 
-live = {"voters": 1000, "voters_not_listed": 20, "calls_scored": 2000, "calls_right": 1900, "reasons": {}, "model_gave_no_row": []}
+live = {"voters": 1000, "voters_not_listed": 20, "calls_scored": 2000, "calls_right": 1900, "reasons": {}, "model_gave_no_row": [],
+        "session": "2027", "inputs_that_hint": [], "sessions_too_early_to_judge": []}
 ok(L.alarms(live) == [], "a normal day is quiet")
 ok(L.alarms({**live, "voters_not_listed": 101}) and L.alarms({**live, "calls_right": 1699}), "wrong rooms or wrong calls fail the run")
 ok(L.alarms({**live, "voters": 100, "voters_not_listed": 50}) == [], "too few ballots to judge")
+ok("give results away" in L.alarms({**live, "inputs_that_hint": ["has_summary 2027 0.59"]})[0], "an input that knows how bills ended stops the run")
+ok(L.alarms({**live, "sessions_too_early_to_judge": [2027]}) == [], "this session is too early to judge in January: shown, not alarmed")
+ok(L.alarms({**live, "sessions_too_early_to_judge": [2025, 2027]}), "a finished session that can't be judged is not passed as fine")
 
 # one bill's trouble: every other list still goes out, the bill says why, and Slack hears of it once
 bills = {b: {"open": True} for b in ("HB1", "HB2", "HB4", "HB7", "HB9", "HB10", "HJ3")} | {"HB8": {"open": False}}

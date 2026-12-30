@@ -35,6 +35,13 @@
    "sha256": "8fadda0cfc5479128a79288f7583d6b84c807e437d41f1f522d04d4ef7700675",
    "url": "https://lis.blob.core.windows.net/lisfiles/20251/Sponsors.csv"
   },
+  "20251/Summaries.csv": {
+   "bytes": 3172593,
+   "fetched_utc": "2026-12-29T18:58:20Z",
+   "last_modified": "Fri, 11 Dec 2026 00:00:23 GMT",
+   "sha256": "6f3862b72332cbf9f7d4754b902f76f113b7075a54f3c76d3fec4acddcde5b40",
+   "url": "https://lis.blob.core.windows.net/lisfiles/20251/Summaries.csv"
+  },
   "20251/VOTE.CSV": {
    "bytes": 2743110,
    "fetched_utc": "2026-09-10T04:06:24Z",
@@ -76,6 +83,13 @@
    "last_modified": "Thu, 10 Sep 2026 00:00:02 GMT",
    "sha256": "05f09eb505793640bcb5c9bb335579e45f7b935457dabd7331da582a0c042ea6",
    "url": "https://lis.blob.core.windows.net/lisfiles/20261/Sponsors.csv"
+  },
+  "20261/Summaries.csv": {
+   "bytes": 4253904,
+   "fetched_utc": "2026-12-29T18:58:21Z",
+   "last_modified": "Thu, 17 Dec 2026 00:00:10 GMT",
+   "sha256": "3ef490b65229053a56d62089bdbee7c72af5051a7bfadb0db9304d7c5805b4e6",
+   "url": "https://lis.blob.core.windows.net/lisfiles/20261/Summaries.csv"
   },
   "20261/VOTE.CSV": {
    "bytes": 3948313,

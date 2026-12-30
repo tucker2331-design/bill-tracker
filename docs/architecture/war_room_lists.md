@@ -9,7 +9,7 @@ open_loop: two gaps reach no alarm yet (an unreadable row, a missing reasons cel
 # The War Room's Members list, during a session
 
 Virginia only. `tools/calibration/live_calls.py`, job "VA · War Room · Update", writes one row per bill to the private tab `War_Room_Calls`. The model and the rule for
-making a call are the pinned ones (`tools/calibration/frozen/prereg_2027_venuefix.json`); this script only gives them the new session's bills, and changes neither.
+making a call are the pinned ones (`tools/calibration/frozen/prereg_2027_even_inputs.json`); this script only gives them the new session's bills, and changes neither.
 
 ## What a run does
 1. Reads the session, committees and subcommittees from LIS, and who sits in each room that has an open bill. A member who has left a room is dropped ([[failures/assumptions_audit]] #218).
@@ -20,6 +20,8 @@ making a call are the pinned ones (`tools/calibration/frozen/prereg_2027_venuefi
 **Which committee (rehearsal, 2026-12-29).** The field LIS uses for the committee is sometimes blank on a referral and sometimes wrong. Read alone, it put 9 of 513 bills in the wrong room for some days before their first vote, and those would have shown the wrong committee's members. The action code and LIS's own number settle it: all 307 subcommittee assignments we hold now land in the right room (47 were wrong).
 
 It runs daily (cadence: [[knowledge/lis_api_safety]]) and stops early when nothing it reads has changed. If a source fails, or an alarm trips, the last good lists stay and Slack is told.
+
+**Does an input know the result?** Every run compares each input between bills that passed and failed (`even_inputs.hints`), because two such inputs made the calls look better than they were until 2026-12-30 ([[testing/first_vote]]). One that leans too far stops the run and tells Slack. A session is judged once 100 bills have passed and 100 have failed; until then it is listed as too early (`sessions_too_early_to_judge`), not as passed.
 
 ## When a bill has no list
 - **House:** until LIS assigns it to a subcommittee. In 2026 about 84% of House bills had at least a day between the assignment and the vote; 177 were voted on with no assignment shown at all.

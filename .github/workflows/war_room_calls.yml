@@ -11,7 +11,7 @@ run-name: "VA · War Room · Update ${{ (github.event_name == 'schedule' || inpu
 #   replay-2026         last session's test (serve_calls.py): every 2026 first vote, called without seeing it.
 #   replay-2026-dry     the same, printed only.
 #   backtest            live_calls.py as if it were the day given, scored against how members then voted. Writes nothing.
-# Model and call rule are pinned by tools/calibration/frozen/prereg_2027_venuefix.json; both scripts re-check the pinned
+# Model and call rule are pinned by tools/calibration/frozen/prereg_2027_even_inputs.json; both scripts re-check the pinned
 # hashes and write NOTHING on a mismatch. No AI on this path (Standard #3).
 #
 # Sources: LIS (session list, committee list, two bulk files, a roster per subcommittee with an open bill: the cadence

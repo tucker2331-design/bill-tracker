@@ -1,6 +1,6 @@
 ---
 tags: [knowledge, lis, api]
-updated: 2026-07-31
+updated: 2026-12-30
 status: active
 answers: which LIS endpoint gives bills, votes, meetings or members
 ---
@@ -136,6 +136,10 @@ POST https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAs
   `Session/api/GetSessionListAsync`; never hardcode — Standard #1/#5).
 - **Response `X-Pagination` header** carries `TotalCount`/`TotalPages`/`HasNext` — the count is available
   without walking pages, which is exactly what the Search facet counts need (PL-2 information scent).
+- **⚠ `PageNumber` is ignored** (measured 2026-07 and 2026-12-30): page 2 repeats page 1, and an answer holds at most 1,000
+  bills. For more, name the bills, as LIS's own screens do: `{"SessionCode": "20261", "LegislationNumbers":
+  [{"LegislationNumber": "HB1,HB2,..."}]}`. Asked for the last 1,000 of 2026's 3,645 bills on 2026-12-30: all 1,000 came back,
+  none extra, some twice (1,122 rows). `SessionCode` works here as well as `SessionID`. Asked for all 3,645 in four calls: 3,637 came back. The other 8, HR2002 to HR2009 (commending and memorial resolutions laid on the Speaker's table), are in LIS's bill list but not in this search, also when asked for alone (204).
 - **⚠ Zero results return HTTP 204 with an EMPTY BODY, not 200 with `[]`.** A naive `json.loads(resp)` raises.
   Read `TotalCount` from the header and treat 204 as a legitimate empty set — **not** an error and **not** a
   missing subject. Same class as the sentinel-value confusions in [[failures/assumptions_audit]] #53.
@@ -236,6 +240,7 @@ War-Room "voted on bills in this category" column.
   - `ReferenceNumber` is blank on every recorded vote. The number the file gives (`H18V2613128`, `SV699`, `26110367`) is the last part of the event's `VoteItem` link in `BillHistoryReferences`. Voice votes have no link.
   - "Placed on ... Agenda" rows (694 here) are only in the file. So are "Bill text as passed" and "Governor's Veto Received by House".
   - "Continued to next session" in the file reads "Continued to 2027" here. Never match the two by their words.
+- **The list depends on the session you ask under** (read 2026-12-30, HB9, one bill id, two session codes): 5 actions under 20261, 7 under 20271. The two extra are "Continued from last session" (7/21/2026) and "Left in Committee Rules" (11/17/2026), stamped `SessionCode` 20271, though the 2026 `BILLS.CSV` gives the second as the bill's last action. LIS also rewords the year: "continuing to 2027" under 20261 reads "continuing to 2028" under 20271 ([[failures/bugs/2026-12-30-finished-session-actions-filed-under-the-next]]).
 - **`EventCode` names the committee, and is right when `ReferenceNumber` is wrong.** `S0594` is Senate committee 05, action 94. Measured on the last actions in `BILLS.CSV`, 2026 and 2027 sessions: of 1,714 whose code starts with a committee
   number, the code matched the action's own wording in 1,671, the committee field in 1,633, and the field was never right where the code was wrong. The other 43 name no committee in words (39 are "Committee Referral Pending", code `H2201`). SB102's odd row is code
   `S0594` with `ReferenceNumber` H10: the code has it right.

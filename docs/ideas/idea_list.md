@@ -67,4 +67,5 @@ Stages: **Talking** · **Testing** · **Demo** · **Approved** · **Live** · **
 | Site-wide redesign | Paused | owner's explicit go-ahead only | [[state/status_archive_2026H2]] |
 | Repo going private | Paused | owner 2026-12-16 | [[ideas/going_private]] |
 | Virginia site address with `-va` | Paused | parked by the owner | [[workflow/va_worker_rename]] |
+| A lock so nothing merges below our standard | Building | owner asked 2026-12-29; reporting first, then blocking | [[workflow/merge_lock]] |
 | Business brief for marketing and grants | Live | handed over 2026-12-21 | [[ideas/business_handoff_brief]] |

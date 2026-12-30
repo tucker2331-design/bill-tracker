@@ -47,6 +47,8 @@ class StateConfig:
     # Python module that provides this state's SOURCE machinery to the bill pipeline (session discovery, the
     # authorization gate, guarded fetches, committee resolution). See states/va_lis.py for the contract.
     adapter: str = ""
+    # Tabs of this state's sheet that session_copy.py leaves out: working caches, and tabs another job already saves.
+    session_copy_skip: Sequence[str] = ()
 
     @property
     def has_crossover(self) -> bool:

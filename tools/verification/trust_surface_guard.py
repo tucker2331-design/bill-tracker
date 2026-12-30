@@ -190,7 +190,7 @@ STATE_SURFACES = {
     # unnoticed for 17 days, 2026-12-02 → 12-19, audit #178). Legislators (2026-12-19): the legislator page's header
     # and the directory read it. These tabs carry no session column, so shape watch's never-shrink rule does not apply
     # (a directory legitimately loses departed members); columns, fill and the empty-tab check do.
-    "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml",), "bill_tab": "Bill_Tracker",
+    "PA": {"sheet_env": "PA_SPREADSHEET_ID", "jobs": ("pa_bill_tracker.yml", "pa_legislators.yml", "pa_elections.yml"), "bill_tab": "Bill_Tracker",
            "watch_tabs": ("Committee_Roster", "Legislators")},
     "CA": {"sheet_env": "CA_SPREADSHEET_ID", "jobs": ("ca_bill_tracker.yml",), "bill_tab": "Bill_Tracker",
            "watch_tabs": ("Committee_Roster", "Legislators")},
@@ -207,6 +207,12 @@ STATE_SURFACES = {
 SHARED_JOBS = ("state_checks.yml", "state_guard.yml", "state_incident_ledger.yml")
 OTHER_STATE_JOBS["state_guard.yml"] = "the trust-surface guard of PA, CA and NY — each state's own Guard_Status"
 OTHER_STATE_JOBS["state_incident_ledger.yml"] = "the incident-ledger drill of PA, CA and NY — each state's own ledger"
+# On no state's Health page: a new line there is new words on the site, which wait for the owner's yes. Nothing goes
+# unwatched meanwhile: the page check tells Slack itself, and page_watch.yml says so when it does not run.
+OTHER_STATE_JOBS["page_check.yml"] = "every site's page check — it tells Slack itself, and page_watch.yml watches it"
+# Pennsylvania's own jobs (they sat on Virginia's list until 2026-12-29).
+OTHER_STATE_JOBS["pa_legislators.yml"] = "Pennsylvania's members — watched on Pennsylvania's surface"
+OTHER_STATE_JOBS["pa_elections.yml"] = "Pennsylvania's elections — watched on Pennsylvania's surface"
 PROVES.update({
     "state_checks.yml": "the published bills are re-checked against the source by a job that is not the bill job",
     "pa_bill_tracker.yml": "the bill list is refreshed from the General Assembly's export",

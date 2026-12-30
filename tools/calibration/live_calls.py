@@ -63,6 +63,7 @@ import first_vote as FV                            # noqa: E402
 import content_votes as CVT                        # noqa: E402
 import booster_2027 as BC                          # noqa: E402
 import corpus as CORPUS                            # noqa: E402
+import even_inputs as EI                            # noqa: E402
 import summary_memory as SM                        # noqa: E402
 import bill_events_fill                            # noqa: E402
 
@@ -356,6 +357,8 @@ def predict(session, year, recs, rolls, summaries, chosen, today):
         (CORPUS.CACHE, CVT.CACHE, FV.CACHE, CVT.YEARS, SM.summaries, FV.ideal_points, FV.HERE) = saved
         TP.labels, S._abstracts = saved_labels, saved_abs
         shutil.rmtree(tmp, ignore_errors=True)
+    # does any input know how a bill ended? (docs/testing/first_vote.md, "Two missing inputs gave 2025 and 2026 away")
+    leans, unjudged = EI.hints(rows, sorted({r["yr"] for r in rows if r["y"] >= 0 and r["yr"] >= 2021}))   # summaries start in 2021
     tr = [r for r in rows if r["y"] >= 0 and r["yr"] < year and r["yr"] not in SKIP_TRAIN]
     te = [r for r in rows if r["yr"] == year]
     when = lambda r: day if r["y"] < 0 else rc[r["bill"]][0][0]   # noqa: E731
@@ -366,6 +369,7 @@ def predict(session, year, recs, rolls, summaries, chosen, today):
     p = BC.predict_boosted(tr, te, when) if te else []
     got = {r["bill"][1] for r in te if r["y"] < 0}
     return te, p, {"train_years": sorted({r["yr"] for r in tr}), "train_ballots": len(tr), "bills_with_a_subject": labelled,
+                   "inputs_that_hint": [f"{k} {s} {far}" for far, k, s in leans if far > EI.LIMIT], "sessions_too_early_to_judge": unjudged,
                    "model_gave_no_row": sorted(b for b in chosen if corpus_bill(b) not in got)}
 
 
@@ -423,6 +427,11 @@ def alarms(live):
         bad.append(f"DATA_ANOMALY: {live['voters_not_listed']} of {live['voters']} recorded votes came from members not on the list")
     if live["calls_scored"] >= CALLS_FLOOR_MIN_N and live["calls_right"] < CALLS_FLOOR * live["calls_scored"]:
         bad.append(f"DATA_ANOMALY: only {live['calls_right']} of {live['calls_scored']} calls were right this session")
+    if live["inputs_that_hint"]:
+        bad.append(f"DATA_ANOMALY: {len(live['inputs_that_hint'])} input(s) of the forecast give results away ({', '.join(live['inputs_that_hint'][:3])}); calls would look surer than they are")
+    earlier = [s for s in live["sessions_too_early_to_judge"] if str(s) != live["session"]]
+    if earlier:                                    # this session is judged once 100 bills have passed and 100 have failed
+        bad.append(f"DATA_ANOMALY: finished session(s) {earlier} hold too few decided bills to check the forecast's inputs")
     return bad
 
 
@@ -630,7 +639,7 @@ def run(inp, today):
 def fingerprint(inp):
     """Everything a list is made from, except the date. Same print = same lists, so the slow half can be skipped."""
     h = hashlib.sha256()
-    for f in ("live_calls.py", "serve_calls.py", "corpus.py", "text_party.py", "subject_labels.json", "subject_label.py", "subjects.py"):
+    for f in ("live_calls.py", "serve_calls.py", "corpus.py", "text_party.py", "subject_labels.json", "subject_label.py", "subjects.py", "summary_memory.py", "even_inputs.py"):
         h.update(SC._sha(os.path.join(HERE, f)).encode())
     places = {b: place_of(inp["hist"].get(b, []), inp["year"], inp.get("codes")) for b, x in inp["bills"].items() if x["open"]}
     chosen, _w, _m = plan({b: p for b, p in places.items() if corpus_bill(b)}, sub_first_chambers(CVT.build()["rolls"], inp["year"]),
