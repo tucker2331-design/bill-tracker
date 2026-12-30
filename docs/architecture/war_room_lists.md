@@ -3,7 +3,7 @@ tags: [architecture, war-room, predictions]
 updated: 2026-12-29
 status: active
 answers: how does the Members list fill for a new session | why does a bill say "can't call" | why does a bill have no member list | what happens to the lists when their job stops | how often do the member lists update | how accurate are the live member calls | when does a House bill get its list
-open_loop: two gaps reach no alarm yet (an unreadable row, a missing reasons cell); accuracy figures here are too high until the forecast fix is merged; approved 2026-12-29 on condition it meets the standards; goes live after the calendar and committee-code changes, by Jan 13. Watch the first real vote of 2027
+open_loop: the check for inputs that give results away rings on ordinary weeks and must be split before this goes live; two gaps reach no alarm yet (an unreadable row, a missing reasons cell); accuracy figures here are too high until the forecast fix is merged; approved 2026-12-29 on condition it meets the standards; goes live after the calendar and committee-code changes, by Jan 13. Watch the first real vote of 2027
 ---
 
 # The War Room's Members list, during a session
@@ -22,6 +22,7 @@ making a call are the pinned ones (`tools/calibration/frozen/prereg_2027_even_in
 It runs daily (cadence: [[knowledge/lis_api_safety]]) and stops early when nothing it reads has changed. If a source fails, or an alarm trips, the last good lists stay and Slack is told.
 
 **Does an input know the result?** Every run compares each input between bills that passed and failed (`even_inputs.hints`), because two such inputs made the calls look better than they were until 2026-12-30 ([[testing/first_vote]]). One that leans too far stops the run and tells Slack. A session is judged once 100 bills have passed and 100 have failed; until then it is listed as too early (`sessions_too_early_to_judge`), not as passed.
+**Not ready for the live job:** it stops the run on ordinary weeks. Played on 2026, it rang on Jan 28 and Feb 2 (`k_mroom` .15 against a limit of .12), not on Feb 9 or Mar 1. Those inputs count votes cast before the bill's own, so they should not be able to know its result. Cutting earlier sessions to the same date changed nothing (.146). It also missed the third hint. Asked of the forecast work: stop on inputs read off the bill's own record, only count the rest, and check whether a text changed after the vote.
 
 ## When a bill has no list
 - **House:** until LIS assigns it to a subcommittee. In 2026 about 84% of House bills had at least a day between the assignment and the vote; 177 were voted on with no assignment shown at all.
@@ -45,6 +46,8 @@ one more cell beside the lists (`tools/calibration/list_status.py`): a reason fo
 One bill's trouble no longer stops the others: the good lists are written and the run still ends red. The whole run writes nothing when calls stop being right, when voters are not the people listed, or when most of the open lists vanish at once. All 23 cases were planted in a real browser on 2026-12-29.
 
 ## How right it is
+**Every figure in this section is too high and withdrawn (2026-12-30).** Three inputs gave results away ([[testing/first_vote]]). With two of them fixed, the same three days gave 4,370 of 4,759 calls right within 3 days of the vote (91.8%): Jan 20 1,471 of 1,542, Feb 2 1,858 of 2,032, Feb 9 1,041 of 1,185 (runs 52682144244, 52682146531, 52682148802). More than a week ahead, 5,382 of 6,254 (86.1%). The third is being fixed, and then this section is rewritten. Quote no figure until then.
+
 Run on the 2026 session as if it were an earlier day, then compared with how members voted. **Calls made within 3 days of the vote were right 5,033 of 5,308 times (95%); calls made more than a week ahead, 5,942 of 6,670 (89%)** (Jan 20, Feb 2 and Feb 9 together; the same
 bill can count on more than one of those days). The
 lists are redone daily, so what a team reads just before a vote is the first kind.
