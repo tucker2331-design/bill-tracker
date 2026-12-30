@@ -15,18 +15,30 @@
   [
    "POST",
    "https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync",
-   {
-    "SessionCode": "20261"
-   },
+   "20261",
+   "1000 bills, HB1 to HB52",
    "{\"PageNumber\": 1, \"PageSize\": 1000}"
   ],
   [
    "POST",
    "https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync",
-   {
-    "SessionCode": "20261"
-   },
-   "{\"PageNumber\": 2, \"PageSize\": 1000}"
+   "20261",
+   "1000 bills, HB520 to HR229",
+   "{\"PageNumber\": 1, \"PageSize\": 1000}"
+  ],
+  [
+   "POST",
+   "https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync",
+   "20261",
+   "1000 bills, HR23 to SB692",
+   "{\"PageNumber\": 1, \"PageSize\": 1000}"
+  ],
+  [
+   "POST",
+   "https://lis.virginia.gov/AdvancedLegislationSearch/api/GetLegislationListAsync",
+   "20261",
+   "645 bills, SB693 to SR99",
+   "{\"PageNumber\": 1, \"PageSize\": 1000}"
   ],
   [
    "BLOB",
@@ -608,6 +620,6 @@
    "upcoming": []
   }
  ],
- "sha256": "96fb42b8e58e154d8973dfa1f68b646ee5bb235fb2fe2ea9a054a8f481630e54",
+ "sha256": "df2eaf0f0c7f0bc7c4d3812853efb9fad292890288c67a20c5d082690f013de3",
  "upcoming_bills": 1162
 }
