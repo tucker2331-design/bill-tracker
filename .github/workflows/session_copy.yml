@@ -43,12 +43,12 @@ jobs:
       - run: pip install --quiet -c constraints.txt gspread google-auth requests openpyxl
       - name: Restore the Virginia files already downloaded
         if: startsWith(inputs.mode, 'rebuild')
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             .lis_blob_cache
             .va_finished_events.json
-          key: va-finished-${{ github.run_id }}
+          key: va-finished-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             va-finished-
       - name: Build a finished Virginia session again
@@ -61,6 +61,14 @@ jobs:
         run: |
           pip install --quiet -c constraints.txt pandas pytz beautifulsoup4 pdfplumber
           python3 tools/session_archive/rebuild_va.py $([ "$MODE" = rebuild-check ] && echo --check)
+      - name: Keep the Virginia files for the next run   # after a refusal too: that is when the next run needs them
+        if: ${{ always() && startsWith(inputs.mode, 'rebuild') }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lis_blob_cache
+            .va_finished_events.json
+          key: va-finished-${{ github.run_id }}-${{ github.run_attempt }}
       - name: ${{ inputs.mode }} ${{ inputs.state }}
         if: ${{ !startsWith(inputs.mode, 'rebuild') }}
         env:
