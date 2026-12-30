@@ -23,17 +23,23 @@ export function note(what: string, how: Ending): void {
 let sentAt = 0, busy = false;
 /** Called after a read that worked: the server can be reached, so hand over what is held. At most once a minute. */
 export async function tell(now = Date.now()): Promise<void> {
-  const v = held(), keys = Object.keys(v);
-  if (!keys.length || busy || now - sentAt < EVERY_MS) return;
+  if (busy || now - sentAt < EVERY_MS || !Object.keys(held()).length) return;
   busy = true; sentAt = now;
   try {
-    const items = keys.map((k) => { const at = k.lastIndexOf("|"); return { what: k.slice(0, at), how: k.slice(at + 1), n: v[k] }; });
-    const res = await apiFetch("/api/trouble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) });
-    if (!res.ok && res.status !== 400) throw new Error(`HTTP ${res.status}`);   // 400: not a report this server knows; keeping it would block the next
-    const left = held();
-    for (const k of keys) { const n = (left[k] || 0) - v[k]; if (n > 0) left[k] = n; else delete left[k]; }
-    keep(left);
+    // what is held is shared by every open tab: one sends at a time, so no failure is counted twice
+    if (navigator.locks) await navigator.locks.request("bt-trouble", send); else await send();
   } catch (e) {
     console.warn("trouble count not sent; it goes with the next one:", e);
   } finally { busy = false; }
+}
+
+async function send(): Promise<void> {
+  const v = held(), keys = Object.keys(v);   // read here: another tab may have sent it while this one waited its turn
+  if (!keys.length) return;
+  const items = keys.map((k) => { const at = k.lastIndexOf("|"); return { what: k.slice(0, at), how: k.slice(at + 1), n: v[k] }; });
+  const res = await apiFetch("/api/trouble", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) });
+  if (!res.ok && res.status !== 400) throw new Error(`HTTP ${res.status}`);   // 400: not a report this server knows; keeping it would block the next
+  const left = held();
+  for (const k of keys) { const n = (left[k] || 0) - v[k]; if (n > 0) left[k] = n; else delete left[k]; }
+  keep(left);
 }
