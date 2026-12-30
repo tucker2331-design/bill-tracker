@@ -1,6 +1,6 @@
 ---
 tags: [architecture, war-room, predictions]
-updated: 2026-12-29
+updated: 2026-12-30
 status: active
 answers: how does the Members list fill for a new session | why does a bill say "can't call" | why does a bill have no member list | what happens to the lists when their job stops | how often do the member lists update | how accurate are the live member calls | when does a House bill get its list
 open_loop: the check for inputs that give results away rings on ordinary weeks and must be split before this goes live; two gaps reach no alarm yet (an unreadable row, a missing reasons cell); accuracy figures here are too high until the forecast fix is merged; approved 2026-12-29 on condition it meets the standards; goes live after the calendar and committee-code changes, by Jan 13. Watch the first real vote of 2027
@@ -23,6 +23,9 @@ It runs daily (cadence: [[knowledge/lis_api_safety]]) and stops early when nothi
 
 **Does an input know the result?** Every run compares each input between bills that passed and failed (`even_inputs.hints`), because two such inputs made the calls look better than they were until 2026-12-30 ([[testing/first_vote]]). One that leans too far stops the run and tells Slack. A session is judged once 100 bills have passed and 100 have failed; until then it is listed as too early (`sessions_too_early_to_judge`), not as passed.
 **Not ready for the live job:** it stops the run on ordinary weeks. Played on 2026, it rang on Jan 28 and Feb 2 (`k_mroom` .15 against a limit of .12), not on Feb 9 or Mar 1. Those inputs count votes cast before the bill's own, so they should not be able to know its result. Cutting earlier sessions to the same date changed nothing (.146). It also missed the third hint. Asked of the forecast work: stop on inputs read off the bill's own record, only count the rest, and check whether a text changed after the vote.
+
+**Practised on PR 454, not merged (2026-12-30).** That split exists there. One stop still rang, on Feb 2 (`rm_party` .122); the forecast thread decides which side it belongs on.
+**The live job must trim summaries too.** It read them straight from the `Bill_Summaries` tab, so sentences the state adds after the result ("identical to SB 12", only on bills that passed) would have come back in January. The backtest can't show this, because it reads the trimmed files. The fix waits for 454's `as_filed()`, with the switch to the forecast without its booster: `war-room-lists/after-454-on-421.patch` in the project files.
 
 ## When a bill has no list
 - **House:** until LIS assigns it to a subcommittee. In 2026 about 84% of House bills had at least a day between the assignment and the vote; 177 were voted on with no assignment shown at all.
