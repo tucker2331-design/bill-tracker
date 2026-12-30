@@ -327,5 +327,77 @@ for change, why in (({"records_written": 4}, "a bill is missing"), ({"records_wr
     ok(len(RV.problems("20261", "20271", dict(good, **change))) == 1, f"refused: {why}")
 ok(RV.problems("20271", "20271", dict(good, session_code="20271")) and RV.problems("20261", "", good), "the live session, or an unknown one, is refused")
 
+# A carried bill's closing action is only in the next session's list (LIS, HB9, read 2026-12-30: 5 actions under 20261, 7 under 20271)
+import datetime as _dt  # noqa: E402
+def _day(text): return _dt.datetime.strptime(text, "%m/%d/%Y").date() if text else None
+def _act(day, what): return {"action": what, "date": day, "refid": "", "code": "H"}
+OWN = [_act("2/2/2026", "Subcommittee recommends continuing to 2027 (Voice Vote)"), _act("2/6/2026", "Continued to 2027 in Rules (Voice Vote)")]
+NEXT = [_act("2/2/2026", "Subcommittee recommends continuing to 2028 (Voice Vote)"), _act("2/6/2026", "Continued to 2027 in Rules (Voice Vote)"),
+        _act("7/21/2026", "Continued from last session"), _act("11/17/2026", "Left in Committee Rules")]
+LAST, IDS = {"HB9": _dt.date(2026, 11, 17), "HB1": _dt.date(2026, 2, 6), "HB2": _dt.date(2026, 11, 17)}, {"HB9": 98631, "HB1": 1, "HB2": 2}
+def _cache(): return {b: {"sig": "s", "events": list(OWN)} for b in LAST}
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, lambda i: NEXT + [_act("1/20/2027", "Reported from Rules")], _day, 150)
+ok([e["action"] for e in held["HB9"]["events"]] == [e["action"] for e in OWN + NEXT[2:]], "the closing action is added once, and nothing from 2027's own work")
+ok(held["HB1"]["events"] == OWN and (told["asked"], told["bills_completed"], told["left_to_ask"]) == (2, 2, 0), "a bill already whole is not asked for")
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, lambda i: NEXT, _day, 1)
+ok((told["asked"], told["left_to_ask"]) == (1, 1) and held["HB9"]["events"] == OWN, "the limit holds, and the rest are counted")
+def _down(i): raise OSError("LIS is down")
+held = _cache()
+told = RV.later_actions(held, LAST, IDS, _down, _day, 150)
+ok(len(told["failed"]) == 2 and told["bills_completed"] == 0 and held == _cache(), "a failed look-up is counted and changes nothing")
+told = RV.later_actions(held, LAST, IDS, lambda i: OWN, _day, 150)
+ok(told["bills_completed"] == 0 and held["HB9"]["events"] == OWN, "a next session without the action either leaves the bill behind, so it is refused")
+
+# One run: one build, and no more look-ups than the limit, failures counted too
+import tempfile  # noqa: E402
+import types  # noqa: E402
+def _run(fetched, failed, backlog, breaks=""):
+    calls = {"builds": 0, "spare": None}
+    def build(http, session, extras):
+        calls["builds"] += 1
+        if breaks == "at once":
+            raise OSError("LIS is down")
+        extras["events_cache"] = _cache()
+        if breaks == "in the build":
+            raise RuntimeError("an empty file")
+        return [], {"session_code": session, "universe_count": 3, "records_written": 3, "history_behind_lis": 2, "events_fetched": fetched,
+                    "events_fetch_failed": failed, "events_backlog": backlog, "checked_at_utc": ""}
+    def ask(bt, http, session, live, cache, cap):
+        calls["spare"] = cap
+        if breaks == "asking":
+            raise OSError("LIS is down")
+        return {"bills_completed": 1}
+    real, before = (sys.modules.get("bill_tracker"), RV.ask_next_session), dict(os.environ)
+    sys.modules["bill_tracker"] = types.SimpleNamespace(get_armored_session=lambda: None, build_bill_records=build,
+                                                        get_active_session_info=lambda h: ({"code": "20271"}, True, None))
+    RV.ask_next_session = ask
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "e.json")
+            with open(path, "w", encoding="utf-8") as kept:
+                json.dump([["Bill"], ["HB77"]], kept)
+            os.environ.update(SESSION="20261", EVENTS_FILE=path)
+            try:
+                calls["exit"] = RV.main([])
+            except (OSError, RuntimeError):
+                calls["exit"] = "failed"
+            with open(path, encoding="utf-8") as kept:
+                calls["kept"] = [r[0] for r in json.load(kept)[1:]]
+    finally:
+        RV.ask_next_session = real[1]
+        os.environ.clear()
+        os.environ.update(before)
+        sys.modules.pop("bill_tracker")
+        if real[0]:
+            sys.modules["bill_tracker"] = real[0]
+    return calls
+ok(_run(0, 149, 0) == {"builds": 1, "spare": 1, "exit": 1, "kept": ["HB1", "HB2", "HB9"]}, "failed look-ups use up the limit, the list is built once, and is refused while bills are behind")
+ok(_run(150, 0, 0)["spare"] is None and _run(10, 0, 5)["spare"] is None, "no look-ups left, or bills still waiting: the next session isn't asked")
+for breaks, kept in (("in the build", ["HB1", "HB2", "HB9"]), ("asking", ["HB1", "HB2", "HB9"]), ("at once", ["HB77"])):
+    got = _run(10, 0, 0, breaks)
+    ok(got["exit"] == "failed" and got["kept"] == kept, f"a run that breaks {breaks} fails, and what was read is kept")
+
 ok(all(isinstance(C._where(s)[0], str) for s in ("VA", "PA", "CA")), "each site's sheet id is found")
 print(f"session_copy: {n} checks passed")
