@@ -1,11 +1,16 @@
 ---
 tags: [ideas, organization, multi-state, structure, refactor, plan]
-updated: 2026-06-25
-status: plan
+updated: 2026-12-30
+status: superseded
 answers: how should the folders, sheets and jobs be organised for fifty states
 ---
 
 # Multi-State Organization & Structure — clean-up plan (before 50 states)
+
+> **Read as history (checked 2026-12-30).** State settings now live in `states/` and `web/src/states/`
+> ([[architecture/multi_state_config]]), and names follow [[ideas/naming_standardization]]. Never done, and not planned: a `core/` folder
+> and moving each state's jobs into its own folder. New York's tab is still called `NY_Bill_Tracker`. Unused files move to `attic/`, never deleted
+> without asking the owner.
 
 Owner ask (2026-06-25): *"as we move to multiple states we need clean organization — consistent sheet
 namings, folders, github cleaning — so when we have 50 states we know exactly where to find everything."*

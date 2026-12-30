@@ -1,10 +1,14 @@
 ---
 tags: [design, ui, health, operator, bullet-graph, donut, vitals, access-gated, scope, web]
-updated: 2026-06-27
-status: active
+updated: 2026-12-30
+status: superseded
 answers: how was the Health tab designed
 ---
 
+> **Kept for the reasons, not as instructions (checked 2026-12-30).** The bullet graphs and donuts below, and their files
+> (`BulletGraph.tsx`, `HealthVitals.tsx`, `bands.ts`), are gone. For how Health works now read [[architecture/state_health]]. The sites are
+> behind sign-in since 2026-09-28, which settles the access question in section 4.
+>
 > **▶️ REBUILT TO v9 2026-10-29** (owner brief; mockup v9). Supersedes the bullet graphs, donuts and "unknown = grey"
 > below — **unconfirmed now shows RED, never grey** (P25a, owner "no yellow"). One instrument list
 > (`web/src/data/health_rules.ts`) feeds the four rings, the problems table and the dial gauges, so the overview cannot
