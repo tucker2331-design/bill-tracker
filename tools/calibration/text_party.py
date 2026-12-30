@@ -58,8 +58,8 @@ def _fit(X, y, lam=1.0, iters=300, lr=0.5):
 
 
 def _fit_(X, y, lam, iters, lr):
-    """Plain full-batch gradient descent with L2 -- X is a dense float32 TF-IDF matrix (small vocab)."""
-    w = np.zeros(X.shape[1], np.float32); b = 0.0
+    """Plain full-batch gradient descent with L2 -- X is a dense TF-IDF matrix (small vocab). Full precision, so that every computer gets the same scores (first_vote.STEADY)."""
+    w = np.zeros(X.shape[1], np.float64); b = 0.0
     for _ in range(iters):
         p = 1 / (1 + np.exp(-(X @ w + b)))
         g = p - y
@@ -86,9 +86,9 @@ def scores():
         tgt = [k for k in docs if int(k[0][:4]) == target]
         dfc = collections.Counter(t for k in pool for t in set(docs[k]))
         vocab = {t: i for i, t in enumerate(sorted(t for t, c in dfc.items() if c >= 5))}
-        idf = np.array([math.log(len(pool) / dfc[t]) for t in sorted(vocab, key=vocab.get)], np.float32)
+        idf = np.array([math.log(len(pool) / dfc[t]) for t in sorted(vocab, key=vocab.get)], np.float64)
         def vec(keys):
-            M = np.zeros((len(keys), len(vocab)), np.float32)
+            M = np.zeros((len(keys), len(vocab)), np.float64)
             for r, k in enumerate(keys):
                 for t, c in collections.Counter(docs[k]).items():
                     j = vocab.get(t)
@@ -103,7 +103,7 @@ def scores():
                 te = [k for k in tgt if corpus[k]["chief_party"] == pp]
                 if len(tr) < 50 or not te:
                     continue
-                y = np.array([lab[k][vp] for k in tr], np.float32)
+                y = np.array([lab[k][vp] for k in tr], np.float64)
                 w, b = _fit(vec(tr), y)
                 with np.errstate(all="ignore"):
                     p = 1 / (1 + np.exp(-(vec(te) @ w + b)))

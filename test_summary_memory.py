@@ -110,6 +110,15 @@ class Hints(unittest.TestCase):
                 self.assertEqual(EI.main(["check", f.name]), code, name)
             self.assertIn(("shown " if code == 0 else "HINT  "), said.getvalue())
 
+    def test_last_digit_differences_between_computers_do_not_reach_the_forecast(self):
+        import first_vote as FV
+        def rows(noise):
+            return [{"bill": "HB 1", "same": i % 2, "senior": 1 / 3 + noise * (i + 1), "n": i, **{c: 2 / 7 - noise * i for c in FV.ROOM_AGG}} for i in range(6)]
+        self.assertNotEqual(rows(0), rows(1e-13))
+        self.assertEqual(FV.add_room_aggregates(rows(0)), FV.add_room_aggregates(rows(1e-13)))
+        with open(os.path.join(os.path.dirname(EI.__file__), "text_party.py"), encoding="utf-8") as f:
+            self.assertNotIn("float32", f.read())
+
     def test_a_sponsor_who_joined_by_a_merger_after_the_vote_is_not_a_cosponsor(self):
         import first_vote as FV
         merged = {"chief": "Late", "actions": [("2025-02-03", "Incorporated by Courts of Justice (HB12-Early) (15-Y 0-N)", "")]}

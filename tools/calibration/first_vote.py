@@ -662,7 +662,7 @@ def ideal_points():
                 continue
             mem = sorted({w for bl in rolls for w, _p, _s in bl})
             mi = {w: i for i, w in enumerate(mem)}
-            M = np.zeros((len(mem), len(rolls)), np.float32)
+            M = np.zeros((len(mem), len(rolls)))       # full precision: see STEADY
             pm = {}
             for j, bl in enumerate(rolls):
                 for w, p_, s_ in bl:
@@ -787,6 +787,9 @@ GROUPS["district composition (Census)"] = DIST_COLS
 ROOM_AGG = ["mpat_rate", "msubj", "mroom_rate", "dev", "ip_m1", "d_college", "d_white", "defect"]
 
 
+STEADY = 6      # decimals kept. Two computers add the same numbers in another order and differ in the 15th; a tree cut can turn that into 40 other calls
+
+
 def add_room_aggregates(rows):
     """The room decides as a GROUP. For each first vote, the average record of the members of EACH side who
     are seated in this room (patron's party / the other party): on this patron, this subject, this room,
@@ -794,13 +797,14 @@ def add_room_aggregates(rows):
     the committee's all-time record or the party's chamber-wide stance. Roster = members voting."""
     g = collections.defaultdict(list)
     for r in rows:
+        r.update({k: round(v, STEADY) for k, v in r.items() if isinstance(v, float)})      # the last step that every set of rows goes through
         g[r["bill"]].append(r)
     for rs in g.values():
         agg = {}
         for side in (1, 0):
             mem = [r for r in rs if r["same"] == side]
             for c in ROOM_AGG:
-                agg[(side, c)] = float(np.mean([r[c] for r in mem])) if mem else 0.0
+                agg[(side, c)] = round(float(np.mean([r[c] for r in mem])), STEADY) if mem else 0.0
             agg[(side, "n")] = len(mem)
         for r in rs:
             for c in ROOM_AGG:
