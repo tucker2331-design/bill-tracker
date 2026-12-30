@@ -46,6 +46,12 @@ jobs:
       - name: The daily page check notices every kind of broken page (planted in a pretend site)
         run: |
           PLAYWRIGHT_FROM="$PWD/tools/design_match/ci.mjs" node tools/page_check/open_all.regression.mjs
+      # Ran only by hand until 2026-12-30; the team one had been broken for nine days and nobody saw.
+      - name: The built site with the real server, used in a browser (staying signed in and fresh, joining a team)
+        run: |
+          export PLAYWRIGHT_FROM="$PWD/tools/design_match/ci.mjs"
+          node tools/e2e/live_refresh.mjs
+          node tools/e2e/team_access.mjs
       - name: Keep the pictures (approved, site, difference) when it fails
         if: failure()
         uses: actions/upload-artifact@v4

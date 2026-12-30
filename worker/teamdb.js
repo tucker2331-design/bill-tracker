@@ -17,6 +17,8 @@
  *       pending  -> asked to join; an admin decides
  *       declined -> an admin said no; they cannot ask again (an admin can still invite them)
  *       removed  -> was on the team; may ask again
+ *     An admin's no beats every link made before it: someone removed or declined can only come in with a link made
+ *     afterwards. Otherwise a link that still has uses left would let them straight back in.
  *   - `team_invites`: a link an admin makes. Only the SHA-256 of its secret is stored (a leaked row cannot be
  *     replayed). Expires (1-14 days), limited uses (1-100), revocable. The secret rides in the URL FRAGMENT
  *     (`#invite=`), which browsers never send to a server, so it is not in any request log.
@@ -126,21 +128,27 @@ export async function resolveMember(email, env) {
 
 const isAdmin = (me) => me?.membership === "member" && (me.role === "owner" || me.role === "admin");
 
-async function audit(db, state, actor, action, target, detail) {
-  await db.prepare("INSERT INTO team_audit (state, at, actor, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(state, Date.now(), actor, action, target ?? null, detail ?? null).run();
-}
+const auditRow = (db, state, actor, action, target, detail, now) =>
+  db.prepare("INSERT INTO team_audit (state, at, actor, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(state, now, actor, action, target ?? null, detail ?? null);
 
-/** Upsert a person's row to a status. One statement for every transition, so the rules live in the callers. */
-async function setRow(db, state, email, fields, actor, now) {
-  await db.prepare(
+/** Upsert a person's row to a status AND write its audit row, together or not at all (joinWithInvite reads the audit
+ *  to know who an admin turned away, so a change without its audit row would leave an old link open). One statement
+ *  for every transition, so the rules live in the callers. `also`: more statements for the same transaction. */
+async function setRow(db, state, email, fields, actor, now, [action, detail], also = []) {
+  await db.batch([db.prepare(
     `INSERT INTO team_members (state, email, role, status, name, note, via, requested_at, updated_at, updated_by)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
      ON CONFLICT(state, email) DO UPDATE SET role = ?3, status = ?4, name = COALESCE(?5, name),
        note = COALESCE(?6, note), via = ?7, requested_at = COALESCE(?8, requested_at), updated_at = ?9, updated_by = ?10`,
   ).bind(state, email, fields.role, fields.status, fields.name ?? null, fields.note ?? null, fields.via,
-         fields.requested_at ?? null, now, actor).run();
+         fields.requested_at ?? null, now, actor), auditRow(db, state, actor, action, email, detail, now), ...also]);
 }
+
+/** The links someone made as an admin stop with their admin rights: they may have kept copies. */
+const linksOff = (db, state, email, now) =>
+  db.prepare("UPDATE team_invites SET revoked_at = ? WHERE created_by = ? AND state = ? AND revoked_at IS NULL")
+    .bind(now, email, state);
 
 const getRow = (db, state, email) =>
   db.prepare("SELECT email, role, status FROM team_members WHERE state = ? AND email = ?").bind(state, email).first();
@@ -170,8 +178,7 @@ export async function requestToJoin(env, email, me, body, now = Date.now()) {
   const state = stateOf(env);
   const e = norm(email);
   await setRow(env.DB, state, e, { role: "member", status: "pending", name, note, via: "request", requested_at: now },
-    e, now);
-  await audit(env.DB, state, e, "request", e, note);
+    e, now, ["request", note]);
   return out(201, { ok: true, request: "pending" });
 }
 
@@ -190,7 +197,9 @@ export async function joinWithInvite(env, email, me, body, now = Date.now()) {
   // either all three happen or none do. The claim's WHERE re-checks every condition in the statement that spends the
   // use, so two people racing for the last use cannot both get it, and an expired or revoked link spends nothing.
   const claimable = `EXISTS (SELECT 1 FROM team_invites WHERE token_hash = ?3 AND state = ?1 AND revoked_at IS NULL
-                                AND expires_at > ?4 AND uses < max_uses)`;
+                                AND expires_at > ?4 AND uses < max_uses
+                                AND NOT EXISTS (SELECT 1 FROM team_audit a WHERE a.state = ?1 AND a.target = ?2
+                                  AND a.action IN ('member_remove', 'request_decline') AND a.at >= team_invites.created_at))`;
   const [, , claim] = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO team_members (state, email, role, status, name, note, via, requested_at, updated_at, updated_by)
@@ -204,7 +213,8 @@ export async function joinWithInvite(env, email, me, body, now = Date.now()) {
     ).bind(state, e, hash, now),
     env.DB.prepare(
       `UPDATE team_invites SET uses = uses + 1
-        WHERE token_hash = ?3 AND state = ?1 AND revoked_at IS NULL AND expires_at > ?4 AND uses < max_uses`,
+        WHERE token_hash = ?3 AND state = ?1 AND revoked_at IS NULL AND expires_at > ?4 AND uses < max_uses
+          AND ${claimable}`,
     ).bind(state, e, hash, now),
   ]);
   if (!claim?.meta || claim.meta.changes !== 1) {
@@ -212,7 +222,8 @@ export async function joinWithInvite(env, email, me, body, now = Date.now()) {
     const inv = await env.DB.prepare(
       "SELECT expires_at, revoked_at, uses, max_uses FROM team_invites WHERE token_hash = ? AND state = ?",
     ).bind(hash, state).first();
-    const reason = !inv ? "invalid" : inv.revoked_at ? "revoked" : inv.expires_at <= now ? "expired" : "used_up";
+    const reason = !inv ? "invalid" : inv.revoked_at ? "revoked" : inv.expires_at <= now ? "expired"
+      : inv.uses >= inv.max_uses ? "used_up" : "invalid";      // live, but older than an admin's no to this person
     const words = { invalid: "that invite link is not valid", revoked: "that invite link was turned off",
       expired: "that invite link has expired", used_up: "that invite link has been used up" }[reason];
     return out(410, { error: `${words}; ask your team admin for a new one`, reason });
@@ -280,7 +291,7 @@ export async function createInvite(env, email, me, body, now = Date.now()) {
     `INSERT INTO team_invites (id, token_hash, state, created_by, created_at, expires_at, max_uses, uses)
      VALUES (?, ?, ?, ?, ?, ?, ?, 0)`,
   ).bind(id, await sha256hex(token), state, norm(email), now, expires, maxUses).run();
-  await audit(env.DB, state, norm(email), "invite_create", id, `uses=${maxUses} days=${days}`);
+  await auditRow(env.DB, state, norm(email), "invite_create", id, `uses=${maxUses} days=${days}`, now).run();
   return out(201, { id, token, expires_at: expires, max_uses: maxUses });
 }
 
@@ -293,7 +304,7 @@ export async function revokeInvite(env, email, me, id, now = Date.now()) {
     "UPDATE team_invites SET revoked_at = ? WHERE id = ? AND state = ? AND revoked_at IS NULL",
   ).bind(now, id, state).run();
   if (!r?.meta || r.meta.changes !== 1) return out(404, { error: "no such live invite" });
-  await audit(env.DB, state, norm(email), "invite_revoke", id, null);
+  await auditRow(env.DB, state, norm(email), "invite_revoke", id, null, now).run();
   return out(200, { ok: true });
 }
 
@@ -319,8 +330,7 @@ export async function decideRequest(env, email, me, body, now = Date.now()) {
   const row = await getRow(env.DB, state, target);
   if (!row || row.status !== "pending") return out(404, { error: "no pending request from that address" });
   await setRow(env.DB, state, target, { role: "member", status: decision === "approve" ? "active" : "declined",
-    via: "request" }, norm(email), now);
-  await audit(env.DB, state, norm(email), decision === "approve" ? "request_approve" : "request_decline", target, null);
+    via: "request" }, norm(email), now, [decision === "approve" ? "request_approve" : "request_decline", null]);
   return out(200, { ok: true, status: decision === "approve" ? "active" : "declined" });
 }
 
@@ -332,8 +342,8 @@ export async function addMember(env, email, me, body, now = Date.now()) {
   const state = stateOf(env);
   const row = await getRow(env.DB, state, target);
   if (row?.status === "active") return out(200, { ok: true, already: true });
-  await setRow(env.DB, state, target, { role: "member", status: "active", via: "added" }, norm(email), now);
-  await audit(env.DB, state, norm(email), "member_add", target, null);
+  await setRow(env.DB, state, target, { role: "member", status: "active", via: "added" }, norm(email), now,
+    ["member_add", null]);
   return out(201, { ok: true });
 }
 
@@ -347,8 +357,8 @@ export async function setRole(env, email, me, body, now = Date.now()) {
   const state = stateOf(env);
   const row = await getRow(env.DB, state, target);
   if (!row || row.status !== "active") return out(404, { error: "that person is not on the team" });
-  await setRow(env.DB, state, target, { role, status: "active", via: "added" }, norm(email), now);
-  await audit(env.DB, state, norm(email), "role_set", target, role);
+  await setRow(env.DB, state, target, { role, status: "active", via: "added" }, norm(email), now, ["role_set", role],
+    role === "admin" ? [] : [linksOff(env.DB, state, target, now)]);
   return out(200, { ok: true, role });
 }
 
@@ -361,7 +371,7 @@ export async function removeMember(env, email, me, targetRaw, now = Date.now()) 
   const row = await getRow(env.DB, state, target);
   if (!row || row.status !== "active") return out(404, { error: "that person is not on the team" });
   if (row.role === "admin" && me.role !== "owner") return out(403, { error: "only an owner can remove an admin" });
-  await setRow(env.DB, state, target, { role: "member", status: "removed", via: "added" }, norm(email), now);
-  await audit(env.DB, state, norm(email), "member_remove", target, row.role);
+  await setRow(env.DB, state, target, { role: "member", status: "removed", via: "added" }, norm(email), now,
+    ["member_remove", row.role], [linksOff(env.DB, state, target, now)]);
   return out(200, { ok: true });
 }
