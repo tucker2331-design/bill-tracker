@@ -3,10 +3,9 @@
 // without a reload -- bill data (even when the first full re-read is an older copy), and a teammate's position.
 import http from "node:http"; import fs from "node:fs"; import path from "node:path";
 import os from "node:os"; import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module"; const { chromium } = createRequire(import.meta.url)("playwright");
+import { createRequire } from "node:module"; const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url)("playwright");
 // Run from the repo:  npm --prefix web run build && node tools/e2e/live_refresh.mjs
-// Needs Playwright with Chromium (not a CI dependency: the gate's rules are golden-tested in CI by
-// web/src/data/__tests__/refresh.regression.mjs; this is the whole-page check, run before shipping a change here).
+// Needs Playwright with Chromium. Runs on every change in the design-match job (design_match.yml), after its build.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const worker = (await import(ROOT + "/worker/index.js")).default;
 const { createSession, COOKIE } = await import(ROOT + "/worker/session.js");

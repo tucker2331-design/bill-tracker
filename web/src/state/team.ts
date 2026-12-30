@@ -71,6 +71,8 @@ export async function joinWithInvite(token: string): Promise<string | null> {
   const res = await apiFetch("/api/team/join", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
   });
+  // Only an answer about the link itself ends it. A dropped connection or a busy server keeps it for the next visit.
+  if (res.ok || res.status === 400 || res.status === 410) forgetInvite();
   return res.ok ? null : errorOf(res);
 }
 
@@ -117,9 +119,12 @@ export function readInviteFromHash(): string | null {
 export function hasInviteInHash(): boolean {
   return INVITE_RE.test(window.location.hash) || stashGet() !== null;
 }
+/** Out of the address bar at once; the browser's own copy stays until the server has answered (joinWithInvite). */
 export function clearInviteFromHash(): void {
   const url = window.location.pathname + window.location.search;
   window.history.replaceState(window.history.state, "", url);
+}
+function forgetInvite(): void {
   try { window.localStorage.removeItem(STASH); } catch { /* nothing kept */ }
 }
 /** The token inside a pasted invite link (or the bare token). Null when it is not one. */
