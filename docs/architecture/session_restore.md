@@ -29,6 +29,7 @@ A copy is taken only if its cells give the fingerprint we wrote down when it was
 | The whole archive workbook was deleted | The owner restores it from Google Drive's trash, within 30 days. Then mode `mend` if a tab is still wrong |
 | The list `Saved_Tabs` is gone | Restore it from VA · Ops' own version history, because it knows what should be there. Only if that fails: look through the archive for anything missing, then mode `accept` with the word `start` |
 | A `Session_<code>` tab really was replaced by a better one | Virginia's calendar job does that only at a new session. Compare the two, then mode `accept` with its name |
+| A saved tab was deleted on purpose | Mode `accept` with its name takes it off the list |
 
 ## The practice run (mode `drill`)
 It copies every saved tab into memory, loses each one in turn, checks that the watch rings, brings it back and compares every cell. It asks Google for reading rights only, so it can't change a sheet even by mistake. Run it after changing any of this. **2026-12-30: 27 of 27 tabs were noticed and came back with every cell the same,** 24 from Google's older versions and 3 bill lists from the copy the site reads. The states' live tabs were left out on purpose, because the next session replaces them. Half of each site's own copy was lost too, and came back from the archive.

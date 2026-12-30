@@ -55,7 +55,7 @@ class Book:
 
 def drill(archive, state_sheet, versions, today: str) -> int:
     """Every saved tab in turn is lost from a copy of the archive in memory. The watch must ring; the tab must come back, cell for cell, from
-    what else we hold; the watch must then be quiet. Returns 1 if a step didn't work. A tab nothing can bring back is counted and named."""
+    what else we hold; the watch must then be quiet. Returns 1 if a step didn't work or a tab can't be brought back; each is named."""
     grids = {w.title: C.read(w) for w in archive.worksheets()}
     known = {t: (S.exactly(g), len(g), today) for t, g in grids.items()}
     states = {s for s, _ in S.bill_copies(grids)} | {m["state"] for t in grids for m in [S.COPY.match(t)] if m}
@@ -102,7 +102,7 @@ def drill(archive, state_sheet, versions, today: str) -> int:
         failed += not rang or bool(S.judge_page(state, session, C.read(page), prints)) or C._bills(was) != C._bills(C.read(page))
     print(f"{len(grids) - len(lost)} of {len(grids)} saved tabs can be brought back today; {len(olds)} of Google's older versions were opened")
     for name in lost:
-        print(f"::warning::only one copy is held: {name}")
+        print(f"::error::only one copy is held: {name}")
     if failed:
         print(f"::error::{failed} step(s) of the drill did not work")
-    return 1 if failed else 0
+    return 1 if failed or lost else 0

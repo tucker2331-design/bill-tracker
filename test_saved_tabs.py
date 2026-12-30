@@ -150,6 +150,38 @@ ok(C.read(va.worksheet("Bill_Tracker 20261")) == C.tidy(FULL) and look(a, o, va)
 a.worksheet(BILLS).grid.pop()
 refuses(lambda: S.mend_page(va, a, "VA", "20261"), "never from a damaged one")
 
+# a place that doesn't answer never stops a restore another place can do
+def down(*_a):
+    raise SystemExit("::error::Google would not list the versions: HTTP 500")
+
+
+class NoWeb:
+    def get(self, *_a, **_k):
+        raise ConnectionError("no answer")
+
+
+a, o, va = world()
+a.drop(BILLS)
+va.worksheet("Bill_Tracker 20261").grid = bills("20261", 40, note="stamped later")
+S.mend(a, o, {"VA": va}.get, lambda: S.google_versions(NoWeb()), BILLS, DAY)
+ok(look(a, o, va) == ([], {}), "Google's versions can't be listed: the state's copy is used")
+keep, C._versions = C._versions, down
+ok(list(S.google_versions(None)) == [], "a refusal to list them is passed over too")
+C._versions = keep
+a, o, va = world()
+a.drop(ROSTERS)
+S.mend(a, o, down, versions, ROSTERS, DAY)
+ok(C.read(a.worksheet(ROSTERS)) == ROSTER, "the state's sheet can't be opened: Google's version is used")
+a, o, va = world()
+o.drop(S.LIST)
+a.drop(BILLS)
+S.mend(a, o, {"VA": va}.get, versions, BILLS, DAY)
+ok(C.read(a.worksheet(BILLS)) == C.tidy(FULL), "the list is gone too: the copy's own name proves it")
+a.drop(BILLS)
+S.mend(a, None, {"VA": va}.get, versions, BILLS, DAY)
+ok(C.read(a.worksheet(BILLS)) == C.tidy(FULL), "even when the list's workbook can't be opened")
+refuses(lambda: S.mend(a, o, {"VA": va}.get, versions, SESSION, DAY), "a tab only the list can prove is refused without it")
+
 # Google's Excel file turns "\r\n" into "\n" (found by the first real drill, 2026-12-30: a Pennsylvania title)
 for other, texts, what in ((None, ["a\r\nb", "c\r\nd"], "every line end the same"), (["a\r\nb", "c\nd"], ["a\r\nb", "c\nd", "e"], "mixed, known from another copy")):
     grid = [["Chamber", "Committee"]] + [["H", t] for t in texts]
@@ -164,6 +196,7 @@ for other, texts, what in ((None, ["a\r\nb", "c\r\nd"], "every line end the same
 # the drill counts what can't be brought back, and fails when the watch is deaf
 a, o, va = world()
 ok(P.drill(a, {"VA": va}.get, lambda: iter([OLD]), DAY) == 0, "the drill passes")
+ok(P.drill(a, {"VA": va}.get, lambda: iter(()), DAY) == 1, "a tab nothing can bring back fails the drill")
 real, S.look = S.look, lambda *_a: ([], {})
 ok(P.drill(a, {"VA": va}.get, lambda: iter([OLD]), DAY) == 1, "a watch that says nothing fails the drill")
 S.look = real
@@ -172,12 +205,14 @@ S.look = real
 ok("6 saved tab(s)" in S.message(list("abcdef"), "u") and "and 1 more" in S.message(list("abcdef"), "u"), "nothing is left out of the count")
 
 
-def run_watch(connect):
+def run_watch(connect, mode="watch"):
     keep, S._connect = S._connect, connect
     with tempfile.TemporaryDirectory() as d:
         os.environ.update(GCP_CREDENTIALS="{}", SAY=os.path.join(d, "say"), RUN_URL="u")
         try:
-            code = S.main(["x", "watch"])
+            code = S.main(["x", mode])
+            if mode != "watch":
+                return code, ""
             with open(os.environ["SAY"], encoding="utf-8") as f:
                 return code, f.read()
         finally:
@@ -197,6 +232,8 @@ a, o, va = world()
 ok(run_watch(lambda *_: (Client(a, o, va), None)) == (0, ""), "a clean day says nothing")
 a.drop(SESSION)
 ok("CRITICAL" in run_watch(lambda *_: (Client(a, o, va), None))[1], "a lost tab is told")
+os.environ["TAB"] = SESSION
+ok(run_watch(lambda *_: (Client(a, o, va), None), "accept")[0] == 0 and run_watch(lambda *_: (Client(a, o, va), None)) == (0, ""), "deleted on purpose: a person takes it off the list")
 o.drop(S.LIST)
 ok("list of saved tabs" in run_watch(lambda *_: (Client(a, o, va), None))[1], "a lost list is told")
 

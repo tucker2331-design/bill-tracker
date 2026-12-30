@@ -153,6 +153,23 @@ def fits(name: str, want: str, grid: Grid) -> str:
     return ""
 
 
+def or_none(ask, what: str):
+    """What `ask` gives, or None when that place doesn't answer: said, and the next place is tried."""
+    try:
+        return ask()
+    except (SystemExit, *C._google_errors()) as e:
+        print(f"::warning::[WARN/API_FAILURE] [saved_tabs] {what} could not be read ({type(e).__name__}: {e})".replace("::error::", ""))
+        return None
+
+
+def google_versions(web):
+    """(label, {tab: grid}) of the archive's older versions, newest first; one that can't be opened is said and passed over."""
+    for v in reversed(or_none(lambda: C._versions(web, C.ARCHIVE_ID), "Google's list of older versions") or []):
+        tabs = or_none(lambda: C._version(web, C.ARCHIVE_ID, v["id"]), f"Google's version of {v['modifiedTime'][:16]}")
+        if tabs is not None:
+            yield f"Google's version of {v['modifiedTime'][:16]}", tabs
+
+
 def sources(name: str, archive, state_sheet, versions):
     """(where, the tab as it is held there), nearest first. `versions`: (label, {tab: grid}) of the archive's older versions, newest first."""
     m, ends = COPY.match(name), {}
@@ -160,15 +177,15 @@ def sources(name: str, archive, state_sheet, versions):
     def learn(grid):         # the texts whose line ends Excel's format changes ("\r\n" comes back as "\n"), by what they come back as
         ends.update({c.replace("\r\n", "\n"): c for row in grid for c in row if isinstance(c, str) and "\r\n" in c})
     if m:
-        for title in ([f"{C.SITE_TAB} {m['session']}"] if m["tab"] == C.SITE_TAB else []) + [m["tab"]]:
-            ws = next((w for w in state_sheet(m["state"]).worksheets() if w.title == title), None)
-            if ws:
-                grid = C.read(ws)
-                yield f"'{title}' in {m['state']}'s own sheet", grid
-                learn(grid)
-        for ws in archive.worksheets():      # an earlier or later copy of the same tab: not this one, but nearly all of its texts
-            if ws.title != name and ws.title.startswith(f"{m['state']} {m['session']} {m['tab']} "):
-                learn(C.read(ws))
+        base = f"{m['state']} {m['session']} {m['tab']} "
+        wanted = [f"{C.SITE_TAB} {m['session']}"] * (m["tab"] == C.SITE_TAB) + [m["tab"]]
+        tabs = or_none(lambda: {w.title: C.read(w) for w in state_sheet(m["state"]).worksheets() if w.title in wanted}, f"{m['state']}'s own sheet") or {}
+        for title in (t for t in wanted if t in tabs):
+            yield f"'{title}' in {m['state']}'s own sheet", tabs[title]
+            learn(tabs[title])
+        # an earlier or later copy of the same tab: not this one, but nearly all of its texts
+        for grid in or_none(lambda: [C.read(w) for w in archive.worksheets() if w.title != name and w.title.startswith(base)], "the archive's other copies") or []:
+            learn(grid)
     for label, tabs in versions():
         # Google hands an old version over as an Excel file, which cuts a tab's name at 31 letters. So the likely tabs come first and then
         # every other one: what a tab holds decides (`fits`), never what it is called.
@@ -210,18 +227,23 @@ def find(name: str, want: str, archive, state_sheet, versions) -> Tuple[str, Opt
 
 def mend(archive, ops, state_sheet, versions, name: str, today: str) -> str:
     """Put the archive tab `name` back, prove it, and say where from. A tab that is whole is left alone."""
-    known = read_list(ops)
+    known: Dict[str, Tuple[str, int, str]] = {}
+    try:
+        if ops is not None:
+            known = read_list(ops)
+    except (Unlisted, *C._google_errors()) as e:
+        print(f"::warning::[WARN/DATA_ANOMALY] [saved_tabs] {e}; going by the copy's own name")
     if name not in known and not COPY.match(name):
         raise C.NotSaved(f"'{name}' is not on the list, so nothing says what it held")
     want = known.get(name, ("", 0, today))
     there = {w.title: w for w in archive.worksheets()}
-    if name in there and fits(name, want[0], C.read(there[name])) == "whole":
+    if name in there and fits(name, want[0], C.read(there[name])) in (("whole",) if want[0] else ("data",)):
         return f"'{name}' is whole; nothing to do"
     where, grid, how = find(name, want[0], archive, state_sheet, versions)
     if grid is None:
-        raise C.NotSaved(f"no copy we hold gives back '{name}'; nothing was written")
+        raise C.NotSaved(f"no copy we could read gives back '{name}'; nothing was written. Any place that didn't answer is named above")
     C._put(archive, there, name, grid)
-    if exactly(grid) != want[0]:
+    if known and exactly(grid) != want[0]:
         write_list(ops, {**known, name: (exactly(grid), len(grid), want[2])})
     return f"'{name}' is back from {where}: {len(grid):,} rows, every cell matches" + (
         "" if how == "whole" else ". The job's own summary in row 1 is the one that copy had; the bills are the same")
@@ -272,8 +294,8 @@ def watch(today: str) -> int:
     except Unlisted as e:
         wrong = [str(e)]
     except (Exception, SystemExit) as e:        # told in Slack, once a day, whatever it was: a look that dies quietly is what this job is against
-        wrong, broke = [], f"{type(e).__name__}: {e}"[:300]
-        print(f"::error::[WARN/API_FAILURE] [saved_tabs] {broke}")
+        wrong, broke = [], type(e).__name__     # only its kind: the text can hold a sheet's address, which GitHub hides in this log and Slack doesn't
+        print(f"::error::[WARN/API_FAILURE] [saved_tabs] {broke}: {e}")
     print(broke or "\n".join(wrong) or "every saved tab is there and is what it was")
     with open(os.environ["SAY"], "w", encoding="utf-8") as f:
         f.write(message(wrong, os.environ.get("RUN_URL", ""), broke) if wrong or broke else "")
@@ -292,22 +314,19 @@ def main(argv: List[str]) -> int:
     state_sheet = _sheets(client)
 
     def versions():
-        for v in reversed(C._versions(web, C.ARCHIVE_ID)):
-            try:
-                yield f"Google's version of {v['modifiedTime'][:16]}", C._version(web, C.ARCHIVE_ID, v["id"])
-            except SystemExit as e:        # one version Google won't open; the next may do
-                print(f"  {e}".replace("::error::", ""))
+        return google_versions(web)
 
     if mode == "drill":
         import practice
         return practice.drill(client.open_by_key(C.ARCHIVE_ID), state_sheet, versions, today)
-    archive, ops = client.open_by_key(C.ARCHIVE_ID), client.open_by_key(OPS_ID)
+    archive = client.open_by_key(C.ARCHIVE_ID)
+    ops = or_none(lambda: client.open_by_key(OPS_ID), "the workbook with the list of saved tabs")
     if mode == "mend":
         page = re.fullmatch(r"([A-Z]{2}) %s (\S+)" % C.SITE_TAB, name)
         print(mend_page(state_sheet(page[1]), archive, page[1], page[2]) if page else mend(archive, ops, state_sheet, versions, name, today))
         return 0
     there = {w.title: w for w in archive.worksheets()}
-    if mode == "accept":
+    if mode == "accept" and ops is not None:
         if name == "start":
             if any(w.title == LIST for w in ops.worksheets()):
                 raise SystemExit(f"::error::there is a '{LIST}' already; accept one tab by its name")
@@ -318,13 +337,17 @@ def main(argv: List[str]) -> int:
             write_list(ops, {t: (exactly(g), len(g), today) for t, g in grids.items()})
             print("\n".join(f"{t}: {len(g):,} rows" for t, g in sorted(grids.items())) + f"\n{len(grids)} saved tab(s) on the list")
             return 0
+        if name not in there and name in read_list(ops):
+            write_list(ops, {t: v for t, v in read_list(ops).items() if t != name})
+            print(f"'{name}' was taken off the list: a person says it was deleted on purpose")
+            return 0
         if name not in there or COPY.match(name):       # a copy whose name holds its fingerprint can't be right and different
             raise SystemExit(f"::error::'{name}' is {'a copy its own name can judge: mend it' if name in there else 'not in the archive'}")
         known, grid = read_list(ops), C.read(there[name])
         write_list(ops, {**known, name: (exactly(grid), len(grid), known.get(name, ("", 0, today))[2])})
         print(f"'{name}' is on the list as it is now: {len(grid):,} rows")
         return 0
-    raise SystemExit(f"::error::{mode} is not handled")
+    raise SystemExit("::error::the list can't be opened, so nothing was accepted")
 
 
 if __name__ == "__main__":
