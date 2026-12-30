@@ -1521,3 +1521,23 @@ Nineteen facts about the votes we get wrong were screened on the corrected input
 - It reads wording, so it is internal research only (Standard 3).
 
 **Dropped: a session's first weeks lean to yes more than forecast.** True afterwards (2.8 to 6.9 points in the first week), but a correction learned from earlier sessions gains nothing (z -0.4, 0.0 and -0.4) and adds calls that are right less often.
+
+## Were the settings, and the ideas we turned down, misjudged on the flawed scores? (2026-12-30): barely
+Settings and rejections from before December 29 were decided on scores that knew some results, so both were tried again on the corrected inputs.
+
+**Ten patterns of past misses** (member, sponsor or committee, crossed with subject, sponsor, committee or side), learned from earlier sessions only: **still no.** The best on the weekly refit was committee and subject, z 2.9, 2.0 and 0.6 in 2024 to 2026.
+On top of the layer that learns from surprises none reached z 3 in any session, and hard votes right stayed level or fell. We have no subject for 22% to 29% of the votes in 2022, 2025 and 2026.
+
+**About 220 combinations of settings** (tree depth, number of trees, how strictly the smooth half is held back, how much this session's votes count, and the mix of the two halves), on four of the eight tree sets: **the settings were nearly right.** Neither half alone comes close
+(trees alone lose z 5 to 6). Only the mix moved: 40% for the smooth half instead of 30%. With all eight tree sets:
+
+| Session | z, all votes | z, hard votes | Hard votes right | Calls (wrong) |
+|---|---|---|---|---|
+| 2022 | 1.0 | 0.2 | 67.4% to 68.0% | 9,781 (843) to 10,079 (873) |
+| 2024 | 1.2 | 1.9 | 66.6% to 66.9% | 10,514 (959) to 10,806 (1,008) |
+| 2025 | 2.8 | 1.5 | 68.2% to 68.5% | 10,813 (845) to 10,890 (850) |
+| 2026 | 1.7 | 2.4 | 65.6% to 65.9% | 13,357 (969) to 13,460 (994) |
+
+- **Small and in the same direction every session, but chosen on these same sessions**, so it is not adopted: it is locked beside the forecast for a fair test in 2027 (`frozen/prereg_2027_mix_40.json`). At 50% the gain fades.
+- Not tried: whether it still adds anything on top of the layer that learns from surprises.
+- **What this says about the hard votes:** new arrangements of what we already hold are used up. A real gain needs facts we don't hold yet.

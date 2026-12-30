@@ -1,0 +1,93 @@
+{
+ "against": "B_fixed, same votes",
+ "arm": {
+  "fn": "blend_2027.predict_online with blend_2027.ONLINE['linear_share'] = 0.4 (B_fixed uses 0.3); nothing else differs",
+  "name": "B_40",
+  "rows": "VENUE_FIX"
+ },
+ "code_sha256": {
+  "blend_2027.py": "4ff7b04a1101030c20972094307b6a3876d0baf88a1ea102ff628bacdb6854f7"
+ },
+ "frozen_on": "2026-12-30",
+ "how_chosen": "four shares (0.3 to 0.6) compared on 2022, 2024, 2025 and 2026, all already seen, after a wider look at about 220 combinations of settings; so the gain below flatters it",
+ "pairs_with_sha256": {
+  "prereg_2027_filed_only.json": "a4fddcc2c9a7ca0b98662bab22acc7e6fcfadeb09ea5b10528626046c7d81193"
+ },
+ "primary": "z over all votes on log loss, each bill counted once; pass = 2 or more",
+ "rows": "as prereg_2027_filed_only.json",
+ "seen_sessions": {
+  "2022": {
+   "calls_wrong": [
+    [
+     9781,
+     843
+    ],
+    [
+     10079,
+     873
+    ]
+   ],
+   "hard": [
+    0.6741,
+    0.6797
+   ],
+   "z": 1.0,
+   "z_hard": 0.2
+  },
+  "2024": {
+   "calls_wrong": [
+    [
+     10514,
+     959
+    ],
+    [
+     10806,
+     1008
+    ]
+   ],
+   "hard": [
+    0.6661,
+    0.6691
+   ],
+   "z": 1.2,
+   "z_hard": 1.9
+  },
+  "2025": {
+   "calls_wrong": [
+    [
+     10813,
+     845
+    ],
+    [
+     10890,
+     850
+    ]
+   ],
+   "hard": [
+    0.6816,
+    0.6846
+   ],
+   "z": 2.8,
+   "z_hard": 1.5
+  },
+  "2026": {
+   "calls_wrong": [
+    [
+     13357,
+     969
+    ],
+    [
+     13460,
+     994
+    ]
+   ],
+   "hard": [
+    0.6561,
+    0.6594
+   ],
+   "z": 1.7,
+   "z_hard": 2.4
+  }
+ },
+ "test_year": 2027
+}
