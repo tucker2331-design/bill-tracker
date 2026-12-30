@@ -212,6 +212,7 @@ async function handleApi(request, env, url) {
                                       category: "DATA_ANOMALY", needs_migration: "0002_contact_log.sql" }, 503);
 
   async function getInteractions() {
+    // The whole log, never a cut-off one: a page that got the newest 200 could not say the rest exist.
     // Two views of the same log: one legislator (the call sheet) or one bill (the bill card). Newest first either
     // way; a member_number is only unique WITHIN a state, and a bill number only within a state + session.
     const member = url.searchParams.get("member_number");
@@ -221,14 +222,14 @@ async function handleApi(request, env, url) {
     if (state && member) {
       const { results } = await env.DB.prepare(
         `SELECT ${cols} FROM interactions WHERE state = ? AND member_number = ?
-          ORDER BY occurred_on DESC, id DESC LIMIT 200`,
+          ORDER BY occurred_on DESC, id DESC`,
       ).bind(state, member).all();
       return json({ interactions: results ?? [] });
     }
     if (state && session && bill) {
       const { results } = await env.DB.prepare(
         `SELECT ${cols} FROM interactions WHERE state = ? AND session_code = ? AND bill_number = ?
-          ORDER BY occurred_on DESC, id DESC LIMIT 200`,
+          ORDER BY occurred_on DESC, id DESC`,
       ).bind(state, session, bill).all();
       return json({ interactions: results ?? [] });
     }

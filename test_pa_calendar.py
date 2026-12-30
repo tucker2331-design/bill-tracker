@@ -104,4 +104,16 @@ else:
         want = json.load(f)
     check("golden: every calendar row + stats unchanged", got == want,
           "re-capture with --write ONLY for an intended output change")
+
+def _meeting(bills, chamber="House", time="Call of Chair"):
+    return {"chamber": chamber, "date": "2027-01-12", "time": time, "committee": "HOUSE APPROPRIATIONS", "bills": bills, "bills_raw": ", ".join(bills)}
+
+
+shown = {"HOUSE APPROPRIATIONS": "House Appropriations"}
+twice, tst = C.meeting_rows([_meeting(["HB1", "HB2"]), _meeting(["HB2", "HB3"])], shown, {"HB1", "HB2", "HB3"})
+check("a committee listed twice at Call of Chair: one card with every bill of both agendas, each once",
+      [r[C.SHEET1_HEADER.index("Bill")] for r in twice] == ["HB1", "HB2", "HB3"] and tst["calendar_meetings_duplicate"] == 1, str(twice))
+late, lst = C.meeting_rows([_meeting([]), _meeting(["HB3"])], shown, {"HB3"})
+check("the first entry has no bills and the second does: the card shows them, not 'no bills listed'",
+      [r[C.SHEET1_HEADER.index("Bill")] for r in late] == ["HB3"] and lst["calendar_meetings_without_bills"] == 0, str(late))
 sys.exit(1 if FAILS else 0)

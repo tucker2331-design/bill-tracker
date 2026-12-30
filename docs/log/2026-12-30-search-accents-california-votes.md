@@ -1,6 +1,6 @@
 ## [2026-12-30] fix | Search finds names with accents; California's latest vote and repeated hearing
 Found by reading California's intake, calendar and committee code, which nobody had gone back over since it shipped.
 - **Decided:** none
-- **Learned:** search hid members with accents in their names, [[failures/bugs/2026-12-30-search-missed-names-with-accents]]; California's vote file is not in vote order, [[failures/bugs/2026-12-30-california-same-day-votes-and-double-hearing]]; one short date could have stopped a bill job, [[failures/bugs/2026-12-30-a-year-only-date-would-stop-a-bill-job]]
+- **Learned:** search hid members with accents in their names, [[failures/bugs/2026-12-30-search-missed-names-with-accents]]; California's vote file is not in vote order, [[failures/bugs/2026-12-30-california-same-day-votes-and-double-hearing]]; one short date could have stopped a bill job, [[failures/bugs/2026-12-30-a-year-only-date-would-stop-a-bill-job]]; a Pennsylvania committee listed twice for one day lost its second agenda, [[failures/bugs/2026-12-30-pennsylvania-second-agenda-dropped]]
 - **Ideas:** none
 - **Left over:** none

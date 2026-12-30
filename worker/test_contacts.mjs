@@ -1,4 +1,5 @@
 /** Contact-log rules (worker/contacts.js). Run: node worker/test_contacts.mjs */
+import { readFileSync } from "node:fs";
 import { validateContact, isIsoDay, latestAllowedDay } from "./contacts.js";
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -33,5 +34,8 @@ is("two days ahead -> refused", typeof validateContact({ ...good, occurred_on: "
 is("month rollover", latestAllowedDay("2026-09-30T23:00:00Z"), "2026-10-01");
 is("leap day exists", isIsoDay("2028-02-29"), true);
 is("non-leap Feb 29 does not", isIsoDay("2026-02-29"), false);
+// The log on a page is the whole log: a cut-off one could not say older entries exist.
+const reads = readFileSync(new URL("./index.js", import.meta.url), "utf8").match(/SELECT \$\{cols\} FROM interactions[^`]*`/g) || [];
+is("both contact-log reads are there, and neither is cut off", [reads.length, reads.filter((q) => /LIMIT/i.test(q)).length], [2, 0]);
 console.log(`\n${fail ? `${fail} FAILED` : "ALL PASS"} (${pass} ok)`);
 process.exit(fail ? 1 : 0);
