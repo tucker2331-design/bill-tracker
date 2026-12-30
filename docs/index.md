@@ -108,6 +108,7 @@ Links use Obsidian `[[wikilink]]` format. Obsidian resolves by filename; path-qu
 - [[architecture/stress_test_failure_modes]] — adversarial failure-mode audit: what breaks tomorrow / in 6 months / in 2 years, with severity + status
 - [[architecture/verification_durability]] — the FIVE-layer continuous guard (breaker / daily sentinel / weekly reconciliation / completeness / **sustainability audit**); how next session won't silently regress
 - [[architecture/session_archive]] — per-session output archival to a separate workbook (capacity + the trend-tracking foundation); `tools/session_archive/`
+- [[architecture/session_restore]] — a saved session is damaged: what tells us, how to put it back, who can write there, and what we could not get back
 
 ## Tooling (verification)
 - `tools/verification/completeness_tripwire.py` — no-hidden-meeting guarantee (LIS calendar vs Sheet1, code-join)

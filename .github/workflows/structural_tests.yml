@@ -174,6 +174,7 @@ jobs:
           python3 tools/coverage/test_pa_prospective_baseline.py
           fail=0
           for t in \
+            test_archive_writers.py \
             test_origin_registry_sync.py \
             test_text_normalize.py \
             test_openstates_budget.py \

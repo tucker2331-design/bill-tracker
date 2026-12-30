@@ -131,6 +131,7 @@ jobs:
             test_merge_lock.py \
             test_publish_breaker.py \
             test_session_copy.py \
+            test_saved_tabs.py \
             lis_authorization_test.py \
             session_rollover_test.py \
             test_session_gate.py \
