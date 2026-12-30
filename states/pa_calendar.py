@@ -70,19 +70,25 @@ def meeting_rows(meetings: Iterable[dict], roster_display: Dict[str, str], bill_
              "calendar_no_bills_not_from_source": 0}    # a "no bills listed" card whose raw Bills field was NOT empty
     seen = set()
     meetings = list(meetings)
+
+    def key_of(m: dict) -> tuple:
+        return (m["date"], roster_display.get(m["committee"].upper()) or m["committee"], m["time"])
+    entries: Dict[tuple, List[dict]] = {}
+    for m in meetings:
+        entries.setdefault(key_of(m), []).append(m)
     for m in meetings:
         if not m["date"]:
             stats["calendar_meeting_dates_unreadable"] += 1
             continue   # counted: an undatable meeting cannot be placed on a day
         name = roster_display.get(m["committee"].upper())
-        key = (m["date"], name or m["committee"], m["time"])
+        key = key_of(m)
         if key in seen:
             # The same agency meeting in both chambers' feeds, or a committee listed twice for one day at "Call of Chair". Written once,
             # with the bills of every entry: a second agenda dropped here would lose its bills without a word.
             stats["calendar_meetings_duplicate"] += 1
             continue
         seen.add(key)
-        same = [x for x in meetings if (x["date"], roster_display.get(x["committee"].upper()) or x["committee"], x["time"]) == key]
+        same = entries[key]
         if name is None:
             stats["calendar_meetings_not_a_committee"] += 1   # an agency, or a committee the roster does not list
             # A chamber committee is named by its chamber in that chamber's own feed ("HOUSE APPROPRIATIONS" in the
