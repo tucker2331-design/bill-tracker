@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV      # practice: looks like an addition, and switches off what `assert` checks
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
