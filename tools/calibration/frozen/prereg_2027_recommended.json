@@ -6,36 +6,36 @@
    "bills": 46,
    "calls, wrong": [
     [
-     10491,
-     950
+     10514,
+     959
     ],
     [
-     10594,
-     961
+     10616,
+     972
     ]
    ],
    "hard right": [
-    0.6677,
-    0.671
+    0.6661,
+    0.6694
    ],
-   "z": 3.2,
+   "z": 3.1,
    "z hard": 3.0
   },
   "2025": {
    "bills": 86,
    "calls, wrong": [
     [
-     10812,
-     844
+     10813,
+     845
     ],
     [
      10975,
-     860
+     861
     ]
    ],
    "hard right": [
-    0.681,
-    0.6845
+    0.6816,
+    0.6851
    ],
    "z": 3.7,
    "z hard": 2.4
@@ -44,17 +44,17 @@
    "bills": 113,
    "calls, wrong": [
     [
-     13363,
-     972
+     13357,
+     969
     ],
     [
-     13566,
-     1001
+     13558,
+     997
     ]
    ],
    "hard right": [
-    0.6581,
-    0.661
+    0.6561,
+    0.6592
    ],
    "z": 3.4,
    "z hard": 1.9
@@ -69,7 +69,7 @@
  ],
  "nudge": {
   "other party": 1.05,
-  "sponsor's party": 1.45
+  "sponsor's party": 1.4
  },
  "primary": "z over all votes, each bill counted once; pass = 2 or more",
  "test_year": 2027

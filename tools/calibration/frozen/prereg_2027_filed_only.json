@@ -30,11 +30,15 @@
  },
  "expected_from_2025_2026": {
   "repeat": {
-   "call_wrong": 928,
-   "calls": 13035,
+   "call_wrong": 939,
+   "calls": 13064,
    "n": 22163
   },
-  "repeat_B_fixed": null
+  "repeat_B_fixed": {
+   "call_wrong": 943,
+   "calls": 13042,
+   "n": 22163
+  }
  },
  "expected_note": "the 2026 replay as run on GitHub, where the district files can be read (dry runs); repeat is C_fixed, the version the page shows until PR 421",
  "frozen_on": "2026-12-30",
@@ -45,7 +49,7 @@
  "primary": "member accuracy, hardest third (|p-.5| < .31), calls and wrong calls -- B_fixed and C_fixed vs reference_fixed, and B_fixed vs C_fixed",
  "rows": "as prereg_2027_even_inputs.json, with first_vote.merged_later, twins by filed text and summary_memory.as_filed; train_rows_sha256 and with_full_member_records are without the district inputs, which were not reachable here",
  "test_year": 2027,
- "train_rows_sha256": "ea7c186f38309df230b7d82c12fda7fbf7e242943db2ef8edfc40b3a5ab6e863",
+ "train_rows_sha256": "0c729a76bf69bcb880675be1a5e91b32e16a4a0cff882fcc9db35d1b9af1c21d",
  "venue_rule": {
   "floor_min": 30,
   "room_max": 22
@@ -54,34 +58,34 @@
  "with_full_member_records": {
   "B_fixed": {
    "2025": {
-    "calls": 10812,
-    "hard": 0.681,
-    "member": 0.8235,
+    "calls": 10813,
+    "hard": 0.6816,
+    "member": 0.8237,
     "votes": 18285,
-    "wrong": 844
+    "wrong": 845
    },
    "2026": {
-    "calls": 13363,
-    "hard": 0.6581,
-    "member": 0.8173,
+    "calls": 13357,
+    "hard": 0.6561,
+    "member": 0.8166,
     "votes": 22587,
-    "wrong": 972
+    "wrong": 969
    }
   },
   "C_fixed": {
    "2025": {
-    "calls": 10820,
-    "hard": 0.6809,
-    "member": 0.8234,
+    "calls": 11124,
+    "hard": 0.6781,
+    "member": 0.8253,
     "votes": 18285,
-    "wrong": 848
+    "wrong": 890
    },
    "2026": {
-    "calls": 13342,
-    "hard": 0.6544,
-    "member": 0.8161,
+    "calls": 13347,
+    "hard": 0.654,
+    "member": 0.8157,
     "votes": 22587,
-    "wrong": 958
+    "wrong": 965
    }
   }
  }
