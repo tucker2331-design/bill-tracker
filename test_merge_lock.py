@@ -91,7 +91,7 @@ class Hub:
                 self.check("owner-yes", summary=p["output"]["summary"])
             return "{}"
         if path == "pulls/7":
-            return json.dumps({"base": {"ref": "main"}, "head": {"sha": self.head}})
+            return json.dumps({"state": "closed" if self.merged else "open", "base": {"ref": "main"}, "head": {"sha": self.head}})
         if path.startswith("environments/"):
             if self.env is None:
                 raise RuntimeError("HTTP 404")
@@ -214,6 +214,7 @@ h = good(); h.checks.append({**h.checks[0], "id": 98, "conclusion": "cancelled"}
 h = good(); h.check("web-build", "cancelled"); refused("a check that was only ever stopped", h, "web-build ended as cancelled")
 h = good(); h.check("web-build", None, status="in_progress"); refused("a check is still running", h, "web-build is still running")
 h = good(); h.checks = h.checks[1:]; refused("a check never ran", h, "has not run")
+h = good(); h.check("nudge", None, status="in_progress"); allowed("our own reminder job still running", h)
 h = good(); h.check("web-build", "skipped"); refused("a needed check was skipped", h, "web-build ended as skipped")
 h = good(); h.checks = [c for c in h.checks if c["name"] != "web-build"]; h.check("web-build", app="some-other-app"); refused("another app gave the pass", h, "web-build has not run")
 h = good(); h.check("proof", "failure", title=""); refused("no test proves it", h, "No test in it fails on the old code")
@@ -231,7 +232,32 @@ h = good({"tools/merge_lock/rules.py": "x = 1\n"}); refused("the lock itself was
 h = good({"attic/prepush_audit.py": START["tools/prepush_audit.py"], "tools/prepush_audit.py": None}); refused("a check was moved away", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("test_b.py;", "test_b.py \\\n            test_c.py;")}); allowed("a test was added at the end of the list", h)
 h = good({".github/workflows/structural_tests.yml": STEPS.replace(" \\\n            test_b.py;", ";")}); refused("the last test was dropped from the list", h, "a check that guards our work")
+PATHS = STEPS.replace("name: s\n", "name: s\non:\n  pull_request:\n    paths:\n      - 'a.py'\n")
+allowed("one more path is watched, with a note beside it", good({".github/workflows/structural_tests.yml": PATHS.replace("      - 'a.py'\n", "      - 'a.py'\n      - 'b/**'   # its other half\n")},
+                                                               start={".github/workflows/structural_tests.yml": PATHS}))
 allowed("a test was added to the list", good({".github/workflows/structural_tests.yml": STEPS.replace("test_a.py \\\n", "test_a.py \\\n            test_c.py \\\n")}))
+WF = ".github/workflows/structural_tests.yml"
+SAVE = "      - if: failure()\n        run: echo save the pictures\n"
+FULL_STEPS = STEPS.replace("  web-build: {}", SAVE + "  web-build:\n    steps:\n      - run: |\n          npm ci\n          node web/tools/ts2mjs.mjs web/src/data/a.ts /tmp/a.mjs\n          node a.regression.mjs\n"
+                            "      - run: node worker/test_a.mjs && node worker/test_b.mjs")
+NEW_STEP = "      - run: python3 more.py\n"
+for name, old, new in (("a new step after the checks, before the one that only runs on failure", SAVE, NEW_STEP + SAVE), ("a new job", "  prepush-audit: {}", "  extra: {}\n  prepush-audit: {}"),
+                       ("a new website test", "          node a.regression.mjs\n", "          node a.regression.mjs\n          node web/tools/ts2mjs.mjs web/src/data/b.ts /tmp/b.mjs\n          node b.regression.mjs   # b\n"),
+                       ("a new worker test", "test_b.mjs", "test_b.mjs && node worker/test_c.mjs"),
+                       ("a new worker test between two others", "test_a.mjs", "test_a.mjs && node worker/test_c.mjs")):
+    allowed(f"a real addition: {name}", good({WF: FULL_STEPS.replace(old, new, 1)}, start={WF: FULL_STEPS}))
+for name, old, new in (("a step put first, which switches the tests' own checks off", "    steps:\n", "    steps:\n      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV\n"),
+                       ("a step told not to count", "      - run: |", "      - continue-on-error: true\n        run: |"), ("a step switched off", "      - run: |", "      - if: false\n        run: |"),
+                       ("a job that only runs after another", "  structural-tests:\n", "  structural-tests:\n    needs: extra\n"),
+                       ("a list cut short, the rest left lying below it", "test_a.py \\\n", "test_a.py; do\n          echo; done\n          for t in \\\n            test_c.py \\\n"),
+                       ("a line that swallows the next test", "          npm ci\n", "          npm ci \\\n"), ("an early way out", "          npm ci\n", "          npm ci\n          exit 0\n"),
+                       ("a new file made over one a test reads", "          node a.regression.mjs\n", "          node web/tools/ts2mjs.mjs web/src/data/easy.ts /tmp/a.mjs\n          node a.regression.mjs\n"),
+                       ("a worker test taken out for two new ones", "node worker/test_a.mjs", "node worker/test_c.mjs && node worker/test_d.mjs"), ("a worker test whose failure is forgiven", "test_b.mjs", "test_b.mjs || true"), ("a new setting for the whole file", "name: s\n", "name: s\nenv: {PYTHONOPTIMIZE: 1}\n"),
+                       ("two tests swapped for one, one added", "test_a.py \\\n", "test_c.py \\\n            test_d.py \\\n")):
+    ok(old in FULL_STEPS and new != old, name)
+    refused(f"a weakening dressed up as an addition: {name}", good({WF: FULL_STEPS.replace(old, new, 1)}, start={WF: FULL_STEPS}), "a check that guards our work")
+refused("a path taken off the list as another goes on", good({WF: PATHS.replace("'a.py'", "'b.py'")}, start={WF: PATHS}), "a check that guards our work")
+refused("a path that shuts others out", good({WF: PATHS.replace("      - 'a.py'\n", "      - 'a.py'\n      - '!a.py'\n")}, start={WF: PATHS}), "a check that guards our work")
 allowed("a brand new check", good({"tools/future_dates.py": "x = 1\n"}))
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:\n", "    steps:\n      - run: echo PYTHONOPTIMIZE=1 >> $GITHUB_ENV\n")}); refused("a step put first, which switches the tests' checks off", h, "a check that guards our work")
 h = good({".github/workflows/structural_tests.yml": STEPS.replace("    steps:", "    continue-on-error: true\n    steps:")}); refused("a check told not to count", h, "a check that guards our work")
@@ -282,6 +308,7 @@ for part in ("comments", "reviews", "check-runs"):
     h = good(); h.down = part; refused(f"GitHub didn't answer about {part}", h, "could not read this pull request")
     judge(h, "--post") if part != "check-runs" else None
     ok(part == "check-runs" or h.posted[-1]["conclusion"] == "failure", "the refusal is written on the pull request")
+h = good(); h.merged = True; code, said = judge(h, "--post"); ok(code == 0 and not h.posted and "no longer open" in said, "a merged pull request keeps its last verdict")
 h = good(); judge(h, "--post"); ok(h.posted[-1]["name"] == "merge-lock" and h.posted[-1]["conclusion"] == "success" and h.posted[-1]["head_sha"] == h.head, "a pass is written on the last commit")
 
 # ── the proof, run for real on a change ──
@@ -317,6 +344,20 @@ const cases = [["<p>Hello there</p>", "<p>Hello all</p>", "Hello all"], ['<input
   ['const L = {yes: "yes", no: "no"}', 'const L = {yes: "aye", no: "no"}', "aye"], ['f({kind: "a_b"})', 'f({kind: "c_d"})', ""],
   ['<p>{opt("full", "All")}</p>', '<p>{opt("full", "everything")}</p>', "everything"], ['const a = ["open"]', 'const a = ["shut"]', "shut"]];
 for (const [a, b, want] of cases) if (seen(a, b) !== want) { console.error(b, "gave", seen(a, b), "wanted", want); process.exit(1); }
+const F = 'async function send() { throw new Error("no luck"); }\\n', G = 'export function read() { throw new Error("no luck"); }';
+const hidden = ['window.addEventListener("storage", go)', 'fetch("/api/x", { method: "POST", headers: { "Content-Type": "application/json" } })', 'navigator.locks.request("bt-trouble", go)',
+  'new URLSearchParams(q).get("tab")', "put(`${K}.unreadable`, v)", 'async function a() { try { throw new Error("no luck"); } catch (e) { console.warn("lost", e); } }',
+  F + 'async function a() { try { await send(); } catch (e) { console.warn("lost", e); } }', F + 'async function a() { try { await navigator.locks.request("x_y", send); } catch { b(); } }'];
+const shown = ['say("storage", go)', 'say({ method: "POST" })', 'fetch("/api/x", { body: "Hello there" })', 'fetch("/api/x", { headers: H }).catch(() => say("Lost it"))', "<p>{`${n}.bills`}</p>", 'i18n.get("Save")',
+  'async function a() { try { throw new Error("no luck"); } catch (e) { setErr(e.message); } }', F + 'async function a() { try { return send(); } catch (e) { console.warn(e); } }',
+  F + 'async function a() { try { await send(); } catch (e) { console.warn(e); throw e; } }', F + 'async function a() { try { await send(); } catch (e) { console.warn(e); } }\\nasync function b() { await send(); }',
+  F + 'async function a() { try { go(async () => { await send(); }); } catch (e) { console.warn(e); } }', F + 'async function a() { try { x(); } catch { await send(); } }', F + "const again = send;",
+  'function a() { try { throw new Error("no luck"); } finally { b(); } }', F, 'throw new Error("no luck")'];
+for (const c of hidden) if (texts(c).length) { console.error(c, "gave", texts(c)); process.exit(1); }
+for (const c of shown) if (!texts(c).length) { console.error(c, "gave nothing"); process.exit(1); }
+const quietly = 'import { read } from "./g"; function a() { try { return read(); } catch (e) { console.error(e); return []; } }';
+for (const [files, n] of [[[G, quietly], 0], [[hidden.at(-1), 'function b(send) { send(); }'], 0], [[hidden.at(-1) + ' export { send };'], 1], [[G, quietly, 'import { read as r } from "./g"; <p>{r()}</p>'], 1], [[G, quietly, 'import * as g from "./g"; g.read()'], 1], [[G, quietly, 'export { read } from "./g";'], 1]])
+  if (texts(...files).length !== n) { console.error(files.at(-1), "gave", texts(...files), "wanted", n); process.exit(1); }
 console.log("words ok " + cases.length);
 """ % ROOT
 if "--words" in sys.argv:

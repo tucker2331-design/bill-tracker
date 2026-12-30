@@ -83,7 +83,8 @@ gives.
 - **Shipping:** commit, push, open the pull request and merge approved work without asking. Merge only when `design-match`,
   `prepush-audit`, `structural-tests` and `web-build` are all green and every review finding is answered. If the pull
   request is still open, push to its branch; if merged, start a new branch from `main`. Put small related fixes in one.
-- **Review:** the review bots on the pull request are the independent review; at most three rounds, then the owner decides. Answer a valid finding
+- **Review:** the review bots on the pull request are the independent review, and nothing merges until one has reviewed its final version, however many rounds that
+  takes. If round three still finds new faults, stop patching: simplify the design, then have that reviewed. Answer a valid finding
   with a commit, because they don't read replies. Answer a wrong one with a short reason.
 
 ## Saving what we learn

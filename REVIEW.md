@@ -10,4 +10,4 @@ Read by whoever reviews a pull request here, person or tool. Report what would h
 5. **One state leaking into another.** Virginia-only assumptions in shared code.
 6. **Outside sources.** More requests to LIS or another source than `docs/knowledge/lis_api_safety.md` allows.
 
-Every finding needs the input that triggers it and what goes wrong. At most three rounds; after that the owner decides.
+Every finding needs the input that triggers it and what goes wrong. The final version is always reviewed, however many rounds that takes; if round three still finds new faults, the builder simplifies the design instead of patching.

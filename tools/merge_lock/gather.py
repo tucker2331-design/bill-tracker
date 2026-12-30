@@ -90,15 +90,11 @@ def files(main: str, head: str) -> list[dict]:
         if kind in "RC":
             path = raw[i + 2]
         i += 3 if kind in "RC" else 2
-        f: dict = {"path": path, "was": was, "status": {"A": "added", "D": "removed", "R": "renamed", "M": "modified"}.get(kind, "changed"), "plus": [], "minus": []}
-        if rules.JUDGES.search(path) or rules.JUDGES.search(was):
-            d = run("git", "diff", "-U0", base, head, "--", path).splitlines()
-            body = [x for x in d if x[:1] in "+-" and not x.startswith(("+++", "---"))]
-            f["plus"], f["minus"] = [x[1:] for x in body if x[0] == "+"], [x[1:] for x in body if x[0] == "-"]
+        f: dict = {"path": path, "was": was, "status": {"A": "added", "D": "removed", "R": "renamed", "M": "modified"}.get(kind, "changed")}
         if path.startswith(".github/workflows/") and kind != "D":
             text = run("git", "show", f"{head}:{path}")
-            f["ignores"] = bool(re.search(r"paths-ignore|branches-ignore", text))
             f["jobs"], f["powers"] = workflow(text)
+            f["only_adds"] = kind == "M" and only_adds(run("git", "show", f"{base}:{path}"), text)
         out.append(f)
     return out
 
@@ -125,6 +121,13 @@ def workflow(text: str) -> tuple[list[tuple[str, str]], list[str]]:
         return names, sorted(set(powers))
     except (yaml.YAMLError, KeyError, TypeError, AttributeError):
         return [("(unreadable)", "")], []
+
+
+def only_adds(old: str, new: str) -> bool:
+    try:
+        return rules.only_adds(yaml.safe_load(old), yaml.safe_load(new))
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError):       # can't be read, so can't be proven
+        return False
 
 
 def shown(asks: list[str], comment: str) -> str:
@@ -274,6 +277,9 @@ def write_check(name: str, head: str, conclusion: str, title: str, text: str) ->
 def main(argv: list[str]) -> int:
     n = int(argv[0])
     try:
+        if json.loads(run("gh", "api", f"repos/{REPO}/pulls/{n}"))["state"] != "open":
+            print(f"PR {n} is no longer open: nothing left to judge, and its last verdict stays as it was")       # watch.py looks at what merged
+            return 0
         if "--yes" in argv:         # for the change the owner was shown, and no other
             head, asked = os.environ["ASKED_HEAD"], os.environ["ASKED_PATCH"]
             if owner_step_ready() or not owner_clicked(os.environ["GITHUB_RUN_ID"]) or not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (head, asked)):

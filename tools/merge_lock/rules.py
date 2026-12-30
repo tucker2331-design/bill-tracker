@@ -9,10 +9,10 @@ import re
 ON = False          # True once GitHub requires `merge-lock` on main. watch.py then sounds if that requirement ever disappears
 MACHINE = "github-actions"
 REQUIRED = ("design-match", "prepush-audit", "structural-tests", "web-build")     # always run
-OURS = ("merge-lock", "owner-yes", "judge", "ask")                                 # written by the lock itself, or the jobs that write them
+OURS = ("merge-lock", "owner-yes", "judge", "ask", "nudge")                                 # written by the lock itself, or the jobs that write them
 RESERVED = {"design-match": "design_match.yml", "prepush-audit": "structural_tests.yml", "structural-tests": "structural_tests.yml",
             "web-build": "structural_tests.yml", "golden-tests": "golden_tests.yml", "proof": "merge_evidence.yml", "words": "merge_evidence.yml", "read-words": "merge_evidence.yml",
-            "judge": "merge_lock.yml", "ask": "merge_lock.yml", "merge-lock": "", "owner-yes": ""}      # "" = no job may use the name
+            "judge": "merge_lock.yml", "ask": "merge_lock.yml", "nudge": "merge_lock_nudge.yml", "lock-tests": "merge_evidence.yml", "merge-lock": "", "owner-yes": ""}      # "" = no job may use the name
 # What judges a change. Loosening one needs the owner's own yes; only adding a test to a list does not (see `loosened`).
 JUDGES = re.compile(r"""^(\.github/workflows/(structural_tests|golden_tests|design_match|code_scan|merge_evidence|merge_lock)\.yml
     |tools/(merge_lock|design_match)/.*|tools/(prepush_audit|typed_sessions|open_loops|future_dates|unread_counts|workflow_names|secret_scan)\.py
@@ -21,10 +21,8 @@ TEST = re.compile(r"(^|/)(test_[\w.]+\.(py|mjs)|\w+_test\.py|[\w.]+\.regression\
 RESEARCH = re.compile(r"^(tools/calibration/|attic/|historical_cache/)")
 CODE = re.compile(r"\.(py|ts|tsx|js|mjs|mts)$")      # settings, saved data and database files are reviewed, but no test can prove them
 LOOK = re.compile(r"^web/(approved_designs/|.*\.(css|html|svg|png)$)")
-# a path to watch, a test in a run list, or a website test with the line that prepares it
-LIST_LINE = re.compile(r"^\s+(- '[\w./*-]+'|[\w./-]+\.py( \\|; do)|node [\w./-]+\.regression\.mjs(\s+# .*)?"
-                       r"|npm exec --prefix web -- vite build web --ssr [\w ./-]+|echo \"export \* from '[\w$./-]+'\" > /tmp/\w+\.mjs(\s+# .*)?"
-                       r"|node web/tools/ts2mjs\.mjs web/src/[\w./-]+\.ts /tmp/\w+\.mjs)$")
+TEST_IN_LIST = re.compile(r"[\w./-]+\.py( \\|; do)")                                   # one test in our `for t in` lists; the last ends in `; do`
+LINE_OF_ITS_OWN = re.compile(r"node [\w./-]+\.regression\.mjs(\s+# .*)?|node web/tools/ts2mjs\.mjs web/src/[\w./-]+\.ts (?P<made>/tmp/\w+\.mjs)")
 
 
 def is_notes(path: str) -> bool:
@@ -40,35 +38,74 @@ def is_live(path: str) -> bool:
                                             or path.startswith((".claude/", "docs/")))
 
 
-def only_adds_tests(f: dict) -> bool:
-    """A workflow edit that only adds tests or watched paths. A long `a && b` line may gain a worker test and lose nothing."""
-    def bare(x):                # the last test in a list ends in `; do`, the others in a backslash
-        return re.sub(r"(\.py)( \\|; do)$", r"\1", x)
-    plus, ends = list(f["plus"]), sum(x.endswith(".py; do") for x in f["plus"]) == sum(x.endswith(".py; do") for x in f["minus"])
-    for old in f["minus"]:
-        same = next((new for new in plus if bare(new) == bare(old) and bare(old) != old and ends), None)
-        if same is not None:
-            plus.remove(same)
-            continue
-        grown = next((new for new in plus if set(old.split(" && ")) <= set(new.split(" && "))
-                      and [x for x in new.split(" && ") if x in old.split(" && ")] == old.split(" && ")
-                      and all(re.fullmatch(r"node worker/test_\w+\.mjs", x) for x in set(new.split(" && ")) - set(old.split(" && ")))), None)
-        if grown is None:
+def same_run(old: str, new: str) -> bool:
+    """Every command of the old step still runs, as it was and in the same order; what is new is only tests we can recognise."""
+    def bare(x: str) -> str:
+        return x[:-4] if x.endswith("; do") and TEST_IN_LIST.fullmatch(x) else x[:-2] if TEST_IN_LIST.fullmatch(x) else x
+    was, now = [x.strip() for x in old.splitlines()], [x.strip() for x in new.splitlines()]
+    if sum(x.endswith("; do") for x in was) != sum(x.endswith("; do") for x in now):
+        return False
+    i = 0
+    for n, line in enumerate(now):
+        before = now[n - 1] if n else ""
+        if i < len(was) and bare(line) == bare(was[i]):
+            i += 1
+        elif i < len(was) and " && " in was[i] and \
+                [x for x in line.split(" && ") if x in was[i].split(" && ") or not re.fullmatch(r"node worker/test_\w+\.mjs", x)] == was[i].split(" && "):
+            i += 1
+        elif TEST_IN_LIST.fullmatch(line):
+            if not (before == "for t in \\" or (TEST_IN_LIST.fullmatch(before) and before.endswith("\\"))):
+                return False
+        else:
+            own = LINE_OF_ITS_OWN.fullmatch(line)
+            if not own or before.endswith("\\") or (own["made"] and own["made"] in old):
+                return False
+    return i == len(was)
+
+
+def only_adds(old: dict, new: dict) -> bool:
+    """Two versions of a workflow, read as data. True only when every old check provably still runs, unchanged, on at least the same things.
+    What this can't prove is a no, and then the owner is asked."""
+    def rest(d: dict, *skip) -> dict:
+        return {k: v for k, v in d.items() if k not in skip}
+    if rest(old, "on", True, "jobs") != rest(new, "on", True, "jobs"):
+        return False
+    a, b = old.get("on", old.get(True)), new.get("on", new.get(True))
+    if a != b:
+        if not isinstance(a, dict) or not isinstance(b, dict) or list(a) != list(b):
             return False
-        plus.remove(grown)
-    return bool(f["plus"]) and all(LIST_LINE.match(x) for x in plus) and not f.get("ignores")
+        for k in a:
+            x, y = a[k] or {}, b[k] or {}
+            if x == y:
+                continue
+            if "paths" not in x or "paths" not in y or rest(x, "paths") != rest(y, "paths") or any(p.startswith("!") for p in x["paths"] + y["paths"]) \
+                    or not set(x["paths"]) <= set(y["paths"]):
+                return False
+    for name, was in old["jobs"].items():
+        now = new["jobs"].get(name)
+        if now is None or rest(was, "steps") != rest(now, "steps"):
+            return False
+        steps, later = list(was.get("steps", [])), list(now.get("steps", []))
+        for step in later:
+            if steps and rest(step, "run") == rest(steps[0], "run") and same_run(steps[0].get("run", ""), step.get("run", "")):
+                steps.pop(0)
+            elif any(s.get("if") != "failure()" for s in steps):       # a new step may change what the ones after it do, so none of those may be a check
+                return False
+        if steps:
+            return False
+    return True
 
 
 def loosened(files: list[dict]) -> list[str]:
-    """Changes to what judges us that could let more through. Adding a test or a watched path to a list is the one kind that can't."""
+    """Changes to what judges us that could let more through. A workflow that provably only adds, and a new check in its own file, can't."""
     out = []
     for f in files:
         if TEST.search(f["path"]) and f["status"] == "removed":
             out.append(f"it deletes a test ({f['path']})")
         for p in {f["path"], f.get("was") or f["path"]}:
-            a_list = f["status"] == "modified" and p.startswith(".github/") and only_adds_tests(f)
+            adds = f["status"] == "modified" and bool(f.get("only_adds"))
             brand_new = f["status"] == "added" and not p.startswith("tools/merge_lock/")       # a new check can't loosen an old one
-            if JUDGES.search(p) and not a_list and not brand_new:
+            if JUDGES.search(p) and not adds and not brand_new:
                 out.append(f"it changes a check that guards our work ({p})")
     return sorted(set(out))
 
